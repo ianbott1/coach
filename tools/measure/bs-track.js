@@ -4,19 +4,21 @@
 const {chromium}=require('playwright'), path=require('path'), fs=require('fs');
 const GAMES=[['Seattle',5],['Boston',7],['Houston',11],['Atlanta',3]];
 async function track(b,dist,team,seed){ const p=await b.newPage({viewport:{width:1000,height:700}}); await p.addInitScript(()=>{ try{ localStorage.setItem('coach_view','3d') }catch(e){} }); await p.goto('file://'+path.join(path.resolve(dist),'baseball-coach-pro.html'),{timeout:90000});
-  const R=await p.evaluate(([team,seed])=>{ newDynasty(team,seed,'T'); S.title=false; S.guide=false; S.highlights='off'; S.watchSpeed='slow'; render(); const c=document.createElement('canvas'); c.width=1000; c.height=620; const x=c.getContext('2d'), out=[], MX=167, MY=103.5, dm=(a,b)=>Math.hypot((a[0]-b[0])*MX,(a[1]-b[1])*MY), HP=[0.5,0.9], B1=[0.62,0.72];
+  const R=await p.evaluate(([team,seed])=>{ newDynasty(team,seed,'T'); S.title=false; S.guide=false; S.highlights='off'; S.watchSpeed='slow'; render(); const c=document.createElement('canvas'); c.width=1000; c.height=620; const x=c.getContext('2d'), out=[], PK=HL_SPORT.park, xy=p=>PK?PK.at(p[0],p[1]):[(p[0]-0.5)*167,(0.9-p[1])*103.5], MX=167, dm=(a,b)=>{ const p=xy(a), q=xy(b); return Math.hypot(p[0]-q[0],p[1]-q[1]) }, HP=[0.5,0.9], B1=[0.62,0.72];
+    const draw=()=>{ M3.rec=true; M3.men.length=0; M3.hint={}; try{ HL_SPORT.idle(x,1000,620) }finally{ M3.rec=false; M3.men.length=0; if(M3.hud)M3.hud.length=0 } };   /* the men as the 3D view places them (its batter has his own way out of the box) */
     for(let gm=0;gm<3;gm++){ live=null; for(let k=0;k<6&&!live;k++)doAdvance(); if(!live)break; let n=0; while(live&&!live.done&&n++<5000){ if(live.ask){ answerLive(live.ask.dp.opts[0][0]); continue } liveTick() } live.done=false; live.hold=null;
       live.drives.filter(d=>Array.isArray(d.pl)&&d.pl.length).forEach(d=>{ const ms=HL_SPORT.playback(live,d); live.pb={d,at:0,ms,frozen:0,h0:0,a0:0}; const it=d._pb;
-        it.P.forEach(C=>{ if(!C.G||!C.G.legs.length)return; const q=C.q, G=C.G, o=q.o, L=G.legs[0]; if(o==='k'||o==='bb'||o==='hbp')return;
-          const S0=[]; for(let t=0;t<=Math.min(G.tDur,14);t+=0.05){ live.pb.frozen=(C.at+C.tc+t)/it.tot*ms; HL_SPORT.idle(x,1000,620); const P=HL_SPORT.drawPos(); if(!P)continue; S0.push({t,f:P.f.map(q=>q.slice()),r:P.r.map(m=>[m.nm,m.p.slice()]),b:P.ball&&P.ball.slice(),l:P.lift||0}) }
+        it.P.forEach(C=>{ if(!C.G||!C.G.legs.length)return; const q=C.q, G=C.G, o=q.o, L=G.legs[0], g=live.g, BR=SEA.roster[q.s===0?g.home:g.away]||[], FR=SEA.roster[q.s===0?g.away:g.home]||[], att=(m,k)=>{ try{ const a=attrOf(m); return a&&a[k]!=null?a[k]:null }catch(e){ return null } }, ROS=[9,0,1,2,4,3,5,6,7]; if(o==='k'||o==='bb'||o==='hbp')return;
+          const S0=[]; for(let t=0;t<=Math.min(G.tDur,14);t+=0.05){ live.pb.frozen=(C.at+C.tc+t)/it.tot*ms; draw(); const P=HL_SPORT.drawPos(); if(!P)continue; if(S0.length&&P.f.filter((q,i)=>dm(q,S0[S0.length-1].f[i])>4).length>4)break;   /* the sides have changed */ S0.push({t,f:P.f.map(q=>q.slice()),r:P.r.map(m=>[m.nm,m.p.slice()]),b:P.ball&&P.ball.slice(),l:P.lift||0}) }
           const spd=(get)=>{ let v=0, m=0, a=null, D=[]; S0.forEach(s=>{ const w=get(s); if(w&&a){ const e=dm(w,a.w); D.push(e/(s.t-a.t)); m+=e } if(w)a={w,t:s.t}; else a=null }); for(let i=2;i<D.length-2;i++)v=Math.max(v,(D[i-2]+D[i-1]+D[i]+D[i+1]+D[i+2])/5); return [v,m] };
-          const land=L[3], X=(land[0]-0.5)*MX, Y=(0.9-land[1])*MY, air=L[4]>0, hang=L[1]-L[0];
-          const k=o==='hr'?'hr':!air?'gb':G.air==='pop'?'pu':G.air==='line'||G.kind==='ld'?'ld':G.kind||(L[4]>=0.1?'fb':'ld');
+          const land=L[3], [X,Y]=xy(land), air=L[4]>0, hang=L[1]-L[0];
+          const k=G.kind?G.kind:o==='hr'?'hr':!air?'gb':G.air==='pop'?'pu':G.air==='line'||G.kind==='ld'?'ld':G.kind||(L[4]>=0.1?'fb':'ld');
           const bat=s=>{ const m=s.r.find(z=>z[0]===q.nm); return m&&m[1] }; let t1=null; if(G.bat&&G.bat.dest>=1){ for(const s of S0){ const w=bat(s); if(w&&dm(w,B1)<0.9){ t1=s.t; break } } }
           const fld=[]; for(let i=0;i<9;i++){ const [v,m]=spd(s=>s.f[i]); if(m>2)fld.push([i,+m.toFixed(1),G.fi===i?1:0,+v.toFixed(2)]) }
           const run=[]; const names=[...new Set(S0.flatMap(s=>s.r.map(z=>z[0])))].filter(n=>n&&n[0]!=='#'); names.forEach(n=>{ const [v,m]=spd(s=>{ const w=s.r.find(z=>z[0]===n); return w&&w[1] }); if(m>15)run.push([n===q.nm?1:0,+v.toFixed(2),+m.toFixed(0)]) });
-          const thr=G.legs.slice(1).filter(l=>!l[5]&&dm(l[2],l[3])>8).map(l=>+(dm(l[2],l[3])/(l[1]-l[0])).toFixed(1));
-          out.push({o:q.dp?'dp':q.sf?'sf':o,k,hang:+hang.toFixed(2),dist:+Math.hypot(X,Y).toFixed(1),top:+(L[4]*MX).toFixed(1),ang:+(Math.atan2(X,Y)*57.3).toFixed(1),t1,run,fld,thr,ev:G.ev||null,la:G.la==null?null:G.la,F:S0.length?S0[0].f.map(w=>[+((w[0]-0.5)*MX).toFixed(1),+((0.9-w[1])*MY).toFixed(1)]):null}) }) }) }
+          const thr=G.legs.slice(1).filter(l=>!l[5]&&dm(l[2],l[3])>8).map(l=>{ const D=dm(l[2],l[3]), s0=S0.find(s=>s.t>=l[0]); let w=-1, m=2.5; if(s0)s0.f.forEach((f,i)=>{ const e=dm(f,l[2]); if(e<m){ m=e; w=i } }); return [+(D/(l[1]-l[0])).toFixed(1),+D.toFixed(1),w,w>=0?att(FR[ROS[w]],'tha'):null] });
+          const me=BR.find(m=>m&&m.n===q.nm);
+          out.push({o:q.dp?'dp':q.sf?'sf':o,k,hang:+hang.toFixed(2),dist:+Math.hypot(X,Y).toFixed(1),top:+(L[4]*MX).toFixed(1),ang:+(Math.atan2(X,Y)*57.3).toFixed(1),t1,sp:me?att(me,'spd'):null,run,fld,thr,ev:G.ev||null,la:G.la==null?null:G.la,F:S0.length?S0[0].f.map(w=>xy(w).map(v=>+v.toFixed(1))):null}) }) }) }
     return out },[team,seed]); await p.close(); return R }
 module.exports={track,GAMES};
 if(require.main===module)(async()=>{ const b=await chromium.launch(), A=(await Promise.all(GAMES.map(g=>track(b,process.argv[2],g[0],g[1])))).flat(); await b.close(); if(process.argv[3])fs.writeFileSync(process.argv[3],JSON.stringify(A));
@@ -25,4 +27,4 @@ if(require.main===module)(async()=>{ const b=await chromium.launch(), A=(await P
   console.log(' batter to first, s',row(A.map(r=>r.t1)),'| singles',row(A.filter(r=>r.o==='s1').map(r=>r.t1)),'| outs',row(A.filter(r=>r.o==='out').map(r=>r.t1)));
   console.log(' runners top m/s: batter',row(A.flatMap(r=>r.run.filter(z=>z[0]&&z[2]>25).map(z=>z[1]))),'| others',row(A.flatMap(r=>r.run.filter(z=>!z[0]).map(z=>z[1]))));
   console.log(' outfielders top m/s',row(A.flatMap(r=>r.fld.filter(z=>z[0]>=6&&z[1]>10).map(z=>z[3]))),'| infielders',row(A.flatMap(r=>r.fld.filter(z=>z[0]<6&&z[0]>1&&z[1]>6).map(z=>z[3]))));
-  console.log(' throws m/s',row(A.flatMap(r=>r.thr)),'| spray',row(A.map(r=>r.ang))); [6,7,8].forEach(i=>console.log('  fielder '+i+' depth m',row(A.map(r=>r.F&&Math.hypot(...r.F[i]))))) })();
+  console.log(' throws m/s',row(A.flatMap(r=>r.thr.map(t=>t[0]))),'| spray',row(A.map(r=>r.ang))); [6,7,8].forEach(i=>console.log('  fielder '+i+' depth m',row(A.map(r=>r.F&&Math.hypot(...r.F[i]))))) })();

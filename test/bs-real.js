@@ -1,0 +1,24 @@
+/* Baseball's balls fly, its men run and throw, and its park is the size, as in the real thing (26 December 2026, Ian: "we should also make sure that's the case for all games"). Twelve games of the picture, every ball
+   put in play (tools/measure/bs-track.js, in metres on the ground of the 3D park), against the majors' own figures for 2026 (docs/REAL-MOVEMENT-DATA.md has the pages):
+     home to first 4.24 / 4.44 / 4.73 s at the quick tenth, the middle and the slow tenth (509 men); top speed 25.6 / 27.5 / 29.0 feet a second (567 men)
+     fly balls caught come down after about 4.5 / 5.5 / 6.5 s and home runs after 4.5 / 5.2 / 6.1 (worked out from 1,674 measured balls by the physics of flight, not timed); home runs go 369 / 402 / 430 feet
+     outfielders stand 297, 323 and 296 feet from the plate, the shortstop and second baseman 147; throws leave at 76 to 93 miles an hour by position
+     node test/bs-real.js [dist]     last line: MATCH or MISMATCH */
+const {chromium}=require('playwright'), path=require('path'), {track,GAMES}=require('../tools/measure/bs-track.js'), dist=process.argv[2]||path.join(__dirname,'..','dist');
+(async()=>{ const b=await chromium.launch(), A=(await Promise.all(GAMES.map(g=>track(b,dist,g[0],g[1])))).flat(); await b.close(); let bad=0; const ok=(c,t)=>{ console.log((c?'  ok   ':'  FAIL ')+t); if(!c)bad++ };
+  const pc=(a,q)=>{ a=a.filter(v=>v!=null).sort((x,y)=>x-y); return a.length?a[Math.min(a.length-1,Math.floor(q*a.length))]:NaN }, P=a=>[0.1,0.5,0.9].map(q=>pc(a,q)), f1=v=>v.toFixed(1), f2=v=>v.toFixed(2), FT=0.3048, sh=(a,f)=>P(a).map(f).join(' / ');
+  const corr=L=>{ const n=L.length, x=L.reduce((s,v)=>s+v[0],0)/n, y=L.reduce((s,v)=>s+v[1],0)/n; let a=0,c=0,d=0; L.forEach(v=>{ a+=(v[0]-x)*(v[1]-y); c+=(v[0]-x)**2; d+=(v[1]-y)**2 }); return d<1e-6?0:a/Math.sqrt(c*d) };
+  const near=(got,real,tol)=>got.every((v,i)=>Math.abs(v-real[i])<=tol);
+  ok(A.length>400,`${A.length} balls put in play`);
+  const T=A.filter(r=>r.k!=='hr').map(r=>r.t1).filter(v=>v!=null); ok(near(P(T),[4.24,4.44,4.73],0.2)&&pc(T,0.9)-pc(T,0.1)>0.3,`home to first in ${sh(T,f2)} s (real: 4.24 / 4.44 / 4.73)`);
+  const sp=A.filter(r=>r.k!=='hr'&&r.sp!=null&&r.t1!=null).map(r=>[r.sp,r.t1]); ok(corr(sp)<-0.75,`and it is his Speed that says how long: r ${f2(corr(sp))} over ${sp.length} (real, sprint speed to home-to-first: -0.87)`);
+  const run=A.flatMap(r=>r.run.map(z=>z[1])); ok(pc(run,0.999)<10,`the fastest a man goes round the bases: ${f1(pc(run,0.999)/FT)} feet a second (the quickest real one 30.5)`);
+  const fb=A.filter(r=>r.k==='fb').map(r=>r.hang), hr=A.filter(r=>r.k==='hr'); ok(pc(fb,0.5)>4.4&&pc(fb,0.5)<5.8&&pc(fb,0.9)-pc(fb,0.1)>1.4,`fly balls are up for ${sh(fb,f1)} s (real, modelled: 4.5 / 5.5 / 6.5)`);
+  ok(pc(hr.map(r=>r.hang),0.5)>4.6&&pc(hr.map(r=>r.hang),0.9)-pc(hr.map(r=>r.hang),0.1)>0.8,`home runs for ${sh(hr.map(r=>r.hang),f1)} s (real, modelled: 4.5 / 5.2 / 6.1)`); ok(near(P(hr.map(r=>r.dist/FT)),[369,402,430],30),`and they come down ${sh(hr.map(r=>r.dist/FT),v=>v.toFixed(0))} feet away, in the seats (real, to the ground: 369 / 402 / 430)`);
+  const top=k=>A.filter(r=>r.k===k).map(r=>r.top); ok(pc(top('fb'),0.9)-pc(top('fb'),0.1)>12,`the top of a fly ball: ${sh(top('fb'),f1)} m (real, modelled: 19 / 29 / 45)`); ok(pc(top('pu'),0.9)-pc(top('pu'),0.1)>12,`of a pop-up: ${sh(top('pu'),f1)} m, no two the same`);
+  const dep=i=>pc(A.map(r=>r.F&&Math.hypot(...r.F[i])),0.5)/FT; [[6,296.6,'left'],[7,323.1,'centre'],[8,295.5,'right']].forEach(([i,v,n])=>ok(Math.abs(dep(i)-v)<18,`the ${n} fielder stands ${dep(i).toFixed(0)} feet out (real: ${v.toFixed(0)})`)); ok(Math.abs(dep(3)-147.5)<14&&Math.abs(dep(4)-147.5)<14,`the second baseman and the shortstop ${dep(3).toFixed(0)} and ${dep(4).toFixed(0)} (real: 147)`);
+  const th=A.flatMap(r=>r.thr.filter(t=>t[1]>15&&t[2]>=2&&t[3]!=null)), G={}; th.forEach(t=>{ (G[t[2]]=G[t[2]]||[]).push(t) }); const mph=th.map(t=>t[0]/0.447); ok(pc(mph,0.9)-pc(mph,0.1)>6,`throws average ${sh(mph,f1)} mph over their way (one speed for all is what it was)`);
+  const dev=Object.values(G).filter(g=>g.length>=12).flatMap(g=>{ const m=g.reduce((s,t)=>s+t[0],0)/g.length, a=g.reduce((s,t)=>s+t[3],0)/g.length; return g.map(t=>[t[3]-a,t[0]-m]) }); ok(corr(dev)>0.3,`and the better arm at a position throws harder: r ${f2(corr(dev))} over ${dev.length}`);
+  const fl=A.flatMap(r=>r.fld.filter(z=>z[0]>1).map(z=>z[3])); ok(pc(fl,0.999)<9.6,`no fielder is asked to run faster than a man can: ${f1(Math.max(...fl)/FT)} feet a second at the most, ${f1(pc(fl,0.999)/FT)} at one in a thousand`);
+  const gb=A.filter(r=>r.k==='gb').length/A.length; console.log(`  grounders ${(100*gb).toFixed(0)}% of balls in play (real: 41; who hits what comes from the log and is not this test's)`);
+  console.log(bad?'MISMATCH '+bad+' of what real baseball does':'MATCH real baseball'); process.exit(bad?1:0) })();

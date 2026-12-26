@@ -75,3 +75,15 @@ As drawn, before and after (four games, `tools/measure/hk-track.js`, defencemen 
 | Out from the real pictures, men a part of the end | 0.337 | 0.228 |
 
 Still out: a defenceman goes over 20 mph about three times too often; when the puck is at the point the wall on its side is thin (0.45 of a man, really 1.1); the puck is too seldom behind the net or on the half wall.
+
+## Baseball's targets (read 26 December 2026; 2026 season unless said)
+Baseball Savant's public pages, as averages only (no names, ids or rows of its data are in this repo):
+- Top speed, 567 men, at one in ten / the middle / nine in ten: 25.6 / 27.5 / 29.0 feet a second (22.1 to 30.5). Home to first, 509 men: 4.24 / 4.44 / 4.73 s. 90 feet from a man's first step in 4.03 s, by fives: 0, .55, .87, 1.13, 1.37, 1.59,
+  1.8, 2.01, 2.2, 2.39, 2.58, 2.76, 2.94, 3.12, 3.3, 3.48, 3.65, 3.84, 4.03 (baseballsavant.mlb.com/leaderboard/sprint_speed, /leaderboard/running_splits).
+- Arms, miles an hour, middle: first 75.5, second 77.3, third 83.3, short 83.6, left 86.2, centre 87.2, right 88.6 (/leaderboard/arm-strength); catcher to second in 1.95 s (/leaderboard/poptime).
+- Where they stand, feet from the plate and degrees from centre: 1B 111.5 at 35, 2B 147.5 at 12.3, SS 147.5 at -11.6, 3B 118.9 at -31.4, LF 296.6 at -27.1, CF 323.1 at -0.2, RF 295.5 at 27.1 (/visuals/fielder-positioning-all).
+- Round the bases on a home run, 538 men: 21.4 / 23.6 / 26.6 s (/leaderboard/home-runs).
+- 3,094 balls in play from two windows, 21 to 22 July and 11 to 12 August 2026 (a sample, not the season): 41% on the ground, 28% flies, 23% liners, 7% pop-ups; exit speed, launch angle and feet at the middle: fly 93 / 36 / 318, liner
+  96 / 16 / 251, grounder 88 / -8, pop-up 78 / 66 / 133; home runs 98 / 104 / 108 mph and 369 / 402 / 430 feet.
+**Hang times and heights are modelled, not measured.** Drag, and lift by spin, after Alan Nathan (baseball.physics.illinois.edu/THT-Fly-Ball-Distances-Statcast.pdf and /spindown.pdf), spin by launch angle fitted to 1,674 of those balls: out by
+14 feet on average. Check: 103 mph at 27 degrees with 0 / 500 / 1,000 rpm goes 336 / 369 / 385 feet (Nathan: 336 / 368 / 386). It may hold flies up about 0.3 s too long.

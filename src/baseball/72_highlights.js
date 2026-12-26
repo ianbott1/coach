@@ -132,7 +132,21 @@ const HL_SPORT=(function(){
     const rv=kind==="end"?(how==="k"?0.62:how==="dp"?0.7:0.66):kind==="kk"?0.62:kind==="dp"?0.7:kind==="cs"?0.56:0.72;
     return {kind,how,on,panels,outs:e.outs,half:bat==="home"?"Bottom":"Top",gap:Math.abs(d.sh-d.sa),reveal:rv,dpTo:r()<0.5?4:3,fn,bno,legend,e,tm,nm:nm?String(nm).split(" ").slice(-1)[0]:"",hr,land,runners,n:e.n||1,inn:d.seg+1,base:3200,inks:hlKits(g.home,g.away).map(k=>k.fill),side:bat,text:"",arc,ft};
   }
-  function pitch(x,W,H){
+  /* the ground of the 3D park, in metres from the plate (26 December 2026: it was the map stretched over the ground, a park with its wall 290 feet away all round and 400 written on it). The dirt is the
+     rule book's: 95 feet round the middle of the mound; the grass is mown in stripes, the track is five metres wide, the wall stands where bsWall has it */
+  const BS_FLR=[234,145,130.5];   /* how wide and deep the painted ground is, and how far down it the plate is */
+  function parkFloor(x,W,H){ const u=W/BS_FLR[0], A=0.822 /* the lines go over the bags as they are placed */, ring=(k,a1)=>{ x.beginPath(); x.moveTo(0,0); const n=60; for(let i=0;i<=n;i++){ const a=-a1+2*a1*i/n, r=bsWall(a)+k; x.lineTo(Math.sin(a)*r,-Math.cos(a)*r) } x.closePath() }, disc=(X,Y,r,c)=>{ x.beginPath(); x.arc(X,Y,r,0,Math.PI*2); x.fillStyle=c; x.fill() }, D="#B98656";
+    const px=u, gr=(o)=>{ x.save(); x.scale(1/px,1/px); hlGrass(x,-W/2,-BS_FLR[2]*px,W,H,o); x.restore() }, sp=(X,Y,w,h,n,sd,al)=>{ x.save(); x.scale(1/px,1/px); hlSpeckle(x,X*px,Y*px,w*px,h*px,n,sd,al); x.restore() };
+    x.save(); x.translate(W/2,H*BS_FLR[2]/BS_FLR[1]); x.scale(u,u); gr({bands:16,base:"#2C7A37",alt:"#33873F",seed:31});
+    x.save(); x.beginPath(); x.rect(-117,-BS_FLR[2],234,BS_FLR[2]-66); x.clip(); ring(6,A+0.045); x.fillStyle="#1E2A36"; x.fill(); x.restore(); ring(0,A+0.045); x.fillStyle="#A9784C"; x.fill(); sp(-90,-124,180,124,2600,47,0.08);
+    x.save(); ring(-5,A+0.045); x.clip(); gr({bands:20,base:"#2C7A37",alt:"#33873F",seed:31}); x.fillStyle="rgba(0,0,0,.05)"; for(let i=0;i<20;i+=2)x.fillRect(-117,-BS_FLR[2]+i*7.25,234,7.25); x.restore();
+    x.save(); x.beginPath(); x.moveTo(0,3); x.lineTo(-64.4,-57); x.lineTo(0,-70); x.lineTo(64.4,-57); x.closePath(); x.clip(); disc(0,-18.44,28.96,D); sp(-30,-48,60,50,1500,41,0.12); x.restore();
+    x.save(); x.beginPath(); [[0,-3.4],[16.2,-19.4],[0,-35.4],[-16.2,-19.4]].forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])); x.closePath(); x.clip(); gr({bands:22,vertical:false,base:"#2E7E39",alt:"#358B41",seed:33}); x.restore();
+    BASES.slice(1,4).forEach(b=>{ const p=bsXY(b); disc(p[0]*0.985,-p[1],3.6,D) }); disc(0,-18.63,2.74,"#C08E5E"); x.fillStyle="#F4F1E8"; x.fillRect(-0.3,-18.7,0.6,0.15); disc(0,0,5.6,D); sp(-5,-5,10,10,220,43,0.1);
+    x.strokeStyle="rgba(244,241,232,.95)"; x.lineWidth=0.1; [-1,1].forEach(s=>{ const r=bsWall(A); x.beginPath(); x.moveTo(s*0.2,-0.2); x.lineTo(s*Math.sin(A)*r,-Math.cos(A)*r); x.stroke(); x.strokeRect(s>0?0.35:-1.55,-0.9,1.2,1.8) });
+    x.fillStyle="#F4F1E8"; BASES.slice(1,4).forEach(b=>{ const p=bsXY(b); x.save(); x.translate(p[0],-p[1]); x.rotate(Math.PI/4); x.fillRect(-0.23,-0.23,0.46,0.46); x.restore() });
+    x.beginPath(); x.moveTo(-0.22,-0.22); x.lineTo(0.22,-0.22); x.lineTo(0.22,0); x.lineTo(0,0.22); x.lineTo(-0.22,0); x.closePath(); x.fill(); x.restore() }
+  function pitch(x,W,H){ if(M3.paint){ parkFloor(x,W,H); return }
     const bg=x.createLinearGradient(0,0,0,H); bg.addColorStop(0,"#121722"); bg.addColorStop(1,"#0D1118"); x.fillStyle=bg; x.fillRect(0,0,W,H);
     const P=(a,b)=>[a*W,b*H], [hx,hy]=P(HOME[0],HOME[1]), R=H*0.86, a0=-Math.PI/2-0.82, a1=-Math.PI/2+0.82;
     const fan=(rad)=>{ x.beginPath(); x.moveTo(hx,hy); x.arc(hx,hy,rad,a0,a1); x.closePath() };
@@ -148,7 +162,7 @@ const HL_SPORT=(function(){
     [[a0+0.06,"330"],[-Math.PI/2-0.42,"375"],[-Math.PI/2,"400"],[-Math.PI/2+0.42,"375"],[a1-0.06,"330"]].forEach(([a,tx])=>x.fillText(tx,hx+Math.cos(a)*R*1.018,hy+Math.sin(a)*R*1.018));
     // the infield dirt: the arc behind the bases, then the grass diamond inside it
     const base=[[0.5,0.9],[0.62,0.72],[0.5,0.54],[0.38,0.72]].map(([a,b])=>P(a,b));
-    x.save(); x.beginPath(); x.moveTo(hx,hy); x.arc(hx,hy,H*0.37,-Math.PI/2-0.82,-Math.PI/2+0.82); x.closePath(); x.clip();
+    x.save(); x.beginPath(); x.moveTo(hx,hy); x.arc(hx,hy,H*0.6,-Math.PI/2-0.82,-Math.PI/2+0.82); x.closePath(); x.clip(); x.beginPath(); x.arc(W*0.5,H*0.722,H*0.28,0,Math.PI*2); x.moveTo(hx,hy); x.arc(hx,hy,H*0.18,0,Math.PI*2); x.clip();
     x.fillStyle="#B98656"; x.fillRect(0,0,W,H); hlSpeckle(x,0,0,W,H,Math.round(W*H/30),41,0.12); x.restore();
     const sq=0.065; x.beginPath(); [[0.5,0.9-sq],[0.62-sq,0.72],[0.5,0.54+sq],[0.38+sq,0.72]].map(([a,b])=>P(a,b)).forEach(([px,py],i)=>i?x.lineTo(px,py):x.moveTo(px,py)); x.closePath();
     x.save(); x.clip(); hlGrass(x,0,0,W,H,{bands:8,vertical:false,base:"#2E7E39",alt:"#358B41",seed:33}); x.restore();
@@ -184,12 +198,43 @@ const HL_SPORT=(function(){
      clock is 15 to 20: the wait is the one thing not in real time). Distances in metres (BS_MX, BS_MY: the field's
      width and depth in metres; the bases 27.4 m apart). */
   const BS_MX=167, BS_MY=103.5, BS_DW=6, BS_WIND=0.8, BS_SET=1.5, BS_CHANGE=10, BS_PEN=16, BS_VCAP=9.5;
-  const V_RUN=7.2, V_FLD=7.5, V_THR=33, V_GB=26, BASE_M=27.4, T_BAT1=4.3;
+  const V_RUN=8.35, BASE_M=27.4;
   const PLATE=[0.5,0.905], MOUND=[0.5,0.72], MITT=[0.5,0.93];
-  const bsM=(a,b)=>Math.hypot((b[0]-a[0])*BS_MX,(b[1]-a[1])*BS_MY);
-  const bsL=(a,b,t)=>{ t=Math.max(0,Math.min(1,t)); return [hlLerp(a[0],b[0],t),hlLerp(a[1],b[1],t)] };
+  /* 26 December 2026: the park at its real size. The plot (0 to 1 each way) stays the map it was, true to scale out to 50 m from the plate; past that it is drawn in, and these two
+     turn a spot on it into metres from the plate (across, out) and back. The wall is where its own signs say: 330 feet down the lines, 375 in the gaps, 400 in centre */
+  const BS_R0=50, BS_RW=88.5, bsWall=a=>100.6+21.3*(Math.abs(a)<Math.PI/4?Math.cos(2*a):0);
+  const bsXY=p=>{ const x=(p[0]-0.5)*BS_MX, y=(0.9-p[1])*BS_MY, r=Math.hypot(x,y); if(r<=BS_R0)return [x,y]; const k=(BS_R0+(r-BS_R0)*(bsWall(Math.atan2(x,y))-BS_R0)/(BS_RW-BS_R0))/r; return [x*k,y*k] };
+  const bsPt=(x,y)=>{ const r=Math.hypot(x,y); if(r>BS_R0){ const k=(BS_R0+(r-BS_R0)*(BS_RW-BS_R0)/(bsWall(Math.atan2(x,y))-BS_R0))/r; x*=k; y*=k } return [0.5+x/BS_MX,0.9-y/BS_MY] };
+  const bsM=(a,b)=>{ const p=bsXY(a), q=bsXY(b); return Math.hypot(q[0]-p[0],q[1]-p[1]) };
+  const bsL=(a,b,t)=>{ t=Math.max(0,Math.min(1,t)); const p=bsXY(a), q=bsXY(b); return bsPt(hlLerp(p[0],q[0],t),hlLerp(p[1],q[1],t)) };
   const bsTo=(a,b,m)=>{ const D=bsM(a,b); return D<1e-6?a.slice():bsL(a,b,m/D) };   // m metres from a toward b
-  const bsPol=(ang,dist)=>[0.5+Math.sin(ang)*dist*0.62, 0.9-Math.cos(ang)*dist*0.78];
+  const bsPo=(ang,r)=>bsPt(Math.sin(ang)*r,Math.cos(ang)*r), bsAng=p=>{ const q=bsXY(p); return Math.atan2(q[0],q[1]) }, bsRad=p=>{ const q=bsXY(p); return Math.hypot(q[0],q[1]) };
+  /* a ball off the bat, as physics has it: gravity, the air's drag, and the lift its backspin gives it (more of it the higher it is hit). Fitted to 1,674 real balls and to Alan Nathan's
+     figures (docs/REAL-MOVEMENT-DATA.md). ev miles an hour, la degrees; how far it has gone and how high it is every fiftieth of a second */
+  const BS_SPN=[[8,-154],[17,535],[28,1482],[42,3172],[65,2957]], bsFlyC=new Map();
+  function bsFly(ev,la){ const key=Math.round(ev*10)+"|"+Math.round(la*10); let F=bsFlyC.get(key); if(F)return F; let sp=BS_SPN[0][1]; for(let i=0;i<4;i++){ const a=BS_SPN[i], b=BS_SPN[i+1]; if(la>=a[0])sp=a[1]+(b[1]-a[1])*Math.min(1,(la-a[0])/(b[0]-a[0])) }
+    const w=Math.abs(sp)*0.003833, sg=sp<0?-1:1, v=ev*0.44704, a=la*Math.PI/180, K=0.0175, dt=0.02; let vx=v*Math.cos(a), vy=v*Math.sin(a), x=0, y=0.9; const X=[0], Y=[0.9]; let top=0.9;
+    for(let i=0;i<500&&y>0;i++){ const s=Math.hypot(vx,vy), q=w/Math.max(5,s), cl=sg*q/(0.4+2.32*q), cd=0.384+0.126*Math.min(q,0.6), ax=-K*s*(cd*vx+cl*vy), ay=-9.81-K*s*(cd*vy-cl*vx); x+=vx*dt+ax*dt*dt/2; y+=vy*dt+ay*dt*dt/2; vx+=ax*dt; vy+=ay*dt; X.push(x); Y.push(Math.max(0,y)); if(y>top)top=y }
+    F={ev,la,dt,X,Y,top,T:(X.length-1)*dt,D:x}; if(bsFlyC.size>1500)bsFlyC.clear(); bsFlyC.set(key,F); return F }
+  const bsDown=(F,h)=>{ let i=F.Y.length-1; while(i>1&&F.Y[i-1]<h)i--; return i };   // the picture it comes down to h metres in
+  const bsHt=(F,r)=>{ let i=0; while(i<F.X.length-1&&F.X[i]<r)i++; return F.X[i]<r?-1:F.Y[i] };   // how high it is r metres out
+  const bsAim=(r,la,h)=>{ let a=30, b=122; for(let i=0;i<13;i++){ const m=(a+b)/2, F=bsFly(m,la); if(F.X[bsDown(F,h)]<r)a=m; else b=m } return bsFly((a+b)/2,la) };   // how hard it has to be hit to come down r metres out
+  const bsHit=(r,la,h,mx)=>{ let F=bsAim(r,la,h); for(let k=0;k<20&&F.ev>(mx||112);k++){ la+=la>32?-2:1; F=bsAim(r,la,h) } return F };   // the same, hit no harder than men hit it: a flatter or a loftier one instead
+  const bsLow=(ev,r,h)=>{ let a=-3, b=22; for(let i=0;i<9;i++){ const m=(a+b)/2; if(bsHt(bsFly(ev,m),r)<h)a=m; else b=m } return bsFly(ev,(a+b)/2) };   // a liner that is h metres up when it gets to a man r metres out
+  /* men on their feet: up to speed in a second or so. A runner's way to a base is the majors' own split times (90 feet in 4.03 s from his first step); a fielder gets going, runs, and pulls up under it */
+  const BS_TAU=0.78, bsGone=(u,v)=>u<=0?0:v*(u-BS_TAU*(1-Math.exp(-u/BS_TAU))), bsDur=(D,v)=>{ let u=D/v+BS_TAU; for(let i=0;i<7;i++)u=D/v+BS_TAU*(1-Math.exp(-u/BS_TAU)); return u };
+  const bsRunT=(D,v,st)=>{ const c=v*v/12+(st?v*v/14:0); return D>=c?D/v+v/12+(st?v/14:0):st?Math.sqrt(2*D/(1/6+1/7))*(1/6+1/7):Math.sqrt(D/3) };
+  const bsRunD=(D,v,st,u)=>{ if(u<=0)return 0; const T=bsRunT(D,v,st); if(u>=T)return D; const p=D>=v*v/12+(st?v*v/14:0)?v:st?Math.sqrt(2*D/(1/6+1/7)):1e9; if(u<p/6)return 3*u*u; if(st&&u>T-p/7)return D-3.5*(T-u)*(T-u); return p*p/12+p*(u-p/6) };
+  const bsNeed=(D,T,st)=>{ let a=0.3, b=14; if(bsRunT(D,b,st)>T)return b; for(let i=0;i<14;i++){ const m=(a+b)/2; if(bsRunT(D,m,st)>T)a=m; else b=m } return b };   // the pace that gets him there in T seconds
+  /* what each of them has: a runner's top speed from his Speed (the majors' 25.6, 27.5 and 29.0 feet a second at one man in ten, the middle and nine in ten), an arm from his arm (Throwing arm; a catcher's Arm) at the
+     average for the position he plays, a jump from his Range and his Routes */
+  const bsFt=(a,nm)=>{ const s=a&&a.spd!=null?27.5+(a.spd-58)*0.21:{burn:29.6,fast:28.5,avg:27.3}[bsSpeed(nm,a)[2]]||25.6; return Math.max(22.4,Math.min(30.5,s))*0.3048 };
+  const BS_ARMS=[84,82.7,75.8,77.8,84.3,83.3,86,87.3,88.4], BS_ROS=[9,0,1,2,4,3,5,6,7];
+  function bsCrew(q){ const g=typeof live!=="undefined"&&live&&live.g, K=bsCrew.c||(bsCrew.c=new WeakMap()); if(!g||typeof SEA==="undefined"||!SEA||!SEA.roster)return {run:()=>8.35,f:BS_ARMS.map(m=>({v:8.35,re:0.42,arm:m*0.447}))}; let C=K.get(g); if(!C)K.set(g,C={});
+    if(C[q.s])return C[q.s]; const bt=q.s===0?g.home:g.away, ft=q.s===0?g.away:g.home, BR=SEA.roster[bt]||[], FR=SEA.roster[ft]||[], V={}, at=m=>{ try{ return m?attrOf(m):null }catch(e){ return null } }, hb=(()=>{ try{ return hurtSet(ft) }catch(e){ return new Set() } })();
+    return C[q.s]={run:nm=>V[nm]||(V[nm]=bsFt(at(BR.find(p=>p&&p.n===nm)),nm)), f:BS_ROS.map((r,i)=>{ const m=FR[i&&hb.has(r)?BK(r):r], a=at(m)||{}, n=(k,d)=>a[k]!=null?a[k]:d; return {v:i?bsFt(a,m&&m.n):7.6, re:Math.max(0.2,(i>5?0.46:0.3)-(n("rng",58)-58)*0.005-(i>5?(n("rte",58)-58)*0.005:0)), arm:(BS_ARMS[i]+(i?n("tha",n("arm",58))-58:0)*0.4)*0.447} })} }
+  const bsThrT=(d,v0)=>(Math.exp(0.006*d)-1)/(0.006*v0);   // a throw slows on its way: d metres, let go at v0 a second
+  const bsPc=(u,a,b,c)=>u<0.5?a+(b-a)*(u-0.1)/0.4:b+(c-b)*(u-0.5)/0.4;   // the value a share u of the way through a spread known at 10, 50 and 90 in a hundred
   // a pitch's kind from the at-bat's hash: about a third break (a slider or a curve: slower, bending), the rest straight
   const bsBreak=(z,j)=>{ const h=(z>>>((j*5+3)%27))&15; return h<5?(h&1?1:-1):0 };
   const bsFlight=(br,P)=>P&&P.mph?Math.max(0.39,Math.min(0.56,41.1/P.mph)):br?0.52:0.43;   /* 55 feet at nine tenths of the speed on the card: a 98 mph fastball is on him in 0.42 s, a 76 mph curve in 0.54 */
@@ -208,95 +253,110 @@ const HL_SPORT=(function(){
      gets where, and when it's decided (tEnd: the banner, the outs and the score) */
   /* what the picture shows of an out (a pop-up, a liner, and to whom): in games watched in 3D now, everywhere from engine 60 */
   const bsReal=()=>(typeof ENGINE_V!=="undefined"&&ENGINE_V>=60)||(typeof m3Flat==="function"&&!m3Flat()), BS_TO=["the mound","the catcher","first","second","short","third","left","center","right"];
-  function bsGeom(q,z,on){ const rr=mulberry32((z^0x51ED27)>>>0), o=q.o, G={o,tEnd:0.3,tDur:2.6,legs:[],fl:{},run:[],bat:null};
+  function bsGeom(q,z,on){ const rr=mulberry32((z^0x51ED27)>>>0), o=q.o, G={o,tEnd:0.3,tDur:2.6,legs:[],fl:{},run:[],bat:null}, hh=k=>((strHash(z+"|fl|"+k)>>>0)%10007)/10007, W=bsCrew(q), Wf=W.f, vb=W.run(q.nm);
     const post=q.post||[null,null,null], pre=q.pre||on||[null,null,null], postAt=nm=>{ const j=post.indexOf(nm); return j>=0?j+1:-1 };
     const hitN=o==="s1"?1:o==="s2"?2:o==="s3"?3:o==="hr"?4:0;
-    // the ball's path: legs [t0,t1,from,to,lift (a share of the field's height at the top),bounce]
-    const leg=(t0,t1,a,b,lift,bn)=>{ G.legs.push([t0,t1,a.slice(),b.slice(),lift||0,bn||0]); return t1 };
-    const fmove=(i,t0,t1,a,b)=>{ (G.fl[i]=G.fl[i]||[]).push([t0,t1,a.slice(),b.slice()]) };
-    const thr=(t0,a,b,lift)=>{ const t1=t0+Math.max(0.25,bsM(a,b)/V_THR); leg(t0,t1,a,b,lift==null?Math.min(0.04,bsM(a,b)/2400):lift); return t1 };
-    const B=k=>BASES[k];
+    // the ball's path: legs [t0,t1,from,to,lift (a share of the field's height at the top),bounce,flight,slowing]
+    const leg=(t0,t1,a,b,lift,bn,fl,sl)=>{ G.legs.push([t0,t1,a.slice(),b.slice(),lift||0,bn||0,fl||null,sl||0]); return t1 };
+    /* a man's run [t0,t1,from,to,pace,pulls up]: at t1 he is there. mv: at the pace that takes (never less than lo of his best); go: at a pace of his own */
+    const mv=(i,t0,t1,a,b,st,lo)=>{ const D=bsM(a,b); if(D<0.05)return t1; const v=Math.max(bsNeed(D,Math.max(0.05,t1-t0),st),(lo||0)*Wf[i].v), t2=t0+bsRunT(D,v,st); (G.fl[i]=G.fl[i]||[]).push([t0,t2,a.slice(),b.slice(),v,st]); return t2 };
+    const fmove=(i,t0,t1,a,b)=>{ mv(i,t0,t1,a,b,1) };
+    const reach=(i,T)=>{ let a=0, b=60; for(let k=0;k<12;k++){ const m=(a+b)/2; if(bsRunT(m,Wf[i].v*0.97,1)>T)b=m; else a=m } return a };   // how far he gets, pulling up, in T seconds
+    const air=(F,ang,h,t1)=>{ const n=bsDown(F,h), P=bsPo(ang,F.X[n]); G.ev=F.ev; G.la=F.la; G.top=F.top; leg(0,n*F.dt,PLATE,P,Math.max(0.026,F.top/BS_MX),0,{X:F.X,Y:F.Y,n}); return P };
+    const thr=(t0,i,a,b,share)=>{ const d=bsM(a,b), T=Math.max(0.2,bsThrT(d,Wf[i].arm*(share||1))); return leg(t0,t0+T,a,b,Math.max(0.004,9.81*T*T/8/BS_MX)) };
+    const thrT=(i,a,b)=>Math.max(0.2,bsThrT(bsM(a,b),Wf[i].arm));
+    const B=k=>BASES[k], Go=bsBatGo({t0:0,v:vb,dest:1}), tB1=Go.at(1);
     const coverOf=(base,fi)=>base===1?(fi===2?0:2):base===2?(fi===4?3:4):base===3?(fi===5?4:5):1;
     // the runners: where the log put each one (a base, home, or out); out ones are put out at the play's out time
     let toScore=q.runs-(o==="hr"?1:0); const R=[];
     [2,1,0].forEach(i=>{ const nm=pre[i]; if(!nm)return; let dest=postAt(nm); if(dest<0){ if(toScore>0){ dest=4; toScore-- } else dest=-1 } R.push({nm,from:i+1,dest}) });
-    const bd=o==="hr"?4:postAt(q.nm);
-    const runFrom=(r,t0,v)=>{ r.t0=t0; r.v=v||V_RUN };
+    const bd=o==="hr"?4:postAt(q.nm), of=a=>a<-0.236?6:a>0.236?8:7;
+    const runFrom=(r,t0,v)=>{ r.t0=t0; r.v=v||W.run(r.nm) }, tAt=(r,n)=>bsBaseAt(r,n);
+    /* where a man can get to a ball that is rolling along a line: r(t) metres out from t0 on, slowing at 4.5 */
+    const roll=(i,ang,r0,t0,u0)=>{ const stop=u0/4.5, lim=bsWall(ang)-1.5; for(let t=t0;t<t0+12;t+=0.05){ const u=Math.min(stop,t-t0), r=Math.min(lim,r0+u0*u-2.25*u*u); if(r>44&&Wf[i].re+bsRunT(bsM(F[i],bsPo(ang,r)),Wf[i].v*0.95,1)<=t)return {t,r} } return {t:t0+stop,r:Math.min(lim,r0+u0*stop/2)} };
+    const slow=(D,T)=>Math.max(0,Math.min(0.92,2.25*T*T/Math.max(1,D)));   // how much a ball slows over a roll of D metres and T seconds
     if(o==="k"){ G.tEnd=0.2; G.tDur=2.6; R.forEach(r=>{ r.dest=r.from; r.hold=1 }); G.bat={stay:1.8} }
-    else if(o==="bb"||o==="hbp"){ G.tEnd=0.4; const tt=BASE_M/4.2; G.tDur=0.6+tt+0.8; R.forEach(r=>{ if(r.dest>r.from)runFrom(r,0.6,4.2); else r.hold=1 }); G.bat={from:0,dest:1,t0:0.6,v:4.2} }
-    else if(o==="hr"){ const ang=(-0.75+rr()*1.5)*0.72, far=bsPol(ang,1.12), th=4.2; leg(0,th,PLATE,far,0.17);
-      const fi=far[0]<0.4?6:far[0]>0.6?8:7; fmove(fi,0.3,3.6,F[fi],bsPol(ang,0.96)); G.tEnd=th;
-      R.forEach(r=>runFrom(r,0.8,6)); G.bat={from:0,dest:4,t0:0.8,v:6}; G.tDur=0.8+4*BASE_M/6+3.6 }   // the last of it is the greeting at the plate
+    else if(o==="bb"||o==="hbp"){ G.tEnd=0.4; G.bat={from:0,dest:1,t0:0.6,v:4.2}; G.tDur=bsBatGo(G.bat).at(1)+0.8; R.forEach(r=>{ if(r.dest>r.from)runFrom(r,0.6,4.2); else r.hold=1 }) }
+    else if(o==="hr"){ let ang=(-0.75+rr()*1.5)*0.72; const ft=365+strHash(String(q.nm)+"|"+q.h+"|"+q.a)%75, D=ft*0.3048, c=(D-107)/21.3; if(Math.cos(2*ang)>c)ang=(ang<0?-1:1)*Math.min(0.755,Math.acos(Math.max(-0.05,Math.min(1,c)))/2);   /* a short one is down the line: it has to go over the wall */
+      const f=bsAim(D,bsPc(hh("la"),24,29,36),0), wl=bsWall(ang), seat=x=>x<wl+3.6?0:1.9+(x-wl-3.6)*0.6; let n=f.X.length-1; while(n>5&&f.Y[n-1]<=seat(f.X[n-1]))n--;
+      const th=n*f.dt, P=bsPo(ang,f.X[n]), fi=of(ang), tv=Math.max(4.25,Math.min(5.5,4.88+(vb/0.3048-27.5)*0.16)); G.ev=f.ev; G.la=f.la; G.top=f.top; G.kind="hr"; G.ft=ft; G.h1=f.Y[n]; leg(0,th,PLATE,P,f.top/BS_MX,0,{X:f.X,Y:f.Y,n});
+      { const W0=bsPo(ang,wl-1.6), D0=bsM(F[fi],W0), m=reach(fi,th-0.3-Wf[fi].re); mv(fi,Wf[fi].re,th-0.3,F[fi],D0>m?bsTo(F[fi],W0,m):W0,1) } G.tEnd=th;
+      G.bat={from:0,dest:4,t0:0,v:tv}; G.tA=bsBatGo(G.bat).at(4); R.forEach(r=>runFrom(r,0.6,tv)); G.tDur=G.tA+3.6 }   // the last of it is the greeting at the plate
     else if(hitN>1){ /* 23 December 2026 (Ian: "on a triple it doesn't actually look like a triple ... the outfield had it before he was even close to second. Same for some doubles"): the ball was
          back in four seconds before he got to second and eight before third. It goes into a gap or down a line now, past the man going for it, to the wall or off it; he runs it down, the relay
          comes in, and it is there just after the batter is. A man coming all the way round behind it draws the throw home */
-      const tri=hitN===3, d3=typeof m3Flat==="function"&&!m3Flat(), sd=tri?(rr()<0.72?1:-1):(rr()<0.5?1:-1), line=rr()<(tri?0.25:0.35), ang=sd*(line?0.6+rr()*0.08:0.25+rr()*0.17), dir=Math.hypot(Math.sin(ang)*0.62*BS_MX,Math.cos(ang)*0.78*BS_MY), wl=d3?88.5/dir:0.965;
-      const off=tri||rr()<0.45, land=(tri?0.8:0.76)+rr()*0.09, Lp=bsPol(ang,wl*land), tb=bsM(PLATE,Lp)/25, tB=hitN*BASE_M/V_RUN, tT=tB+0.3+rr()*0.5;
-      let Wp=null, Q; if(off){ Wp=bsPol(ang,wl); const a2=ang-sd*(line?0.1:-0.07)*(1+rr()*0.5); Q=bsPol(a2,wl-(tri?9:5)/dir) } else Q=bsPol(ang,wl-(1.5+rr()*4)/dir);
-      const fi=[6,7,8].sort((a,b)=>bsM(F[a],Q)-bsM(F[b],Q))[0], T=B(hitN), cut=bsL(T,Q,tri?0.5:0.42), cm=Q[0]>0.5?3:4;
-      const tR=tT-bsM(cut,T)/V_THR, tC=tR-0.45, tF=Math.max(tb+0.9,tC-bsM(Q,cut)/V_THR-0.4); G.tF=tF;
-      leg(0,tb,PLATE,Lp,0.075,0); if(Wp){ const tw=Math.min(tb+bsM(Lp,Wp)/12,tF-0.6); leg(tb,tw,Lp,Wp,0,1); leg(tw,tF,Wp,Q,0,1) } else leg(tb,tF,Lp,Q,0,1);
+      const tri=hitN===3, sd=tri?(rr()<0.72?1:-1):(rr()<0.5?1:-1), line=rr()<(tri?0.25:0.35), ang=sd*(line?0.66+rr()*0.09:0.2+rr()*0.12), wl=bsWall(ang), off=tri||rr()<0.45, fi=of(ang); G.kind="ld";
+      let la=tri?bsPc(hh("la"),14,20,29):bsPc(hh("la"),9,15,23), Lr=wl*((off?0.8:0.7)+rr()*0.1), f=bsAim(Lr,la,0); for(let k=0;k<14;k++){ const T=f.T, dd=bsM(F[fi],bsPo(ang,f.D)); if(f.ev<=112&&Wf[fi].re+bsRunT(dd,Wf[fi].v,0)>T+0.12)break; if(f.ev>112)Lr-=2.5; else la=Math.max(7,la-1.2); if(k>8)Lr-=2; f=bsAim(Lr,la,0) }
+      if(f.la>21)G.kind="fb"; const Lp=air(f,ang,0), tb=G.legs[0][1], u0=0.52*(f.X[f.X.length-1]-f.X[f.X.length-6])/0.1, Bt={from:0,dest:hitN,t0:0,v:vb,round:1}, tB=bsBatGo(Bt).at(hitN);
+      let Wp=null, Q, tQ; if(off){ Wp=bsPo(ang,wl-0.4); const a2=ang-sd*(line?0.1:-0.07)*(1+rr()*0.5); Q=bsPo(a2,wl-(tri?9:5)); tQ=tb+bsM(Lp,Wp)/Math.max(6,u0*0.75)+bsM(Wp,Q)/4 } else { Q=bsPo(ang,wl-(2+rr()*7)); tQ=tb+bsM(Lp,Q)/Math.max(5,u0*0.6) }
+      const T=B(hitN), cut=bsL(T,Q,tri?0.5:0.42), cm=Q[0]>0.5?3:4, D=bsM(F[fi],Q), w1=thrT(fi,Q,cut), w2=thrT(cm,cut,T); let tF=Math.max(tQ,Wf[fi].re+bsRunT(D,Wf[fi].v*0.95,1)+0.1); const late=tB+0.3+rr()*0.5-(tF+0.95+w1+0.55+w2); if(late>0)tF+=late; G.tF=tF;
+      if(Wp){ const tw=Math.min(tb+bsM(Lp,Wp)/Math.max(6,u0*0.75),tF-0.6); leg(tb,tw,Lp,Wp,0,1,null,0.25); leg(tw,tF,Wp,Q,0,1,null,0.8) } else leg(tb,tF,Lp,Q,0,1,null,0.85);
       /* his way to it: he cuts for the ball where it might be stopped, it is by him, and he goes back after it; how far he goes for it is what makes him get there when he does, at a run */
-      { const want=6.7*(tF-0.2); let bp=null, bv=1e9; for(let u=0.6;u<=1;u+=0.04){ const P=bsPol(ang,wl*u), v=Math.abs(bsM(F[fi],P)+bsM(P,Q)-want); if(v<bv){ bv=v; bp=P } } const L1=bsM(F[fi],bp), L2=bsM(bp,Q), D=bsM(F[fi],Q);
-        if(D>=want||L2<1.5)fmove(fi,0.1,tF,F[fi],Q); else { const tm=0.2+(tF-0.2)*L1/(L1+L2); fmove(fi,0.2,tm,F[fi],bp); fmove(fi,tm,tF,bp,Q) } }
-      fmove(cm,0.4,Math.max(2,Math.min(tF-0.3,0.4+bsM(F[cm],cut)/5.4)),F[cm],cut); if(!tri){ const o2=cm===3?4:3; fmove(o2,0.4,0.4+bsM(F[o2],B(2))/4.4,F[o2],B(2)) }
-      R.forEach(r=>{ if(r.dest>r.from)runFrom(r,0,V_RUN); else r.hold=1 });
-      const tc=thr(tF+0.4,Q,cut,0.03), tS=Math.max(-1,...R.filter(r=>r.dest===4).map(r=>(3.8-r.from)*BASE_M/V_RUN)); let tA; if(tS>tB+0.4){ const w=bsM(cut,MITT)/V_THR; tA=Math.max(tc+0.45+w,tS+0.3); leg(tA-w,tA,cut,MITT,0.03) } else { tA=Math.max(tT,tc+0.4+bsM(cut,T)/V_THR); leg(tA-bsM(cut,T)/V_THR,tA,cut,T,0.02) }
-      G.bat={from:0,dest:hitN,t0:0,v:V_RUN,round:1}; G.tEnd=tB; G.tDur=Math.max(tA+1.4,tB+1.4) }
-    else if(hitN){ // a hit: the ball through or over the infield, the outfielder runs it down where it gets to, the throw back in
-      const ang=(-0.75+rr()*1.5)*0.72, d0=hitN===1?0.5+rr()*0.12:hitN===2?0.8:0.9, Lp=bsPol(ang,d0), fi=Lp[0]<0.4?6:Lp[0]>0.6?8:7;
-      const air=hitN>1||rr()<0.5, vb=air?30:24, tb=bsM(PLATE,Lp)/vb, vr=hitN>1?9:6;
-      leg(0,tb,PLATE,Lp,air?(hitN>1?0.06:0.03):0,air?0:1);
-      // where he gets to it: along the ray past the landing point, the ball rolling on at vr m/s
-      let dq=d0, tF=tb; for(let it=0;it<4;it++){ const Q=bsPol(ang,dq), tf=bsM(F[fi],Q)/V_FLD; if(tf<=tF+0.05)break; const roll=Math.min(0.97-d0,(tf-tb)*vr/BS_MY/0.78); dq=d0+Math.max(0,roll); tF=tb+bsM(Lp,bsPol(ang,dq))/vr }
-      const Q=bsPol(ang,dq), tf=bsM(F[fi],Q)/V_FLD; tF=Math.max(tF,tf)+0.2; if(dq>d0)leg(tb,tF,Lp,Q,0,1);
-      fmove(fi,0,tF,F[fi],Q);
-      const cut=hitN===1?B(2):bsL(B(2),Q,0.35), cm=Lp[0]>0.55?3:4; fmove(cm,0.4,Math.max(2,tF-0.3),F[cm],cut);
-      G.tF=tF; let tA=thr(tF+0.35,Q,cut);
-      R.forEach(r=>{ if(r.dest>r.from)runFrom(r,0,V_RUN); else r.hold=1 });
+      { const re=Wf[fi].re, v=Wf[fi].v*0.92, av=tF-0.1-re; let bp=null, bv=1e9, t1=0; for(let u=0.6;u<=1;u+=0.04){ const P=bsPo(ang,(wl-2)*u), a=bsRunT(bsM(F[fi],P),v,0), T=a+bsRunT(bsM(P,Q),v,1); if(T<=av&&av-T<bv){ bv=av-T; bp=P; t1=a } }   // the turn costs him his speed, and the time is counted at his own
+        if(!bp||bsM(bp,Q)<1.5)mv(fi,re,tF-0.1,F[fi],Q,1); else { const k=av/(av-bv); mv(fi,re,re+t1*k,F[fi],bp,0); mv(fi,re+t1*k,tF-0.1,bp,Q,1) } }
+      mv(cm,0.4,Math.max(2.4,tF-0.3),F[cm],cut,1,0.7); if(!tri){ const o2=cm===3?4:3; mv(o2,0.4,3.4,F[o2],B(2),1,0.6) }
+      R.forEach(r=>{ if(r.dest>r.from)runFrom(r,0.1); else r.hold=1 });
+      const tc=thr(tF+0.95,fi,Q,cut), tS=Math.max(-1,...R.filter(r=>r.dest===4).map(r=>tAt(r,4))); let tA; const E=tS>tB+0.4?MITT:T, w=thrT(cm,cut,E); tA=Math.max(tc+0.55+w,E===T?0:tS+0.3); thr(tA-w,cm,cut,E);
+      G.bat=Bt; G.tEnd=tB; G.tDur=Math.max(tA+1.4,tB+1.4) }
+    else if(hitN){ // a single: the ball through or over the infield, the outfielder runs it down where it gets to, the throw back in
+      let ang=(-0.75+rr()*1.5)*0.72; const d0=rr(), up=rr()<0.55; let Q, tF, fi;
+      if(up){ G.kind="ld"; fi=of(ang); let la=bsPc(hh("la"),7,11,18), r=54+d0*24, f=bsAim(r,la,0); for(let k=0;k<16;k++){ if(Wf[fi].re+bsRunT(Math.max(0,bsM(F[fi],bsPo(ang,f.D))-1),Wf[fi].v,0)>f.T+0.1)break; if(la>7&&f.ev<108)la-=1; else r-=2; f=bsAim(r,la,0) } while(f.ev>111&&r>44){ r-=2; f=bsAim(r,la,0) } [3,4].forEach(i=>{ const a=bsAng(F[i]); if(Math.abs(ang-a)<0.09)ang=a+(ang<a?-0.09:0.09) });
+        const Lp=air(f,ang,0), tb=G.legs[0][1], u0=0.62*(f.X[f.X.length-1]-f.X[f.X.length-6])/0.1, e=roll(fi,ang,f.D,tb,u0); tF=e.t+0.15; Q=bsPo(ang,e.r); leg(tb,tF,Lp,Q,0,1,null,slow(bsM(Lp,Q),tF-tb)) }
+      else { G.kind="gb"; const A=[5,4,3,2].map(i=>bsAng(F[i])), gaps=[[-0.775,A[0]],[A[0],A[1]],[A[1],A[2]],[A[2],A[3]],[A[3],0.775]].map((g,i)=>[i===0?g[0]+0.02:i===4?g[1]-0.02:(g[0]+g[1])/2,g[1]-g[0]]).filter(g=>g[1]>0.12).sort((a,b)=>Math.abs(a[0]-ang)-Math.abs(b[0]-ang)); ang=gaps[0][0]+(hh("j")-0.5)*0.05; fi=of(ang);
+        const ev=bsPc(hh("ev"),84,95,107), u0=ev*0.447*0.74, e=roll(fi,ang,0,0,u0); G.ev=ev; G.la=-bsPc(hh("la"),1,6,16); tF=e.t+0.15; Q=bsPo(ang,e.r); leg(0,tF,PLATE,Q,0,1,null,slow(e.r,tF)) }
+      mv(fi,Wf[fi].re,tF-0.1,F[fi],Q,1); G.tF=tF;
+      const cut=B(2), cm=ang>0.05?4:3; mv(cm,0.4,Math.max(2.2,tF-0.2),F[cm],cut,1,0.6); let tA=thr(tF+0.8,fi,Q,cut);
+      R.forEach(r=>{ if(r.dest>r.from)runFrom(r,0.1); else r.hold=1 });
       /* and with a man still on his way to third or home behind it, the relay goes there after him (it stopped at second while he ran) */
-      { const l=R.filter(r=>!r.hold&&r.dest>=3).map(r=>[(r.dest-r.from-0.2)*BASE_M/V_RUN,r.dest]).sort((a,b)=>b[0]-a[0])[0]; if(l&&l[0]>tA+0.1){ const E=l[1]===4?MITT:B(3), w=bsM(cut,E)/V_THR; if(l[1]===3)fmove(5,0.4,0.4+bsM(F[5],E)/4.4,F[5],E); const t1=Math.max(tA+0.45+w,l[0]+0.3); leg(t1-w,t1,cut,E,0.02); tA=t1 } }
-      const tB=hitN*BASE_M/V_RUN; G.bat={from:0,dest:hitN,t0:0,v:V_RUN,round:1}; G.tEnd=Math.min(tB,T_BAT1+0.3); G.tDur=Math.max(tA+1.2,tB+1.2,...R.map(r=>r.dest>r.from?(Math.min(4,r.dest)-r.from)*BASE_M/V_RUN+1:0)) }
+      { const l=R.filter(r=>!r.hold&&r.dest>=3).map(r=>[tAt(r,r.dest),r.dest]).sort((a,b)=>b[0]-a[0])[0]; if(l&&l[0]>tA+0.1){ const E=l[1]===4?MITT:B(3), w=thrT(cm,cut,E); if(l[1]===3)mv(5,0.4,2.6,F[5],E,1); const t1=Math.max(tA+0.6+w,l[0]+0.25); thr(t1-w,cm,cut,E); tA=t1 } }
+      G.bat={from:0,dest:hitN,t0:0,v:vb,round:1}; G.tEnd=tB1+0.2; G.tDur=Math.max(tA+1.2,tB1+1.2,...R.map(r=>r.dest>r.from?tAt(r,r.dest)+1:0)) }
     else if(bsReal()&&o==="out"&&!q.sf&&!q.dp&&R.every(r=>r.dest===r.from)&&(()=>{ const h=strHash(z+"|air")>>>0; const stay=q.outs<3&&R.some(r=>r.from===1), m=h%100; G.stay=stay; /* a man forced off first who is still there afterwards means it was no ground ball */ G.air=stay?(m<20?"pop":m<50?"line":""):m<11?"pop":m<30?"line":""; G.ah=((h>>>8)%1000)/1000; G.ad=((h>>>18)%1000)/1000; return G.air })()){ /* a pop-up on the infield, or a line drive at somebody: about three outs in ten of a real game's balls in play */
-      const pop=G.air==="pop", ang=(-0.8+G.ah*1.6)*0.72, d0=pop?0.2+G.ad*0.2:0.36+G.ad*0.34, far=!pop&&d0>0.52; let Ld=bsPol(ang,d0); const N=(far?[6,7,8]:pop?[1,2,3,4,5]:[2,3,4,5]).sort((a,b)=>bsM(F[a],Ld)-bsM(F[b],Ld)), fi=N[0], th=pop?4.3+G.ad*0.9:Math.max(0.55,bsM(PLATE,Ld)/33), reach=V_FLD*Math.max(0.05,th-(pop?0.7:0.35)); if(bsM(F[fi],Ld)>reach)Ld=bsTo(F[fi],Ld,reach); G.fi=fi;
-      leg(0,th,PLATE,Ld,pop?0.2:0.028); fmove(fi,pop?0.5:0.12,Math.max(0.3,th-(pop?0.4:0.05)),F[fi],Ld); G.tEnd=th; R.forEach(r=>{ r.hold=1 }); G.tDur=Math.max(th+1.8,3.2); G.bat={from:0,dest:1,t0:0,v:V_RUN,out:th+0.3} }
+      const pop=G.air==="pop", a0=(-0.8+G.ah*1.6)*0.72, far=!pop&&G.ad>0.47; let f, ang=a0, P;
+      const near=(L,p)=>L.slice().sort((a,b)=>bsM(F[a],p)-bsM(F[b],p))[0];
+      if(pop){ G.kind="pu"; let r=Math.max(9,bsPc(G.ad,20,37,51)); ang*=1.25; const fi=near([1,2,3,4,5],bsPo(ang,r)); G.fi=fi; f=bsHit(r,bsPc(hh("la"),56,66,74),1.8,93); const m=reach(fi,f.T-1); P=bsPo(ang,r); if(bsM(F[fi],P)>m){ P=bsTo(F[fi],P,m); ang=bsAng(P); f=bsHit(bsRad(P),f.la,1.8,93) } }
+      else if(far){ G.kind="ld"; const fi=of(ang); G.fi=fi; let r=bsPc((G.ad-0.47)/0.53,74,88,99); f=bsHit(r,bsPc(hh("la"),12,16,22),1.2,110); P=bsPo(ang,r); for(let k=0;k<6;k++){ const m=reach(fi,f.T-Wf[fi].re-0.05); if(bsM(F[fi],P)<=m+0.05)break; P=bsTo(F[fi],P,m*0.97); ang=bsAng(P); f=bsHit(bsRad(P),f.la,1.2,110) } }
+      else { G.kind="ld"; const fi=near([2,3,4,5],bsPo(ang,38)); G.fi=fi; const ev=bsPc(hh("ev"),84,95,105), r=bsRad(F[fi])-0.6, sd=ang<bsAng(F[fi])?-1:1; ang=bsAng(F[fi])+sd*hh("d")*hh("d")*2.6/r; f=bsLow(ev,r,0.7+hh("h")*1.7); P=null; const n=f.X.findIndex(x=>x>=r), F2={ev:f.ev,la:f.la,dt:f.dt,top:f.top,X:f.X.slice(0,n+1),Y:f.Y.slice(0,n+1)}; G.ev=f.ev; G.la=f.la; P=bsPo(ang,F2.X[n]); G.top=f.top; leg(0,n*f.dt,PLATE,P,0.026,0,{X:F2.X,Y:F2.Y,n}) }
+      if(!G.legs.length)P=air(f,ang,pop?1.8:1.2); const fi=G.fi, th=G.legs[0][1], re=pop?0.6:Math.min(Wf[fi].re,th*0.4); mv(fi,re,Math.max(re+0.1,th-(pop?0.8:0.04)),F[fi],P,pop||far?1:0,pop?0.5:0);
+      G.tEnd=th; R.forEach(r=>{ r.hold=1 }); G.tDur=Math.max(th+1.8,3.2); G.bat={from:0,dest:1,t0:0,v:vb,out:th+0.3} }
     else if(o==="out"&&(q.sf||(!q.dp&&(rr()>=0.5||G.stay)))){ // a fly ball caught: the man under it, the runners tag (a sac fly: the run comes in after the catch)
-      const ang=(-0.75+rr()*1.5)*0.72, d0=q.sf?0.9:0.62+rr()*0.12; let Ld=bsPol(ang,d0); const fi=Ld[0]<0.4?6:Ld[0]>0.6?8:7, th=3.0+d0*2.2;
-      const reach=V_FLD*(th-0.5); if(bsM(F[fi],Ld)>reach)Ld=bsTo(F[fi],Ld,reach);
-      G.fi=fi; leg(0,th,PLATE,Ld,q.sf?0.13:0.11); fmove(fi,0.2,th-0.25,F[fi],Ld); G.tEnd=th;
-      R.forEach(r=>{ if(r.dest>r.from){ r.tag=1; runFrom(r,th,7.6) } else r.hold=1 });
+      let ang=(-0.75+rr()*1.5)*0.72; rr(); const fi=of(ang), u=hh("d"); let r=Math.min(bsWall(ang)-2,q.sf?bsPc(u,87.5,98.8,111.3):bsPc(u,71,92.5,112)), la=q.sf?bsPc(hh("la"),24,33,43):bsPc(hh("la"),26,36,51), f=bsAim(r,la,1.9); if(f.ev>111)f=bsAim(r,30,1.9);
+      G.kind="fb"; G.fi=fi; for(let k=0;k<6;k++){ const m=reach(fi,bsDown(f,1.9)*f.dt-0.4-Wf[fi].re), P=bsPo(ang,r); if(bsM(F[fi],P)<=m+0.05)break; const Z=bsTo(F[fi],P,m*0.97); ang=bsAng(Z); r=bsRad(Z); f=bsAim(r,f.la,1.9) }
+      const Ld=air(f,ang,1.9), th=G.legs[0][1]; mv(fi,Wf[fi].re,th-0.35,F[fi],Ld,1,0.62); G.tEnd=th;
+      R.forEach(r=>{ if(r.dest>r.from){ r.tag=1; runFrom(r,th) } else r.hold=1 });
       const scorer=R.find(r=>r.tag&&r.dest===4);
       // round 113 (Ian: "on a fly out the man who catches it doesn't need to throw it away unless there are men on base"):
       // with nobody on he keeps it; with runners on, it comes in to second
-      if(scorer){ const tH=th+BASE_M/7.6; leg(th+0.5,tH+0.5,Ld,MITT,0.05); G.tEnd=tH; G.tDur=tH+2 } else if(R.length){ const t2=thr(th+0.6,Ld,B(2)); fmove(4,th-1,t2,F[4],B(2)); G.tDur=Math.max(th+2,t2+0.8) } else G.tDur=th+1.6
-      G.bat={from:0,dest:1,t0:0,v:V_RUN,out:th+0.4} }
-    else { // a ground ball: the man fields it where it comes to him, the throw beats the runner it gets
-      const fi=q.dp?(rr()<0.5?4:3):[5,4,3,2][Math.floor(rr()*4)];
-      let I=bsTo(F[fi],PLATE,rr()*3); I=[I[0]+(rr()-0.5)*0.03,I[1]];
-      const tI=bsM(PLATE,I)/V_GB; G.fi=fi; leg(0,tI,PLATE,I,0,1); fmove(fi,0,tI,F[fi],I); const tG=tI+0.45;
+      if(scorer){ const tH=tAt(scorer,4), w=thrT(fi,Ld,MITT), tA=Math.max(th+0.75+w,tH+0.25+hh("s")*0.4); thr(tA-w,fi,Ld,MITT); G.tEnd=tH; G.tDur=tH+2 } else if(R.length){ const t2=thr(th+0.9,fi,Ld,B(2)); mv(4,th-1.2,t2-0.1,F[4],B(2),1); G.tDur=Math.max(th+2,t2+0.8) } else G.tDur=th+1.6;
+      G.bat={from:0,dest:1,t0:0,v:vb,out:th+0.4} }
+    else { /* a ground ball: he fields it where it comes to him, and the throw beats the runner it gets. The race is run backwards from the runner: when he will be there, by his own legs, and then a ball
+         hit hard enough, a pick-up and a throw (by this man's arm) that get there first, by anything from a step to a yard or five */
+      const fi=q.dp?(rr()<0.5?4:3):[5,4,3,2][Math.floor(rr()*4)]; G.kind="gb"; G.fi=fi; G.la=-bsPc(hh("la"),2,11,34);
       const outR=R.filter(r=>r.dest===-1).sort((a,b)=>b.from-a.from)[0];
       if(bsReal()&&q.outs>=3&&!q.dp){ let need=1; R.slice().sort((a,b)=>a.from-b.from).forEach(r=>{ if(r.from===need&&r.dest===r.from){ r.dest=r.from+1; need++ } }) }   // two out and the ball on the ground: everybody forced is running
-      R.forEach(r=>{ if(r.dest!==r.from)runFrom(r,0,V_RUN); else r.hold=1 });
-      if(q.dp){ const lead=outR||{from:1}, b1=lead.from+1, c1=coverOf(b1,fi); fmove(c1,0.2,tG,F[c1],B(b1));
-        let t1=thr(tG,I,B(b1)), t2c=coverOf(1,c1===2?-1:fi); fmove(t2c,0.2,1.6,F[t2c],B(1));
-        let t2=thr(t1+0.45,B(b1),B(1)); if(t2>T_BAT1-0.25){ const k=(T_BAT1-0.25)/t2; G.legs.forEach(L=>{ L[0]*=k; L[1]*=k }); t1*=k; t2*=k }
-        if(outR)outR.tOut=t1; G.bat={from:0,dest:1,t0:0,v:V_RUN,out:t2,thru:1}; G.tEnd=t2; G.tDur=Math.max(t2+2,T_BAT1+1.5) }
-      else { const b1=outR&&bd>0?outR.from+1:1, c1=coverOf(b1,fi);
-        if(fi===2&&b1===1&&bsM(I,B(1))<9){ const tO=tG-0.2+bsM(I,B(1))/V_FLD; leg(tG-0.2,tO,I,B(1),0); fmove(2,tG-0.2,tO,I,B(1)); G.tO=tO }
-        else { const tc=bsM(F[c1],B(b1))/V_FLD+0.2; fmove(c1,0.1,tc,F[c1],B(b1)); G.tO=Math.max(tc+0.1,thr(tG,I,B(b1))); if(G.tO>G.legs[G.legs.length-1][1]){ const Lg=G.legs[G.legs.length-1]; Lg[1]=G.tO } }
-        if(b1===1&&G.tO>T_BAT1-0.3){ const k=(T_BAT1-0.3)/G.tO; G.legs.forEach(L=>{ L[0]*=k; L[1]*=k }); Object.values(G.fl).forEach(A=>A.forEach(m=>{ m[0]*=k; m[1]*=k })); G.tO*=k }
-        if(outR)outR.tOut=G.tO; G.bat=bd>0?{from:0,dest:bd,t0:0,v:V_RUN}:{from:0,dest:1,t0:0,v:V_RUN,out:G.tO,thru:1}; G.tEnd=Math.max(G.tO,bd>0?T_BAT1:0); G.tDur=Math.max(G.tEnd+2,T_BAT1+1.5) } }   // he runs it out through the bag
-    if(typeof m3Flat==="function"&&!m3Flat()){ bsJobs(q,G,R,F,fmove);
+      R.forEach(r=>{ if(r.dest!==r.from)runFrom(r,0.1); else r.hold=1 });
+      const lead=q.dp?(outR||{from:1}):null, b1=q.dp?lead.from+1:outR&&bd>0?outR.from+1:1, run1=b1===1?tB1:R.find(r=>r.from===b1-1)?bsBaseAt(Object.assign({},R.find(r=>r.from===b1-1)),b1):tB1, c1=coverOf(b1,fi), aF=bsAng(F[fi]), rF=bsRad(F[fi]), sd=hh("side")<0.5?-1:1, lat=hh("lat")*hh("lat")*5.5, gap=0.12+hh("gap")*0.75;
+      let ev=bsPc(hh("ev"),68,86,101), ex=0.95-(Wf[fi].arm/0.447-80)*0.006, sh=1, best=null; const self=fi===2&&b1===1;
+      for(let k=0;k<26;k++){ const u0=ev*0.447*0.74, chg=Math.max(0,Math.min(9,(92-ev)*0.2)); let I=null, tI=0; for(let s=1;s>=0;s-=0.125){ const P=bsPo(aF+sd*lat*s/rF,rF-0.8-chg*Math.max(s,0.5)), r=bsRad(P), t=(u0-Math.sqrt(Math.max(1,u0*u0-9*r)))/4.5; if(0.28+bsRunT(bsM(F[fi],P),Wf[fi].v,0)<=t+0.05||s===0){ I=P; tI=t; break } }
+        const tG=tI+ex; let t1,t2=0; if(self)t1=tI+0.25+bsRunT(bsM(I,B(1)),Wf[2].v*0.9,0); else t1=Math.max(tG+Math.max(0.2,bsThrT(bsM(I,B(b1)),Wf[fi].arm*sh)),0.25+bsRunT(bsM(F[c1],B(b1)),Wf[c1].v*0.95,1)+0.05);
+        if(q.dp)t2=t1+Math.min(0.62,ex-0.1)+thrT(c1,B(b1),B(1)); const lim=q.dp?Math.min(tB1-0.1-t2,run1-0.1-t1):run1-t1; best={I,tI,tG,t1,t2,ev,lim}; if(lim>=(q.dp?0:Math.min(gap,0.12+k*0.0))&&(q.dp||lim<=gap+0.45))break;
+        if(lim<(q.dp?0:0.12)){ if(ex>0.62)ex-=0.05; else if(ev<109)ev+=3; else ex=Math.max(0.45,ex-0.04) } else if(!self&&sh>0.8)sh-=0.04; else if(ex<1.5)ex+=0.09; else break }
+      const {I,tI,tG}=best; let t1=best.t1; G.ev=best.ev; leg(0,tI,PLATE,I,0,1,null,slow(bsRad(I),tI)); mv(fi,Math.min(0.28,tI*0.4),tI,F[fi],I,0);
+      if(q.dp){ if(c1!==fi)mv(c1,0.25,t1-0.05,F[c1],B(b1),1); const t2c=coverOf(1,c1===2?-1:fi); mv(t2c,0.2,2.8,F[t2c],B(1),1); leg(tG,t1,I,B(b1),9.81*(t1-tG)*(t1-tG)/8/BS_MX);
+        let t2=best.t2; const w2=thrT(c1,B(b1),B(1)); if(t2>tB1-0.06){ const k=(tB1-0.06)/t2; G.legs.forEach(L=>{ L[0]*=k; L[1]*=k }); t1*=k; t2*=k } leg(Math.max(t1+0.2,t2-w2),t2,B(b1),B(1),9.81*w2*w2/8/BS_MX);
+        if(outR)outR.tOut=t1; G.bat={from:0,dest:1,t0:0,v:vb,out:t2,thru:1}; G.tEnd=t2; G.tDur=Math.max(t2+2,tB1+1.5) }
+      else { if(self){ leg(tI+0.25,t1,I,B(1),0); mv(2,tI+0.25,t1,I,B(1),0) } else { const w=Math.max(0.2,bsThrT(bsM(I,B(b1)),Wf[fi].arm*sh)); mv(c1,0.25,Math.max(1.5,t1-0.25),F[c1],B(b1),1); leg(t1-w,t1,I,B(b1),Math.max(0.004,9.81*w*w/8/BS_MX)) } G.tO=t1;
+        if(outR)outR.tOut=G.tO; G.bat=bd>0?{from:0,dest:bd,t0:0,v:vb}:{from:0,dest:1,t0:0,v:vb,out:G.tO,thru:1}; G.tEnd=Math.max(G.tO,bd>0?tB1:0); G.tDur=Math.max(G.tEnd+2,tB1+1.5) } }   // he runs it out through the bag
+    if(typeof m3Flat==="function"&&!m3Flat()){ bsJobs(q,G,R,F,Wf);
       /* the last man home on a hit: seen crossing the plate, once the ball is in */
-      if(o!=="hr"&&!q.sf&&G.legs.length){ const Ls=G.legs[G.legs.length-1][1], tS=Math.max(-1,...R.filter(r=>!r.hold&&r.dest===4).map(r=>(r.t0||0)+(4-r.from-(r.tag?0:0.2))*BASE_M/(r.v||V_RUN))); if(tS-0.7>Ls-0.1){ G.tS=[Math.max(Ls-0.1,tS-1.8),tS+0.8]; G.tDur=Math.max(G.tDur,tS+1); G.tEnd=Math.max(G.tEnd,tS) } } }
+      if(o!=="hr"&&!q.sf&&G.legs.length){ const Ls=G.legs[G.legs.length-1][1], tS=Math.max(-1,...R.filter(r=>!r.hold&&r.dest===4).map(r=>tAt(r,4))); if(tS-0.7>Ls-0.1){ G.tS=[Math.max(Ls-0.1,tS-1.8),tS+0.8]; G.tDur=Math.max(G.tDur,tS+1); G.tEnd=Math.max(G.tEnd,tS) } } }
     G.run=R; return G }
   /* 23 December 2026: everybody has a job. On a ball in play the man on it and the man on the bag moved and the other seven stood and watched. Now, in
      the 3D view, each goes where he goes in a real game: the next outfielder behind the ball, the middle men to the bag and the relay, the corners
      to their bags, the pitcher over to first or behind the base the throw is going to, the catcher up the line with nobody on. Nobody who has a part in the
      out is moved, and the ball and the runners are as they were */
-  function bsJobs(q,G,R,F,fmove){ const L=G.legs[0], o=q.o; if(!L||o==="k"||o==="bb"||o==="hbp"||G.fi==null&&!(G.fl[6]||G.fl[7]||G.fl[8]))return; const V=k=>BASES[k], on=R.length>0, has=i=>!!G.fl[i], fi=G.fi!=null?G.fi:[6,7,8].find(has), Q=G.fl[fi]?G.fl[fi][G.fl[fi].length-1][3]:L[3];
-    const lim=Math.min(bsM(PLATE,bsPol(0,0.95)),bsM(PLATE,bsPol(0.7,0.95))), far=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t], past=(P,m)=>{ const d=Math.max(1,bsM(PLATE,P)); return far(PLATE,P,Math.max(d,Math.min(lim,d+m))/d) }, beyond=(a,b,m)=>far(a,b,1+m/Math.max(1,bsM(a,b)));
-    const go=(i,to,t0,v)=>{ if(has(i)||!to)return; const d=bsM(F[i],to); if(d<0.6)return; fmove(i,t0,t0+d/v,F[i],to) }, step=(i,to,m,t0,v)=>go(i,bsTo(F[i],to,Math.min(m,Math.max(0,bsM(F[i],to)-3))),t0,v);
+  function bsJobs(q,G,R,F,Wf){ const fmove=(i,t0,v,a,b)=>{ v=Math.min(v,Wf[i].v*0.9); (G.fl[i]=G.fl[i]||[]).push([t0,t0+bsRunT(bsM(a,b),v,1),a.slice(),b.slice(),v,1]) }; const L=G.legs[0], o=q.o; if(!L||o==="k"||o==="bb"||o==="hbp"||G.fi==null&&!(G.fl[6]||G.fl[7]||G.fl[8]))return; const V=k=>BASES[k], on=R.length>0, has=i=>!!G.fl[i], fi=G.fi!=null?G.fi:[6,7,8].find(has), Q=G.fl[fi]?G.fl[fi][G.fl[fi].length-1][3]:L[3];
+    const far=(a,b,t)=>{ const p=bsXY(a), q=bsXY(b); return bsPt(p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t) }, past=(P,m)=>{ const d=bsRad(P), a=bsAng(P); return bsPo(a,Math.max(d,Math.min(bsWall(a)-3,d+m))) }, beyond=(a,b,m)=>far(a,b,1+m/Math.max(1,bsM(a,b)));
+    const go=(i,to,t0,v)=>{ if(has(i)||!to)return; const d=bsM(F[i],to); if(d<0.6)return; fmove(i,t0,v,F[i],to) }, step=(i,to,m,t0,v)=>go(i,bsTo(F[i],to,Math.min(m,Math.max(0,bsM(F[i],to)-3))),t0,v);
     const out=fi>=6, hit=/^s[123]$/.test(o), deep=o==="s2"||o==="s3"||o==="hr", next=fi===7?(Q[0]<0.5?6:8):7;
     if(o==="hr"){ [6,7,8].forEach(i=>step(i,Q,i===next?16:7,0.4,4.5)); [2,3,4,5].forEach(i=>step(i,Q,2.5,0.9,1.6)); return }
     if(out){ let bk=past(Q,8); if(bsM(bk,Q)<5){ const l=Math.max(1,bsM(Q,F[next])); bk=bsL(Q,F[next],5.5/l) } go(next,bk,0.25,6.2); [6,7,8].forEach(i=>step(i,V(i===6?3:i===8?1:2),13,0.6,4.2));   /* the third man comes in behind a bag */
@@ -307,16 +367,20 @@ const HL_SPORT=(function(){
     else { [3,4].forEach(i=>go(i,V(2),0.3,5.4)); go(5,V(3),0.3,4.6); go(2,V(1),0.1,5.8); go(0,Q[0]>0.5?bsL(F[0],V(1),0.72):bsTo(F[0],Q,5),0.3,5.2);
       if(!on)go(1,bsL(PLATE,[V(1)[0]+4/BS_MX,V(1)[1]+4/BS_MY],0.78),0.4,5.4);   /* up the line behind the runner, in case the throw gets away */
       const back=Q[0]<0.42?6:Q[0]>0.58?8:7; step(back,Q,26,0.15,6); if(back!==8)go(8,beyond(Q,V(1),11),0.4,5.8); [6,7].forEach(i=>step(i,V(2),9,0.5,4)) } }
-  function bsEndText(q,G){ const o=q.o, hitN=o==="s1"?1:o==="s2"?2:o==="s3"?3:o==="hr"?4:0, H_=["","single","double","triple"], rn=q.runs?`, ${q.runs} in`:"", fly=G.legs.length&&G.legs[0][4]>0.08;
+  function bsEndText(q,G){ const o=q.o, hitN=o==="s1"?1:o==="s2"?2:o==="s3"?3:o==="hr"?4:0, H_=["","single","double","triple"], rn=q.runs?`, ${q.runs} in`:"", fly=G.kind?G.kind==="fb":G.legs.length&&G.legs[0][4]>0.08;
     return o==="k"?`Strikeout: ${sur(q.nm)}`:o==="bb"?`Walk: ${sur(q.nm)}${rn}`:o==="hbp"?`Hit by pitch: ${sur(q.nm)}${rn}`
       :o==="hr"?(q.runs===4?`GRAND SLAM! ${sur(q.nm)}`:`HOME RUN! ${sur(q.nm)}${q.runs>1?", "+q.runs+" in":""}`)
       :hitN?`${sur(q.nm)}: ${H_[hitN]}${rn}`:q.dp?`Double play${rn}`:q.sf?`Sac fly: ${sur(q.nm)}, a run scores`:`${sur(q.nm)} ${G.air==="pop"?"pops out":G.air==="line"?"lines out":fly?"flies out":"grounds out"}${bsReal()&&G.fi!=null?" to "+BS_TO[G.fi]:""}${rn}` }
   // the ball at t seconds into the play: {p, lift} (lift a share of the field's height), or the last leg's end
   function bsBallAt(G,t){ if(!G.legs.length)return null; let L=G.legs[0]; if(t<L[0])return {p:L[2],lift:0};
-    for(const l of G.legs){ if(t<=l[1]){ const s=Math.max(0,(t-l[0])/Math.max(1e-6,l[1]-l[0]));   /* in a man's hand until he throws it */ return {p:bsL(l[2],l[3],l[5]?1-Math.pow(1-s,1.5):s),lift:l[4]?Math.sin(Math.PI*s)*l[4]:l[5]?Math.abs(Math.sin(s*Math.PI*3))*0.008*(1-s):0} } L=l }
-    return {p:L[3],lift:0} }
+    for(const l of G.legs){ if(t<=l[1]){ const s=Math.max(0,(t-l[0])/Math.max(1e-6,l[1]-l[0]));   /* in a man's hand until he throws it */
+        if(l[6]){ const f=l[6], n=s*f.n, i=Math.min(f.n-1,Math.floor(n)), u=n-i; return {p:bsL(l[2],l[3],hlLerp(f.X[i],f.X[i+1],u)/f.X[f.n]),lift:hlLerp(f.Y[i],f.Y[i+1],u)/BS_MX} }
+        return {p:bsL(l[2],l[3],l[5]?s*(1+l[7])-l[7]*s*s:s),lift:l[4]?4*s*(1-s)*l[4]:l[5]?Math.abs(Math.sin(s*Math.PI*3))*0.008*(1-s):0} } L=l }
+    return {p:L[3],lift:G.h1?G.h1/BS_MX:0} }
   // a man's base position (0 home .. 4 home again) running from base `from` toward `dest` at v m/s from t0, off a lead
   const bsRunK=(from,dest,t0,v,t,lead)=>{ const st=from+(lead||0), d=Math.min(4,dest)-st; if(d<=0)return Math.min(4,dest); return st+Math.min(d,Math.max(0,t-t0)*v/BASE_M) };
+  /* a man on a ball in play, from the base he was on (a lead of a fifth of the way, unless he tags up), at his own speed: how far round he is at t, and when he gets to base n */
+  const bsGoK=(r,dest,t)=>{ const st=r.from+(r.tag?0:0.2), d=Math.min(4,dest)-st; return st+Math.min(d,bsGone(t-(r.t0||0),r.v||V_RUN)/BASE_M) }, bsBaseAt=(r,n)=>(r.t0||0)+bsDur((n-r.from-(r.tag?0:0.2))*BASE_M,r.v||V_RUN);
   const W_ITEM={sb:BS_DW+BS_WIND+5,cs:BS_DW+BS_WIND+5,wp:BS_DW+BS_WIND+6,pb:BS_DW+BS_WIND+6,po:BS_DW+4.2};
   function pbItems(d,from,to){ const key=(from||0)+"|"+(to==null?d.pl.length:to)+"|"+d.pl.length+"|rt"; if(d._pb&&d._pb.key===key)return d._pb;
     const L=d.pl.slice(0,to==null?d.pl.length:to), out=[]; let tot=0, side=from>0&&L[from-1]?L[from-1].s:null;
@@ -358,28 +422,32 @@ const HL_SPORT=(function(){
   function bsAtT(it,f){ const w=bsWarp(it), P=w.P, x=Math.max(0,Math.min(1,f))*w.u; let a=0, b=P.length-1; while(b-a>1){ const m=(a+b)>>1; if(P[m][0]<=x)a=m; else b=m } const n=P[b][0]-P[a][0]; return n>0?P[a][1]+(P[b][1]-P[a][1])*(x-P[a][0])/n:P[b][1] }
   function playback(L,d,from,to){ if(!d||!Array.isArray(d.pl))return 0; const it=pbItems(d,from||0,to); if(!it.P.length)return 0;
     return Math.round(it.tot*1000*(typeof fullRT==="function"?fullRT():0.5)) }
-  const F0=[[0.5,0.72],[0.5,0.95],[0.6,0.66],[0.56,0.6],[0.44,0.6],[0.4,0.66],[0.25,0.38],[0.5,0.25],[0.75,0.38]]; let F=F0;
+  /* where the nine stand: the majors' own averages for 2026 (Baseball Savant): first 111.5 feet from the plate, second and short 147.5, third 119, left and right 296, centre 323. The shortstop
+     had been at 107, in front of the line between the bases */
+  const F0=[[0.5,0.72],[0.5,0.95]].concat([[111.5,35],[147.5,12.3],[147.5,-11.6],[118.9,-31.4],[296.6,-27.1],[323.1,-0.2],[295.5,27.1]].map(([f,a])=>bsPo(a*Math.PI/180,f*0.3048))); let F=F0;
   /* 24 December 2026: the nine stood on the same nine spots for every man who came up. They set up as a side does now: the first baseman holds a runner on and comes off the bag with the pitch,
      the middle men cheat in and over with a double play to be had, the infield comes in from the fifth on with a run on third that matters, the lines are guarded to save a one-run lead, and the outfield goes
      back for a man with power, in for one without, and round to the side he pulls. Metres from the plate, across and out. Where they stand is where the play starts from; who fields what is as it was */
-  function bsField(L,d,q,on,outs,pv){ const at=F0.map(p=>[(p[0]-0.5)*BS_MX,(0.9-p[1])*BS_MY]), mv=(i,x,o)=>{ at[i][0]+=x; at[i][1]+=o }, put=(i,x,o)=>{ at[i]=[x,o] }, seg=d.seg||0, s=q.s; let hold=null, kind="normal";
+  function bsField(L,d,q,on,outs,pv){ const at=F0.map(p=>bsXY(p)), mv=(i,x,o)=>{ at[i][0]+=x; at[i][1]+=o }, put=(i,x,o)=>{ at[i]=[x,o] }, seg=d.seg||0, s=q.s; let hold=null, kind="normal";
     const nm=q.t==="pa"?q.nm:null; if(nm){ const c=bsField.c||(bsField.c=new Map()), key=nm+"|"+(L&&L.g?(s===0?L.g.home:L.g.away):""); let v=c.get(key); if(!v){ const T=L&&L.g&&typeof SEA!=="undefined"&&SEA&&SEA.roster&&SEA.roster[s===0?L.g.home:L.g.away]||[], m=T.find(p=>p&&p.n===nm); let a=null; try{ a=m?attrOf(m):null }catch(e){}
-        v={pw:a&&a.pow!=null?Math.max(-1,Math.min(1,(a.pow-72)/16)):0, sp:bsSpeed(nm,a)[2], b:typeof bsBats==="function"?bsBats(nm):"R"}; if(c.size>400)c.clear(); c.set(key,v) }
+        v={pw:a&&a.pow!=null?Math.max(-1,Math.min(1,(a.pow-59)/13)):0, sp:bsSpeed(nm,a)[2], b:typeof bsBats==="function"?bsBats(nm):"R"}; if(c.size>400)c.clear(); c.set(key,v) }
       const dr=v.b==="L"?1:v.b==="S"?0:-1; [6,7,8].forEach(i=>mv(i,dr*(i===7?2.8:1.8),v.pw*4.2)); if(dr){ const near=dr>0?3:4, off=dr>0?4:3; mv(near,dr*1.1,0.9*Math.max(0,v.pw)); mv(off,dr*1.6*(0.6+0.4*Math.max(0,v.pw)),0) } if(v.sp==="burn"&&!on[0]&&!on[1]&&!on[2]){ mv(5,0,-2.2); mv(2,0,-1) } }
     const lead=pv&&pv.h!=null?(s===0?(pv.a||0)-(pv.h||0):(pv.h||0)-(pv.a||0)):0;   /* by how many the side in the field leads */
     if(on[2]&&outs<2&&seg>=4&&lead<=1&&lead>=(seg>=7?-1:-2)&&(!on[0]||seg>=8)){ kind="in"; put(2,15.6,19.6); put(3,7.4,23.4); put(4,-7.4,23.4); put(5,-15.6,19.6) }
-    else if(on[0]&&outs<2){ kind="dp"; at[3]=[at[3][0]*0.45+8.1*0.55,28.4]; at[4]=[at[4][0]*0.45-8.1*0.55,28.4]; if(!on[2])mv(5,0,-0.8) }
+    else if(on[0]&&outs<2){ kind="dp"; at[3]=[at[3][0]*0.45+6.8*0.55,40.6]; at[4]=[at[4][0]*0.45-6.8*0.55,40.6]; if(!on[2])mv(5,0,-0.8) }
     else if(seg>=8&&lead===1&&!on[1]){ kind="lines"; mv(2,2.1,0.8); mv(5,-2.1,0.8); [6,7,8].forEach(i=>mv(i,i===7?0:(i===6?-1.5:1.5),3)) }
     if(on[0]&&!on[1]){ hold=[0.5+19.2/BS_MX,0.9-18.1/BS_MY]; put(2,kind==="in"?16.4:16.2,20.4) }
-    const f=at.map((p,i)=>i<2?F0[i]:[0.5+p[0]/BS_MX,0.9-p[1]/BS_MY]); f.hold=hold; f.kind=kind; return f }
+    const f=at.map((p,i)=>i<2?F0[i]:bsPt(p[0],p[1])); f.hold=hold; f.kind=kind; return f }
   const BASES=[[0.5,0.9],[0.62,0.72],[0.5,0.54],[0.38,0.72],[0.5,0.9]];
-  const along=k=>{ const f=Math.max(0,Math.min(4,k)), i=Math.min(3,Math.floor(f)), s=f-i; return [hlLerp(BASES[i][0],BASES[i+1][0],s),hlLerp(BASES[i][1],BASES[i+1][1],s)] };
+  /* k bases round the diamond. A man on his way past a bag (to: the one he is going to) swings out before it and comes round it on a curve, as they do */
+  const along=(k,to)=>{ const f=Math.max(0,Math.min(4,k)), i=Math.min(3,Math.floor(f)), s=f-i, a=BASES[i], b=BASES[i+1], p=[hlLerp(a[0],b[0],s),hlLerp(a[1],b[1],s)]; if(!to||to<2)return p;
+    const o=i+1<to&&s>0.3?3*Math.sin(Math.PI*(s-0.3)/0.7):i>0&&i<to&&s<0.4&&k<to?1.7*Math.sin(Math.PI*s/0.4):0; if(!o)return p; const x=(b[0]-a[0])*BS_MX, y=(b[1]-a[1])*BS_MY, l=Math.hypot(x,y); return [p[0]-y/l*o/BS_MX,p[1]+x/l*o/BS_MY] };
   const sur=n=>n?String(n).split(" ").slice(-1)[0]:"";
   const BOX=[0.473,0.9];   // the right-handed batter's box (the third-base side of the plate)
   const bx0=()=>M3.rec?[0.5-1.05/BS_MX,0.9]:BOX.slice();   // the 3D view stands him at the plate, on his own side of it (m3Man)
   /* out of the box, for the 3D view (24 December 2026, Ian: "swing doesn't always look like a swing"): he had stopped swinging and been at a sprinter's
-     top speed the instant he met the ball. He finishes the swing (or watches ball four), then gets going: a big-league man is at first in about 4.3 s */
-  const BS_FIN=0.42, BS_UP=0.3, bsBatGo=B=>{ const h=Math.max(B.t0||0,BS_FIN), v=B.v===V_RUN?7.6:B.dest>=4?4*BASE_M/(4*BASE_M/B.v-BS_UP):B.v; return {h, at:n=>h+BS_UP+n*BASE_M/v, k:t=>{ const u=Math.max(0,t-h); return v*(u-BS_UP*(1-Math.exp(-u/BS_UP)))/BASE_M }} };
+     top speed the instant he met the ball. He finishes the swing (or watches ball four), then gets going: a big-league man is at first in 4.45 s, a quick one in 4.1, a slow one near 5 */
+  const BS_FIN=0.38, bsBatGo=B=>{ const h=Math.max(B.t0||0,BS_FIN), v=B.v; return {h, at:n=>h+bsDur(n*BASE_M,v), k:t=>bsGone(t-h,v)/BASE_M} };
   let pbKey=""; const BS_VMAX=1.4;
   /* round 137 (Ian: "always show both the batter's and the pitcher's stats, today's and the season's"). Four lines
      now: the role, the man, what he has done today (bsRows, the screen's own tally) and his season. The pitcher's
@@ -477,7 +545,7 @@ const HL_SPORT=(function(){
     }else{
       const o=q.o, G=C.G, hitN=o==="s1"?1:o==="s2"?2:o==="s3"?3:o==="hr"?4:0, done=t>=G.tEnd;
       const jj=pj!=null?pj:C.nPre, code=C.ps[jj], br=bsBreak(z,jj), fl=pj!=null?0.5:bsFlight(br,q.p&&q.p!=="bullpen"&&!q.ibb?bsPitchOf(q.p,pKey(q,d),jj):null), c=cyc(pt,br,fl), sw=code==="W"||code==="F"||code==="X"||code==="KS";
-      if(ovT!=null&&ovT>-2.2&&ovT<(F.hold?3.3:99)){ const u=ovT<0.9?Math.min(1,(ovT+2.2)/1.7):Math.max(0,1-(ovT-1.5)/1.8); fpos[2]=bsL(F.hold||F[2],BASES[1],u) }
+      if(ovT!=null&&(ovT>-2.2||F.hold&&(pj!=null?pj:C.nPre)>0)&&ovT<(F.hold?3.3:99)){ const back=ovT<0.9&&(pj!=null?pj:C.nPre)>0; const u=ovT<0.9?Math.min(1,(ovT+2.2)/1.7):Math.max(0,1-(ovT-1.5)/1.8); fpos[2]=bsL(back?F[2]:F.hold||F[2],BASES[1],Math.max(0,u)) }   /* back to the bag from where the last pitch left him */
       else if(F.hold&&(pj!=null||t<0)){ const u=pt<5&&(pj!=null?pj:C.nPre)>0&&ovT==null?1-hlEase(Math.max(0,Math.min(1,(pt-0.2)/4.6))):hlEase(Math.max(0,Math.min(1,(pt-BS_DW-0.35)/0.95))); fpos[2]=bsL(F.hold,F[2],u) }
       // the batter in the box, the bat back; he swings as the ball gets there
       batSec=[pt-BS_DW-BS_WIND-fl,sw?1:0]; if(c.phase==="fly"&&sw&&c.s>0.6)swing=Math.min(1,(c.s-0.6)/0.4); else if(c.phase==="in"&&sw)swing=1;
@@ -487,32 +555,29 @@ const HL_SPORT=(function(){
         on.forEach((nm,i)=>{ if(nm)men.push({nm,p:along(i+1+leadAt(pt,i+1)),sl:i===0&&ovT!=null&&sld(ovT,0.72)}) });
         men.push({nm:q.nm,p:bx0(),isB:true,box:true}) }
       else { // the play
-        if(o==="k"||o==="bb"||o==="hbp"){ ball=MITT.slice() } else { const bb=bsBallAt(G,t); if(bb){ ball=bb.p; lift=bb.lift } { const L=G.legs[0]; if(M3.rec&&L&&L[4]>0.025&&o!=="hr"&&t>0&&t<L[1]+1.1)m3Hint({of:[(L[3][0]-0.5)*BS_MX,(L[3][1]-0.9)*BS_MY,t/L[1],t-L[1]]}) } if(o==="hr"&&t>0)m3Hint({hr:[t/4.2,365+strHash(String(q.nm)+"|"+q.h+"|"+q.a)%75]}) }
-        Object.keys(G.fl).forEach(i=>G.fl[i].forEach(([t0,t1,a,b])=>{ if(t>=t0)fpos[i]=bsL(a,b,(t-t0)/Math.max(0.05,t1-t0)) }));
+        if(o==="k"||o==="bb"||o==="hbp"){ ball=MITT.slice() } else { const bb=bsBallAt(G,t); if(bb){ ball=bb.p; lift=bb.lift } { const L=G.legs[0]; if(M3.rec&&L&&L[4]>0.025&&o!=="hr"&&t>0&&t<L[1]+1.1)m3Hint({of:[bsXY(L[3])[0],-bsXY(L[3])[1],t/L[1],t-L[1]]}) } if(o==="hr"&&t>0)m3Hint({hr:[t/G.legs[0][1],G.ft,1]}) }
+        Object.keys(G.fl).forEach(i=>G.fl[i].forEach(([t0,t1,a,b,v,st])=>{ if(t>=t0){ const D=bsM(a,b); fpos[i]=D>0.01?bsL(a,b,bsRunD(D,v,st,t-t0)/D):b.slice() } }));
         if(G.tO&&t>G.tO+0.8&&o==="out"){ }   // the fielders keep their places till the next pitch (the cap walks them back)
         // a man who is out, or has scored, walks off to his dugout (the 3D view, which has one: home on the first-base side)
         const off=(nm,p,t0)=>{ if(M3.rec&&t<G.tDur+3)men.push({nm,p:bsTo(p,[batS===0?0.633:0.367,0.87],Math.max(0,t-t0)*2.4)}) };
         /* a home run is met at the plate (the 3D view): the men he drove in wait there, the next man up walks over, they
            slap hands and all go in together. tA: he touches home; the spots are metres from the plate, on the dugout's side */
-        const tA=o==="hr"&&M3.rec?0.8+4*BASE_M/6:null, gsd=batS===0?1:-1, gAt=i=>{ const v=[[1.35,-0.75],[1.75,0.35],[1.05,1.2],[2.3,-0.4]][i]; return [0.5+gsd*v[0]/BS_MX,0.9+v[1]/BS_MY] }; let gN=0;
+        const tA=o==="hr"&&M3.rec?G.tA:null, gsd=batS===0?1:-1, gAt=i=>{ const v=[[1.35,-0.75],[1.75,0.35],[1.05,1.2],[2.3,-0.4]][i]; return [0.5+gsd*v[0]/BS_MX,0.9+v[1]/BS_MY] }; let gN=0;
         const greet=(nm,p,t0)=>{ const i=gN++, G2=gAt(i), d2=bsM(p,G2), leave=tA+2+i*0.18; if(t>leave){ off(nm,G2,leave); return } const m2={nm,p:d2<0.05?G2:bsTo(p,G2,Math.min(d2,Math.max(0,t-t0)*2.6))}; if(t>tA-2.2&&bsM(m2.p,G2)<0.3)m2.greet=t-tA; men.push(m2) };
         G.run.forEach(R0=>{ const lead=0.2*Math.max(0,1-t/0.6);
           if(R0.hold){ men.push({nm:R0.nm,p:along(R0.from+(R0.tag?0:lead))}); return }
-          if(R0.dest===-1){ if(R0.tOut!=null&&t>R0.tOut+0.6){ off(R0.nm,along(R0.from+0.95),R0.tOut+0.6); return } men.push({nm:R0.nm,p:along(Math.min(R0.from+0.95,bsRunK(R0.from,R0.from+1,R0.t0||0,R0.v||V_RUN,t,R0.tag?0:0.2)))}); return }
-          const k=bsRunK(R0.from,R0.dest,R0.t0||0,R0.v||V_RUN,t,R0.tag?0:0.2); if(tA!=null&&k>=4){ greet(R0.nm,along(4),(R0.t0||0)+(4-R0.from)*BASE_M/(R0.v||V_RUN)); return } const tH=(R0.t0||0)+(4-R0.from-(R0.tag?0:0.2))*BASE_M/(R0.v||V_RUN); if(M3.rec&&k>=4&&t>tH&&!q.sf){ /* through the plate and round to his dugout, slowing down */ const u=t-tH, e=1-Math.exp(-1.5*u), hx=(BASES[4][0]-BASES[3][0])*BS_MX, hy=(BASES[4][1]-BASES[3][1])*BS_MY, l=Math.hypot(hx,hy), w=bsTo(PLATE,[batS===0?0.633:0.367,0.87],1.9*(u-e/1.5)); men.push({nm:R0.nm,p:[w[0]+hx/l*4.8*e/BS_MX,w[1]+hy/l*4.8*e/BS_MY]}); return }
-          if(k>=4&&t>(R0.t0||0)+(4-R0.from)*BASE_M/(R0.v||V_RUN)+0.8){ off(R0.nm,along(4),(R0.t0||0)+(4-R0.from)*BASE_M/(R0.v||V_RUN)+0.8); return } men.push({nm:R0.nm,p:along(k),sl:R0.dest>R0.from&&(R0.dest===4?q.sf:R0.dest===3&&(strHash(R0.nm+z)&1)===0)&&sld(t,(R0.t0||0)+(R0.dest-R0.from-(R0.tag?0:0.2))*BASE_M/(R0.v||V_RUN))}) });
+          if(R0.dest===-1){ if(R0.tOut!=null&&t>R0.tOut+0.6){ off(R0.nm,along(R0.from+0.95),R0.tOut+0.6); return } men.push({nm:R0.nm,p:along(Math.min(R0.from+0.95,bsGoK(R0,R0.from+1,t)))}); return }
+          const k=bsGoK(R0,R0.dest,t); if(tA!=null&&k>=4){ greet(R0.nm,along(4),bsBaseAt(R0,4)); return } const tH=bsBaseAt(R0,4); if(M3.rec&&k>=4&&t>tH&&!q.sf){ /* through the plate and round to his dugout, slowing down */ const u=t-tH, e=1-Math.exp(-1.5*u), hx=(BASES[4][0]-BASES[3][0])*BS_MX, hy=(BASES[4][1]-BASES[3][1])*BS_MY, l=Math.hypot(hx,hy), w=bsTo(PLATE,[batS===0?0.633:0.367,0.87],1.9*(u-e/1.5)); men.push({nm:R0.nm,p:[w[0]+hx/l*4.8*e/BS_MX,w[1]+hy/l*4.8*e/BS_MY]}); return }
+          if(k>=4&&t>tH+0.8){ off(R0.nm,along(4),tH+0.8); return } men.push({nm:R0.nm,p:along(k,R0.dest),sl:R0.dest>R0.from&&(R0.dest===4?q.sf:R0.dest===3&&(strHash(R0.nm+z)&1)===0)&&sld(t,bsBaseAt(R0,R0.dest))}) });
         if(tA!=null){ const nx=d.pl[C.i+1]; if(nx&&nx.t==="pa"&&nx.s===q.s&&nx.nm!==q.nm&&t>tA-6)greet(nx.nm,[0.5+gsd*11/BS_MX,0.9-1.5/BS_MY],tA-5.5);
           if(t>tA+2.1)off(q.nm,along(4),tA+2.1); else if(t>tA)men.push({nm:q.nm,p:along(4),isB:true,greet:t-tA,me:1}) }
         /* the run: once the ball is in, the picture goes to the plate for the last man home */
         if(M3.rec&&G.tS&&t>G.tS[0]&&t<G.tS[1]){ const h0=men.filter(m=>m.nm&&!m.box&&G.run.some(r=>r.nm===m.nm&&r.dest===4)).map(m=>m.p).sort((a,b)=>bsM(a,PLATE)-bsM(b,PLATE))[0]; if(h0)m3Hint({home:[(h0[0]-0.5)*BS_MX,(h0[1]-0.9)*BS_MY]}) }
-        if(M3.rec&&o==="s3"&&G.tF&&t>G.tF+0.45&&!(G.tS&&t>G.tS[0]&&t<G.tS[1])){ const k=along(bsRunK(0,3,0,V_RUN,t,0)); m3Hint({bag:[(k[0]-0.5)*BS_MX,(k[1]-0.9)*BS_MY]}) }
+        if(M3.rec&&o==="s3"&&G.tF&&t>G.tF+0.45&&!(G.tS&&t>G.tS[0]&&t<G.tS[1])){ const k=along(Math.min(3,bsBatGo(G.bat).k(t))); m3Hint({bag:[(k[0]-0.5)*BS_MX,(k[1]-0.9)*BS_MY]}) }
         const Bt=G.bat; if(Bt&&!(tA!=null&&t>tA)){ if(Bt.stay!=null){ if(t<Bt.stay)men.push({nm:q.nm,p:bx0(),isB:true,box:true}); else off(q.nm,bx0(),Bt.stay) }
-          else if(M3.rec){ const Go=bsBatGo(Bt); let k=Math.min(Bt.dest,Go.k(t)); const bsl=Bt.round&&(Bt.dest===3||Bt.dest===2&&(z>>>6)%5<3); if(Bt.round&&Bt.dest<4&&!bsl){ const ta=Go.at(Bt.dest); if(t>ta)k=Bt.dest+0.1*Math.sin(Math.min(1,(t-ta)/2.2)*Math.PI) }
+          else { const Go=bsBatGo(Bt); let k=Math.min(Bt.dest,Go.k(t)); const bsl=Bt.round&&(Bt.dest===3||Bt.dest===2&&(z>>>6)%5<3); if(Bt.round&&Bt.dest<4&&!bsl){ const ta=Go.at(Bt.dest); if(t>ta)k=Bt.dest+0.1*Math.sin(Math.min(1,(t-ta)/2.2)*Math.PI) }
             if(Bt.out!=null){ k=Math.min(1.12,Go.k(t)); const te=Bt.thru?Math.max(Bt.out+1.1,Go.at(1.12)+0.5):Bt.out+1.1; if(t>te){ off(q.nm,along(Math.min(1.12,Go.k(te))),te); k=-1 } }
-            if(k>=0&&!(Bt.dest>=4&&k>=4&&t>Go.at(4)+0.8))men.push(t<Go.h?{nm:q.nm,p:bx0(),isB:true,box:true}:{nm:q.nm,p:along(k),isB:true,sl:bsl&&sld(t,Go.at(Bt.dest))}) }
-          else { let k=bsRunK(Bt.from,Bt.dest,Bt.t0,Bt.v,t,0); const bsl=M3.rec&&Bt.round&&(Bt.dest===3||Bt.dest===2&&(z>>>6)%5<3); if(Bt.round&&Bt.dest<4&&!bsl){ const ta=Bt.t0+Bt.dest*BASE_M/Bt.v; if(t>ta)k=Bt.dest+0.1*Math.sin(Math.min(1,(t-ta)/2.2)*Math.PI) }
-            if(Bt.out!=null){ k=Math.min(1.12,Math.max(0,t-Bt.t0)*Bt.v/BASE_M); const te=Bt.thru?Math.max(Bt.out+1.1,Bt.t0+1.12*BASE_M/Bt.v+0.5):Bt.out+1.1; if(t>te){ off(q.nm,along(Math.min(1.12,(te-Bt.t0)*Bt.v/BASE_M)),te); k=-1 } }
-            if(k>=0&&!(Bt.dest>=4&&k>=4&&t>Bt.t0+4*BASE_M/Bt.v+0.8))men.push({nm:q.nm,p:(()=>{ const p=along(k), w=1-Math.min(1,Math.max(0,t-Bt.t0)/1.8); return w>0?[p[0]+(BOX[0]-PLATE[0])*w,p[1]+(BOX[1]-0.9)*w]:p })(),isB:true,sl:bsl&&sld(t,Bt.t0+Bt.dest*BASE_M/Bt.v)}) } } }
+            if(k>=0&&!(Bt.dest>=4&&k>=4&&t>Go.at(4)+0.8))men.push(t<Go.h?{nm:q.nm,p:bx0(),isB:true,box:true}:{nm:q.nm,p:(()=>{ const p=along(k,Bt.round?Bt.dest:0), w=M3.rec?0:1-Math.min(1,Math.max(0,t-Go.h)/1.8); return w>0?[p[0]+(BOX[0]-PLATE[0])*w,p[1]+(BOX[1]-0.9)*w]:p })(),isB:true,sl:M3.rec&&bsl&&sld(t,Go.at(Bt.dest))}) } } }
       top=`${half} ${ordw(inn)} · ${outs} out · ${onTxt(on)} · ${sur(q.nm)} up${q.ph?" (pinch-hitting for "+sur(q.ph)+")":""}`;
       if(pj==null&&done){ outs=q.outs;
         end=bsEndText(q,G);
@@ -534,7 +599,7 @@ const HL_SPORT=(function(){
       if(done&&q.h!=null){ hs=q.h; as=q.a }
       pbDraw._thrown=thrown }
     // nobody outruns his legs: a fielder going back to his place after a play, any man between items, at most BS_VCAP m/s of the game's clock
-    if(M3.rec&&C.k!=="change"&&fpos[1][0]===F[1][0]&&fpos[1][1]===F[1][1])fpos[1]=[0.5006,0.9195];   // the catcher comes up out of his crouch where he was, in front of the umpire
+    if(M3.rec&&C.k!=="change"){ const w=Math.max(0,1-bsM(fpos[1],F[1])/9); fpos[1]=[fpos[1][0]+0.0006*w,fpos[1][1]-0.0305*w] }   // the catcher comes up out of his crouch where he was, in front of the umpire, and goes from there (he dropped back three metres first)
     const mpos=men.map(m=>m.p.slice()), key=m=>m.nm||"#box";
     { const Q=pbDraw.st, dt=Q&&Q.d===d&&Q.rk===hlRk()&&Q.from===(PB.from||0)?el-Q.el:-1; let nCl=0, lagM=0;
       if(Q&&Q.who!==pn&&C.k==="pen"&&Q.f)Q.f[0]=fpos[0].slice();   // a new man: he comes from the bullpen, not from where the last one stood
@@ -544,7 +609,7 @@ const HL_SPORT=(function(){
       pbDraw.st={rk:hlRk(),d,who:pn,from:PB.from||0,el,T,f:fpos.map(p=>p.slice()),r:Object.fromEntries(men.map((m,j)=>[key(m),mpos[j].slice()]))};
       pbDraw.pos={f:fpos,who:pn,r:men.map((m,j)=>({nm:key(m),p:mpos[j]})),nCl,lagM,upf:BS_VCAP*dT1/BS_MX/BS_VMAX,W,H,ball,t,ci} }
     /* a fielder on a bag stands on the side the throw comes from, a stride off it, and the runner has the bag (the 3D view) */
-    if(M3.rec&&C.k!=="change")[1,2,3].forEach(b=>{ const B=BASES[b]; if(!men.some((m,j)=>m.nm&&!m.box&&bsM(mpos[j],B)<2.2))return; [2,3,4,5].forEach(i=>{ const dd=bsM(fpos[i],B); if(dd<1.3){ const u=1-dd/1.3, v=b===1?[-0.9,-0.95]:b===2?[-1.25,0.35]:[0.9,-0.95], to=[fpos[i][0]+v[0]*u/BS_MX,fpos[i][1]+v[1]*u/BS_MY]; if(ball&&lift<0.012&&bsM(ball,fpos[i])<0.9)ball=to.slice(); fpos[i]=to } }) });
+    if(M3.rec&&C.k!=="change")[1,2,3].forEach(b=>{ const B=BASES[b]; let nr=9; men.forEach((m,j)=>{ if(m.nm&&!m.box)nr=Math.min(nr,bsM(mpos[j],B)) }); if(nr>5)return; const w=hlEase(Math.min(1,(5-nr)/3.4)); [2,3,4,5].forEach(i=>{ const dd=bsM(fpos[i],B); if(dd<1.3){ const u=(1-dd/1.3)*w, v=b===1?[-0.9,-0.95]:b===2?[-1.25,0.35]:[0.9,-0.95], to=[fpos[i][0]+v[0]*u/BS_MX,fpos[i][1]+v[1]*u/BS_MY]; if(ball&&lift<0.012&&bsM(ball,fpos[i])<0.9)ball=to.slice(); fpos[i]=to } }) });
     // draw: the fielders, the runners and the batter with his bat, the ball
     fpos.forEach((p,i)=>{ const [px,py]=Pp(p[0],p[1]); hlDot(x,px,py,r,dink,"rgba(0,0,0,.6)","",fn&&fn[i]?{num:fn[i][0],sub:fn[i][1]}:null); if(i===0&&C.k==="pen")m3CutTo(); if(i===0&&M3.rec&&M3.men.length)M3.men[M3.men.length-1].mnd=1; if(i===1)m3Catcher(1); if(i===1&&C.k!=="change"&&batOn){ if(back3>=0)m3Pose("mitt",back3+0.001); else m3Pose("mitt") } if(i===0&&C.k!=="change"&&batOn){ const wu=(pt-BS_DW)/BS_WIND; if(C.k!=="po"&&wu>-1.25&&wu<2.2)m3Pose("pitch",Math.max(0,Math.min(1.2,wu)),(wu-1)*BS_WIND) } });
     /* between pitches, as a telecast does it: the batter as he steps in, later his face again, the pitcher's or the dugout,
@@ -594,7 +659,7 @@ const HL_SPORT=(function(){
   function frame(x,W,H,c,t){
     const P=(a,b)=>[a*W,b*H], ink=c.inks[c.side==="home"?0:1], dink=c.inks[c.side==="home"?1:0], r=Math.max(5,W/85);
     // the fielders: nine of them in their places, the pitcher on the mound
-    const F=[[0.5,0.72],[0.5,0.95],[0.6,0.66],[0.56,0.6],[0.44,0.6],[0.4,0.66],[0.25,0.38],[0.5,0.25],[0.75,0.38]];
+    const F=F0;
     const bases=[[0.5,0.9],[0.62,0.72],[0.5,0.54],[0.38,0.72],[0.5,0.9]];
     const along=(k)=>{ const f=Math.max(0,Math.min(4,k)), i=Math.min(3,Math.floor(f)), s=f-i; return [hlLerp(bases[i][0],bases[i+1][0],s),hlLerp(bases[i][1],bases[i+1][1],s)] };
     const tp=0.18, tl=c.reveal;
@@ -684,5 +749,5 @@ const HL_SPORT=(function(){
     const TT={}; [g.home,g.away].forEach(tm=>{ const R=Object.values(rows).filter(r=>r.tm===tm&&!r.pit), P=Object.values(rows).filter(r=>r.tm===tm&&r.pit), s=(A,k)=>A.reduce((t,r)=>t+(r[k]||0),0);
       TT[tm]=[["Hits",s(R,"h")],["Home runs",s(R,"hr")],["Walks",s(R,"bb")],["Strikeouts (pitchers)",s(P,"k")]] });   // round 121: team totals
     const T=lsOut(rows,(a,b)=>(b.pit||0)-(a.pit||0)||(a.pit?b.outs-a.outs:b.h-a.h||b.rbi-a.rbi||b.bb-a.bb),r=>r.pit?"P: "+bsPitLine(r):r.ab+r.bb?bsBatLine(r):""); T.__team=TT; return T }
-  return {liveStats, bsRows, bsShownPA, bsPitches, bsWarm, bsTake, bsBatDay, bsSeasonBat, sfOf:()=>F.kind, drawPos:()=>pbDraw.pos||null, reveal:0.72, collapseIdle:true, ambient:true, m3:"baseball", field9:()=>[[0.5,0.72],[0.5,0.95],[0.6,0.66],[0.56,0.6],[0.44,0.6],[0.4,0.66],[0.25,0.38],[0.5,0.25],[0.75,0.38]], aspect:0.62, clips, pitch, idle, frame, sound, headClock, playback, gameAt:el=>{ const P=live.pb; return bsAtT(pbItems(P.d,P.from||0,P.to),el/Math.max(1,P.ms)) }, allLabel:"Every big hit", fullLabel:"Full game", goalsLabel:"Big home runs", bsPitches, bsCount};
+  return {park:{at:(px,py)=>bsXY([px,py]),pt:bsPt,wall:bsWall,floor:BS_FLR}, liveStats, bsRows, bsShownPA, bsPitches, bsWarm, bsTake, bsBatDay, bsSeasonBat, sfOf:()=>F.kind, drawPos:()=>pbDraw.pos||null, reveal:0.72, collapseIdle:true, ambient:true, m3:"baseball", field9:()=>[[0.5,0.72],[0.5,0.95],[0.6,0.66],[0.56,0.6],[0.44,0.6],[0.4,0.66],[0.25,0.38],[0.5,0.25],[0.75,0.38]], aspect:0.62, clips, pitch, idle, frame, sound, headClock, playback, gameAt:el=>{ const P=live.pb; return bsAtT(pbItems(P.d,P.from||0,P.to),el/Math.max(1,P.ms)) }, allLabel:"Every big hit", fullLabel:"Full game", goalsLabel:"Big home runs", bsPitches, bsCount};
 })();

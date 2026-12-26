@@ -9133,3 +9133,16 @@ The puck goes from man to man along those ways (`hpTrkPuck`), so it is always on
 - **The next tick is timed from when the stretch began** (99_app.js, every sport): it was timed from when it had been got ready, so that wait was added on at the end with the last picture held. `test/hk-ot.js` caught it: 5 frames of five a side under the overtime clock, 1 on round 178, 0 now.
 - `hpSysOf` has to be asked again at the top of `hpTrk`: laying the plan looks at the stretch before, and leaves that one's systems behind, which wiped the difference between a trap and a forecheck.
 Measure: `tools/measure/hk-track.js`. Hold: `test/hk-real.js` (round 178 fails 14 of 15). Targets: `docs/REAL-MOVEMENT-DATA.md`.
+
+## After round 178: baseball in a park of the real size (26 December 2026)
+The infield was to scale and the outfield was not: a wall 290 feet away all round with 400 written on it, outfielders 215 feet out, the shortstop 106 (really 147). Every fly went 18.4 m high, every home run took 4.2 s, every man ran to first in
+4.25 s whatever his Speed, and every throw went at 33 m/s.
+- **The map and the ground.** Plot coordinates (0 to 1) stay as they were; the flat view still draws them. `bsXY`, `bsPt` turn a plot place into metres and back: the same to 50 m from the plate, stretched past it so the drawn wall is `bsWall`
+  (330, 375, 400 feet). Lengths come from `bsM`, moves from `bsL`: never subtract plot coordinates in the outfield. The 3D world asks `HL_SPORT.park` (`at`, `pt`, `wall`, `floor`) and paints its ground with `parkFloor`, in metres.
+- **The ball** (`bsFly`): gravity, drag, and lift from backspin, a fiftieth of a second at a time. `bsAim` finds how hard it was hit to come down where the play needs it. A leg of `G.legs` may carry its flight in `[6]`, how much a roll slows in `[7]`.
+- **The men** (`bsCrew`): a runner's top speed from Speed (`bsFt`), the way he gathers it from the majors' split times (`bsGone`); a fielder's jump from Range and Routes, his arm from Throwing arm round the average for the place he plays.
+  Catchers have `arm`, everyone else `tha`: asking a shortstop for `arm` gives nothing.
+- **An out is still an out.** `bsGeom` starts from the log and works back: when the batter will be at first by his own legs, then a ball hit hard enough and a throw that beat him.
+- Two older faults went with it: the catcher dropped three metres back before he ran up the line, and the first baseman hopped off the bag as a runner came by.
+- **Left:** 31% of balls in play are on the ground (really 41): the log does not say how an out was hit, and the picture deals it. Fly balls are up about half a second less than real ones; steals still run at one speed.
+Measure: `tools/measure/bs-track.js`. Hold: `test/bs-real.js` (round 178 fails 14 of 17). Targets: `docs/REAL-MOVEMENT-DATA.md`.
