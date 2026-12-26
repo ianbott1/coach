@@ -34,6 +34,7 @@ tonight, one after another, about an hour or so each, and hockey is one job. Sta
 
 ### LOG
 
+- 02:22 Step 6 DONE: filmed all seven. Fixed: replay cameras that showed the stands (hockey, football, soccer), home-run replays that stopped before the ball landed, the home-run close-up, and the puck lobbed on the pass before a shot (5 lobs in 24 minutes of play before, 1 now, none over 2 m). `src/core/97_*` is frozen from here: the one gate for all seven runs on this commit. Next, in soccer's own files only: men sprint far too much where one passage joins the next. All building stops at 05:00 for step 7.
 - 01:50 Step 5 DONE: men stand to the ball, hold their heads and stride as in two real matches (`97_body3d.js`, `test/body-real.js`: round 178 fails 7, this passes; `docs/REAL-MOVEMENT-DATA.md`). Soccer sides are in their places for the kick-off after a goal. Soccer fast golden unchanged; the other games' drawing tests wait for the one gate on the final builds.
 - 01:15 Step 4 DONE: baseball has a park of the real size, balls that fly by physics, and men who run and throw at their own ratings (`bsXY`, `bsFly`, `bsCrew`, `parkFloor`; `test/bs-real.js`: round 178 fails 14 of 17, this passes). Fast golden unchanged.
   `test/bs-plays.js` now finds when a batter is at first from the picture (it took 4.25 s for everyone), and `test/bs-field.js` measures in the park's metres. No limit moved.

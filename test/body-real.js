@@ -16,7 +16,8 @@ const dist=process.argv[2]||process.env.DIST||path.join(__dirname,'..','dist'), 
   ok('head turned over 50 degrees at a run, % of the time',sh(at(3.3,9.5),q=>q.hb>50),0,6,'2');
   ok('lean at 3.3 to 6 m/s, degrees (middle man)',md(at(3.3,6).map(q=>q.le)),5,13,'9 to 10');
   /* the kick-off after a goal: they are in their places when the picture comes back to the pitch, and spread out from there */
-  const kb=new Map(); R.forEach(r=>{ if(r[20]==='kickoff'){ const k=r[0].slice(0,4)+Math.round(r[1]*25); (kb.get(k)||kb.set(k,[]).get(k)).push(Math.hypot(r[4],r[5])) } }); const kv=[...kb.values()].flat(); if(kv.length)ok('men over 7 m/s from a goal to the second touch after it, % of the time',100*kv.filter(v=>v>7).length/kv.length,0,12,'about 0 (live 42 to 49)');
+  const kb=new Map(); R.forEach(r=>{ if(r[20]==='kickoff'){ const k=r[0].slice(0,4)+Math.round(r[1]*25); (kb.get(k)||kb.set(k,[]).get(k)).push(Math.hypot(r[4],r[5])) } }); const kv=[...kb.values()].flat(); ok('pictures with a kick-off after a goal in them',kv.length,100,1e9,'any');
+  if(kv.length)ok('men over 7 m/s from a goal to the second touch after it, % of the time',100*kv.filter(v=>v>7).length/kv.length,0,12,'about 0 (live 42 to 49)');
   /* strides a second: how often the left ankle passes the right along the way he goes, in steady second-long pieces */
   const by=new Map(); R.forEach(r=>{ if(r[13]===''&&r[8]!=null&&r[18]&&r[18][0]!=null)(by.get(r[0])||by.set(r[0],[]).get(r[0])).push(r) }); const F=[];
   by.forEach(a=>{ for(let i=0;i+40<a.length;i+=20){ const w=a.slice(i,i+40); if(w[39][1]-w[0][1]>1.65)continue; const sp=w.map(r=>Math.hypot(r[4],r[5])/K), m=sp.reduce((x,y)=>x+y)/40; if(m<2||Math.max(...sp)-Math.min(...sp)>0.25*m||w.some(r=>Math.abs(wr(Math.atan2(r[5],r[4])-r[6]))>0.6))continue;
