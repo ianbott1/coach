@@ -34,7 +34,8 @@ tonight, one after another, about an hour or so each, and hockey is one job. Sta
 
 ### LOG
 
-- 03:21 Soccer's joins DONE: men sprinted because each stretch began twelve metres from where the last left them. Whole match over 7 m/s 2.2 to 1.0%, joins 9.6 to 1.5%. The gate for all seven: 50 of 52, both failures known on the live build. Next is step 7.
+- 03:45 Football replays DONE: a gain of 18 or more, a third or fourth down stopped within three yards, a ball knocked down or dropped on one. Denver 11 to 21 a game, 1.0 minute longer; Alabama 21.
+- 03:21 Soccer's joins DONE: men sprinted because each stretch began twelve metres from where the last left them. Whole match over 7 m/s 2.2 to 1.1%, joins 9.6 to 1.5%. The gate for all seven: 50 of 52, both failures known on the live build. Next is step 7.
 - 02:22 Step 6 DONE: filmed all seven. Fixed: replay cameras that showed the stands (hockey, football, soccer), home-run replays that stopped before the ball landed, the home-run close-up, and the puck lobbed on the pass before a shot (5 lobs in 24 minutes of play before, 1 now, none over 2 m). `src/core/97_*` is frozen from here: the one gate for all seven runs on this commit. Next, in soccer's own files only: men sprint far too much where one passage joins the next. All building stops at 05:00 for step 7.
 - 01:50 Step 5 DONE: men stand to the ball, hold their heads and stride as in two real matches (`97_body3d.js`, `test/body-real.js`: round 178 fails 7, this passes; `docs/REAL-MOVEMENT-DATA.md`). Soccer sides are in their places for the kick-off after a goal. Soccer fast golden unchanged; the other games' drawing tests wait for the one gate on the final builds.
 - 01:15 Step 4 DONE: baseball has a park of the real size, balls that fly by physics, and men who run and throw at their own ratings (`bsXY`, `bsFly`, `bsCrew`, `parkFloor`; `test/bs-real.js`: round 178 fails 14 of 17, this passes). Fast golden unchanged.
@@ -62,8 +63,7 @@ counts for all seven are in `docs/BROADCAST-SCORES.md`. Build the first item of 
 
 ### THE UNBLOCKED QUEUE
 
-- Baseball replays: only home runs come round again. Close plays at a base, diving catches and strikeouts with men on, through `hlNear`.
-- Football replays: seven a game, a telecast has about thirty. Long gains, sacks and third-down stops through `hlNear`.
+- Baseball replays: only home runs come round again. Close plays at a base, diving catches and strikeouts with men on, through `hlNear`. The baseball replay camera (`m3Cam`) knows only the batter and the seats, so it needs one for the fielder first.
 - Hockey hits: nine a game, the league has about forty (display only; the count in the box score is the engine's).
 - `test/regressions.js` fills 8 GB by block 84 and crawls: split it into three or four files that run side by side.
 - `test/full-order.js` counts nothing (`want` 0 in every row, on the live build too): its hook no longer sees the full match. Make it count, or drop it.
