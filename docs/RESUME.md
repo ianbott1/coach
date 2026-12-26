@@ -1,5 +1,40 @@
 # Resume
 
+## THE PLAN FOR THE NIGHT OF 25 DECEMBER 2026, 22:30 on: EVERY SPORT MOVES LIKE THE REAL ONE
+
+Ian is asleep and has seen this plan. Branch `real-movement-all`, worktree `.claude/worktrees/match-3d`. Round 178 is live. Ian, 25 December: real-match movement "for all games"; "try to find data out there
+wherever you can to improve it for all sports". No cutoff: when the list ends, film a game, find what breaks the illusion, build that.
+Rules tonight: drawing only (no engine number, goldens unchanged, so nothing to re-record); push this branch only; never main; keep each limit in a test as it is.
+
+Next action: take the first step below that is not marked DONE in the log, and build it.
+
+1. 22:30 Basketball: the second shot after an offensive board follows a real path (a ball at 34 m/s, a catch 1.85 m off). The best mover gets the busiest real track among men of like size, so ratings show off the ball.
+2. 23:30 Measure hockey, both footballs and baseball as drawn, against published numbers (each looked up and cited in `docs/REAL-MOVEMENT-DATA.md`), dumps side by side.
+3. 00:30 THE HEADLINE: rebuild the movement of the sport that is furthest from real. A tie goes to football, which is two games.
+4. 03:30 Real bodies: running, turning, braking and backing off from SkillCorner's open body tracking (MIT, two matches, 29 joints a man, commit a62e1ec1e3b8), in the games where men run. Data in the scratch folder `pose`.
+5. 05:30 Hockey: real spacing from HockeyAI and HockeyRink (MIT). First see whether the pictures with rink marks have the skaters boxed too; if not, published speeds only. Two hours at most.
+6. Then film all seven, fix the worst three things seen, and prepare a round 179 candidate folder on the branch, with the morning report.
+
+### THE UNBLOCKED QUEUE
+
+- The second sport on the list from step 2, the same way as the first; then the third.
+- Baseball: a batted ball's flight against real physics (exit speed, launch angle, hang time), and the fielder's route to it.
+- Basketball: off-ball sprints are 0.2 to 0.5% of the time, real ones at most 0.1%; the man who arrives late is most of it.
+- Football: feet slide in a pile; tackles with nobody near.
+- The 2D view follows the 3D one in each sport rebuilt.
+- Soccer: markers tighter, as in the real matches.
+
+### WAITING ON IAN
+
+- Merging and releasing round 179.
+- A post crediting SkillCorner for the data, as they ask.
+- Blender (a 255 MB download), only if wanted.
+
+### LOG
+
+- 22:25 Basketball's first build is on the branch: 600 real possessions, tests bb-real, bb-rewatch, bb-jump. Timeout board looked at in both games.
+
+
 ## THE PLAN FOR THE NIGHT OF 22 DECEMBER 2026, 22:10 to 10:00: SEVEN GAMES YOU WOULD BELIEVE (`docs/PLAN-2026-12-22-night.md`)
 
 Ian is asleep. Branch `playtest-3d`, worktree `.claude/worktrees/match-3d`. The loop: film a whole game, score it, build the worst three, film it again.
