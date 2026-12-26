@@ -9182,3 +9182,12 @@ season and results as round 178's page in pro football, pro basketball, hockey, 
 - **Changed checks.** `sc-real` judged one match and now averages three. **That is a change of rule and Ian decides if it stands:** the old one-match form fails this build on 1 of 16 (Burnley, seed 7: defenders
   sprint 0.28% of the time, the lowest real match 0.32, real average 0.73). Defenders also stand still more than before (three matches: 7.6 to 8.4%, real 6.8, limit 8.46). The new sprint caps (1.2, 2.2, 5%) come
   from this build's own readings, so they stop it slipping back; they are not real figures. `sc-motion` skips a puck nobody has; `bs-plays` reads arrivals from the picture; `bs-field` measures in the new park's metres.
+
+## After round 179: baseball's fielders dive, and more than home runs come round again (26 December 2026, branch `after-179`)
+- **Dives.** A liner a fielder could only just reach was caught standing, or his run was stretched. Now a ball beyond his legs and inside his reach laid out is dived for (`G.dv`, event `bdive`): he leaves his feet
+  about 1.75 m short, takes it a foot off the grass, slides on his chest and shows the glove. Twelve games: 20 dives, all outs in the log. That rate is my choice; I have no source for the real one.
+- **The plate.** Since the outfield went to its real depth earlier the same night, a throw home always came in after the runner and the camera at the plate never came up: 2 plays in twelve games on round 178, 0 on
+  round 179, 22 now. It cuts as he comes down the line. **Round 179 as pushed has this fault.**
+- **Replays.** A dive, a double play, a run within 0.9 s of the throw home, and a third strike that leaves men on second or third, each from its own camera, at least 25 s apart. Boston seed 7, before double plays went
+  in: 6 to 8 a game, 30.7 to 30.9 minutes. Slow and normal speed only.
+- **Test.** `bs-dive.js` fails round 179 on 6 of 7 rows.

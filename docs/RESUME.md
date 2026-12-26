@@ -34,6 +34,7 @@ tonight, one after another, about an hour or so each, and hockey is one job. Sta
 
 ### LOG
 
+- 06:00 Baseball dives and replays DONE on `after-179` (dives, double plays, close runs home, big strikeouts; the plate camera, which round 179 had lost, is back). Next: soccer's markers staying with their men.
 - 04:56 Release checks finished on the candidate: long references, engine 58, the 87 reported cases, watched saves. One thing for Ian: `sc-real` now averages three matches; its old one-match form fails 1 of 16.
 - 04:14 Step 7 DONE: Round 179 candidate is on this branch: pages at the root, `docs/TESTERS-round179.md`, the round entry in ARCHITECTURE.md. Ian merges and pushes. Building goes on after it on this branch's next commits only once he has it: use a new branch, `after-179`, so the candidate stays as checked.
 - 03:45 Football replays DONE: a gain of 18 or more, a third or fourth down stopped within three yards, a ball knocked down or dropped on one. Denver 11 to 21 a game, 1.0 minute longer; Alabama 21.
@@ -66,7 +67,7 @@ counts for all seven are in `docs/BROADCAST-SCORES.md`. Build the first item of 
 ### THE UNBLOCKED QUEUE
 
 - Baseball replays: only home runs come round again. Close plays at a base, diving catches and strikeouts with men on, through `hlNear`. The baseball replay camera (`m3Cam`) knows only the batter and the seats, so it needs one for the fielder first.
-- Hockey hits: nine a game, the league has about forty (display only; the count in the box score is the engine's).
+- Hockey hits: DONE, the note was out of date. Counted 26 December over three games: 114 planned, 107 seen to connect on round 179, 96 on round 178 (about 36 and 32 a game; the league has about forty).
 - `test/regressions.js` fills 8 GB by block 84 and crawls: split it into three or four files that run side by side.
 - `test/full-order.js` counts nothing (`want` 0 in every row, on the live build too): its hook no longer sees the full match. Make it count, or drop it.
 - Football: feet slide in a pile; two tackles in Denver's film had nobody near (pictures 3405 and 5049 of `p2`).
