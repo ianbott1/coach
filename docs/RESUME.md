@@ -6,7 +6,7 @@ Ian is asleep and has seen this plan. Branch `real-movement-all`, worktree `.cla
 wherever you can to improve it for all sports". No cutoff: when the list ends, film a game, find what breaks the illusion, build that.
 Rules tonight: drawing only (no engine number, goldens unchanged, so nothing to re-record); push this branch only; never main; keep each limit in a test as it is.
 
-Next action: steps 1 to 6 are DONE. On branch `after-179`, build the first item in THE UNBLOCKED QUEUE (football's returner by his rating), then the next one down. Leave `real-movement-all` alone: it is the checked round 179.
+Next action: steps 1 to 6 are DONE. On branch `after-179`, build the first item in THE UNBLOCKED QUEUE (film a football game: men who run fast sideways or backwards), then the next one down. Leave `real-movement-all` alone: it is the checked round 179.
 
 Changed 25 December after Ian read it (four hours on one sport is too long, and hockey should not be done twice): every sport gets its rebuild
 tonight, one after another, about an hour or so each, and hockey is one job. Start the next as soon as the last is pushed; the order matters, the clock does not.
@@ -33,6 +33,7 @@ tonight, one after another, about an hour or so each, and hockey is one job. Sta
 ### LOG
 
 - 09:55 The 2D view follows the 3D one DONE on `after-179`: football was the one that did not (5.5 yards out, now 0.1); the chase on a long touchdown fixed in both views (`test/fb-flat.js`).
+- 10:07 The kicking game has its own men DONE: a real returner at his own pace, reserves in coverage (an edge rusher used to field every kick).
 - 09:24 Feet that hold the ground (soccer 119 slides a minute live, 22 now) and kick returns that end in a tackle DONE on `after-179` (`test/feet-hold.js`, `test/fb-returns.js`).
 - 08:33 Basketball's off-ball sprints DONE on `after-179`.
 - 07:50 Baseball's steals and ground outs DONE on `after-179` (`test/bs-steal.js`). Next: basketball's off-ball sprints.

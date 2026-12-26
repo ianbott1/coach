@@ -9212,6 +9212,11 @@ season and results as round 178's page in pro football, pro basketball, hockey, 
 - **Scope.** Drawing only: both football fast goldens unchanged. Test `fb-flat.js`, which fails on round 178. The slowest picture took about 40 ms on this Mac, the same as live.
 - **Open.** Baseball's 2D view waits for engine 60 (`bsReal`: who fields it changes the words). 2D kicks keep their shorter clock.
 
+## After round 179: the kicking game has its own men (26 December 2026, branch `after-179`)
+- **An edge rusher fielded every kick.** The drawing used the first eleven for kicks, so slot 0 of the defence caught the ball and the starting quarterback's number and the first receiver ran under it: 263 of 263 kicks in the test's two seasons. Now (`fbUnits`, engine 44 on) the
+  returner is the quickest of the club's reserve receivers, backs and defensive backs by Speed, Acceleration and Agility, and the coverage and blocking are reserves at the spots that do it. The punter and kicker wear their own numbers in 2D too.
+- **His pace is his own** in the 3D view (`fbRetT`): 16 to 20 miles an hour at his best by Speed and Acceleration, less on a short run. Tests: `fb-clips.js` (fails on round 178), `fb-returns.js`. Drawing only: both fast goldens unchanged.
+
 ## After round 179: feet that hold the ground, and kick returns that end in a tackle (26 December 2026, branch `after-179`)
 - **Feet, all games but hockey.** The testers' "feet slide in a pile" turned out to be three faults in `m3Man`'s hold on a planted foot, the worst of them not football's. (1) Soccer: a small shift of the feet under the body made the
   foot anew and lost that it was on the ground, how it was turned and where its knee was, in 45 of 100 foot-pictures of men on the move. It is live in round 178. (2) When the weight rolls from heel to toe the hold was set again

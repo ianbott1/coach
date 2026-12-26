@@ -19,6 +19,8 @@ const DIR=process.env.DIST||path.join(__dirname,'..','dist'); let bad=0; const o
         if(i===0&&!d.ot){ o.open++; if(ca[0]&&ca[0].ko&&ca[0].open&&ca[0].end===100-d.start&&!!ca[0].home!==!!d.home&&!ca[0].scores)o.openOk++ }   // the match opens with a kickoff, to where the first drive starts, by the side without the ball
         if(d.kind==='PUNT'&&nx){ o.punts++; const pc=ca.find(c=>c.kind==='punt'&&!c.ko); if(pc){ o.puntClips++; if(pc.end===100-g.drives[i+1].start)o.puntsOk++ } }
         if(d.converted===true&&/converted on fourth and/.test(d.note||"")){ o.conv++; if(cs.some(c=>c.kind==='conv'))o.convClip++ }
+        ca.forEach(c=>{ if(c.kind!=='punt'||!c.dri)return; HL_SPORT.frame(x,1000,460,c,0.5); const at=i=>i==null?'none':POS[i%POS.length].p; o.kicks=(o.kicks||0)+1;   /* 26 December 2026: an edge rusher fielded every kick */
+          if(/^(WR|WR2|RB|CB|S)$/.test(at(c.dri[0]))&&c.dri[0]>=POS.length&&new Set(c.defN).size===11&&new Set(c.offN).size===11&&!c.ori.slice(1).concat(c.dri).some(i=>i===0||i===2))o.kicksOk=(o.kicksOk||0)+1; else o.kbad=(o.kbad||'')+' '+at(c.dri[0])+c.dri[0] });
         cs.forEach(c=>{
           if(c.kind==='int'&&c.ret!=null&&nx){ o.picks++; if(c.catchY-c.ret===100-g.drives[i+1].start)o.picksOk++ }
           if(c.kind==='td'&&c.len>=20){ o.td++; dots=[]; HL_SPORT.frame(x,1000,460,c,c.reveal||0.86);   /* round 114: the play ends at reveal; a celebration follows */
@@ -26,6 +28,7 @@ const DIR=process.env.DIST||path.join(__dirname,'..','dist'); let bad=0; const o
             if(sc&&def.filter(q=>Math.hypot(q[0]-sc[0],q[1]-sc[1])<8*yd).length>=3)o.tdChased++ } }) }) }));
       window.hlDot=real; return o },[team]);
     ok(r.picks===r.picksOk,`${f}: picks run back to where the next drive starts (${r.picksOk} of ${r.picks})`);
+    ok(r.kicks>=40&&r.kicksOk===r.kicks,`${f}: kicks are fielded by a reserve receiver, back or defensive back, and neither the quarterback nor the first receiver runs under one (${r.kicksOk||0} of ${r.kicks}${r.kbad?', e.g.'+r.kbad.slice(0,40):''})`);
     ok(r.conv===r.convClip,`${f}: fourth downs made have a clip (${r.convClip} of ${r.conv})`);
     ok(r.punts>0&&r.puntClips===r.punts&&r.puntsOk===r.punts,`${f}: every punt plays (every chance) and ends where the next drive starts (${r.puntClips} played, ${r.puntsOk} of ${r.punts} at the spot)`);
     ok(r.open>0&&r.openOk===r.open,`${f}: every match opens with a kickoff that ends where the first drive starts (${r.openOk} of ${r.open})`);
