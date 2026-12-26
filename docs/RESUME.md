@@ -34,9 +34,10 @@ tonight, one after another, about an hour or so each, and hockey is one job. Sta
 
 ### LOG
 
-- 00:25 Step 3 built: hockey's men are laid down a passage at a time (`hpTrk`, `hkGlide`; `test/hk-real.js`: round 178 fails 14 of 15, this passes). Box scores and the fast golden unchanged. `hk-ot` caught a slow start to each stretch, fixed.
-  Baseball measured on the live build: every batter at first in 3.7 s, every fly 18.4 m high, every homer 4.2 s, every throw 33 m/s, the wall 88.5 m all round (`tools/measure/bs-track.js`). Building that next.
+- 00:40 Step 3 DONE: hockey's men are laid down a passage at a time (`hpTrk`, `hkGlide`; `test/hk-real.js`: round 178 fails 14 of 15, this passes). Box scores and the fast golden unchanged. `hk-ot` caught the last picture of a stretch being held too long; fixed at its root, in the shared timer (99_app.js).
+  Baseball measured on the live build: every man runs alike whatever his Speed, every fly 18.4 m high, every homer 4.2 s, every throw 33 m/s, the wall 88.5 m all round (`tools/measure/bs-track.js`). Building that next.
 - `test/fb-full.js` fails on Clemson on the live build too: that game never offers a coaching call. Known, not from tonight.
+- `test/hk-gameday.js` at 1,500 games fails two small-margin checks (it wants 20,000). It reads only the engine, which nobody touched tonight. `test/sc-motion.js` no longer asks who has a hockey puck that has been fired down the ice.
 - 22:57 Step 2 DONE: football, both games, on real seconds (`fbPlayS`, `fbRun3`, `fbPass3`, `fb-real.js`: round 178 fails 16 of 26, this passes all). Basketball's build is commit `31485996`, which went out under the plan's title by mistake.
 - 22:40 Step 1 DONE: second goes, off-ball ratings, one more rewatch fault. Football's targets (2025 season, nextgenstats.nfl.com, read 25 December): see `docs/REAL-MOVEMENT-DATA.md`.
 - 22:25 Basketball's first build is on the branch: 600 real possessions, tests bb-real, bb-rewatch, bb-jump. Timeout board looked at in both games.

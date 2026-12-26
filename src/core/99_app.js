@@ -268,7 +268,7 @@ function pbPartialStart(r,floorCall){
   const ms=HL_SPORT.playback(live,d,from,to); if(!ms)return false;
   live.hold={n:live.drives.length,h:h0,a:a0,clock:null}; live.pb={d:d,at:Date.now(),ms:ms,h0:h0,a0:a0,from:from,to:to,frozen:null};
   live.pbSeen={seg:D.seg,n:to}; live.askPend={r:r,floorCall:floorCall};
-  render(); live.timer=setTimeout(liveTick,ms+hlLate()); return true }
+  render(); live.timer=setTimeout(liveTick,Math.max(0,live.pb.at+ms-Date.now())+hlLate()); return true }
 /* round 101: a sport whose full match plays a stretch as clips (football's drives) shows the stretch up to a call before
    asking it: the drive to its fourth down, or the drive and its touchdown before the two-point call (HL_SPORT.leadUp).
    The stretch, pushed after the answer, plays on from there. */
@@ -392,7 +392,7 @@ function liveTick(){
     break;
   }
   render();
-  if(fresh&&live.pb&&live.pb.d===fresh&&!live.done&&!live.ask){ if(!live.paused)live.timer=setTimeout(liveTick,live.pb.ms+hlLate()); return }
+  if(fresh&&live.pb&&live.pb.d===fresh&&!live.done&&!live.ask){ if(!live.paused)live.timer=setTimeout(liveTick,Math.max(0,live.pb.at+live.pb.ms-Date.now())+hlLate()); return }   /* from when it began, not from when it had been got ready: the wait for that was added on at the end, with the last picture held */
   /* round 99 (Ian: "Full match is not showing the full match"): in Full match the stretch is played before its moments, as
      a game is: the play runs with the score as it stood, then the stretch's goals and chances come at its end and the
      score moves with them, then the next stretch. (Elsewhere the moments play first, as before.) */
