@@ -387,7 +387,7 @@ const HL_SPORT=(function(){
   /* a punt or a kickoff on life's own timetable, in the 3D view: the snap through the air, two steps, a ball that hangs four seconds, a return
      at the speed a man runs (it was a snap along the grass kicked as it arrived, and a kickoff that came down in two seconds) */
   const pk3=(b,o)=>{ const c=Object.assign(b,o); if(!on3())return c; const yd=Math.max(0,Math.min(104,c.land)-c.los), sn=c.ko?0.4:0.9, kc=c.ko?sn:sn+0.78, kk=c.ko?2.5:kc+1.15, hang=c.ko?3.95:Math.max(3.1,Math.min(4.6,3.5+(yd-32)*0.04)),
-      ld=kk+hang, te=ld+(c.ko&&c.tb?1.3:c.tb?1.1:c.fair||!(c.ret>0)?0.7:0.6+c.ret*0.176), tot=te+1.3; c.k3={snap:sn/tot,kc:kc/tot,kick:kk/tot,land:ld/tot,end:te/tot,hang}; c.base=tot*1000/1.6; c.reveal=Math.min(0.97,(te+0.15)/tot); return c };
+      ld=kk+hang, te=ld+(c.ko&&c.tb?1.3:c.tb?1.1:c.fair||!(c.ret>0)?0.7:0.9+c.ret*0.135), tot=te+1.3; c.k3={snap:sn/tot,kc:kc/tot,kick:kk/tot,land:ld/tot,end:te/tot,hang}; c.base=tot*1000/1.6; c.reveal=Math.min(0.97,(te+0.15)/tot); return c };
   const rev3=(los,base)=>0.3+Math.max(20,(118-los)*0.9144)/22/(base*1.6/1000);
   function mkKick(L,d){ const r=mulberry32(((d.n||1)*7919+(d.stall||0)*131+(d.home?17:29))>>>0), los=Math.max(25,Math.min(99,d.stall||75));
     // the kick's own length, as the run of play gives it; some hook, some start wide and curl back (round 70: Ian)
@@ -511,11 +511,14 @@ const HL_SPORT=(function(){
       if(typeof wxPaintTintRect==="function")wxPaintTintRect(x,l,tp,w,h); }) }
   // a punt: the snap back to the punter, the ball up and away, the coverage team down the field, the returner under it and
   // back to where they take over (or a fair catch, or a touchback)
+  const RT_sd=q=>q?q.sd:1;
   function puntFrame(x,W,H,c,t){
     const k3=c.k3||null, kt=!!(c.ko&&c.tb), snap=k3?k3.snap:0.12, kick=k3?k3.kick:kt?0.29:0.24, landT=k3?k3.land:kt?0.71:0.58, tEnd=k3?k3.end:kt?0.87:0.92, kc=k3?k3.kc:kick, stp=k3&&!c.ko?2.6:0, pY=c.ko?c.los-4:Math.max(-9.5,c.los-13), r=Math.max(4.5,W/100), ink=c.inks[c.home?0:1], dink=c.inks[c.home?1:0];
     const mz=()=>{ const a=P(W,H,c,c.los,0.5), b=P(W,H,c,c.los+10,0.5); return Math.hypot(b[0]-a[0],b[1]-a[1])/9.144/W }, pX=t=>pY+stp*Math.pow(Math.max(0,Math.min(1,(t-kc)/Math.max(1e-6,kick-kc))),1.3);   /* a metre, in the units a ball's height is drawn in; and the punter's two steps into it */
     let bx,by,z=0; const ret=c.ret, rs=Math.max(0,Math.min(1,(t-landT)/(tEnd-landT)));
-    const dyn=c.ko&&koAt()===35, OY=[0,0.07,0.93,0.17,0.27,0.37,0.46,0.54,0.63,0.73,0.83], retAt=s=>[hlLerp(c.land,c.end,hlEase(s)),hlLerp(c.lane,0.5,hlEase(s)*0.4)];
+    const dyn=c.ko&&koAt()===35, OY=[0,0.07,0.93,0.17,0.27,0.37,0.46,0.54,0.63,0.73,0.83], RT=M3.rec&&k3&&ret>0&&!c.fair&&!c.tb?(h=>({tk:c.ko&&koAt()===35&&h%2?10:1,sd:h%3?1:-1,wv:((h>>>4)%7-3)*0.016}))(strHash("ret|"+c.tm+"|"+c.los+"|"+c.land+"|"+ret)>>>0):null,
+      /* the 3D view: he gets up to speed and is at it when he is hit. He used to brake to a stop on his own, the cover men stopped two yards off him, and then he fell over (26 December 2026) */
+      eR=s=>{ if(!RT)return hlEase(s); s=Math.max(0,Math.min(1,s)); const a=0.3; return (s<a?s*s/(2*a):s-a/2)/(1-a/2) }, retAt=s=>[hlLerp(c.land,c.end,eR(s)),hlLerp(c.lane,0.5,eR(s)*0.4)+(RT?RT.wv*Math.sin(2*Math.PI*Math.min(1,s)):0)];
     if(t<snap||c.ko&&t<kick){ bx=c.los; by=0.5 } else if(t<kc){ const s=(t-snap)/(kc-snap); bx=hlLerp(c.los,pY,s); by=0.5; if(k3)z=(0.35+0.75*s)*mz() } else if(t<kick){ bx=pX(t); by=0.5; z=1.05*mz() }
     else if(t<landT){ const s=(t-kick)/(landT-kick); bx=hlLerp(c.ko?c.los:pY+stp,c.land,s); by=hlLerp(0.5,c.lane,s); z=k3?(hlLerp(c.ko?0.1:0.7,c.tb&&!c.ko?0.1:1.4,s)+4.9*k3.hang*k3.hang*s*(1-s))*mz():Math.sin(s*Math.PI)*0.16 }
     else if(kt){ bx=c.land; by=c.lane } else if(c.tb){ bx=Math.min(110,c.land+rs*4); by=c.lane } else { const q=retAt(rs); bx=q[0]; by=q[1] }
@@ -531,12 +534,14 @@ const HL_SPORT=(function(){
       const chase=Math.max(0,Math.min(1,(t-landT)/(tEnd-landT))); const q=retAt(chase), w=i<=2?0.95:i===5||i===6?0.75:(ENGINE_V>=34&&!c.fair&&!c.tb&&c.ret>0&&i>=2&&i<=9?0.25:0.42), off2=i<=2?1.5:5+(i%4)*2.2, sp=i<=2?0.04:0.09+((i%3)*0.05);
       if(c.ko&&t<kick)return [c.los-1-5*(1-Math.max(0,Math.min(1,(t-0.09)/(kick-0.09)))),y0];   // a run-up to the line, all together
       return t<=snap?[c.los-0.5,y0]:[hlLerp(fy,q[0]+(ENGINE_V>=34?-off2:off2),chase*w),hlLerp(hlLerp(y0,y1,s),q[1]+((i%2)?sp:-sp),chase*w)] });   // round 121: the cover men in front of him (they came at him from behind)
+    /* one of the men who come free is the one who gets him, from in front */
+    if(RT&&t>landT){ const w=hlEase(Math.max(0,Math.min(1,(rs-0.45)/0.47))), q=retAt(rs), o=off[RT.tk]; off[RT.tk]=[hlLerp(o[0],q[0]-0.75,w),hlLerp(o[1],q[1]+RT.sd*0.007,w)] }
     // round 113 (Ian: "my returner was standing in the endzone"): on a touchback he stands at his own 5 and lets it go
     // (a kickoff: he goes back under it, catches it in the end zone and takes a knee)
     const rS=kt?[hlLerp(98,c.land,hlEase(Math.max(0,Math.min(1,(t-kick)/(landT-0.04-kick))))),c.lane]:c.tb?[96,c.lane]:[c.land,c.lane];
     const def=[...Array(11)].map((_,i)=>{ if(i===0){ return t<landT?rS:c.tb?rS:retAt(rs) }
       if(dyn){ const front=i>=2&&i<=8, h=i===10?[91,c.lane>0.5?c.lane-0.27:c.lane+0.27]:[front?65:69,i===1?0.38:OY[i]]; if(t<=landT)return h; const e=Math.min(1,(t-landT)/(tEnd-landT)), R0=retAt(rs);
-        if(c.tb)return h; if(i===1||i===10){ const f=off[i===1?1:10], g=[hlLerp(R0[0],f[0],0.42),hlLerp(R0[1],f[1],0.42)], k=hlEase(Math.min(1,e*1.5))*0.8; return [hlLerp(h[0],g[0],k),hlLerp(h[1],g[1],k)] }   /* the two loose men go for the two who come free */
+        if(c.tb)return h; if(i===1||i===10){ const f=off[i===1?1:10], g=[hlLerp(R0[0],f[0],0.42),hlLerp(R0[1],f[1],0.42)], k=hlEase(Math.min(1,e*1.5))*0.8, by9=RT&&i===RT.tk?hlEase(Math.max(0,Math.min(1,(e-0.45)/0.45))):0; /* beaten: he is left a few yards wide of it */ return [hlLerp(h[0],g[0],k)+2.2*by9,hlLerp(h[1],g[1],k)-RT_sd(RT)*0.075*by9] }   /* the two loose men go for the two who come free */
         const o=off[i], dx=R0[0]-o[0], dy=(R0[1]-o[1])*53, m=Math.hypot(dx,dy)||1, k=hlEase(Math.min(1,(t-landT)*(c.k3?c.base*1.6/1000:6)/0.7)); return [hlLerp(h[0],o[0]+dx/m*1.1,k),hlLerp(h[1],o[1]+dy/m*1.1/53,k)] }
       const y=c.ko?(i<=6?0.12+(i-1)*0.152:0.2+(i-7)*0.2):0.2+(i-1)*0.065, d0=c.ko?(i<=6?c.los+12:c.land-24-(i%2)*7):i<=6?c.los+1:c.land-12-(i%3)*4, s=go3!=null&&i<=6?go3:Math.max(0,Math.min(1,(t-snap)/(landT-snap)));
       const p0=[hlLerp(d0,c.land-8-(i%4)*3,s*(i<=6?0.7:0.4))-(t>landT?rs*Math.min(ret,10)*0.5:0),hlLerp(y,c.lane+((i%3)-1)*0.12,s*0.5)];
@@ -551,7 +556,7 @@ const HL_SPORT=(function(){
       if(ENGINE_V>=34&&!c.fair&&!c.tb&&ret>0&&t>landT&&t<tEnd+0.02)for(let i=2;i<=9;i++)if(Math.hypot(def[i][0]-off[i][0],(def[i][1]-off[i][1])*53)<1.5){ lk4["d"+i]=["bo"+(50+i),0.1]; lk4["o"+i]=["bd"+(50+i),-0.1] } }
     const ps4=(k,i)=>{ if(dyn&&i&&t<landT)m3Pose("ready",Math.atan2(Math.sin(face3(c,k==="o")),Math.cos(face3(c,k==="o")))); const q=lk4[k+i]; if(q){ m3Pose("block",face3(c,k==="o")); m3Lock(q[0],q[1]) } };
     def.forEach((p,i)=>{ const [px,py]=P(W,H,c,p[0],p[1]); hlDot(x,px,py,r,dink,"rgba(0,0,0,.6)",i===0&&t>landT-0.08?(c.ko?"KR":"PR"):"",c.defN?{num:c.defN[i%c.defN.length]}:null); if(!c.ko&&i>0&&i<=6&&!(M3.rec&&t>=snap))pose3(c,0,i<5?0:5,t<snap,t<kick+0.05); ps4("d",i); if(i===0&&t>=landT&&(!c.tb||kt))m3Own(); if(i===0&&kt&&t>=landT+0.05)m3Pose("kneel",Math.min(1,(t-landT-0.05)/0.06)); if(i===0&&t>=tEnd&&ret>0&&!c.fair&&!c.tb){ c._k3=c._k3||"p"+(frame._p=(frame._p||0)+1); m3Ev("fall",c._k3) } });
-    off.forEach((p,i)=>{ const [px,py]=P(W,H,c,p[0],p[1]); hlDot(x,px,py,r,ink,"rgba(0,0,0,.6)",i===0&&t<landT?(c.ko?"K":"P"):"",c.offN?{num:i===0&&M3.rec?stNums(c.tm)[c.ko?"k":"h"]:c.offN[i%c.offN.length]}:null); if(!c.ko&&i>0&&!(M3.rec&&t>=snap&&i<9))pose3(c,1,i>2?6:2,t<snap,t<kick&&i>2); ps4("o",i); if(i===0&&(k3&&!c.ko?t>=kc:t>=kick-0.03)&&t<kick)m3Own(c.ko?2:1) }); m3Hint({kn:1,kk:Math.max(0,Math.min(1,(t-landT+0.14)/0.16)),kw:dyn?[c.home?-1:1,1-Math.max(0,Math.min(1,(t-kick)/(0.35*(landT-kick))))]:null});
+    off.forEach((p,i)=>{ const [px,py]=P(W,H,c,p[0],p[1]); hlDot(x,px,py,r,ink,"rgba(0,0,0,.6)",i===0&&t<landT?(c.ko?"K":"P"):"",c.offN?{num:i===0&&M3.rec?stNums(c.tm)[c.ko?"k":"h"]:c.offN[i%c.offN.length]}:null); if(!c.ko&&i>0&&!(M3.rec&&t>=snap&&i<9))pose3(c,1,i>2?6:2,t<snap,t<kick&&i>2); ps4("o",i); if(RT&&i===RT.tk&&t>=tEnd&&c._k3)m3Ev("tackle",c._k3+"|k"); if(i===0&&(k3&&!c.ko?t>=kc:t>=kick-0.03)&&t<kick)m3Own(c.ko?2:1) }); m3Hint({kn:1,kk:Math.max(0,Math.min(1,(t-landT+0.14)/0.16)),kw:dyn?[c.home?-1:1,1-Math.max(0,Math.min(1,(t-kick)/(0.35*(landT-kick))))]:null});
     const [qx,qy]=P(W,H,c,bx,by); hlBall(x,qx,qy,r*0.55,z*W,null,{kind:"oval",fill:"#8A5428",ring:"#2a1406"});
     const top=`${c.ot?"Overtime":"Q"+c.q} \u00b7 ${c.tm} ${c.ko?"kick off":"punt"}`, yds=Math.min(100,c.land)-c.los;
     const end=t>=tEnd?(c.ko?(c.tb?`KICKOFF: touchback, ${c.opp} start at their ${koAt()}`:`KICKOFF returned ${ret} yard${ret===1?"":"s"} to the ${100-c.end<50?c.opp+" "+(100-c.end):100-c.end===50?"50":c.tm+" "+c.end}`)
