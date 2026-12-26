@@ -9161,7 +9161,8 @@ Measure: `tools/measure/bs-track.js`. Hold: `test/bs-real.js` (round 178 fails 1
 
 ## Round 179 (26 December 2026): every sport's men move as real ones do; engine 59 unchanged
 
-Everything under the five "After round 178" headings above, and these. Drawing only: the seven short references match, and no save or result moves.
+Everything under the five "After round 178" headings above, and these. Drawing only: the seven short references match, and a whole watched game leaves the same
+season and results as round 178's page in pro football, pro basketball, hockey, soccer and baseball (one club each; the two college games not compared).
 
 - **Soccer, the joins (26 December 2026).** Each stretch was worked out alone, so its men began 12 to 17 m from where the last had left them and all ran for it. `scrTrack` now takes `from` (`scrEnd` of the
   stretch before; not after a goal or the interval), nobody's path asks more than his own top speed (`scrPace`), the walk up for a corner has the whole wait (12 s, was 8), a man out of place runs back at 5.4 m/s
@@ -9172,7 +9173,12 @@ Everything under the five "After round 178" headings above, and these. Drawing o
 - **Football replays** (72_highlights.js, `_rp9`): a gain of 18 or more, a third or fourth down stopped within three yards, a ball knocked down or dropped on one; one camera, 25 s apart at least. Denver's
   game 11 to 21 replays and 1.0 minute longer (22.7 to 23.7), Alabama's 21.
 - **Replay cameras** (97_match3d.js): football, soccer and hockey looked over the men at the stands. A home run's replay runs to the seats (since balls fly as long as real ones it had ended in the air).
-- **Checks for the release.** 50 of 52 in one run of every sport's motion, playback and picture tests (before soccer's joins and football's replays; both sports' own tests again after): `fb-full` and `sc-shot3d`
-  fail, as on the published build. By hand: three-d-cams 119 (it timed out once beside three others), three-d-cast, bb-drib3d, fb-live-3d, bs-field, bs-ledger. 28 phone screens read. No full tier: the engine did
-  not change. **Not checked: a real phone.**
-- **Changed checks, none loosened:** `sc-real` averages three matches and judges five more things; `sc-motion` skips a puck nobody has; `bs-plays` reads arrivals from the picture; `bs-field` measures in the new park's metres.
+- **Checks for the release.** 50 of 52 in one run of every sport's motion, playback and picture tests (before soccer's joins and football's replays; both sports' own tests again after). The two that fail do on the
+  published build too: `sc-shot3d` (1 of 22) and `fb-full`, whose four rows are the same on both. On the final pages: long references match in both footballs, soccer and baseball (the other three are out of date since before
+  round 176); engine 58 plays out the same as round 178's pages in all seven; the 87 reported cases give the same five known failures with the same numbers; confirm-taps 195, highlights, rewatch, hl-suspense, sc-watch,
+  live-both, kept-plan-play, sim-and-skip pass. By hand: three-d-cams 119 (it timed out once beside three others), three-d-cast, bb-drib3d, fb-live-3d, bs-field, bs-ledger. 28 phone screens read. No full tier: the
+  engine did not change. **Not checked: a real phone.**
+- **To watch:** the ball stands still a little longer before corners (1.5 to 2.0% of the match in one, 2.0 to 3.0% in another) and goal kicks (4.8 to 6.0%, 3.1 to 3.9%), so that men can walk to their places.
+- **Changed checks.** `sc-real` judged one match and now averages three. **That is a change of rule and Ian decides if it stands:** the old one-match form fails this build on 1 of 16 (Burnley, seed 7: defenders
+  sprint 0.28% of the time, the lowest real match 0.32, real average 0.73). Defenders also stand still more than before (three matches: 7.6 to 8.4%, real 6.8, limit 8.46). The new sprint caps (1.2, 2.2, 5%) come
+  from this build's own readings, so they stop it slipping back; they are not real figures. `sc-motion` skips a puck nobody has; `bs-plays` reads arrivals from the picture; `bs-field` measures in the new park's metres.

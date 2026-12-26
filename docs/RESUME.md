@@ -34,6 +34,7 @@ tonight, one after another, about an hour or so each, and hockey is one job. Sta
 
 ### LOG
 
+- 04:56 Release checks finished on the candidate: long references, engine 58, the 87 reported cases, watched saves. One thing for Ian: `sc-real` now averages three matches; its old one-match form fails 1 of 16.
 - 04:14 Step 7 DONE: Round 179 candidate is on this branch: pages at the root, `docs/TESTERS-round179.md`, the round entry in ARCHITECTURE.md. Ian merges and pushes. Building goes on after it on this branch's next commits only once he has it: use a new branch, `after-179`, so the candidate stays as checked.
 - 03:45 Football replays DONE: a gain of 18 or more, a third or fourth down stopped within three yards, a ball knocked down or dropped on one. Denver 11 to 21 a game, 1.0 minute longer; Alabama 21.
 - 03:21 Soccer's joins DONE: men sprinted because each stretch began twelve metres from where the last left them. Whole match over 7 m/s 2.2 to 1.1%, joins 9.6 to 1.5%. The gate for all seven: 50 of 52, both failures known on the live build. Next is step 7.
