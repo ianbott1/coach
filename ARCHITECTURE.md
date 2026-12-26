@@ -9202,6 +9202,13 @@ season and results as round 178's page in pro football, pro basketball, hockey, 
 - **What is left is the plan's.** The men on the ball, about one in ten, speed up twice as hard as real ones because the plan says who touches it where, and he may be far from it. That is the engine's side of the line.
 - **`sc-styles` was not in `run-all.js`.** Round 179 as pushed fails it: a side told to go direct keeps its top man 1.7 m further up than one told to go wide (Burnley; the rule is 2, round 178 had 2.1). It passes here, and is in the list now.
 
+## After round 179: the man who throws it in runs up the floor (26 December 2026, branch `after-179`)
+- **What was wrong.** Men without the ball were at 6 m a second or more for 0.64 / 0.40 / 0.39 / 0.19% of the time in four games (Boston, Duke, Denver, Kansas); ten real games: at most 0.10%. Two causes. On trips that ended in
+  free throws the man who threw it in was due in place with everybody else and chased at 8.6. On all the others he was steered at a place that was itself moving, so the two speeds added up.
+- **Now.** He picks where his place will be when he gets there and runs straight for it at a run, on every kind of trip, and is there before the ball comes to him. Same four games: 0.16 / 0.02 / 0.04 / 0.00%.
+- **Found on the way.** The side he threw it in from went by the last picture drawn, so a trip watched again could differ (3 pictures in 4,272, on this build only). It goes by the trip now: 0.
+- **Scope.** Drawing only: both fast goldens unchanged. `bb-real.js` has a new row (at most 0.25%), which the build before fails. Boston is still above the real figure.
+
 ## After round 179: a steal is a race, and more outs are on the ground (26 December 2026, branch `after-179`)
 - **Steals.** Every runner went at 8.2 m a second and every throw to second was 1.2 s in the air. Now he runs at his own Speed and the catcher throws with his own arm after 0.65 s or so with the ball. Where the two
   would not give what the log says, it was a good jump or a bad one first, then the catcher's hands, and only then a nudge to the runner's pace. Forty games, 57 steals of second off the picture: pace against Speed

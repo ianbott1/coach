@@ -447,8 +447,11 @@ const HL_SPORT=(function(){
       /* on a break one or two of them are back, the rest chase it: how long after the ball each is up with the play */
       const nb=1+pbSeed(d,pi,"nb")%2, ord=[0,1,2,3,4].sort((a,b)=>S0[b][0]-S0[a][0]), late=[]; ord.forEach((i,z)=>{ late[i]=z<nb?0.1:1.5+0.3*z }); if(isChs(cur.acts[0],d,pi,0,cur.trans))late[cur.acts[0].bs]=0.25; return pbDraw._s0={key,d,on:!!on,A0,S0,Z,late} })();
     /* the man who took it out behind the basket trails the play: he had to be in his place as the ball was over half way, and sprinted there every trip */
-    const TI=RL&&ST&&!cur.trans&&ST.Z.k!=="live"&&!((d.seg===0||d.seg>=8)&&pi===0)?(()=>{ const i=ST.Z.src, TB=tb*G, g=PLAY.pass.find(q=>q[1]===i), k=ST.Z.k; return {i,IB:k==="base"?Math.min(2.7,TB*0.42):Math.min(2.5,TB*0.42),TE:TB+Math.max(0.05,Math.min(3.2,av*(acts[0].t==="ft"?2:0.8),g?g[0]+av-0.2:9)),at:k==="side"?[ST.Z.at[0],ST.Z.at[1]?1.03:-0.03]:[-0.022,ST.A0[i][1]<0.5?0.36:0.64]} })():null;
-    if(TI&&u>=tb&&u*G<TI.TE&&acts[0].t!=="ft"){ const q=pbRun((u*G-TI.IB)/(TI.TE-TI.IB),0.2,0.1), p=att[TI.i]; att=att.slice(); att[TI.i]=[hlLerp(TI.at[0],p[0],q),hlLerp(TI.at[1],p[1],q)] }
+    const TI=RL&&ST&&!cur.trans&&ST.Z.k!=="live"&&!((d.seg===0||d.seg>=8)&&pi===0)?(()=>{ const i=ST.Z.src, TB=tb*G, g=PLAY.pass.find(q=>q[1]===i), k=ST.Z.k; const IB=k==="base"?Math.min(2.7,TB*0.42):Math.min(2.5,TB*0.42), at=k==="side"?[ST.Z.at[0],ST.Z.at[1]?1.03:-0.03]:[-0.022,ST.Z.y3=SET[i][1]<0.5?0.36:0.64], ft=acts[0].t==="ft", W=x=>own([0,1,2,3,4].map(j=>PLAY.pos(j,Math.min(ft?0:9,x-av))))[i];
+      /* he throws it in from the side he will run up (it went by the last picture drawn, and watched again he could come up the other side) */
+      /* he runs straight for where his place will be when he gets there, at a run and not a sprint (he was led at a place that was moving, so the two speeds added up: 7 metres a second, trip after trip; 26 December 2026), and he is there before the ball comes to him */
+      const mx=Math.max(0.05,Math.min(ft?6:av,g?g[0]+av-0.2:9)); let e=Math.min(3.2,av*0.8,mx), P=W(e); for(let k=0;k<4;k++){ const D=Math.hypot((P[0]-at[0])*28.65,(P[1]-at[1])*15.24); e=Math.max(0.05,Math.min(Math.max(Math.min(3.2,av*0.8),IB+D/4.7-TB),mx)); P=W(e) } return {i,IB,TE:TB+e,at,P} })():null;
+    if(TI&&u>=tb&&u*G<TI.TE&&(acts[0].t!=="ft"||u<uR)){ const q=pbRun((u*G-TI.IB)/(TI.TE-TI.IB),0.2,0.1), p=TI.P; att=att.slice(); att[TI.i]=[hlLerp(TI.at[0],p[0],q),hlLerp(TI.at[1],p[1],q)] }
     if(u<tb){ // bring it up: from the other end, the defence getting back
       const e=hlEase(u/tb), mir=p=>[1-p[0],1-p[1]];
       att=att.map((p,i)=>{ const m=mir(defOf(ATT,-1)[i]); return [hlLerp(m[0],p[0],e),hlLerp(m[1],p[1],e)] });
@@ -461,7 +464,7 @@ const HL_SPORT=(function(){
         const go=Z.k==="base"?[0.11,y3<0.5?0.5:0.5]:Z.k==="side"?[Z.at[0]>0.5?Z.at[0]-0.13:Math.max(0.09,Z.at[0]-0.05),Z.at[1]?0.74:0.26]:[Math.min(0.5,A0[src][0]+0.1),A0[src][1]<0.5?0.27:0.73], fl=Math.min(IB*0.5,far(spot,go)/11+0.14);
         if(cur.trans)att=A1.map((p,i)=>lp(A0[i],p,pbRun(up(0,TB),0.16,0)));
         else att=A1.map((p,i)=>i===c?(src===c?lp(A0[i],p,pbRun(up(0,TB),0.15,0.15)):sec<IB*0.9?lp(A0[i],go,pbRun(up(IB*0.12,IB*0.9),0.3,0.4)):lp(go,p,pbRun(up(IB*0.9,TB),0.2,0.15)))
-          :i===src&&Z.k!=="live"?(Z.k==="base"&&sec<IB*0.34?lp(A0[i],[0.035,0.5+(y3-0.5)*0.25],pbRun(up(0,IB*0.34),0.3,0.2)):sec<IB*0.6?lp(Z.k==="base"?[0.035,0.5+(y3-0.5)*0.25]:A0[i],spot,Z.k==="base"?pbRun(up(IB*0.34,IB*0.6),0.2,0.4):pbRun(up(0,IB*0.5),0.25,0.3)):sec<IB?spot:lp(spot,p,pbRun(up(IB,TI?TI.TE:TB*1.02),0.2,0.1)))
+          :i===src&&Z.k!=="live"?(Z.k==="base"&&sec<IB*0.34?lp(A0[i],[0.035,0.5+(y3-0.5)*0.25],pbRun(up(0,IB*0.34),0.3,0.2)):sec<IB*0.6?lp(Z.k==="base"?[0.035,0.5+(y3-0.5)*0.25]:A0[i],spot,Z.k==="base"?pbRun(up(IB*0.34,IB*0.6),0.2,0.4):pbRun(up(0,IB*0.5),0.25,0.3)):sec<IB?spot:lp(spot,TI?TI.P:p,pbRun(up(IB,TI?TI.TE:TB*1.02),0.2,0.1)))
           :i===src?(sec<IB?lp(A0[i],lp(A0[i],p,0.03),up(0,IB)):lp(lp(A0[i],p,0.03),p,pbRun(up(IB,TB),0.2,0.15)))
           :lp(A0[i],p,pbRun(up(0.15*(i%3),TB*0.97),0.2,0.25)));
         def=defOf(A1,0); if(!cur.trans||RL)def=def.map((p,i)=>lp(S0[i],p,pbRun(up(0.1*i,TB*0.93),0.18,0.3)));
