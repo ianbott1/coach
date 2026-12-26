@@ -16,7 +16,7 @@ without a graphics chip, so none of them can score smoothness, and nobody has ye
 What they agree on: hockey is the best of the seven; the ball or puck is too hard to follow; bodies overlap in traffic; soccer and pro basketball are the weakest.
 Soccer's and hockey's marks do not include anything below.
 
-## Done on `soccer-real-movement` (not released)
+## Done, in round 178
 - [x] A career lost from the header (G). -> true, and in all seven games: one tap on "start over" laid its question over the other icons, so the next tap anywhere there erased the career. Now a question of its own, and the title screen offers the career back. `test/header-drop.js`: 44 checks pass, round 177 fails 22 of 32
 - [x] Pro football's hub and its archive disagree by up to 24 points (G). -> true in the archive only: right on the day (0 of 66 watched games off), but a past season worked the chance out again from today's roster, up to 31 points off. Kept with the game now. Seasons archived before this show no starting figure
 - [x] Soccer 13% live, 26% on the chart (G). -> the chart counted a draw as half a win and did not say so. It says the chance to win now

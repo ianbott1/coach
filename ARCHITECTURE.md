@@ -9070,7 +9070,7 @@ computer game's weather. Not done: pro kickoffs' starting spots (`50_drives.js:4
   (`fp-dump`, `fp-compare`: 14 of 14). `boxscores` fails 6 of 51, the same six on the live pages. `regressions` fails 5: college basketball's healthy backup (1703 to 1675),
   the chance shown in college football (Notre Dame, 31% shown, 24% won) and baseball (Cincinnati, 46% and 36%), soccer's sim-ahead stops, and college football's milestone
   under "has fired you". The live pages fail the same five with the same numbers. `fb-trench` not run again.
-### 25 December, evening: soccer moves as real sides do; three testers on round 177 (branch `soccer-real-movement`, engine 59 unchanged)
+## Round 178 (25 December 2026): soccer moves as real sides do; a career cannot be lost from the header; engine 59 unchanged
 - **Soccer** (`src/soccer/71_real.js`): where the twenty stand comes from a shape fitted to 20 real matches plus 180 real passages of 24 s. `test/sc-real.js` holds 16 measures inside the lowest and
   highest real match (`tools/measure/sc-real.py` remakes the ranges); round 177 fails 13. Not yet real: a marker moving with his man 0.29 to 0.32 (real 0.46), a side moving as one 0.55 (real 0.72).
   The first picture of a five-minute stretch costs about 29 ms here (5 before). Credit and the MIT notice are in `test/sc-real-ranges.json`.
@@ -9085,6 +9085,10 @@ computer game's weather. Not done: pro kickoffs' starting spots (`50_drives.js:4
 - **Data for other sports:** basketball ready (SkillCorner/opendata-basketball, MIT, 10 games at 25 a second). Hockey: Big Data Cup 2025 and 2026 state no licence, so ask Stathletes. Football: Big Data
   Bowl is non-commercial and can't be redistributed. Baseball: SMT is for entrants only.
 - The list from the three reports: `docs/FEEDBACK-2026-12-25-round177.md`.
+- **Checks for the release.** Short references match in all seven, long ones in both footballs, soccer and baseball (the long ones of the other three are out of date since before round 176). Engine 58 plays out the same as
+  round 177's pages in all seven. What a watched game saves is byte for byte round 177's. 28 phone screens read. No full tier: the engine did not change.
+- `test/regressions.js` runs a case at a time now (`test/regressions-part.js`): 87 cases, 20 minutes at four a time, two and a half hours before. The five known failures, same numbers as round 177, and no other.
+  Also failing on both: `post-cards` (pro football), `bb-gameday-ui` (the rotation buttons), `sc-shot3d` (1 of 22), `three-d-door`. **Not checked: a real phone.**
 - **Real movement data, checked for licence** (25 December, from Ian's two links). Usable: SkillCorner open data (MIT): 20 A-League matches of tracking at 10 a second, and 29 body
   joints a player at 25 a second for two of them (huggingface.co/datasets/SkillCorner/opendata-bodypose, 0.6 GB zipped each); its 12 s sample reads cleanly here, joint error about 11 cm.
   Not usable while Coach may earn money: MLSE's SPL-Open-Data (free throws, goalie saves) and OpenBiomechanics, both CC BY-NC-SA. The 2015-16 NBA tracking logs have no licence from the NBA.

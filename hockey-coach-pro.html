@@ -1004,6 +1004,7 @@ details.livestats .lsbox table{font:13px/1.5 'Barlow',system-ui,sans-serif;font-
 .dtag.rd{color:#fff;background:var(--flag);border-color:var(--flag)}
 .dtag.yl{color:#14171F;background:#F2C94C;border-color:#F2C94C}
 .callbtn small{display:block;font-family:var(--sans,inherit);font-size:11.5px;font-weight:400;letter-spacing:0;text-transform:none;opacity:.75;margin-top:3px}
+.gradenote{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:61;pointer-events:none;max-width:88vw;padding:9px 14px;border-radius:8px;background:rgba(10,14,18,.92);color:#fff;font-size:14px;line-height:1.35;text-align:center}
 .goalflash{position:fixed;inset:0;pointer-events:none;z-index:60;display:flex;align-items:center;justify-content:center;
  background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--fc) 55%,transparent),transparent 68%);animation:gflash 1.4s ease-out forwards}
 .goalflash span{font-family:var(--cond);font-weight:700;font-size:clamp(46px,14vw,96px);letter-spacing:.04em;color:#fff;
@@ -1233,7 +1234,7 @@ details.audit{margin:12px 0 4px;text-align:left}details.audit>summary{cursor:poi
   .tacman.tpoop{ box-shadow:inset 0 0 0 2px var(--warn,#c98a00) }
   .tacsub .tpoopw{ color:var(--warn,#c98a00) }
 </style>
-<script>const BUILD_ID="3d37a30";
+<script>const BUILD_ID="03637b0";
 /* ============ league: pro hockey ============ */
 /* Thirty franchises, named by city, in six divisions of five. Players are
    fictional. The structure is the real league's: an 84-game schedule (2026-27),
@@ -10340,7 +10341,7 @@ function talkText(T){
   if(T.n&&!p&&T.k!=="press")return {h:"",b:""};
   const res=T.won?"win":T.lost?(LEAGUE.draws?"defeat":"loss"):"draw";
   switch(T.k){
-    case "press": return {h:T.owned?`The press, after ${esc(T.opp)} again`:T.po?"The press, after a play-off game":T.up?(T.won?"The press want the upset story":"The press smell a crisis"):T.run?`The press, after ${T.run} straight ${T.won?"wins":"defeats"}`:`The press, after the ${esc(T.opp)} game`,
+    case "press": return {h:T.owned?`The press, after ${esc(T.opp)} again`:T.po?"The press, after a play-off game":T.up?(T.won?"The press want the upset story":ENGINE_V>=59.5&&SEA&&SEA.rec&&SEA.rec[S.myTeam]&&SEA.rec[S.myTeam].reduce((q,v)=>q+(+v||0),0)<5?"The press want to know what went wrong":"The press smell a crisis"):T.run?`The press, after ${T.run} straight ${T.won?"wins":"defeats"}`:`The press, after the ${esc(T.opp)} game`,
       b:T.owned?`Microphones after the ${res} against ${esc(T.opp)}, who have now taken ${T.ol} of your ${T.on} meetings. Everyone in the room knows the number. What you say reaches them and the stands.`
         :`Microphones after the ${res} against ${esc(T.opp)}. What you say reaches the dressing room and the stands.`};
     case "decider": return {
@@ -11766,21 +11767,28 @@ const NEVER_ASK={nhl:{push:1,lock:1,final:1}, ncaab:{half:1,chase:1}, cfb:{prote
 function neverAsk(k){ return !!(typeof LEAGUE!=="undefined"&&NEVER_ASK[LEAGUE.id]&&NEVER_ASK[LEAGUE.id][k]) }
 const SPREAD_MIN=0.04, SPREAD_RUNS=+((typeof process!=="undefined"&&process.env&&process.env.SPREAD_RUNS)||120);
 function callSpread(args,seed,answers,meHome,j,opts,dp){
-  const rate=v=>{ let s=0;
-    for(let m=0;m<SPREAD_RUNS;m++){ const rng=new RNG(seed), e=makeLiveGame(rng,...args); let i=0,g=0,r;
+  const rate=(v,from=0,runs=SPREAD_RUNS)=>{ let s=0;
+    for(let m=from;m<from+runs;m++){ const rng=new RNG(seed), e=makeLiveGame(rng,...args); let i=0,g=0,r;
       while(g++<3000){ r=e.next(); if(r.done)break;
         if(r.ask){ let a; if(i<j)a=answers[i]; else if(i===j){ a=v; rng.f=mulberry32((seed^Math.imul(m+211,0x9E3779B1))>>>0); rng.sp=null } else a=impactDefault(r.ask);
           e.reply(a); i++ } }
       s+=resultVal(r,meHome) }
-    return s/SPREAD_RUNS };
+    return s/runs };
   const def=dp?impactDefault(dp):opts[opts.length-1][0], R=opts.map(o=>rate(o[0])), di=opts.findIndex(o=>o[0]===def);
+  /* next engine (25 December 2026, Instinct: a stop where all three options won 76%): the best of three noisy numbers flatters itself, so before it stops the game the winner and your assistant's call are played again on fresh
+     replays, and it is that gap that counts */
+  if(ENGINE_V>=59.5&&di>=0){ const gap=Math.max(...R)-R[di]; if(gap<SPREAD_MIN)return gap; const bi=R.indexOf(Math.max(...R)); return rate(opts[bi][0],1000,SPREAD_RUNS*3)-rate(def,1000,SPREAD_RUNS*3) }
   return di<0?Math.max(...R)-Math.min(...R):Math.max(...R)-R[di];   // the most you could gain on your assistant's call
 }
 /* the answers as yours: a call your assistant made because the game wasn't in reach is a blank (not graded, not weighed) */
 function yourAnswers(answers,auto){ if(!auto||!auto.length)return answers; return answers.map((a,i)=>auto.indexOf(i)>=0?undefined:a) }
+/* 25 December 2026: at the final whistle the page stood still while your calls were played again to grade them (1.6 s in both colleges, 6.9 s in soccer, on a fast Mac). The same replays, kept as they are made, are done
+   a hundredth of a second at a time (gradeSoon, core 99); the sums are the ones finishLive always did, and find them done */
+const GRADE={memo:null,until:0};
+function gradeOnce(key,fn){ const M=GRADE.memo; if(!M)return fn(); const k=M.get(key); if(k!==undefined)return k; if(GRADE.until&&GRADE.did&&performance.now()>GRADE.until)throw GRADE; const v=fn(); GRADE.did=1; M.set(key,v); return v }   /* every slice does at least one new thing, so it always ends */
 function callImpact(args,seed,answers,meHome,runs){
   runs=runs||IMPACT_RUNS;
-  const play=(j,v,reseed)=>{                 // replay with answers before j, v at j; later asks: yours where they match, else his
+  const play=(j,v,reseed)=>gradeOnce("i"+seed+"|"+j+"|"+v+"|"+reseed,()=>{                 // replay with answers before j, v at j; later asks: yours where they match, else his
     const rng=new RNG(seed), e=makeLiveGame(rng,...args); let i=0,g=0,r,dd=null,want=false;
     while(g++<3000){ r=e.next(); if(want){ dd=e.autoDid||null; want=false } if(r.done)break;
       if(r.ask){ let a; if(i===j)want=true;
@@ -11789,16 +11797,16 @@ function callImpact(args,seed,answers,meHome,runs){
         else a=(asks[i]&&asks[i].dp.k===r.ask.k&&answers[i]!==undefined)?answers[i]:impactDefault(r.ask);
         e.reply(a); i++ } }
     return {mine:meHome?r.h:r.a, theirs:meHome?r.a:r.h, v:resultVal(r,meHome), dd:dd};   // dd: what your assistant did with the call, on that night (round 50)
-  };
-  const asks=[]; { const e=makeLiveGame(new RNG(seed),...args); let i=0,g=0;
+  });
+  const asks=gradeOnce("ia"+seed,()=>{ const asks=[], e=makeLiveGame(new RNG(seed),...args); let i=0,g=0;
     while(g++<3000){ const r=e.next(); if(r.done)break;
-      if(r.ask){ asks.push({dp:r.ask}); e.reply(answers[i]!==undefined?answers[i]:impactDefault(r.ask)); i++ } } }
+      if(r.ask){ asks.push({dp:r.ask}); e.reply(answers[i]!==undefined?answers[i]:impactDefault(r.ask)); i++ } } return asks });
   const out=[], score=x=>x.v;
   asks.forEach((A,j)=>{
     const pick=answers[j], def=impactDefault(A.dp);
     if(pick===undefined||pick===def||!A.dp.opts.some(o=>o[0]===def))return;      // left to him: nothing to compare
     const cf=play(j,def);                    // the same dice, his call
-    let rp=0,rd=0; for(let m=0;m<runs;m++){ rp+=score(play(j,pick,m)); rd+=score(play(j,def,m)) }
+    const [rp,rd]=gradeOnce("ir"+seed+"|"+j,()=>{ let rp=0,rd=0; for(let m=0;m<runs;m++){ rp+=score(play(j,pick,m)); rd+=score(play(j,def,m)) } return [rp,rd] });
     const lab=o=>(A.dp.opts.find(x=>x[0]===o)||[o,o])[1].split(" · ")[0].split(":")[0];
     // the other options too, on the same dice (round 48: seven in ten asked situation calls came back "close either
     // way" because the pick was level with the assistant's while a third option was the one that mattered; Muse:
@@ -11808,7 +11816,7 @@ function callImpact(args,seed,answers,meHome,runs){
       // yours and his; they share the replays of one (each on the first of the same dice), or a pinch-hit call took
       // three times the replays of a call in any other game, past four seconds at the final out
       const alts=A.dp.opts.filter(o=>!(o[0]===pick||o[0]===def||/assistant/i.test(o[1]))), ar=A.dp.v26&&alts.length>1?Math.ceil(runs/alts.length):runs;
-      alts.forEach(o=>{ const v=o[0]; let r=0; for(let m=0;m<ar;m++)r+=score(play(j,v,m)); r*=runs/ar;
+      alts.forEach(o=>{ const v=o[0], r=gradeOnce("io"+seed+"|"+j+"|"+v,()=>{ let r=0; for(let m=0;m<ar;m++)r+=score(play(j,v,m)); return r*(runs/ar) });
         if(!best||r>best.r)best={k:v,r:r} }); }
     const bo=best&&best.r>Math.max(rp,rd)?{alt:lab(best.k),altv:Math.round((best.r-rp)/runs*1000)/1000,wa:Math.round(best.r/runs*100)}:{};
     out.push(Object.assign({k:A.dp.k, h:A.dp.h, pick:lab(pick), def:lab(def), pk:pick, dk:def, cf:{mine:cf.mine,theirs:cf.theirs}, dd:cf.dd||undefined, worth:Math.round((rp-rd)/runs*1000)/1000, wp:Math.round(rp/runs*100), wd:Math.round(rd/runs*100)},bo));
@@ -14147,7 +14155,7 @@ function hlBox(){ if(!hlCan()||hlMode()==="off")return ""; const big=typeof live
    When the 3D picture can't be drawn, or was given up for being slow, it says so in a line and offers another go (22 December 2026: with
    no graphics chip the button took itself off the page for good, and after a fall back to flat it still said "Switch to flat view") */
 function hlViewWhy(){ const e=String(M3.err||""); if(M3.slowT||/^slow/.test(e))return ["3D was running too slowly here, so this is 2D for now.","Try 3D again"];
-  if(/no graphics chip|no webgl/.test(e))return M3.softNo?["3D can't run in this browser, so this is 2D.",""]:["3D needs graphics acceleration, and this browser has none or has it switched off. Showing 2D.","Try 3D anyway (slow)"]; return ["3D stopped, so this is 2D for now.","Try 3D again"] }
+  if(/no graphics chip|no webgl/.test(e))return M3.softNo?["3D couldn't start here, so this is 2D. Closing other tabs with 3D in them can free it up.","Try 3D again"]:["3D needs graphics acceleration, and this browser has none or has it switched off. Showing 2D.","Try 3D anyway (slow)"]; return ["3D stopped, so this is 2D for now.","Try 3D again"] }
 function hlViewSw(){ if(typeof m3On!=="function"||typeof document==="undefined"||!document.querySelector||!document.createElement||!m3Kind()||!hlCan()||hlMode()==="off"){ if(HL.sw&&HL.sw.parentNode)HL.sw.parentNode.removeChild(HL.sw); return } const L=typeof live!=="undefined"&&!!live, W=typeof watch!=="undefined"&&!!watch;
   const top=document.querySelector(".wtop"), box=document.getElementById("hlpitch"); if(!(L||W||box)||!(top||box))return; m3On();
   if(!HL.sw){ const d=document.createElement("div"); if(!d||!d.setAttribute||!d.appendChild)return; HL.sw=d; d.className="hlview"; d.setAttribute("role","group"); d.setAttribute("aria-label","Picture"); const mk=(t,f)=>{ const b=document.createElement("button"); b.type="button"; b.textContent=t; b.onclick=f; d.appendChild(b); return b }, go=v=>()=>{ if(m3Flat()!==v||(!v&&M3.ok===false))hlViewKeep(()=>{ if(!v&&M3.ok===false)m3Retry(); m3SetFlat(v) }); hlMount() };
@@ -14877,7 +14885,7 @@ function m3TitleMount(){ if(typeof document==="undefined"||!document.querySelect
   M3A.ttw=setTimeout(()=>{ M3A.ttw=0; if(!on()||(typeof live!=="undefined"&&live&&!live.done)||typeof m3On!=="function"||!m3On())return; const sv=(S._slots||[]).filter(x=>x&&x.team&&NAMES.indexOf(x.team)>=0), day=Math.floor(Date.now()/864e5), top=LEAGUE.teams.slice().sort((a,b)=>b[1]-a[1]).slice(0,16), tm=sv.length?sv[0].team:top[day%top.length][0], op=(top.find(t=>t[0]!==tm)||top[0])[0], g={home:tm,away:op};
     let Z=M3A.ttl; if(!Z){ const c=document.createElement("canvas"), x=c.getContext&&c.getContext("2d"); if(!x)return; c.className="titlecv"; c.setAttribute("aria-hidden","true"); Z=M3A.ttl={cv:c,x} } document.body.insertBefore(Z.cv,document.body.firstChild);
     const size=()=>{ const w=Z.cv.clientWidth, h=Z.cv.clientHeight, d=Math.min(2,window.devicePixelRatio||1), W=Math.round(w*d), H=Math.round(h*d); if(Z.cv.width!==W||Z.cv.height!==H){ Z.cv.width=W; Z.cv.height=H } Z.w=w; Z.h=h; Z.d=d }; size(); const [W,H]=m3HudWH(g); M3.rp=null; M3.op=null; m3AskReset(); const O=M3.ask={A:{dp:{}},s:0,ttl:1,g,W,H,Z,t0:Date.now(),men:[[],[]]};
-    const lp=t=>{ if(M3.ask!==O)return; if(!Z.cv.isConnected||!on()){ m3TitleEnd(); return } if(Date.now()-O.t0>30000)return; if(!M3A.t||t-M3A.t>15){ M3A.t=t; size(); m3AskDraw() } if(M3.ask===O)M3A.raf=requestAnimationFrame(lp) }; M3A.t=0; m3AskDraw(); if(M3.ask===O){ Z.cv.classList.add("on"); M3A.raf=requestAnimationFrame(lp) } },500) }
+    const lp=t=>{ if(M3.ask!==O)return; if(!Z.cv.isConnected||!on()){ m3TitleEnd(); return } if(Date.now()-O.t0>30000)return; if(m3AskDue(O,t,15)){ M3A.t=t; size(); m3AskDraw() } if(M3.ask===O)M3A.raf=requestAnimationFrame(lp) }; M3A.t=0; m3AskDraw(); if(M3.ask===O){ Z.cv.classList.add("on"); M3A.raf=requestAnimationFrame(lp) } },500) }
 function m3TitleAt(w){ return w.K==="baseball"?[0,-15]:w.K==="basketball"?[0,-1]:[0,0] }
 function m3TitleScene(q,put,px,py){ const w=M3.world, K=w.K, k=w.C.men, P=m3TitleAt(w), no=K==="hockey"?[9,27,16,4,88]:K==="football"?[12,54,80,99,24]:K==="basketball"?[23,7,11,34,3]:K==="soccer"?[10,7,4,9,8]:[22,7,34,10,45];
   (M3.ask.Z.w<1000?[0,-1,1,-2,2]:[2.1,-2.1,3.02,-3.02]).forEach((s,i)=>{ hlPlayer(q,px(P[0]+s*1.12*k),py(P[1]-(M3.ask.Z.w<1000?Math.abs(s)*0.75:(i>1?0.55:0))*k),6,w.kits[0],{num:no[i],dir:Math.PI/2-s*0.1}); m3Pose("one",Math.PI/2-s*0.1); if(i===0){ if(K==="basketball"||K==="football"||K==="baseball"){ m3Own(); hlBall(q,px(P[0]+s*1.12*k),py(P[1]),4,0,null,K==="basketball"?{fill:"#E8702A",ring:"#2a1406"}:K==="football"?{kind:"oval",fill:"#8A5428",ring:"#2a1406"}:{}) } else if(K==="soccer")hlBall(q,px(P[0]+s*1.12*k+0.3),py(P[1]+0.5),4,0,null,{}) } }); m3Hint({ask:1}) }
@@ -14887,8 +14895,11 @@ function m3AskMount(){ if(M3.ask&&M3.ask.ttl)return; if(M3.ask&&M3.ask.one!=null
   const L=live, A=L.ask, Z=m3HudCv("ask",box); if(!Z)return; if(!M3.ask||M3.ask.A!==A){ M3.rp=null; M3.op=null; m3AskReset(); const g=L.g, my=A.team||S.myTeam, s=g.home===my?0:1, [W,H]=m3HudWH(g);
     try{ M3.ask={A,s,g,W,H,Z,t0:Date.now(),men:[m3AskMen(g.home,"home",A,s===0),m3AskMen(g.away,"away",A,s===1)]} }catch(e){ M3.ask=null; m3HudOff("ask"); return } }
   cancelAnimationFrame(M3A.raf); m3AskDraw(); M3A.raf=requestAnimationFrame(m3AskLoop) }
-function m3AskLoop(t){ const O=M3.ask; if(!O)return; if(!O.Z.cv.isConnected||(O.end?(typeof live!=="undefined"&&live&&!live.done)||Date.now()-O.t0>14000:!m3AskCan()||live.ask!==O.A)){ if(O.end){ M3.ask=null; m3AskReset() } else m3AskEnd(); return } if(!M3A.t||t-M3A.t>26){ M3A.t=t; m3AskDraw() } if(M3.ask)M3A.raf=requestAnimationFrame(m3AskLoop) }
-function m3AskDraw(){ const O=M3.ask, Z=O&&O.Z; if(!Z||!Z.w||!Z.h)return; HLK.now=Date.now(); try{ Z.x.setTransform(Z.d,0,0,Z.d,0,0); m3Frame(Z.x,Z.w,Z.h,Z.d,q=>m3AskScene(q),O.ttl?"ttl":O.one!=null?"one":O.end?"end":"ask") }catch(e){ M3.err=String(e&&e.stack||e); M3.ok=false; M3.rec=false; M3.ask=null; if(O.ttl){ m3TitleEnd(); return } m3HudOff(O.one!=null?"one":O.end?"end":"ask"); if(O.one!=null){ const b=document.querySelector("[data-m3one]"); if(b)b.style.display="none" } } }
+/* 25 December 2026 (Grokbot: a decision card needed a half-second hold in both colleges, with no graphics chip). Each picture is handed over in 2 ms and then takes the processor half a second to paint, and they
+   were handed over as fast as they would go: a click waited two seconds behind them. There he gets the picture the camera settles on, twice more while the faces arrive, and then it holds still */
+function m3AskDue(O,t,ms){ if(!M3.soft)return !M3A.t||t-M3A.t>ms; if((O.nd||0)>=2||M3A.t&&t-M3A.t<900)return false; O.nd=(O.nd||0)+1; return true }
+function m3AskLoop(t){ const O=M3.ask; if(!O)return; if(!O.Z.cv.isConnected||(O.end?(typeof live!=="undefined"&&live&&!live.done)||Date.now()-O.t0>14000:!m3AskCan()||live.ask!==O.A)){ if(O.end){ M3.ask=null; m3AskReset() } else m3AskEnd(); return } if(m3AskDue(O,t,26)){ M3A.t=t; m3AskDraw() } if(M3.ask)M3A.raf=requestAnimationFrame(m3AskLoop) }
+function m3AskDraw(){ const O=M3.ask, Z=O&&O.Z; if(!Z||!Z.w||!Z.h)return; if(M3.soft&&!O.sf){ O.sf=1; O.t0-=8000 } HLK.now=Date.now(); try{ Z.x.setTransform(Z.d,0,0,Z.d,0,0); m3Frame(Z.x,Z.w,Z.h,Z.d,q=>m3AskScene(q),O.ttl?"ttl":O.one!=null?"one":O.end?"end":"ask") }catch(e){ M3.err=String(e&&e.stack||e); M3.ok=false; M3.rec=false; M3.ask=null; if(O.ttl){ m3TitleEnd(); return } m3HudOff(O.one!=null?"one":O.end?"end":"ask"); if(O.one!=null){ const b=document.querySelector("[data-m3one]"); if(b)b.style.display="none" } } }
 /* the result card: only after a match whose pictures you had (nothing starts up for a game you simmed) */
 function m3EndMount(){ if(typeof document==="undefined"||!document.querySelector)return; const box=M3.endk&&document.querySelector(".hero.win,.hero.loss,.hero.draw"); if(!box||!box.classList||!M3.world||(typeof live!=="undefined"&&live&&!live.done)||!m3HudOK())return;
   const [home,away,res]=M3.endk, key=home+"|"+away+"|"+res+"|"+(typeof flash!=="undefined"&&flash?flash.step:""); if(M3.world.key.indexOf(home+"|"+away)<0||!SEA.roster[home]||!SEA.roster[away])return; const Z=m3HudCv("end",box); if(!Z)return;
@@ -14949,7 +14960,7 @@ function m3NewCv(){ if(typeof HL==="undefined"||!HL.cv)return; const c=HL.cv; if
 function m3SetFlat(v){ M3.flat=!!v; try{ localStorage.setItem("coach_view",v?"flat":M3.pref==="soft"?"soft":"3d") }catch(e){} if(M3.rp)m3HoldEnd(true); M3.buf.length=0; M3.st.clear() }
 /* another go at the 3D picture, when the player asks for it: after a slow spell it starts at the plainest step; where there is no graphics chip it is
    drawn on the processor, slowly, because he said so */
-function m3Retry(){ const e=String(M3.err||""); if(/no graphics chip|no webgl/.test(e)){ if(M3.soft)M3.softNo=1; M3.soft=1; M3.pref="soft"; try{ localStorage.setItem("coach_view","soft") }catch(e2){} M3.ok=null; m3NewCv() } else if(M3.gl&&!M3.gl.isContextLost()){ M3.ok=true; if(M3.slowT)M3.q=3; else M3.world=null } else M3.ok=null; M3.slowT=0; M3.slowN=0; M3.wk=0; M3.wb=0; M3.wn=0; M3.ws=0; M3.err=null; M3.buf.length=0; M3.st.clear() }
+function m3Retry(){ const e=String(M3.err||""); if(/no graphics chip|no webgl/.test(e)){ M3.softNo=0; M3.soft=1; M3.pref="soft"; try{ localStorage.setItem("coach_view","soft") }catch(e2){} M3.ok=null; m3NewCv() } else if(M3.gl&&!M3.gl.isContextLost()){ M3.ok=true; if(M3.slowT)M3.q=3; else M3.world=null } else M3.ok=null; M3.slowT=0; M3.slowN=0; M3.wk=0; M3.wb=0; M3.wn=0; M3.ws=0; M3.err=null; M3.buf.length=0; M3.st.clear() }
 function m3On(){ if(M3.ok===false&&M3.slowT)m3Back(); if(!m3Kind()||M3.ok===false)return false; if(m3Flat())return false;
   if(M3.ok===null){ try{ M3.ok=m3Init() }catch(e){ M3.ok=false; M3.err=String(e&&e.message||e) } } return M3.ok }
 
@@ -15336,9 +15347,11 @@ function m3Take(w,key,now){
   if(K!=="baseball"){ const R=K==="football"?0.62*(C.men||1):K==="basketball"?0.84:K==="hockey"?1.05:0.8, A=F.men, bp=M3.ball?w.at(M3.ball.px,M3.ball.py):null; let bi=-1, bd=1.6; if(bp)A.forEach((m,i)=>{ const d=Math.hypot(m.x-bp[0],m.z-bp[2]); if(d<bd){ bd=d; bi=i } });
     A.forEach(m=>{ m.x0=m.x; m.z0=m.z }); for(let it=0;it<2;it++)for(let i=0;i<A.length;i++)for(let j=i+1;j<A.length;j++){ const p=A[i],q=A[j]; let dx=q.x-p.x, dz=q.z-p.z; const d=Math.hypot(dx,dz); if(d>=R)continue; const h=(strHash(p.id+q.id)>>>0)%628/100, k=Math.max(0,1-d/0.3); dx=(d>1e-4?dx/d:0)*(1-k)+Math.cos(h)*k; dz=(d>1e-4?dz/d:0)*(1-k)+Math.sin(h)*k; const n=Math.hypot(dx,dz)||1, g=(R-d)*0.5, wi=i===bi?0:j===bi?2:1, wj=2-wi; p.x-=dx/n*g*wi; p.z-=dz/n*g*wi; q.x+=dx/n*g*wj; q.z+=dz/n*g*wj } }
   // a goalie belongs to his crease: out toward the puck, on the near post when it's behind him, never behind his own net; and nobody skates through the net
-  if(K==="hockey"){ const GL=0.41*C.len, hw=C.wid*0.036, b=M3.ball?w.at(M3.ball.px,M3.ball.py):null; F.men.forEach(m=>{ const sx=m.x<0?-1:1, ax=Math.abs(m.x);
+  if(K==="hockey"){ const GL=0.41*C.len, hw=C.wid*0.036, b=M3.ball?w.at(M3.ball.px,M3.ball.py):null, net=(m,sx,ax)=>{ const cx=GL+0.55, ux=(ax-cx)/1.15, uz=m.z/(hw+0.55), l=Math.hypot(ux,uz); if(l<1){ const g=l>0.02?1/l:0; m.x=sx*(cx+(g?ux*g:-1)*1.15); m.z=g?uz*g*(hw+0.55):0 } }; F.men.forEach(m=>{ const sx=m.x<0?-1:1, ax=Math.abs(m.x);
       if(m.solo&&ax>GL-9){ let out=Math.max(0.5,GL-ax), z=m.z; const bh=b&&b[0]*sx>GL-0.6?m3ck((b[0]*sx-GL+0.6)/1.2,0,1):0; if(bh){ out=hlLerp(out,0.5,bh); z=hlLerp(z,(b[2]<0?-1:1)*Math.min(Math.abs(b[2]),hw*0.8),bh) } const lim=hw*0.75+(out-0.5)*0.35; m.x=sx*(GL-out); m.z=m3ck(z,-lim,lim) }
-      else if(!m.solo){ const cx=GL+0.55, ux=(ax-cx)/1.15, uz=m.z/(hw+0.55), l=Math.hypot(ux,uz); if(l<1){ const g=l>0.02?1/l:0; m.x=sx*(cx+(g?ux*g:-1)*1.15); m.z=g?uz*g*(hw+0.55):0 } } }) }
+      else if(!m.solo)net(m,sx,ax) });
+    /* and he has a body's room in it: they were kept apart before he was put back in his crease, so he came back on top of whoever stood there (25 December 2026, Instinct: skaters merged with their own goalie) */
+    F.men.forEach(G=>{ if(!G.solo||Math.abs(G.x)<GL-9)return; const sx=G.x<0?-1:1; F.men.forEach(m=>{ if(m.solo)return; let dx=(G.x-m.x)*sx, dz=m.z-G.z; if(Math.hypot(dx,dz)>=1.4)return; dx=Math.max(dx,Math.abs(m.x)>GL?-1.4:0.12); if(Math.abs(dz)<0.25)dz=(dz<0||!dz&&strHash(m.id)%2?-1:1)*0.25; const l=Math.hypot(dx,dz); if(l<1.4){ dx*=1.4/l; dz*=1.4/l } m.x=G.x-sx*dx; m.z=G.z+dz; net(m,sx,Math.abs(m.x)) }) }) }
   m3Legs(F,K,C,w);
   if(M3.ball){ const p=w.at(M3.ball.px,M3.ball.py); if(sq)p[2]=m3Split(p[2]); F.ball={x:p[0],z:p[2],y:M3.ball.lift*w.mx,o:M3.ball.o}; const hr=K==="baseball"&&F.hint.hr; if(hr){ const u=m3ck(hr[0],0,1), l=Math.hypot(p[0],p[2])||1, Rl=m3ck((hr[1]||395)*0.27,97,113), h=2.2+(Rl-92)*0.52; if(l>1&&u>0){ F.ball.x=p[0]/l*Rl*u; F.ball.z=p[2]/l*Rl*u; F.ball.y=1+(h-1)*u+4*u*(1-u)*(20+(Rl-97)*0.7) } } }
   if(F.ball&&K==="football"&&F.hint.ps)F.ball.y=F.hint.ps[2]*(C.men||1);   // a pass: its true height, from his hand to where it is caught
@@ -15948,7 +15961,7 @@ function m3Near1(w,T,dt,men,narrow){ const h=M3.show.hint||{}, boss=h.cut==="bos
 const M3_CAMS=["tv","low","end","high"];
 function m3CamName(v){ const K=m3Kind(); return v==="tv"?"TV":v==="low"?(K==="baseball"?"First base side":K==="basketball"?"Courtside":K==="hockey"?"By the glass":"Sideline"):v==="end"?({baseball:"Behind the plate",football:"End zone",basketball:"Behind the basket"}[K]||"Behind the goal"):v==="high"?"High":v==="coach"?"Coach\u2019s view":v==="behind"?"Behind the quarterback":"Replay camera" }
 function m3View(){ const R=M3.rp; if(R&&R.man&&R.on)return R.view; if(M3.view==null){ let v="tv"; try{ v=localStorage.getItem("coach_cam")||"tv" }catch(e){} M3.view=M3_CAMS.indexOf(v)<0&&!(v==="behind"&&m3Kind()==="football")?"tv":v } return M3.view }
-function m3BallMark(){ if(M3.mark==null){ try{ M3.mark=localStorage.getItem("coach_mark")==="1" }catch(e){ M3.mark=false } } return M3.mark }
+function m3BallMark(){ if(M3.mark==null){ try{ M3.mark=localStorage.getItem("coach_mark")!=="" /* on until he turns it off (25 December 2026: Instinct, Muse and Grokbot all lost the puck) */ }catch(e){ M3.mark=true } } return M3.mark }
 function m3SetView(v){ const R=M3.rp; if(R&&R.man){ R.view=v; R.hand=1; R.eye=null; R.at=null } else { M3.view=v; try{ localStorage.setItem("coach_cam",v) }catch(e){} } M3.vs=null; M3.camS=null; M3.camK=null; M3.hc=null }
 function m3Pick(v,w,T,dt,men,bl,f,narrow,hint){ const C=w.C, K=w.K, asp=w.W/w.H, X=C.len/2, Z=C.wid/2, key="v_"+v; let S=M3.vs, cut=!S||S.k!==key||M3.camK!==key; const b=bl||(K==="baseball"?[0,1.4,-18.4]:[0,0.3,0]), hi=m3ck(b[1]/12,0,1);
   const tan=(hw,D)=>2*Math.atan(hw*(narrow?0.8:1)/(Math.max(1,D)*asp))*180/Math.PI; let eye, at, hw, ke=1.4, ka=5.5, fr=[9,60];
@@ -16083,9 +16096,9 @@ function m3Frame(x,W,H,dpr,draw,key){
   M3.gk=null; if(K==="soccer"&&SF.hint&&SF.hint.gk){ const [fa,fb,fu]=m3At(T), a=fa.hint.gk, b=fb.hint.gk&&fb.hint.gk.P===a.P?fb.hint.gk:a, t=hlLerp(a.t,b.t,fu), P=a.P, sg=P.lr?1:-1, W3=v=>[sg*(C.len/2-v[0]),v[2],sg*v[1]]; M3.gk={P,t,S:P.body(t),sg,W3,b:t>0?W3(P.ball(t)):null} }
   m3HeadInit(); if(typeof m3FanSheet==="function"&&!M3.soft&&(M3.q||0)<2)m3FanSheet(w); M3.hz={}; M3.puf=[]; M3.dyn.n=0; M3.cur=M3.dyn; M3.fts=[]; m3SavAt(T,K,C); const seen=M3.bst&&M3.bst.p?K==="hockey"&&!M3.oldP?M3.bst.p.slice():[raw?raw.x:M3.bst.p[0],M3.bst.p[1],raw?raw.z:M3.bst.p[2]]:raw?[raw.x,C.ball+raw.y,raw.z]:null; M3.bat=(men.find(q=>q.pose==="bat")||{kit:{}}).kit.fill||(K==="baseball"?M3.bat:null); men.forEach(q=>{ if(M3.camK==="party"&&M3.party&&M3.eye&&Math.hypot(q.x-M3.eye[0],q.z-M3.eye[2])<2.7&&Math.hypot(q.x-M3.party.x,q.z-M3.party.z)>0.6)return; if(M3.camK==="near1"&&!q.star&&M3.eye&&(Math.hypot(q.x-M3.eye[0],q.z-M3.eye[2])<3||m3InWay(q)))return; m3Man(q,w,T,dt,seen,held) }); { const sr=men.find(q=>q.star&&q.head); M3.nhd=sr?[sr.id,sr.head[1]]:null } if(typeof m3Show==="function")m3Show(w,T,dt,seen,men,SF); if(typeof m3Cast==="function")m3Cast(w,T,dt,seen||[0,0,0]);
   const bl=m3BallAt(w,T,dt,own,men);
-  if(bl){ const far=M3.eye?Math.hypot(bl[0]-M3.eye[0],bl[1]-M3.eye[1],bl[2]-M3.eye[2])*(M3.tan||0.24):0, fgk=K==="football"&&M3.camK==="fg"&&(M3.show&&M3.show.hint||{}).kq>0, r=Math.min(C.ball*(K==="baseball"?5.6:K==="soccer"?1.75:fgk?3:1.7),Math.max(({soccer:0.105,football:0.1,basketball:0.122,baseball:0.05}[K]||C.ball)*C.men,far*(K==="baseball"?(M3.pitching?0.0125:0.0165):K==="soccer"?0.0122:fgk?0.045:0.0135)))*(K==="baseball"&&own?0.55:1), o=(SF.ball||{}).o||{}, k=o.kind, c=k==="puck"?[0.01,0.01,0.012]:fgk?[0.95,0.5,0.2]:m3Col(o.fill||"#FFFFFF"), pb=M3.pb||bl, v=m3Sub(bl,pb), sp=Math.hypot(v[0],v[1],v[2])/Math.max(0.008,dt); M3.pbv=sp; if(k==="puck")m3Seg([bl[0],0.05,bl[2]],m3ck(far*0.0062,0.055,0.17),[bl[0],0.05,bl[2]],m3ck(far*0.0062,0.055,0.17),c,0.3,[1,0,0],2); else m3BallAdd(M3.hz,k==="oval"?2:K==="basketball"?1:K==="baseball"?3:0,bl[1]<C.ball+0.02?[bl[0],Math.max(r*0.95,bl[1]-C.ball+r),bl[2]]:bl,r,v,sp,c,own?men.find(q=>q.id===own):null,T);
+  const cm=m3Cam(w,T,RP?dt:dtc,men,bl);   /* before the ball: it is sized for the camera it is seen by (25 December 2026, Instinct: a baseball bigger than the pitcher's head. It was sized for the last picture's camera, and at every cut that was another one) */
+  if(bl){ const far=Math.hypot(bl[0]-cm.eye[0],bl[1]-cm.eye[1],bl[2]-cm.eye[2])*Math.tan(cm.fov*Math.PI/360), fgk=K==="football"&&M3.camK==="fg"&&(M3.show&&M3.show.hint||{}).kq>0, r=Math.min(C.ball*(K==="baseball"?5.6:K==="soccer"?1.75:fgk?3:1.7),Math.max(({soccer:0.105,football:0.1,basketball:0.122,baseball:0.05}[K]||C.ball)*C.men,far*(K==="baseball"?(M3.pitching?0.0125:0.0165):K==="soccer"?0.0122:fgk?0.045:0.0135)))*(K==="baseball"&&own?0.55:1), o=(SF.ball||{}).o||{}, k=o.kind, c=k==="puck"?[0.01,0.01,0.012]:fgk?[0.95,0.5,0.2]:m3Col(o.fill||"#FFFFFF"), pb=M3.pb||bl, v=m3Sub(bl,pb), sp=Math.hypot(v[0],v[1],v[2])/Math.max(0.008,dt); M3.pbv=sp; if(k==="puck")m3Seg([bl[0],0.05,bl[2]],m3ck(far*0.0062,0.055,0.17),[bl[0],0.05,bl[2]],m3ck(far*0.0062,0.055,0.17),c,0.3,[1,0,0],2); else m3BallAdd(M3.hz,k==="oval"?2:K==="basketball"?1:K==="baseball"?3:0,bl[1]<C.ball+0.02?[bl[0],Math.max(r*0.95,bl[1]-C.ball+r),bl[2]]:bl,r,v,sp,c,own?men.find(q=>q.id===own):null,T);
     M3.tr=M3.tr||[]; if(M3.tr.length&&Math.hypot(bl[0]-M3.tr[M3.tr.length-1][0],bl[2]-M3.tr[M3.tr.length-1][2])>8)M3.tr=[]; if(K==="baseball"&&M3.tr.length&&men.some(q=>q.hand&&Math.hypot(q.hand[0]-bl[0],q.hand[1]-bl[1],q.hand[2]-bl[2])<0.3))M3.tr=[]; /* the tail starts at his hand, not with the swing of his arm */ if(dt>0)M3.tr.push(bl.concat(T)); while(M3.tr.length&&T-M3.tr[0][3]>(K==="baseball"?0.42:0.28))M3.tr.shift(); M3.pb=bl }
-  const cm=m3Cam(w,T,RP?dt:dtc,men,bl);
   if((cm.k==="v_high"||cm.k==="v_end")&&own&&K!=="baseball"){ const q=men.find(z=>z.id===own); if(q&&q.w){ const c=m3Col(hlLum(q.kit.fill)<0.12?"#F4C95D":q.kit.fill), r=cm.k==="v_high"?0.95:0.75, h=cm.k==="v_high"?0.055:0.035; for(let i=0;i<20;i++){ const a=i/20*Math.PI*2, b=(i+1)/20*Math.PI*2; m3Seg([q.w[0]+Math.cos(a)*r,0.03,q.w[1]+Math.sin(a)*r],h,[q.w[0]+Math.cos(b)*r,0.03,q.w[1]+Math.sin(b)*r],h,c.map(v=>Math.min(1,v*1.6+0.05)),0.2,null,1) } } }
   if(RP&&RP.tele)m3TeleSegs(w,T,men);
   if(cm.cut)M3.camAt=T; M3.camK=cm.k; const eye=cm.eye, asp=W/H; M3.eye=eye; { const v=m3Norm([cm.at[0]-eye[0],0,cm.at[2]-eye[2]]); M3.vdir=v; M3.tan=Math.tan(cm.fov*Math.PI/360); M3.vw=Math.tan(cm.fov*Math.PI/360)*asp } if(typeof m3Hear==="function")m3Hear(w,T,bl,SF,RP); M3.zoomK=0.268/Math.tan(cm.fov*Math.PI/360); const V=m3Look_(eye,cm.at,[0,1,0]), VP=m3MM(m3Persp(cm.fov,asp,0.4,520),V), sky=m3Sky(w), sun=m3Norm(sky.sun);
@@ -16115,7 +16128,7 @@ function m3Frame(x,W,H,dpr,draw,key){
   const pr=q=>{ const X=VP[0]*q[0]+VP[4]*q[1]+VP[8]*q[2]+VP[12], Y=VP[1]*q[0]+VP[5]*q[1]+VP[9]*q[2]+VP[13], Z=VP[3]*q[0]+VP[7]*q[1]+VP[11]*q[2]+VP[15]; return Z>0?[(X/Z*0.5+0.5)*W,(0.5-Y/Z*0.5)*H,Z]:null };
   // the ball's last moments
   if(M3.tr&&M3.tr.length>2&&!own){ const P=M3.tr.slice(0,-1).map(pr).filter(Boolean); x.save(); x.lineCap="butt"; for(let i=1;i<P.length;i++){ const a=i/P.length; x.strokeStyle=K==="hockey"?`rgba(18,24,38,${0.5*a})`:`rgba(255,255,255,${(K==="baseball"?0.6:K==="football"?0.55:0.3)*a})`; /* white on ice was no streak at all */ x.lineWidth=Math.min(W/90,Math.max(K==="baseball"?H/230*a:K==="football"?H/300*a:K==="hockey"?H/260*a:1,H/P[i][2]*C.ball*1.5*a)); x.beginPath(); x.moveTo(P[i-1][0],P[i-1][1]); x.lineTo(P[i][0],P[i][1]); x.stroke() } x.restore() }
-  if(bl&&m3BallMark()&&/^(soccer|hockey)$/.test(K)&&!(RP&&RP.tele)&&!/^(near1|cu|party|open|one)/.test(cm.k||"")){ /* a ring under the ball for whoever loses sight of it: off unless asked for (Instinct, 24 December 2026) */ const r=K==="hockey"?0.62:0.85, g=[]; for(let i=0;i<=22;i++){ const a=i/22*Math.PI*2, q=pr([bl[0]+Math.cos(a)*r,0.03,bl[2]+Math.sin(a)*r]); if(q)g.push(q) } if(g.length>20){ x.save(); [["rgba(8,10,16,.5)",3.6],[K==="hockey"?"#0B6BFF":"#FFD640",1.9]].forEach(([c,l])=>{ x.strokeStyle=c; x.lineWidth=l*Math.max(1,W/900); x.beginPath(); g.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1])); x.closePath(); x.stroke() }); x.restore() } }
+  if(bl&&m3BallMark()&&/^(soccer|hockey)$/.test(K)&&!(RP&&RP.tele)&&!/^(near1|cu|party|open|one)/.test(cm.k||"")){  const r=K==="hockey"?0.62:0.85, g=[]; for(let i=0;i<=22;i++){ const a=i/22*Math.PI*2, q=pr([bl[0]+Math.cos(a)*r,0.03,bl[2]+Math.sin(a)*r]); if(q)g.push(q) } if(g.length>20){ x.save(); [["rgba(8,10,16,.5)",3.6],[K==="hockey"?"#0B6BFF":"#FFD640",1.9]].forEach(([c,l])=>{ x.strokeStyle=c; x.lineWidth=l*Math.max(1,W/900); x.beginPath(); g.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1])); x.closePath(); x.stroke() }); x.restore() } }
   hlFinish(x,W,H); if(typeof wxPaintFall==="function"&&!C.indoor){ HL.wxT=(HL.wxT||0)+dt; const rs=wet?wxSkin(wxLiveNow()):null; if(rs)m3Rain(x,W,H,HL.wxT,rs,wxLiveNow().wind||0); else if(!fl)wxPaintFall(x,W,H,HL.wxT) }
   // the names over the men nearest the play, then the bug, the ticker and the banner as they were
   const Zn=SF.hint&&SF.hint.zone, fs=Math.max(9,Math.round(W/72)), nr=men.filter(q=>q.head&&!(RP&&RP.tele)&&!/^fight/.test(cm.k)&&cm.k!=="near1"&&cm.k!=="ft"&&!(K==="baseball"&&SF.hint&&SF.hint.pitch)).map(q=>[bl?Math.hypot(q.x-bl[0],q.z-bl[2]):0,q]).sort((a,b)=>(b[1].id===own)-(a[1].id===own)||a[0]-b[0]), many=W<480?1:K==="baseball"?12:K==="football"?((SF.hint||{}).pre?22:5):3; x.save(); x.textAlign="center"; x.textBaseline="bottom"; const used=[];
@@ -18219,11 +18232,12 @@ function hlLeadUpStart(r,floorCall){
 function liveTick(){
   // the overtime tail, one stretch at a time, then the final whistle
   if(live&&live.tailQ&&!live.done){ if(live.timer){clearTimeout(live.timer);live.timer=null}
-    if(live.ff||!live.tailQ.length){ while(live.tailQ.length)live.drives.push(live.tailQ.shift()); live.tailQ=null; live.tailShow=null; live.done=true; finishLive(); return }
+    if(live.ff||!live.tailQ.length){ while(live.tailQ.length)live.drives.push(live.tailQ.shift()); live.tailQ=null; live.tailShow=null; if(gradeSoon())return; live.done=true; finishLive(); return }
     const d=live.tailQ.shift(); live.drives.push(d);
     const h=d.sh!==undefined?d.sh:d.h, a=d.sa!==undefined?d.sa:d.a; if(h!==undefined&&a!==undefined)live.tailShow={h:h,a:a};
     render(); if(!live.paused)live.timer=setTimeout(liveTick,liveGap()); return }
-  if(live&&live.finishing){ if(live.timer)clearTimeout(live.timer); if(live.hold&&typeof hlRelease==="function")hlRelease(true); { const cm=typeof m3Close==="function"?m3Close():0; if(cm){ render(); live.timer=setTimeout(liveTick,cm); return } } live.finishing=false; live.done=true; finishLive(); return }
+  if(live&&live.grading){ live.grading=0; live.graded=1; live.done=true; GRADE.until=0; try{ finishLive() }finally{ GRADE.memo=null } return }
+  if(live&&live.finishing){ if(live.timer)clearTimeout(live.timer); if(live.hold&&typeof hlRelease==="function")hlRelease(true); { const cm=typeof m3Close==="function"?m3Close():0; if(cm){ render(); live.timer=setTimeout(liveTick,cm); return } } live.finishing=false; if(gradeSoon())return; live.done=true; finishLive(); return }
   /* round 174 (measured on the live pages: football's Pause let the play run on, and Play then went to the next drive and threw the
      rest of this one away): a clip stops where it is, and goes on from there */
   if(live&&live.hlStop&&!live.done){ live.hlStop=false; if(typeof HL!=="undefined"&&HL.cur&&!live.paused&&!live.ff){ if(live.timer)clearTimeout(live.timer); live.timer=setTimeout(liveTick,hlRest()+liveGap()); return } }
@@ -18260,12 +18274,12 @@ function liveTick(){
       if(live.ff&&!live.ffLate&&tail.length){ live.ff=false; live.ffLate=true }   // round 79: an overtime is a close finish: Skip stops for it
       if(!live.ff&&tail.length&&typeof hlPlayTail==="function"&&typeof hlCan==="function"&&hlCan()){
         live.hold={n:k0,h:live.lastH||0,a:live.lastA||0}; live.ask=null; render(); hm=hlPlayTail(live,tail); if(!hm)live.hold=null; else if(live.hold&&live.hold.clock)render() }   // round 89: the tail's first clip set the held clock after the page was drawn (a shootout read "END OF 3RD")
-      if(hm){ live.finishing=true; live.timer=setTimeout(liveTick,hm); return }
+      if(hm){ live.finishing=true; live.timer=setTimeout(liveTick,hm); gradeWarm(); return }
       // no highlights to play it (college basketball's court, Very Fast): the tail plays as stretches (round 78)
       if(!live.ff&&tail.length){ live.drives.length=k0; live.tailQ=tail.slice(); live.tailShow={h:live.lastH||0,a:live.lastA||0}; render();
         if(!live.paused)live.timer=setTimeout(liveTick,liveGap()); return }
-      { const cm=typeof m3Close==="function"?m3Close():0; if(cm){ live.finishing=true; render(); live.timer=setTimeout(liveTick,cm); return } }   /* the full match in 3D ends with the hands shaken and the score (97_ending3d) */
-      live.done=true; finishLive(); return }
+      { const cm=typeof m3Close==="function"?m3Close():0; if(cm){ live.finishing=true; render(); live.timer=setTimeout(liveTick,cm); gradeWarm(); return } }   /* the full match in 3D ends with the hands shaken and the score (97_ending3d) */
+      if(gradeSoon())return; live.done=true; finishLive(); return }
     if(r.ask){
       if(live.ri<live.replay.length){          // answered before, keep going
         live.eng.reply(live.replay[live.ri++]);
@@ -18275,10 +18289,11 @@ function liveTick(){
       // the floor (round 50): in a one-score game the crunch-time read is the player's, never gated: "the gate should filter
       // the trivial; it must not confiscate the climax" (Muse). A read is judged on the evidence, not the replays.
       const floorCall=r.ask.k==="close"&&typeof CLOSE_FLOOR!=="undefined"&&Math.abs((r.mine||0)-(r.theirs||0))<=CLOSE_FLOOR||lateFloorDue(live);
-      if(!floorCall&&typeof SPREAD_KINDS!=="undefined"&&(SPREAD_KINDS[r.ask.k]||GATE_KINDS[r.ask.k])&&live.args&&!live.h2h){
+      const four=ENGINE_V>=59.5&&r.ask.k==="fourth";   /* next engine: a fourth down is weighed like the rest (5 of 20 pro football stops were level) */
+      if(!floorCall&&typeof SPREAD_KINDS!=="undefined"&&(SPREAD_KINDS[r.ask.k]||GATE_KINDS[r.ask.k]||four)&&live.args&&!live.h2h){
         const j=live.replay.length, meH=r.side?r.side==="home":live.g.home===S.myTeam;
         const p=GATE_KINDS[r.ask.k]?callInReach(live.args,liveSeed(live.step),live.replay,meH,j):0.5;
-        if(p<GATE_LO||p>GATE_HI||neverAsk(r.ask.k)||(SPREAD_ON&&(SPREAD_KINDS[r.ask.k]||r.ask.spread)&&callSpread(live.args,liveSeed(live.step),live.replay,meH,j,r.ask.opts,r.ask)<SPREAD_MIN)){ const v=impactDefault(r.ask), k=live.ckey||callKey(live.step);
+        if(p<GATE_LO||p>GATE_HI||neverAsk(r.ask.k)||(SPREAD_ON&&(SPREAD_KINDS[r.ask.k]||four||r.ask.spread)&&callSpread(live.args,liveSeed(live.step),live.replay,meH,j,r.ask.opts,r.ask)<SPREAD_MIN)){ const v=impactDefault(r.ask), k=live.ckey||callKey(live.step);
           S.calls=S.calls||{}; S.calls[k]=(S.calls[k]||[]).concat([v]);
           S.callAuto=S.callAuto||{}; S.callAuto[k]=(S.callAuto[k]||[]).concat([j]);
           // the rare decisions say so when the assistant takes them (round 46: both testers met neither foul trouble nor
@@ -18486,6 +18501,17 @@ let liveEndedAt=0;
 let LAST_PD={at:0,id:""};
 if(typeof document!=="undefined"&&document.addEventListener)document.addEventListener("pointerdown",e=>{ const b=e.target&&e.target.closest?e.target.closest("button"):null; LAST_PD={at:Date.now(),id:b?b.id:""} },true);
 function strayTap(e){ return !!(e&&e.detail>0&&LAST_PD.at&&LAST_PD.at<=liveEndedAt&&Date.now()>=liveEndedAt) }
+/* the grading of your calls, a slice at a time (the replays: core 94, GRADE). gradeWarm starts it when the engine has finished, under the closing scenes; gradeSoon waits for what is left between the whistle and the
+   result. Anything that asks for the next tick meanwhile (a tap, a key, a test walking the game) finishes it there and then */
+function gradeCan(L){ return !!(L&&!L.graded&&!L.h2h&&L.args&&(L.replay||[]).length&&typeof callImpact==="function"&&typeof performance!=="undefined"&&typeof document!=="undefined"&&document.body&&document.body.appendChild&&typeof MessageChannel!=="undefined") }
+function gradeWarm(){ const L=live; if(!gradeCan(L)||L.gradeRun)return; L.gradeRun=1;
+  const meHome=L.g.home===S.myTeam, seed=liveSeed(L.step), ans=yourAnswers(L.replay,(S.callAuto||{})[L.ckey||callKey(L.step)]), M=GRADE.memo=new Map(), ch=new MessageChannel(); let note=null;
+  const off=()=>{ if(note&&note.parentNode)note.parentNode.removeChild(note); note=null; ch.port1.onmessage=null; ch.port1.close() };
+  const go=()=>{ if(live!==L||GRADE.memo!==M||L.graded){ if(GRADE.memo===M)GRADE.memo=null; off(); return } GRADE.did=0; GRADE.until=performance.now()+(L.grading?16:4); let more=false; try{ if(typeof callVerdicts==="function")callVerdicts(L.args,seed,ans,meHome); callImpact(L.args,seed,ans,meHome) }catch(e){ if(e===GRADE)more=true } GRADE.until=0;
+    if(more){ if(L.grading){ if(!note&&Date.now()-L.grading>250){ note=document.createElement("div"); note.className="gradenote"; note.setAttribute("role","status"); note.textContent=(LEAGUE.id==="epl"?"Full time":"That's the game")+". Your staff are going over your calls."; document.body.appendChild(note) } ch.port2.postMessage(0) } else setTimeout(go,12); return }
+    off(); L.gradeDone=1; if(L.grading)liveTick() };
+  ch.port1.onmessage=go; setTimeout(go,0) }
+function gradeSoon(){ const L=live; if(!gradeCan(L))return false; if(L.timer){ clearTimeout(L.timer); L.timer=null } gradeWarm(); L.grading=Date.now(); if(L.gradeDone)liveTick(); return true }
 function finishLive(){ liveEndedAt=Date.now(); try{ document.querySelectorAll(".goalflash").forEach(d=>d.remove()) }catch(e){}   // round 121 (Instinct: a GOAL banner over the post-game screen)
   if(view!=="team"&&view!=="scores")view="team";   // the result card lives on the team page: a game started from Dynasty ended there, with no card (Grokbot)
   if(live.finished)return;                  // once per game, however it's reached
@@ -19626,7 +19652,7 @@ function archiveSeason(){
     const my=S.myTeam, yr=SEA.year, games=[];
     const take=(g,w)=>{ if(!g||g.hp===undefined)return;
       if(g.home!==my&&g.away!==my)return;
-      const c=Object.assign({},g); c._w=w; games.push(c) };
+      const c=Object.assign({},g); c._w=w; const k=S.planPre&&w!=null&&S.planPre[planPreKey(w,g.cup?1:0)]; if(k&&k.c!=null)c._pre={c:k.c,v:k.v||0}; games.push(c) };
     (SEA.weeks||[]).forEach((W,wi)=>{ if(W&&W.games)W.games.forEach(g=>take(g,wi)) });
     try{ postGames().forEach(g=>take(g,(g&&g.week!==undefined)?g.week:null)) }catch(e){}
     if(!games.length)return;
@@ -20046,7 +20072,7 @@ function gpWinChart(g,w){ const D=g.drives||[]; if(!D.length||typeof liveChance!
      the prior moves from the card's figure at kickoff to the plan's as the game is played, so the first reading gives
      nothing away and the late points, where the prior counts, are the plan's. The chart now blends the same way, so
      all four surfaces agree. A game that is not yours has one prior and is drawn exactly as before. */
-  const kept=S.planPre&&S.planPre[planPreKey(w,g.cup?1:0)];
+  const old=g._w!==undefined, kept=old?g._pre:S.planPre&&S.planPre[planPreKey(w,g.cup?1:0)];   /* a game out of the archive has its own; one kept before 25 December 2026 has none, and says nothing */
   let pre0=pre;
   if(kept&&kept.c!=null&&(g.home===S.myTeam||g.away===S.myTeam)){ const mine=g.home===S.myTeam, c=kept.c/100, k=planCardPct(kept)/100;
     pre=[mine?c:1-c,0]; pre0=[mine?k:1-k,0] }
@@ -20056,11 +20082,12 @@ function gpWinChart(g,w){ const D=g.drives||[]; if(!D.length||typeof liveChance!
     const c=i===D.length-1?(g.hp>g.ap?1:g.hp<g.ap?0:0.5):liveChance(sc[0]-sc[1],tau,blend(tau),sig,poss); const p=Array.isArray(c)?c[0]+(c[1]||0)/2:c;
     pts.push([Math.min(1,1-tau),p]) });
   /* your side's chance, home or away (Grokbot, 24 December 2026: "start 22% Washington" under Detroit's own game) */
+  const start=Math.round((g.away===S.myTeam?1-pre0[0]-(pre0[1]||0):pre0[0])*100);   /* to win, as the card and the live bar say it: the line itself counts a draw as half (Grokbot: soccer's 13% and 26%) */
   const flip=g.away===S.myTeam, up=flip?g.away:g.home, dn=flip?g.home:g.away; if(flip)pts.forEach(q=>q[1]=1-q[1]);
   const W=600,Hh=150,x=t=>(t*W).toFixed(1),y=p=>((1-p)*Hh).toFixed(1), path=pts.map((q,i)=>(i?"L":"M")+x(q[0])+","+y(q[1])).join(" ");
   return `<div class="gpwin"><div class="gpwinlab"><span>${esc(up)}</span><span>win chance through the game</span></div>
     <svg viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none" class="gpwinsvg" role="img" aria-label="${esc(up)}'s chance to win through the game"><line x1="0" y1="${Hh/2}" x2="${W}" y2="${Hh/2}" class="gpmid"/><path d="${path}" class="gpline1" vector-effect="non-scaling-stroke"/></svg>
-    <div class="gpwinlab"><span>${esc(dn)}</span><span>start ${Math.round(pts[0][1]*100)}% ${esc(tAb(up))}${kept?"":" (about: from the rosters now)"}</span></div></div>` }
+    <div class="gpwinlab"><span>${esc(dn)}</span><span>${old&&!kept?"":`start ${start}% ${esc(tAb(up))}${kept?"":" (about: from the rosters now)"}`}</span></div></div>` }
 /* round 121: the recap at the top of the game page: the newspaper line, your game's big moments, and each side's best
    performers from the box (statProd, the awards' own measure, on the game's line) */
 /* round 174 (Grokbot's goal, 0 of 70 names opened from a game page): every man in the box, among the top performers and
@@ -21292,6 +21319,11 @@ function planPreKeep(step,half,ug){ if(!PLANLINE_ON||!planAmpV()||typeof PLAN_LE
   let q=null; try{ q=planPreNow(ug) }catch(e){ q=null } if(!q)return;
   const K=S.planPre=S.planPre||{}, y=SEA.year+":"; Object.keys(K).forEach(k=>{ if(k.indexOf(y)!==0)delete K[k] });   // this season only
   K[planPreKey(step,half)]=q }
+/* 25 December 2026 (Grokbot: 43% on the hub, 67% on the game's own chart in the archive): a game simmed ahead keeps the card's figure too, and archiveSeason puts it on the game, so the chart starts where the hub did
+   for as long as the game is kept */
+function planPreSim(){ try{ if(!PLANLINE_ON||isHotSeat()||!SEA||!SEA.roster)return; const g=cardGame(S.myTeam); if(!g||(g.week!==undefined&&g.week!==SEA.step))return;
+  const opp=g.home===S.myTeam?g.away:g.home, w=planFree(()=>LEAGUE.wdl?LEAGUE.wdl(S.myTeam,opp,g.home===S.myTeam,!!g.neutral)[0]:winProb(S.myTeam,opp,g.home===S.myTeam,!!g.neutral));
+  const K=S.planPre=S.planPre||{}, y=SEA.year+":"; Object.keys(K).forEach(k=>{ if(k.indexOf(y)!==0)delete K[k] }); K[planPreKey(SEA.step,SEA.half)]={p:"balanced",c:pctShown(w),v:0,sim:1} }catch(e){} }
 /* round 137 (Grokbot, every game on a non-balanced plan): this line used to quote the plan's own chance as "N% to
    win, before the game" beside a card that showed the chance before any plan, because oddsHTML takes its figure under
    planFree so the card cannot move as the player clicks plans (round 110's rule, and the flat card stays). Two
@@ -21309,7 +21341,7 @@ function planCardPct(q){ return q&&q.c!=null?q.c-(q.v||0):null }
    which is Ian's rule ("the game never tells the player which plan is best"). It says what you did. */
 const PLANLINE_RANKS=false;
 function planLineHTML(step,half){ if(!PLANLINE_ON||step===undefined||step===null||!S.planPre)return "";
-  const q=S.planPre[planPreKey(step,half)]; if(!q||!PLANS[q.p]||planFor(step,half)!==q.p)return "";   // simmed ahead on your assistant's plan: no line
+  const q=S.planPre[planPreKey(step,half)]; if(!q||q.sim||!PLANS[q.p]||planFor(step,half)!==q.p)return "";   // simmed ahead on your assistant's plan: no line
   const nm=k=>esc(livePlanLabel(k)), jw=w=>/^as /.test(w)?" "+w:": "+w;
   let t="";
   const mid=(S.planMid&&S.planMid[callKey(step)+(half?"#1":"")])||[], mine=mid.filter(x=>x&&livePlanOk(x[2]));
@@ -21352,6 +21384,7 @@ function attentionHTML(my){
     // a losing run puts an ordinary assistant under fire, not a good one ("SACK HIM" for a +24
     // after an 11-3 year: Grokbot); a poor one is under fire whatever the record
     if(st[my].q>-25&&!(shortfall&&st[my].q<10))return;
+    if(ENGINE_V>=59.5&&w+l+(SEA.rec[my][2]||0)<Math.min(5,LEAGUE.weeks>>1))return;   /* 25 December 2026 (Instinct: "under fire" after a 3-1 win in the first game): five games before anybody is */
     if(S.keepStaff&&S.keepStaff[SEA.year+":"+side+":"+st[my].n])return;   // round 107: you said keep him
     out.push({k:"staff",side:side,
       h:`Your ${SPORT.staff[side].long} is under fire`,
@@ -22570,7 +22603,7 @@ function simAhead(){
   const from=SEA.step, snap=digestSnap();
   S.plans=S.plans||{};
   while(SEA.step<sk.to&&SEA.phase==="week"){
-    { const ap=planDef()||(ENGINE_V>=12?"auto":"balanced"); S.plans[planKey(SEA.step,SEA.half)]=ap; SEA.plan=ap }   /* round 151: your standing order, if you set one */   // round 89: simming ahead leaves the plan to your assistant (the one your roster suits)
+    { const ap=planDef()||(ENGINE_V>=12?"auto":"balanced"); S.plans[planKey(SEA.step,SEA.half)]=ap; SEA.plan=ap } planPreSim();   /* round 151: your standing order, if you set one */   // round 89: simming ahead leaves the plan to your assistant (the one your roster suits)
     SEA.advance(); clinchAfter(); S.steps++;
   }
   paneToResult(); flash={type:"digest",from:from,to:SEA.step,snap:snap};
@@ -22689,7 +22722,7 @@ function simRun(to){
        missing. tdLastOpen() already knew which step that is; guard on LEAGUE.trade, which both colleges lack. */
     if(SEA.step>from&&LEAGUE.trade&&simStops().deadline!==false&&typeof tdLastOpen==="function"&&SEA.step===tdLastOpen()){why="deadline";break}
     const h0=hurtCount(my), st0=streakOf(my), so0=starsOutForSeason(my); if(SEA.step===from)newDecision(my);   // what's on screen now isn't news
-    { const ap=planDef()||(ENGINE_V>=12?"auto":"balanced"); S.plans[planKey(SEA.step,SEA.half)]=ap; SEA.plan=ap }   /* round 151: your standing order, if you set one */   // round 89: simming ahead leaves the plan to your assistant (the one your roster suits)
+    { const ap=planDef()||(ENGINE_V>=12?"auto":"balanced"); S.plans[planKey(SEA.step,SEA.half)]=ap; SEA.plan=ap } planPreSim();   /* round 151: your standing order, if you set one */   // round 89: simming ahead leaves the plan to your assistant (the one your roster suits)
     SEA.userTeam=my; SEA.featured=(S.featured===undefined?null:S.featured); SEA.deploy=S.deploy||null; SEA.tac=S.tac||null;
     SEA.advance(); clinchAfter(); S.steps++;
     if(SEA.phase!=="week")break;
@@ -22831,7 +22864,12 @@ function handoffView(){
 /* ---- leaving for the title screen ---- */
 /* The square saves first, then asks. The prompt says plainly whether the
    save landed, so nobody walks away from a career they can't get back. */
-let quitAsk=false;
+let quitAsk=false, dropAsk=false;
+/* 25 December 2026 (Grokbot: a career lost from the header). "Start over" asked by turning its own small button into a wide "Tap again to abandon this career", which lay over every other icon in the header:
+   the next tap on any of them abandoned the career, in all seven games. It is a question of its own now, and the career goes to the kept copy first, so the title screen offers it back */
+function dropPrompt(){ return `<div class="banner quitask" role="alertdialog" aria-labelledby="dtitle"><div class="btitle" id="dtitle">Abandon this career?</div>
+    <div class="bsub">${esc(S.myTeam)} leaves slot ${slot}. The title screen will offer it back until you open another career.</div>
+    <div class="lgbtns"><button class="advance gold" id="dropno">Keep playing</button><button class="skip" id="dropgo">Abandon it</button></div></div>` }
 function quitPrompt(){
   const safe=saveOK===true;
   return `<div class="banner quitask" role="alertdialog" aria-labelledby="qtitle">
@@ -23118,7 +23156,7 @@ function render0(){
           <button class="reset" id="ttl" title="Title screen">&#9632;</button>
           <button class="reset" id="hlp" title="How it works">?</button>
           <button class="reset" id="rst" title="Start over">&#8635;</button></div>
-      </div>${quitAsk?quitPrompt():""}
+      </div>${quitAsk?quitPrompt():dropAsk?dropPrompt():""}
       ${inOff?"":`<div class="tabs">${TABS.map(([k,l])=>
         `<button class="tab" data-v="${k}" aria-selected="${view===k}">${l}</button>`).join("")}</div>`}
     </div>
@@ -23222,21 +23260,23 @@ function render0(){
     const nb=document.querySelector(`.planbtn[data-plan="${plan}"]`); if(nb){ const dy=nb.getBoundingClientRect().top-t0; if(Math.abs(dy)>1){ if(sd2&&sd2.contains(nb)&&sd2.scrollHeight>sd2.clientHeight)sd2.scrollTop+=dy; else if(typeof window.scrollBy==="function")window.scrollBy(0,dy) } } });   // round 94: stay where you were (Grokbot: the page went back to the top after every plan click); round 100: the desktop's side column scrolls on its own, and it went back to the top too
   // (the bottom bar's Sim ahead button is bound with skip2, above)
   // it asks, and says where the career is saved, or that it isn't (storage blocked: leaving loses it)
-  const tb2=el("ttl"); if(tb2)tb2.onclick=async()=>{await save();quitAsk=true;render()};
+  const tb2=el("ttl"); if(tb2)tb2.onclick=async()=>{await save();dropAsk=false;quitAsk=true;render()};
   const sn=el("snd"); if(sn)sn.onclick=()=>{S.sound=!soundOn(); save(); if(soundOn()){sfx("tap"); if(musicOn())musicStart()} else musicStop(); render()};
   const mu=el("mus"); if(mu)mu.onclick=()=>{S.music=!musicOn(); if(S.music&&!soundOn())S.sound=true; save(); if(musicOn())musicStart(); else musicStop(); render()};
   celebrateIfDue();
   const qg=el("quitgo"); if(qg)qg.onclick=async()=>{quitAsk=false;S.title=true;S._slots=await allSlots();render()};
   const qn=el("quitno"); if(qn)qn.onclick=()=>{quitAsk=false;render()};
   const hb=el("hlp"); if(hb)hb.onclick=()=>{S.help=true;render();try{window.scrollTo(0,0)}catch(e){}};   // the glossary opened at the old scroll position (Grokbot)
-  const rb=el("rst"); if(rb)rb.onclick=()=>tapTwice(rb,"Tap again to abandon this career",async()=>{
-    {
+  const rb=el("rst"); if(rb)rb.onclick=()=>{ quitAsk=false; dropAsk=true; render(); const k=el("dropno"); if(k&&k.focus)k.focus() };
+  const dn=el("dropno"); if(dn)dn.onclick=()=>{ dropAsk=false; render() };
+  const dg=el("dropgo"); if(dg)dg.onclick=async()=>{ if(!dropAsk)return; dropAsk=false;
+    { await save(); await keepCopy(slot);
       try{await store.delete(KEYFOR(slot))}catch(e){} await bumpRev(slot); saveRev=null;
       // back to the title screen, where the empty slot starts a career properly
       // (it went straight to the team picker with no setup, and picking a team
       // threw: every game needed a reload; Muse saw it in hockey)
       S={myTeam:null,uStart:null,seasonSeed:0,steps:0,history:[],seed:0,title:true};
-      U=null;SEA=null;flash=null;live=null;render();}});
+      U=null;SEA=null;flash=null;live=null;S._slots=await allSlots();render();}};
   const advance=()=>{
     if(S.off&&S.off.dn&&dnOn()){S.off.dn=false;save();render();window.scrollTo({top:0});return}
     if(S.off){commitOffseason();window.scrollTo({top:0});return}
@@ -23517,7 +23557,7 @@ function renderTitle(){
   // pressed "Erase" as a control, a keyboard, a screen reader, a test agent, pressed the slot and loaded the career)
   document.querySelectorAll("[data-del]").forEach(b=>b.onclick=(ev)=>{ ev.stopPropagation();
     tapTwice(b,"Tap again to erase",async()=>{
-      try{await store.delete(KEYFOR(+b.dataset.del))}catch(e){} await bumpRev(+b.dataset.del);
+      const c9=await loadSlot(+b.dataset.del); if(c9&&!c9.broken)await keepCopy(+b.dataset.del); try{await store.delete(KEYFOR(+b.dataset.del))}catch(e){} await bumpRev(+b.dataset.del);
       S._slots=await allSlots(); render() }) });
   document.querySelectorAll("[data-bk]").forEach(b=>b.onclick=async(ev)=>{ ev.stopPropagation();
     const ok=await downloadSlot(+b.dataset.bk); b.textContent=ok?"Saved":"Couldn't"; setTimeout(()=>{ b.textContent="Back up" },2000) });
@@ -23696,7 +23736,7 @@ function helpPanel(){
       aria-pressed="${(S.watchSpeed||"normal")===s[0]}">${s[2]}</button>`).join("")}</div>
     <div class="grouphead">Controls</div>
     <div class="helpcard"><div class="cdesc">Space or Enter advances. Keys 1&ndash;5 switch views. In a game: Space pauses, the arrows step, keys 1&ndash;4 set the speed, Enter skips to the end.
-      The circular button in the header abandons the current career.</div></div>
+      The circular button in the header abandons the current career, after asking.</div></div>
     <div style="height:30px"></div></div>`;
 }
 
@@ -23753,8 +23793,9 @@ window.addEventListener("resize",()=>{
 });
 window.addEventListener("keydown",e=>{
   if(!S.myTeam)return;
-  if(quitAsk){                              // nothing advances under an open prompt
-    if(e.key==="Escape"){e.preventDefault();quitAsk=false;render()}
+  if(quitAsk||dropAsk){                              // nothing advances under an open prompt
+    if(e.key==="Escape"){e.preventDefault();quitAsk=dropAsk=false;render()}
+    else if(dropAsk&&/^(dropno|dropgo)$/.test((e.target||{}).id||""))return;   // the button he has reached with the keyboard
     else if(e.key===" "||e.key==="Enter")e.preventDefault();
     return;
   }
