@@ -37,6 +37,7 @@ tonight, one after another, about an hour or so each, and hockey is one job. Sta
 - 11:15 One pace after a cut (all seven games: every cut began at three quarters speed for 2.2 s) and footballers who turn and run DONE (`test/fb-turns.js`).
 - 12:12 Baseball: men have legs (hard starts 61 to 6 in 2.9 min), a foul ball is gone, a pitch never stands still DONE (`test/bs-legs.js`).
 - 13:17 Soccer: men run where the ball is (ball behind a man at speed 26% to 13%, real 8), team-mates run to a scorer instead of appearing beside him; hockey: lines never change on the spot; a jump over dull minutes melts DONE (`sc-follow`, `goal-run`, `hk-oneshift`). Next: hockey's glides with legs still, basketball's men who run sideways.
+- 14:35 Hockey's puck runs onto the blade at its own pace; the replay wipe keeps the old picture; men at a run face their way (basketball, soccer). Soccer has a first touch (a foot on the ball as it is killed, 30% to about 80% of passes, by his First touch rating) and passes before a chance go where the man can get to. Next: soccer's sliding feet and duels in the air, then football's judge leftovers.
 - 09:24 Feet that hold the ground (soccer 119 slides a minute live, 22 now) and kick returns that end in a tackle DONE on `after-179` (`test/feet-hold.js`, `test/fb-returns.js`).
 - 08:33 Basketball's off-ball sprints DONE on `after-179`.
 - 07:50 Baseball's steals and ground outs DONE on `after-179` (`test/bs-steal.js`). Next: basketball's off-ball sprints.

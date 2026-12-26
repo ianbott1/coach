@@ -9284,3 +9284,19 @@ season and results as round 178's page in pro football, pro basketball, hockey, 
 - **Doubles.** None was hit on the ground (35 of 173 real ones are): one in five now goes past the man at the corner and down the line.
 - **Scope.** Drawing only, 3D view (or engine 60): fast golden unchanged. Test `bs-steal.js`: the build before fails on pace and on throw time.
 
+## After round 179: the puck keeps its pace, and nobody runs backwards (26 December 2026, branch `after-179`)
+- **Puck (hockey).** It was drawn to the blade of the man it was going to, wherever that was, and jumped. Now a pass is aimed at where his own legs will have him (`m3Will`) and the puck runs onto the blade at the pace
+  it came (`g.os`). Two 90 s films: jumps 3 to 0; turns, brakes and jumps with nobody near 21 to 12. `hk-oneshift.js` counts both.
+- **Wipe into and out of a replay (all seven games).** It wiped from an empty frame; it keeps the old picture ahead of its edge (`m3Still`).
+- **Chest and way.** Basketball men at 4.5 to 5.5 m/s had the chest over 70 degrees off their way 10.2% of the time, now 3.9%; above that 8.3%, now 0.0% (real body-pose data, soccer: 2.1% and 0.4%). A dunker was held
+  facing the ring for four seconds and ran back backwards. The same pull for soccer: 10 to 13% now 1 to 3% at 4.5 to 5.5. Test `bb-facing.js`.
+- **`one-name.js`:** no function name is written twice in a page. One of mine had replaced the goalkeepers' `m3Keep` and soccer lost its 3D view at every dive; the film's "without 3D" count found it.
+
+## After round 179: the first touch, and a pass he can reach (26 December 2026, branch `after-179`)
+- **First touch.** A pass along the grass stopped dead with no foot on it, some twenty times a minute. `m3Tch` finds when and where the ball is killed (the picture runs behind the game, so it is known), brings the man
+  the last step and puts the side of his foot behind the ball, and it gives with it. A foot within 0.3 m of the ball as it is killed: 30 and 32% of passes before, 77 to 84% after, four films. How the ball comes off him is his own First touch: a good one
+  dies at his feet, a poor one runs up to 0.8 m. Balls in the air keep the chest, thigh and head they had.
+- **A pass he can reach.** The passage before a chance had its own places for each pass: a man the play had left 21 m off was given 1.7 s, and the ball rolled on "his" while he was 5.7 m away. `spReachW` brings the
+  place toward him by what he cannot run; the spot the shot is hit from, and the wing a cross comes down, stay. The most now is 1.9 m in that film. Both views.
+- **Scope.** Drawing only, fast goldens unchanged. Test `sc-touch.js`: fails on the build before on both counts. `m3-judge.js` no longer counts "the ball is taken away from the foot" for outfield soccer men: they are
+  named a moment before the ball arrives, so it was counting good receptions.

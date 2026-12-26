@@ -1012,6 +1012,14 @@ const HL_SPORT=(function(){
     const cd=cor?0:own?m:Math.min(m*0.3,Math.max(0,seg-m*0.7/v)*2.6), fl=Math.min(seg*0.95,own?0:(m-cd)/v), hold=seg-fl, last=k===n-2&&hd;
     if(el<hold||own){ const g=hold>0?cd/m*Math.min(1,el/(own?seg:hold)):0; return {bx:a[0]+(b[0]-a[0])*g,by:a[1]+(b[1]-a[1])*g,z:0,on:c.rec[k],ux:dx/m,uy:dy/m,off:0} }
     const u=Math.min(1,(el-hold)/fl), e=up?u:1-Math.pow(1-u,1.3), g=cd/m+(1-cd/m)*e, h=up?Math.min(5.5,0.6+1.25*fl*fl):0; return {bx:a[0]+(b[0]-a[0])*g,by:a[1]+(b[1]-a[1])*g,z:4*u*(1-u)*h+(last?hd*u:0),on:c.rec[k],ux:dx/m,uy:dy/m,off:el-hold,px:a[0]+(b[0]-a[0])*cd/m,py:a[1]+(b[1]-a[1])*cd/m} }
+  /* a pass on the way to the chance is played where the man it is for can be (26 December 2026, from a film): the move had its own places for it, and a man the play had left 21 metres off was given 1.7 seconds. The ball
+     lay there without him. The place comes toward him by what he cannot run; the last one, where the shot is hit, stays */
+  function spReachW(c){ const n=c.W.length, tb=0.7; if(n<3||c.pre||c.plan==="corner"||c.plan==="pen"||!c.numsA)return; const s0=c.home?0:1, XA=spXI(c.pbFrom,c.tm), W=c.W.map(q=>q.slice()), at=k=>hlClipMs(c,0,tb*k/(n-1))/1000;
+    for(let k=1;k<n-1;k++){ const i=c.rec[k]; if(i===c.rec[k-1]||c.plan==="wing"&&k===2)continue; /* the wing it goes down stays that wing */ let o=null, t0=0; for(let z=k-1;z>=0;z--)if(c.rec[z]===i){ o=W[z]; t0=at(z); break }
+      if(!o){ const j=XA.nums.indexOf(c.numsA[i]), q=c._from[s0][j>=0?j:i]; if(!q)continue; o=s0?[1-q[0],1-q[1]]:q }
+      const dx=(o[0]-W[k][0])*105, dy=(o[1]-W[k][1])*68, d=Math.hypot(dx,dy), r=5.6*Math.max(0,at(k)-t0-0.35)+0.5; if(d<=r)continue; let g=(d-r)/d;
+      for(let z=0;z<4;z++,g*=0.7){ const X=W[k][0]+dx*g/105, Y=W[k][1]+dy*g/68; if(Math.hypot((X-W[k-1][0])*105,(Y-W[k-1][1])*68)<5)continue; W[k]=[X,Y].concat(W[k].slice(2)); break } }
+    c.W=W }
   function frame(x,W,H,c,t){
     const n=c.W.length, tb=0.7, ts=0.85;
     let {bx,by,z}=ballAt(c,t); const K3=x&&M3.rec&&c.lifeM?spShot3(c):null, tau=K3?hlClipMs(c,tb,t)/1000:0, tm=K3?spMenT(c,t):t;
@@ -1027,11 +1035,15 @@ const HL_SPORT=(function(){
     // round 103: in the full match the shot's move grows out of the play before it: each man starts from where the
     // touch-by-touch play had him (found by his shirt) and runs into the move's shape over its first moments
     // round 108: from where the pitch last drew them, when it just did (the shape's spot was a jump of its own)
-    if(x&&c.pbFrom&&t<0.05&&!c._from){ const Q=spDraw.st; if(Q&&Date.now()-Q.at<800&&Math.abs(Q.f-c.f)<0.06)Object.defineProperty(c,"_from",{value:Q.pos.map(A=>A.map(q=>q.slice())),writable:true,configurable:true,enumerable:false}) }
+    if(x&&c.pbFrom&&t<0.05&&!c._from){ const Q=spDraw.st; if(Q&&Date.now()-Q.at<800&&Math.abs(Q.f-c.f)<0.06)Object.defineProperty(c,"_from",{value:Q.pos.map(A=>A.map(q=>q.slice())),writable:true,configurable:true,enumerable:false}); if(c._from&&!frame.oldR)spReachW(c) }
     const JN=c.join||0.16, far=c.plan==="corner"&&SP34()&&!spDraw.old; if(c.pbFrom&&t<(far?JN*3:JN)){ const wAt=(q,z)=>1-hlEase(Math.min(1,t/(far?JN*Math.max(1,Math.min(3,Math.hypot((q[0]-z[0])*105,(q[1]-z[1])*68)/14)):JN))) /* the farther he has to come, the longer he takes */, s0=c.home?0:1, w0=c.W[0], hx=s0?1-w0[0]:w0[0], hy=s0?1-w0[1]:w0[1], S=SP2()&&c._from?c._from:spShape(hx,hy,s0===0), fr=q=>s0?[1-q[0],1-q[1]]:q;
       const XA=spXI(c.pbFrom,c.tm), XD=spXI(c.pbFrom,c.opp);
       att.forEach((q,i)=>{ if(!q)return; const j=c.numsA?XA.nums.indexOf(c.numsA[i]):i, src=fr(S[s0][j>=0?j:i]), w=wAt(q,src); att[i]=[hlLerp(q[0],src[0],w),hlLerp(q[1],src[1],w)] });
       def.forEach((q,i)=>{ if(!q)return; const j=c.numsD?XD.nums.indexOf(c.numsD[i]):i, src=fr(S[1-s0][j>=0?j:i]), w=wAt(q,src); def[i]=[hlLerp(q[0],src[0],w),hlLerp(q[1],src[1],w)] }) }
+    /* whoever is next on the ball sets off in time to be there when it is: the farther he has to come, the sooner. He was put on it as it arrived, from wherever he was: ten metres in half a second, or the ball lay there
+       and rolled on without him (26 December 2026, from a film) */
+    if(PS&&!frame.oldR){ const done={[PS.on]:1}, q0=t/tb*(n-1), at=m=>tb*m/(n-1); for(let m=Math.floor(q0)+1;m<n;m++){ const i=c.rec[m]; if(done[i]||!att[i])continue; done[i]=1; let p=0; for(let z=m-1;z>0;z--)if(c.rec[z]===i){ p=at(z+1); break }
+      const w0=c.W[m-1], b=c.W[m], dx=(b[0]-w0[0])*105, dy=(b[1]-w0[1])*68, l=Math.hypot(dx,dy)||1, X=b[0]-dx/l*0.42/105, Y=b[1]-dy/l*0.42/68, R=hlClipMs(c,t,at(m))/1000, all=hlClipMs(c,Math.min(p,t),at(m))/1000, d=Math.hypot((X-att[i][0])*105,(Y-att[i][1])*68), need=Math.min(all,Math.max(0.5,d*1.5/5.6)), w=need>0.02?1-Math.min(1,R/need):1; if(w>0){ const e=w*w*(3-2*w); att[i]=[hlLerp(att[i][0],X,e),hlLerp(att[i][1],Y,e)] } } }
     if(PS&&att[PS.on]){ const w=PS.off>0?1-hlEase(PS.off/1.3):1, X=PS.off>0?PS.px:bx, Y=PS.off>0?PS.py:by, q=att[PS.on]; if(w>0)att[PS.on]=[hlLerp(q[0],X-PS.ux*0.42/105,w),hlLerp(q[1],Y-PS.uy*0.42/68,w)] }
     if(K3){ const S=K3.body(tau), w=hlEase((tau+1.3)/0.9), g=[1-S.out/105,0.5+S.lat/68]; if(def[0]&&w>0)def[0]=w<1?[hlLerp(def[0][0],g[0],w),hlLerp(def[0][1],g[1],w)]:g; const V=K3.cov; if(V&&tau>-3.2){ if(c._bk==null){ let bd=99; [1,2,3,4].forEach(j=>{ const e=def[j]&&Math.hypot((def[j][1]-0.5)*68-V[1],(1-def[j][0])*105-V[0]); if(def[j]&&j!==c.offD&&e<bd){ bd=e; c._bk=j } }); c._bn=Math.max(1.2,Math.min(3.2,bd/5)) } const i=c._bk; if(def[i]&&tau>-c._bn){ const y=hlEase((tau+c._bn)/(c._bn-0.1)), z=K3.blk?hlEase(tau/(K3.hitT*0.85)):0, vo=hlLerp(V[0],K3.blk?K3.blk[0]:V[0],z), vl=hlLerp(V[1],K3.blk?K3.blk[1]:V[1],z); def[i]=[hlLerp(def[i][0],1-vo/105,y),hlLerp(def[i][1],0.5+vl/68,y)] } }
       if(tau>-1.3)m3Hint({gk:{P:K3,t:tau}}) }
