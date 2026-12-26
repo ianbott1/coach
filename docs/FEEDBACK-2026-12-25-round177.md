@@ -22,29 +22,33 @@ Soccer's and hockey's marks do not include anything below.
 - [x] Soccer 13% live, 26% on the chart (G). -> the chart counted a draw as half a win and did not say so. It says the chance to win now
 - [x] Decision cards need a half-second hold in both colleges (G). -> clicks were not lost here (0 of 9) but waited up to 2.6 s behind pictures queued on the processor. Slowest now 0.27 s in college football, 0.51 s in college basketball (no graphics chip, this Mac)
 - [x] "3D can't run in this browser" with no way back (G). -> it offers another try and says closing other 3D tabs can free it. A match does not yet give its 3D slot back when you leave
-- [x] A baseball bigger than the pitcher's head (I). -> true: the ball was sized for the last picture's camera, wrong for one picture at every cut. Same line, so the puck and the soccer ball too
+- [x] A baseball bigger than the pitcher's head (I). -> true: the ball was sized for the last picture's camera, wrong for one picture at every cut. Same line, so the puck and the soccer ball too. Seen gone on film, same game and same cut
 - [x] Skaters inside their own goalie (I). -> true in 12 of 5,029 pictures of one game, as near as 14 cm; 0 of 4,944 now, never under 1.4 m. No skater was measured inside the net itself
 - [x] Mark the puck and the ball by default (I; all three lost sight of it). -> on in hockey and soccer until turned off
 - [x] The dribbled ball sits to one side of the man (G). -> true: off to his side in 56% of dribbling pictures, 30% now (what is left is mostly skill moves)
 - [x] Compact block, ball-side shift, cover, a keeper who sweeps, instructions that move the block (M). -> soccer moves from real tracking now: 16 measures inside the range of 20 real matches, round 177 fails 13 of the 16. Marking and moving as one are better, not yet real
 
+- [x] Found on the way: the page stood still at the final whistle while your calls were graded. -> 6.5 s after a soccer match in 3D, 1.6 s in both colleges. Graded in slices under the closing scenes now: 0.2 s. Same grades in all
+      seven (3 games each). In 2D, soccer's result can still take up to 5 s to come, with a line saying why and a page that answers
+
 ## Built, waiting for engine 60 (Ian's decision)
 - [ ] Pro basketball pace and fouls (M). -> 91.2 shots and 21.7 fouls a side now; NBA 89.1 and 19.9; engine 60 tuned to about 88 and 19.8
 - [ ] Hockey ice time from the game, the best starter on Opening Day (M). -> built in round 176
 - [ ] "Under fire" and "the press smell a crisis" after one game (I). -> true: a poor assistant was under fire whatever the record. Five games first
+- [ ] Stops that do not matter (I). -> true: 5 of 20 pro football calls and 3 of 18 college ones were too close to call. Fourth downs are weighed like the other calls now, and a call has to prove itself twice before it stops
+      the game. Four clubs, six games each: 26 of 112 level calls on engine 59, 9 of 93 on the next
 - [ ] Both M and G ask for engine 60 to be on next round
 
 ## Next, in this order
-- [ ] 1. Stops that do not matter (I). -> true: 5 of 20 pro football calls and 3 of 18 college ones came out too close to call over four games each; hockey 0 of 11. The assistant already takes some of these; the filter lets too many through. Needs engine 60
-- [ ] 2. The football trench: a horseshoe pocket, pads that meet and do not pass through, a tackle that is not one knot, a huddle with room in it (G, I, M)
-- [ ] 3. The offseason as three meetings, not one long page (I): the man you might lose, the one you might sign, the one your assistant disagrees about; soccer's plan re-signs starters first; the portal plan is not all long shots. Not yet measured
-- [ ] 4. Real movement in both basketball games (M, G, I: the lane crowds, the gait glides). Licensed data found: SkillCorner basketball, 10 games, MIT
-- [ ] 5. Walk-outs that name the man, his position and one line of his history (I)
-- [ ] 6. Cameras: quarterback in frame until the throw, ball and defenders in frame as it comes up the floor (I, both seen just after his capture skipped, so check at normal speed); kicks framed on the sky, the High camera's green wedge (G)
-- [ ] 7. Names still plain text: signing day, the portal, farewell cards, hockey bench, soccer squad list (G)
-- [ ] 8. Hockey: snow spray, net ripple, a longer trail (G). Basketball: arms and gait, ball shadow, a blue flash leaving Replay (G). Baseball: dugouts, a ball you can follow (I, G)
-- [ ] 9. Small: courtside plush toys too big, "Middle of the 1st" beside "Bot 1st", a recap that says the interceptions twice, hockey's overtime result card in one sentence (I); camera label a beat late, intro NEXT on card three (G)
-- [ ] 10. Tight end and guards as positions, the EFL Trophy (M)
+- [ ] 1. The football trench: a horseshoe pocket, pads that meet and do not pass through, a tackle that is not one knot, a huddle with room in it (G, I, M)
+- [ ] 2. The offseason as three meetings, not one long page (I): the man you might lose, the one you might sign, the one your assistant disagrees about; soccer's plan re-signs starters first; the portal plan is not all long shots. Not yet measured
+- [ ] 3. Real movement in both basketball games (M, G, I: the lane crowds, the gait glides). Licensed data found: SkillCorner basketball, 10 games, MIT
+- [ ] 4. Walk-outs that name the man, his position and one line of his history (I)
+- [ ] 5. Cameras: quarterback in frame until the throw, ball and defenders in frame as it comes up the floor (I, both seen just after his capture skipped, so check at normal speed); kicks framed on the sky, the High camera's green wedge (G)
+- [ ] 6. Names still plain text: signing day, the portal, farewell cards, hockey bench, soccer squad list (G)
+- [ ] 7. Hockey: snow spray, net ripple, a longer trail (G). Basketball: arms and gait, ball shadow, a blue flash leaving Replay (G). Baseball: dugouts (I; on film two close-ups of the dugout in the first innings opened on nobody), a ball you can follow (G)
+- [ ] 8. Small: courtside plush toys too big, "Middle of the 1st" beside "Bot 1st", a recap that says the interceptions twice, hockey's overtime result card in one sentence (I); camera label a beat late, intro NEXT on card three (G)
+- [ ] 9. Tight end and guards as positions, the EFL Trophy (M)
 - [ ] Bigger swings (I): replay the moment that proved the call; five players with a memory; deadline day one phone call at a time
 
 ## Checked and not a fault, or not reproduced

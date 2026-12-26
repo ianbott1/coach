@@ -245,21 +245,28 @@ const NEVER_ASK={nhl:{push:1,lock:1,final:1}, ncaab:{half:1,chase:1}, cfb:{prote
 function neverAsk(k){ return !!(typeof LEAGUE!=="undefined"&&NEVER_ASK[LEAGUE.id]&&NEVER_ASK[LEAGUE.id][k]) }
 const SPREAD_MIN=0.04, SPREAD_RUNS=+((typeof process!=="undefined"&&process.env&&process.env.SPREAD_RUNS)||120);
 function callSpread(args,seed,answers,meHome,j,opts,dp){
-  const rate=v=>{ let s=0;
-    for(let m=0;m<SPREAD_RUNS;m++){ const rng=new RNG(seed), e=makeLiveGame(rng,...args); let i=0,g=0,r;
+  const rate=(v,from=0,runs=SPREAD_RUNS)=>{ let s=0;
+    for(let m=from;m<from+runs;m++){ const rng=new RNG(seed), e=makeLiveGame(rng,...args); let i=0,g=0,r;
       while(g++<3000){ r=e.next(); if(r.done)break;
         if(r.ask){ let a; if(i<j)a=answers[i]; else if(i===j){ a=v; rng.f=mulberry32((seed^Math.imul(m+211,0x9E3779B1))>>>0); rng.sp=null } else a=impactDefault(r.ask);
           e.reply(a); i++ } }
       s+=resultVal(r,meHome) }
-    return s/SPREAD_RUNS };
+    return s/runs };
   const def=dp?impactDefault(dp):opts[opts.length-1][0], R=opts.map(o=>rate(o[0])), di=opts.findIndex(o=>o[0]===def);
+  /* next engine (25 December 2026, Instinct: a stop where all three options won 76%): the best of three noisy numbers flatters itself, so before it stops the game the winner and your assistant's call are played again on fresh
+     replays, and it is that gap that counts */
+  if(ENGINE_V>=59.5&&di>=0){ const gap=Math.max(...R)-R[di]; if(gap<SPREAD_MIN)return gap; const bi=R.indexOf(Math.max(...R)); return rate(opts[bi][0],1000,SPREAD_RUNS*3)-rate(def,1000,SPREAD_RUNS*3) }
   return di<0?Math.max(...R)-Math.min(...R):Math.max(...R)-R[di];   // the most you could gain on your assistant's call
 }
 /* the answers as yours: a call your assistant made because the game wasn't in reach is a blank (not graded, not weighed) */
 function yourAnswers(answers,auto){ if(!auto||!auto.length)return answers; return answers.map((a,i)=>auto.indexOf(i)>=0?undefined:a) }
+/* 25 December 2026: at the final whistle the page stood still while your calls were played again to grade them (1.6 s in both colleges, 6.9 s in soccer, on a fast Mac). The same replays, kept as they are made, are done
+   a hundredth of a second at a time (gradeSoon, core 99); the sums are the ones finishLive always did, and find them done */
+const GRADE={memo:null,until:0};
+function gradeOnce(key,fn){ const M=GRADE.memo; if(!M)return fn(); const k=M.get(key); if(k!==undefined)return k; if(GRADE.until&&performance.now()>GRADE.until)throw GRADE; const v=fn(); M.set(key,v); return v }
 function callImpact(args,seed,answers,meHome,runs){
   runs=runs||IMPACT_RUNS;
-  const play=(j,v,reseed)=>{                 // replay with answers before j, v at j; later asks: yours where they match, else his
+  const play=(j,v,reseed)=>gradeOnce("i"+seed+"|"+j+"|"+v+"|"+reseed,()=>{                 // replay with answers before j, v at j; later asks: yours where they match, else his
     const rng=new RNG(seed), e=makeLiveGame(rng,...args); let i=0,g=0,r,dd=null,want=false;
     while(g++<3000){ r=e.next(); if(want){ dd=e.autoDid||null; want=false } if(r.done)break;
       if(r.ask){ let a; if(i===j)want=true;
@@ -268,16 +275,16 @@ function callImpact(args,seed,answers,meHome,runs){
         else a=(asks[i]&&asks[i].dp.k===r.ask.k&&answers[i]!==undefined)?answers[i]:impactDefault(r.ask);
         e.reply(a); i++ } }
     return {mine:meHome?r.h:r.a, theirs:meHome?r.a:r.h, v:resultVal(r,meHome), dd:dd};   // dd: what your assistant did with the call, on that night (round 50)
-  };
-  const asks=[]; { const e=makeLiveGame(new RNG(seed),...args); let i=0,g=0;
+  });
+  const asks=gradeOnce("ia"+seed,()=>{ const asks=[], e=makeLiveGame(new RNG(seed),...args); let i=0,g=0;
     while(g++<3000){ const r=e.next(); if(r.done)break;
-      if(r.ask){ asks.push({dp:r.ask}); e.reply(answers[i]!==undefined?answers[i]:impactDefault(r.ask)); i++ } } }
+      if(r.ask){ asks.push({dp:r.ask}); e.reply(answers[i]!==undefined?answers[i]:impactDefault(r.ask)); i++ } } return asks });
   const out=[], score=x=>x.v;
   asks.forEach((A,j)=>{
     const pick=answers[j], def=impactDefault(A.dp);
     if(pick===undefined||pick===def||!A.dp.opts.some(o=>o[0]===def))return;      // left to him: nothing to compare
     const cf=play(j,def);                    // the same dice, his call
-    let rp=0,rd=0; for(let m=0;m<runs;m++){ rp+=score(play(j,pick,m)); rd+=score(play(j,def,m)) }
+    const [rp,rd]=gradeOnce("ir"+seed+"|"+j,()=>{ let rp=0,rd=0; for(let m=0;m<runs;m++){ rp+=score(play(j,pick,m)); rd+=score(play(j,def,m)) } return [rp,rd] });
     const lab=o=>(A.dp.opts.find(x=>x[0]===o)||[o,o])[1].split(" · ")[0].split(":")[0];
     // the other options too, on the same dice (round 48: seven in ten asked situation calls came back "close either
     // way" because the pick was level with the assistant's while a third option was the one that mattered; Muse:
@@ -287,7 +294,7 @@ function callImpact(args,seed,answers,meHome,runs){
       // yours and his; they share the replays of one (each on the first of the same dice), or a pinch-hit call took
       // three times the replays of a call in any other game, past four seconds at the final out
       const alts=A.dp.opts.filter(o=>!(o[0]===pick||o[0]===def||/assistant/i.test(o[1]))), ar=A.dp.v26&&alts.length>1?Math.ceil(runs/alts.length):runs;
-      alts.forEach(o=>{ const v=o[0]; let r=0; for(let m=0;m<ar;m++)r+=score(play(j,v,m)); r*=runs/ar;
+      alts.forEach(o=>{ const v=o[0], r=gradeOnce("io"+seed+"|"+j+"|"+v,()=>{ let r=0; for(let m=0;m<ar;m++)r+=score(play(j,v,m)); return r*(runs/ar) });
         if(!best||r>best.r)best={k:v,r:r} }); }
     const bo=best&&best.r>Math.max(rp,rd)?{alt:lab(best.k),altv:Math.round((best.r-rp)/runs*1000)/1000,wa:Math.round(best.r/runs*100)}:{};
     out.push(Object.assign({k:A.dp.k, h:A.dp.h, pick:lab(pick), def:lab(def), pk:pick, dk:def, cf:{mine:cf.mine,theirs:cf.theirs}, dd:cf.dd||undefined, worth:Math.round((rp-rd)/runs*1000)/1000, wp:Math.round(rp/runs*100), wd:Math.round(rd/runs*100)},bo));

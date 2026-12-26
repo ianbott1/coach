@@ -339,16 +339,16 @@ function verdictDefault(dp){ const o=dp.opts.map(x=>x[0]);
 function callVerdicts(args,seed,answers,meHome){
   const KINDS={fourth:1,two:1,chase:1,protect:1,half:1,onside:1,defend:1};
   // the game as played: which asks were which
-  const asks=[]; { const e=makeLiveGame(new RNG(seed),...args); let i=0,g=0;
+  const asks=gradeOnce("va"+seed,()=>{ const asks=[], e=makeLiveGame(new RNG(seed),...args); let i=0,g=0;
     while(g++<2000){ const r=e.next(); if(r.done)break;
-      if(r.ask){ asks.push({dp:r.ask,mine:r.mine,theirs:r.theirs}); e.reply(answers[i]!==undefined?answers[i]:verdictDefault(r.ask)); i++ } } }
+      if(r.ask){ asks.push({dp:r.ask,mine:r.mine,theirs:r.theirs}); e.reply(answers[i]!==undefined?answers[i]:verdictDefault(r.ask)); i++ } } return asks });
   const out=[]; let judged=0;
   asks.forEach((A,j)=>{
     if(!KINDS[A.dp.k]||answers[j]===undefined)return;
     judged++;
     const opts=A.dp.opts.map(x=>x[0]), rate={};
-    opts.forEach(o=>{ let w=0;
-      for(let m=0;m<VERDICT_RUNS;m++){
+    opts.forEach(o=>{ rate[o]=gradeOnce("vr"+seed+"|"+j+"|"+o,()=>{ let w=0;
+      for(let m=0;m<VERDICT_RUNS;m++)w+=gradeOnce("v"+seed+"|"+j+"|"+o+"|"+m,()=>{
         const rng=new RNG(seed), e=makeLiveGame(rng,...args); let i=0,g=0,r;
         while(g++<2000){ r=e.next(); if(r.done)break;
           if(r.ask){ let v;
@@ -356,8 +356,8 @@ function callVerdicts(args,seed,answers,meHome){
             else if(i===j){ rng.f=mulberry32((seed^Math.imul(m+1,0x9E3779B1))>>>0); rng.sp=null; v=o }
             else v=verdictDefault(r.ask);
             e.reply(v); i++ } }
-        w+=resultVal(r,meHome) }
-      rate[o]=w/VERDICT_RUNS });
+        return resultVal(r,meHome) });
+      return w/VERDICT_RUNS }) });
     const pick=answers[j], best=opts.reduce((a,o)=>rate[o]>rate[a]?o:a,opts[0]);
     const lab=o=>(A.dp.opts.find(x=>x[0]===o)||[o,o])[1].split(" · ")[0];
     const spread=rate[best]-Math.min(...opts.map(o=>rate[o]));

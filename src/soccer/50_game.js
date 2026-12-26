@@ -415,7 +415,10 @@ const SC43C=Object.assign({make:0.25,mark:0.25,shot:0.15,keep:0.15,agg:0.035,g:1
 // what a side's men score on average this stretch (the contests are against it, so the team terms keep the totals):
 // the make and mark scores of the men on (outfield), the shooters' (as chosen: by unit share and finishing lean, the
 // kinds of shot mixed), the keeper's over the kinds of shot. Kept on the side until its men change
-function sc43Exp(st,XI,sd,od,md,mo){ const X=st.S[sd], O=st.S[od], Q=XI[sd], QO=XI[od], F=SC43F;
+/* the same men on, sent off and plans give the same averages, so they are kept on the side's sheet (25 December 2026: worked out again every stretch of every replay, a quarter of the time your calls take to grade) */
+function sc43Exp(st,XI,sd,od,md,mo){ const X=st.S[sd], O=st.S[od], Q=XI[sd], QO=XI[od]; let C=Q.__E; if(!C||C.o!==QO){ C={o:QO,m:new Map()}; Object.defineProperty(Q,"__E",{value:C,enumerable:false,configurable:true,writable:true}) }
+  const k=X.on.join("/")+"|"+X.offJ+"|"+O.on.join("/")+"|"+O.offJ+"|"+md+"|"+mo+"|"+ENGINE_V; let e=C.m.get(k); if(!e)C.m.set(k,e=sc43ExpOf(st,XI,sd,od,md,mo)); return e }
+function sc43ExpOf(st,XI,sd,od,md,mo){ const X=st.S[sd], O=st.S[od], Q=XI[sd], QO=XI[od], F=SC43F;
   // the men a chain would pick in unit u (as sc42Man: a 3-5-2's wide play through its wing-backs, else midfield)
   const uMen=(Y,u)=>{ let J=sc43On(Y,u); if((!J||!J.length)&&u===4)J=sc43On(Y,2); if(!J||!J.length)J=sc43On(Y,3); return J||[] };
   const avg=(Y,QQ,u,f)=>{ const J=uMen(Y,u); return J.length?J.reduce((t,j)=>t+f(sc43L(QQ,u,j)),0)/J.length:0 };

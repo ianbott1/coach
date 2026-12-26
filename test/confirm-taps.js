@@ -29,8 +29,8 @@ const keys=p=>p.evaluate(()=>Object.keys(localStorage).filter(k=>/slot\d$/.test(
     const rst=await p.$('#rst'); ok(!!rst,`${f}: no Start over button`);
     if(rst){ await rst.click(); await p.waitForTimeout(200);
       ok(await keys(p)===k0,`${f}: one tap of Start over deleted the career`);
-      ok(/Tap again/.test(await rst.innerText()),`${f}: Start over didn't ask on the first tap ("${(await rst.innerText()).trim()}")`);
-      await rst.click(); await p.waitForTimeout(500);
+      ok(!!(await p.$('#dropgo'))&&!!(await p.$('#dropno'))&&!!(await p.$('#rst')),`${f}: Start over didn't ask on the first tap`);   /* a question of its own since 25 December 2026: "Tap again" lay over the other icons and cost a career (test/header-drop.js) */
+      { const go=await p.$('#dropgo'); if(go)await go.click(); } await p.waitForTimeout(500);
       ok(await keys(p)==='',`${f}: two taps of Start over left the save (${await keys(p)})`);
       // and a new career starts without a reload (it went to a team picker with no setup, and a pick threw)
       ok(!!(await p.$('[data-slot]')),`${f}: Start over didn't return to the title screen`);

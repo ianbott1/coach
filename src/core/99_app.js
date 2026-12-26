@@ -283,11 +283,12 @@ function hlLeadUpStart(r,floorCall){
 function liveTick(){
   // the overtime tail, one stretch at a time, then the final whistle
   if(live&&live.tailQ&&!live.done){ if(live.timer){clearTimeout(live.timer);live.timer=null}
-    if(live.ff||!live.tailQ.length){ while(live.tailQ.length)live.drives.push(live.tailQ.shift()); live.tailQ=null; live.tailShow=null; live.done=true; finishLive(); return }
+    if(live.ff||!live.tailQ.length){ while(live.tailQ.length)live.drives.push(live.tailQ.shift()); live.tailQ=null; live.tailShow=null; if(gradeSoon())return; live.done=true; finishLive(); return }
     const d=live.tailQ.shift(); live.drives.push(d);
     const h=d.sh!==undefined?d.sh:d.h, a=d.sa!==undefined?d.sa:d.a; if(h!==undefined&&a!==undefined)live.tailShow={h:h,a:a};
     render(); if(!live.paused)live.timer=setTimeout(liveTick,liveGap()); return }
-  if(live&&live.finishing){ if(live.timer)clearTimeout(live.timer); if(live.hold&&typeof hlRelease==="function")hlRelease(true); { const cm=typeof m3Close==="function"?m3Close():0; if(cm){ render(); live.timer=setTimeout(liveTick,cm); return } } live.finishing=false; live.done=true; finishLive(); return }
+  if(live&&live.grading){ live.grading=0; live.graded=1; live.done=true; GRADE.until=0; try{ finishLive() }finally{ GRADE.memo=null } return }
+  if(live&&live.finishing){ if(live.timer)clearTimeout(live.timer); if(live.hold&&typeof hlRelease==="function")hlRelease(true); { const cm=typeof m3Close==="function"?m3Close():0; if(cm){ render(); live.timer=setTimeout(liveTick,cm); return } } live.finishing=false; if(gradeSoon())return; live.done=true; finishLive(); return }
   /* round 174 (measured on the live pages: football's Pause let the play run on, and Play then went to the next drive and threw the
      rest of this one away): a clip stops where it is, and goes on from there */
   if(live&&live.hlStop&&!live.done){ live.hlStop=false; if(typeof HL!=="undefined"&&HL.cur&&!live.paused&&!live.ff){ if(live.timer)clearTimeout(live.timer); live.timer=setTimeout(liveTick,hlRest()+liveGap()); return } }
@@ -324,12 +325,12 @@ function liveTick(){
       if(live.ff&&!live.ffLate&&tail.length){ live.ff=false; live.ffLate=true }   // round 79: an overtime is a close finish: Skip stops for it
       if(!live.ff&&tail.length&&typeof hlPlayTail==="function"&&typeof hlCan==="function"&&hlCan()){
         live.hold={n:k0,h:live.lastH||0,a:live.lastA||0}; live.ask=null; render(); hm=hlPlayTail(live,tail); if(!hm)live.hold=null; else if(live.hold&&live.hold.clock)render() }   // round 89: the tail's first clip set the held clock after the page was drawn (a shootout read "END OF 3RD")
-      if(hm){ live.finishing=true; live.timer=setTimeout(liveTick,hm); return }
+      if(hm){ live.finishing=true; live.timer=setTimeout(liveTick,hm); gradeWarm(); return }
       // no highlights to play it (college basketball's court, Very Fast): the tail plays as stretches (round 78)
       if(!live.ff&&tail.length){ live.drives.length=k0; live.tailQ=tail.slice(); live.tailShow={h:live.lastH||0,a:live.lastA||0}; render();
         if(!live.paused)live.timer=setTimeout(liveTick,liveGap()); return }
-      { const cm=typeof m3Close==="function"?m3Close():0; if(cm){ live.finishing=true; render(); live.timer=setTimeout(liveTick,cm); return } }   /* the full match in 3D ends with the hands shaken and the score (97_ending3d) */
-      live.done=true; finishLive(); return }
+      { const cm=typeof m3Close==="function"?m3Close():0; if(cm){ live.finishing=true; render(); live.timer=setTimeout(liveTick,cm); gradeWarm(); return } }   /* the full match in 3D ends with the hands shaken and the score (97_ending3d) */
+      if(gradeSoon())return; live.done=true; finishLive(); return }
     if(r.ask){
       if(live.ri<live.replay.length){          // answered before, keep going
         live.eng.reply(live.replay[live.ri++]);
@@ -339,10 +340,11 @@ function liveTick(){
       // the floor (round 50): in a one-score game the crunch-time read is the player's, never gated: "the gate should filter
       // the trivial; it must not confiscate the climax" (Muse). A read is judged on the evidence, not the replays.
       const floorCall=r.ask.k==="close"&&typeof CLOSE_FLOOR!=="undefined"&&Math.abs((r.mine||0)-(r.theirs||0))<=CLOSE_FLOOR||lateFloorDue(live);
-      if(!floorCall&&typeof SPREAD_KINDS!=="undefined"&&(SPREAD_KINDS[r.ask.k]||GATE_KINDS[r.ask.k])&&live.args&&!live.h2h){
+      const four=ENGINE_V>=59.5&&r.ask.k==="fourth";   /* next engine: a fourth down is weighed like the rest (5 of 20 pro football stops were level) */
+      if(!floorCall&&typeof SPREAD_KINDS!=="undefined"&&(SPREAD_KINDS[r.ask.k]||GATE_KINDS[r.ask.k]||four)&&live.args&&!live.h2h){
         const j=live.replay.length, meH=r.side?r.side==="home":live.g.home===S.myTeam;
         const p=GATE_KINDS[r.ask.k]?callInReach(live.args,liveSeed(live.step),live.replay,meH,j):0.5;
-        if(p<GATE_LO||p>GATE_HI||neverAsk(r.ask.k)||(SPREAD_ON&&(SPREAD_KINDS[r.ask.k]||r.ask.spread)&&callSpread(live.args,liveSeed(live.step),live.replay,meH,j,r.ask.opts,r.ask)<SPREAD_MIN)){ const v=impactDefault(r.ask), k=live.ckey||callKey(live.step);
+        if(p<GATE_LO||p>GATE_HI||neverAsk(r.ask.k)||(SPREAD_ON&&(SPREAD_KINDS[r.ask.k]||four||r.ask.spread)&&callSpread(live.args,liveSeed(live.step),live.replay,meH,j,r.ask.opts,r.ask)<SPREAD_MIN)){ const v=impactDefault(r.ask), k=live.ckey||callKey(live.step);
           S.calls=S.calls||{}; S.calls[k]=(S.calls[k]||[]).concat([v]);
           S.callAuto=S.callAuto||{}; S.callAuto[k]=(S.callAuto[k]||[]).concat([j]);
           // the rare decisions say so when the assistant takes them (round 46: both testers met neither foul trouble nor
@@ -550,6 +552,17 @@ let liveEndedAt=0;
 let LAST_PD={at:0,id:""};
 if(typeof document!=="undefined"&&document.addEventListener)document.addEventListener("pointerdown",e=>{ const b=e.target&&e.target.closest?e.target.closest("button"):null; LAST_PD={at:Date.now(),id:b?b.id:""} },true);
 function strayTap(e){ return !!(e&&e.detail>0&&LAST_PD.at&&LAST_PD.at<=liveEndedAt&&Date.now()>=liveEndedAt) }
+/* the grading of your calls, a slice at a time (the replays: core 94, GRADE). gradeWarm starts it when the engine has finished, under the closing scenes; gradeSoon waits for what is left between the whistle and the
+   result. Anything that asks for the next tick meanwhile (a tap, a key, a test walking the game) finishes it there and then */
+function gradeCan(L){ return !!(L&&!L.graded&&!L.h2h&&L.args&&(L.replay||[]).length&&typeof callImpact==="function"&&typeof performance!=="undefined"&&typeof document!=="undefined"&&document.body&&document.body.appendChild&&typeof MessageChannel!=="undefined") }
+function gradeWarm(){ const L=live; if(!gradeCan(L)||L.gradeRun)return; L.gradeRun=1;
+  const meHome=L.g.home===S.myTeam, seed=liveSeed(L.step), ans=yourAnswers(L.replay,(S.callAuto||{})[L.ckey||callKey(L.step)]), M=GRADE.memo=new Map(), ch=new MessageChannel(); let note=null;
+  const off=()=>{ if(note&&note.parentNode)note.parentNode.removeChild(note); note=null; ch.port1.onmessage=null; ch.port1.close() };
+  const go=()=>{ if(live!==L||GRADE.memo!==M||L.graded){ if(GRADE.memo===M)GRADE.memo=null; off(); return } GRADE.until=performance.now()+(L.grading?16:4); let more=false; try{ if(typeof callVerdicts==="function")callVerdicts(L.args,seed,ans,meHome); callImpact(L.args,seed,ans,meHome) }catch(e){ if(e===GRADE)more=true } GRADE.until=0;
+    if(more){ if(L.grading){ if(!note&&Date.now()-L.grading>250){ note=document.createElement("div"); note.className="gradenote"; note.setAttribute("role","status"); note.textContent=(LEAGUE.id==="epl"?"Full time":"That's the game")+". Your staff are going over your calls."; document.body.appendChild(note) } ch.port2.postMessage(0) } else setTimeout(go,12); return }
+    off(); L.gradeDone=1; if(L.grading)liveTick() };
+  ch.port1.onmessage=go; setTimeout(go,0) }
+function gradeSoon(){ const L=live; if(!gradeCan(L))return false; if(L.timer){ clearTimeout(L.timer); L.timer=null } gradeWarm(); L.grading=Date.now(); if(L.gradeDone)liveTick(); return true }
 function finishLive(){ liveEndedAt=Date.now(); try{ document.querySelectorAll(".goalflash").forEach(d=>d.remove()) }catch(e){}   // round 121 (Instinct: a GOAL banner over the post-game screen)
   if(view!=="team"&&view!=="scores")view="team";   // the result card lives on the team page: a game started from Dynasty ended there, with no card (Grokbot)
   if(live.finished)return;                  // once per game, however it's reached

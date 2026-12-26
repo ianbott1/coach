@@ -9077,6 +9077,10 @@ computer game's weather. Not done: pro kickoffs' starting spots (`50_drives.js:4
 - **Ball size** is taken after the camera (`97_match3d.js`): it used the last picture's, wrong at every cut. **Goalies** get 1.4 m after they are put in the crease, not before.
 - **No graphics chip:** a call, title or result scene is drawn three times and holds still (`m3AskDue`); clicks waited 2.6 s behind the queue.
 - **Win chance in the archive** travels with the game (`_pre`). **Start over** asks in its own box and keeps a copy.
+- **Grading your calls** (`GRADE`, core 94; `gradeWarm`, `gradeSoon`, core 99): the same replays, remembered as they are made and done 4 to 16 ms at a time from the moment the engine finishes. Any next tick finishes them at once.
+  `tools/measure/grade-same.js` compares with the sums done in one go. Soccer's averages (`sc43Exp`) are kept on the side's sheet.
+- **Next engine (59.5), calls:** fourth downs go through `callSpread`, and the best option is played again on 360 fresh replays before it stops the game.
+- **`test/one-number.js`** still expected the home side's chance on the chart; it has been your side's since round 176. Round 177 failed it the same 25 times.
 - **Next engine (59.5):** pro basketball 95.5 pace, 0.36 non-shooting fouls; nobody under fire or in a press crisis before five games.
 - **Data for other sports:** basketball ready (SkillCorner/opendata-basketball, MIT, 10 games at 25 a second). Hockey: Big Data Cup 2025 and 2026 state no licence, so ask Stathletes. Football: Big Data
   Bowl is non-commercial and can't be redistributed. Baseball: SMT is for entrants only.

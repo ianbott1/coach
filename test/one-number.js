@@ -28,7 +28,7 @@ const postLine=h=>{ const m=String(h||'').match(/class="planpost">([\s\S]*?)<\/d
 
 let bad=0, seen=0, lines=[]; const ran={post:0,chart:0};
 const ok=(k,c,m)=>{ran[k]++; if(!c){bad++; if(bad<=10)console.log('  FAIL '+m)}};
-/* the chart's start, out of the rendered game page: "start N% <team>" */
+/* the chart's start, out of the rendered game page: "start N% <team>". Your side's chance home or away since round 176 (Grokbot: "start 22% Washington" under Detroit's own game) */
 const chartPct=h=>{ const m=String(h||'').match(/start (\d+)%/); return m?+m[1]:null };
 
 for(const [page,lg] of PAGES){
@@ -62,8 +62,8 @@ for(const [page,lg] of PAGES){
     const fc=!!(A.flash&&A.flash.cup);
     const gm=W&&W.games?W.games.find(x=>(x.home===A.S.myTeam||x.away===A.S.myTeam)&&(x.drives||[]).length&&!!x.cup===fc):null;
     if(gm){ const cp=chartPct(A.gpWinChart(gm,st));
-      if(cp!=null){ const home=gm.home===A.S.myTeam, want=home?card:100-card;
-        ok('chart', Math.abs(cp-want)<=1, `${lg} game ${g}: the card says ${card}% for ${A.S.myTeam}, the chart starts at ${cp}% ${gm.home} (wanted ${want})`) } }
+      if(cp!=null){ const want=card;
+        ok('chart', Math.abs(cp-want)<=1, `${lg} game ${g}: the card says ${card}% for ${A.S.myTeam}, the chart starts at ${cp}% (wanted ${want})`) } }
     post++;
   }
   console.log(`  ${lg.padEnd(6)} ${got} games on a non-balanced plan`);
