@@ -9074,12 +9074,6 @@ computer game's weather. Not done: pro kickoffs' starting spots (`50_drives.js:4
 - **Soccer** (`src/soccer/71_real.js`): where the twenty stand comes from a shape fitted to 20 real matches plus 180 real passages of 24 s. `test/sc-real.js` holds 16 measures inside the lowest and
   highest real match (`tools/measure/sc-real.py` remakes the ranges); round 177 fails 13. Not yet real: a marker moving with his man 0.29 to 0.32 (real 0.46), a side moving as one 0.55 (real 0.72).
   The first picture of a five-minute stretch costs about 29 ms here (5 before). Credit and the MIT notice are in `test/sc-real-ranges.json`.
-- **Soccer, the joins (26 December 2026).** Each stretch was worked out alone, so its men began 12 to 17 m from where the last had left them and all ran for it. `scrTrack` now takes `from` (`scrEnd` of the
-  stretch before; not after a goal or the interval), nobody's path asks more than his own top speed (`scrPace`), the walk up for a corner has the whole wait (12 s, was 8), a man out of place runs back at 5.4 m/s
-  and not 7.3, and a man going to a pass leaves sooner. Over 7 m/s, three matches, live to now: whole match 2.2 to 1.1%, first 12 s of a stretch 9.6 to 1.5%, corners 14.0 to 4.8%. Real open play is 0.7%.
-  The side without the ball drops off near its own goal and at the other end (`deep`, `back`): back line 18.7 to 16.6 m and 56.3 to 51.2 m (real 16.4 and 50.7). `test/sc-real.js` watched one match, which
-  flattered the line; it now averages three, judges two more measures and the three sprint shares, and the published build fails 6 of its 21.
-  Seeking into a stretch whose neighbour was never drawn works out one extra stretch, once.
 - **Ball size** is taken after the camera (`97_match3d.js`): it used the last picture's, wrong at every cut. **Goalies** get 1.4 m after they are put in the crease, not before.
 - **No graphics chip:** a call, title or result scene is drawn three times and holds still (`m3AskDue`); clicks waited 2.6 s behind the queue.
 - **Win chance in the archive** travels with the game (`_pre`). **Start over** asks in its own box and keeps a copy.
@@ -9164,3 +9158,21 @@ Measure: `tools/measure/bs-track.js`. Hold: `test/bs-real.js` (round 178 fails 1
   bodies NaN. Nothing threw. `test/body-real.js` counts such rows.
 - Soccer's kick-off (72_highlights.js): after a goal the men are put in their places while the manager is on the screen (`nko`, `kod`), and spread out over 8.5 seconds, across the first pass too (`kom`).
 - `M3.oldF=1` in the page puts the old facing, head, lean and stride back, to compare.
+
+## Round 179 (26 December 2026): every sport's men move as real ones do; engine 59 unchanged
+
+Everything under the five "After round 178" headings above, and these. Drawing only: the seven short references match, and no save or result moves.
+
+- **Soccer, the joins (26 December 2026).** Each stretch was worked out alone, so its men began 12 to 17 m from where the last had left them and all ran for it. `scrTrack` now takes `from` (`scrEnd` of the
+  stretch before; not after a goal or the interval), nobody's path asks more than his own top speed (`scrPace`), the walk up for a corner has the whole wait (12 s, was 8), a man out of place runs back at 5.4 m/s
+  and not 7.3, and a man going to a pass leaves sooner. Over 7 m/s, three matches, live to now: whole match 2.2 to 1.1%, first 12 s of a stretch 9.6 to 1.5%, corners 14.0 to 4.8%. Real open play is 0.7%.
+  The side without the ball drops off near its own goal and at the other end (`deep`, `back`): back line 18.7 to 16.6 m and 56.3 to 51.2 m (real 16.4 and 50.7). `test/sc-real.js` watched one match, which
+  flattered the line; it now averages three, judges two more measures and the three sprint shares, and the published build fails 6 of its 21.
+  Seeking into a stretch whose neighbour was never drawn works out one extra stretch, once.
+- **Football replays** (72_highlights.js, `_rp9`): a gain of 18 or more, a third or fourth down stopped within three yards, a ball knocked down or dropped on one; one camera, 25 s apart at least. Denver's
+  game 11 to 21 replays and 1.0 minute longer (22.7 to 23.7), Alabama's 21.
+- **Replay cameras** (97_match3d.js): football, soccer and hockey looked over the men at the stands. A home run's replay runs to the seats (since balls fly as long as real ones it had ended in the air).
+- **Checks for the release.** 50 of 52 in one run of every sport's motion, playback and picture tests (before soccer's joins and football's replays; both sports' own tests again after): `fb-full` and `sc-shot3d`
+  fail, as on the published build. By hand: three-d-cams 119 (it timed out once beside three others), three-d-cast, bb-drib3d, fb-live-3d, bs-field, bs-ledger. 28 phone screens read. No full tier: the engine did
+  not change. **Not checked: a real phone.**
+- **Changed checks, none loosened:** `sc-real` averages three matches and judges five more things; `sc-motion` skips a puck nobody has; `bs-plays` reads arrivals from the picture; `bs-field` measures in the new park's metres.
