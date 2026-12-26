@@ -1,0 +1,225 @@
+{
+"from": "SkillCorner Open Data (github.com/SkillCorner/opendata-basketball, commit 4bbed2e35e8f), ten games; MIT License, Copyright (c) 2026 SkillCorner. Lowest, mean and highest game, made by tools/measure/bb-real.py",
+"m": {
+"attackers: nearest team-mate m": [
+4.563,
+4.695,
+4.863
+],
+"attackers: mean distance to the hoop m": [
+6.786,
+7.012,
+7.16
+],
+"defenders: mean distance to the hoop m": [
+5.146,
+5.288,
+5.427
+],
+"attackers in the lane": [
+0.398,
+0.504,
+0.613
+],
+"defenders in the lane": [
+0.955,
+1.11,
+1.253
+],
+"attackers beyond the arc": [
+3.168,
+3.379,
+3.483
+],
+"attackers in a corner": [
+1.053,
+1.147,
+1.213
+],
+"width of the attack m": [
+12.385,
+12.753,
+13.066
+],
+"width of the defence m": [
+7.419,
+7.83,
+8.118
+],
+"the man on the ball: his marker m": [
+1.504,
+1.683,
+1.911
+],
+"off the ball, ball past 9 m: his marker m": [
+2.695,
+2.971,
+3.322
+],
+"off the ball: marker to the ball side m": [
+0.706,
+0.801,
+0.904
+],
+"off the ball: marker to the hoop side m": [
+2.058,
+2.187,
+2.395
+],
+"off the ball, ball 5 to 9 m: his marker m": [
+2.149,
+2.324,
+2.61
+],
+"off the ball, ball within 5 m: his marker m": [
+1.566,
+1.745,
+1.93
+],
+"longest a man stands in a trip s": [
+0.6,
+0.78,
+0.9
+],
+"passes in the half court a minute": [
+11.685,
+13.017,
+14.285
+],
+"nearest hand to a two m": [
+0.72,
+0.879,
+0.983
+],
+"attackers within 4 m of the hoop as it comes down": [
+1.74,
+1.863,
+2.018
+],
+"attackers getting back as it comes down": [
+0.286,
+0.541,
+0.721
+],
+"defenders within 4 m of the hoop as it comes down": [
+3.149,
+3.354,
+3.517
+],
+"nearest hand to a three m": [
+1.438,
+1.641,
+1.935
+],
+"off the ball: mean speed m/s": [
+1.408,
+1.462,
+1.555
+],
+"off the ball: standing %": [
+23.453,
+26.48,
+28.381
+],
+"off the ball: walk %": [
+44.733,
+45.958,
+46.975
+],
+"off the ball: jog %": [
+22.777,
+24.479,
+26.253
+],
+"off the ball: run %": [
+2.442,
+3.058,
+3.987
+],
+"off the ball: sprint %": [
+0.0,
+0.025,
+0.105
+],
+"defenders: mean speed m/s": [
+1.269,
+1.347,
+1.424
+],
+"defenders: standing %": [
+21.344,
+23.923,
+26.669
+],
+"defenders: walk %": [
+52.749,
+54.099,
+55.33
+],
+"defenders: jog %": [
+18.284,
+20.609,
+22.606
+],
+"defenders: run %": [
+1.083,
+1.338,
+1.792
+],
+"defenders: sprint %": [
+0.0,
+0.031,
+0.121
+],
+"on the ball: mean speed m/s": [
+1.811,
+1.942,
+2.047
+],
+"on the ball: standing %": [
+15.562,
+17.059,
+18.842
+],
+"on the ball: walk %": [
+36.399,
+39.454,
+42.539
+],
+"on the ball: jog %": [
+33.693,
+35.941,
+38.57
+],
+"on the ball: run %": [
+4.988,
+7.413,
+9.902
+],
+"on the ball: sprint %": [
+0.0,
+0.134,
+0.295
+],
+"acceleration, median m/s2": [
+1.107,
+1.192,
+1.293
+],
+"acceleration, 95th": [
+3.472,
+3.573,
+3.715
+],
+"a marker moves with his man (correlation)": [
+0.686,
+0.734,
+0.765
+],
+"a marker goes after his man by s": [
+0.2,
+0.28,
+0.3
+]
+}
+}

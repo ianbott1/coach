@@ -9095,3 +9095,15 @@ computer game's weather. Not done: pro kickoffs' starting spots (`50_drives.js:4
   GOAT-BENCH (CC BY 4.0) holds scores and per-player summary numbers, no movement we could play back.
 - **To do:** football's team page is crowded with 22 men on one field; make it a switch between offense and defense (Ian, 25 December).
 - **Trap:** this Mac's `xargs -I{}` leaves `{}` unreplaced in a command over 255 characters, and says nothing. Put the command in a script.
+
+## After round 178: basketball's trips follow real ones (25 December 2026, branch real-movement-all)
+
+- `bbReal` (`src/basketball/71_real.js`) gives what `bbSet` gave (places, passes, the spot) and also `dpos`, the five who guard them. It picks one of 600 real possessions (`71_realdata.js`, SkillCorner, MIT) by what the
+  engine has already decided: three, rim, mid, turnover or foul; a break or not; which man ends it; who brings it up; how long there is. His own ratings, off-ball movement, the plan and the inside or outside
+  style weigh the choice; `bbRealGuard` brings defenders closer or further by their defending and by pack or press. Drawing only: no engine number, goldens unchanged.
+- A trip longer than any real one runs two or more together, joined where all ten stand most alike.
+- `bbSet` and `bbGuard` still draw the chalkboard, the lob, a held ball, and the defence after the shot is over. `pbDraw.noReal` turns the real ones off, to compare.
+- The man who throws it in after a basket now trails the play. He used to sprint at the limit every trip.
+- The court is drawn 15.24 m wide and the real ones are 15.0, so places are stretched by 1.016, and a shot's spot is moved to its own side of our painted line (at most 0.9 m).
+- `test/bb-real.js`: 16 measures inside the lowest and highest of ten real games on both pages, and 3,000 trips asked of `bbReal`. Not yet inside: sprinting off the ball (0.2 to 0.5% of the time, real at most 0.1%).
+- Data for every sport, and what may be used: `docs/REAL-MOVEMENT-DATA.md`.
