@@ -9314,3 +9314,14 @@ season and results as round 178's page in pro football, pro basketball, hockey, 
 - It was killed in the air up to half a metre from him. He is now brought to it, as for a pass along the grass (`m3Tch`), and takes it on whichever is at that height. Three 90 s films, balls killed above 0.55 m that were for him:
   within 0.25 m of his body 7 of 12 before, 10 of 12 now. Small numbers: about three such balls a film, so no limit in a test.
 - A ball that flies past one man to another is no longer the first man's to control. Drawing only, soccer only, fast golden unchanged.
+
+
+## After round 179: football's receivers run through the catch and nobody outruns a man (26 December 2026, branch `after-179`)
+- **Receivers stood and waited.** A route was run at full pace to its spot and the spare time was spent there: 30% of 464 catches were taken under 2 m/s, slants 94%. Now (`fbPass3`: `legs2`, `tempo`, `burst`) the spare time is spent before the break at one
+  steady pace and he bursts out of it, so he is running as it arrives; go and seam routes lean to their spot from half way. On routes that run, 0% are caught at a stand and the middle pace is 6.6 to 6.8 m/s. Hitches, curls and comebacks still sit down.
+- **Defenders at up to 30 mph.** The catch-up pace, a body-size factor and the last lunge each added to a man's legs. Each position now has a best speed from the NFL's own tracking (`M3_POSV`, `docs/REAL-MOVEMENT-DATA.md`), graded by his ratings and never over
+  10.4 m/s (`M3_FBMAX`); the lunge counts inside it. Men away from the ball rally at a run, not flat out, on a short pass. The man on the ball bends into a turn instead of reversing in one step.
+- **Long touchdowns must still look chased.** The slower rally left two of 23 in pro football with too few men near (`fb-clips` caught it). On a deep ball everybody is at a sprint from the throw, the farther off a man is the farther ahead of the runner he aims,
+  and the safeties stay within seven yards of the deepest route: 20 of 23 again, college 30 of 36 (was 29).
+- Tests: `fb-pace.js` (new) and three lines in `fb-real.js`; both fail on the build before. `M3.oldV` brings the old legs back. `m3-capture.js` has `NOPIC=1` (numbers without pictures). Drawing only: both fast goldens unchanged.
+- **Not yet right.** Two hitch routes in three films still show him still for a moment as he turns at the catch. Sliding feet and harsh starts are about as they were.

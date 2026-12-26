@@ -48,6 +48,11 @@ was found, so the drawing's 3.4 to 5.4 s, middle 4.4, is our own reading of thos
 
 Pass rushers cross the line 0.57 to 0.75 s after the snap for the quickest (ESPN, from the same tracking); an average ball carrier's top speed on a play is about 13 mph, 5.9 m/s (team averages 12.85 to 13.36 mph, Philadelphia Inquirer, March 2020).
 
+**How fast each position runs (read 26 December 2026).** Sanchez et al., "Positional Movement Demands during NFL Football Games: A 3-Year Review", Applied Sciences 2023, 13(16) 9278, https://www.mdpi.com/2076-3417/13/16/9278 (CC BY 4.0; 768 regular-season games, 2018 to 2020; table read on the page itself).
+"Positional maximum" is the 75th percentile of the best speed a man reached in a game, km/h: CB 33.0, S 33.0, WR 32.5, TE 31.9, LB 31.1, RB 29.8, QB 28.5, DL 25.9, OL 22.5. The mean best in a game: CB 31.4, S 30.8, WR 30.7, RB 29.4, LB 29.2, TE 27.8, QB 25.9, DL 24.1, OL 20.4.
+Efforts over 85% of the positional maximum, held half a second, a game: LB 5.1, WR 4.6, CB 4.4, S 4.3, RB 3.6, TE 3.6, QB 2.3, DL 2.0, OL 1.4. So flat out is rare. The game's edge rusher and kicker have no row of their own there: 7.9 and 8.2 m/s are our own numbers.
+No published figure was found for a receiver's speed as the ball arrives. The limits for that in `test/fb-real.js` are our own and say so.
+
 ## Hockey's targets (read 25 December 2026)
 
 No free data shows how real hockey players move from one moment to the next, so speeds are held to the NHL's published figures and places to still pictures.
