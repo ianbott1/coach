@@ -9212,6 +9212,14 @@ season and results as round 178's page in pro football, pro basketball, hockey, 
 - **Scope.** Drawing only: both football fast goldens unchanged. Test `fb-flat.js`, which fails on round 178. The slowest picture took about 40 ms on this Mac, the same as live.
 - **Open.** Baseball's 2D view waits for engine 60 (`bsReal`: who fields it changes the words). 2D kicks keep their shorter clock.
 
+## After round 179: one pace after a cut, and footballers who turn and run (26 December 2026, branch `after-179`)
+- **Every cut began in slow motion, in all seven games.** The 3D picture runs half a second behind the play, and after a cut it built that lag up over 2.2 seconds: everything moved at three quarters of its pace and then every man sped up by a third in one picture. The lag now
+  builds most in the first moments and eases out over 3.6 seconds (`m3Frame`): from 72% up to full pace, never by more than 6% between two pictures.
+- **Running backwards.** A footballer faced the ball until he was too fast to back up (4.2 m/s), then took half a second to turn while he sped up: 32 such runs in 80 seconds of drives, 47 in 40 seconds of punts. He now turns as he sets off, by how hard he is speeding up
+  (a man in coverage keeps his backpedal for longer), and a blocker lets go and runs when the pair of them go faster than 3.5 m/s: 6 and 3.
+- **Blocks.** Two men who locked were pulled together at up to 17 m/s; they now close at a step. On punts the line covers 30 yards by the time the ball comes down, not 36, and a defensive back, not an edge rusher, goes with the gunner.
+- Test `fb-turns.js` (fails on round 178). Drawing only. Open: some coverage men still top 22 miles an hour over the ground.
+
 ## After round 179: the kicking game has its own men (26 December 2026, branch `after-179`)
 - **An edge rusher fielded every kick.** The drawing used the first eleven for kicks, so slot 0 of the defence caught the ball and the starting quarterback's number and the first receiver ran under it: 263 of 263 kicks in the test's two seasons. Now (`fbUnits`, engine 44 on) the
   returner is the quickest of the club's reserve receivers, backs and defensive backs by Speed, Acceleration and Agility, and the coverage and blocking are reserves at the spots that do it. The punter and kicker wear their own numbers in 2D too.

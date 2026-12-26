@@ -411,7 +411,7 @@ const HL_SPORT=(function(){
     const put=(U,a,b,d)=>{ if(!U)return; [[a,U.num],[b,U.nm],[d,U.ri]].forEach(([k,V])=>{ const A=(c[k]||[]).slice(); V.forEach((v,i)=>{ if(v!=null)A[i]=v }); c[k]=A }) };
     const fast=[8,9,3,2,1], mid=[7,9,1], big=[7,5], any=[8,9,7,3,2,1,5,6,4];
     const cov=c.ko?[[1,fast,any],[10,fast,any],[2,fast,any],[9,fast,any],...[3,4,5,6,7,8].map(k=>[k,mid,any])]:[[1,fast,any],[2,fast,any],...[3,4,9,10].map(k=>[k,mid,any]),...[5,6,7,8].map(k=>[k,big,any])];
-    const blk=c.ko?[[1,fast,any],[10,fast,any],...[2,3,4,5,6,7,8,9].map(k=>[k,mid,any])]:[...[7,8,9,10].map(k=>[k,fast,any]),...[1,2,3,4,5,6].map(k=>[k,big,any])];
+    const blk=c.ko?[[1,fast,any],[10,fast,any],...[2,3,4,5,6,7,8,9].map(k=>[k,mid,any])]:[...[2,7,8,9,10].map(k=>[k,fast,any]) /* the man at two goes with a gunner */,...[1,3,4,5,6].map(k=>[k,big,any])];
     put(unit(c.tm,cov,0),"offN","onm","ori"); const U=unit(c.opp,blk,1); put(U,"defN","dnm","dri");
     if(U&&U.num[0]!=null&&c.legend&&c.legend[1])c.legend=[c.legend[0],Object.assign({},c.legend[1],{list:[[U.num[0],U.nm[0]]]})]; return c }
   /* how long he takes over it: 16 to 20 miles an hour at his best by his Speed and Acceleration, and no short run reaches that */
@@ -558,7 +558,7 @@ const HL_SPORT=(function(){
     const off=[...Array(11)].map((_,i)=>{ if(i===0){ if(c.ko){ const ld=k3&&M3.rec?0.24*kick/2.5:0, tk=t+ld, e=Math.max(0,(tk-0.05)/(kick-0.05)); /* a runner in the 3D view settles in behind his mark, so his mark leaves early */ return tk<kick?[c.los-0.9-8*(1-Math.pow(Math.min(1,e),k3?1.3:1.5)),0.5-0.035*(1-Math.min(1,e))]:[c.los-0.9+Math.min(18,(tk-kick)*70),0.5] } return t<kick?[k3?pX(t):pY,0.5]:[pY+stp+(t-kick)*8,0.5] }
       if(dyn){ const e=t<=landT?0:RT&&!M3.rec?eR((t-landT)/(tEnd-landT)):Math.pow(Math.min(1,(t-landT)/(tEnd-landT)),0.75), q=retAt(rs), fr=i===1||i===10, w=c.tb?0.12:fr?0.98:i===5||i===6?0.8:0.5+(i%3)*0.07, o2=fr?(i===1?1:1.8):3+(i%4)*1.7, sp=fr?(i===1?-0.012:0.02):(OY[i]-0.5)*0.5;
         return [hlLerp(100-40,c.tb?70:q[0]-o2,e*w),hlLerp(OY[i],c.tb?OY[i]:q[1]+sp,e*w)] }
-      const y0=c.ko?[0,0.05,0.95,0.14,0.23,0.32,0.41,0.59,0.68,0.77,0.86][i]:i<=2?(i===1?0.06:0.94):0.3+(i-3)*0.055, y1=c.lane+((i%5)-2)*0.07, s=Math.max(0,Math.min(1,(t-(c.ko?kick:snap))/(landT-(c.ko?kick:snap)))), fy=c.ko?c.los+Math.min(c.land-c.los-6,33+(i*7%5)*1.4)*Math.pow(s,1.12):hlLerp(c.los,c.land-3-(i%4)*2,go3!=null&&i>2?go3*0.85:hlEase(s)*(i<=2?1:0.85));
+      const y0=c.ko?[0,0.05,0.95,0.14,0.23,0.32,0.41,0.59,0.68,0.77,0.86][i]:i<=2?(i===1?0.06:0.94):0.3+(i-3)*0.055, y1=c.lane+((i%5)-2)*0.07, s=Math.max(0,Math.min(1,(t-(c.ko?kick:snap))/(landT-(c.ko?kick:snap)))), fy=c.ko?c.los+Math.min(c.land-c.los-6,33+(i*7%5)*1.4)*Math.pow(s,1.12):hlLerp(c.los,c.land-3-(i%4)*2,go3!=null&&i>2?go3*0.73/* the line lets go of its blocks at the kick: thirty yards by the time it comes down, not thirty-six */:hlEase(s)*(i<=2?1:0.85));
       // round 113 (Ian: "at the tackle it's like seven players from the kicking team"): the two gunners and the nearest
       // cover man get to him; the rest close in but are held up by blockers, a few yards off and spread across
       const chase=Math.max(0,Math.min(1,(t-landT)/(tEnd-landT))); const q=retAt(chase), w=i<=2?0.95:i===5||i===6?0.75:(ENGINE_V>=34&&!c.fair&&!c.tb&&c.ret>0&&i>=2&&i<=9?0.25:0.42), off2=i<=2?1.5:5+(i%4)*2.2, sp=i<=2?0.04:0.09+((i%3)*0.05);
