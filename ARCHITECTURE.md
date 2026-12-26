@@ -9106,4 +9106,7 @@ computer game's weather. Not done: pro kickoffs' starting spots (`50_drives.js:4
 - The man who throws it in after a basket now trails the play. He used to sprint at the limit every trip.
 - The court is drawn 15.24 m wide and the real ones are 15.0, so places are stretched by 1.016, and a shot's spot is moved to its own side of our painted line (at most 0.9 m).
 - `test/bb-real.js`: 16 measures inside the lowest and highest of ten real games on both pages, and 3,000 trips asked of `bbReal`. Not yet inside: sprinting off the ball (0.2 to 0.5% of the time, real at most 0.1%).
+- Three faults it brought to light, fixed: who throws the ball in went by the last picture drawn, so a trip watched again out of order could have other men in it (`pbStart` keeps the first answer; `test/bb-rewatch.js`);
+  a man walking under a dunk was thrown out on the far side of the dunker, 1.74 m in one picture (he goes round; `test/bb-jump.js`); and the behind-the-back dribble went through him at a run (0.93 m a picture).
+- **Left:** after an offensive board the second shot is still drawn the old way. In one game filmed the ball went out at 34 m/s and was caught 1.85 m from the man (round 178 in the same place: 1.62 m).
 - Data for every sport, and what may be used: `docs/REAL-MOVEMENT-DATA.md`.

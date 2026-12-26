@@ -243,7 +243,10 @@ const HL_SPORT=(function(){
   /* the trip before this one: in this stretch, or the last of the stretch before it in the same quarter or half */
   function pbPrev(d,plan,pi){ if(pi>0)return {d,plan,q:plan.P[pi-1],pi:pi-1}; const L=live&&live.drives||[], i=L.indexOf(d), z=i>0?L[i-1]:null, n=BB.quarters?2:4; if(!z||!Array.isArray(z.pl)||!z.pl.length||z.seg!==d.seg-1||d.seg>=8||d.seg%n===0)return null; const P=pbPlan(z); return {d:z,plan:P,q:P.P[P.P.length-1],pi:P.P.length-1} }
   /* how a trip starts: taken out behind the basket after one goes in, thrown in from the side after a whistle, or off the board or a steal and away. src has it first, c is the man who brings it up */
-  function pbStart(d,plan,pi,A0,b0){ const cur=plan.P[pi], v=pbPrev(d,plan,pi), la=v&&v.q.side!==cur.side?v.q.acts[v.q.acts.length-1]:null, w=cur.acts[0]&&cur.acts[0].who||0, near=(x,y)=>{ let b=3, bd=1e9; A0.forEach((p,i)=>{ if(!i)return; const m=Math.hypot((p[0]-x)*28.65,(p[1]-y)*15.24); if(m<bd){ bd=m; b=i } }); return b };
+  /* who takes it out goes by who was nearest on the last picture, so it is kept from the first time a trip is drawn: watched again, or come back to, it is the same men */
+  const pbKept=new WeakMap();
+  function pbStart(d,plan,pi,A0,b0){ let K=pbKept.get(d); if(!K)pbKept.set(d,K={}); return K[pi]||(K[pi]=pbStart0(d,plan,pi,A0,b0)) }
+  function pbStart0(d,plan,pi,A0,b0){ const cur=plan.P[pi], v=pbPrev(d,plan,pi), la=v&&v.q.side!==cur.side?v.q.acts[v.q.acts.length-1]:null, w=cur.acts[0]&&cur.acts[0].who||0, near=(x,y)=>{ let b=3, bd=1e9; A0.forEach((p,i)=>{ if(!i)return; const m=Math.hypot((p[0]-x)*28.65,(p[1]-y)*15.24); if(m<bd){ bd=m; b=i } }); return b };
     const made=!!la&&(la.t==="make"||la.t==="ft"&&la.m===la.n), dead=!la||!made&&(la.t==="to"&&(la.ns||la.st==null)||la.t==="miss"&&(la.tr||la.reb==="off"||la.rb==null));
     if(made)return {k:"base",made,src:near(0.055,0.5),c:0,v,la}; if(dead){ const x=b0?Math.max(0.06,Math.min(0.94,b0[0])):0.42, y=(b0?b0[1]:pbSeed(d,pi,"ti")%2)<0.5?0:1; return {k:"side",src:near(x,y),c:0,v,la,at:[x,y]} }
     const src=la.t==="ft"?4:la.t==="miss"?la.rb:la.st; return {k:"live",src,c:cur.trans?isOop(cur.acts[0],d,pi,0,true)?0:(src===w||w===0||pbSeed(d,pi,"bc")%100<55?w:src===0?0:pbSeed(d,pi,"bd")%2?0:w):0,v,la} }
