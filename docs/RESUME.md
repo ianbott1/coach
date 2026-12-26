@@ -6,7 +6,7 @@ Ian is asleep and has seen this plan. Branch `real-movement-all`, worktree `.cla
 wherever you can to improve it for all sports". No cutoff: when the list ends, film a game, find what breaks the illusion, build that.
 Rules tonight: drawing only (no engine number, goldens unchanged, so nothing to re-record); push this branch only; never main; keep each limit in a test as it is.
 
-Next action: steps 1 to 6 are DONE. On branch `after-179`, build the first item in THE UNBLOCKED QUEUE (baseball's steals and ground outs), then the next one down. Leave `real-movement-all` alone: it is the checked round 179.
+Next action: steps 1 to 6 are DONE. On branch `after-179`, build the first item in THE UNBLOCKED QUEUE (basketball's off-ball sprints), then the next one down. Leave `real-movement-all` alone: it is the checked round 179.
 
 Changed 25 December after Ian read it (four hours on one sport is too long, and hockey should not be done twice): every sport gets its rebuild
 tonight, one after another, about an hour or so each, and hockey is one job. Start the next as soon as the last is pushed; the order matters, the clock does not.
@@ -20,7 +20,6 @@ tonight, one after another, about an hour or so each, and hockey is one job. Sta
 
 ### THE UNBLOCKED QUEUE
 
-- Baseball: steals at the runner's own speed against the catcher's own arm; more of the outs on the ground (31% of balls in play, really 41).
 - Basketball: off-ball sprints are 0.2 to 0.5% of the time, real ones at most 0.1%; the man who arrives late is most of it.
 - Football: feet slide in a pile; tackles with nobody near.
 - The 2D view follows the 3D one in each sport rebuilt.
@@ -34,6 +33,7 @@ tonight, one after another, about an hour or so each, and hockey is one job. Sta
 
 ### LOG
 
+- 07:50 Baseball's steals and ground outs DONE on `after-179` (`test/bs-steal.js`). Next: basketball's off-ball sprints.
 - 07:30 The close runs home picked for a replay never played (none in four games): now five in four games. An error on Leeds and Tottenham was the measuring script's (short names), on round 178 and 179 alike. Football and basketball cameras checked on the changed shared code.
 - 07:00 Soccer marking: a small gain (0.28 to 0.30, real 0.46), and why; the rest is the plan's. `sc-styles` was never in the test list and round 179 fails it by 0.3 m; fixed on `after-179`.
 - 06:00 Baseball dives and replays DONE on `after-179` (dives, double plays, close runs home, big strikeouts; the plate camera, which round 179 had lost, is back). Next: soccer's markers staying with their men.

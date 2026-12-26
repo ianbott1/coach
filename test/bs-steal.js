@@ -1,0 +1,27 @@
+/* A steal is the race between the two men in it (26 December 2026: every runner went at 8.2 m a second and every catcher's throw took 1.2 s). Forty games of the 3D view, each steal read off the picture a fiftieth of a second at a time:
+   how fast he goes, when he is there, when the ball is. Real: Baseball Savant, 2026 (docs/REAL-MOVEMENT-DATA.md): mitt to bag in 1.88 / 1.95 / 2.00 s, to third in 1.51.
+     node test/bs-steal.js [dist]     last line: MATCH or MISMATCH */
+const {chromium}=require('playwright'), path=require('path'), dist=process.argv[2]||path.join(__dirname,'..','dist'), GAMES=[['Seattle',5],['Boston',7],['Houston',11],['Atlanta',3]];
+async function steals(b,team,seed){ const p=await b.newPage({viewport:{width:1000,height:700}}); await p.addInitScript(()=>{ try{ localStorage.setItem('coach_view','3d') }catch(e){} }); await p.goto('file://'+path.join(path.resolve(dist),'baseball-coach-pro.html'),{timeout:90000});
+  const R=await p.evaluate(([team,seed])=>{ newDynasty(team,seed,'T'); S.title=false; S.guide=false; S.highlights='off'; S.watchSpeed='slow'; render(); const c=document.createElement('canvas'); c.width=1000; c.height=620; const x=c.getContext('2d'), out=[], PK=HL_SPORT.park, xy=p=>PK?PK.at(p[0],p[1]):[(p[0]-0.5)*167,(0.9-p[1])*103.5], dm=(a,b)=>{ const p=xy(a), q=xy(b); return Math.hypot(p[0]-q[0],p[1]-q[1]) }, BG={2:[0.5,0.54],3:[0.38,0.72]};
+    const draw=()=>{ M3.rec=true; M3.men.length=0; M3.hint={}; try{ HL_SPORT.idle(x,1000,620) }finally{ M3.rec=false; M3.men.length=0; if(M3.hud)M3.hud.length=0 } };
+    for(let gm=0;gm<10;gm++){ live=null; for(let k=0;k<6&&!live;k++)doAdvance(); if(!live)break; let n=0; while(live&&!live.done&&n++<5000){ if(live.ask){ answerLive(live.ask.dp.opts[0][0]); continue } liveTick() } live.done=false; live.hold=null;
+      live.drives.filter(d=>Array.isArray(d.pl)&&d.pl.some(q=>q&&(q.t==='sb'||q.t==='cs'))).forEach(d=>{ const ms=HL_SPORT.playback(live,d); live.pb={d,at:0,ms,frozen:0,h0:0,a0:0}; const it=d._pb;
+        [0,1].forEach(as3=>it.P.forEach(C=>{ if(C.k!=='sb'&&C.k!=='cs')return; const q=C.q; if(as3){ const pv=d.pl[C.i-1]; if(!pv)return; q.to=3; C.stl=null; pv.post=[null,q.nm,null] } /* hardly anybody goes for third: the same men made to */ const to=q.to===3?3:2, g=live.g, m=(SEA.roster[q.s===0?g.home:g.away]||[]).find(z=>z&&z.n===q.nm), T=[]; let a=null, v=0, tA=null, tB=null, tM=null, jump=0;
+          for(let t=5;t<C.w-0.1;t+=0.02){ live.pb.frozen=(C.at+t)/it.tot*ms; draw(); const P=HL_SPORT.drawPos(); if(!P)continue; const w=P.r.find(z=>z.nm===q.nm), e=t-6; if(w){ const at=dm(w.p,BG[to]); T.push([e,at]); if(tA==null&&at<0.35)tA=e; if(a!=null)jump=Math.max(jump,Math.abs(a-at)); a=at }
+            if(P.ball){ if(tM==null&&e>0.9&&dm(P.ball,[0.5,0.93])<0.5)tM=e; if(tM!=null&&tB==null&&dm(P.ball,BG[to])<0.4)tB=e } }
+          for(let i=12;i<T.length;i++)if(T[i-12][1]>1&&T[i][1]>0.35)v=Math.max(v,(T[i-12][1]-T[i][1])/(T[i][0]-T[i-12][0]));
+          out.push({k:C.k,to,sp:m?attrOf(m).spd:null,v:+v.toFixed(2),tA,tB,tM,jump:+jump.toFixed(2)}) })) }) }
+    return out },[team,seed]); await p.close(); return R }
+(async()=>{ const b=await chromium.launch(), A=(await Promise.all(GAMES.map(g=>steals(b,g[0],g[1])))).flat(); await b.close(); let bad=0; const ok=(c,t)=>{ console.log((c?'  ok   ':'  FAIL ')+t); if(!c)bad++ };
+  const pc=(a,q)=>{ a=a.filter(v=>v!=null&&!isNaN(v)).sort((x,y)=>x-y); return a.length?a[Math.min(a.length-1,Math.floor(q*a.length))]:NaN }, tri=(a,n)=>[0.1,0.5,0.9].map(q=>pc(a,q).toFixed(n)).join(' / ');
+  const corr=L=>{ const n=L.length, x=L.reduce((s,v)=>s+v[0],0)/n, y=L.reduce((s,v)=>s+v[1],0)/n; let a=0,c=0,d=0; L.forEach(v=>{ a+=(v[0]-x)*(v[1]-y); c+=(v[0]-x)**2; d+=(v[1]-y)**2 }); return d<1e-6?0:a/Math.sqrt(c*d) };
+  const Y=A.filter(r=>r.k==='sb'), N=A.filter(r=>r.k==='cs'), two=A.filter(r=>r.to===2), thr=A.filter(r=>r.to===3); if(process.env.ROWS)A.forEach(r=>console.log(JSON.stringify(r)));
+  ok(Y.length>=20&&N.length>=5,`${Y.length} bases stolen and ${N.length} caught, ${two.length} of them at second`);
+  ok(A.every(r=>r.tM!=null&&r.tB!=null)&&Y.every(r=>r.tA!=null),`the ball gets to the mitt and the bag, and the man to the base he stole (${A.filter(r=>r.tM==null||r.tB==null).length} and ${Y.filter(r=>r.tA==null).length} did not)`);
+  const sp=two.filter(r=>r.sp!=null).map(r=>[r.sp,r.v]); ok(corr(sp)>0.8,`how fast he goes is his Speed: r ${corr(sp).toFixed(2)}, ${tri(sp.map(v=>v[1]),2)} m a second`);
+  const pop=two.map(r=>r.tB-r.tM); ok(Math.abs(pc(pop,0.5)-1.95)<0.1&&pc(pop,0.9)<2.35,`the catcher has it at second in ${tri(pop,2)} s (real: 1.88 / 1.95 / 2.00)`); ok(pc(pop,0.9)-pc(pop,0.1)>0.06,'and no one time does for them all');
+  ok(Y.every(r=>r.tA!=null&&r.tB!=null&&r.tA<=r.tB+0.02),`a man who is safe is there before the ball, by ${tri(Y.map(r=>r.tB-r.tA),2)} s`); ok(N.every(r=>r.tB!=null&&(r.tA==null||r.tB<=r.tA-0.1)),`one who is out finds it waiting, for ${tri(N.map(r=>r.tA-r.tB),2)} s`);
+  const p3=thr.map(r=>r.tB-r.tM); ok(thr.length>=20&&Math.abs(pc(p3,0.5)-1.51)<0.2,`and at third, for ${thr.length} sent there, in ${tri(p3,2)} s (real, seven catchers: 1.43 / 1.51 / 1.65)`);
+  ok(A.every(r=>r.jump>0.05)&&Math.max(...A.map(r=>r.jump))<0.5,`nobody jumps from one picture to the next (${Math.max(...A.map(r=>r.jump)).toFixed(2)} m at the most)`);
+  console.log(bad?'MISMATCH '+bad:'MATCH a steal is a race between two men'); process.exit(bad?1:0) })();

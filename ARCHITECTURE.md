@@ -9201,3 +9201,14 @@ season and results as round 178's page in pro football, pro basketball, hockey, 
   95th 3.99 to 3.84 (2.91). Attackers sprint 0.98 to 1.06% (0.68) and the side without the ball is 31.8 to 32.0 m long (29.2): both slightly the wrong way. A small gain, not a solved problem.
 - **What is left is the plan's.** The men on the ball, about one in ten, speed up twice as hard as real ones because the plan says who touches it where, and he may be far from it. That is the engine's side of the line.
 - **`sc-styles` was not in `run-all.js`.** Round 179 as pushed fails it: a side told to go direct keeps its top man 1.7 m further up than one told to go wide (Burnley; the rule is 2, round 178 had 2.1). It passes here, and is in the list now.
+
+## After round 179: a steal is a race, and more outs are on the ground (26 December 2026, branch `after-179`)
+- **Steals.** Every runner went at 8.2 m a second and every throw to second was 1.2 s in the air. Now he runs at his own Speed and the catcher throws with his own arm after 0.65 s or so with the ball. Where the two
+  would not give what the log says, it was a good jump or a bad one first, then the catcher's hands, and only then a nudge to the runner's pace. Forty games, 57 steals of second off the picture: pace against Speed
+  r 0.96 (0.00 before), 8.09 / 8.57 / 8.87 m a second; mitt to bag 1.80 / 1.90 / 2.12 s (real 1.88 / 1.95 / 2.00; before, nearly always 2.32). None went for third in those games, so the test sends the same men there: 1.70 s
+  (real, only seven catchers: 1.51).
+- **How outs are made.** From two samples of real games (1,984 outs that were not double plays or sacrifice flies): 43% on the ground, 32% fly balls, 13% liners, 11% pop-ups. Ours in the same forty games: 29 / 40 / 20 / 12, now
+  40 / 34 / 13 / 12. A man on first who stays there with fewer than two out still means no ground ball, because the log says so. All balls in play on the ground: 29 to 38% (real 41).
+- **Doubles.** None was hit on the ground (35 of 173 real ones are): one in five now goes past the man at the corner and down the line.
+- **Scope.** Drawing only, 3D view (or engine 60): fast golden unchanged. Test `bs-steal.js`: the build before fails on pace and on throw time.
+

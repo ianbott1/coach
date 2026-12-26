@@ -85,6 +85,8 @@ Baseball Savant's public pages, as averages only (no names, ids or rows of its d
 - Round the bases on a home run, 538 men: 21.4 / 23.6 / 26.6 s (/leaderboard/home-runs).
 - 3,094 balls in play from two windows, 21 to 22 July and 11 to 12 August 2026 (a sample, not the season): 41% on the ground, 28% flies, 23% liners, 7% pop-ups; exit speed, launch angle and feet at the middle: fly 93 / 36 / 318, liner
   96 / 16 / 251, grounder 88 / -8, pop-up 78 / 66 / 133; home runs 98 / 104 / 108 mph and 369 / 402 / 430 feet.
+- How the outs in that sample were made (1,984, without double plays and sacrifice flies): ground 43%, fly 32%, liner 13%, pop-up 11%. Man on first and fewer than two out: 30 / 36 / 16 / 18; man on first, two out: 52 / 27 / 9 / 12. Doubles (173): 65% liners, 20% on the ground, 15% flies.
+- Catchers with five or more tries, mitt to bag: second 1.88 / 1.95 / 2.00 s (94), third 1.43 / 1.51 / 1.65 (7); ball out of the mitt in 0.60 / 0.65 / 0.71 (/leaderboard/poptime).
 **Hang times and heights are modelled, not measured.** Drag, and lift by spin, after Alan Nathan (baseball.physics.illinois.edu/THT-Fly-Ball-Distances-Statcast.pdf and /spindown.pdf), spin by launch angle fitted to 1,674 of those balls: out by
 14 feet on average. Check: 103 mph at 27 degrees with 0 / 500 / 1,000 rpm goes 336 / 369 / 385 feet (Nathan: 336 / 368 / 386). It may hold flies up about 0.3 s too long.
 
