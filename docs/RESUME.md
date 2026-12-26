@@ -20,7 +20,7 @@ tonight, one after another, about an hour or so each, and hockey is one job. Sta
 
 ### THE UNBLOCKED QUEUE
 
-- Baseball: a batted ball's flight against real physics (exit speed, launch angle, hang time), and the fielder's route to it.
+- Baseball: steals at the runner's own speed against the catcher's own arm; more of the outs on the ground (31% of balls in play, really 41).
 - Basketball: off-ball sprints are 0.2 to 0.5% of the time, real ones at most 0.1%; the man who arrives late is most of it.
 - Football: feet slide in a pile; tackles with nobody near.
 - The 2D view follows the 3D one in each sport rebuilt.
@@ -34,6 +34,9 @@ tonight, one after another, about an hour or so each, and hockey is one job. Sta
 
 ### LOG
 
+- 01:50 Step 5 DONE: men stand to the ball, hold their heads and stride as in two real matches (`97_body3d.js`, `test/body-real.js`: round 178 fails 7, this passes; `docs/REAL-MOVEMENT-DATA.md`). Soccer sides are in their places for the kick-off after a goal. Soccer fast golden unchanged; the other games' drawing tests wait for the one gate on the final builds.
+- 01:15 Step 4 DONE: baseball has a park of the real size, balls that fly by physics, and men who run and throw at their own ratings (`bsXY`, `bsFly`, `bsCrew`, `parkFloor`; `test/bs-real.js`: round 178 fails 14 of 17, this passes). Fast golden unchanged.
+  `test/bs-plays.js` now finds when a batter is at first from the picture (it took 4.25 s for everyone), and `test/bs-field.js` measures in the park's metres. No limit moved.
 - 00:40 Step 3 DONE: hockey's men are laid down a passage at a time (`hpTrk`, `hkGlide`; `test/hk-real.js`: round 178 fails 14 of 15, this passes). Box scores and the fast golden unchanged. `hk-ot` caught the last picture of a stretch being held too long; fixed at its root, in the shared timer (99_app.js).
   Baseball measured on the live build: every man runs alike whatever his Speed, every fly 18.4 m high, every homer 4.2 s, every throw 33 m/s, the wall 88.5 m all round (`tools/measure/bs-track.js`). Building that next.
 - `test/fb-full.js` fails on Clemson on the live build too: that game never offers a coaching call. Known, not from tonight.

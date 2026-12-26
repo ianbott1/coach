@@ -5,7 +5,7 @@ What was found on GitHub, Hugging Face, Kaggle, Zenodo, Figshare and the open we
 | Sport | Data | Licence | Use |
 |---|---|---|---|
 | Soccer | SkillCorner opendata, 20 A-League matches | MIT, credit | In the game since round 178 (`src/soccer/71_realdata.js`) |
-| Soccer | SkillCorner opendata-bodypose, 29 joints a man, two matches | MIT | Not used yet: how a man runs, turns and strikes |
+| Soccer | SkillCorner opendata-bodypose, 29 joints a man, two matches | MIT, credit | In the games: how a man stands to the ball, holds his head and spaces his stride (`src/core/97_body3d.js`, below) |
 | Basketball | SkillCorner opendata-basketball, ten Spanish league games, ten men and the ball at 25 pictures a second, about 2,000 possessions marked up | MIT, credit | In both basketball games (`src/basketball/71_realdata.js`) |
 | Basketball, soccer, handball | TeamTrack, university games filmed from above, every player boxed | MIT, as its author states it | A second source if one is needed |
 | Hockey | HockeyAI and HockeyRink (Simula), about 2,000 single pictures of Swedish league games with every skater boxed, and 661 with the rink's marks | MIT | Where men stand in the attacking end (`tools/hockey/rink_map.py`, `test/hk-real.js`). Single pictures, so no movement. A wider rink than the NHL's |
@@ -87,3 +87,23 @@ Baseball Savant's public pages, as averages only (no names, ids or rows of its d
   96 / 16 / 251, grounder 88 / -8, pop-up 78 / 66 / 133; home runs 98 / 104 / 108 mph and 369 / 402 / 430 feet.
 **Hang times and heights are modelled, not measured.** Drag, and lift by spin, after Alan Nathan (baseball.physics.illinois.edu/THT-Fly-Ball-Distances-Statcast.pdf and /spindown.pdf), spin by launch angle fitted to 1,674 of those balls: out by
 14 feet on average. Check: 103 mph at 27 degrees with 0 / 500 / 1,000 rpm goes 336 / 369 / 385 feet (Nathan: 336 / 368 / 386). It may hold flies up about 0.3 s too long.
+
+## How real men hold themselves (26 December 2026)
+
+SkillCorner's opendata-bodypose (MIT, commit a62e1ec1e3b8): two A-League matches, 62 men, 25 pictures a second, about a million man-moments read. Hips and shoulders give the way the chest points, ears and nose the head,
+the ball is in the same files. All smoothed over about a third of a second, and ours smoothed the same way before the two were compared, because the joints carry 6 to 18 cm of error.
+
+| | Real | Ours before (round 178) | Ours now |
+|---|---|---|---|
+| Chest off the ball at 0.4 to 1.2 m/s, middle man | 22 to 30 degrees | 1 | 27 |
+| Backing off, ball within 12 m, 1.2 to 3.3 m/s | 9% of the time | 22 to 25% | 14 to 16% |
+| Head turned on the chest at a run, middle man | 18 degrees | 57 (its stop) | 21 |
+| Strides a second at 2.0-2.8 / 2.8-3.6 / 3.6-4.6 / 4.6-6 m/s | 1.37 / 1.46 / 1.46 / 1.66 | 1.14 / 1.25 / 1.41 / 1.51 | 1.28 / 1.36 / 1.50 / 1.58 |
+
+Paces are in the drawn man's own size (soccer's men are drawn 1.22 times life size, `M3_SPORT.men`), so his rhythm is right for the ground he covers.
+Not a fault, though it looks like one in the raw numbers: our feet come about a third wider apart at a run. The tracking reads foot spread about a quarter short even at a walk, where half a stride is the right answer.
+Standing still, most of the "movement" of head and hips in the data is its own noise: no targets were taken from it.
+
+Which games use what: the chest is soccer's and basketball's attackers' (defenders there face their man, a football route is run); the head soccer, basketball and football; the stride every man who runs. Hockey's men skate and are left alone.
+Still out: our men are over 7 m/s for 3 to 4% of the picture against 0.5% (the lead-in to a passage, a corner's walk-up and a chance's build-up).
+`tools/measure/body-track.js` records ours; `test/body-real.js` keeps them there (round 178 fails 7 of 14).

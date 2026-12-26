@@ -9146,3 +9146,15 @@ The infield was to scale and the outfield was not: a wall 290 feet away all roun
 - Two older faults went with it: the catcher dropped three metres back before he ran up the line, and the first baseman hopped off the bag as a runner came by.
 - **Left:** 31% of balls in play are on the ground (really 41): the log does not say how an out was hit, and the picture deals it. Fly balls are up about half a second less than real ones; steals still run at one speed.
 Measure: `tools/measure/bs-track.js`. Hold: `test/bs-real.js` (round 178 fails 14 of 17). Targets: `docs/REAL-MOVEMENT-DATA.md`.
+
+## After round 178: men who hold themselves as real ones do (26 December 2026)
+
+`src/core/97_body3d.js`, read by `m3Man` (97_match3d.js) and `m3GaitAt` (97_gait3d.js). Drawing only.
+
+- `m3FaceTo` / `M3_FC`: the way a man's chest points, between the ball and the way he is going, from a table of two real matches (ball near or far, seven paces, six angles between the two, seven shares of men). Which share he is
+  is his own and drifts (`m3Drift`: some of it for life, the rest over seconds). The table is cut opposite the middle of the two directions: cut at 180 degrees off the ball it averaged a man running straight away into one backing off.
+- `m3HeadTo` / `M3_HC`: how far the head turns to find the ball, never more than about 34 degrees and hardly at all to one behind him. It used to go to its stop, 59 degrees, for every running man.
+- `m3StrideLen` / `M3_SL`: a stride's length by pace, forward, sideways and backing. Every file shares one scope: the first name for this, `m3Stride`, was already the stretch-timer in 97_match3d.js, and its undefined length made whole
+  bodies NaN. Nothing threw. `test/body-real.js` counts such rows.
+- Soccer's kick-off (72_highlights.js): after a goal the men are put in their places while the manager is on the screen (`nko`, `kod`), and spread out over 8.5 seconds, across the first pass too (`kom`).
+- `M3.oldF=1` in the page puts the old facing, head, lean and stride back, to compare.
