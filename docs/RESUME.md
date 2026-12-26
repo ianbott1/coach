@@ -35,6 +35,7 @@ tonight, one after another, about an hour or so each, and hockey is one job. Sta
 - 09:55 The 2D view follows the 3D one DONE on `after-179`: football was the one that did not (5.5 yards out, now 0.1); the chase on a long touchdown fixed in both views (`test/fb-flat.js`).
 - 10:07 The kicking game has its own men DONE: a real returner at his own pace, reserves in coverage (an edge rusher used to field every kick).
 - 11:15 One pace after a cut (all seven games: every cut began at three quarters speed for 2.2 s) and footballers who turn and run DONE (`test/fb-turns.js`).
+- 12:12 Baseball: men have legs (hard starts 61 to 6 in 2.9 min), a foul ball is gone, a pitch never stands still DONE (`test/bs-legs.js`). Next: soccer, men who run where the ball is going (at speed, the ball is behind one man in four; one in thirteen in real matches).
 - 09:24 Feet that hold the ground (soccer 119 slides a minute live, 22 now) and kick returns that end in a tackle DONE on `after-179` (`test/feet-hold.js`, `test/fb-returns.js`).
 - 08:33 Basketball's off-ball sprints DONE on `after-179`.
 - 07:50 Baseball's steals and ground outs DONE on `after-179` (`test/bs-steal.js`). Next: basketball's off-ball sprints.

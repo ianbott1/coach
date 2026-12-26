@@ -9212,6 +9212,14 @@ season and results as round 178's page in pro football, pro basketball, hockey, 
 - **Scope.** Drawing only: both football fast goldens unchanged. Test `fb-flat.js`, which fails on round 178. The slowest picture took about 40 ms on this Mac, the same as live.
 - **Open.** Baseball's 2D view waits for engine 60 (`bsReal`: who fields it changes the words). 2D kicks keep their shorter clock.
 
+## After round 179: baseball's men have legs, and a foul ball is gone (26 December 2026, branch `after-179`)
+- **Legs.** The other four sports' men have had momentum since 22 December (`m3Stride`); baseball was left out, so a runner going back to his base went from a stroll to a sprint, and from a sprint to nothing, in one picture. It has the same legs now, by Speed and Range:
+  61 such starts and stops in three minutes of play, now 6. When a ball is caught in the field, 95 men in 100 are within 0.4 m of where the play has them.
+- **A foul ball.** It flew to one of two spots and then jumped 55 m from the seats into the pitcher's hand, who had put his glove out for it. Fouls now go straight back or down a side, each its own height; the ball is gone, and the catcher throws the pitcher another. The high camera tips
+  down after one fouled back.
+- **The pitch** was placed by the last picture recorded, not by the moment shown: it stood still for a picture now and then and leapt two metres. The bat now meets it a bat's length from the man (1.5 m; it was 2.3).
+- Test `bs-legs.js` (the build before this piece fails all five groups; round 178 fails the hard starts, 117 in 2.9 minutes, and the ball crossing the park; its two other failures there are empty groups, it finds no catch in the field on that build). Drawing only. The film judge's "hand inside the chest" in hockey is the judge's: it misreads men who are bent over.
+
 ## After round 179: one pace after a cut, and footballers who turn and run (26 December 2026, branch `after-179`)
 - **Every cut began in slow motion, in all seven games.** The 3D picture runs half a second behind the play, and after a cut it built that lag up over 2.2 seconds: everything moved at three quarters of its pace and then every man sped up by a third in one picture. The lag now
   builds most in the first moments and eases out over 3.6 seconds (`m3Frame`): from 72% up to full pace, never by more than 6% between two pictures.
