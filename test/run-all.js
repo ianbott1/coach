@@ -154,7 +154,7 @@ add('pro basketball: the win chance follows the score in overtime (browser)',['o
 add('hockey: no even-strength goal inside the other side\'s penalty',['hk-pp-goal.js'],{fast:true});
 add('hockey overtime is drawn three-on-three (browser)',['hk-ot.js'],{fast:true,timeout:1200000});
 /* 25 December 2026: men move and stand as the real ones do. Round 178 fails the basketball, football and hockey ones, and round 177 soccer's */
-add("soccer moves like twenty real matches (browser)",['sc-real.js','dist/soccer-coach.html'],{fast:true,browser:true,timeout:1200000});
+add("soccer moves like twenty real matches (browser)",['sc-real.js','dist/soccer-coach.html'],{fast:true,browser:true,timeout:1200000}); add('a soccer plan shows on the pitch (browser)',['sc-styles.js','dist'],{fast:true,browser:true,timeout:600000});
 add("basketball moves like ten real games (browser)",['bb-real.js','dist'],{fast:true,browser:true,timeout:1200000});
 add("basketball: a second shot goes on from where the ten are (browser)",['bb-second.js','dist'],{fast:true,browser:true,timeout:900000});
 add("basketball: a trip watched again is the same trip (browser)",['bb-rewatch.js','dist'],{fast:true,browser:true,timeout:900000});

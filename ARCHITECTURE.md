@@ -9191,3 +9191,12 @@ season and results as round 178's page in pro football, pro basketball, hockey, 
 - **Replays.** A dive, a double play, a run within 0.9 s of the throw home, and a third strike that leaves men on second or third, each from its own camera, at least 25 s apart. Boston seed 7, before double plays went
   in: 6 to 8 a game, 30.7 to 30.9 minutes. Slow and normal speed only.
 - **Test.** `bs-dive.js` fails round 179 on 6 of 7 rows.
+
+## After round 179: soccer's markers keep with their men a little better (26 December 2026, branch `after-179`)
+- **What was wrong.** The real passages hold the marking (0.47 between a marker's move and his man's; real matches 0.46), and the picture showed 0.28. Found by switching off one step at a time: (1) a plan (press, sit deep,
+  narrow) moved one side alone, by up to eight metres, and every man of it off the man he marked; now the other side goes with it, six tenths of the way. (2) At each join the jobs of the side without the ball were given
+  out by where the passage's attackers were, not ours. (3) The man closing the ball changed from one picture to the next; one man goes and stays with it.
+- **Seven matches it was not tuned on, round 179 to now (real):** marker with his man 0.28 to 0.30 (0.46); nearest marker to the top three, middle third 4.57 to 4.44 m (4.17), final third 3.97 to 3.89 (3.24); acceleration,
+  95th 3.99 to 3.84 (2.91). Attackers sprint 0.98 to 1.06% (0.68) and the side without the ball is 31.8 to 32.0 m long (29.2): both slightly the wrong way. A small gain, not a solved problem.
+- **What is left is the plan's.** The men on the ball, about one in ten, speed up twice as hard as real ones because the plan says who touches it where, and he may be far from it. That is the engine's side of the line.
+- **`sc-styles` was not in `run-all.js`.** Round 179 as pushed fails it: a side told to go direct keeps its top man 1.7 m further up than one told to go wide (Burnley; the rule is 2, round 178 had 2.1). It passes here, and is in the list now.

@@ -34,6 +34,7 @@ tonight, one after another, about an hour or so each, and hockey is one job. Sta
 
 ### LOG
 
+- 07:00 Soccer marking: a small gain (0.28 to 0.30, real 0.46), and why; the rest is the plan's. `sc-styles` was never in the test list and round 179 fails it by 0.3 m; fixed on `after-179`.
 - 06:00 Baseball dives and replays DONE on `after-179` (dives, double plays, close runs home, big strikeouts; the plate camera, which round 179 had lost, is back). Next: soccer's markers staying with their men.
 - 04:56 Release checks finished on the candidate: long references, engine 58, the 87 reported cases, watched saves. One thing for Ian: `sc-real` now averages three matches; its old one-match form fails 1 of 16.
 - 04:14 Step 7 DONE: Round 179 candidate is on this branch: pages at the root, `docs/TESTERS-round179.md`, the round entry in ARCHITECTURE.md. Ian merges and pushes. Building goes on after it on this branch's next commits only once he has it: use a new branch, `after-179`, so the candidate stays as checked.
