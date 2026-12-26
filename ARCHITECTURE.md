@@ -9300,3 +9300,12 @@ season and results as round 178's page in pro football, pro basketball, hockey, 
   place toward him by what he cannot run; the spot the shot is hit from, and the wing a cross comes down, stay. The most now is 1.9 m in that film. Both views.
 - **Scope.** Drawing only, fast goldens unchanged. Test `sc-touch.js`: fails on the build before on both counts. `m3-judge.js` no longer counts "the ball is taken away from the foot" for outfield soccer men: they are
   named a moment before the ball arrives, so it was counting good receptions.
+
+## After round 179: the man who passes keeps moving, and his standing foot stays down (26 December 2026, branch `after-179`)
+- **Passer.** At nearly every pass he went from 5 m/s to nothing in a tenth of a second. He goes on the way he was carrying it and eases off, in open play and in the passage before a chance; the man it reaches takes it on
+  in his stride. Three 90 s films: starts and stops harder than legs can, 48 to 34. Both views.
+- **Standing foot.** It was carried along under him as he struck the ball: 1.2 to 1.3 m/s, now 0.4 to 0.5 (`s.plt`). Feet sliding, same films: 82 to 60. Still the most common fault.
+- **A soft pass** from a man on the move was not seen as a pass, and he "had" the ball from 7 m away for 84 pictures.
+- **Pace.** A passer who walks on adds 0.4 points to the attackers' jogging, which already stood at the top of the real range (42.9%, real 35.1 to 43.3). `SCR.sm` 3 to 3.5: jogging 42.6, walking 36.0 to 37.2 (real 38.6),
+  acceleration 95th 3.61 to 3.44 (real 2.91). Its price: the ball is behind 14.0 and 14.7% of the men at speed, was 12.9 and 13.5 (real 8).
+- **Scope.** Drawing only, fast golden unchanged. `sc-touch.js` has the standing foot; the build before fails it.

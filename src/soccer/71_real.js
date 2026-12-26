@@ -3,7 +3,7 @@
    seconds, and who has it), and each man's move about his place is a real man's, some seconds at a time and all twenty of them from the same moment (SCRD.R), so an attacker's run has its marker with it. The
    passage is picked for the ball's way over the next seconds. Then the play's own needs: the man who will have the ball is on his way to it in good time, and the man marking him goes too.
    One stretch at a time, five places a second, the same however it is reached. Drawing only: no result reads it. Frame: metres from the centre spot; the home side attacks +x, the away side is turned round. */
-const SCR={dt:0.2,win:9,top:100,jw:4,look:14,tw:1,role:0.45,sg:5,w0:0.1,sl:0.3,vj:1.6,vc:1,bw:0.2,far:14,cut:3,ks:4,kk:4,cap:6.4,deep:5.5,back:8,sm:3,dl:5,vd:2.6,md:1,wd:3,la:0.6,lb:0.6,own:4,bt:1,rs:0.85,go:3.4,bk:1.6,mk:0.6,aw:40,aws:8,ez:0.85,et:4,sv:4.6};
+const SCR={dt:0.2,win:9,top:100,jw:4,look:14,tw:1,role:0.45,sg:5,w0:0.1,sl:0.3,vj:1.6,vc:1,bw:0.2,far:14,cut:3,ks:4,kk:4,cap:6.4,deep:5.5,back:8,sm:3.5,dl:5,vd:2.6,md:1,wd:3,la:0.6,lb:0.6,own:4,bt:1,rs:0.85,go:3.4,bk:1.6,mk:0.6,aw:40,aws:8,ez:0.85,et:4,sv:4.6};
 function scrUn(){ if(SCR.C)return SCR; const un=s=>{ const b=atob(s), u=new Uint8Array(b.length); for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i); return u };
   SCR.C=new Float32Array(un(SCRD.C).buffer); SCR.B=new Int8Array(un(SCRD.B).buffer); SCR.H=un(SCRD.H); const r=new Int8Array(un(SCRD.R).buffer), z=new Int16Array(un(SCRD.Z).buffer), K=SCRD.k, R=SCR.R=new Float32Array(SCRD.n*K*44);
   for(let p=0;p<SCRD.n;p++)for(let c=0;c<44;c++){ let v=z[p*44+c]; R[p*K*44+c]=v*SCRD.q; for(let k=1;k<K;k++){ v+=r[(p*(K-1)+k-1)*44+c]; R[(p*K+k)*44+c]=v*SCRD.q } } return SCR }
