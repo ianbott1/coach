@@ -32,7 +32,7 @@ tonight, one after another, about an hour or so each, and hockey is one job. Sta
 
 ### LOG
 
-- 17:00 Football: receivers run through the catch (30% of catches were taken nearly standing, now 0 of 523 on routes that run) and nobody outruns a man (up to 30 mph before, now under the 23.3 record) DONE (`test/fb-pace.js`, `test/fb-real.js`). Next: the sliding feet and harsh starts the judge still finds.
+- 17:16 Football: receivers run through the catch (30% of catches were taken nearly standing, now 0 of 523 on routes that run) and nobody outruns a man (up to 30 mph before, now under the 23.3 record) DONE (`test/fb-pace.js`, `test/fb-real.js`). Next: the sliding feet and harsh starts the judge still finds.
 - 09:55 The 2D view follows the 3D one DONE on `after-179`: football was the one that did not (5.5 yards out, now 0.1); the chase on a long touchdown fixed in both views (`test/fb-flat.js`).
 - 10:07 The kicking game has its own men DONE: a real returner at his own pace, reserves in coverage (an edge rusher used to field every kick).
 - 11:15 One pace after a cut (all seven games: every cut began at three quarters speed for 2.2 s) and footballers who turn and run DONE (`test/fb-turns.js`).
