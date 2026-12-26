@@ -9188,14 +9188,15 @@ season and results as round 178's page in pro football, pro basketball, hockey, 
   about 1.75 m short, takes it a foot off the grass, slides on his chest and shows the glove. Twelve games: 20 dives, all outs in the log. That rate is my choice; I have no source for the real one.
 - **The plate.** Since the outfield went to its real depth earlier the same night, a throw home always came in after the runner and the camera at the plate never came up: 2 plays in twelve games on round 178, 0 on
   round 179, 22 now. It cuts as he comes down the line. **Round 179 as pushed has this fault.**
-- **Replays.** A dive, a double play, a run within 0.9 s of the throw home, and a third strike that leaves men on second or third, each from its own camera, at least 25 s apart. Boston seed 7, before double plays went
-  in: 6 to 8 a game, 30.7 to 30.9 minutes. Slow and normal speed only.
-- **Test.** `bs-dive.js` fails round 179 on 6 of 7 rows.
+- **Replays.** A dive, a double play, a run within 0.9 s of the throw home, and a third strike that leaves men on second or third, at least 25 s apart, slow and normal speed only. The dive, the double play and the run home
+  have cameras of their own; the strikeout uses the batter's. As first committed the run home never once played (none in four whole games): the next batter was up before the replay could start. The picture now stays for
+  it (`G.rw`). Four whole games since (Boston 7, Houston 11, Atlanta 3, Seattle 5): 8, 9, 5 and 10 replays, 29.3 to 31.7 minutes; 14 homers, seven dives, five close runs home, five strikeouts, one double play.
+- **Test.** `bs-dive.js`: 9 rows, the last two for the replays being picked and having the time to play. Its first 7 failed round 179 on 6.
 
 ## After round 179: soccer's markers keep with their men a little better (26 December 2026, branch `after-179`)
 - **What was wrong.** The real passages hold the marking (0.47 between a marker's move and his man's; real matches 0.46), and the picture showed 0.28. Found by switching off one step at a time: (1) a plan (press, sit deep,
   narrow) moved one side alone, by up to eight metres, and every man of it off the man he marked; now the other side goes with it, six tenths of the way. (2) At each join the jobs of the side without the ball were given
-  out by where the passage's attackers were, not ours. (3) The man closing the ball changed from one picture to the next; one man goes and stays with it.
+  out by where the passage's attackers were, not ours. (3) The man closing the ball changed from one picture to the next; one man goes and stays with it. Only (1) moved the marking number; (2) and (3) moved how near the marker and the closest man are.
 - **Seven matches it was not tuned on, round 179 to now (real):** marker with his man 0.28 to 0.30 (0.46); nearest marker to the top three, middle third 4.57 to 4.44 m (4.17), final third 3.97 to 3.89 (3.24); acceleration,
   95th 3.99 to 3.84 (2.91). Attackers sprint 0.98 to 1.06% (0.68) and the side without the ball is 31.8 to 32.0 m long (29.2): both slightly the wrong way. A small gain, not a solved problem.
 - **What is left is the plan's.** The men on the ball, about one in ten, speed up twice as hard as real ones because the plan says who touches it where, and he may be far from it. That is the engine's side of the line.
