@@ -1,12 +1,18 @@
 # Resume
 
-## THE PLAN FOR THE NIGHT OF 25 DECEMBER 2026, 22:30 on: EVERY SPORT MOVES LIKE THE REAL ONE
+## THE PLAN FOR THE NIGHT OF 26 DECEMBER 2026, 23:35 on: BODIES THAT TOUCH
+
+The plan is `docs/PLAN-2026-12-26-night.md`. Branch `after-179`, worktree `.claude/worktrees/match-3d`. Commit there; push nothing until `origin/main` is `8579a244` (round 180), then push the branch as each piece is done; never main.
+
+Next action: step 1 of that plan (football contact). When a step is committed, change this line to the next one and go on.
+
+## (done) THE PLAN FOR THE NIGHT OF 25 DECEMBER 2026, 22:30 on: EVERY SPORT MOVES LIKE THE REAL ONE
 
 Ian is asleep and has seen this plan. Branch `real-movement-all`, worktree `.claude/worktrees/match-3d`. Round 178 is live. Ian, 25 December: real-match movement "for all games"; "try to find data out there
 wherever you can to improve it for all sports". No cutoff: when the list ends, film a game, find what breaks the illusion, build that.
 Rules tonight: drawing only (no engine number, goldens unchanged, so nothing to re-record); push this branch only; never main; keep each limit in a test as it is.
 
-Next action: steps 1 to 6 are DONE. Round 180 is prepared on `after-179` and waits for Ian's push. Then, on a new branch from it, build the first item in THE UNBLOCKED QUEUE (film a game of each other sport and fix the worst thing the judge finds), then the next one down. Leave `real-movement-all` alone: it is the checked round 179.
+(Steps 1 to 6 were done in rounds 179 and 180.)
 
 Changed 25 December after Ian read it (four hours on one sport is too long, and hockey should not be done twice): every sport gets its rebuild
 tonight, one after another, about an hour or so each, and hockey is one job. Start the next as soon as the last is pushed; the order matters, the clock does not.
@@ -20,13 +26,15 @@ tonight, one after another, about an hour or so each, and hockey is one job. Sta
 
 ### THE UNBLOCKED QUEUE
 
+- The steps of `docs/PLAN-2026-12-26-night.md` in order, then its "if the list ends early" line.
 - Football: the returner's pace by his own Speed.
 - Then film a game of each sport, find what breaks the illusion, build that (football first: men who run fast sideways or backwards, a receiver who stands still for the pass).
 - Soccer: markers, DONE as far as the picture can go (see the log).
 
 ### WAITING ON IAN
 
-- Releasing round 180: `git -C ~/football-coach-new push origin after-179:main`.
+- Releasing round 180: `git -C ~/football-coach-new push origin 8579a244:main`.
+- Engine 60 on in round 181, with the references recorded again: yes or no. Nothing else waits for it.
 - A post crediting SkillCorner for the data, as they ask.
 - Blender (a 255 MB download), only if wanted.
 
