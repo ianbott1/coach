@@ -83,7 +83,7 @@ function dlNext(X){ X.cur=null; X.ask=0; if(X.done)return; DL_AT=Date.now();
 function dlPick(){ if(!dlDay())return false; let X=dlRead(); if(!X){ const C=dlToday(); if(!C||!C.n)return false; X=S.dl={y:SEA.year,st:SEA.step,tm:S.myTeam,n:C.n,q:C.q,at:0,u:0,cur:null,ask:0,log:[],done:0}; dlNext(X) }
   else if(!X.done&&!(X.cur&&dlMake(X.cur)))dlNext(X);
   DL_UP=dlKey(); DL_SAID=""; DL_AT=Date.now(); return true }
-function dlOn(){ if(!DL_UP||!dlDay()||DL_UP!==dlKey())return false; const X=dlRead(); return !!(X&&(X.done||X.cur)) }
+function dlOn(){ try{ if(!DL_UP||!dlDay()||DL_UP!==dlKey())return false; const X=dlRead(); return !!(X&&(X.done||X.cur)) }catch(e){ return false } }
 /* the next deal up from this club for the same man: nothing worse for you now or later, and something better */
 function dlUp(d,x){ return x.now>=d.now-0.005&&x.fut>=d.fut-0.005&&x.now+x.fut>d.now+d.fut+0.15 }
 function dlMore(d){ const L=dlDeals(d.t,[].concat(d.a)[0],true).filter(x=>dlUp(d,x)&&dlRules(x)); return L.sort((x,y)=>(x.now+x.fut)-(y.now+y.fut))[0]||null }
@@ -120,7 +120,7 @@ const dlHour=m=>`${(Math.floor(m/60)+11)%12+1}:${String(m%60).padStart(2,"0")}`;
 function dlClock(m,end){ const P=(deg,r)=>{ const x=(deg-90)*Math.PI/180; return [(50+r*Math.cos(x)).toFixed(1),(50+r*Math.sin(x)).toFixed(1)] }, h=P(m/2,24), k=P(m*6,36), e0=P(end/2,42), e1=P(end/2,30); let t="";
   for(let i=0;i<12;i++){ const a=P(i*30,42), b=P(i*30,i%3?39:36); t+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#5B6580" stroke-width="2"/>` }
   return `<svg class="dlclk" viewBox="0 0 100 100" role="img" aria-label="The clock says ${dlHour(m)}. The market shuts at ${dlHour(end)}."><circle cx="50" cy="50" r="46" fill="#161B29" stroke="#3A435C" stroke-width="3"/>${t}<line x1="${e0[0]}" y1="${e0[1]}" x2="${e1[0]}" y2="${e1[1]}" stroke="#E2725B" stroke-width="4" stroke-linecap="round"/><line x1="50" y1="50" x2="${h[0]}" y2="${h[1]}" stroke="#F2EFE6" stroke-width="5" stroke-linecap="round"/><line x1="50" y1="50" x2="${k[0]}" y2="${k[1]}" stroke="#F2EFE6" stroke-width="3" stroke-linecap="round"/><circle cx="50" cy="50" r="3.5" fill="#F2EFE6"/></svg>` }
-function dlTop(X){ const m=dlTime(X), e=(DL_SHUT[LEAGUE.id]||16)*60, left=e-m; return `<div class="dltop">${dlClock(m,e)}<div><div class="dlhr">${dlHour(m)}</div><div class="fnote">${left>0?`The market shuts at ${dlHour(e)}.`:"The market has shut for calls."}</div></div></div>` }
+function dlTop(X){ const m=dlTime(X), e=(DL_SHUT[LEAGUE.id]||16)*60; return `<div class="dltop">${dlClock(m,e)}<div><div class="dlhr">${dlHour(m)}</div><div class="fnote">${X.done?"No more calls today.":`The market shuts at ${dlHour(e)}.`}</div></div></div>` }
 function dlMan(t,p,mine){ const R=SEA.roster[t], i=R.indexOf(p), st=p.st2, pos=p.p||POS[i%POS.length].p, L=st&&st.g?statLine(pos,st):"", k=p.k;
   return `<div class="dlman"><div class="dlface">${typeof faceSVG==="function"?faceSVG(p.n,teamColor(t),72,p.age):""}</div><div class="mtwho"><div class="dlnm">${plSafe(t,p.n)}${typeof natTag==="function"?natTag(p.n):""}</div>
     <div class="fnote"><span class="dpos">${esc(POS[i%POS.length].p)}</span> ${[i<POS.length?"starter":"backup",`age ${p.age}`,`rated ${p.r}`].concat(p.pot>p.r+2?[`ceiling ${p.pot}`]:[]).map(x=>`<span>${x}</span>`).join(" &middot; ")}</div>
@@ -136,7 +136,7 @@ function dlHTML(){ const X=dlRead(), said=DL_SAID?`<div class="dlsaid">${DL_SAID
   const head=k=>`<div class="mtg dlg"><div class="dateline"><h2>Deadline day</h2><span>${k}</span></div>${dlTop(X)}${said}`;
   if(X.done){ const w=X.why==="max"?`That is ${TD_MAX} ${LEAGUE.trade.window?"deals":"trades"} this season, the most a ${clubWord()} makes.`:X.why==="stop"?"You put the phone down for the day.":"The phone has stopped ringing.";
     return head("The end of the day")+`<div class="mtline">${w}</div>${X.log.length?`<div class="plancard dllog"><div class="bkick">Your calls</div>${dlLogHTML(X)}</div>`:""}
-      <div class="fnote">What the rest of the league did comes in when the day has been played.</div><div class="mtskips"><button class="advance" data-dlhold="1">Back to your week</button></div></div>` }
+      <div class="fnote">${X.why==="max"?"":"Your Trades tab is open until you play. "}What the rest of the league did comes in after that.</div><div class="mtskips"><button class="advance" data-dlhold="1">Back to your week</button></div></div>` }
   const c=X.cur, d=dlMake(c); if(!d)return ""; const q=dlGets(d);
   return head(`Call ${X.u+1}`)+`<div class="bkick mtkick">${dlPoss(c.t)} ${LEAGUE.trade.window?"sporting director":"general manager"}</div>
     <div class="dlquote">&ldquo;${X.ask===1?"All right. This is as far as I go.":X.ask===2?"No. The offer is the offer.":dlSay(c,d)}&rdquo;</div>
@@ -152,10 +152,12 @@ function dlBind(){ const go=f=>e=>{ if(strayTap(e)||Date.now()-DL_AT<350)return;
   document.querySelectorAll(".dlg [data-player]").forEach(x=>x.onclick=e=>{ e.stopPropagation(); const k=x.dataset.player.split("|"); openPlayer(k[0],k.slice(1).join("|")) }) }
 
 /* ---- on the week's page: ringing, on hold, over; and the day after, how it ended. Reads only ---- */
-function dlCard(){ if(!dlDay())return ""; const X=dlRead(); if(!X&&!(dlOpen()&&(dlToday()||{}).n))return "";
+function dlCard(){ try{ return dlCardIn() }catch(e){ DL_MEMO.err=String(e&&e.message||e); return "" } }
+function dlCardIn(){ if(!dlDay())return ""; const X=dlRead(); if(!X&&!(dlOpen()&&(dlToday()||{}).n))return "";
   const c=X&&!X.done&&X.cur, t=!X?"The phone is ringing.":X.done?"The calls are over.":c?`${esc(c.t)} ${/s$/.test(c.t)||LEAGUE.trade.window?"are":"is"} on the line, waiting.`:"The phone is ringing.";
-  const s=!X?`Other ${clubWord()}s want to talk before the market shuts. Leave it, and nothing changes.`:X.done?"The market is open until you play. What the rest of the league did comes in after that.":"He will hold until you play.";
+  const s=!X?`Other ${clubWord()}s want to talk before the market shuts. Leave it, and nothing changes.`:X.done?`${X.why==="max"?"":"Your Trades tab is open until you play. "}What the rest of the league did comes in after that.`:"He will hold until you play.";
   return `<div class="card dlcard"><div class="olab">Deadline day</div><div class="dlring">${t}</div><div class="psub">${s}</div><button class="promo" data-dlpick="1">${!X?"Pick up the phone":X.done?"See your calls":"Back to the phone"}</button></div>` }
-function dlAfter(){ const X=typeof S!=="undefined"&&S&&S.dl; if(!X||!SEA||X.y!==SEA.year||X.tm!==S.myTeam||SEA.phase!=="week")return ""; const k=SEA.step-X.st; if(k<1||k>(LEAGUE.daily?7:3))return "";
+function dlAfter(){ try{ return dlAfterIn() }catch(e){ return "" } }
+function dlAfterIn(){ const X=typeof S!=="undefined"&&S&&S.dl; if(!X||!SEA||X.y!==SEA.year||X.tm!==S.myTeam||SEA.phase!=="week")return ""; const k=SEA.step-X.st; if(k<1||k>(LEAGUE.daily?7:3))return "";
   const same=LEAGUE.trade.sameDiv, L=(SEA.cpuTr||[]).filter(x=>x.cpu&&x.step===X.st&&(!same||CONF[x.my]===CONF[S.myTeam])), ln=(t,N)=>N.map(n=>plSafe(t,n)).join(", ");
   return `<div class="grouphead">How deadline day ended</div><div class="card" style="padding:6px 12px">${dlLogHTML(X)}<div class="bkick" style="margin-top:8px">The rest of the ${same?"division":"league"}</div>${L.length?L.map(x=>`<div class="planrow">${esc(x.my)} got ${ln(x.my,[].concat(x.qn))} from ${esc(x.t)} for ${ln(x.t,[].concat(x.gn))}${x.nba&&x.pk.length?` and ${x.pk.map(q=>esc(ntPickName(q))).join(", ")}`:""}.</div>`).join(""):`<div class="planrow">Nobody else made a deal.</div>`}</div>` }
