@@ -172,7 +172,13 @@ const HL_SPORT=(function(){
   const pickBy=(w,u)=>{ let t=w.reduce((a,b)=>a+b,0), x=(u%1000)/1000*t; for(let i=0;i<w.length;i++){ x-=w[i]; if(x<0)return i } return w.length-1 };
   const W3=[25,30,25,12,8], W2=[14,14,20,26,26], WTO=[40,25,15,12,8], WRB=[6,8,14,32,40], WST=[30,26,20,14,10];
   /* at the line: what he shoots there this season (Ian, 23 December 2026: "you should see their free throw percentage") */
-  const ftLine=(tm,j)=>{ const p=j!=null&&SEA.roster&&SEA.roster[tm]&&SEA.roster[tm][j], q=p&&p.st2; return q&&q.fta>=4?` \u00b7 ${Math.round(100*q.ftm/q.fta)}% this season`:"" };
+  /* this season once he has taken ten, else last season, else his career: there is a figure from the first game on (Ian, 27 December, 60) */
+  const ftOf=(tm,j)=>{ const p=j!=null&&SEA.roster&&SEA.roster[tm]&&SEA.roster[tm][j]; if(!p)return null; const h=(p.hist||[]).slice(-1)[0], L=[[p.st2,10,"this season"],[h&&h.s,10,"last season"],[p.car,4,"in his career"],[p.st2,1,"this season"]].find(z=>z[0]&&z[0].fta>=z[1]); return L?{pc:Math.round(100*L[0].ftm/L[0].fta),w:L[2]}:null };
+  const ftLine=(tm,j)=>{ const f=ftOf(tm,j); return f?` \u00b7 ${f.pc}% ${f.w}`:"" };
+  /* and beside him while he is there, big enough to read */
+  function ftCard(x,W,H,nm,f,kit,sh){ if(M3.rec){ m3Hint({ftc:1}); M3.hud.push(q=>ftCard(q,W,H,nm,f,kit,sh)); return } const fs=Math.max(11,Math.round(W/50)), F=(w,k)=>`${w} ${Math.round(fs*k)}px 'Barlow Condensed',Impact,sans-serif`, h=fs*3.3, l=10, t=H-h-10; x.save(); x.textBaseline="middle"; x.textAlign="left"; x.font=F(700,1.9); const big=f?f.pc+"%":"", bw=big?x.measureText(big).width+fs*0.7:0; x.font=F(700,1.15); const w1=x.measureText(nm).width; x.font=F(500,0.95); const s2=(f?"Free throws "+f.w:"At the line"), w2=x.measureText(s2).width, tw=bw+Math.max(w1,w2)+fs*1.6;
+    x.fillStyle="rgba(10,12,18,.86)"; hlRound(x,l,t,tw,h,5); x.fill(); x.fillStyle=kit&&kit.fill||"#fff"; x.fillRect(l,t+4,4,h-8); x.fillStyle="#F4C95D"; x.font=F(700,1.9); x.fillText(big,l+fs*0.8,t+h*0.42); x.fillStyle="#fff"; x.font=F(700,1.15); x.fillText(nm,l+fs*0.8+bw,t+h*0.28); x.fillStyle="#C9CEDA"; x.font=F(500,0.95); x.fillText(s2,l+fs*0.8+bw,t+h*0.6);
+    for(let i=0;i<sh[1];i++){ x.beginPath(); x.arc(l+fs*0.8+bw+fs*0.3+i*fs*0.85,t+h*0.85,fs*0.24,0,Math.PI*2); x.fillStyle=i<sh[0]?"rgba(255,255,255,.75)":"rgba(255,255,255,.22)"; x.fill() } x.restore() }
   /* a two sent back: the engine's own blocks where it names its men (a.bj, the one the box credits), and before that about one miss in eight */
   /* on a break, now and then, the man with it throws it up to the rim for the one running with him (24 December 2026). Some of them are missed */
   const OOP_C=0.24;   /* caught this long before it is through the rim */
@@ -524,7 +530,7 @@ const HL_SPORT=(function(){
         ftOn=1+j;
         /* the whistle, before the first of them: the referee comes out to the table, fist up, shows what it was and points to the line; the game's clock waits */
         if(j===0&&pj<0.2&&pj*(1-tw)*G/na/n>Math.min(0.47,0.18*(1-tw)*G/na/n)&&typeof M3!=="undefined"&&M3.rec){ const st=m3Stop("ft|"+d.seg+"|"+pi+"|"+k,3900); if(st<0&&PLAY)m3Stop("fl|"+d.seg+"|"+pi+"|"+k,1700); /* and the men take their places while he settles */ if(st>=0){ ftOn=0; const z=pbSeed(d,pi,"fl"+k)%3; m3Hint({cut:"ref",sig:{k:["hold","block","pi"][z],pre:"fist",t:st,t0:1.0,t1:2.3,d2:home?-1:1,id:"ft"+d.seg+"|"+pi+"|"+k,a:a.late?"Foul to stop the clock":["Foul: on the arm","Foul: block","Foul: push"][z],b:`${nm||aT}, ${n===1?"one shot":n===2?"two shots":n===3?"three shots":n+" shots"}`,ink:kits[home?1:0].fill}}) } }
-        const ok=j<a.m; top=`${clk} · ${a.late?"Fouled to stop the clock: ":"Fouled: "}${nm||aT} at the line, ${n} shots${ftLine(aT,a.j)}`; end=pj>0.6?`${j+1} of ${n}: ${ok?"good":"no good"}`:"";
+        const ok=j<a.m; top=`${clk} · ${a.late?"Fouled to stop the clock: ":"Fouled: "}${nm||aT} at the line, ${n===1?"one shot":n+" shots"}${ftLine(aT,a.j)}`; if(nm&&W>=300)ftCard(x,W,H,String(nm).split(" ").slice(-1)[0],ftOf(aT,a.j),kits[home?0:1],[j+(pj>0.6?1:0),n]); end=pj>0.6?`${j+1} of ${n}: ${ok?"good":"no good"}`:"";
         if(ok&&pj>0.6){ if(home)hs+=1; else as+=1 } for(let z=0;z<j;z++)if(z<a.m){ if(home)hs+=1; else as+=1 } endInk=ok?kits[home?0:1].fill:null }
       else { // a shot: made, or missed and rebounded
         const sp=TW?TW.sp:spotOf(a,k); att=att.slice(); const me=a.who, e1=hlEase(Math.min(1,ph/0.4));

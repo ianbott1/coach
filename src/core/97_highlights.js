@@ -564,7 +564,7 @@ function tvAbb(t){ t=String(t||""); const pro=/^(NY|LA) ([A-Z])/.exec(t); if(pro
   if(L==="epl")return (/^(AFC|FC)$/.test(w[0])?w[1]:w[0]).slice(0,3).toUpperCase(); return w.length>1?w.map(x=>x[0]).join("").slice(0,3).toUpperCase():w[0].slice(0,3).toUpperCase() }
 /* the score bug, top left, as a broadcast has it: two colour chips, the abbreviations, the score, the clock */
 function hlBug(x,W,H,o){
-  if(typeof M3!=="undefined"&&M3.rec){ M3.bug=1; if(o.bk||o.clock)M3.bugL={g:o.home+"|"+o.away,clock:o.clock,bk:o.bk,t:HLK.now}; M3.hud.push(q=>hlBug(q,W,H,o)); return }
+  if(typeof M3!=="undefined"&&M3.rec){ M3.bug=1; if(o.bk||o.clock)M3.bugL={g:o.home+"|"+o.away,clock:o.clock,bk:o.bk,sc:[o.hs,o.as],t:HLK.now}; M3.hud.push(q=>hlBug(q,W,H,o)); return }
   if(o.fb&&HL_SPORT.headTick)HL_SPORT.headTick(o.fb); if(typeof voxScore==="function"){ if(o.fb&&o.fb.pos!=null)VOX.pos=o.fb.pos?o.away:o.home; voxScore(o) }
   const fs=Math.max(10,Math.round(W/44)), pad=fs*0.5, ab=tvAbb;
   x.save(); x.font=`700 ${fs}px 'Barlow Condensed',Impact,sans-serif`; x.textBaseline="middle";

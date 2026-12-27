@@ -41,15 +41,15 @@ Your own ratings as a manager (32). Swaps with the bench (16). Challenges (44), 
 - [ ] I8. Name tags land on each other ("IN TACKLE") and on the boards; a dark backing, one gives way
 - [x] I9. Stop and look round did nothing in pro basketball and soccer (M1)
 - [ ] I10. College football: the kickoff is mostly crowd; the draw has the backfield off the bottom edge
-- [ ] I11. Touchdown close-up: the scorer is alone; two or three teammates, then the beaten defender
-- [ ] I12. Draft night: the training-focus grid sits over the draft
+- [x] I11. Touchdown close-up: the scorer is alone; two or three teammates, then the beaten defender **DONE: three or four team-mates already reach him about a second after the still was taken; seen in both footballs.**
+- [x] I12. Draft night: the training-focus grid sits over the draft **DONE: folded, 770 pixels to 55, what is chosen on its face.**
 - [ ] I13. Basketball, both: eight in one clump on the bring-up, the referee walking into them, nine or ten in the lane, nobody in the corners; the tip with ten men on the center circle
 - [ ] I14. College basketball: one-and-one, possession arrow, a bench that stands
 - [ ] I15. Hockey: five knotted round the puck; the ice never marks; the puck and the tags small
 - [ ] I16. Soccer: camera lower and tighter; 12 in and 12 out in the first summer
-- [ ] I17. Call of the night: "a 82-70 win"; the replay should show what the call did
-- [ ] I18. Baseball: the pitcher walks into the camera while the pitch chart is up; "ATLANTA" breaks into specks close up; fielders are dots
-- [ ] I19. Season reel: say so when there is nothing to show
+- [x] I17. Call of the night: "a 82-70 win"; the replay should show what the call did **DONE: basketball shows the next shot by the side the call was about and says what came of it; a/an fixed earlier.**
+- [x] I18. Baseball: the pitcher walks into the camera while the pitch chart is up; "ATLANTA" breaks into specks close up; fielders are dots **DONE: the button trim stops for the lettering and the pitch chart stays on the picture; the close-up is a zoom, no pitcher comes within 7 m of the camera.**
+- [x] I19. Season reel: say so when there is nothing to show **DONE: a line at the end of the season when there is nothing to show.**
 - [ ] I20. The crowd: one still figure repeated (31, 58, 59, 67, 76, 86)
 - [ ] I21. Faces look like one head recolored
 - [ ] I22. College has no deadline-day drama: a transfer portal night
@@ -98,7 +98,7 @@ Your own ratings as a manager (32). Swaps with the bench (16). Challenges (44), 
 
 - [x] 37. Team page is too crowded with both offensive and defense, you should be able to toggle between them instead **DONE: Offense and Defense buttons; each side has the whole pitch, its own bench and its own book.**
 - [x] 38. In the defensive book I don't see any visuals which would be helpful to see like for the offense **DONE: the fronts your book leans on are drawn, man to man or zone, and run when tapped.**
-- [ ] 39. In penalties the referees pronounce "offense" wrong - the pronounce it like the offended version rather than the attaching version
+- [x] 39. In penalties the referees pronounce "offense" wrong - the pronounce it like the offended version rather than the attaching version **DONE: "Offense" re-recorded, 0.68 s with the stress on the first syllable.**
 - [x] 40. add a sound effect for when someone is sacked or makes a big hit **DONE: pads, the crack of the helmets and the ground on sacks and big hits.**
 - [ ] 41. Add hurdles to the game
 - [ ] 42. Running backs still sometimes look like they are walking up to the line of scrimmage with the ball
@@ -122,13 +122,13 @@ Your own ratings as a manager (32). Swaps with the bench (16). Challenges (44), 
 - [ ] 57. OVerall I think we could add a few more player celebrations on big shots.
 - [ ] 58. Same with blocks and steals there should be big cheers
 - [ ] 59. If a dunk or an alley oop goes in the crowd should get hype, if it misses the crowd should make noise like "oooooh"
-- [ ] 60. On free-throws, i want to be able to see someone's free throw percentage once they get to the line
+- [x] 60. On free-throws, i want to be able to see someone's free throw percentage once they get to the line **DONE: his percentage beside him while he is at the line, this season, last season or career, from the first game on.**
 - [ ] 61. Teams should manage the clock and use more of the shot clock when they are winning big or start to go fast if they are down a lot
 - [ ] 62. Heated moments should occasionally arise during games, usually players jawing at each other, on occasion benches clear like in the NBA and in those cases technical fouls can be issued
 - [x] 63. Players sometimes do swaps and substitutions when the ball is in bounds in real life that's not possible **DONE: about 14 changes a game came with the ball live or straight after a basket. They now come at a whistle: 0 left in 4 pro games, 3 in 4 college games.**
 - [ ] 64. I don't see timeouts built into the game engine at the moment
 - [ ] 65. Are all free throws just going straight in at the moment? Some should hit the rim and bounce in
-- [ ] 66. The game seems kind of low resolution right now hard to see the players faces not sure why
+- [x] 66. The game seems kind of low resolution right now hard to see the players faces not sure why **DONE: the picture dropped to a softer setting when the machine was busy and stopped coming back after four tries; it now keeps coming back.**
 
 ## Hockey
 
@@ -156,13 +156,13 @@ Your own ratings as a manager (32). Swaps with the bench (16). Challenges (44), 
 
 ## Baseball
 
-- [ ] 85. I feel like the right handed pitcher's neck still looks weird in their motion and they seem to be stepping slightly to the right rather than straight forward is that normal?
+- [x] 85. I feel like the right handed pitcher's neck still looks weird in their motion and they seem to be stepping slightly to the right rather than straight forward is that normal? **DONE: the step was straight to three degrees, but he stood 47 cm off centre, off the end of the rubber, and one delivery tipped 17 degrees the wrong way with the neck bent to match; both put right.**
 - [ ] 86. Crowd should make some noise after a walk even if more muted
 - [x] 87. I hit several home runs but it seemed to skip the celebration and showing the players rounding the bases with the crowd cheering. Was very anti-climactic. I suppose i am the away team but there should still be some acknowledgement **DONE: round first, a cut, home from third to the men at the plate, both sides, at every speed and in the highlights. At Fast and Very fast later half innings were being cut to half a second (this branch only, never released); fixed, and match-speed now watches later stretches.**
 - [x] 88. In the pitchers season stats that are showing in game showing ERA (and possibly WHIP) are more important than innings pitched **DONE: ERA first, then record and strikeouts.**
-- [ ] 89. It's hard to know the position of runners who are not in view on the bases and therefore whether they are going to make a single, double, triple or be waved in etc. Perhaps there's some way of showing that on the diamond even while showing the fielders? I think other games have this
+- [x] 89. It's hard to know the position of runners who are not in view on the bases and therefore whether they are going to make a single, double, triple or be waved in etc. Perhaps there's some way of showing that on the diamond even while showing the fielders? I think other games have this **DONE: a small diamond in the corner with every runner, the ball and the fielders.**
 - [x] 90. Sometimes the balls seems to bounce higher over time after a hit rather than bouncing lower in accordance with physics **DONE: each part of a ball's way started its bounce again at full height, so off the wall it hopped as high as when it landed (5 of 70 balls). One bounce after another, each half the last.**
-- [ ] 91. The crowd noise after a while becomes very repetitive with a weird horn and voice sound effect in the background. I'd change this
+- [x] 91. The crowd noise after a while becomes very repetitive with a weird horn and voice sound effect in the background. I'd change this **DONE: the horn was in a 4 second loop of the roar and a voice came round every 11 seconds; those moments are cut and the rest is dealt out in a bed that does not repeat for 46 seconds.**
 
 ## Sent while building, 27 December
 

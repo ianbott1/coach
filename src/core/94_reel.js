@@ -81,7 +81,7 @@ function reelYear(y){ const B=typeof S!=="undefined"&&S&&S.reel; const R=B&&[B.n
 function reelCan(){ return typeof hlCan==="function"&&hlCan()&&typeof m3Kind==="function"&&!!m3Kind()&&!m3Flat()&&(M3.ok!==false||!!M3.slowT) }
 function reelNo(n){ return ["no","one","two","three","four","five"][n]||String(n) }
 /* the card: up from the last whistle until the summer is over */
-function reelCard(){ try{ if(!SEA||SEA.phase!=="done"||REEL_UP||live&&!live.done||!reelCan())return ""; const R=reelYear(SEA.year); if(!R||R.team!==S.myTeam)return ""; const n=R.p.length, G=new Set(R.p.map(p=>p.at+p.o)).size;
+function reelCard(){ try{ if(!SEA||SEA.phase!=="done"||REEL_UP||live&&!live.done||!reelCan())return ""; const R=reelYear(SEA.year); if(!R||R.team!==S.myTeam)return S.off?"":`<div class="fnote" style="margin:8px 16px">No season reel this year. It is made of the big plays from your own matches you watch in 3D, and there were none to keep.</div>`; const n=R.p.length, G=new Set(R.p.map(p=>p.at+p.o)).size;
     return `<div class="reelcard"><div class="bkick">${R.y} &middot; ${esc(R.team)}</div><div class="reelh">Your season, in ${reelNo(n)} play${n===1?"":"s"}</div><div class="psub">${n===1?"One moment":`${reelNo(n)[0].toUpperCase()+reelNo(n).slice(1)} moments`} from ${G===1?"a match":`${reelNo(G)} matches`} you watched, in 3D, as you saw ${n===1?"it":"them"}.</div><button class="promo" data-reel="${R.y}">Watch the reel</button></div>` }catch(e){ return "" } }
 /* the season's row in your history */
 function reelBtn(y){ try{ return reelCan()&&!(live&&!live.done)&&reelYear(y)?`<button class="ycard" data-reel="${y}" title="Your best plays of ${y}" style="width:auto;padding:0 10px;font:600 12px/1 var(--cond)">Reel</button>`:"" }catch(e){ return "" } }

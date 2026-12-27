@@ -194,9 +194,11 @@ function attrTrainHTML(){
   const row=(gname,G)=>{ const cur=T[G.groups[0]]||"";
     return `<div style="margin:6px 0"><div class="fnote" style="margin-bottom:4px">${esc(gname)}</div><div class="subtabs" style="flex-wrap:wrap">${[["","Balanced"]].concat(G.keys.map(k=>[k,ATTRS.name[k]])).map(([k,l])=>
       `<button class="subtab" data-train="${esc(gname)}|${k}" aria-pressed="${cur===k}">${esc(l)}</button>`).join("")}</div></div>` };
-  return `<div class="card" style="padding:8px 12px;margin:8px 0"><div class="grouphead" style="margin-top:0">Training focus</div>
+  /* folded, with what is chosen on its face: a wall of it stood over the draft (Instinct, 27 December) */
+  const on=Object.keys(ATTRS.train).map(g=>[g,ATTRS.name[T[ATTRS.train[g].groups[0]]]]).filter(x=>x[1]);
+  return `<details class="card trainfold" style="padding:8px 12px;margin:8px 0" ontoggle="attrTrainHTML.open=this.open"${attrTrainHTML.open?" open":""}><summary class="grouphead" style="margin:0;cursor:pointer">Training focus: ${on.length?on.map(x=>esc(x[0]+", "+x[1])).join(" &middot; "):"balanced"}</summary>
     <div class="fnote">Where this ${OFFW()}'s development lands on your players. The focus takes half again its usual share of a gain and the rest a little less, so a player's rating moves as it would have: you choose what kind of player he grows into.</div>
-    ${Object.keys(ATTRS.train).map(g=>row(g,ATTRS.train[g])).join("")}</div>` }
+    ${Object.keys(ATTRS.train).map(g=>row(g,ATTRS.train[g])).join("")}</details>` }
 function attrTrainSet(gname,k){ const G=ATTRS.train[gname]; if(!G)return; S.train=Object.assign({},S.train||{}); G.groups.forEach(g=>{ if(k)S.train[g]=k; else delete S.train[g] }) }
 
 /* round 89 (engine 12): a computer club plays the plan its roster suits (Ian: computer clubs choose a plan for their
