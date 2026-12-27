@@ -6,7 +6,7 @@ The plan is `docs/PLAN-2026-12-26-night.md`. Branch `after-179`, worktree `.clau
 
 `after-179` is FROZEN: it is the Round 181 candidate waiting for Ian's push. Commit nothing more to it; new work goes on branch `after-181` in the same worktree.
 
-Next action: ragged shadow under the chin and ragged collars in a close-up (`97_men3d.js`, drawing only), then the football trench (docs/FEEDBACK-2026-12-25-round177.md, item 1 of "Next, in this order"). Round 181 is built from `b57e7fb2` (engine 60, all references recorded once, see ARCHITECTURE.md "Round 181"); its pages are at the root of `after-179`. New engine behaviour is gated on 61 from here. Known: `bb-real` seed 5, `bs-legs`.
+Next action: the football trench (docs/FEEDBACK-2026-12-25-round177.md, item 1 of "Next, in this order"). Round 181 is built from `b57e7fb2` (engine 60, all references recorded once, see ARCHITECTURE.md "Round 181"); its pages are at the root of `after-179`. New engine behaviour is gated on 61 from here. Known: `bb-real` seed 5, `bs-legs`.
 
 ## (done) THE PLAN FOR THE NIGHT OF 25 DECEMBER 2026, 22:30 on: EVERY SPORT MOVES LIKE THE REAL ONE
 
