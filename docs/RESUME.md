@@ -4,7 +4,7 @@
 
 The plan is `docs/PLAN-2026-12-26-night.md`. Branch `after-179`, worktree `.claude/worktrees/match-3d`. Commit there; push nothing until `origin/main` is `8579a244` (round 180), then push the branch as each piece is done; never main.
 
-Next action: line A step 0 then 1 (the contact ruler, football), and start line B step 1 (the offseason) with a helper in its own worktree. When a step is committed, change this line to the next one in each line and go on.
+Next action: contact is DONE in all sports (550d02b9, ddf16727 and the baseball commit after them; test/touch3d.js). Line A: the broadcast step (walk-outs with a line of history, the passer in frame until he throws), then the moment that proved your call, then film all seven. Line B: the offseason helper works on side branch `career-offseason`; merge it here when it returns, then the next career feature. When a step is committed, change this line and go on.
 
 ## (done) THE PLAN FOR THE NIGHT OF 25 DECEMBER 2026, 22:30 on: EVERY SPORT MOVES LIKE THE REAL ONE
 

@@ -535,7 +535,7 @@ const HL_SPORT=(function(){
       on.forEach((nm,i)=>{ if(!nm)return; if(i===i3){ const k=r0<g0?1+i3+leadAt(pt,1+i3):R3?1+i3+l0+Math.min(1-l0,bsGone(r0-g0,Sb.v)/BASE_M):bsRunK(1+i3,2+i3,g0,7.4,r0,l0); if(ok||r0<tBall+(R3?2.4:0.6))men.push({nm,p:along(k),sl:sld(r0,tArr)}) } else men.push({nm,p:along(i+1+leadAt(pt,i+1))}) });
       const nb=M3.rec?(d.pl.slice(C.i+1).find(v=>v&&v.t==="pa"&&v.s===q.s)||{}).nm:null; men.push({nm:nb,p:bx0(),isB:true,box:true});
       if(nb&&r0<Math.min(tThr-0.25,BS_WIND+0.43+0.22)){ batOn=true; batSec=[r0-BS_WIND-0.43,0]; if(c.phase!=="set")m3Hint({fly:[c.phase==="fly"?c.s:1,0.24,1.02,0]}) }
-      top=`${half} ${ordw(inn)} · ${outs} out`; { const tu=r0-Math.max(tArr,tBall)-0.12; if(tu>0&&tu<2)m3Hint({ump:{w:i3?"3b":"2b",k:ok?"safe":"out",t:tu,t0:0,t1:1.2}}) } if(r0>=Math.min(tArr,tBall)){ end=(ok?`Stolen base: ${sur(q.nm)}`:`Caught stealing: ${sur(q.nm)}`)+(i3?", third":""); endInk=ok?ink:dink; outs=q.outs }
+      top=`${half} ${ordw(inn)} · ${outs} out`; { const tu=r0-Math.max(tArr,tBall)-0.12; if(tu>0&&tu<2)m3Hint({ump:{w:i3?"3b":"2b",k:ok?"safe":"out",t:tu,t0:0,t1:1.2}}) } if(r0>=(M3.rec?Math.max(tArr,tBall)+0.4 /* when the umpire has called it, not before he is there */:Math.min(tArr,tBall))){ end=(ok?`Stolen base: ${sur(q.nm)}`:`Caught stealing: ${sur(q.nm)}`)+(i3?", third":""); endInk=ok?ink:dink; outs=q.outs }
     }else if(C.k==="wp"||C.k==="pb"){   /* the one that gets away: in the dirt or off the mitt to the screen, the catcher after it, the men up a base */
       const r0=pt-BS_DW, wp=C.k==="wp", sx=z&1?1:-1, c=cyc(pt,0,0.43), tP=BS_WIND+0.45, vR=7.6, post=q.post||[null,null,null], sc=(on||[]).find((nm,i)=>nm&&i===2&&post.indexOf(nm)<0), P0=[0.5+sx*(wp?0.75:0.15)/BS_MX,0.924];
       const l0=i=>leadAt(BS_DW+tP,i), tS=tP+0.3+(1-l0(3))*BASE_M/vR, Q=[0.5+sx*(sc?6.2:2.6)/BS_MX,0.9+(sc?8.6:9.4)/BS_MY], tG=sc?tS-0.4:tP+2.3, tH=tS+0.14, C0=F[1], HM=[0.5-sx*0.7/BS_MX,0.9025];
@@ -581,9 +581,9 @@ const HL_SPORT=(function(){
         const greet=(nm,p,t0)=>{ const i=gN++, G2=gAt(i), d2=bsM(p,G2), leave=tA+2+i*0.18; if(t>leave){ off(nm,G2,leave); return } const m2={nm,p:d2<0.05?G2:bsTo(p,G2,Math.min(d2,Math.max(0,t-t0)*2.6))}; if(t>tA-2.2&&bsM(m2.p,G2)<0.3)m2.greet=t-tA; men.push(m2) };
         G.run.forEach(R0=>{ const lead=0.2*Math.max(0,1-t/0.6);
           if(R0.hold){ men.push({nm:R0.nm,p:along(R0.from+(R0.tag?0:lead))}); return }
-          if(R0.dest===-1){ if(R0.tOut!=null&&t>R0.tOut+0.6){ off(R0.nm,along(R0.from+0.95),R0.tOut+0.6); return } men.push({nm:R0.nm,p:along(Math.min(R0.from+0.95,bsGoK(R0,R0.from+1,t)))}); return }
+          if(R0.dest===-1){ if(R0.tOut!=null&&t>R0.tOut+0.6){ off(R0.nm,along(R0.from+0.95),R0.tOut+0.6); return } men.push({nm:R0.nm,p:along(Math.min(R0.from+0.95,bsGoK(R0,R0.from+1,t))),sl:M3.rec&&R0.tOut!=null&&(a=>a<R0.tOut+0.75&&sld(t,a))(bsBaseAt(R0,R0.from+1))}); return }
           const k=bsGoK(R0,R0.dest,t); if(tA!=null&&k>=4){ greet(R0.nm,along(4),bsBaseAt(R0,4)); return } const tH=bsBaseAt(R0,4); if(M3.rec&&k>=4&&t>tH&&!q.sf){ /* through the plate and round to his dugout, slowing down */ const u=t-tH, e=1-Math.exp(-1.5*u), hx=(BASES[4][0]-BASES[3][0])*BS_MX, hy=(BASES[4][1]-BASES[3][1])*BS_MY, l=Math.hypot(hx,hy), w=bsTo(PLATE,[batS===0?0.633:0.367,0.87],1.9*(u-e/1.5)); men.push({nm:R0.nm,p:[w[0]+hx/l*4.8*e/BS_MX,w[1]+hy/l*4.8*e/BS_MY]}); return }
-          if(k>=4&&t>tH+0.8){ off(R0.nm,along(4),tH+0.8); return } men.push({nm:R0.nm,p:along(k,R0.dest),sl:R0.dest>R0.from&&(R0.dest===4?q.sf:R0.dest===3&&(strHash(R0.nm+z)&1)===0)&&sld(t,bsBaseAt(R0,R0.dest))}) });
+          if(k>=4&&t>tH+0.8){ off(R0.nm,along(4),tH+0.8); return } men.push({nm:R0.nm,p:along(k,R0.dest),sl:R0.dest>R0.from&&(R0.dest===4?q.sf:R0.dest===3&&!(M3.rec&&o==="out")&&(strHash(R0.nm+z)&1)===0)&&sld(t,bsBaseAt(R0,R0.dest))}) });
         if(tA!=null){ const nx=d.pl[C.i+1]; if(nx&&nx.t==="pa"&&nx.s===q.s&&nx.nm!==q.nm&&t>tA-6)greet(nx.nm,[0.5+gsd*11/BS_MX,0.9-1.5/BS_MY],tA-5.5);
           if(t>tA+2.1)off(q.nm,along(4),tA+2.1); else if(t>tA)men.push({nm:q.nm,p:along(4),isB:true,greet:t-tA,me:1}) }
         /* the run: once the ball is in, the picture goes to the plate for the last man home */
@@ -638,7 +638,7 @@ const HL_SPORT=(function(){
         const a0=-2.2, a1=0.35, ang=swing==null?a0:hlLerp(a0,a1,swing), L=r*2.9, hx=rx+r*0.6, hy=ry-r*0.25, ex=hx+Math.cos(ang)*L, ey=hy+Math.sin(ang)*L;
         x.save(); x.lineCap="round"; x.strokeStyle="rgba(0,0,0,.55)"; x.lineWidth=Math.max(3,r*0.5); x.beginPath(); x.moveTo(hx,hy); x.lineTo(ex,ey); x.stroke();
         x.strokeStyle="#D9B27A"; x.lineWidth=Math.max(2,r*0.34); x.beginPath(); x.moveTo(hx,hy); x.lineTo(ex,ey); x.stroke(); x.restore() }
-      if(m.nm)hlDot(x,rx,ry,r,ink,"rgba(0,0,0,.6)","",{num:noOf(m.nm),sub:sur(m.nm)}); m3Lid(); if(m.sl)m3Ev("slide","sl|"+d.seg+"|"+ci+"|"+m.nm); if(m.isB&&trot)m3CutTo(); if(m.greet!=null){ m3Pose(m.me?"greeted":"greet",m.greet); m3Hint({greet:batS===0?1:-1}) } if(m.box&&m.nm)m3Pose("bat",swing||0,batSec) });
+      if(m.nm)hlDot(x,rx,ry,r,ink,"rgba(0,0,0,.6)","",{num:noOf(m.nm),sub:sur(m.nm)}); m3Lid(); if(m.sl)m3Ev("slide","sl|"+d.seg+"|"+ci+"|"+m.nm+(q&&(q.dp||q.o==="out"&&!q.sf)?"|f":"")); if(m.isB&&trot)m3CutTo(); if(m.greet!=null){ m3Pose(m.me?"greeted":"greet",m.greet); m3Hint({greet:batS===0?1:-1}) } if(m.box&&m.nm)m3Pose("bat",swing||0,batSec) });
     /* round 114 (Ian: batter and pitcher cards): in the full match too, while the batter is in the box: his day so far and
        his season, and the pitcher's season. The same cards as the highlights' (bsCards). */
     if(C.k==="pa"&&q&&batOn&&q.nm&&W>=360){ const RW=(()=>{ try{ return bsRows(live) }catch(er){ return {} } })();
