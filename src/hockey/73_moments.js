@@ -10,9 +10,9 @@ function sportMoments(g,my,meHome){
   const last=D[D.length-1];
   if(g.winner===my&&last&&last.seg>=SEGS){
     const e=(last.ev||[]).filter(x=>x.k==="goal").slice(-1)[0];
-    if(!last.so&&e&&e.side===side){ const n=hkGoalNames(my,e).n;
-      out.push({k:"ot", h:"Overtime winner", who:n, l:`${esc(n)} ended it ${e.m-60>=1?e.m-60+" minute"+(e.m-60===1?"":"s"):"seconds"} into overtime.`}) }
-    else if(last.so)out.push({k:"so", h:"Shootout win", l:`Level after overtime, and won in the shootout.`}) }
+    if(!last.so&&e&&e.side===side){ const N=hkGoalNames(my,e), n=N.n;   /* the recap above has said who and when: this says how */
+      out.push({k:"ot", h:"Overtime winner", who:n, l:N.a?`${esc(N.a)}${N.a2?" and "+esc(N.a2):""} set it up for ${esc(n)}.`:`${esc(n)} did it alone.`}) }
+    else if(last.so)out.push({k:"so", h:"Shootout win", l:`Two points for you, and one for ${esc(g.home===my?g.away:g.home)}.`}) }
   return out;
 }
 /* how a game that went past sixty minutes was won, in one sentence with the score in it: the recap's first (core 96_moments, gameStory) */
@@ -21,4 +21,4 @@ function sportStoryLead(g,W,L,sc){
   if(last.so){ const n=Math.min(g.hp,g.ap); return {s:`Level at ${n}&ndash;${n} after overtime, ${esc(W)} took the shootout to win ${sc}${compPhrase(g)}.`} }
   const e=(last.ev||[]).filter(x=>x.k==="goal").slice(-1)[0]; if(!e||g[e.side]!==W)return null;
   const N=hkGoalNames(W,e), n=N.n; if(N.depth||!n||n==="a forward")return null;
-  const m=e.m-60; return {who:n, s:`${esc(n)} won it for ${esc(W)} ${sc}, ${m>=1?m+" minute"+(m===1?"":"s"):"seconds"} into overtime${compPhrase(g)}.`} }
+  const m=e.m-60; return {who:n, s:`${esc(n.split(" ").slice(-1)[0])} won it for ${esc(W)} ${sc}, ${m>=1?m+" minute"+(m===1?"":"s"):"seconds"} into overtime${compPhrase(g)}.`} }

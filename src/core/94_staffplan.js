@@ -335,7 +335,7 @@ function impactHTML(P){
   // the card says the plain line instead
   const crossed=P.some(q=>(q.reads||[]).some(r=>r.pick===c.pk&&r.right===false&&!r.unclear&&!r.fe));
   if(Math.abs(k)<=7||(k>0&&crossed)){   // no headline: one plain line, sized to the gap
-    const lead=Math.abs(k)<=3&&c.altv>=0.03?`${esc(c.h)}: ${pickWord(c)}, level with your assistant's call over many replays, but "${esc(c.alt)}" was the better option: about ${Math.round(c.altv*100)} more wins in 100.${repRates(c)} <span class="reprate">"${esc(c.alt)}" won ${c.wa}%.</span>`
+    const lead=Math.abs(k)<=3&&c.altv>=0.03?altSay(c)
       :Math.abs(k)<=3?`${esc(c.h)}: ${pickWord(c)}, and over many replays it was close either way &mdash; not graded, right or wrong.`   // the same footing as "a little better" (Muse)
       :`${esc(c.h)}: ${pickWord(c)}. Over many replays it was ${k>0?"a little better than":"a little worse than"} ${c.q!==undefined&&k<0?"the best option":"the assistant's"} &mdash; worth knowing, not worth a headline.${repRates(c)}`;
     return `<div class="impact quiet"><div class="impbody">${lead}</div>${restHTML}</div>`; }
@@ -352,6 +352,13 @@ function impactHTML(P){
     // the one same-luck replay's score is gone from the card: a 117-85 win "became a 103-116 loss" beside "a little less
     // often", and players stopped trusting the replays (Grokbot). Whether tonight turned on it stays in the headline.
 }
+/* your call and the assistant's came out level and a third was better: one sentence, the best first (Instinct, 25 December 2026: the card
+   said "level with your assistant's", then that another was "about 8 more wins in 100", then three percentages in two more sentences) */
+function altSay(c){
+  const me=/assistant/i.test(c.pick), h=esc(c.h), b=`"${esc(c.alt)}"`, d=typeof filmDef==="function"&&filmDef(c.def)?filmDef(c.def):c.def;
+  if(LEAGUE.draws||c.wa===undefined||c.wd===undefined||(!me&&c.wp===undefined))return `${h}: over many replays ${b} came out best, about ${Math.round(c.altv*100)} in 100 better than ${me?"your assistant's call":"yours"}.`;
+  return me?`${h}: ${b} won ${c.wa}% of the replays and your assistant's call ${c.wd}%.`
+    :`${h}: ${b} won ${c.wa}% of the replays, your "${esc(c.pick)}" ${c.wp}%${d===c.alt||d===c.pick?"":` and your assistant's call ${c.wd}%`}.` }
 /* the replays behind a verdict, option by option, as football's fourth downs show them (Instinct, round 15: basketball's
    grades had no comparison to inspect). Win shares where a game has a winner; soccer grades in points, so it doesn't. */
 function repRates(c){
