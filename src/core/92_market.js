@@ -342,6 +342,7 @@ function pxStaffOffers(t,P){
   try{
     const u=pxU(), L=pxLedger(t,Object.assign({},P||{},{offers:[]}));
     let left=L.B.two-L.kept; if(!(left>0.05))return [];
+    if(ENGINE_V>=61)return pxStaffBids(u,t,P,L);
     const typ=pxTyp(u,t), out=[];
     // what a program actually wants: a man better than its own typical starter, by the slot's worth
     const cands=Object.keys(L.ents).map(k=>L.ents[k]).filter(e=>e&&e.from!==t&&e.r>typ)
@@ -359,6 +360,21 @@ function pxStaffOffers(t,P){
     }
     return out;
   }catch(e){ return [] } }
+/* engine 61 (27 December 2026; Instinct: "all $7.5M of the plan's offers were a long shot"). Measured: the list above goes to the dearest men in the portal, every one of them at the
+   3% floor, and signed nobody in ten programs of ten, where the computer signed 8 for the same Alabama in the same window. So the staff bid where the computer would, had it the
+   program: the window is run once with nobody at the desk, and the men it bid on are taken by what they would add and how likely they are to come. An offer costs nothing unless he
+   signs, so they ask more men than they can take. Who signs is not looked at: the odds on the screen are all the staff know. */
+function pxStaffBids(u,t,P,L){
+  const rep=pxMarket(u,SEA.rec,{},true,null), R=(L.rep.rosters||{})[t]||[], F=(L.rep.fillP&&L.rep.fillP[t])||[], typ=pxTyp(u,t), want=[], out=[], spare=L.B.two-L.kept, Q={keep:(P&&P.keep)||{},offers:[]};
+  rep.ents.forEach(e=>{ if(e.from===t||!L.ents[e.key]||!e.bb.some(b=>b.t===t))return;
+    const D=R.filter(p=>p&&p.p===e.p&&(p.c||0)<3&&F.indexOf(p)<0).sort((a,b)=>b.r-a.r), st=D[0]?D[0].r:typ-9, bk=D[1]?D[1].r:typ-9, cs=e.r>st+1; if(!cs&&!(e.r>bk))return;
+    const gain=((POS[e.i]&&POS[e.i].w)||1)*(e.r-(cs?st:bk))*(cs?1:0.35), l0=Math.round((0.85+0.45*Math.max(0,Math.min(1,gain/2.2)))*20)/20; if(e.V*l0>spare)return;
+    /* how he looks beside the other bids, before the part that is his own (which nobody can see): enough to choose whom to ask about */
+    const b0=e.bb.find(b=>b.t===t).base, hi=Math.max(MK().reserve,...e.bb.filter(b=>b.t!==t).map(b=>b.base)); want.push([e,l0,gain,gain/(1+Math.exp((hi-b0-Math.log(1.5/l0))/(0.45*MK().noise)))]) });
+  /* the staff ask about eighteen. What is not spent is gone in the spring, so they go up to half as much again where that makes it an even fight */
+  want.sort((a,b)=>b[3]-a[3]||(a[0].key<b[0].key?-1:1)).slice(0,18).forEach(([e,l0,gain])=>{ let lv=0, c=0; for(const l of [l0,1.25,1.5]){ if(l<l0||l===lv||e.V*l>spare)continue; const x=pxChance(t,L.ents[e.key],l,Q); if(!lv||x>=0.35){ lv=l; c=x } if(c>=0.35)break }
+    if(lv)out.push([e.key,lv,gain*c]) });
+  return out.sort((a,b)=>b[2]-a[2]||(a[0]<b[0]?-1:1)).slice(0,12).map(o=>[o[0],o[1]]) }
 /* seeded once, when the offseason opens, so every existing read of P.offers sees it and the screen shows it */
 function pxSeedOffers(){
   try{

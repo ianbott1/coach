@@ -1,0 +1,8 @@
+/* What the staff's portal offers are worth: how likely each man is to come, and how much of the money rides on long shots.
+     DIST=<dir> node tools/measure/px-staff-offers.js <cfb|ncaab> <team,team,...> [seed] */
+const {load}=require('../../test/harness.js'), path=require('path'), D=process.env.DIST||path.join(__dirname,'..','..','dist'), lg=process.argv[2]||'cfb';
+const F=path.resolve(D,lg==='cfb'?'football-coach.html':'basketball-coach.html'); let all=[0,0,0], money=[0,0,0], exp=0, spent=0, two=0;
+for(const t of (process.argv[3]||'Alabama').split(',')){ const A=load({file:F,expose:['S','SEA','U','newDynasty','openOffseason','pxTeam','pxLedger','pxStaffOffers','pxChance','pxChanceWord','pxTyp','pxU','ENGINE_V','POS']});
+  A.newDynasty(t,+(process.argv[4]||7),'T'); let g=0; while(A.SEA.phase!=='done'&&g++<5000)A.SEA.advance(); A.openOffseason(); const P=A.S.off.picks, me=A.pxTeam(), L=A.pxLedger(me,P), o=P.offers||[]; const ch=o.map(([k,l])=>{ const e=L.ents[k], c=A.pxChance(me,e,l,P), i=c>=.65?0:c>=.35?1:2, m=e.V*l; all[i]++; money[i]+=m; exp+=c; spent+=m; return `${A.POS[e.i].p} ${e.r} ${Math.round(c*100)}% $${m.toFixed(2)}M` }); two+=L.B.two-L.kept;
+  console.log(me.padEnd(16),`own level ${A.pxTyp(A.pxU(),me).toFixed(0)}, spare $${(L.B.two-L.kept).toFixed(1)}M, ${Object.keys(L.ents).length} in the portal:`,ch.join(' | ')||'no offers') }
+console.log(`${lg}: offers likely/battle/long shot ${all.join('/')} | money ${money.map(m=>'$'+m.toFixed(1)+'M').join(' / ')} | men expected ${exp.toFixed(1)} of ${all[0]+all[1]+all[2]} | offered $${spent.toFixed(1)}M of $${two.toFixed(1)}M spare`);

@@ -72,17 +72,24 @@ function nflResignPlan(R,cap){
   const exp=[], keep={}; let pay=0; RESIGN_WHY={};
   R.forEach((p,i)=>{if(!p)return;
     if(p.k.yrs<=1)exp.push(i); else pay+=p.k.sal});
-  exp.sort((a,b)=>R[b].r-R[a].r).forEach(i=>{
+  const E61=ENGINE_V>=61, m=[[0,0],[0,0]]; let bS=62, bB=60, spare=ROOKIE_ROOM;
+  /* engine 61 (27 December 2026; Grokbot and Instinct: the plan lets the starters go). The bars were one height for all seven divisions, so from League Two down no club kept anybody, and the
+     men on one-year deals who filled the gaps went a year later: by a third summer League Two kept 25% of its minutes, where real clubs keep 57% (Championship 69%, League One 65%, Premier League
+     87%: Press Association, 29 July 2022). Now a man is judged against his own club: as good as its usual starter, or as its usual reserve, and never held to more than the old bar. The first
+     team is seen to before the bench, and what is held back for the academy is in proportion to the budget (£2M was more than a sixth-tier club has) */
+  if(E61){ R.forEach((p,i)=>{ if(p){ const x=m[scIsStarter(R,i)?0:1]; x[0]+=p.r; x[1]++ } });
+    bS=Math.min(62,m[0][0]/Math.max(1,m[0][1])); bB=Math.min(60,m[1][0]/Math.max(1,m[1][1])); spare=Math.min(ROOKIE_ROOM,cap*0.03) }
+  exp.sort((a,b)=>(E61?scIsStarter(R,b)-scIsStarter(R,a):0)||R[b].r-R[a].r).forEach(i=>{
     const p=R[i], ask=nflAsk(p.r,p.p,p.age+1);
     // teams keep their useful players (the pros' bar was 66 for a starter)
     const st=scIsStarter(R,i);   // round 117 (engine 30): a starter in the usual shape (11_deep); two deep, the first choice
-    const worth=(st?p.r>=62:p.r>=60&&ask<=12)&&vetOK(p);
-    keep[i]=worth&&pay+ask<=cap-ROOKIE_ROOM;
+    const worth=(st?p.r>=bS:p.r>=bB&&ask<=12)&&vetOK(p);
+    keep[i]=worth&&pay+ask<=cap-spare;
     // why, from the same rule (the screen's reason used to be a fixed string)
     RESIGN_WHY[i]=keep[i]?(st?"a starter worth what he's asking":"useful depth at a fair price")
       :!vetOK(p)?`his age: ${p.age+1} next season`
-      :st&&p.r<62?`rated ${p.r}: below what the staff want in a starter`
-      :!st&&p.r<60?`rated ${p.r}: not enough to keep as a backup`
+      :st&&p.r<bS?`rated ${p.r}: below what the staff want in a starter`
+      :!st&&p.r<bB?`rated ${p.r}: not enough to keep as a backup`
       :!st&&ask>12?`asking ${money2(ask)}: too much for a backup`
       :`no room under the wage budget for his ${money2(ask)} ask`;           // within the club's budget
     if(keep[i])pay+=ask;
