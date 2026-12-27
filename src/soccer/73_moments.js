@@ -2,7 +2,7 @@
    same ones the run of play and the box score name. */
 function sportMoments(g,my,meHome){
   const out=[], side=meHome?"home":"away", D=g.drives||[];   // extra time before penalties has real goals too
-  const goals=[]; D.forEach(d=>(d.ev||[]).forEach(e=>{ if(e.k==="goal")goals.push(e) }));
+  const goals=[], inX=new Set(); /* scored in extra time, which a league match has none of (Instinct: a 91st-minute goal called an "Extra-time winner") */ D.forEach(d=>(d.ev||[]).forEach(e=>{ if(e.k==="goal"){ goals.push(e); if(d.ot)inX.add(e) } }));
   // a hat-trick (or more): the scorer the log credits
   const by={}; goals.filter(e=>e.side===side).forEach(e=>{ const n=scGoalBy(my,e).n; if(!n||n==="a forward")return; (by[n]=by[n]||[]).push(e.m) });
   Object.keys(by).filter(n=>by[n].length>=3).forEach(n=>{ const m=by[n];
@@ -14,6 +14,6 @@ function sportMoments(g,my,meHome){
       if(lv&&e.side===side&&e.m>=85)win=e; else if(e.side!==side)win=null });
     const fin=meHome?h-a:a-h;
     if(win&&fin===1){ const n=scGoalBy(my,win).n;
-      out.push({k:"late", h:win.m>90?"Extra-time winner":"Late winner", who:n, l:`${esc(n)}, ${win.m}': ${esc(g.home===my?g.away:g.home)} had a point until then.`}) } }
+      out.push({k:"late", h:inX.has(win)?"Extra-time winner":win.m>90?"Stoppage-time winner":"Late winner", who:n, l:`${esc(n)}, ${win.m}': ${esc(g.home===my?g.away:g.home)} had a point until then.`}) } }
   return out;
 }

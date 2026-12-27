@@ -279,7 +279,7 @@ const TO_KEEP="Timeout, keep your setup", TO_SW="Timeout, switch to ";
 function timeoutCall(run,left,cur,T,cue,withDef,s){
   const defs=withDef?[["to",cur&&DEFENSES[cur]?TO_KEEP+" ("+DEFENSES[cur].l+")":"Timeout, settle them down"]].concat(Object.keys(DEFENSES).filter(d=>d!==cur).map(d=>["to:"+d,TO_SW+DEFENSES[d].l]))
     :[["to","Call a timeout"]];
-  return {k:"timeout",stage:s,h:`They're on a ${run[0]}-${run[1]} run`,
+  return {k:"timeout",stage:s,h:`They're on ${aN(run[0])} ${run[0]}-${run[1]} run`,
     b:withDef?`Stop it with a timeout, and change the defense while you're at it? You have ${left} left.`:`Stop it with a timeout? You have ${left} left.`,
     opts:defs.concat([["save",`No timeout: save it (${left} left)`],ASSIST]), left:left, run:run, out:BB_GD.timeouts,
     tell:{tpa:T.tpa,fga:T.fga,paint:T.paint,pnr:T.pnr,n:T.n}, best:bbRead(T), pearl:cue||bbRead(T), withDef:withDef};

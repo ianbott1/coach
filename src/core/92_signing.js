@@ -122,7 +122,7 @@ function signingRank(G){
   if(G.kind==="senior"){
     const best=G.men[0];                      /* already sorted by rating */
     if(best)queue.push([best.n,`The best of them, and the loudest cheer of the night.`]);
-    if(G.men[1]&&G.men[1].r>=60)queue.push([G.men[1].n,`A ${G.men[1].r}-rated man you will have to replace.`]);
+    if(G.men[1]&&G.men[1].r>=60)queue.push([G.men[1].n,`${aN(G.men[1].r,1)} ${G.men[1].r}-rated man you will have to replace.`]);
     const thin=G.men.length;
     if(thin>=6&&G.men[2])queue.push([G.men[2].n,`${nOf(thin,"man","men")} walk tonight. Next year is a rebuild.`]);
   }
@@ -167,6 +167,8 @@ function signingHTML(){
           ? `${nOf(G.men.length,"man","men")} in their final year, honoured before kickoff.`
           : mkt
           ? `${nOf(ins,"man","men")} in, ${outs} out.`
+          : fw
+          ? "A goodbye, whatever he decides."   /* it said "1 man signed. They are on the roster" (Instinct) */
           : `${nOf(G.men.length,"man","men")} signed. They are on the roster for ${G.y}.`)
        : `${nOf(left,"name")} still to come.`}</div></div>`;
   if(shown.length){

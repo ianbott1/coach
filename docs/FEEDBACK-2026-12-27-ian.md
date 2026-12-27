@@ -1,6 +1,6 @@
 # Ian's notes on round 182, 27 December 2026
 
-His words, numbered here so that commits and the order below can point at them. Muse's report of the same day (`Coach-3D-Review-2026-12-27-round182.pdf`) is folded in as M1 to M7.
+His words, numbered here so that commits and the order below can point at them. Muse's report of the same day (`Coach-3D-Review-2026-12-27-round182.pdf`) is folded in as M1 to M7, and Instinct's (`Coach_Games_round_182_review.pdf`) as I1 to I23.
 
 ## The order
 
@@ -8,6 +8,7 @@ His words, numbered here so that commits and the order below can point at them. 
 80 a penalty from nowhere. 52 the ball after a block. 77 the manager who was not shown. 71 Liverpool and the cups. 49 the last seconds in football. 17 full match before kick-off. 66 low resolution in basketball. 69 a power play with no foul seen.
 75 the corner taker facing the stands. 90 the ball bouncing higher. 45 punt cover stopping. 63 changes while the ball is live. 46 the holder's side. 48 the clock after an incompletion (check).
 M1 "stop and look round does not stop" and Escape's focus (on a machine with no graphics card: reproduce there). M3 soccer records the wrong call. M2 a panel ahead of the picture. M6 a reload that goes back.
+I1 is M2 with a case to reproduce; I2, I4, I17 wording; I3 a corner's defender on the taker, goal frames behind the boards, boards over each other, the hockey net; I6 the punt's line; I7 the camera past the near sideline.
 
 **B. Small and wanted.** 1, 4, 14, 72 wording out. 2, 3 the front page and the trailer. 5 to 11 your coach (ages, nationality, red hair, sunglasses, outfits, colors, hats). 13, 21 names that open. 18, 19, 35 the mascots. 23, 24 scores and tables.
 29, 30 the men's 3D photos. 37, 38 football's team page and defensive book. 39, 40 how the referee says offense, the sound of a hit. 60, 88 free-throw percentage, ERA and WHIP. 89 runners on the diamond. 34 the coaches' hands. 85 the pitcher's neck. 91 the crowd's loop.
@@ -19,7 +20,7 @@ Your own ratings as a manager (32). Swaps with the bench (16). Challenges (44), 
 
 ## Muse, round 182 (scores 6.5 to 7; no graphics card, no phone)
 
-- [ ] M1. Stop and look round must halt the match, its clock and the panels together; Escape from anywhere; the way back always on show
+- [x] M1. Stop and look round must halt the match, its clock and the panels together; Escape from anywhere; the way back always on show. DONE: `test/stop-any.js`
 - [ ] M2. Nothing on a panel before the picture has shown it; a resume never goes back
 - [ ] M3. The call recorded, graded and replayed is the call made: soccer can name the wrong one
 - [ ] M4. Tight end, guards and center in both footballs; EFL Trophy; hockey time on ice from shifts
@@ -27,6 +28,32 @@ Your own ratings as a manager (32). Swaps with the bench (16). Challenges (44), 
 - [ ] M6. A career's memories survive a reload exactly
 - [ ] M7. A picture good enough without a graphics card; full match and 3D easy to find before play; no blank first load
 
+
+## Instinct, round 182 (fresh 7.0 to 7.8, against round 177 7.2 to 8.0; software drawing, stills only: no motion, sound, phone)
+
+- [x] I1. The page never beats the picture: college football's top card had the field goal's 3 points while the picture said 0-0 and "field goal try" (Boise State at Oregon, Q1). Card, win chance and play list wait for the kick. DONE: the picture was drawn before the page let the score go, so it was a frame behind, seconds on a slow machine; `test/page-behind.js`
+- [x] I2. Soccer: a 91st-minute league goal is called an "Extra-time winner"
+- [ ] I3. Set pieces and grounds: a defender on top of the corner taker (9.15 m); spare goal frames behind soccer's far boards; pro football's boards over each other by the end zone; hockey's net reads as a flat white ladder
+- [x] I4. The farewell screen says "The home crowd stood for him" over "1 man signed. They are on the roster"
+- [ ] I5. General managers, summer meetings and the staff room use the same sentences in every sport ("you said no" word for word in three)
+- [ ] I6. Pro football's punt: one even file, no gunners, no protector
+- [ ] I7. Pro football's camera looks past the near sideline into a blank band
+- [ ] I8. Name tags land on each other ("IN TACKLE") and on the boards; a dark backing, one gives way
+- [x] I9. Stop and look round did nothing in pro basketball and soccer (M1)
+- [ ] I10. College football: the kickoff is mostly crowd; the draw has the backfield off the bottom edge
+- [ ] I11. Touchdown close-up: the scorer is alone; two or three teammates, then the beaten defender
+- [ ] I12. Draft night: the training-focus grid sits over the draft
+- [ ] I13. Basketball, both: eight in one clump on the bring-up, the referee walking into them, nine or ten in the lane, nobody in the corners; the tip with ten men on the center circle
+- [ ] I14. College basketball: one-and-one, possession arrow, a bench that stands
+- [ ] I15. Hockey: five knotted round the puck; the ice never marks; the puck and the tags small
+- [ ] I16. Soccer: camera lower and tighter; 12 in and 12 out in the first summer
+- [ ] I17. Call of the night: "a 82-70 win"; the replay should show what the call did
+- [ ] I18. Baseball: the pitcher walks into the camera while the pitch chart is up; "ATLANTA" breaks into specks close up; fielders are dots
+- [ ] I19. Season reel: say so when there is nothing to show
+- [ ] I20. The crowd: one still figure repeated (31, 58, 59, 67, 76, 86)
+- [ ] I21. Faces look like one head recolored
+- [ ] I22. College has no deadline-day drama: a transfer portal night
+- [ ] I23. Bigger ideas: rivalry week, signing day live, two-minute drill (28, 49), Selection Sunday, senior night, goal horn, playoff grudges, derby day, final-day table, walk-offs, mound visits; a legacy page across sports; a Sunday wrap; send a clip
 
 ## Overall
 

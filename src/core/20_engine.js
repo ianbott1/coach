@@ -32,6 +32,8 @@ function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a
    Seasons begun from Nov 2026 (schedV 2) draw each game's jitter once and sort on that; a season
    already under way keeps the old draw, which is what it has been getting nearly every time. */
 /* "1 goal", "2 goals": a count and its word ("1 GOALS, 1 ASSISTS": Grokbot) */
+/* "an 8-0 run", "an 82-70 win" (Instinct: "a 82-70 win") */
+function aN(n,up){ const e=/^(8|11|18)$|^8\d$/.test(String(Math.round(+n))); return up?(e?"An":"A"):(e?"an":"a") }
 function nOf(n,w,ws){ return n+" "+(+String(n).replace(/,/g,"")===1?w:(ws||w+"s")) }
 let SCHED_V=1;
 /* round 71: the engine's version for a season, kept in the universe (u.engV) so a season begun on an older engine replays

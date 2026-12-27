@@ -276,7 +276,7 @@ function hlStopped(){ return typeof live!=="undefined"&&!!live&&!live.done&&!!li
 function hlRest(){ const c=HL.cur; return mWait((c?Math.max(0,c.dur-(mNow()-HL.t0)):0)+(HL.clips||[]).reduce((a,x)=>a+x.dur+250,0)+250) }
 function hlFrame(){
   const c=HL.cur; if(!c)return; { const n=mNow(), z=hlStopped(); if(z&&HL.stopAt)HL.t0+=n-HL.stopAt; HL.stopAt=z?n:0 } const t0=Math.min(1,(mNow()-HL.t0)/c.dur), t=c.life?hlLifeT(c,t0):t0;
-  hlDraw(c,t); if(typeof m3Cue==="function"&&(hlBig(c)||hlNear(c)))m3Cue(c,t>=(c.reveal!=null?c.reveal:HL_SPORT.reveal),t>=0.965);
+  const RH=typeof M3!=="undefined"&&M3.rp;   /* the match is held (a replay, a stop): nothing is let go until it runs again */
   // the score on the page changes as the ball goes in, in the last clip of the stretch (round 67: Ian, "see the score
   // change as you cross the touchdown line"); earlier clips' goals show in the clip's own score bug
   // round 70: with clips still to come, a goal moves the held score on by one (c.after), so it ticks up as they go in
@@ -284,9 +284,13 @@ function hlFrame(){
   // round 72: a clip that has shown a score says so, and the full-screen flash after it stays away: it covered the rows
   // just as they changed, a second "GOAL!" over the one the clip had shown (Instinct: "harder to read")
   if(rv!=null&&t>=rv&&(c.after||c.scores))HL.scored=true;
-  if(rv!=null&&t>=rv&&typeof live!=="undefined"&&live&&live.hold){
+  if(!RH&&rv!=null&&t>=rv&&typeof live!=="undefined"&&live&&live.hold){
     if(!HL.clips.length&&!live.finishing){ if(c.after&&!c._ticked&&HL_SPORT.sound){ c._ticked=1; try{ if(HL_SPORT.sound(c))HL.sounded=true }catch(e){} } hlRelease() }
     else if(c.after&&!c._ticked){ c._ticked=1; live.hold.h=c.after[0]; live.hold.a=c.after[1]; if(HL_SPORT.sound){ try{ if(HL_SPORT.sound(c))HL.sounded=true }catch(e){} } if(typeof render==="function")render() } }
+  /* the picture is drawn after the page has let the score go, so both change on the same frame: drawn before it, the picture's own score was a frame behind the page's, which on a slow
+     machine is a second or more (Instinct, 27 December 2026: "the card said 3, the picture said 0-0 and field goal try") */
+  if(HL.cur!==c)return;
+  hlDraw(c,t); if(typeof m3Cue==="function"&&(hlBig(c)||hlNear(c)))m3Cue(c,t>=(c.reveal!=null?c.reveal:HL_SPORT.reveal),t>=0.965);
   if(t<1||(typeof M3!=="undefined"&&M3.rp&&M3.rp.c===c)){ hlNext("raf",hlFrame); return }   // a replay cued on the very last frame (a slow phone) still plays
   // a beat on the last frame, then the next clip
   // (in 3D the picture runs on through it: it stood still for a quarter of a second between every two plays, with a wipe stopped half way across)

@@ -319,7 +319,7 @@ function impactHTML(P){
   const c=C.reduce((a,x)=>Math.abs(callClarity(x))>Math.abs(callClarity(a))||(Math.abs(callClarity(x))===Math.abs(callClarity(a))&&callClarity(x)<callClarity(a))?x:a,C[0]), p=c.res;
   const out=(m,t)=>m>t?"win":m<t?(LEAGUE.draws?"defeat":"loss"):"draw";
   const res=out(p.mine,p.theirs), alt=out(c.cf.mine,c.cf.theirs);
-  const altLine=`a ${c.cf.mine}-${c.cf.theirs} ${alt}`;
+  const altLine=`${aN(c.cf.mine)} ${c.cf.mine}-${c.cf.theirs} ${alt}`;
   // the same scale as the graded call: within 3 points the same, 4 to 7 a little, beyond 7 clearly
   const avgOf=w=>w>0.07?"wins clearly more often than his":w>0.03?"wins a little more often than his"
     :w>=-0.03?"made little difference either way":w>=-0.07?"wins a little less often than his":"loses clearly more often than his";

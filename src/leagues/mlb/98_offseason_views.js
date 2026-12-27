@@ -347,6 +347,6 @@ function lotteryHTML(my){
     const order=dnOrder(), pct=i=>(LOTTERY_ODDS[i]/10).toFixed(LOTTERY_ODDS[i]%10?1:0);
     const mi=lot.indexOf(my), mp=order.indexOf(my)+1;
     const mine=mi<0?"You made the postseason: your picks come after the lottery's eighteen.":
-      `You had the ${mi?ordinal(mi+1)+"-worst":"worst"} record: a ${pct(mi)}% chance at the first pick. You drew No. ${mp}${mp-1<mi?`, up ${mi-(mp-1)}`:mp-1>mi?`, down ${(mp-1)-mi}`:""} from where your record put you.`;
+      `You had the ${mi?ordinal(mi+1)+"-worst":"worst"} record: ${aN(pct(mi))} ${pct(mi)}% chance at the first pick. You drew No. ${mp}${mp-1<mi?`, up ${mi-(mp-1)}`:mp-1>mi?`, down ${(mp-1)-mi}`:""} from where your record put you.`;
     return `<div class="grouphead">The draft lottery</div><div class="note">${mine} The teams outside the postseason draw for the top six picks; the rest follow worst record first.</div>
       <div class="lotto">${lot.map((t,i)=>`<div class="lrow ${t===my?"me":""}"><span class="lseed">${ordinal(i+1)}</span><span class="lteam">${esc(t)}</span><span class="lodds">${pct(i)}%</span><span class="lpick">No. ${order.indexOf(t)+1}</span></div>`).join("")}</div>` }catch(e){ return "" } }

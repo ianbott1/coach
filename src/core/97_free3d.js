@@ -6,7 +6,11 @@ const M3FC={dn:new Map(),mv:0,pin:0,moved:0,said:0};
 /* the row the camera starts from is the one you were watching: no cut, it comes away from it and settles beside the play */
 function m3FreeSeed(R,quick){ const e=M3.eye||[0,8,30], a=M3.atL||[0,1,0], d=m3Sub(e,a), D=Math.max(1.5,Math.hypot(...d)), K=m3Kind(), f0=M3.fovL||30, fv=38, all={basketball:9,hockey:11,soccer:13,football:14,baseball:14}[K]||12, d1=m3ck(D*Math.tan(f0*Math.PI/360)/Math.tan(fv*Math.PI/360),2.2,all);
   R.fr={az:Math.atan2(d[0],d[2]),el:Math.asin(m3ck(d[1]/D,-0.2,1)),d:D,fv:f0,at:a.slice(),tg:"ball",w:null,az1:0,el1:0,d1,fv1:fv,last:0,t0:Date.now()}; const F=R.fr; F.d0=all; F.az1=F.az+(quick?0:0.62*(d[0]*(d[2]<0?-1:1)>0?-1:1)); F.el1=quick?F.el:m3ck(F.el,0.1,0.3); if(quick){ F.d1=d1; F.at1=a.slice(); F.tg=null } return F }
-function m3FreeOn(){ if(!m3CanReplay()||!m3Replay())return false; const R=M3.rp; R.fz=1; R.rate=0; R.hand=1; R.T=R.b; R.view="free"; M3.wipe=0; m3FreeSeed(R); hlViewSw(); m3FreeBind(); return true }
+/* It stops, whatever is on (27 December 2026, Muse: "stop does not stop most of the time"): asked for in the line-ups, or on a slow machine in the first seconds after a cut, there was no replay to be
+   had, the button did nothing and the match went on. One picture is enough to stand on; with none, the match is paused as the Pause button does it.
+   A hold the match was already in (a faceoff being set, a break) waits under it and goes on from where it was; a replay the match was showing by itself gives way */
+function m3FreeOn(){ const R0=M3.rp; if(R0&&!R0.man){ if(R0.stop)M3.rp=null; else m3HoldEnd(true) } const was=R0&&R0.stop?R0:null;
+  if(!m3Replay(1)){ if(was&&!M3.rp)M3.rp=was; const L=typeof live!=="undefined"?live:null; if(L&&!L.done&&!L.paused&&!L.ask){ const e=document.getElementById("wpause"); if(e&&e.onclick)e.onclick() } return !!(L&&L.paused) } const R=M3.rp; R.was=was; R.fz=1; R.rate=0; R.hand=1; R.T=R.b; R.view="free"; M3.wipe=0; m3FreeSeed(R); hlViewSw(); m3FreeBind(); return true }
 /* how far back the camera may stand: inside the ground, and over the first rows only once it is above them */
 function m3FreeRoom(K,C,x,y,z){ const up=Math.max(0,y-1.6)*1.5; if(K==="baseball"){ const o=13+up*0.8; return z<o&&Math.abs(x)-Math.max(0,-z)<o&&Math.hypot(x,z)<104+up }
   return Math.abs(x)<C.len/2+C.stand[0]*0.72+up&&Math.abs(z)<C.wid/2+C.stand[1]*0.72+up }

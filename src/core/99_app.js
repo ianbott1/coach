@@ -4853,7 +4853,7 @@ function digestIncidents(){
     else if(was[o.l]===undefined&&o.re0!==undefined)out.push(`The board re-aimed: ${esc(o.l)}.`) }) }catch(e){}
   if(typeof clinchDigest==="function")out.unshift(...clinchDigest(my,F.from,F.to));   // soccer: a title, promotion or relegation settled
   // the run you're on, and the table
-  const st=streakOf(my); if(st.n>=3)out.push(st.won?`On a ${st.n}-game winning run.`:`${st.n} defeats in a row.`);
+  const st=streakOf(my); if(st.n>=3)out.push(st.won?`On ${aN(st.n)} ${st.n}-game winning run.`:`${st.n} defeats in a row.`);
   const p0=F.snap&&F.snap.pos, p1=(()=>{ try{ return LEAGUE.position?LEAGUE.position(my):standRank(my) }catch(e){ return null } })();
   if(p0&&p1&&p0!==p1)out.push(`${p1<p0?"Up":"Down"} from ${ordinal(p0)} to ${ordinal(p1)} in ${esc(typeof divThe==="function"?divThe(CONF[my]):LEAGUE.conf.names[CONF[my]]||"the group")}.`);
   return out.length?`<div class="dinc"><div class="dinch">What happened</div>${out.slice(0,8).map(x=>`<div class="dincl">${x}</div>`).join("")}</div>`:"";

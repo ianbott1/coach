@@ -63,7 +63,7 @@ function rowsOf(g,drives){
     const lab=segClock(d.seg);
     (d.ev||[]).filter(shown).forEach(e=>{ const t=bbEventText(g,e,d); rows.push({m:lab,team:t.team,tag:t.tag,text:t.text,h:d.sh,a:d.sa,cue:t.cue}) });
     const run=Math.abs(d.h-d.a)>=8, tm=d.h>=d.a?g.home:g.away;
-    rows.push({m:lab,team:run?tm:"",tag:run?"RUN":"",text:run?`a ${Math.max(d.h,d.a)}-${Math.min(d.h,d.a)} stretch`:`${d.h}-${d.a} stretch, ${g.home} first`,h:d.sh,a:d.sa,seg:true,run:run});
+    rows.push({m:lab,team:run?tm:"",tag:run?"RUN":"",text:run?`${aN(Math.max(d.h,d.a))} ${Math.max(d.h,d.a)}-${Math.min(d.h,d.a)} stretch`:`${d.h}-${d.a} stretch, ${g.home} first`,h:d.sh,a:d.sa,seg:true,run:run});
   });
   return rows;
 }

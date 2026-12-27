@@ -746,7 +746,7 @@ function fourthDownCall(stall, togo, offElo, defElo){
   const fd = fourthAnd(togo,stall,true);
   if (stall >= 62) {
     return {k:"fourth", h:`${fd} at ${where}`,
-      b:`A ${dist}-yard attempt from here, or keep the drive alive.`,
+      b:`${aN(dist,1)} ${dist}-yard attempt from here, or keep the drive alive.`,
       opts:[["go",`Go for it \u00b7 ${gp}% to convert`],
             ["kick",`Kick it \u00b7 ${dist} yds \u00b7 ${fp}% to make`],
             // a pooch punt from their 35 or further out; inside it a punt is a touchback (a tester: offered at their 24)
@@ -756,7 +756,7 @@ function fourthDownCall(stall, togo, offElo, defElo){
     return {k:"fourth", h:`${fd} at ${where}`,
       // too far to kick, and it says so (Grokbot: "72 yards is a long way for the kicker", and Go or Punt
       // with no word on why there was no kick)
-      b:`Too far to kick: it would be a ${dist}-yard try. Go for it, or punt and flip the field.`,
+      b:`Too far to kick: it would be ${aN(dist)} ${dist}-yard try. Go for it, or punt and flip the field.`,
       opts:[["go",`Go for it \u00b7 ${gp}% to convert`],["punt","Punt it away"]]};
   }
   // fourth and short in your own half: the call coaches are second-guessed on most (added Nov 2026)

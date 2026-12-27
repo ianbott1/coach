@@ -266,7 +266,7 @@ function offseasonScreen(){
     h+=`<div class="cand ${S.off.move==="retire"?'on':''}" data-job="retire">
       <div class="candtop"><div><div class="fname">Retire</div>
       <div class="fnote">End your career here</div></div></div>
-      <div class="cdesc">Walk away with a ${C.w}-${C.l} record and ${C.titles}
+      <div class="cdesc">Walk away with ${aN(C.w)} ${C.w}-${C.l} record and ${C.titles}
         championship${C.titles===1?"":"s"}.</div></div>`;
   }else if(S.off.poach.length){
     h+=`<div class="grouphead">1. You have offers</div>`;

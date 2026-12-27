@@ -230,7 +230,7 @@ function filmRoomHTML(){
 function storyRowLine(st){
   if(!st)return ""; const out=[];
   if(st.cb)out.push(`came back from ${st.cb.by} down ${st.cb.ha} ${esc(st.cb.opp)}${st.cb.wk?" ("+esc(st.cb.wk)+")":""}`);
-  if(st.cl)out.push(`let ${/^(8|11|18)$|^8\d$/.test(String(st.cl.by))?"an":"a"} ${st.cl.by}-point lead go ${st.cl.ha} ${esc(st.cl.opp)}`);
+  if(st.cl)out.push(`let ${aN(st.cl.by)} ${st.cl.by}-point lead go ${st.cl.ha} ${esc(st.cl.opp)}`);
   // the live chance's extremes: added to the same night's line, or a line of their own
   const same=(a,b)=>a&&b&&a.wk===b.wk&&a.opp===b.opp;
   if(st.cbw){ const t=`${Math.max(1,Math.round(st.cbw.lo*100))}% to win at one point`; if(same(st.cb,st.cbw))out[0]+=` (${t})`; else out.push(`won from ${t.replace(" to win at one point","")} ${st.cbw.ha} ${esc(st.cbw.opp)}`) }
