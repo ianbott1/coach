@@ -36,7 +36,7 @@ Your own ratings as a manager (32). Swaps with the bench (16). Challenges (44), 
 - [ ] I3. Set pieces and grounds: a defender on top of the corner taker (9.15 m); spare goal frames behind soccer's far boards; pro football's boards over each other by the end zone; hockey's net reads as a flat white ladder
 - [x] I4. The farewell screen says "The home crowd stood for him" over "1 man signed. They are on the roster"
 - [ ] I5. General managers, summer meetings and the staff room use the same sentences in every sport ("you said no" word for word in three)
-- [ ] I6. Pro football's punt: one even file, no gunners, no protector
+- [x] I6. Pro football's punt: one even file, no gunners, no protector **DONE with 45.**
 - [ ] I7. Pro football's camera looks past the near sideline into a blank band
 - [ ] I8. Name tags land on each other ("IN TACKLE") and on the boards; a dark backing, one gives way
 - [x] I9. Stop and look round did nothing in pro basketball and soccer (M1)
@@ -61,13 +61,13 @@ Your own ratings as a manager (32). Swaps with the bench (16). Challenges (44), 
 - [x] 2. I wonder if the pick you game is really necessary given you can choose all the games at the top, but maybe it is and the cards look kind of cool. I just wonder whether the text of like "30 clubs and 162 games" looks like AI and could be removed
 - [x] 3. Perhaps between the games at the top and the cards we could embed the game trailer. I think that would be really cool
 - [x] 4. The "How to Play" part seems like AI slop. I'd probably get rid of this as unnecessary unless you could make it MUCH better and not seem like AI slop.
-- [ ] 5. In new career I think you should be able to be in your 20s or 70s+ as well
-- [ ] 6. You should be able to choose your nationality too
-- [ ] 7. I see kind of orange hair but it doesn't really look that red? What about red-heads?
-- [ ] 8. Glasses should probably add sunglasses too
-- [ ] 9. There should be more than just 3 outfits to choose from. Also the polo shirt doesn't really look like a polo right now the color is weird.
-- [ ] 10. There should be more color options for what you wear
-- [ ] 11. Is cap just yes/no? Don't some coaches wear things like beanies or other things? Feel there could be more customization here
+- [x] 5. In new career I think you should be able to be in your 20s or 70s+ as well **DONE: 20s to 80s, and age now shows in the face.**
+- [x] 6. You should be able to choose your nationality too **DONE: any country, with its flag on your card.**
+- [x] 7. I see kind of orange hair but it doesn't really look that red? What about red-heads? **DONE: a truer red, plus ginger, auburn and strawberry blond.**
+- [x] 8. Glasses should probably add sunglasses too **DONE: square and round sunglasses.**
+- [x] 9. There should be more than just 3 outfits to choose from. Also the polo shirt doesn't really look like a polo right now the color is weird. **DONE: ten outfits; the polo rebuilt (collar, buttons, one color).**
+- [x] 10. There should be more color options for what you wear **DONE: eighteen colors and club, for clothes and for the hat.**
+- [x] 11. Is cap just yes/no? Don't some coaches wear things like beanies or other things? Feel there could be more customization here **DONE: cap, visor, beanie, bobble hat, bucket hat, flat cap, trilby.**
 - [x] 12. In the season preview I see things like "undefined" pancakes, "undefined" sacks allowed. Just take out last season if it's a rookie
 - [x] 13. In the parts below this where it's like "How the AFC is pick or "Circle these" and "the Favorites" you should be able to click on all the team names". Same thing with Your Side you should be able to click the players
 - [x] 14. Take out "Each one met is worth reputation: the next job, and the board's patience." that's AI slop
@@ -163,3 +163,7 @@ Your own ratings as a manager (32). Swaps with the bench (16). Challenges (44), 
 - [ ] 89. It's hard to know the position of runners who are not in view on the bases and therefore whether they are going to make a single, double, triple or be waved in etc. Perhaps there's some way of showing that on the diamond even while showing the fielders? I think other games have this
 - [x] 90. Sometimes the balls seems to bounce higher over time after a hit rather than bouncing lower in accordance with physics **DONE: each part of a ball's way started its bounce again at full height, so off the wall it hopped as high as when it landed (5 of 70 balls). One bounce after another, each half the last.**
 - [ ] 91. The crowd noise after a while becomes very repetitive with a weird horn and voice sound effect in the background. I'd change this
+
+## Sent while building, 27 December
+
+- [x] "I don't really get the weird dots on the outfits either can we remove those" **DONE: the round badge is off every jacket, and the polo's buttons are its own color.**
