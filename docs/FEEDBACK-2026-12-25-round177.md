@@ -43,10 +43,10 @@ Soccer's and hockey's marks do not include anything below.
 - [x] Both M and G ask for engine 60 to be on next round
 
 ## Next, in this order
-- [ ] 1. The football trench: a horseshoe pocket, pads that meet and do not pass through, a tackle that is not one knot, a huddle with room in it (G, I, M)
+- [x] 1. The football trench: a horseshoe pocket, pads that meet and do not pass through, a tackle that is not one knot, a huddle with room in it (G, I, M) -> round 182; tackles meet their man at 3.6 yards (was 1.9), huddle 1.28 m apart (was 0.94), nobody runs through the umpire
 - [x] 2. The offseason as three meetings, not one long page (I): the man you might lose, the one you might sign, the one your assistant disagrees about. -> round 181; three or four come up in all seven games (`career-crosses.js`, `summer-meetings-phone.js`)
 - [ ] 2b. Soccer's plan re-signs starters first; the portal plan is not all long shots (I). Not yet measured
-- [ ] 3. Real movement in both basketball games (M, G, I: the lane crowds, the gait glides). Licensed data found: SkillCorner basketball, 10 games, MIT
+- [x] 3. Real movement in both basketball games (M, G, I: the lane crowds, the gait glides). Licensed data found: SkillCorner basketball, 10 games, MIT -> round 179: every trip follows one of 600 real possessions, defenders included (`src/basketball/71_real.js`, `test/bb-real.js`); this line had not been ticked
 - [ ] 4. Walk-outs that name the man, his position and one line of his history (I)
 - [ ] 5. Cameras: quarterback in frame until the throw, ball and defenders in frame as it comes up the floor (I, both seen just after his capture skipped, so check at normal speed); kicks framed on the sky, the High camera's green wedge (G)
 - [ ] 6. Names still plain text: signing day, the portal, farewell cards, hockey bench, soccer squad list (G)

@@ -4,9 +4,9 @@
 
 The plan is `docs/PLAN-2026-12-26-night.md`. Branch `after-179`, worktree `.claude/worktrees/match-3d`. Commit there; push nothing until `origin/main` is `8579a244` (round 180), then push the branch as each piece is done; never main.
 
-`after-179` is FROZEN: it is the Round 181 candidate waiting for Ian's push. Commit nothing more to it; new work goes on branch `after-181` in the same worktree.
+**Round 181 is LIVE** (27 December 2026, 08:22; `origin/main` = `f347dae8`, all eight pages compared with the tested ones). Work goes on branch `after-181` in the same worktree.
 
-Next action: the football trench (docs/FEEDBACK-2026-12-25-round177.md, item 1 of "Next, in this order"). Round 181 is built from `b57e7fb2` (engine 60, all references recorded once, see ARCHITECTURE.md "Round 181"); its pages are at the root of `after-179`. New engine behaviour is gated on 61 from here. Known: `bb-real` seed 5, `bs-legs`.
+Next action: walk-outs that name the man, his position and one line of his history (docs/FEEDBACK-2026-12-25-round177.md, item 4 of "Next, in this order"), then 5 (cameras) and 2b (measure soccer's re-sign plan and the portal plan). The football trench is done (round 182); basketball's real movement shipped in round 179. Round 181 is built from `b57e7fb2` (engine 60, all references recorded once, see ARCHITECTURE.md "Round 181"); its pages are at the root of `after-179`. New engine behaviour is gated on 61 from here. Known: `bb-real` seed 5, `bs-legs`.
 
 ## (done) THE PLAN FOR THE NIGHT OF 25 DECEMBER 2026, 22:30 on: EVERY SPORT MOVES LIKE THE REAL ONE
 
