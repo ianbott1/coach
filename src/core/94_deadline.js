@@ -102,14 +102,14 @@ function dlAnswer(id){ if(!dlOn())return false; const X=dlRead(); if(X.done)retu
 function dlWhen(s){ const D=(LEAGUE.dates||[])[s]; return SPORT.id==="football"?`in week ${s+1}`:D?`on ${D}`:"earlier this season" }
 function dlSay(c,d){ const p=dlGive(d), q=dlGets(d)[0], n=esc(p.n), g=esc(tdGrp(SEA.roster[S.myTeam].indexOf(p))), rec=recStr(c.t), s=dlSeat(d,false), v=dlHash("say"+c.t+c.gn)%2, sp=dlSpare(SEA.roster[S.myTeam].indexOf(p));
   const T=SEA.roster[c.t], out=T.map((x,i)=>i).filter(i=>T[i]&&i<POS.length&&tdGrp(i)===tdGrp(SEA.roster[S.myTeam].indexOf(p))&&tdHurt(c.t,i)&&T[i]!==q)[0];
-  const st=w=>s&&s.st?`${w} would start for us${s.o?`, ahead of ${esc(s.o.n)}`:""}.`:"", seat=st("He");
-  const lead=out!=null?`We're ${rec}, and ${esc(T[out].n)} is hurt.`:v?`We're ${rec}, and I want more at ${g}.`:`We're ${rec}. I can't leave ${g} the way it is.`;
-  if(c.k==="short")return `${lead} ${n} ${sp?`is sitting behind ${esc(sp.n)} with you. `:"is the man I want. "}${seat}`;
+  const st=w=>s&&s.st?`${w} would start for us${s.o?`, ahead of ${plSafe(c.t,s.o.n)}`:""}.`:"", seat=st("He");
+  const lead=out!=null?`We're ${rec}, and ${plSafe(c.t,T[out].n)} is hurt.`:v?`We're ${rec}, and I want more at ${g}.`:`We're ${rec}. I can't leave ${g} the way it is.`;
+  if(c.k==="short")return `${lead} ${n} ${sp?`is sitting behind ${plSafe(S.myTeam,sp.n)} with you. `:"is the man I want. "}${seat}`;
   if(c.k==="vet"&&q)return `We're ${rec}, and this isn't our year. ${esc(q.n)} is ${q.age}, and he can help somebody now. ${p.age<=25?`${n} is ${p.age}. He's the one I want${(dlNt()?d.pa.length:d.pk==="mine")?", and your first-round pick with him":""}.`:"I'm after picks."}`;
   if(c.k==="rival"&&c.by)return `I saw you put ${esc(c.by)} in for ${n} ${dlWhen(c.s)}. ${SEA.roster[S.myTeam].indexOf(p)<POS.length?"He's back in your side now, and I'd still like him. ":""}${seat||"I'd like him over here."}`;
   if(c.k==="again"&&c.s!=null)return `I rang about ${n} ${dlWhen(c.s)}${c.no?", and you said not now":" and got nowhere"}. I still want him.${seat?" "+seat:""}`;
   if(c.k==="build")return `We're ${rec}, so I'm looking past this season. ${n} is ${p.age}, and I want him here.`;
-  if(c.k==="cover"&&s&&!s.st&&s.o)return `We're ${rec}, and I want better cover at ${g}. ${n} would be behind ${esc(s.o.n)} here.`;
+  if(c.k==="cover"&&s&&!s.st&&s.o)return `We're ${rec}, and I want better cover at ${g}. ${n} would be behind ${plSafe(c.t,s.o.n)} here.`;
   return `${lead} ${st(n)||`${n} is the man I want.`}` }
 
 /* ---- the screen ---- */
@@ -127,8 +127,8 @@ function dlMan(t,p,mine){ const R=SEA.roster[t], i=R.indexOf(p), st=p.st2, pos=p
     ${k&&k.sal?`<div class="fnote">${mtMoney(k.sal)} a year, ${k.yrs<=1?"up this summer":`${k.yrs} years to run`}</div>`:""}${L?`<div class="fnote">${esc(L)}</div>`:""}</div></div>` }
 function dlPicks(d,mine){ const L=dlNt()?(mine?d.pa:d.pb).map(q=>esc(ntPickName(q))):d.pk===(mine?"mine":"theirs")?[`${mine?"Your":"Their"} first-round pick, #${d.pkSlot} on today's records`]:[]; return L.map(x=>`<div class="dlpk">${x}</div>`).join("") }
 /* what changes at your place, in words: who plays, who has to go to make room, the payroll */
-function dlHere(d){ const s=dlSeat(d,true), q=dlGets(d)[0], L=[]; if(q&&s)L.push(s.st?`${esc(q.n)} would start for you${s.o&&s.o!==dlGive(d)?`, ahead of ${esc(s.o.n)}`:""}.`:`${esc(q.n)} would be a backup for you${s.o?`, behind ${esc(s.o.n)}`:""}.`);
-  if(dlNt()){ if(d.XM.waived.length)L.push(`To make room you would waive ${d.XM.waived.map(p=>esc(p.n)).join(", ")}.`); if(d.XM.signed.length)L.push(`You would sign ${nOf(d.XM.signed.length,"player")} to the minimum to fill the roster.`); L.push(`Your payroll would be ${nbaMoney(d.payM)} (${esc(NBA_TIERW[nbaTier(d.payM)])}).`) }
+function dlHere(d){ const s=dlSeat(d,true), q=dlGets(d)[0], L=[]; if(q&&s)L.push(s.st?`${esc(q.n)} would start for you${s.o&&s.o!==dlGive(d)?`, ahead of ${plSafe(S.myTeam,s.o.n)}`:""}.`:`${esc(q.n)} would be a backup for you${s.o?`, behind ${plSafe(S.myTeam,s.o.n)}`:""}.`);
+  if(dlNt()){ if(d.XM.waived.length)L.push(`To make room you would waive ${d.XM.waived.map(p=>plSafe(S.myTeam,p.n)).join(", ")}.`); if(d.XM.signed.length)L.push(`You would sign ${nOf(d.XM.signed.length,"player")} to the minimum to fill the roster.`); L.push(`Your payroll would be ${nbaMoney(d.payM)} (${esc(NBA_TIERW[nbaTier(d.payM)])}).`) }
   return L.join(" ") }
 const DL_A={take:"You took it.",no:"You said no.",up:"He hung up.",left:"You put the phone down.",gone:"The deal fell through."};
 function dlLogHTML(X){ return X.log.map(e=>`<div class="planrow"><b>${esc(e.t)}</b> rang about ${esc(e.n)}. ${e.a==="take"?`You took it: ${e.q.map(esc).join(", ")||"a first-round pick"}${e.pk&&e.q.length?` ${e.pk==="mine"?"for him and your":"and their"} first-round pick`:""}${e.pk==="mine"?"":" for him"}.`:DL_A[e.a]}</div>`).join("") }

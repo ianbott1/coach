@@ -140,7 +140,7 @@ function signingRank(G){
     : `He is already your best ${esc(w.pos)}, by ${w.by}.`]));
   if(runPos){ const lastOfRun=G.men.filter(m=>m.p===runPos.p).slice(-1)[0];
     if(lastOfRun)queue.push([lastOfRun.n,`${nOf(runPos.n,esc(runPos.p))} ${G.kind==="free"?"among your signings":G.kind==="market"?"in one window":"in this class"}. That is a plan.`]) }
-  push.slice(0,2).forEach(w=>queue.push([w.n,`He pushes ${esc(w.who)} from day one.`]));
+  push.slice(0,2).forEach(w=>queue.push([w.n,`He pushes ${plSafe(G.team,w.who)} from day one.`]));
   const said={}; let said_n=0;
   queue.forEach(([n,line])=>{ if(said_n>=cap||said[n])return; said[n]=line; said_n++ });
   G._rank=said; return said;
@@ -172,7 +172,7 @@ function signingHTML(){
   if(shown.length){
     h+=`<div class="grouphead">${fw?"Into his last years":sen?"Called out tonight":mkt?"Business done":"Signed"}</div>`;
     h+=shown.map((m,k)=>`<div class="sgrow${k===G.at-1?" sgnew":""}${m.out?" sgout":""}">`
-      + `<div class="fmain"><div class="fname">${m.out?`<span class="sgtag">OUT</span> `:""}${m.out?esc(m.n):plSafe(G.team,m.n)} <span class="dpos">${esc(m.p)}</span></div>`
+      + `<div class="fmain"><div class="fname">${m.out?`<span class="sgtag">OUT</span> `:""}${m.out&&!fw?plSafe("",m.n):plSafe(G.team,m.n)} <span class="dpos">${esc(m.p)}</span></div>`
       + `<div class="fnote">${fw?`${m.age}, and ${m.r} overall`:sen?`${m.r} overall, final year`:m.out?"leaves the club":`scouts say ~${m.r}`}</div>${signingSay(G,k)}</div></div>`).join("");
   }
   if(!done){
@@ -186,6 +186,8 @@ function signingHTML(){
 function bindSigning(){
   try{
     const go=(f)=>{ f(); save(); render() };
+    /* round 183: the page returns before the shared binding, so a name here was drawn as a link and opened nothing */
+    document.querySelectorAll(".sgrow [data-player]").forEach(x=>x.onclick=e=>{ e.stopPropagation(); const k=x.dataset.player.split("|"); openPlayer(k[0],k.slice(1).join("|")) });
     document.querySelectorAll("[data-sgnext]").forEach(b=>b.onclick=()=>go(()=>signingAdvance(false)));
     document.querySelectorAll("[data-sgall]").forEach(b=>b.onclick=()=>go(()=>signingAdvance(true)));
     document.querySelectorAll("[data-sgdone]").forEach(b=>b.onclick=()=>go(()=>signingPlay()));

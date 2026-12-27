@@ -9,7 +9,7 @@ LEAGUE.reservesHTML=function(my,hurt){
   h+=POS.map((P,i)=>{ const c=R[BK(BK(i))], b=R[BK(i)]; if(!c)return `<div class="depth"><div class="dpos">${esc(P.p)}</div><div class="dbody"><div class="fnote">Nobody: an injury here goes to a walk-on.</div></div></div>`;
     return `<div class="depth"><div class="dpos">${esc(P.p)}</div><div class="dbody"><div class="prow2 bk">
       <div class="pmain"><div class="pname sm">${plLink(my,c.n)}${natTag(c.n)}${hurt&&hurt[BK(BK(i))]?` <span class="outtag">OUT</span>`:""}</div>
-        <div class="psub">${c.p!==P.p?esc(c.p)+" playing "+esc(P.p)+" &middot; ":""}age ${c.age} &middot; ${c.pot>c.r?"ceiling "+c.pot:"at ceiling"} &middot; ${nbaMoney(c.k.sal)}${b?` &middot; ${b.r-c.r>0?(b.r-c.r)+" behind "+esc(b.n):b.r===c.r?"even with "+esc(b.n):"ahead of "+esc(b.n)}`:""}</div></div>
+        <div class="psub">${c.p!==P.p?esc(c.p)+" playing "+esc(P.p)+" &middot; ":""}age ${c.age} &middot; ${c.pot>c.r?"ceiling "+c.pot:"at ceiling"} &middot; ${nbaMoney(c.k.sal)}${b?` &middot; ${b.r-c.r>0?(b.r-c.r)+" behind "+plSafe(S.myTeam,b.n):b.r===c.r?"even with "+plSafe(S.myTeam,b.n):"ahead of "+plSafe(S.myTeam,b.n)}`:""}</div></div>
       ${b?`<button class="promo" data-promo="${BK(i)}">Move up</button>`:""}<span class="prate sm">${c.r}</span></div></div></div>` }).join("");
   return h };
 /* the cap sheet in a line, on every club's card: payroll against the cap, the tax line and the aprons */

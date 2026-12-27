@@ -7,7 +7,7 @@ LEAGUE.reservesHTML=function(my,hurt){
   h+=POS.map((P,i)=>{ const j=i+2*POS.length, c=R[j], b=R[BK(i)]; if(!c)return "";
     return `<div class="depth"><div class="dpos">${esc(P.p)}</div><div class="dbody"><div class="prow2 bk">
       <div class="pmain"><div class="pname sm">${plLink(my,c.n)}${natTag(c.n)}${hurt&&hurt[j]?` <span class="outtag">OUT</span>`:""}</div>
-        <div class="psub">${esc(CL[c.c]||"")} &middot; ${c.pot>c.r?"ceiling "+c.pot:"at ceiling"}${b?` &middot; ${b.r-c.r>0?(b.r-c.r)+" behind "+esc(b.n):b.r===c.r?"even with "+esc(b.n):"ahead of "+esc(b.n)}`:""}</div></div>
+        <div class="psub">${esc(CL[c.c]||"")} &middot; ${c.pot>c.r?"ceiling "+c.pot:"at ceiling"}${b?` &middot; ${b.r-c.r>0?(b.r-c.r)+" behind "+plSafe(S.myTeam,b.n):b.r===c.r?"even with "+plSafe(S.myTeam,b.n):"ahead of "+plSafe(S.myTeam,b.n)}`:""}</div></div>
       ${b?`<button class="promo" data-promo="${BK(i)}">Move up</button>`:""}<span class="prate sm">${c.r}</span></div>
       ${c.st2&&c.st2.g?`<div class="sline2 bk">${esc(statLine(P.p,c.st2))}</div>`:""}</div></div>` }).join("");
   return h };

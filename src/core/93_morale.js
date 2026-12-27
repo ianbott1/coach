@@ -423,7 +423,7 @@ function talkWho(n){ const R=SEA.roster[S.myTeam]||[], i=R.findIndex(p=>p&&p.n==
 function traitLine(p){ const w=traitWords(p); return w.length?w.join(", "):"nothing out of the ordinary" }
 /* what's being asked, in words: the man, his situation, his character (the evidence; never the answer) */
 function talkText(T){
-  const A=T.n?talkWho(T.n):null, B=T.n2?talkWho(T.n2):null, p=A&&A.p, nm=x=>esc(x||"");
+  const A=T.n?talkWho(T.n):null, B=T.n2?talkWho(T.n2):null, p=A&&A.p, nm=x=>plSafe(S.myTeam,x||"");
   const who=A?`${nm(T.n)} (${esc(A.pos)}, ${p.r})`:"", ch=p?` He's ${esc(traitLine(p))}.`:"", college=pplCollege();
   /* round 146: a pending conversation names a man, and he can LEAVE before it is answered: a trade empties his
      roster slot, talkWho then returns null, and the branches below read moWord(p.mo), p.c and ageOf(p) on it.

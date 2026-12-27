@@ -3908,7 +3908,7 @@ function newsBlock(wi){
   const games=best.length?`<div class="grouphead">Games of the ${LEAGUE.text.week||"week"}</div><div style="display:flex;flex-direction:column;gap:6px">${best.map(({g})=>`<div class="news" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div class="nh">${esc(g.away)} ${g.ap}&ndash;${g.hp} ${esc(g.home)}${g.ot?(LEAGUE.draws?" (ET)":" (OT)"):""}</div><div style="display:flex;gap:6px;flex:0 0 auto">${watchBtnHTML(g,wi)}${gpButton(g,wi,"Game page")}</div></div>`).join("")}</div>`:"";
   return games+`<div class="grouphead">${LEAGUE.text.week?"The "+LEAGUE.text.week+" that was":"The week that was"}</div>`+
     items.map(x=>{ const g=gOf(x); return `<div class="news ${x.tone}">
-      <div class="nh">${esc(x.h)}</div>${x.b?`<div class="nb">${esc(x.b)}</div>`:""}${g?`<div style="display:flex;gap:6px;margin-top:6px">${watchBtnHTML(g,wi)}${gpButton(g,wi,"Game page")}</div>`:""}
+      <div class="nh">${plText(x.h,x.b)}</div>${x.b?`<div class="nb">${plText(x.b,x.h)}</div>`:""}${g?`<div style="display:flex;gap:6px;margin-top:6px">${watchBtnHTML(g,wi)}${gpButton(g,wi,"Game page")}</div>`:""}
     </div>` }).join("");
 }
 

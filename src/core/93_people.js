@@ -196,6 +196,16 @@ function plLink(team,name,label){ return `<span class="plink" data-player="${esc
    record book from twelve seasons ago) stays plain text rather than opening "X isn't on a roster now."
    Pass the team where the screen knows it: two men can share a name, and findPl falls through to a scan. */
 function plSafe(team,name,label){ return name&&findPl(team||"",name)?plLink(team||"",name,label):esc(label==null?(name||""):label) }
+/* round 183: the names inside a sentence (a headline, a line under it) as links. A name that two men share is linked only when the sentence names the club of one of them; otherwise it stays text */
+let PLT=null;
+function plText(str,more){ const s=String(str==null?"":str), all=s+" "+(more||""); if(!SEA||!SEA.roster)return esc(s);
+  try{ const k=[SEA.year,SEA.step,SEA.phase].join("|"); if(!PLT||PLT.sea!==SEA||PLT.k!==k){ const m=new Map(); NAMES.forEach(t=>(SEA.roster[t]||[]).forEach(p=>{ if(p&&p.n){ const a=m.get(p.n); if(a)a.push(t); else m.set(p.n,[t]) } })); PLT={sea:SEA,k:k,m:m} }
+    let out="", at=0; const re=/\p{Lu}[\p{L}'’.-]*(?: (?:\p{Lu}|de |van |von |da |dos |di |la |el )[\p{L}'’.-]*)+/gu; let g;
+    while((g=re.exec(s))){ const W=g[0].split(" "); let hit=null, off=0;
+      for(let i=0;i<W.length-1&&!hit;i++){ for(let n=Math.min(4,W.length-i);n>=2&&!hit;n--){ const raw=W.slice(i,i+n).join(" "); for(const c of [raw,raw.replace(/['’]s$/,""),raw.replace(/['’.]+$/,"")]){ const T=PLT.m.get(c); if(!T)continue; const L=T.length===1?T:T.filter(t=>all.indexOf(t)>=0); if(L.length===1){ hit=[L[0],c]; break } } }
+        if(!hit)off+=W[i].length+1 }
+      if(!hit)continue; const a=g.index+off; out+=esc(s.slice(at,a))+plSafe(hit[0],hit[1]); at=a+hit[1].length; re.lastIndex=at }
+    return out+esc(s.slice(at)) }catch(e){ return esc(s) } }
 /* round 137: a man who is not on any roster, named by the pool he is in rather than by a club, because a recruit
    and a rostered man can carry the same name and be different men. The key rides in the link's team slot:
    "#draft:<pid>" or "#rec:<i>:<j>" (the recruiting key's own | would split the link).

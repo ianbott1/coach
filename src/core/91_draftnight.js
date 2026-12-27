@@ -180,17 +180,17 @@ function dnRosterAfterPlan(t){ const R=U.roster[t]||[], P=S.off&&S.off.picks&&S.
 function dnFit(p,t){ const R=dnRosterAfterPlan(t), i=p.i, x=dnRead(p.pid,t);
   if(i===undefined||i<0)return ""; const s=R[i], b=R[BK(i)];
   if(!s)return "fills an empty starting spot";
-  if(x.sr>s.r)return `would start over ${esc(s.n)} (${s.r})`;
+  if(x.sr>s.r)return `would start over ${plSafe(t,s.n)} (${s.r})`;
   // the summer keeps a rookie only if he helps (league run, step 4): said here, on your scouts' numbers, so a pick isn't cut by surprise
   const q=Object.assign({},p,{r:x.sr,pot:x.spot});
   // round 120 (Grokbot: "may not make the roster behind the 71 starter and 67 backup" with four places at safety): four
   // deep, his place among the four by your scouts' number, and whether the summer keeps him (the same rule: fbRoomFor)
   if(typeof fbSlots==="function"&&typeof fbDeepRoster==="function"&&fbDeepRoster(R)){
     const L=fbSlots(i).map(j=>R[j]).filter(Boolean).sort((a,b)=>b.r-a.r), k=L.filter(m=>m.r>=x.sr).length, ord=["","second","third","fourth"][k];
-    if(k===1)return `backup to ${esc(L[0].n)} (${L[0].r})`;
-    if(k<4&&(L.length<4||fbRoomFor(R,q)))return `${ord} at ${esc(p.p)}, behind ${L.slice(0,k).map(m=>esc(m.n)+" ("+m.r+")").join(", ")}: plays when the men ahead are hurt`;
+    if(k===1)return `backup to ${plSafe(t,L[0].n)} (${L[0].r})`;
+    if(k<4&&(L.length<4||fbRoomFor(R,q)))return `${ord} at ${esc(p.p)}, behind ${L.slice(0,k).map(m=>plSafe(t,m.n)+" ("+m.r+")").join(", ")}: plays when the men ahead are hurt`;
     return `<span class="dmaybe">may not make the forty</span>: ${esc(p.p)}'s four are rated ${L.map(m=>m.r).join(", ")}` }
-  return b&&!(nflGain(R,q)>0.6)?`<span class="dmaybe">may not make the roster</span> behind ${esc(s.n)} (${s.r}) and ${esc(b.n)} (${b.r})`:`backup to ${esc(s.n)} (${s.r})` }
+  return b&&!(nflGain(R,q)>0.6)?`<span class="dmaybe">may not make the roster</span> behind ${plSafe(t,s.n)} (${s.r}) and ${plSafe(t,b.n)} (${b.r})`:`backup to ${plSafe(t,s.n)} (${s.r})` }
 /* a mock of the picks between now and your next, from your scouts' numbers: who's likely still there */
 function dnMock(avail,ahead,key,teams,t){
   // What another team sees is the truth, not your read, plus its own scouting error. So: your read discounted by how
