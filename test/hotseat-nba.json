@@ -1,5 +1,5 @@
 {
- "fp": "b19f1209209a66ae",
+ "fp": "fa97e51ac1e0e25a",
  "log": [
   {
    "fp": "1357dacd5f6141d6",
@@ -390,6 +390,11 @@
    "fp": "b19f1209209a66ae",
    "from": "eb509cc048c1ace1",
    "note": "engine 29 (round 116): basketball's fifteen play, names by origin"
+  },
+  {
+   "fp": "fa97e51ac1e0e25a",
+   "from": "b19f1209209a66ae",
+   "note": "Engine 60 (round 181, Ian's yes of 26 December 2026): the shot is rolled first and its man named after, basketball's pace and fouls, college kickers, football's lines, baseball's numbers, form, aides, morale, the summer's meetings, deadline day, fourth downs weighed."
   }
  ],
  "out": [
@@ -399,20 +404,20 @@
     {
      "team": "Boston",
      "last": {
-      "rec": "52-30",
-      "result": "Lost in the conference semifinals",
-      "grade": "B-"
+      "rec": "32-50",
+      "result": "Losing season",
+      "grade": "C+"
      },
-     "book": "aa00cae19504916f"
+     "book": "f0f6c34f64b8c223"
     },
     {
      "team": "New York",
      "last": {
-      "rec": "26-56",
+      "rec": "24-58",
       "result": "Losing season",
       "grade": "C+"
      },
-     "book": "14f55902e5c7761b"
+     "book": "995bf6b41eb0eeb2"
     }
    ]
   },
@@ -422,20 +427,20 @@
     {
      "team": "Boston",
      "last": {
-      "rec": "41-41",
-      "result": "Lost in the first round",
-      "grade": "C"
+      "rec": "26-56",
+      "result": "Losing season",
+      "grade": "C+"
      },
-     "book": "44f24988d93903cd"
+     "book": "c050251ffa07c8a6"
     },
     {
      "team": "New York",
      "last": {
-      "rec": "24-58",
+      "rec": "23-59",
       "result": "Losing season",
-      "grade": "C+"
+      "grade": "B-"
      },
-     "book": "38d938143b51cc79"
+     "book": "29d646c10153c8bc"
     }
    ]
   },
@@ -445,20 +450,20 @@
     {
      "team": "Boston",
      "last": {
-      "rec": "51-31",
-      "result": "Lost in the conference semifinals",
+      "rec": "42-40",
+      "result": "Lost in the play-in",
       "grade": "B"
      },
-     "book": "d6d78344cfa3f739"
+     "book": "dbaff759bb85ea71"
     },
     {
      "team": "New York",
      "last": {
-      "rec": "20-62",
+      "rec": "18-64",
       "result": "Losing season",
       "grade": "C"
      },
-     "book": "74dd7f9005b4090c"
+     "book": "2c4dba08ce54ac3a"
     }
    ]
   }

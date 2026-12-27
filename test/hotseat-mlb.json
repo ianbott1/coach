@@ -1,5 +1,5 @@
 {
- "fp": "81bdce902d0686f1",
+ "fp": "90d27986f6e0477a",
  "log": [
   {
    "fp": "7f1e7a94492ca973",
@@ -205,6 +205,11 @@
    "fp": "81bdce902d0686f1",
    "from": "be000045aa5a67d3",
    "note": "engine 31 (round 118): baseball's bullpen made real, names by origin"
+  },
+  {
+   "fp": "90d27986f6e0477a",
+   "from": "81bdce902d0686f1",
+   "note": "Engine 60 (round 181, Ian's yes of 26 December 2026): the shot is rolled first and its man named after, basketball's pace and fouls, college kickers, football's lines, baseball's numbers, form, aides, morale, the summer's meetings, deadline day, fourth downs weighed."
   }
  ],
  "out": [
@@ -214,20 +219,20 @@
     {
      "team": "NY Yankees",
      "last": {
-      "rec": "55-107",
+      "rec": "72-90",
       "result": "Losing season",
-      "grade": "C-"
+      "grade": "C+"
      },
-     "book": "1325c40a5805359a"
+     "book": "db921537804d61c7"
     },
     {
      "team": "Boston",
      "last": {
-      "rec": "64-98",
+      "rec": "70-92",
       "result": "Losing season",
-      "grade": "C"
+      "grade": "C+"
      },
-     "book": "deffa4ae99f65a8a"
+     "book": "491f90cd3233545a"
     }
    ]
   },
@@ -237,20 +242,20 @@
     {
      "team": "NY Yankees",
      "last": {
-      "rec": "59-103",
+      "rec": "61-101",
       "result": "Losing season",
       "grade": "C-"
      },
-     "book": "97d955184a465fb2"
+     "book": "2b45040a4e0f91b0"
     },
     {
      "team": "Boston",
      "last": {
-      "rec": "63-99",
+      "rec": "69-93",
       "result": "Losing season",
-      "grade": "C"
+      "grade": "C+"
      },
-     "book": "69bcc84d374b8c88"
+     "book": "bcfdad9c0cb37a46"
     }
    ]
   }

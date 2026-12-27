@@ -1,5 +1,5 @@
 {
- "fp": "af2f0acc6b6ed219",
+ "fp": "38136279fb0235f5",
  "log": [
   {
    "fp": "753aede7d5ae4055",
@@ -900,85 +900,90 @@
    "fp": "af2f0acc6b6ed219",
    "from": "b3c7c57292d47a08",
    "note": "Round 174. Screens only against the live round 173 page: the farewell card stands after the season, the Games button is named, and Scores and Dynasty link past seasons. Engine still 59. The file was already out of date in screens before this round; no other field moved."
+  },
+  {
+   "fp": "38136279fb0235f5",
+   "from": "af2f0acc6b6ed219",
+   "note": "Engine 60 (round 181, Ian's yes of 26 December 2026): the shot is rolled first and its man named after, basketball's pace and fouls, college kickers, football's lines, baseball's numbers, form, aides, morale, the summer's meetings, deadline day, fourth downs weighed."
   }
  ],
  "result": {
   "Duke#1": [
    {
     "year": 2026,
-    "games": "409e551bcb393ab5",
-    "post": "0df815f06ac8fe13",
-    "champion": "Colorado",
-    "rec": "51da03851019e7dc",
-    "poll": "e9fca754d44cd37e",
-    "heis": "8c9f120bba9b4187",
-    "history": "8c09d8d1620f2057",
-    "universe": "ece1740b3863463c",
-    "screens": "964b3dbca227ff0a"
+    "games": "1466514f7de3bb8d",
+    "post": "6d517f0798704114",
+    "champion": "Kansas",
+    "rec": "0c0304c8caa30e9b",
+    "poll": "23d8a7e8be970339",
+    "heis": "4967dd4d64ff7407",
+    "history": "d6b132df234100d8",
+    "universe": "f02dc2653961aa3b",
+    "screens": "cf71499701dea055"
    },
    {
     "year": 2027,
-    "games": "32db44af4efab291",
-    "post": "7f2ae9a11fd4f795",
-    "champion": "USC",
-    "rec": "b1526223040c7bae",
-    "poll": "9c0a951084e85db2",
-    "heis": "7c93618a50ca5959",
-    "history": "dda987c40f5daeef",
-    "universe": "a08f42837b0de923",
-    "screens": "9a6d35320ef634a8"
+    "games": "be493afc97a5ded5",
+    "post": "6ddaee05268387d6",
+    "champion": "Wisconsin",
+    "rec": "12315139a97cff58",
+    "poll": "3611753375e7a0d5",
+    "heis": "6021af5c5230c6d4",
+    "history": "287b46955d3a29a5",
+    "universe": "b1c41224f9e9c77f",
+    "screens": "180313478cf99495"
    }
   ],
   "Coppin State#2024": [
    {
     "year": 2026,
-    "games": "0e2a2dd159ca9234",
-    "post": "11926dd7f07d366e",
+    "games": "c10e6ff38604d851",
+    "post": "0671d405bc4e5019",
     "champion": "Kansas",
-    "rec": "b622900624a7aa05",
-    "poll": "ea362492246ff8a9",
-    "heis": "aa8dcffd253ecd29",
-    "history": "6949870b8a4c989e",
-    "universe": "89d1c7e289ee3943",
-    "screens": "b65894596b198d9c"
+    "rec": "f83fe16ba4236925",
+    "poll": "ccdd6c1d93b4eacd",
+    "heis": "3fac6237f2d5af1c",
+    "history": "8c53396722624906",
+    "universe": "89c8b6e3c5b8ad28",
+    "screens": "52a3a305990a281a"
    },
    {
     "year": 2027,
-    "games": "64e15d636d84b022",
-    "post": "68c510912e75cbe8",
-    "champion": "Virginia",
-    "rec": "425ae3e66c16871b",
-    "poll": "ca70f600d199214a",
-    "heis": "0391520378062c35",
-    "history": "1550472b6cc929e9",
-    "universe": "0c445c52cc423217",
-    "screens": "2531a694dfcfbce9"
+    "games": "3fdcb7f5a618fcce",
+    "post": "c17981bc1f575bf7",
+    "champion": "Tennessee",
+    "rec": "0dc468b0346dbded",
+    "poll": "ed98395889b59163",
+    "heis": "430274e20edc33a0",
+    "history": "c4ba4286ee15b454",
+    "universe": "ae6a031bf65b1d66",
+    "screens": "36da764365d3e64b"
    }
   ],
   "Gonzaga#777": [
    {
     "year": 2026,
-    "games": "835a9fbaa0b2393f",
-    "post": "3e6fe409be894707",
-    "champion": "Kansas",
-    "rec": "2c8a0d72b6b5477d",
-    "poll": "d7818098821efc8a",
-    "heis": "4eddf163d976dc3a",
-    "history": "81c192c88218bc13",
-    "universe": "7ec7a2ecfadc715d",
-    "screens": "d387ed09381ed3c1"
+    "games": "c768d23119547070",
+    "post": "58dff607609bcf18",
+    "champion": "Oklahoma",
+    "rec": "3fe160cd5323f4b5",
+    "poll": "e81a5761ddf1b7d2",
+    "heis": "493fc4ef77e9b771",
+    "history": "cbc0b7c4d35686ab",
+    "universe": "2732c44e74967d38",
+    "screens": "c94f1e95c81a572f"
    },
    {
     "year": 2027,
-    "games": "f488d5f7c0d002c3",
-    "post": "5814d938b7da91cd",
+    "games": "692b922b2d599fc5",
+    "post": "abd5ac61dc17d32d",
     "champion": "Iowa State",
-    "rec": "73baa8d47a9676e2",
-    "poll": "e9ba03936400a1ef",
-    "heis": "3767e92a0c7da520",
-    "history": "8f8383aa909e0938",
-    "universe": "272fe924dda2b86b",
-    "screens": "9111d7a544cb87c5"
+    "rec": "7c35b13533b0634a",
+    "poll": "3c71461be0de7785",
+    "heis": "b61064cc02d1d1a1",
+    "history": "a6ca75ff1960722d",
+    "universe": "dfe1469de4919bb7",
+    "screens": "d765a71c21cb010f"
    }
   ],
   "schedules#60": [

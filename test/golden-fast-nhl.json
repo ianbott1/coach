@@ -1,5 +1,5 @@
 {
- "fp": "46e53d6f41e8aa42",
+ "fp": "3762bc61bfbae522",
  "log": [
   {
    "fp": "8dd825c749242721",
@@ -460,21 +460,26 @@
    "fp": "46e53d6f41e8aa42",
    "from": "d06a1d4c9b6ecd31",
    "note": "Round 172: the free agency room for the four pro leagues (e8a5a4e1, 19 December) draws in the summer where the team screen used to. Measured RAW against the published build: 259 lines of difference in hockey's walk, \"Free agency / The first deal is signed\" in place of a 2027 team screen. Only the four pro leagues move, because cfb, ncaab and epl have no free agency."
+  },
+  {
+   "fp": "3762bc61bfbae522",
+   "from": "46e53d6f41e8aa42",
+   "note": "Engine 60 (round 181, Ian's yes of 26 December 2026): the shot is rolled first and its man named after, basketball's pace and fouls, college kickers, football's lines, baseball's numbers, form, aides, morale, the summer's meetings, deadline day, fourth downs weighed."
   }
  ],
  "result": {
   "Boston#1": [
    {
     "year": 2026,
-    "games": "eff2a2551521ca17",
-    "post": "ad41b3d2ef510a00",
-    "champion": "St. Louis",
-    "rec": "93ec6a2e73e997e3",
-    "poll": "ca5a509f9dff74e0",
-    "heis": "3dc0750b4ab31def",
-    "history": "2d45343916cd9d2e",
-    "universe": "45af01eaf74ca9e0",
-    "screens": "4fea27a7356f45c0"
+    "games": "4b259fa5635dcce4",
+    "post": "32202f7c47d0727c",
+    "champion": "Tampa Bay",
+    "rec": "5fe9f9fa42e61dc8",
+    "poll": "fdd985d4d2dae7c6",
+    "heis": "15fb86dcbcd566f3",
+    "history": "8ec33320b857736f",
+    "universe": "525ea0c829658cee",
+    "screens": "ae3e3201ae2e7c1a"
    }
   ]
  }

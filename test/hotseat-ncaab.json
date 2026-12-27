@@ -1,5 +1,5 @@
 {
- "fp": "0cea9eab9068dd9d",
+ "fp": "7672cc958db813a8",
  "log": [
   {
    "fp": "2995a68c0033645a",
@@ -400,6 +400,11 @@
    "fp": "0cea9eab9068dd9d",
    "from": "a2461ca054beadfa",
    "note": "engine 29 (round 116): basketball's fifteen play, names by origin"
+  },
+  {
+   "fp": "7672cc958db813a8",
+   "from": "0cea9eab9068dd9d",
+   "note": "Engine 60 (round 181, Ian's yes of 26 December 2026): the shot is rolled first and its man named after, basketball's pace and fouls, college kickers, football's lines, baseball's numbers, form, aides, morale, the summer's meetings, deadline day, fourth downs weighed."
   }
  ],
  "out": [
@@ -409,20 +414,20 @@
     {
      "team": "Duke",
      "last": {
-      "rec": "25-9",
-      "result": "Lost in the Second Round",
-      "grade": "B+"
+      "rec": "17-14",
+      "result": "Missed the NCAA tournament",
+      "grade": "B-"
      },
-     "book": "9377efcd169dd0f8"
+     "book": "866a84de6f613644"
     },
     {
      "team": "North Carolina",
      "last": {
-      "rec": "36-3",
-      "result": "Lost in the Final Four",
-      "grade": "A+"
+      "rec": "28-9",
+      "result": "Lost in the Sweet 16",
+      "grade": "B+"
      },
-     "book": "0ba2b62b104b452c"
+     "book": "40900b54b38fb6a6"
     }
    ]
   },
@@ -432,20 +437,20 @@
     {
      "team": "Duke",
      "last": {
-      "rec": "23-10",
-      "result": "Lost in the First Round",
-      "grade": "B-"
+      "rec": "25-9",
+      "result": "Lost in the Second Round",
+      "grade": "B+"
      },
-     "book": "d46b065aa19280ba"
+     "book": "f8d9a1b9d7a98373"
     },
     {
      "team": "North Carolina",
      "last": {
-      "rec": "17-13",
-      "result": "Missed the NCAA tournament",
-      "grade": "F"
+      "rec": "24-8",
+      "result": "Lost in the Second Round",
+      "grade": "C+"
      },
-     "book": "e6e04e2b7a7df814"
+     "book": "4156e1c700f262e5"
     }
    ]
   },
@@ -455,20 +460,20 @@
     {
      "team": "Duke",
      "last": {
-      "rec": "17-14",
-      "result": "Missed the NCAA tournament",
-      "grade": "F"
+      "rec": "21-12",
+      "result": "Lost in the Opening Round",
+      "grade": "B-"
      },
-     "book": "f41d19178f629c28"
+     "book": "9dc9a6a67a904e72"
     },
     {
      "team": "North Carolina",
      "last": {
-      "rec": "30-6",
-      "result": "Lost in the Sweet 16",
-      "grade": "A-"
+      "rec": "34-4",
+      "result": "Lost in the Final Four",
+      "grade": "A+"
      },
-     "book": "8a6a3e7ac04b46b7"
+     "book": "518f9f4e94e772ea"
     }
    ]
   }

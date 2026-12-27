@@ -1,5 +1,5 @@
 {
- "fp": "4f3f773c422e8fdd",
+ "fp": "c7d76a76e878a419",
  "log": [
   {
    "fp": "53981de08c69aade",
@@ -435,6 +435,11 @@
    "fp": "4f3f773c422e8fdd",
    "from": "e52f49989760d3b0",
    "note": "engine 28 (round 116): hockey's assists lean harder on the best men (HK28_PSA 1.6)"
+  },
+  {
+   "fp": "c7d76a76e878a419",
+   "from": "4f3f773c422e8fdd",
+   "note": "Engine 60 (round 181, Ian's yes of 26 December 2026): the shot is rolled first and its man named after, basketball's pace and fouls, college kickers, football's lines, baseball's numbers, form, aides, morale, the summer's meetings, deadline day, fourth downs weighed."
   }
  ],
  "out": [
@@ -444,20 +449,20 @@
     {
      "team": "Boston",
      "last": {
-      "rec": "34-41-9",
+      "rec": "32-43-9",
       "result": "Losing season",
-      "grade": "C+"
+      "grade": "C-"
      },
-     "book": "ab6f28dde22437bd"
+     "book": "9765ba1e8a67643d"
     },
     {
      "team": "Montreal",
      "last": {
-      "rec": "37-36-11",
-      "result": "Losing season",
-      "grade": "B-"
+      "rec": "46-28-10",
+      "result": "Lost in the first round",
+      "grade": "B"
      },
-     "book": "e8b25fa0c0e0bac2"
+     "book": "701f600754deec6b"
     }
    ]
   },
@@ -467,20 +472,20 @@
     {
      "team": "Boston",
      "last": {
-      "rec": "39-39-6",
-      "result": "Losing season",
-      "grade": "C-"
+      "rec": "44-33-7",
+      "result": "Missed the playoffs",
+      "grade": "C+"
      },
-     "book": "cd4c033af27eae41"
+     "book": "9058e1b6cf1a06c0"
     },
     {
      "team": "Montreal",
      "last": {
-      "rec": "23-54-7",
+      "rec": "41-36-7",
       "result": "Losing season",
-      "grade": "B-"
+      "grade": "C"
      },
-     "book": "ac3b341754565dda"
+     "book": "1532cdf00cedff7c"
     }
    ]
   },
@@ -490,20 +495,20 @@
     {
      "team": "Boston",
      "last": {
-      "rec": "36-35-13",
-      "result": "Losing season",
-      "grade": "C"
+      "rec": "60-22-2",
+      "result": "Lost in the first round",
+      "grade": "B+"
      },
-     "book": "2362baefaa44b2dc"
+     "book": "341f5296c5e88987"
     },
     {
      "team": "Montreal",
      "last": {
-      "rec": "27-45-12",
+      "rec": "40-36-8",
       "result": "Losing season",
-      "grade": "C+"
+      "grade": "C-"
      },
-     "book": "e745739aab538eda"
+     "book": "f27beb9bfe835ebd"
     }
    ]
   }

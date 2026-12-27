@@ -1,5 +1,5 @@
 {
- "fp": "155f81c0a7a88ad2",
+ "fp": "762fe44245f9f8e0",
  "log": [
   {
    "fp": "264aba29be257fe4",
@@ -885,59 +885,64 @@
    "fp": "155f81c0a7a88ad2",
    "from": "e2857a03785a933e",
    "note": "Screens only (round 174): the farewell card stands after the season and before the draft, the Games button is named, and Scores and Dynasty link past seasons. Every season's results, box scores, polls and history are unchanged, and the engine is still 59."
+  },
+  {
+   "fp": "762fe44245f9f8e0",
+   "from": "155f81c0a7a88ad2",
+   "note": "Engine 60 (round 181, Ian's yes of 26 December 2026): the shot is rolled first and its man named after, basketball's pace and fouls, college kickers, football's lines, baseball's numbers, form, aides, morale, the summer's meetings, deadline day, fourth downs weighed."
   }
  ],
  "result": {
   "Boston#1": [
    {
     "year": 2026,
-    "games": "a5449f7449b4bb6c",
-    "post": "837736f6e5e641d3",
-    "champion": "Toronto",
-    "rec": "6720d559f6bff593",
-    "poll": "b0e212270d3ac2b2",
-    "heis": "98ff9dcfcbe70221",
-    "history": "1e3db2bb81e397fc",
-    "universe": "e298ed972cee29b9",
-    "screens": "6b55dd2b20262751"
+    "games": "7b01af07b4f1514d",
+    "post": "4c0c128b8c23841c",
+    "champion": "Philadelphia",
+    "rec": "3f200a30913c08b9",
+    "poll": "5473ec7e1dffa198",
+    "heis": "efb5558ff6744d1d",
+    "history": "27a8a1664dd934ce",
+    "universe": "cbe28d500b334ada",
+    "screens": "9e682268e36bf2de"
    },
    {
     "year": 2027,
-    "games": "0cef59fe8949a90f",
-    "post": "37679210c28a817f",
+    "games": "04e931421d119d48",
+    "post": "45f780608e0cd1a9",
     "champion": "Atlanta",
-    "rec": "391ce888125461e0",
-    "poll": "a0c71b07a48fbe6e",
-    "heis": "4ebdb93f33f38684",
-    "history": "c7e7af318233fc02",
-    "universe": "e6ab0d18fc28bbdd",
-    "screens": "9f4e3fd2bf3fcfb6"
+    "rec": "1918ddc9fbcc8e57",
+    "poll": "938197b1aca194df",
+    "heis": "79cc921384bc9211",
+    "history": "7e6eccd555897551",
+    "universe": "01981a5ff864ca6f",
+    "screens": "26e34ccac20a2a55"
    }
   ],
   "Detroit#777": [
    {
     "year": 2026,
-    "games": "1dbd16ee70649ab4",
-    "post": "160fa089b9b47a9b",
-    "champion": "Philadelphia",
-    "rec": "6f306285ecf33c71",
-    "poll": "0469a5a5756bd986",
-    "heis": "1203d14c00fac3a4",
-    "history": "3b41a612c4ff61fa",
-    "universe": "7fc2a8940cd645e6",
-    "screens": "0c802c4002baea19"
+    "games": "815d22dba5170ddd",
+    "post": "ad515e38c6e0d03e",
+    "champion": "Indiana",
+    "rec": "9e91471b8e56acea",
+    "poll": "ed2d78579943dc9c",
+    "heis": "19358da388030dcf",
+    "history": "e4b47c464d1d296f",
+    "universe": "486de8bd24aae173",
+    "screens": "bf8cfc9305de0086"
    },
    {
     "year": 2027,
-    "games": "897e25d58205f496",
-    "post": "398fce0a2a551112",
-    "champion": "Miami",
-    "rec": "ea55f51454a8341c",
-    "poll": "74beecbc5cd9e9e4",
-    "heis": "b3e0834dde064a93",
-    "history": "446904b8d0dfe369",
-    "universe": "27a78795c5b0a641",
-    "screens": "c0f0345a8db65c95"
+    "games": "f4242c0edfb425b1",
+    "post": "a3f16511125db9ea",
+    "champion": "Oklahoma City",
+    "rec": "43b52102154e232c",
+    "poll": "30f19bf04f74d478",
+    "heis": "aeb60a02ff3139f6",
+    "history": "48f275a2bba82ea2",
+    "universe": "47287d502ebab53e",
+    "screens": "d2de7fb8a9d4eda6"
    }
   ],
   "schedules#60": [

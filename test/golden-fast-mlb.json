@@ -1,5 +1,5 @@
 {
- "fp": "7bf49b94d164df04",
+ "fp": "e640897e3a7087d0",
  "log": [
   {
    "fp": "7796a9d9893f209f",
@@ -470,21 +470,26 @@
    "fp": "7bf49b94d164df04",
    "from": "15ed6f65ebe5d068",
    "note": "Since 25 December 2026 a watched match in the outdoor sports is played in its own weather, not the last computer game's (wxCtx). The recorded walk plays the club's games live, so they move; with that switch alone off, all four matched the old record. Approved by Ian."
+  },
+  {
+   "fp": "e640897e3a7087d0",
+   "from": "7bf49b94d164df04",
+   "note": "Engine 60 (round 181, Ian's yes of 26 December 2026): the shot is rolled first and its man named after, basketball's pace and fouls, college kickers, football's lines, baseball's numbers, form, aides, morale, the summer's meetings, deadline day, fourth downs weighed."
   }
  ],
  "result": {
   "Seattle#1": [
    {
     "year": 2026,
-    "games": "28a04b916b3a0fa0",
-    "post": "af3e00ba803f016e",
-    "champion": "Sacramento",
-    "rec": "99daf8f48708c139",
-    "poll": "c730dddc5474a8d6",
-    "heis": "1932ff952eb9505a",
-    "history": "2f013edf81a26f74",
-    "universe": "7760b708cf2fdbc5",
-    "screens": "f93ceab43c9be679"
+    "games": "0385fad25229feab",
+    "post": "4cfbda4049738ca5",
+    "champion": "San Diego",
+    "rec": "dbd6b816f0d000fa",
+    "poll": "09c775f25c077446",
+    "heis": "1f35122c62a5f96e",
+    "history": "85970ecb318737ba",
+    "universe": "c5edc1cae3187788",
+    "screens": "82625a0ae6a4ebf9"
    }
   ]
  }

@@ -1,5 +1,5 @@
 {
- "fp": "2c3f6c2af67d036c",
+ "fp": "8b7c7a5e0373c265",
  "log": [
   {
    "fp": "4b280136fbac3641",
@@ -440,21 +440,26 @@
    "fp": "2c3f6c2af67d036c",
    "from": "a7ae5329b010a0f4",
    "note": "Screens only (round 174): the farewell card stands after the season and before the draft, the Games button is named, and Scores and Dynasty link past seasons. Every season's results, box scores, polls and history are unchanged, and the engine is still 59."
+  },
+  {
+   "fp": "8b7c7a5e0373c265",
+   "from": "2c3f6c2af67d036c",
+   "note": "Engine 60 (round 181, Ian's yes of 26 December 2026): the shot is rolled first and its man named after, basketball's pace and fouls, college kickers, football's lines, baseball's numbers, form, aides, morale, the summer's meetings, deadline day, fourth downs weighed."
   }
  ],
  "result": {
   "Boston#1": [
    {
     "year": 2026,
-    "games": "a5449f7449b4bb6c",
-    "post": "837736f6e5e641d3",
-    "champion": "Toronto",
-    "rec": "6720d559f6bff593",
-    "poll": "b0e212270d3ac2b2",
-    "heis": "98ff9dcfcbe70221",
-    "history": "1e3db2bb81e397fc",
-    "universe": "e298ed972cee29b9",
-    "screens": "6b55dd2b20262751"
+    "games": "7b01af07b4f1514d",
+    "post": "4c0c128b8c23841c",
+    "champion": "Philadelphia",
+    "rec": "3f200a30913c08b9",
+    "poll": "5473ec7e1dffa198",
+    "heis": "efb5558ff6744d1d",
+    "history": "27a8a1664dd934ce",
+    "universe": "cbe28d500b334ada",
+    "screens": "9e682268e36bf2de"
    }
   ]
  }

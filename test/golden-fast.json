@@ -1,5 +1,5 @@
 {
- "fp": "ac35bf2dc77d5fde",
+ "fp": "2f3185babec9acfc",
  "log": [
   {
    "fp": "8832b5880900579a",
@@ -520,21 +520,26 @@
    "fp": "ac35bf2dc77d5fde",
    "from": "50cb67144a39d95e",
    "note": "Since 25 December 2026 a watched match in the outdoor sports is played in its own weather, not the last computer game's (wxCtx). The recorded walk plays the club's games live, so they move; with that switch alone off, all four matched the old record. Approved by Ian."
+  },
+  {
+   "fp": "2f3185babec9acfc",
+   "from": "ac35bf2dc77d5fde",
+   "note": "Engine 60 (round 181, Ian's yes of 26 December 2026): the shot is rolled first and its man named after, basketball's pace and fouls, college kickers, football's lines, baseball's numbers, form, aides, morale, the summer's meetings, deadline day, fourth downs weighed."
   }
  ],
  "result": {
   "Alabama#1": [
    {
     "year": 2026,
-    "games": "9779aeecc8c5f5d2",
-    "post": "94845f568beef9df",
-    "champion": "Ohio State",
-    "rec": "f4fd4e72686e5230",
-    "poll": "e0d0888de1de9c9a",
-    "heis": "cb37d5df07481946",
-    "history": "e820cf2562ad2810",
-    "universe": "4624dbb554e47c4b",
-    "screens": "0a5c3f68a5deb9e6"
+    "games": "1bf865fdcc955c41",
+    "post": "54d7bce2df9ea1c2",
+    "champion": "Notre Dame",
+    "rec": "1e632cb8552949de",
+    "poll": "54dcf1a26b848d2e",
+    "heis": "4574f6d078b65e17",
+    "history": "6fb9dceae8be4864",
+    "universe": "a157735c2f35815f",
+    "screens": "567562bb4cc2be05"
    }
   ]
  }

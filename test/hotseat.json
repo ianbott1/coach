@@ -1,5 +1,5 @@
 {
- "fp": "db4ce6d9c2b59a27",
+ "fp": "d8e1f29fe48bc2a0",
  "log": [
   {
    "fp": "f9076522cf8ba9ce",
@@ -445,6 +445,11 @@
    "fp": "db4ce6d9c2b59a27",
    "from": "809b727e31224331",
    "note": "engine 32/33 (round 119): football four deep"
+  },
+  {
+   "fp": "d8e1f29fe48bc2a0",
+   "from": "db4ce6d9c2b59a27",
+   "note": "Engine 60 (round 181, Ian's yes of 26 December 2026): the shot is rolled first and its man named after, basketball's pace and fouls, college kickers, football's lines, baseball's numbers, form, aides, morale, the summer's meetings, deadline day, fourth downs weighed."
   }
  ],
  "out": [
@@ -454,20 +459,20 @@
     {
      "team": "Alabama",
      "last": {
-      "rec": "9-5",
-      "result": "Lost the Duke's Mayo Bowl",
-      "grade": "A-"
+      "rec": "11-4",
+      "result": "Eliminated in the quarterfinals",
+      "grade": "A+"
      },
-     "book": "b696f06b9eeb419c"
+     "book": "60f85bfd92f25619"
     },
     {
      "team": "Rice",
      "last": {
-      "rec": "4-8",
+      "rec": "3-9",
       "result": "No bowl game",
       "grade": "B"
      },
-     "book": "f8ba4640dc03567b"
+     "book": "f71b0f283216b81e"
     }
    ]
   },
@@ -477,11 +482,11 @@
     {
      "team": "Alabama",
      "last": {
-      "rec": "7-6",
-      "result": "Won the Rate Bowl",
-      "grade": "B"
+      "rec": "9-4",
+      "result": "Won the Gator Bowl",
+      "grade": "A-"
      },
-     "book": "c8ed780ca51c7297"
+     "book": "b39880f6c0b3b00b"
     },
     {
      "team": "Rice",
@@ -490,7 +495,7 @@
       "result": "No bowl game",
       "grade": "C+"
      },
-     "book": "c7fd43913428b1df"
+     "book": "60a99b4361d1e50b"
     }
    ]
   },
@@ -500,20 +505,20 @@
     {
      "team": "Alabama",
      "last": {
-      "rec": "7-6",
-      "result": "Won the Independence Bowl",
-      "grade": "A-"
+      "rec": "5-7",
+      "result": "No bowl game",
+      "grade": "D"
      },
-     "book": "7b60af338e4abdcd"
+     "book": "ef009c8612ebf608"
     },
     {
      "team": "Rice",
      "last": {
-      "rec": "7-6",
-      "result": "Won the Myrtle Beach Bowl",
-      "grade": "A"
+      "rec": "2-10",
+      "result": "No bowl game",
+      "grade": "C"
      },
-     "book": "aba2e731c26266f2"
+     "book": "b54ac10d50ed036c"
     }
    ]
   }

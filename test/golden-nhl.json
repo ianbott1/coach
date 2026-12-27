@@ -1,5 +1,5 @@
 {
- "fp": "c6f5a95860125d1d",
+ "fp": "9740f3d1859c2c3a",
  "log": [
   {
    "fp": "63ab31cc9ed9a902",
@@ -930,59 +930,64 @@
    "fp": "c6f5a95860125d1d",
    "from": "cfcb55d4e10ef1c3",
    "note": "Round 174. Screens only against the live round 173 page: the farewell card stands after the season, the Games button is named, and Scores and Dynasty link past seasons. Engine still 59. Every season's results are unchanged."
+  },
+  {
+   "fp": "9740f3d1859c2c3a",
+   "from": "c6f5a95860125d1d",
+   "note": "Engine 60 (round 181, Ian's yes of 26 December 2026): the shot is rolled first and its man named after, basketball's pace and fouls, college kickers, football's lines, baseball's numbers, form, aides, morale, the summer's meetings, deadline day, fourth downs weighed."
   }
  ],
  "result": {
   "Boston#1": [
    {
     "year": 2026,
-    "games": "eff2a2551521ca17",
-    "post": "ad41b3d2ef510a00",
-    "champion": "St. Louis",
-    "rec": "93ec6a2e73e997e3",
-    "poll": "ca5a509f9dff74e0",
-    "heis": "3dc0750b4ab31def",
-    "history": "2d45343916cd9d2e",
-    "universe": "45af01eaf74ca9e0",
-    "screens": "4fea27a7356f45c0"
+    "games": "4b259fa5635dcce4",
+    "post": "32202f7c47d0727c",
+    "champion": "Tampa Bay",
+    "rec": "5fe9f9fa42e61dc8",
+    "poll": "fdd985d4d2dae7c6",
+    "heis": "15fb86dcbcd566f3",
+    "history": "8ec33320b857736f",
+    "universe": "525ea0c829658cee",
+    "screens": "ae3e3201ae2e7c1a"
    },
    {
     "year": 2027,
-    "games": "bcc1cc8a12c3a8a5",
-    "post": "559e967b95630116",
-    "champion": "Dallas",
-    "rec": "92e4b479e102363e",
-    "poll": "43c154f8d8494f61",
-    "heis": "44621b3175649f28",
-    "history": "c8ff7f4748d9ad66",
-    "universe": "f5eb500bb59397a5",
-    "screens": "8a0174f40f545f12"
+    "games": "02ba2f233134d5d4",
+    "post": "36e44fde282fbd12",
+    "champion": "New Jersey",
+    "rec": "f295d37fe34bdaa7",
+    "poll": "63f7199298030b3f",
+    "heis": "e12570eea1967e30",
+    "history": "805bf48e739c158e",
+    "universe": "136a9517a5665157",
+    "screens": "41aca85d74d97d03"
    }
   ],
   "Edmonton#777": [
    {
     "year": 2026,
-    "games": "673fbd323e80e751",
-    "post": "41b2633ff561402d",
-    "champion": "Colorado",
-    "rec": "aa4b445dcadc73cc",
-    "poll": "7e96a06c0713a53f",
-    "heis": "472f75d66a9679ae",
-    "history": "9e1806630f22309d",
-    "universe": "1f67e8be102b276e",
-    "screens": "98d5fefcb75e14b4"
+    "games": "dc21215e3682e8b4",
+    "post": "c861fd9b066dfa08",
+    "champion": "Tampa Bay",
+    "rec": "bc6a3eaa03b7286f",
+    "poll": "3e58335df7d16075",
+    "heis": "a44994b1953cb977",
+    "history": "1af97a8fa480a508",
+    "universe": "b2ab5f90e907c435",
+    "screens": "45c0c30d9aa2954b"
    },
    {
     "year": 2027,
-    "games": "12396b6907abf100",
-    "post": "bb2a73da79fdb42f",
-    "champion": "Calgary",
-    "rec": "522c10c778cafc56",
-    "poll": "46e2bbb425b65e9e",
-    "heis": "c71c15e76341859c",
-    "history": "b497b99019c4fe86",
-    "universe": "74334cc9eb17ee6a",
-    "screens": "25cec880ee786eed"
+    "games": "d97ed804e1f74026",
+    "post": "1079e7a1c60eb3e2",
+    "champion": "Columbus",
+    "rec": "855e360ef243244e",
+    "poll": "f95c738c5d62f579",
+    "heis": "013e9e97f08922c4",
+    "history": "50a518cdd24e472c",
+    "universe": "3371fd67b52af9ec",
+    "screens": "75250c4d414d9a4d"
    }
   ],
   "schedules#60": [

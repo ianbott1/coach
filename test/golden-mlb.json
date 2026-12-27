@@ -1,5 +1,5 @@
 {
- "fp": "289544479c2c95a0",
+ "fp": "506d2b086968502f",
  "log": [
   {
    "fp": "fd7d63d08d925ed3",
@@ -585,59 +585,64 @@
    "fp": "289544479c2c95a0",
    "from": "a9ba66756cef66c8",
    "note": "Since 25 December 2026 a watched match in the outdoor sports is played in its own weather, not the last computer game's (wxCtx). The recorded walk plays the club's games live, so they move; with that switch alone off, all four matched the old record. Approved by Ian."
+  },
+  {
+   "fp": "506d2b086968502f",
+   "from": "289544479c2c95a0",
+   "note": "Engine 60 (round 181, Ian's yes of 26 December 2026): the shot is rolled first and its man named after, basketball's pace and fouls, college kickers, football's lines, baseball's numbers, form, aides, morale, the summer's meetings, deadline day, fourth downs weighed."
   }
  ],
  "result": {
   "Seattle#1": [
    {
     "year": 2026,
-    "games": "28a04b916b3a0fa0",
-    "post": "af3e00ba803f016e",
-    "champion": "Sacramento",
-    "rec": "99daf8f48708c139",
-    "poll": "c730dddc5474a8d6",
-    "heis": "1932ff952eb9505a",
-    "history": "2f013edf81a26f74",
-    "universe": "7760b708cf2fdbc5",
-    "screens": "f93ceab43c9be679"
+    "games": "0385fad25229feab",
+    "post": "4cfbda4049738ca5",
+    "champion": "San Diego",
+    "rec": "dbd6b816f0d000fa",
+    "poll": "09c775f25c077446",
+    "heis": "1f35122c62a5f96e",
+    "history": "85970ecb318737ba",
+    "universe": "c5edc1cae3187788",
+    "screens": "82625a0ae6a4ebf9"
    },
    {
     "year": 2027,
-    "games": "39da792812a23ada",
-    "post": "fc9dd4d78ae15d98",
-    "champion": "Milwaukee",
-    "rec": "b735e7ab3d4fea47",
-    "poll": "d703e18f17b1ed83",
-    "heis": "77437815289404a4",
-    "history": "a67ca172e0e399f7",
-    "universe": "6c861645e0b94997",
-    "screens": "5bc99925bef0b043"
+    "games": "02e266148ac6fcde",
+    "post": "01a20f99dc7bdde5",
+    "champion": "Chicago White Sox",
+    "rec": "63539af6aab9b7e5",
+    "poll": "d5b2408682a54abc",
+    "heis": "77f40053350817bd",
+    "history": "1d0b05c85d6fba51",
+    "universe": "9806f4af03ba8bfa",
+    "screens": "d123f2aebdeb76c8"
    }
   ],
   "Colorado#777": [
    {
     "year": 2026,
-    "games": "378583dc49bc16b1",
-    "post": "83157f4b5e52b62f",
-    "champion": "San Diego",
-    "rec": "9ec65f89b4dba900",
-    "poll": "76a595ce2df8f1f5",
-    "heis": "2365cbe23cedebef",
-    "history": "05d562a11a69c335",
-    "universe": "3745dfcfe3f98906",
-    "screens": "b32088a4f73798c5"
+    "games": "3f86491eae237708",
+    "post": "25e6c1d9cd7ee2c4",
+    "champion": "Cleveland",
+    "rec": "9d6ceb7243b85666",
+    "poll": "27e34968aa8ff242",
+    "heis": "1519bdca51c983a5",
+    "history": "a457309e6553ac6c",
+    "universe": "500141e14dc48156",
+    "screens": "f834aa9751d114b0"
    },
    {
     "year": 2027,
-    "games": "9cf3ef24a0fa49b1",
-    "post": "3ed63784b66d8952",
-    "champion": "Tampa Bay",
-    "rec": "f378cacc269e43b8",
-    "poll": "be410dcc513351e8",
-    "heis": "1188e64bbe978636",
-    "history": "6b059d347baedeaf",
-    "universe": "61c01673f45a8a43",
-    "screens": "692945732c8914d6"
+    "games": "f95cf3addd83d347",
+    "post": "278ba49088135dd8",
+    "champion": "Sacramento",
+    "rec": "8f7a41309d89fdfb",
+    "poll": "c7a2b9418131520f",
+    "heis": "c761d9fe402ac6d8",
+    "history": "2fb656d73fa4e2f0",
+    "universe": "6409efa7cce4e58c",
+    "screens": "8d17981c9bc10e98"
    }
   ],
   "schedules#60": [

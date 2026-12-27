@@ -4,7 +4,7 @@
 
 The plan is `docs/PLAN-2026-12-26-night.md`. Branch `after-179`, worktree `.claude/worktrees/match-3d`. Commit there; push nothing until `origin/main` is `8579a244` (round 180), then push the branch as each piece is done; never main.
 
-Next action: the close-up pass: stand the free camera (97_free3d, `m3FreeOn`) beside men in all seven games and fix what looks wrong from three metres, worst first (hockey's thin socks first). Helper on branch `season-reel` is building the season reel: merge it when it reports and test it on engine 60. Then about 06:15 freeze, ENGINE_NOW=60 (already on), record each sport once (Ian said yes), Round 181 candidate at the root, morning report at 07:15. Known one-seed failure: `bb-real` (seed 5 only; the same over six matches on the live build).
+Next action: ragged shadow under the chin and ragged collars in a close-up (`97_men3d.js`, drawing only), then the football trench (docs/FEEDBACK-2026-12-25-round177.md, item 1 of "Next, in this order"). Round 181 is built from `b57e7fb2` (engine 60, all references recorded once, see ARCHITECTURE.md "Round 181"); its pages are at the root of `after-179`. New engine behaviour is gated on 61 from here. Known: `bb-real` seed 5, `bs-legs`.
 
 ## (done) THE PLAN FOR THE NIGHT OF 25 DECEMBER 2026, 22:30 on: EVERY SPORT MOVES LIKE THE REAL ONE
 
@@ -38,6 +38,11 @@ tonight, one after another, about an hour or so each, and hockey is one job. Sta
 
 ### LOG
 
+- 06:16 Engine 60's references recorded once from the final build: 7 short, 7 shared seat, 7 long. Reload in a browser gives the same season in all seven.
+- 05:56 Football's overtime rows said Q5 in the watched game, live too (28 of 28): fixed, `test/fb-ot-live.js`.
+- 05:36 Hockey helmet's edge, vents and strap; four separate fingers in every game. The short references do not move.
+- 05:13 Hockey's overtime board, batters who are out at first, kickoff blockers (`7a6aa181`).
+- 04:04 The season reel merged and tested on engine 60 in all seven.
 - 03:31 Stop and look round DONE and pushed (`340b2043`): any moment of a match can be stopped and walked round, and saved as a picture. `test/free-look.js` MATCH, 77 checks in all seven.
 - 02:55 Engine 60 made ready: single men's scoring was wrong and finished games did not play again after a trade (69 of 208 in pro basketball); the shot is now rolled at the side's rate and its man named after. All finished games replay (`test/men-shoot.js`). This replaces the older note that basketball's engine 60 "is calibrated as it stands": its totals were right, its men were not.
 - 02:30 Two faults on the live build fixed: a promise settled wrongly after the summer, and a question about a traded man that stopped the season (`test/word-kept.js`; the live build fails it).

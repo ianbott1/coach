@@ -33,18 +33,18 @@ Soccer's and hockey's marks do not include anything below.
       college football, with a line saying why and a page that answers; a tap finishes it at once
 - [ ] College football still stands still for about 0.9 s after a game: that is the rest of the country's week being played, not the grading
 
-## Built, waiting for engine 60 (Ian's decision)
-- [ ] Pro basketball pace and fouls (M). -> 91.2 shots and 21.7 fouls a side now; NBA 89.1 and 19.9; engine 60 tuned to about 88 and 19.8
-- [ ] Hockey ice time from the game, the best starter on Opening Day (M). -> built in round 176
-- [ ] "Under fire" and "the press smell a crisis" after one game (I). -> true: a poor assistant was under fire whatever the record. Five games first
-- [ ] Stops that do not matter (I). -> true: 5 of 20 pro football calls and 3 of 18 college ones were too close to call. Fourth downs are weighed like the other calls now, and a call has to prove itself twice before it stops
+## Built, on in round 181 (engine 60, Ian's yes of 26 December)
+- [x] Pro basketball pace and fouls (M). -> 91.2 shots and 21.7 fouls a side now; NBA 89.1 and 19.9; engine 60 tuned to about 88 and 19.8
+- [x] Hockey ice time from the game, the best starter on Opening Day (M). -> built in round 176
+- [x] "Under fire" and "the press smell a crisis" after one game (I). -> true: a poor assistant was under fire whatever the record. Five games first
+- [x] Stops that do not matter (I). -> true: 5 of 20 pro football calls and 3 of 18 college ones were too close to call. Fourth downs are weighed like the other calls now, and a call has to prove itself twice before it stops
       the game. Four clubs, six games each: 26 of 112 level calls on engine 59, 9 of 93 on the next. The level calls were counted in football only. The second look costs time at the call: longest 0.9 s in
       soccer (0.3 now), 0.4 s in baseball and pro basketball, 0.3 s in college basketball, under 0.1 s in football and hockey. Soccer's wants doing in slices before engine 60 goes on
-- [ ] Both M and G ask for engine 60 to be on next round
+- [x] Both M and G ask for engine 60 to be on next round
 
 ## Next, in this order
 - [ ] 1. The football trench: a horseshoe pocket, pads that meet and do not pass through, a tackle that is not one knot, a huddle with room in it (G, I, M)
-- [ ] 2. The offseason as three meetings, not one long page (I): the man you might lose, the one you might sign, the one your assistant disagrees about; soccer's plan re-signs starters first; the portal plan is not all long shots. Not yet measured
+- [x] 2. The offseason as three meetings, not one long page (I): the man you might lose, the one you might sign, the one your assistant disagrees about; soccer's plan re-signs starters first; the portal plan is not all long shots. Not yet measured
 - [ ] 3. Real movement in both basketball games (M, G, I: the lane crowds, the gait glides). Licensed data found: SkillCorner basketball, 10 games, MIT
 - [ ] 4. Walk-outs that name the man, his position and one line of his history (I)
 - [ ] 5. Cameras: quarterback in frame until the throw, ball and defenders in frame as it comes up the floor (I, both seen just after his capture skipped, so check at normal speed); kicks framed on the sky, the High camera's green wedge (G)
@@ -52,7 +52,7 @@ Soccer's and hockey's marks do not include anything below.
 - [ ] 7. Hockey: snow spray, net ripple, a longer trail (G). Basketball: arms and gait, ball shadow, a blue flash leaving Replay (G). Baseball: dugouts (I; on film two close-ups of the dugout in the first innings opened on nobody), a ball you can follow (G)
 - [ ] 8. Small: courtside plush toys too big, "Middle of the 1st" beside "Bot 1st", a recap that says the interceptions twice, hockey's overtime result card in one sentence (I); camera label a beat late, intro NEXT on card three (G)
 - [ ] 9. Tight end and guards as positions, the EFL Trophy (M)
-- [ ] Bigger swings (I): replay the moment that proved the call; five players with a memory; deadline day one phone call at a time
+- [x] Bigger swings (I): replay the moment that proved the call; five players with a memory; deadline day one phone call at a time
 
 ## Checked and not a fault, or not reproduced
 - The page tells you the goal before the picture does (M, his first item). -> 0.3 to 0.5 s, about one picture, in Key moments at 2 to 3 pictures a second; none with a graphics chip. True but small. Football's stats line comes about 1 s before the next down shows
