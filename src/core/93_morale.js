@@ -397,6 +397,7 @@ function pplResolve(sea){
 function answerTalk(a){
   const T=SEA&&SEA.ppl&&SEA.ppl.pend; if(!T||T.done)return;
   if(!talkOpts(T).some(o=>o[0]===a))return;
+  if(typeof memTalk==="function")memTalk(T,a);
   S.talks=S.talks||{}; S.talks[T.y+":"+T.id]=a; SEA.talkLog=S.talks;
   /* ROUND 151, tier 1 thread 4: THE NIGHT IS RECORDED.
      The triage asks for the biggest night to be "recorded on the season card and in the
@@ -945,7 +946,8 @@ function peopleNextLine(opp){
   const G=S.saga, my=S.myTeam, a=starOf(SEA,my), b=starOf(SEA,opp), out=[];
   if(a&&b){ const d=G.duels[a.n+"|"+b.n], c=SEA.ppl.duel[a.n+"|"+b.n], g=(d?d.g:0)+(c?c.g:0), w=(d?d.w:0)+(c?c.w:0), l=(d?d.l:0)+(c?c.l:0);
     if(g>=3)out.push(`The two stars meet again, ${esc(a.n)} and ${esc(b.n)}: ${w}-${l} in their meetings`) }   // round 113 (Instinct: "Dimitrov against Rutherford" read as a pitching matchup with another man starting)
-  (SEA.roster[opp]||[]).forEach(p=>{ const x=p&&G.gone[p.n]; if(x&&x.from===my)out.push(`${esc(p.n)} faces the ${clubWord()} he left${x.bitter?", and he hasn't forgotten how it ended":""}`) });
+  const said=typeof memNextMan==="function"?memNextMan(opp):"";   /* he says it himself on this card (core 94_memory) */
+  (SEA.roster[opp]||[]).forEach(p=>{ const x=p&&G.gone[p.n]; if(x&&x.from===my&&p.n!==said)out.push(`${esc(p.n)} faces the ${clubWord()} he left${x.bitter?", and he hasn't forgotten how it ended":""}`) });
   return out.length?`<div class="nrec pplnext">${out.slice(0,2).join(" &middot; ")}</div>`:"" }
 /* after a game against a man who left you: kept for the season's story (the season's own, rebuilt by replay) */
 function peopleMet(sea,r){

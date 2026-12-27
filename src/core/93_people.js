@@ -267,6 +267,7 @@ function playerView(){
   if(typeof homeOf==="function"){ const tn=homeOf(p.n);
     if(tn)h+=`<div class="fnote homeline" style="margin:-6px 0 10px">From ${esc(tn)}</div>` }
   if(typeof personHTML==="function")h+=personHTML(p,F.team);   // round 111: his character and morale
+  if(typeof memHTML==="function")h+=memHTML(p,F.team);   /* what has happened between you and him (core 94_memory) */
   if(typeof attrGridHTML==="function")h+=attrGridHTML(p);   // round 87: his attributes
   // this season, and per game where a sport counts that way
   const st=p.st2||blankStats(pos);

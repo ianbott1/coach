@@ -50,7 +50,7 @@ function lateFloorDue(L,any){
    same world. Only one is "active" at a time: their state is swapped onto S so
    the rest of the game needs no changes at all. */
 const COACH_FIELDS=["myTeam","keepStaff","career","plans","calls","promos","fires","featured","featuredLast","callLedger","deploy","planDef","tac","chLog",
-                    "history","expNow","readTally","film","lifeCalls","storyYr","rivals","callCareer","train","saga"];   // round 111: the people's stories   // round 87: training focus   // round 41: the season story
+                    "history","expNow","readTally","film","lifeCalls","storyYr","rivals","callCareer","train","saga","mem"];   // round 111: the people's stories   // round 87: training focus   // round 41: the season story
 
 function coachCount(){ return (S.coaches&&S.coaches.length)||1 }
 function isHotSeat(){ return coachCount()>1 }
@@ -827,12 +827,14 @@ function fireCoord(side){
 }
 
 function swapRoles(a,b){
+  if(typeof memBench==="function")memBench();
   S.promos=S.promos||{}; const k=SEA.step; S.promos[k]=S.promos[k]||[]; S.promos[k].push({i:a,j:b});
   swapDepth(SEA,{i:a,j:b}); save(); render() }
 // [team, promotions, firings] for each coach, in turn order (one coach: just yours)
 function coachMoves(){ if(!isHotSeat())return [[S.myTeam,S.promos,S.fires]];
   return S.coaches.map((c,j)=>j===(S.turn||0)?[S.myTeam,S.promos,S.fires]:[c.myTeam,c.promos,c.fires]) }
 function promote(i){
+  if(typeof memBench==="function")memBench();   /* who was starting before it (core 94_memory) */
   S.promos=S.promos||{};
   const k=SEA.step;
   S.promos[k]=S.promos[k]||[];
@@ -1014,6 +1016,7 @@ function backupNagHTML(){ if(!S||!S.myTeam||S.h2h||S.backedUp===SEA.year||(S.his
 function staleTabHTML(){ return newerHTML()+saveFailHTML()+(staleTab?`<div class="staletab" id="staletab" role="alert">This career was changed in another tab or window, so this one has stopped saving.
   <button class="skip small" id="stalego">Reload to pick up where it is now</button></div>`:"") }
 function save(){
+  if(typeof memSync==="function")memSync();   /* what your players will remember of the games since the last save (core 94_memory) */
   if(savePending)return savePending;
   savePending=(async()=>{
     if(typeof requestAnimationFrame==="function")
@@ -1781,6 +1784,7 @@ function commitOffseason(){
   const oldTeam=S.myTeam;
   let dest=S.off.move;
   if(dest==="retire"){S.retired=true;save();render();return}
+  if(typeof memSummer==="function")memSummer();   /* what you decided about each man, while the club is still yours (core 94_memory) */
   if(dest&&dest!==oldTeam){
     // the program you leave hires someone else; you take the new job
     U.coach[oldTeam]=newCoach(rng,U.program[oldTeam]); U.coach[oldTeam].since=SEA.year+1;
@@ -2477,7 +2481,7 @@ function heroResult(){
     <div class="hlabel">FINAL${g.pens?" (PENALTIES)":g.so?" (SHOOTOUT)":g.ot&&!LEAGUE.draws?" (OT)":g.ot?" (EXTRA TIME)":""} &middot; ${won?"WIN":g.draw?"DRAW":"LOSS"}${label?" &middot; "+esc(label):""}</div>
     <div class="hscore">${ms}<span>&ndash;</span>${os}</div>
     <div class="hopp">${haWord(g,my)} ${esc(opp)}</div>${(()=>{ const hl=typeof gameHeadline==="function"?gameHeadline(g,flash&&flash.step):"", st=typeof gameStory==="function"?gameStory(g,flash&&flash.step):"";
-      return (hl?`<div class="hhead">${hl}</div>`:"")+(st?`<div class="gstory">${st}</div>`:"") })()}${typeof momentHTML==="function"?momentHTML(g,my,flash&&flash.step):""}${move}${moment?"":banner}${cupG?cupLineHTML(cupG,my):""}${moment&&audit?`<details class="audit"${!won&&/Season over|Out of the|out of the|beaten in the|eliminated/i.test(move||"")?" open":""}><summary>Your calls tonight, graded</summary>${audit}</details>`:audit}${guideNote("result","Each call you made is graded here: a read against what they really did, a situation call against what your assistant would have done, replayed many times from that moment. Calls too close to separate aren't graded either way. Below: the box score, every player's line from this game, and Rewatch, the game again from the start.")}
+      return (hl?`<div class="hhead">${hl}</div>`:"")+(st?`<div class="gstory">${st}</div>`:"") })()}${typeof memPost==="function"?memPost(opp):""}${typeof momentHTML==="function"?momentHTML(g,my,flash&&flash.step):""}${move}${moment?"":banner}${cupG?cupLineHTML(cupG,my):""}${moment&&audit?`<details class="audit"${!won&&/Season over|Out of the|out of the|beaten in the|eliminated/i.test(move||"")?" open":""}><summary>Your calls tonight, graded</summary>${audit}</details>`:audit}${guideNote("result","Each call you made is graded here: a read against what they really did, a situation call against what your assistant would have done, replayed many times from that moment. Calls too close to separate aren't graded either way. Below: the box score, every player's line from this game, and Rewatch, the game again from the start.")}
     <div style="display:flex;gap:8px;flex-wrap:wrap">${flash&&flash.step!=null?gpButton(g,flash.step,"Game page"):""}${SEA.roster?`<button class="rewatch" data-rewatch="1">Rewatch</button>`:""}</div></div>`;
 }
 /* the first few reads: how to read the panel */
@@ -3474,7 +3478,7 @@ function nextUpHTML(my,rk){
       const wp=pn.opp?planFree(()=>winProb(my,pn.opp,atH,neu)):null;
       h+=`<div class="grouphead">Next up</div>
         <div class="nextcard"><div class="nlabel">${esc(pn.label.toUpperCase())}</div>
-        <div class="nopp">${pn.opp?rkTag(rk[pn.opp])+TL(pn.opp):"Opponent TBD"}</div>${pn.opp&&typeof seriesBookHTML==="function"?seriesBookHTML(pn.opp):""}${pn.opp&&typeof filmLine==="function"?filmLine(pn.opp):""}
+        <div class="nopp">${pn.opp?rkTag(rk[pn.opp])+TL(pn.opp):"Opponent TBD"}</div>${pn.opp&&typeof seriesBookHTML==="function"?seriesBookHTML(pn.opp):""}${pn.opp&&typeof memNext==="function"?memNext(pn.opp):""}${pn.opp&&typeof filmLine==="function"?filmLine(pn.opp):""}
         <div class="nrec">${pn.opp?recStr(pn.opp)
           +" &middot; "+esc(LEAGUE.conf.names[CONF[pn.opp]])
           :"Matchup set when the round is played"}</div>
@@ -3531,7 +3535,7 @@ function nextUpHTML(my,rk){
           const at=(ng.neutral&&ng.site)?ng.site:ng.home;
           const w=wxFor(at,ng.away,SEA.year,ngStep);
           return w?`<div class="wxline">${esc(wxWords(w))}</div>`:"" })()}${oddsHTML(my,opp,ng.home===my,ng.neutral,wp)}
-      ${typeof peopleNextLine==="function"?peopleNextLine(opp):""}
+      ${typeof peopleNextLine==="function"?peopleNextLine(opp):""}${typeof memNext==="function"?memNext(opp):""}
       ${typeof sportNextExtra==="function"?sportNextExtra(ng,my,ngStep):""}
       ${cupNight?`<div class="stake"><span class="stag">${esc(cupTagFor(ng))}</span><span class="sline">${LEAGUE.cup.stake(my,opp,ng)} ${esc(cupRuleFor(ng))}</span></div>
         <button class="rewatch seedraw" data-cupview="${cupViewTab(ng)}">${esc(cupViewLabel(ng))}</button>`

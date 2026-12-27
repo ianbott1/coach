@@ -167,7 +167,7 @@ function nbaTdApply(sea,x){
   return true }
 function ntDo(d){
   S.promos=S.promos||{}; const k=SEA.step, x=ntRecord(d);
-  if(!nbaTdApply(SEA,x))return; (S.promos[k]=S.promos[k]||[]).push({tr:x});
+  if(!nbaTdApply(SEA,x))return; (S.promos[k]=S.promos[k]||[]).push({tr:x}); if(typeof memTrade==="function")memTrade(d.t,d.give,d.get);
   NT_UI={done:x}; save(); render() }
 /* at the season's end, into next season's rosters (the universe's): the men by name, the picks into the ledger */
 function nbaTdCarry(u,x){
@@ -296,7 +296,7 @@ function ntBind(){
     if(at>=0)L.splice(at,1); else { const [y,rd,...o]=k.split("|"), on=ntLedger()[k]; L.push({y:+y,rd:+rd,o:o.join("|"),prot:on?on.prot||0:0}) } NT_UI.asked=null; render() });
   document.querySelectorAll("[data-ntprot]").forEach(b=>b.onclick=()=>{ const k=b.dataset.ntprot.replace(/&amp;/g,"&"), q=B().pa.find(z=>ntKey(z.y,z.rd,z.o)===k); if(!q)return;
     const P=[0,4,10,14]; q.prot=P[(P.indexOf(q.prot||0)+1)%P.length]; NT_UI.asked=null; render() });
-  document.querySelectorAll("[data-ntno]").forEach(b=>b.onclick=()=>{ NT_UI={no:b.dataset.ntno}; render() });
+  document.querySelectorAll("[data-ntno]").forEach(b=>b.onclick=()=>{ const o=NT_UI["ntOff|"+b.dataset.ntno], d=o&&o!=="-"?ntDecode(o):null, p=d&&d.give&&d.give.slice().sort((x,y)=>y.r-x.r)[0]; if(p&&typeof memNo==="function")memNo(d.t,p.n); NT_UI={no:b.dataset.ntno}; render() });
   document.querySelectorAll("[data-ntask]").forEach(b=>b.onclick=()=>{ NT_UI.asked=b.dataset.ntask; render() });
   document.querySelectorAll("[data-ntshop]").forEach(b=>b.onclick=()=>{ const i=+b.dataset.ntshop; NT_UI={club:NT_UI.club,shop:i<0?null:i}; render() });
   document.querySelectorAll("[data-ntaskfor]").forEach(b=>b.onclick=()=>{ const i=+b.dataset.ntaskfor; NT_UI={club:NT_UI.club,askFor:i<0?null:i}; render() });
