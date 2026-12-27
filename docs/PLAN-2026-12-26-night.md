@@ -1,7 +1,7 @@
 # Overnight plan, 26 to 27 December 2026: bodies that touch, and a career that remembers
 
 Second version. Ian on the first: "not ambitious enough with the timeline". Yesterday ran at about one build every 50 minutes, so the first plan was padded, and it had one line of work. This has two, side by side.
-Branch `after-179` (Ian: no new branch). Round 180 is commit `8579a244`; push nothing to `after-179` until `origin/main` shows it. Times are a guide and never a cutoff: start the next as soon as the last is committed.
+Branch `after-179` (Ian: no new branch). Round 180 (`8579a244`) went live at 23:41, so `after-179` is pushed after each piece. Times are a guide and never a cutoff: start the next as soon as the last is committed.
 
 ## Line A, the match (this session; files: the seven `7x_highlights`/match files and the 3D core; at most 3 browsers)
 
@@ -24,12 +24,12 @@ Before each merge into `after-179`: read the diff and run its test here. Side br
 1. 23:45 The offseason as three meetings, all seven: who you might lose, who you might sign, where your assistant disagrees. Faces, one decision a screen. It must not stop `commitOffseason`: walk a summer in a test before drawing the screens. Read RESUME, "What 18 December afternoon measured", first.
 2. 01:15 Players with a memory: about five men a club who remember a benching, a promise, a big night or a trade offer, and bring it up. What they say is for every career; any effect on results waits behind engine 60.
 3. 02:45 Deadline day by phone (the five pro games): one call at a time from a club that wants something, and the clock running. The computer's own trades (`cpuDeadline`) and its dice stay as they are.
-4. 04:15 Engine 60 made ready: soccer's second look at a call in slices, and every gated thing measured at `ENGINE_NOW=60`.
+4. 04:15 Engine 60 on: soccer's second look at a call in slices, and every gated thing measured at `ENGINE_NOW=60`.
 
 ## Together
 
 - 06:15 Freeze, build round 181, targeted tests, phone screens. 07:15 The morning report: films before and after, what failed, what is not right yet.
 - Each block has a figure before and after, a test that fails on round 180, a film or screen looked at, and sliding feet no worse.
-- **Engine 60 and recording the references wait for Ian's typed yes.** Without it: everything is built, 60 stays off, nothing is recorded, and the `screens` references that new markup moves are listed in the report.
+- **Engine 60 goes on in round 181 and the references are recorded again: Ian typed yes at 23:41 on 26 December.** Order: finish what is gated on 60 (soccer's second look in slices, any effect of players' memories), measure it, freeze, turn `ENGINE_NOW` to 60, record each sport once, short and long, then the release checks. Seasons in progress stay on their own engine.
 - Eight processes in all. Every background job has an expected end and its output is read then.
 - If it ends early: walk on down `docs/FEEDBACK-2026-12-25-round177.md`; the reported cases in `test/run-all.js` through the parts runner.

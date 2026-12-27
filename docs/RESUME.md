@@ -33,13 +33,12 @@ tonight, one after another, about an hour or so each, and hockey is one job. Sta
 
 ### WAITING ON IAN
 
-- Releasing round 180: `git -C ~/football-coach-new push origin 8579a244:main`.
-- Engine 60 on in round 181, with the references recorded again: yes or no. Nothing else waits for it.
 - A post crediting SkillCorner for the data, as they ask.
 - Blender (a 255 MB download), only if wanted.
 
 ### LOG
 
+- 23:41 Round 180 is live (Ian pushed; the site's stamps match). **Ian typed yes to engine 60 in round 181 with the references recorded again**: freeze first, then turn it on, then record each sport once.
 - 22:20 Round 180 prepared on `after-179`: two faults of the branch found and fixed (a penalised man on the ice, a goalkeeper turned to kick a ball he had saved), pages at the root, notes in ARCHITECTURE.md. The reported cases run with `test/regressions-parts.js` now (7.5 min).
 - 17:16 Football: receivers run through the catch (30% of catches were taken nearly standing, now 0 of 523 on routes that run) and nobody outruns a man (up to 30 mph before, now under the 23.3 record) DONE (`test/fb-pace.js`, `test/fb-real.js`). Next: the sliding feet and harsh starts the judge still finds.
 - 09:55 The 2D view follows the 3D one DONE on `after-179`: football was the one that did not (5.5 yards out, now 0.1); the chase on a long touchdown fixed in both views (`test/fb-flat.js`).
