@@ -114,7 +114,7 @@ Your own ratings as a manager (32). Swaps with the bench (16). Challenges (44), 
 
 - [ ] 50. Do we have bounce passes added to the game? We should if not.
 - [ ] 51. Do we have players tipping the offensive rebound into the net built in or catching it and quickly finishing it? We should if not
-- [ ] 52. After a block the ball just kind of glitched and then randomly the team inbounded instead of being recovered from in the court
+- [x] 52. After a block the ball just kind of glitched and then randomly the team inbounded instead of being recovered from in the court **DONE: a ball nobody rebounds goes out over the sideline and is thrown in from there; it was drawn as a clean catch, then a throw-in. The caption says out of play.**
 - [ ] 53. Watching the full game I don't think I am seeing all the fouls that happen and subsequent inbound passes? I've only seen one foul in the whole first quarter so far
 - [ ] 54. You never really see players fall onto the ground right now, but in real life it happens quite often, especially after fouls. Sometimes players even slide into the stands
 - [ ] 55. I haven't really seen an finger rolls where someone kind of takes it to the net for an easy layup - is that built in?
@@ -143,12 +143,12 @@ Your own ratings as a manager (32). Swaps with the bench (16). Challenges (44), 
 - [x] 72. "You are not in it this season. Every professional club is in it: the lower divisions start, the rest of the top flight enters in the second round and the clubs in Europe in the third. Level after ninety, extra time and penalties. Two-legged semi-finals, final at Wembley." - a lot of noise and AI slop that could be removed
 - [ ] 73. In game engine, players are still sometimes just standing still with the ball for a bit too long I think
 - [ ] 74. Are own goals part of the game yet? They should be if not
-- [ ] 75. I'm watching a player line up in a totally weird position for a corner with his back to everyone and facing the fans rather than facing the pitch. That should be fixed. There are also times where someone dribbling or standing still with a ball just waits with their back turned in wrong direction which looks weird
+- [~] 75. I'm watching a player line up in a totally weird position for a corner with his back to everyone and facing the fans rather than facing the pitch. That should be fixed. There are also times where someone dribbling or standing still with a ball just waits with their back turned in wrong direction which looks weird **DONE for corners, free kicks and goal kicks: the taker stands behind the ball facing the pitch (one waiting corner faced the stands for 15 s). OPEN: a man on the ball in open play with his back turned.**
 - [ ] 76. Crowd should make noise when there is a foul particularly against a home player like "ooh" or whatever is appropriate. Crowd should cheer or boo more at appropriate times
-- [ ] 77. It flashed to "Ian, manager" but did not actually show me
+- [x] 77. It flashed to "Ian, manager" but did not actually show me **DONE: at Very fast the manager's shot lasted two thirds of a second; it is left out at that speed, and nobody stands in front of him at the others.**
 - [ ] 78. You should see managers reactions to things at times, like if they are heated or yelling at the refs for example
 - [ ] 79. There are times where goals are scored and it looks like players are in an offside position
-- [ ] 80. I just watched a penalty appear out of nowhere, no one was near the ball
+- [x] 80. I just watched a penalty appear out of nowhere, no one was near the ball **DONE: the foul, the referee pointing, the ball put on the spot, a close-up, the run-up.**
 - [x] 81. Sometimes the scene randomly cuts rather than playing continuously. This happens quite often and needs to be fixed
 - [x] 82. I switched to very fast but it doesn't seem like the pace changed to me
 - [ ] 83. In the one game i watched teams hit the post four times. Is the ball hitting the post too much?
@@ -158,7 +158,7 @@ Your own ratings as a manager (32). Swaps with the bench (16). Challenges (44), 
 
 - [ ] 85. I feel like the right handed pitcher's neck still looks weird in their motion and they seem to be stepping slightly to the right rather than straight forward is that normal?
 - [ ] 86. Crowd should make some noise after a walk even if more muted
-- [ ] 87. I hit several home runs but it seemed to skip the celebration and showing the players rounding the bases with the crowd cheering. Was very anti-climactic. I suppose i am the away team but there should still be some acknowledgement
+- [x] 87. I hit several home runs but it seemed to skip the celebration and showing the players rounding the bases with the crowd cheering. Was very anti-climactic. I suppose i am the away team but there should still be some acknowledgement **DONE: round first, a cut, home from third to the men at the plate, both sides, at every speed and in the highlights. At Fast and Very fast later half innings were being cut to half a second (this branch only, never released); fixed, and match-speed now watches later stretches.**
 - [ ] 88. In the pitchers season stats that are showing in game showing ERA (and possibly WHIP) are more important than innings pitched
 - [ ] 89. It's hard to know the position of runners who are not in view on the bases and therefore whether they are going to make a single, double, triple or be waved in etc. Perhaps there's some way of showing that on the diamond even while showing the fielders? I think other games have this
 - [ ] 90. Sometimes the balls seems to bounce higher over time after a hit rather than bouncing lower in accordance with physics

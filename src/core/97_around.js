@@ -30,7 +30,7 @@ function lgRank(g){ const my=S.myTeam, R=SEA.rankMap(), nx=SEA.sched.find(x=>x.w
   LGA.G.forEach(G=>{ let w=0; [G.home,G.away].forEach(t=>{ if(CONF[t]===CONF[my])w+=5; if(t===no){ w+=6; G.why="Your next opponent" } const r=R[t]||999; if(r<=top)w+=4+(top-r)/top*3 }); G.w=w }); LGA.G.sort((a,b)=>b.w-a.w||(a.home<b.home?-1:1)) }
 /* how far through your match is, as it is shown */
 function lgFrac(){ if(typeof live==="undefined"||!live)return 1; if(live.done)return 1; const d=live.pb&&live.pb.d||live.drives[live.drives.length-1]; if(!d||!live.drives.length)return 0; const N=typeof SEGS!=="undefined"?SEGS:8; if(d.q!==undefined){ if(d.q>=5)return 0.999; if(d.left!=null)return Math.max(LGA.f,Math.min(0.999,1-d.left/3600)); return Math.max(LGA.f,Math.min(0.999,1-liveTau(d))) }
-  if(d.ot||d.so)return 0.999; const P=live.pb, e=P&&P.ms?Math.min(1,Math.max(0,((P.frozen!=null?P.frozen:Date.now()-P.at))/P.ms)):1; return Math.max(LGA.f,Math.min(0.999,((d.seg||0)+e)/N)) }
+  if(d.ot||d.so)return 0.999; const P=live.pb, e=P&&P.ms?Math.min(1,Math.max(0,((P.frozen!=null?P.frozen:mNow()-P.at))/P.ms)):1; return Math.max(LGA.f,Math.min(0.999,((d.seg||0)+e)/N)) }
 /* the strip under the picture */
 function lgShort(t){ return typeof LEAGUE.abbr==="function"?LEAGUE.abbr(t):LEAGUE.abbr&&LEAGUE.abbr[t]||t }
 function lgMount(){ if(typeof document==="undefined"||!document.querySelector||typeof live==="undefined")return; let el=LGA.el; const on=live&&live.g&&!live.ask&&LGA.G.length&&LGA.k===SEA.year+"|"+live.step+"|"+S.myTeam; const top=document.querySelector(".hlcam")||document.getElementById("hlpitch");

@@ -25,7 +25,7 @@ async function game(b,pg,team){ const out=[], say=(c,m)=>out.push([c,`${pg}: ${m
       say(a.paused&&c.n===a.n&&c.rp===a.rp,'a pause in the replay holds the game'); await p.evaluate(()=>document.getElementById('wpause').click()) }
     if(act==='skip')await p.evaluate(()=>HL.cv.click());
     if(act==='speed')await p.evaluate(()=>{ const x=[...document.querySelectorAll('[data-speed]')].find(q=>q.dataset.speed==='fast')||document.querySelector('[data-speed]'); x.click() });
-    const e=await until(p,x=>x.rp==null,act==='none'?12000:1500); say(!!e,`${act}: the replay ends`);
+    /* left alone it ends when it says it will: its own length, and a second and a half (a home run's now has him all the way home, 27 December 2026) */ const len=act==='none'?await p.evaluate(()=>M3.rp?M3.rp.ms-M3.rp.el:0):0, e=await until(p,x=>x.rp==null,len+1500); say(!!e,`${act}: the replay ends`);
     const g=await until(p,x=>x.done||x.n>s.n,30000); say(!!g,`${act}: the game goes on after it`); await p.evaluate(()=>{ S.watchSpeed='normal' }) }
   const z=await st(p); say(z.ok!==false&&!z.err,'3D still running'+(z.err?': '+z.err.slice(0,160):'')); say(!errs.length,'no page errors'+(errs.length?': '+errs.slice(0,2).join(' | '):'')); await p.close(); return out }
 /* another program takes the machine for a while: the 3D gets plainer but stays; held long enough it gives way; and on a machine that was quick it comes back */

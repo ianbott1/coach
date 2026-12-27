@@ -266,7 +266,7 @@ function pbPartialStart(r,floorCall){
   const from=pbFrom(D), to=D.pl.length; if(to<=from)return false;
   const d={seg:D.seg,pl:D.pl.slice(0,to),sh:D.sh,sa:D.sa,partial:true}, [h0,a0]=pbScoreAt(d,from,live.lastH||0,live.lastA||0);
   const ms=HL_SPORT.playback(live,d,from,to); if(!ms)return false;
-  live.hold={n:live.drives.length,h:h0,a:a0,clock:null}; live.pb={d:d,at:Date.now(),ms:ms,h0:h0,a0:a0,from:from,to:to,frozen:null};
+  live.hold={n:live.drives.length,h:h0,a:a0,clock:null}; live.pb={d:d,at:mNow(),ms:ms,h0:h0,a0:a0,from:from,to:to,frozen:null};
   live.pbSeen={seg:D.seg,n:to}; live.askPend={r:r,floorCall:floorCall};
   render(); live.timer=setTimeout(liveTick,mWait(Math.max(0,live.pb.at+ms-mNow())+hlLate())); return true }
 /* round 101: a sport whose full match plays a stretch as clips (football's drives) shows the stretch up to a call before
@@ -386,7 +386,7 @@ function liveTick(){
     // round 101: a sport that plays the stretch back possession by possession (basketball's full match) holds the score
     // for the whole stretch and moves it as each basket drops (HL_SPORT.playback: its length on screen, or 0)
     const pbF=pbFrom(r.drive), pbMs=!live.ff&&!live.paused&&pbOn()?HL_SPORT.playback(live,r.drive,pbF):0;
-    if(pbMs){ const [h0,a0]=pbScoreAt(r.drive,pbF,pH,pA); live.hold={n:live.drives.length-1,h:h0,a:a0,clock:null}; live.pb={d:r.drive,at:Date.now(),ms:pbMs,h0:h0,a0:a0,from:pbF,frozen:null}; r.drive.pbShown=true }
+    if(pbMs){ const [h0,a0]=pbScoreAt(r.drive,pbF,pH,pA); live.hold={n:live.drives.length-1,h:h0,a:a0,clock:null}; live.pb={d:r.drive,at:mNow(),ms:pbMs,h0:h0,a0:a0,from:pbF,frozen:null}; r.drive.pbShown=true }
     else if(!live.ff){ if(typeof hlWillPlay==="function"&&hlWillPlay(live,r.drive))live.hold={n:live.drives.length-1,h:pH,a:pA,clock:typeof hlHeadClock==="function"&&HL.pending&&HL.pending.clips?hlHeadClock(HL.pending.clips[0]):null}; else feelSpell(live,pH,pA) }
     live.pbSeen=null;
     live.lastH=live.eng.h; live.lastA=live.eng.a;
