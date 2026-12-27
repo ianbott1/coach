@@ -15,6 +15,7 @@ A season you have already started finishes on the old rules. The new rules below
 - **Players remember.** A benching, a promise, a trade, the club you left: they bring it up later. A promise is now judged by what you did.
 - **The summer opens with three meetings**, one person at a time, before the long page.
 - **Form, morale and assistants now count for more**, and basketball has fewer possessions and fewer fouls, close to the real numbers.
+- **Fewer stops in soccer.** The game no longer stops for a decision in the 70th minute when the choices come out level. The one with ten minutes left is still yours.
 - **Players up close:** hands with fingers, better hockey helmets, socks, skates and hair.
 
 ## Fixed

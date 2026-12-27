@@ -44,7 +44,8 @@ Soccer's and hockey's marks do not include anything below.
 
 ## Next, in this order
 - [ ] 1. The football trench: a horseshoe pocket, pads that meet and do not pass through, a tackle that is not one knot, a huddle with room in it (G, I, M)
-- [x] 2. The offseason as three meetings, not one long page (I): the man you might lose, the one you might sign, the one your assistant disagrees about; soccer's plan re-signs starters first; the portal plan is not all long shots. Not yet measured
+- [x] 2. The offseason as three meetings, not one long page (I): the man you might lose, the one you might sign, the one your assistant disagrees about. -> round 181; three or four come up in all seven games (`career-crosses.js`, `summer-meetings-phone.js`)
+- [ ] 2b. Soccer's plan re-signs starters first; the portal plan is not all long shots (I). Not yet measured
 - [ ] 3. Real movement in both basketball games (M, G, I: the lane crowds, the gait glides). Licensed data found: SkillCorner basketball, 10 games, MIT
 - [ ] 4. Walk-outs that name the man, his position and one line of his history (I)
 - [ ] 5. Cameras: quarterback in frame until the throw, ball and defenders in frame as it comes up the floor (I, both seen just after his capture skipped, so check at normal speed); kicks framed on the sky, the High camera's green wedge (G)

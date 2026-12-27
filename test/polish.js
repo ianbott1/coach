@@ -185,7 +185,8 @@ check('asking about a player says what stands in the way (pro hockey; pro basket
 check('the portal describes next season\'s depth chart (college basketball)',()=>{
   const api=load('ncaab'), ev=api.ev; let named=0; const bad=[], plain=[];
   for(const team of ['Duke','Gonzaga','Dayton']){ api.newDynasty(team,7,'T'); let n=0; while(api.SEA.phase!=='done'&&n++<600)ev('simAdvance()');
-    api.openOffseason(); const R=api.U.roster[api.S.myTeam]||[]; // engine 26: who leaves is the market's (core 92_market), before it the old portal's
+    api.openOffseason(); ev('if(typeof mtOn==="function"&&mtOn())S.off.meet.done=1'); /* round 181: the summer's meetings come first; the cards are on the page after them */
+    const R=api.U.roster[api.S.myTeam]||[]; // engine 26: who leaves is the market's (core 92_market), before it the old portal's
     const leave=new Set(ev('pxOn()')?ev('(pxPreview(S.myTeam,S.off.picks).out[S.myTeam]||[]).concat((pxPreview(S.myTeam,S.off.picks).pro[S.myTeam]||[]).map(x=>({n:x.pl.n})))').map(e=>e.n)
       :ev('LEAGUE.offseason.portalPreview(U)').filter(e=>e.from===api.S.myTeam).map(e=>e.n));
     const sr=new Set(R.filter(p=>p&&p.c>=3).map(p=>p.n));
