@@ -4,7 +4,7 @@
 
 The plan is `docs/PLAN-2026-12-26-night.md`. Branch `after-179`, worktree `.claude/worktrees/match-3d`. Commit there; push nothing until `origin/main` is `8579a244` (round 180), then push the branch as each piece is done; never main.
 
-Next action: Line A step 4, film all seven games (`$S/r181`) and fix the two worst things in each, starting with whatever breaks the illusion most. DONE and pushed: contact, walk-outs (97_walkout3d), the call of the night (97_proof3d, test/proof-call.js), the summer's three meetings (94_meetings), commentary-off staying off; the passer was measured in frame in all 455 pictures, so nothing was built. Line B helper (branch `career-memory`) is on players with a memory; merge it when it reports, then deadline day by phone, then engine 60 made ready. Then freeze, ENGINE_NOW=60, record each sport once (Ian said yes), Round 181 candidate, morning report at 07:15.
+Next action: the close-up pass: stand the free camera (97_free3d, `m3FreeOn`) beside men in all seven games and fix what looks wrong from three metres, worst first (hockey's thin socks first). Helper on branch `season-reel` is building the season reel: merge it when it reports and test it on engine 60. Then about 06:15 freeze, ENGINE_NOW=60 (already on), record each sport once (Ian said yes), Round 181 candidate at the root, morning report at 07:15. Known one-seed failure: `bb-real` (seed 5 only; the same over six matches on the live build).
 
 ## (done) THE PLAN FOR THE NIGHT OF 25 DECEMBER 2026, 22:30 on: EVERY SPORT MOVES LIKE THE REAL ONE
 
@@ -38,6 +38,9 @@ tonight, one after another, about an hour or so each, and hockey is one job. Sta
 
 ### LOG
 
+- 03:31 Stop and look round DONE and pushed (`340b2043`): any moment of a match can be stopped and walked round, and saved as a picture. `test/free-look.js` MATCH, 77 checks in all seven.
+- 02:55 Engine 60 made ready: single men's scoring was wrong and finished games did not play again after a trade (69 of 208 in pro basketball); the shot is now rolled at the side's rate and its man named after. All finished games replay (`test/men-shoot.js`). This replaces the older note that basketball's engine 60 "is calibrated as it stands": its totals were right, its men were not.
+- 02:30 Two faults on the live build fixed: a promise settled wrongly after the summer, and a question about a traded man that stopped the season (`test/word-kept.js`; the live build fails it).
 - 23:41 Round 180 is live (Ian pushed; the site's stamps match). **Ian typed yes to engine 60 in round 181 with the references recorded again**: freeze first, then turn it on, then record each sport once.
 - 22:20 Round 180 prepared on `after-179`: two faults of the branch found and fixed (a penalised man on the ice, a goalkeeper turned to kick a ball he had saved), pages at the root, notes in ARCHITECTURE.md. The reported cases run with `test/regressions-parts.js` now (7.5 min).
 - 17:16 Football: receivers run through the catch (30% of catches were taken nearly standing, now 0 of 523 on routes that run) and nobody outruns a man (up to 30 mph before, now under the 23.3 record) DONE (`test/fb-pace.js`, `test/fb-real.js`). Next: the sliding feet and harsh starts the judge still finds.
