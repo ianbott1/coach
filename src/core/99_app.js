@@ -5107,7 +5107,10 @@ function render0(){
     if(live.ask){
       // a call ignores taps for 0.7 s after it appears: at Very fast the 25' call came up under a tap meant for the
       // game, took it as an answer, and graded a call the player never made (Grokbot, soccer: five matches)
-      document.querySelectorAll("[data-call]").forEach(b=>b.onclick=ev=>{ if(live&&live.ask&&tapAt(ev)-(live.ask.at||0)<700)return;
+      /* and the 0.7 s runs from when it was on the screen, not from when it was worked out: a slow machine can take two seconds to draw it, and a tap made in them was meant for what was there before
+         (Muse, 27 December 2026: a call recorded that was not the one made) */
+      const Q=live.ask; if(!Q.seen&&weighCan()&&!document.hidden){ Q.seen=1; Q.wait=1; const on=()=>{ if(Q.wait){ Q.wait=0; Q.at=Date.now() } }; requestAnimationFrame(()=>setTimeout(on,0)); setTimeout(on,4000) }
+      document.querySelectorAll("[data-call]").forEach(b=>b.onclick=ev=>{ if(live&&live.ask&&(live.ask.wait||tapAt(ev)-(live.ask.at||0)<700))return;
         if(callNeedsSecond(b,ev))return;   // it landed where a control was: a second tap, not a graded call
         answerLive(b.dataset.call) });
       // on a phone the answers can sit below the evidence: a pinned button says how many and jumps to them,

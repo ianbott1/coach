@@ -1,0 +1,33 @@
+/* The call recorded, graded and shown is the call that was pressed (Muse, round 182: "soccer's call recording can name the wrong decision").
+   node test/call-truth.js <page without .html> <team> [matches] [seed]      DIST=<folder of pages>
+   LEAVE=1: each match is thrown away after its second call and built again from the save, as a reload does.
+   Whole matches, every call answered by pressing a real button on the page, chosen at random; what the button and its heading said is written down. Afterwards: the calls in the save, those graded, and those in the
+   list on the result are the ones pressed, in the same words. Last line: MATCH or MISMATCH */
+const {chromium}=require('playwright'), path=require('path'), D=path.resolve(process.env.DIST||path.join(__dirname,'..','dist'));
+(async()=>{ const [pg,tm]=process.argv.slice(2), N=+process.argv[4]||6, SEED=+process.argv[5]||5; const b=await chromium.launch(); const p=await b.newPage({viewport:{width:960,height:900}}); const er=[]; p.on('pageerror',e=>er.push(e.message));
+  await p.addInitScript(()=>{ let now=1.8e12, id=1; const Q=new Map(), raf=new Map(), t0=now, RD=Date; class D extends RD{ constructor(...a){ if(a.length)super(...a); else super(now) } static now(){ return now } } window.Date=D; performance.now=()=>now-t0;
+    window.setTimeout=(f,ms,...a)=>{ Q.set(++id,{t:now+Math.max(0,+ms||0),f,a}); return id }; window.setInterval=(f,ms,...a)=>{ Q.set(++id,{t:now+Math.max(1,+ms||1),f,a,ev:Math.max(1,+ms||1)}); return id }; window.clearTimeout=window.clearInterval=i=>Q.delete(i);
+    window.requestAnimationFrame=f=>{ raf.set(++id,f); return id }; window.cancelAnimationFrame=i=>raf.delete(i); window.requestIdleCallback=f=>window.setTimeout(()=>f({didTimeout:false,timeRemaining:()=>20}),1);
+    window.__step=ms=>{ const end=now+ms; for(let n=0;n<4000;n++){ let k=null,v=null; Q.forEach((q,i)=>{ if(q.t<=end&&(!v||q.t<v.t)){ k=i; v=q } }); if(!v)break; now=Math.max(now,v.t); if(v.ev)v.t=now+v.ev; else Q.delete(k); if(typeof v.f==='function')v.f(...v.a) } now=end; const L=[...raf.values()]; raf.clear(); L.forEach(f=>f(now-t0)) };
+    });
+  await p.goto('file://'+path.join(D,pg+'.html')); await p.evaluate(()=>{ for(let i=0;i<12;i++)__step(33) });
+  await p.evaluate(([t,sd,LV])=>{ newDynasty(t,sd,'T'); S.title=false; S.watchMode='always'; S.watchSpeed='rapid'; S.highlights='off'; S.guide=false; let q=sd*7919; window.__r=()=>{ q=(q*1103515245+12345)&0x7fffffff; return q/0x7fffffff };
+    window.__leave=LV; window.__imp=null; const c0=callImpact; callImpact=function(){ const r=c0.apply(this,arguments); __imp=r; return r } },[tm,SEED,process.env.LEAVE==='1']);
+  let bad=0, calls=0, graded=0, games=0; const say=(...a)=>{ bad++; if(bad<25)console.log('  FAIL',...a.map(x=>typeof x==='string'?x:JSON.stringify(x))) };
+  for(let g=0;g<N;g++){ const R=await p.evaluate(()=>{ __imp=null; if(live&&(live.done||live.finished))live=null; for(let i=0;i<60&&!live;i++){ flash=null; reveal=null; handoff=null; S.sign=null; doAdvance(); __step(50) } if(!live||live.done)return null; if(window.__was===live.ckey)return {same:live.ckey}; window.__was=live.ckey; render();
+      let L=live; const key=L.ckey||callKey(L.step), n0=((S.calls||{})[key]||[]).length, P=[]; let stuck=0, last=null, odd=[];
+      for(let i=0;i<9000&&live===L&&!L.done;i++){ if(L.ask){ const D=L.ask.dp, bt=[...document.querySelectorAll('[data-call]')].filter(x=>!x.disabled); if(!bt.length){ render(); if(++stuck>50)break; continue }
+          const k=(S.calls&&S.calls[key]||[]).length, x=bt[Math.floor(__r()*bt.length)], o=D.opts.find(o=>o[0]===x.dataset.call), txt=x.textContent.replace(/\s+/g,' ').trim(), scr=(document.querySelector('.callcard,.call,#app')||{}).textContent||'';
+          { const cut=D.opts.map(z=>z[1].split(' \u00b7 ')[0].split(':')[0]); if(new Set(cut).size<cut.length){ (window.__cl=window.__cl||{})[D.k]=[D.h,D.opts.map(z=>z[1].slice(0,60))] } const hh=P.filter(q=>q.h===D.h); if(hh.length)(window.__hh=window.__hh||{})[D.k+'|'+D.h]=1 }
+          if(!o)odd.push(['a button for an option the call has not got',D.h,x.dataset.call]); else if(txt.replace(/[^a-z0-9]/gi,'').indexOf(o[1].split(' \u00b7 ')[0].split(':')[0].replace(/<[^>]*>/g,'').replace(/&\w+;/g,'').replace(/[^a-z0-9]/gi,'').slice(0,18))<0)odd.push(['the button says something else',D.h,txt.slice(0,60),o[1].slice(0,60)]);
+          if(D.h&&scr.replace(/\s+/g,' ').indexOf(String(D.h).replace(/\s+/g,' ').slice(0,30))<0)odd.push(['the heading is not on the page',D.h]);
+          x.click(); __step(300); if(L.ask&&L.ask.dp===D){ const y=[...document.querySelectorAll('[data-call]')].find(z=>z.dataset.call===x.dataset.call); if(y)y.click() }
+          const C=S.calls&&S.calls[key]||[]; if(C.length>k)P.push({i:k,k:D.k,h:D.h,v:x.dataset.call,l:o&&o[1].split(' \u00b7 ')[0].split(':')[0],rec:C[k]}); else if(++stuck>200)break; if(window.__leave&&P.length===2&&!L._lv){ L._lv=1; if(L.timer)clearTimeout(L.timer); live=null; /* as a reload does: the match is gone, the save is not */ flash=null; reveal=null; for(let q=0;q<6&&(!live||live===L);q++){ doAdvance(); __step(100) } if(!live||live.ckey!==L.ckey){ odd.push(['did not come back to the match',live&&live.ckey,L.ckey]); break } L=live; L._lv=1 } continue }
+        __step(400) }
+      for(let i=0;i<400&&!L.finished;i++)__step(200);
+      const au=(S.callAuto||{})[key]||[], C=(S.calls||{})[key]||[]; return {odd,stuck,fin:!!L.finished,P,n0,C:C.slice(),au:au.slice(),imp:(__imp||[]).map(c=>({k:c.k,h:c.h,pick:c.pick,pk:c.pk,cf:c.cf})),end:[L.eng.h,L.eng.a]} });
+    if(!R)break; if(R.same){ say('the same match came up twice',R.same); break } games++; R.odd.forEach(o=>say(...o)); if(!R.fin)say('match '+g+' never finished',R.stuck);
+    const mine=R.C.map((v,i)=>[i,v]).filter(x=>x[0]>=R.n0&&R.au.indexOf(x[0])<0); if(mine.length!==R.P.length)say('match '+g+': pressed '+R.P.length+', recorded as yours '+mine.length,R.au);
+    R.P.forEach((q,i)=>{ calls++; if(q.rec!==q.v)say('match '+g+' recorded another option',q); if(mine[i]&&(mine[i][0]!==q.i||mine[i][1]!==q.v))say('match '+g+' the record moved',q,mine[i]) });
+    const left=R.P.slice(); R.imp.forEach(c=>{ graded++; const i=left.findIndex(q=>q.k===c.k&&q.v===c.pk&&q.h===c.h&&q.l===c.pick); if(i<0)say('match '+g+' graded a call that was not made:',c,'made:',left.filter(q=>q.k===c.k||q.v===c.pk).map(q=>[q.h,q.l])); else left.splice(i,1) }) }
+  if(er.length)say('page error '+er[0]); console.log((bad||games<N*0.6||calls<games||!graded?'MISMATCH ':'MATCH ')+pg+': '+games+' matches, '+calls+' calls pressed, '+graded+' graded, '+bad+' faults'); const X=await p.evaluate(()=>[window.__cl||{},Object.keys(window.__hh||{})]); if(process.env.SHOW)console.log(JSON.stringify(X)); await b.close() })()
