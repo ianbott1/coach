@@ -48,6 +48,7 @@ const PAGES=['basketball-coach.html','basketball-coach-pro.html'];
         if(typeof tacticsOpen!=="undefined")tacticsOpen=null; if(typeof flash!=="undefined")flash=null }catch(e){}
       if(typeof openOffseason==="function"){
         try{ openOffseason() }catch(e){ return {err:'openOffseason threw: '+String(e.message||e), n:n} }
+        if(isOff()&&S.off.meet)S.off.meet.done=1;   /* past the summer's three meetings (core 94_meetings), as the skip does */
         if(isOff())return {off:true,n:n,how:'openOffseason',phase:SEA?SEA.phase:null};
         return {off:false,n:n,how:'openOffseason ran but S.off is still null',phase:SEA?SEA.phase:null};
       }

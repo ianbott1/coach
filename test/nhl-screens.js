@@ -15,7 +15,7 @@ for(let y=0;y<2;y++){let g=0;while(api.SEA.phase!=='done'&&g++<600){api.doAdvanc
   if(api.SEA.step===12){['team','scores','poll','stand'].forEach(v=>pages.push(['view '+v,api.view(v)]));['program','teams','coaches','shared'].forEach(d=>pages.push(['dyn '+d,api.view('dyn',d)]))}
   await new Promise(r=>setImmediate(r))}
  ['team','scores','poll','stand'].forEach(v=>pages.push(['end '+v,api.view(v)]));
- api.openOffseason();grab('offseason');
+ api.openOffseason();if(api.S.off&&api.S.off.meet){grab('meeting');api.S.off.meet.done=1;api.render()}grab('offseason');
  // always check the assistant-hire section (it only appears when one leaves)
  if(api.S.off){const SC=api.S.off.staff=api.S.off.staff||{}; ['oc','dc'].forEach(k=>{if(!SC[k])SC[k]=[{n:'Test Assistant',q:10,s:'Motion offense',grade:'solid'}]});
    pages.push(['offseason, assistants leaving',api.view('team')]); delete api.S.off.staff} if(api.S.off&&api.S.off.act.userOpen&&api.S.off.move===null)api.S.off.move=api.S.myTeam;   /* fired: stay (the test reads the record book, not the job market) */ api.commitOffseason();grab('after offseason');}
