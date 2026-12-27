@@ -32,7 +32,7 @@ function load(file) {
   const W=global.window, D=global.document;
   return new Function('window','document', js + `
     return { leagueId(){return LEAGUE.id}, pictureHTML(){ return typeof nflPicture==='function'?nflPicture():'' }, get CONF(){return CONF}, portalPreview(){return LEAGUE.offseason.portalPreview?LEAGUE.offseason.portalPreview(U):[]}, portalIn(){return S.lastPortalIn||null}, titleHTML(){ renderTitle(); return __nodes.app?__nodes.app.innerHTML:'' }, tradeOffers(i){return nflTradeOffers(U,S.myTeam,i,(S.coaches||[]).map(c=>c.myTeam))}, tradeValue(p){return tradeValue(p)}, faPreview(){return typeof nflFreeAgentPreview==='function'?nflFreeAgentPreview(U,S.myTeam):[]}, draftClass(){return typeof nflDraftClass==='function'?nflDraftClass(U,S.myTeam):null}, recruitFocus(){return LEAGUE.offseason.recruitFocus}, seasonGradeFor(w,l,r,e){return seasonGrade(w,l,r,e||expectations())}, setPlan(p){plan=p}, LEAGUE_CAP(){return LEAGUE.cap}, seasonProto(){return Season.prototype}, homeFieldOf(u,t){return homeField(u,t)}, LEAGUE_HFA(){return LEAGUE.tuning.hfa}, offseasonBlock(){return LEAGUE.ui.offseasonBlock()},
-      view(v,sub){ view=v; if(sub)dynTab=sub; flash=null; render(); return __nodes.app?__nodes.app.innerHTML:'' }, signingOn(){return typeof signingOn==='function'&&signingOn()}, signingPlay(){signingPlay()}, render, newDynasty, doAdvance, liveTick, answerLive, openOffseason, commitOffseason,
+      view(v,sub){ view=v; if(sub)dynTab=sub; flash=null; render(); return __nodes.app?__nodes.app.innerHTML:'' }, signingOn(){return typeof signingOn==='function'&&signingOn()}, meetOn(){ return typeof mtOn==='function'&&mtOn() }, meetSkip(){ mtSkip(false) }, signingPlay(){signingPlay()}, render, newDynasty, doAdvance, liveTick, answerLive, openOffseason, commitOffseason,
       get S(){return S}, get SEA(){return SEA}, get U(){return U}, get live(){return live}, get SHEETS(){return typeof SHEETS!=='undefined'?SHEETS:{}},
       NAMES, get CONF(){return CONF}, loadCoach, stashCoach,
       /* round 172: every man the out-of-position cost would charge, over ALL slots (the deep aggregators charge
@@ -119,6 +119,7 @@ function career(file, team, seed, seasons) {
     screens.push(...views(api));
     api.openOffseason();
     for (let k = 0; k < 60 && api.signingOn && api.signingOn(); k++) { grab(); api.signingPlay(); api.render(); }   // round 174: a farewell lies over it; carry on, as a player would
+    for (let n = 0; n < 4 && api.meetOn(); n++) { grab(); api.meetSkip(); api.render(); }   // the summer's three meetings, one by one, then the long page as before (27 December 2026)
     grab();          // the offseason screen itself
     const S = api.S;
     if (S.off && S.off.act.userOpen && S.off.move === null)
