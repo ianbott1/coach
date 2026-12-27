@@ -324,6 +324,8 @@ function applyTalk(sea,T,a){
     trust=(x,v)=>{ if(x)x.tr=Math.max(-3,Math.min(3,(x.tr||0)+v)) };
   let out="", tone="";
   const assist=a==="assist";
+  /* he was traded away with the question still open: nothing to answer. It threw, and the season could not go on (27 December 2026) */
+  if(!p&&!assist&&(/^(trade|bench|minutes|contract|mentor|role|captain)$/.test(T.k)||T.k==="rift"&&a==="star")){ T.done=a; P.said={id:T.id,st:sea.step,k:T.k,n:T.n,a:a,l:`${T.n} is at another club now, so there is nothing left to settle.`,tone:""}; return P.said.l }
   if(T.k==="press"){
     const starters=R.slice(0,POS.length).filter(Boolean), avg=k=>starters.reduce((s,x)=>s+traitsOf(x)[k],0)/Math.max(1,starters.length);
     if(a==="praise"){ starters.forEach(x=>add(x,2+(traitsOf(x).am>=13?1:0))); fan(T.won?2:-2); out=T.won?"The players liked hearing it. So did the fans.":"Praise after that? The fans didn't buy it."; tone=T.won?"ok":"no" }

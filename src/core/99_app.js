@@ -1802,6 +1802,9 @@ function commitOffseason(){
   const oldTeam=S.myTeam;
   let dest=S.off.move;
   if(dest==="retire"){S.retired=true;save();render();return}
+  /* round 149: the summer settles every promise. Before anyone moves (27 December 2026): the decisions are kept by roster slot, and read after the
+     summer had sorted the club again a man you had signed was told that no new deal came, and your word counted as broken */
+  try{ if(typeof prSummer==="function")prSummer(oldTeam) }catch(e){}
   if(typeof memSummer==="function")memSummer();   /* what you decided about each man, while the club is still yours (core 94_memory) */
   if(dest&&dest!==oldTeam){
     // the program you leave hires someone else; you take the new job
@@ -1970,7 +1973,6 @@ function endSeason(rng,choices,act,seasonTeam){
   });
   distinctLeague(U); distinctNewcomers(U,known);   // college: the summer's unmet newcomers take names free on their roster
   U.schedV=4;                                            // (schedOrder; 3: round 71; 4: round 79)
-  try{ if(typeof prSummer==="function")prSummer(S.myTeam) }catch(e){}  // round 149: the summer settles every promise
   U.engV=ENGINE_NOW;                                     // a new season on the current engine (round 71)
   delete S.schedLock;                                    // a new season draws its own, the same way every time
   attrSync(U,trainFocus(),true);                              // round 87: the summer's change, spread across each player's attributes
