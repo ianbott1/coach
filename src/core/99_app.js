@@ -287,7 +287,7 @@ function liveTick(){
     const d=live.tailQ.shift(); live.drives.push(d);
     const h=d.sh!==undefined?d.sh:d.h, a=d.sa!==undefined?d.sa:d.a; if(h!==undefined&&a!==undefined)live.tailShow={h:h,a:a};
     render(); if(!live.paused)live.timer=setTimeout(liveTick,liveGap()); return }
-  if(live&&live.grading){ live.grading=0; live.graded=1; live.done=true; GRADE.until=0; try{ finishLive() }finally{ GRADE.memo=null } return }
+  if(live&&live.grading){ { const pm=typeof m3PfPlay==="function"?m3PfPlay():0; if(pm){ if(live.timer)clearTimeout(live.timer); live.timer=setTimeout(liveTick,pm); return } }   /* the call of the night, once more (97_proof3d) */ live.grading=0; live.graded=1; live.done=true; GRADE.until=0; try{ finishLive() }finally{ GRADE.memo=null } return }
   if(live&&live.finishing){ if(live.timer)clearTimeout(live.timer); if(live.hold&&typeof hlRelease==="function")hlRelease(true); { const cm=typeof m3Close==="function"?m3Close():0; if(cm){ render(); live.timer=setTimeout(liveTick,cm); return } } live.finishing=false; if(gradeSoon())return; live.done=true; finishLive(); return }
   /* round 174 (measured on the live pages: football's Pause let the play run on, and Play then went to the next drive and threw the
      rest of this one away): a clip stops where it is, and goes on from there */
@@ -539,6 +539,7 @@ function answerLive(v){
   S.calls[k]=(S.calls[k]||[]).concat([v]); S.liveAt=k;
   live.replay.push(v); live.ri=live.replay.length;
   if(v==="rest"&&live.ask.dp&&live.ask.dp.k==="rest")live.restAt=(live.drives||[]).length;   // round 99: the clips put the backups on from here
+  if(typeof m3PfAsk==="function")m3PfAsk(live.ask.dp,v);
   live.eng.reply(v);
   live.ask=null; sfx("tap");
   save(); liveTick();

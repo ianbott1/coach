@@ -1,0 +1,32 @@
+/* The call of the night: after a watched match your clearest call is shown again in 3D, with the play that came next. Seven real matches, played to their end on a clock of the test's own.
+   What is asked: it is shown; the play is from after the call; the two scores on it are the match's own and the same-dice replay's, worked out here by playing the match again; nothing on it says which
+   option was better; the result follows; and a click on the picture ends it.   DIST=<dir> node test/proof-call.js [page ...] */
+const {chromium}=require('playwright'),path=require('path'); const DIST=path.resolve(process.env.DIST||path.join(__dirname,'..','dist')), VIEW='3d', want=process.argv.slice(2);
+const T=[['soccer-coach','Arsenal'],['hockey-coach-pro','Toronto'],['basketball-coach-pro','Boston'],['basketball-coach','Duke'],['football-coach-pro','Dallas'],['baseball-coach-pro','Texas'],['football-coach','Alabama']].filter(x=>!want.length||want.includes(x[0]));
+(async()=>{ const b=await chromium.launch({args:['--use-angle=metal']}); let bad=0, next=0;
+ const one=async([pg,team])=>{ const p=await b.newPage({viewport:{width:760,height:800}}), er=[]; p.on('pageerror',e=>er.push(e.message));
+ await p.addInitScript(v=>{ let now=1.8e12, id=1; const Q=new Map(), raf=new Map(), t0=now, RD=Date; class D extends RD{ constructor(...a){ if(a.length)super(...a); else super(now) } static now(){ return now } } window.Date=D; performance.now=()=>now-t0;
+    window.setTimeout=(f,ms,...a)=>{ Q.set(++id,{t:now+Math.max(0,+ms||0),f,a}); return id }; window.setInterval=(f,ms,...a)=>{ Q.set(++id,{t:now+Math.max(1,+ms||1),f,a,ev:Math.max(1,+ms||1)}); return id }; window.clearTimeout=window.clearInterval=i=>Q.delete(i);
+    window.requestAnimationFrame=f=>{ raf.set(++id,f); return id }; window.cancelAnimationFrame=i=>raf.delete(i); window.requestIdleCallback=f=>window.setTimeout(()=>f({didTimeout:false,timeRemaining:()=>10}),1);
+    window.__step=ms=>{ const end=now+ms; for(let n=0;n<4000;n++){ let k=null,w=null; Q.forEach((q,i)=>{ if(q.t<=end&&(!w||q.t<w.t)){ k=i; w=q } }); if(!w)break; now=Math.max(now,w.t); if(w.ev)w.t=now+w.ev; else Q.delete(k); if(typeof w.f==='function')w.f(...w.a) } now=end; const R=[...raf.values()]; raf.clear(); R.forEach(f=>f(now-t0)) };
+    const D0=window.__drawn=new Map(), ft=CanvasRenderingContext2D.prototype.fillText; window.__D=[]; CanvasRenderingContext2D.prototype.fillText=function(s){ s=String(s); const l=D0.get(s); if(this.canvas.isConnected||v==='3d'){ if(l==null||now-l>400)window.__D.push([now,s]); D0.set(s,now) } return ft.apply(this,arguments) };
+    try{ localStorage.setItem('coach_view',v) }catch(e){} },VIEW);
+  await p.goto('file://'+path.join(DIST,pg+'.html'));
+  await p.evaluate(t=>{ for(let i=0;i<12;i++)__step(33); newDynasty(t,7,'T'); S.guide=false; S.watchMode='always'; S.watchSpeed='normal'; S.highlights='full'; window.m3Slow=()=>{}; for(let i=0;i<8&&!(live&&!live.done);i++)doAdvance(); render(); window.__q={mine:[],t:{},full:0} },team);
+  const t0=Date.now(); let r=null, saw=null, n=0, clicked=false;
+  while(Date.now()-t0<150000){ r=await p.evaluate(()=>{ const Q=__q; for(let j=0;j<20&&live&&!live.done;j++){ if(live.ask){ const dp=live.ask.dp, d=impactDefault(dp), o=dp.opts.find(x=>x[0]!==d&&!/assistant/i.test(x[1]))||dp.opts[0]; if(o[0]!==d)Q.mine.push([dp.k,dp.h,o[1]]); Q.t[dp.h]=HLK.now/1000; Q.full=(/baseball/.test(location.href)?62000:/hockey|soccer/.test(location.href)?76000:16000)/33; answerLive(o[0]); continue }
+       const end=live.finishing||live.grading||M3.op&&M3.op.fin; if(end||Q.full>0){ Q.full--; __step(33); if(M3.rp&&M3.rp.pf)return {pf:1} } else __step(260) } return {done:!live||!!live.done} });
+     if(r.pf){ const z=await p.evaluate(()=>{ const R=M3.rp, L=live, meH=L.g.home===S.myTeam; if(!window.__seen){ window.__seen={ms:R.ms,say:L.pfn,after:R.tape[0].T-__q.t[L.pfn.h],men:R.tape[0].men.length,me:meH?liveH():liveA(),th:meH?liveA():liveH(),goal:R.goal<1e11,t0:Date.now()-R.el-60};
+           const I=callImpact(L.args,liveSeed(L.step),yourAnswers(L.replay,(S.callAuto||{})[L.ckey||callKey(L.step)]),meH), c=I.find(x=>x.h===L.pfn.h); __seen.cf=c&&[c.cf.mine,c.cf.theirs] }
+         const e0=R.el; for(let j=0;j<8&&M3.rp===R;j++)__step(33); __seen.el=Math.max(__seen.el||0,R.el); return {gone:M3.rp!==R} });
+       n++; if(pg==='basketball-coach'&&n===6&&!clicked){ clicked=true; saw=await p.evaluate(()=>{ HL.cv.click(); const g=!M3.rp; __step(120); return {gone:g,done:!live||live.done||!!live.grading} }) } }
+     if(r.done)break }
+  const o=await p.evaluate(()=>({s:window.__seen||null,mine:__q.mine.filter(x=>x[0]!=='prep').length,txt:window.__seen?__D.filter(x=>x[0]>=__seen.t0).map(x=>x[1]).join(' | '):'',done:!live||!!live.done,hero:!!document.querySelector('.hero'),err:M3.err||''})), s=o.s, F=[];
+  if(!o.mine)F.push('no call against the assistant to show'); if(!s)F.push('the call was not shown'); else { const sc=/(\d+)-(\d+)/g, N=[...s.say.say.matchAll(sc)].map(m=>[+m[1],+m[2]]), same=N.length===1;
+    if(!s.cf||N[0][0]!==s.cf[0]||N[0][1]!==s.cf[1])F.push('the other night reads '+N[0]+', replayed '+s.cf); if(!same&&(N[1][0]!==s.me||N[1][1]!==s.th))F.push('his own score reads '+N[1]+', it was '+s.me+'-'+s.th);
+    if(!(s.after>=-0.2))F.push('the play is from before the call by '+(-s.after).toFixed(1)+' s'); if(s.men<6)F.push('only '+s.men+' men'); if(/\b(better|best|worse|wrong|right|should|mistake)\b/i.test(s.say.say+' '+s.say.h))F.push('it grades the call: '+s.say.say);
+    if(!/YOUR CALL/.test(o.txt))F.push('the words YOUR CALL were not drawn'); if(!clicked){ if(s.ms<7000||s.ms>26000)F.push('it lasts '+Math.round(s.ms)+' ms'); if(s.el<s.ms-400)F.push('it stopped at '+Math.round(s.el)+' of '+Math.round(s.ms)); if(!/same night/i.test(o.txt))F.push('the other night was not drawn') } else if(!saw.gone)F.push('a click did not end it') }
+  if(!o.done||!o.hero)F.push('no result afterwards'); if(o.err)F.push(o.err.slice(0,120)); if(er.length)F.push(er[0]);
+  if(F.length)bad++; console.log(F.length?'  FAIL':'  ok  ',pg,s?`"${s.say.l}"${s.goal?' (to a shot or goal)':''}, ${(s.ms/1000).toFixed(1)} s, ${s.say.say}`:'',clicked?'[ended by a click]':'',F.join('; '),Math.round((Date.now()-t0)/1000)+' s'); await p.close() };
+ await Promise.all([0,1,2].map(async()=>{ while(next<T.length)await one(T[next++]) }));
+ console.log(bad?`MISMATCH ${bad}`:`MATCH the call of the night is shown, true, and grades nothing (${T.length} games)`); await b.close(); process.exit(bad?1:0) })();

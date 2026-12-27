@@ -4,7 +4,7 @@
 
 The plan is `docs/PLAN-2026-12-26-night.md`. Branch `after-179`, worktree `.claude/worktrees/match-3d`. Commit there; push nothing until `origin/main` is `8579a244` (round 180), then push the branch as each piece is done; never main.
 
-Next action: contact is DONE in all sports (550d02b9, ddf16727 and the baseball commit after them; test/touch3d.js). Line A: the broadcast step (walk-outs with a line of history, the passer in frame until he throws), then the moment that proved your call, then film all seven. Line B: the offseason helper works on side branch `career-offseason`; merge it here when it returns, then the next career feature. When a step is committed, change this line and go on.
+Next action: Line A step 4, film all seven games (`$S/r181`) and fix the two worst things in each, starting with whatever breaks the illusion most. DONE and pushed: contact, walk-outs (97_walkout3d), the call of the night (97_proof3d, test/proof-call.js), the summer's three meetings (94_meetings), commentary-off staying off; the passer was measured in frame in all 455 pictures, so nothing was built. Line B helper (branch `career-memory`) is on players with a memory; merge it when it reports, then deadline day by phone, then engine 60 made ready. Then freeze, ENGINE_NOW=60, record each sport once (Ian said yes), Round 181 candidate, morning report at 07:15.
 
 ## (done) THE PLAN FOR THE NIGHT OF 25 DECEMBER 2026, 22:30 on: EVERY SPORT MOVES LIKE THE REAL ONE
 
