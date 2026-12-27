@@ -223,7 +223,7 @@ const keys=p=>p.evaluate(()=>Object.keys(localStorage).filter(k=>/slot\d$/.test(
   for(const [f,R,wk] of [['football-coach-pro.html',7,true],['basketball-coach-pro.html',2,true],['hockey-coach-pro.html',2,false]]){
     const ctx=await b.newContext({viewport:{width:390,height:844}}); const p=await ctx.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message)); p.on('dialog',d=>d.dismiss());
     const url='file://'+path.resolve(DIST,f); await p.goto(url); await p.waitForTimeout(500); await p.click('#qstart'); await p.waitForTimeout(900);
-    const n=await p.evaluate(async()=>{ S.watchMode="never"; let g=0; while(SEA.phase!=="done"&&g++<5000)simAdvance(); await new Promise(r=>setTimeout(r,300)); openOffseason(); render(); return nflDraftClass(U,dnTeam()).list.length });
+    const n=await p.evaluate(async()=>{ S.watchMode="never"; let g=0; while(SEA.phase!=="done"&&g++<5000)simAdvance(); await new Promise(r=>setTimeout(r,300)); openOffseason(); if(S.off&&S.off.meet)S.off.meet.done=1; render(); return nflDraftClass(U,dnTeam()).list.length });
     ok(n>R*30,`${f}: draft class of ${n} in a browser`);
     // selectors, not element handles: each tap re-renders the page, and a held handle can point at the old one
     // round 174: "The last home game" stands in front of a pro offseason; a player presses through it, a name at a time

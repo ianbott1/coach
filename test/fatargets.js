@@ -12,7 +12,7 @@ let bad=0, signed=0, marked=0; const ok=(c,m)=>{if(!c){bad++;console.log('  FAIL
   for(const [team,seed] of [['Detroit',3],['Tennessee',8],['Seattle',21],['NY Jets',5],['Carolina',9]]){
     const api=mk()(file); api.newDynasty(team,seed,'T');
     let g=0; while(api.SEA.phase!=='done'&&g++<80){api.doAdvance();let n=0;while(api.live&&!api.live.done&&n++<800){api.live.ask?api.answerLive(api.live.ask.dp.opts[0][0]):api.liveTick()}await new Promise(r=>setImmediate(r))}
-    api.openOffseason(); const S=api.S, screen=global.__nodes.app.innerHTML;
+    api.openOffseason(); if(api.S.off&&api.S.off.meet){ api.S.off.meet.done=1; api.render() } /* past the three meetings, as the skip does */ const S=api.S, screen=global.__nodes.app.innerHTML;
     ok(/Free agents you want/.test(screen)&&/data-fatadd=/.test(screen), `${team}: the screen lists likely free agents`);
     const pre=api.faPreview(); const want=pre.slice(0,4).map(x=>x.key); S.off.picks.targets=want.slice(); marked+=want.length;
     if(S.off.act.userOpen)S.off.move=S.myTeam;

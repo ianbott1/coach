@@ -1653,6 +1653,8 @@ function openOffseason(){
        and so never met the in-season trigger. MEASURED: Arsenal's last league home game is
        its final fixture, so no further advance exists for that trigger to run in. */
     try{ if(typeof farewellAtSeasonEnd==="function")farewellAtSeasonEnd() }catch(e){}
+    /* 26 December 2026: the summer opens on three short meetings (core 94_meetings), under the farewell where there is one */
+    try{ if(typeof mtOpen==="function")mtOpen() }catch(e){}
   /* round 137: and the page you had open at the end of the season does not come with you. The offseason draws a
      player page when playerSel is set (that is how a name on an offseason screen opens his page), so a man opened
      in the last week of the season was the summer's first screen. The clear at the end of the summer, in
@@ -5029,6 +5031,11 @@ function render0(){
   if(typeof signingOn==="function"&&signingOn()&&S.myTeam&&!playerSel){   /* a name on it opens his page (24 December 2026), and Back returns to it */
     el("app").innerHTML=signingHTML(); bindSigning(); return;
   }
+  /* the summer's meetings, one man to a screen. They never block anything: a summer committed over them is a summer they were skipped in. A name opens his page, and Back returns here */
+  if(typeof mtOn==="function"&&mtOn()&&!playerSel&&!simSheet){
+    let h=null; try{ h=mtHTML() }catch(e){ S.off.meet.done=1; S.off.meet.err=String(e&&e.message||e) }
+    if(h){ el("app").innerHTML=h; mtBind(); return }
+  }
   { const old=document.getElementById("tocall"); if(old&&old.remove)old.remove() }
   if(live&&S.myTeam&&!live.done&&!liveAway){
     // a highlight still playing: the page as it stood before its stretch (round 66)
@@ -5216,7 +5223,7 @@ function render0(){
       <div class="sidebtn"><button class="advance ${done?'gold':''}" id="adv2">${
         advLabel()}${advPlanTag()}</button>${simGameButton("simone2")}${simTargets().length>1?`<button class="skip" id="skip2">Sim ahead&hellip;</button>`:""}
       </div></aside>`:""}
-    <main id="view">${liveAwayBar()}${staleTabHTML()}${(checkAchievements(),achToastHTML())}${inOff?(playerSel?playerView():backupNagHTML()+guideNote("offseason",GUIDE_OFF)+offNav((typeof attrTrainHTML==="function"?attrTrainHTML():"")+LEAGUE.ui.offseasonScreen())):
+    <main id="view">${liveAwayBar()}${staleTabHTML()}${(checkAchievements(),achToastHTML())}${inOff?(playerSel?playerView():backupNagHTML()+guideNote("offseason",GUIDE_OFF)+mtRecapHTML()+offNav((typeof attrTrainHTML==="function"?attrTrainHTML():"")+LEAGUE.ui.offseasonScreen())):
       (flash&&flash.type==="offseason"?LEAGUE.ui.offseasonBanner():
        flash&&flash.type==="digest"?digestBlock():"")+
       /* round 137: a name is a link on the offseason screens too, so the player's page has to win there as well.
@@ -5230,8 +5237,8 @@ function render0(){
         const ug=SEA.phase==="week"?SEA.nextGame(S.myTeam):SEA.postMatchup(S.myTeam);
         return ug?`<button class="skip" id="simone">Sim game</button>`:""})()}
       <button class="advance ${done||inOff?'gold':''}" id="adv" ${
-        inOff&&!(S.off.dn&&dnOn())&&((S.off.act.userOpen&&S.off.move===null)||LEAGUE.ui.offseasonBlock()!==null)?'disabled':''}>${
-        inOff&&S.off.dn&&dnOn()?"Back to the offseason":inOff?(S.off.act.userOpen&&S.off.move===null?"Pick your next job above"
+        inOff&&!(S.off.dn&&dnOn())&&!mtOn()&&((S.off.act.userOpen&&S.off.move===null)||LEAGUE.ui.offseasonBlock()!==null)?'disabled':''}>${
+        inOff&&S.off.dn&&dnOn()?"Back to the offseason":inOff&&mtOn()?"Back to your meeting":inOff?(S.off.act.userOpen&&S.off.move===null?"Pick your next job above"
               :LEAGUE.ui.offseasonBlock()!==null?LEAGUE.ui.offseasonBlock():
               S.off.move==="retire"?"Retire"
               :S.off.move&&S.off.move!==S.myTeam?"Take the "+S.off.move+" job"
@@ -5330,6 +5337,7 @@ function render0(){
       U=null;SEA=null;flash=null;live=null;S._slots=await allSlots();render();}};
   const advance=()=>{
     if(S.off&&S.off.dn&&dnOn()){S.off.dn=false;save();render();window.scrollTo({top:0});return}
+    if(S.off&&typeof mtOn==="function"&&mtOn()){playerSel=null;render();window.scrollTo({top:0});return}
     if(S.off){commitOffseason();window.scrollTo({top:0});return}
     if(SEA.phase!=="week"&&view==="team"&&!wide)view="scores";
     doAdvance();
@@ -5357,6 +5365,7 @@ function render0(){
   el("adv").onclick=e=>{ if(settling()||strayTap(e))return;
     if(liveAway&&live&&!live.done){ backToLive(); return }
     if(S.off&&S.off.dn&&dnOn()){S.off.dn=false;save();render();window.scrollTo({top:0});return}
+    if(S.off&&typeof mtOn==="function"&&mtOn()){playerSel=null;render();window.scrollTo({top:0});return}
     if(S.off){commitOffseason();window.scrollTo({top:0});return}
     planConfirm((e&&e.currentTarget)||el("adv"),()=>{ if(SEA.phase!=="week"&&view==="team")view="scores";
     doAdvance();
