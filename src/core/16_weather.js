@@ -100,6 +100,7 @@ function wxV54(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=54 }
 
 /* The live match's weather, or null. Shared by the text line and the drawing so the two can never disagree. */
 function wxLiveNow(){
+  if(typeof reelSky==="function"){ const q=reelSky(); if(q!==undefined)return q }   /* a play of the season's reel is drawn under the sky it was played under */
   /* Round 154, and a fault the football session measured, not me: this read `live` alone, so a REWATCH or another
      club's replay drew a clear field while the line of text above it still named snow. A contradiction on screen is
      worse than drawing nothing, so the text line and the painters now resolve through this one function and cannot

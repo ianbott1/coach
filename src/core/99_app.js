@@ -50,7 +50,7 @@ function lateFloorDue(L,any){
    same world. Only one is "active" at a time: their state is swapped onto S so
    the rest of the game needs no changes at all. */
 const COACH_FIELDS=["myTeam","keepStaff","career","plans","calls","promos","fires","featured","featuredLast","callLedger","deploy","planDef","tac","chLog",
-                    "history","expNow","readTally","film","lifeCalls","storyYr","rivals","callCareer","train","saga","mem","dl"];   // round 111: the people's stories   // round 87: training focus   // round 41: the season story
+                    "history","expNow","readTally","film","lifeCalls","storyYr","rivals","callCareer","train","saga","mem","dl","reel"];   // round 111: the people's stories   // round 87: training focus   // round 41: the season story
 
 function coachCount(){ return (S.coaches&&S.coaches.length)||1 }
 function isHotSeat(){ return coachCount()>1 }
@@ -587,7 +587,7 @@ function finishLive(){ liveEndedAt=Date.now(); try{ document.querySelectorAll(".
         S.callAuto=S.callAuto||{}; S.callAuto[k]=(S.callAuto[k]||[]).concat([(S.calls[k]||[]).length]); S.calls[k]=(S.calls[k]||[]).concat([v]); continue }
       if(r.drive)live.drives.push(r.drive) }
     live.engDone=true; live.done=true; if(typeof console!=="undefined")console.warn("finishLive before the final whistle: played out") }
-  live.finished=true;
+  live.finished=true; if(typeof reelKeep==="function")reelKeep(live);   /* the best of what you saw, for the season's reel (core 94_reel) */
   const g=live.g;
   feelFinal(live);
   const meHome=(g.home===S.myTeam);
@@ -1804,6 +1804,7 @@ function commitOffseason(){
   if(dest==="retire"){S.retired=true;save();render();return}
   /* round 149: the summer settles every promise. Before anyone moves (27 December 2026): the decisions are kept by roster slot, and read after the
      summer had sorted the club again a man you had signed was told that no new deal came, and your word counted as broken */
+  if(dest&&dest!==oldTeam&&typeof prLeave==="function")prLeave(oldTeam);   /* you are off to another job: the plan you walk away from settles nothing, and your word there closes as "left" (core 93_morale) */
   try{ if(typeof prSummer==="function")prSummer(oldTeam) }catch(e){}
   if(typeof memSummer==="function")memSummer();   /* what you decided about each man, while the club is still yours (core 94_memory) */
   if(dest&&dest!==oldTeam){
@@ -4481,7 +4482,7 @@ function yourSeasonsHTML(noCards){
     <span class="yr">${h.year}</span>${h.grade?`<span class="ygrade">${esc(h.grade)}</span>`:""}
     <div class="ymain"><div class="yrec">${esc(h.team||"")} &middot; ${esc(h.rec||"")}</div>
     <div class="yres">${esc(h.result||"")}</div>${typeof storyRowLine==="function"?storyRowLine(h.story):""}${typeof peopleRowLine==="function"?peopleRowLine(h.people):""}</div>
-    ${S.arch&&S.arch[h.year]&&S.arch[h.year].games&&S.arch[h.year].games.length?`<button class="ycard" data-archyear="${h.year}" title="Every game you played in ${h.year}" style="width:auto;padding:0 10px;font:600 12px/1 var(--cond)">Games</button>`:""}${h.coach&&!h.now&&!noCards?`<button class="ycard" data-card="${i}" title="Season card">&#8599;</button>`:""}</div>`).join("");
+    ${S.arch&&S.arch[h.year]&&S.arch[h.year].games&&S.arch[h.year].games.length?`<button class="ycard" data-archyear="${h.year}" title="Every game you played in ${h.year}" style="width:auto;padding:0 10px;font:600 12px/1 var(--cond)">Games</button>`:""}${typeof reelBtn==="function"&&!noCards?reelBtn(h.year):""}${h.coach&&!h.now&&!noCards?`<button class="ycard" data-card="${i}" title="Season card">&#8599;</button>`:""}</div>`).join("");
 }
 function firedHistoryHTML(){
   const h=yourSeasonsHTML(true); if(!h)return "";
@@ -5050,6 +5051,8 @@ function render0(){
     const bk=el("cback"); if(bk)bk.onclick=()=>{cardFor=null;cardMsg="";render()};
     return;
   }
+  /* the season's reel lies over the page while it plays (core 94_reel), and is left alone by a redraw under it */
+  if(typeof reelOn==="function"&&reelOn()){ if(!document.getElementById("reelstage")){ el("app").innerHTML=reelHTML(); reelBind() } return }
   /* round 151: signing day. An early return like handoff and the season card, so the
      class gets the screen to itself. It never blocks play: doAdvance closes it. */
   if(typeof signingOn==="function"&&signingOn()&&S.myTeam&&!playerSel){   /* a name on it opens his page (24 December 2026), and Back returns to it */
@@ -5252,7 +5255,7 @@ function render0(){
       <div class="sidebtn"><button class="advance ${done?'gold':''}" id="adv2">${
         advLabel()}${advPlanTag()}</button>${simGameButton("simone2")}${simTargets().length>1?`<button class="skip" id="skip2">Sim ahead&hellip;</button>`:""}
       </div></aside>`:""}
-    <main id="view">${liveAwayBar()}${staleTabHTML()}${!inOff&&typeof dlCard==="function"?dlCard():""}${(checkAchievements(),achToastHTML())}${inOff?(playerSel?playerView():backupNagHTML()+guideNote("offseason",GUIDE_OFF)+mtRecapHTML()+offNav((typeof attrTrainHTML==="function"?attrTrainHTML():"")+LEAGUE.ui.offseasonScreen())):
+    <main id="view">${liveAwayBar()}${staleTabHTML()}${!inOff&&typeof dlCard==="function"?dlCard():""}${typeof reelCard==="function"&&!playerSel?reelCard():""}${(checkAchievements(),achToastHTML())}${inOff?(playerSel?playerView():backupNagHTML()+guideNote("offseason",GUIDE_OFF)+mtRecapHTML()+offNav((typeof attrTrainHTML==="function"?attrTrainHTML():"")+LEAGUE.ui.offseasonScreen())):
       (flash&&flash.type==="offseason"?LEAGUE.ui.offseasonBanner():
        flash&&flash.type==="digest"?digestBlock():"")+
       /* round 137: a name is a link on the offseason screens too, so the player's page has to win there as well.
@@ -5424,6 +5427,7 @@ function render0(){
   if(rw)rw.onclick=()=>{const g=heroGame(), st=flash&&flash.step; if(g){ startWatch(g); if(watch)watch.step=st }};
   if(typeof bindTrades==="function")bindTrades();
   if(typeof dlBind==="function")dlBind();
+  if(typeof reelButtons==="function")reelButtons();
   document.querySelectorAll("[data-role]").forEach(b=>b.onclick=(ev)=>{ ev.stopPropagation(); const i=+b.dataset.role;
     if(ROLE_SEL===null){ ROLE_SEL=i; render() } else if(ROLE_SEL===i){ ROLE_SEL=null; render() } else { const a=ROLE_SEL; ROLE_SEL=null; swapRoles(a,i) } });
   document.querySelectorAll("[data-talk]").forEach(b=>b.onclick=()=>{ if(typeof answerTalk==="function")answerTalk(b.dataset.talk) });   // round 111
@@ -5883,6 +5887,7 @@ window.addEventListener("resize",()=>{
 });
 window.addEventListener("keydown",e=>{
   if(!S.myTeam)return;
+  if(typeof reelOn==="function"&&reelOn())return;   /* the season's reel is up and has its own keys: none of these reach the page under it */
   if(quitAsk||dropAsk){                              // nothing advances under an open prompt
     if(e.key==="Escape"){e.preventDefault();quitAsk=dropAsk=false;render()}
     else if(dropAsk&&/^(dropno|dropgo)$/.test((e.target||{}).id||""))return;   // the button he has reached with the keyboard

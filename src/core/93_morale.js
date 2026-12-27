@@ -876,6 +876,9 @@ function prOpenFor(team,name){
       if(r&&r.status==="open"&&r.team===team&&r.who===name)hit=true });
     return hit }catch(e){ return false } }
 function prClose(team,slot,how){ try{ const r=prBook()[prKey(team,slot)]; if(r&&r.status==="open")r.status=how }catch(e){} }
+/* 27 December 2026: you take another job. The summer settles the club you are at, so a promise at the one you left stayed open for ever. It closes as "left": not kept, not broken (repOf counts neither), because
+   the day it was due never came with you there. Called first of all as the summer is committed (99_app.js), so the contract decisions you made and walked away from settle nothing. */
+function prLeave(team){ try{ const B=prBook(), y=(typeof SEA!=="undefined"&&SEA)?SEA.year:null; Object.keys(B).forEach(k=>{ const r=B[k]; if(r&&r.status==="open"&&r.team===team){ r.status="left"; r.endY=y } }) }catch(e){} }
 /* the summer settles every open promise, so the career's book records how each one ended rather than losing it.
    Called once as the summer is committed (99_app.js), after the roster has taken the summer's moves: the man is
    either still in his slot, which is the call made, or he is not, which is the call that never came. */

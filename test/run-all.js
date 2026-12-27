@@ -71,6 +71,8 @@ add('engine 60: the man shoots what he is worth, and every finished game plays a
 add("players with a memory: every line true by the save's own records, nothing else moves (hockey, pro basketball)",['player-memory.js','nhl','nba','-j2'],{fast:true,timeout:900000});
 add("players with a memory, all seven games",['player-memory.js','-j2'],{timeout:1800000});
 add("deadline day by phone: every call is a deal the Trades tab would do, and a day let go by changes nothing (pro football, hockey)",['deadline-calls.js','nfl','nhl','-j2'],{fast:true,timeout:900000});
+add("a contract promise at a club you leave closes as left: neither kept nor broken, and his page says so (pro football, hockey, soccer)",['promise-left.js'],{fast:true,timeout:300000});
+add("the season's reel: every play is the one that was watched, true words, 40 KB, and the season is the same without it (all seven, browser)",['season-reel.js'],{timeout:1800000});
 add("deadline day by phone, the five pro games",['deadline-calls.js','-j2'],{timeout:1800000});
 add("the summer's three meetings at phone width (browser)",['summer-meetings-phone.js'],{timeout:900000});
 add('a choice made between the two matches of a cup week comes back after a reload (soccer, browser)',['cup-week-reload.js'],{fast:true,timeout:600000});
