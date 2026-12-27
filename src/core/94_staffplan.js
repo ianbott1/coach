@@ -216,11 +216,11 @@ function impactDefault(dp){ return typeof verdictDefault==="function"?verdictDef
 const GATE_KINDS={protect:1,half:1,chase:1,push:1,lock:1,pull:1,late:1,close:1,third:1,onside:1,defend:1,final:1,tied:1}, GATE_LO=0.1, GATE_HI=0.9, GATE_RUNS=40;
 function callInReach(args,seed,answers,meHome,j){
   let s=0;
-  for(let m=0;m<GATE_RUNS;m++){ const rng=new RNG(seed), e=makeLiveGame(rng,...args); let i=0,g=0,r;
+  for(let m=0;m<GATE_RUNS;m++)s+=gradeOnce("wr"+j+"|"+m,()=>{ const rng=new RNG(seed), e=makeLiveGame(rng,...args); let i=0,g=0,r;
     while(g++<3000){ r=e.next(); if(r.done)break;
       if(r.ask){ let a; if(i<j)a=answers[i]; else { if(i===j){ rng.f=mulberry32((seed^Math.imul(m+101,0x9E3779B1))>>>0); rng.sp=null } a=impactDefault(r.ask) }
         e.reply(a); i++ } }
-    s+=resultVal(r,meHome) }
+    return resultVal(r,meHome) });
   return s/GATE_RUNS;
 }
 /* ...and in reach, a call where no option beats your assistant's by SPREAD_MIN over SPREAD_RUNS replays each (the
@@ -246,11 +246,11 @@ function neverAsk(k){ return !!(typeof LEAGUE!=="undefined"&&NEVER_ASK[LEAGUE.id
 const SPREAD_MIN=0.04, SPREAD_RUNS=+((typeof process!=="undefined"&&process.env&&process.env.SPREAD_RUNS)||120);
 function callSpread(args,seed,answers,meHome,j,opts,dp){
   const rate=(v,from=0,runs=SPREAD_RUNS)=>{ let s=0;
-    for(let m=from;m<from+runs;m++){ const rng=new RNG(seed), e=makeLiveGame(rng,...args); let i=0,g=0,r;
+    for(let m=from;m<from+runs;m++)s+=gradeOnce("ws"+j+"|"+v+"|"+m,()=>{ const rng=new RNG(seed), e=makeLiveGame(rng,...args); let i=0,g=0,r;
       while(g++<3000){ r=e.next(); if(r.done)break;
         if(r.ask){ let a; if(i<j)a=answers[i]; else if(i===j){ a=v; rng.f=mulberry32((seed^Math.imul(m+211,0x9E3779B1))>>>0); rng.sp=null } else a=impactDefault(r.ask);
           e.reply(a); i++ } }
-      s+=resultVal(r,meHome) }
+      return resultVal(r,meHome) });
     return s/runs };
   const def=dp?impactDefault(dp):opts[opts.length-1][0], R=opts.map(o=>rate(o[0])), di=opts.findIndex(o=>o[0]===def);
   /* next engine (25 December 2026, Instinct: a stop where all three options won 76%): the best of three noisy numbers flatters itself, so before it stops the game the winner and your assistant's call are played again on fresh

@@ -70,6 +70,8 @@ add("the summer's three meetings, the other five games",['summer-meetings.js','n
 add("players with a memory: every line true by the save's own records, nothing else moves (hockey, pro basketball)",['player-memory.js','nhl','nba','-j2'],{fast:true,timeout:900000});
 add("players with a memory, all seven games",['player-memory.js','-j2'],{timeout:1800000});
 add("the summer's three meetings at phone width (browser)",['summer-meetings-phone.js'],{timeout:900000});
+add('a choice made between the two matches of a cup week comes back after a reload (soccer, browser)',['cup-week-reload.js'],{fast:true,timeout:600000});
+add('a call is weighed while the picture runs on, and the same calls stop the game (all seven, browser)',['weigh-slices.js'],{timeout:1800000});
 add("the offseason's jump bar lists the screen's own sections (all seven)",['offnav.js'],{fast:true,timeout:1800000});
 add("the offseason's jump bar scrolls to a heading you can read (phone, browser)",['offnav-tap.js'],{fast:true,timeout:900000});
 add("a man's live numbers never go backwards (all seven, browser)",['live-mono.js'],{fast:true,timeout:1800000});

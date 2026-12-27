@@ -310,10 +310,11 @@ function liveTick(){
     if(!live.paused){live.timer=setTimeout(liveTick,(typeof m3Open==="function"&&m3Open())||650);return}   // the full match in 3D opens on the ground and the line-ups (97_show3d)
     return;
   }
-  { const bm=typeof m3Break==="function"?m3Break():0; if(bm){ render(); live.timer=setTimeout(liveTick,bm); return } }   /* the full match in 3D: a quarter, half or period that has just ended says so (97_ending3d) */
+  const W0=live.weigh||null; live.weigh=null;
+  if(!W0){ const bm=typeof m3Break==="function"?m3Break():0; if(bm){ render(); live.timer=setTimeout(liveTick,bm); return } }   /* the full match in 3D: a quarter, half or period that has just ended says so (97_ending3d) */
   let guard=0, fresh=null;
   while(guard++<(live.ff||live.back?4000:200)){
-    const r=live.eng.next();
+    const r=W0&&guard===1?W0.r:live.eng.next();
     // a period the engine plays inside its finish (hockey's overtime, a shoot-out) is in its drive list but
     // was never handed back one stretch at a time: a played 3-4 overtime loss was recorded and replayed as
     // 3-3 at 54 minutes (Instinct)
@@ -343,8 +344,12 @@ function liveTick(){
       const four=ENGINE_V>=59.5&&r.ask.k==="fourth";   /* next engine: a fourth down is weighed like the rest (5 of 20 pro football stops were level) */
       if(!floorCall&&typeof SPREAD_KINDS!=="undefined"&&(SPREAD_KINDS[r.ask.k]||GATE_KINDS[r.ask.k]||four)&&live.args&&!live.h2h){
         const j=live.replay.length, meH=r.side?r.side==="home":live.g.home===S.myTeam;
-        const p=GATE_KINDS[r.ask.k]?callInReach(live.args,liveSeed(live.step),live.replay,meH,j):0.5;
-        if(p<GATE_LO||p>GATE_HI||neverAsk(r.ask.k)||(SPREAD_ON&&(SPREAD_KINDS[r.ask.k]||four||r.ask.spread)&&callSpread(live.args,liveSeed(live.step),live.replay,meH,j,r.ask.opts,r.ask)<SPREAD_MIN)){ const v=impactDefault(r.ask), k=live.ckey||callKey(live.step);
+        const W=W0&&W0.r===r?W0:{r:r,M:new Map()}, L=live;
+        if(W!==W0)W.fn=()=>{ const p=GATE_KINDS[r.ask.k]?callInReach(L.args,liveSeed(L.step),L.replay,meH,j):0.5;
+          return [p,p<GATE_LO||p>GATE_HI||neverAsk(r.ask.k)||(SPREAD_ON&&(SPREAD_KINDS[r.ask.k]||four||r.ask.spread)&&callSpread(L.args,liveSeed(L.step),L.replay,meH,j,r.ask.opts,r.ask)<SPREAD_MIN)] };
+        const wv=weighSlice(W,W!==W0&&!live.ff&&!live.back&&!live.paused&&weighCan()?8:0);
+        if(!wv){ live.weigh=W; live.timer=setTimeout(()=>weighPump(L,W),0); return }
+        const p=wv[0]; if(wv[1]){ const v=impactDefault(r.ask), k=live.ckey||callKey(live.step);
           S.calls=S.calls||{}; S.calls[k]=(S.calls[k]||[]).concat([v]);
           S.callAuto=S.callAuto||{}; S.callAuto[k]=(S.callAuto[k]||[]).concat([j]);
           // the rare decisions say so when the assistant takes them (round 46: both testers met neither foul trouble nor
@@ -555,6 +560,11 @@ if(typeof document!=="undefined"&&document.addEventListener)document.addEventLis
 function strayTap(e){ return !!(e&&e.detail>0&&LAST_PD.at&&LAST_PD.at<=liveEndedAt&&Date.now()>=liveEndedAt) }
 /* the grading of your calls, a slice at a time (the replays: core 94, GRADE). gradeWarm starts it when the engine has finished, under the closing scenes; gradeSoon waits for what is left between the whistle and the
    result. Anything that asks for the next tick meanwhile (a tap, a key, a test walking the game) finishes it there and then */
+/* a call is weighed the same way before it stops the game (27 December 2026: the second look held the page for 0.9 s in soccer): eight thousandths of a second at a time while the picture runs on. The replays are the same and so is the
+   answer. Any other tick meanwhile (a tap, a key, a test) finishes the sum there and then */
+function weighCan(){ return typeof performance!=="undefined"&&typeof document!=="undefined"&&!!(document.body&&document.body.appendChild)&&typeof MessageChannel!=="undefined" }
+function weighSlice(W,ms){ const keep=GRADE.memo, u=GRADE.until; GRADE.memo=W.M; GRADE.did=0; GRADE.until=ms?performance.now()+ms:0; try{ return W.fn() }catch(e){ if(e===GRADE)return null; throw e }finally{ GRADE.memo=keep; GRADE.until=u } }
+function weighPump(L,W){ if(live!==L||L.weigh!==W||L.done)return; L.timer=null; if(weighSlice(W,8))liveTick(); else L.timer=setTimeout(()=>weighPump(L,W),0) }
 function gradeCan(L){ return !!(L&&!L.graded&&!L.h2h&&L.args&&(L.replay||[]).length&&typeof callImpact==="function"&&typeof performance!=="undefined"&&typeof document!=="undefined"&&document.body&&document.body.appendChild&&typeof MessageChannel!=="undefined") }
 function gradeWarm(){ const L=live; if(!gradeCan(L)||L.gradeRun)return; L.gradeRun=1;
   const meHome=L.g.home===S.myTeam, seed=liveSeed(L.step), ans=yourAnswers(L.replay,(S.callAuto||{})[L.ckey||callKey(L.step)]), M=GRADE.memo=new Map(), ch=new MessageChannel(); let note=null;
@@ -792,7 +802,7 @@ function noteChoice(k,was,now){
   if(!S.chLog||S.chLog.year!==SEA.year)S.chLog={year:SEA.year, ch:[],
     f0:k==="f"?(was===undefined?null:was):(S.featured===undefined?null:S.featured), d0:k==="d"?(was||null):(S.deploy||null),
       t0:k==="t"?(was||null):(S.tac||null)};   /* round 151: your tactical axes, kept the same way */
-  S.chLog.ch.push({s:SEA.step, k:k, v:now===undefined?null:JSON.parse(JSON.stringify(now))});
+  S.chLog.ch.push({s:SEA.step, h:SEA.half?1:0, k:k, v:now===undefined?null:JSON.parse(JSON.stringify(now))});
 }
 /* round 110 (Grokbot: "Plans carry over silently, and PLAY can bypass the plan card": a game started on Work it inside
    without the card being seen): a plan kept from an earlier game, not chosen for this one, is asked about on the first
@@ -821,7 +831,7 @@ function tapTwice(b,ask,fn){
 function fireCoord(side){
   if(!SEA.fireCoordinator(S.myTeam,side))return;
   S.fires=S.fires||{};
-  const k=SEA.step;
+  const k=stepKey();
   S.fires[k]=S.fires[k]||[];
   S.fires[k].push(side);
   save(); render();
@@ -829,15 +839,18 @@ function fireCoord(side){
 
 function swapRoles(a,b){
   if(typeof memBench==="function")memBench();
-  S.promos=S.promos||{}; const k=SEA.step; S.promos[k]=S.promos[k]||[]; S.promos[k].push({i:a,j:b});
+  S.promos=S.promos||{}; const k=stepKey(); S.promos[k]=S.promos[k]||[]; S.promos[k].push({i:a,j:b});
   swapDepth(SEA,{i:a,j:b}); save(); render() }
 // [team, promotions, firings] for each coach, in turn order (one coach: just yours)
+/* where in the season a choice is kept: soccer plays a cup week in two goes on one step, the league match and the midweek tie, and a choice made between them (a man featured, a tactic, a man started) was replayed on a reload
+   from before the first: a season came back 10-0 that had been played 7-0 (27 December 2026). Entries from before then stay where they were */
+function stepKey(){ return SEA.half?SEA.step+"#1":SEA.step }
 function coachMoves(){ if(!isHotSeat())return [[S.myTeam,S.promos,S.fires]];
   return S.coaches.map((c,j)=>j===(S.turn||0)?[S.myTeam,S.promos,S.fires]:[c.myTeam,c.promos,c.fires]) }
 function promote(i){
   if(typeof memBench==="function")memBench();   /* who was starting before it (core 94_memory) */
   S.promos=S.promos||{};
-  const k=SEA.step;
+  const k=stepKey();
   S.promos[k]=S.promos[k]||[];
   S.promos[k].push({i:i});
   swapDepth(SEA,{i:i});
@@ -870,12 +883,12 @@ function rebuild(){
   if(CL){ SEA.featured=CL.f0; SEA.deploy=CL.d0; SEA.tac=CL.t0 }
   for(let n=0;n<S.steps;n++){
     const i=SEA.step, first=!SEA.half;          // the step being played (a cup week's two parts share one)
-    if(CL&&first)CL.ch.forEach(c=>{ if(c.s===i){ if(c.k==="f")SEA.featured=c.v; else if(c.k==="t")SEA.tac=c.v; else SEA.deploy=c.v } });
+    if(CL)CL.ch.forEach(c=>{ if(c.s===i&&!c.h===first){ if(c.k==="f")SEA.featured=c.v; else if(c.k==="t")SEA.tac=c.v; else SEA.deploy=c.v } });
       /* round 151: the kinds are named now. The old `else` took everything that was not "f", so a tactical change
          would have been applied to the ice time and every game after it replayed on the wrong shares. */
     // round 84: every coach's promotions, trades and firings, in turn order (a shared seat dropped the other coach's
     // on a reload: measured, his strength came back 19 elo off in pro basketball)
-    if(first)coachMoves().forEach(([tm,P,F])=>{ if(P&&P[i])P[i].forEach(k=>swapDepth(SEA,k,tm)); if(F&&F[i])F[i].forEach(sd=>SEA.fireCoordinator(tm,sd)) });
+    { const ck=stepKey(); coachMoves().forEach(([tm,P,F])=>{ if(P&&P[ck])P[ck].forEach(k=>swapDepth(SEA,k,tm)); if(F&&F[ck])F[ck].forEach(sd=>SEA.fireCoordinator(tm,sd)) }) }
     const ans=(S.calls&&S.calls[callKey(i,SEA.year)+(SEA.half?"#1":"")])||[]; let ai=0;
     const pl=S.played&&S.played[callKey(i,SEA.year)];
     // recorded answers replay a game only for old saves that kept no live
@@ -890,7 +903,7 @@ function rebuild(){
   // round 107: and the moves made on the day still to play (a man started, a trade, a coordinator fired before this
   // week's game): the loop replays each day's moves only before playing it, so these were lost on a reload and the depth
   // chart went back (measured: ten promotions before week 1, none there after a reload)
-  { const i=SEA.step; if(!SEA.half)coachMoves().forEach(([tm,P,F])=>{ if(P&&P[i])P[i].forEach(k=>swapDepth(SEA,k,tm)); if(F&&F[i])F[i].forEach(sd=>SEA.fireCoordinator(tm,sd)) }) }
+  { const i=stepKey(); coachMoves().forEach(([tm,P,F])=>{ if(P&&P[i])P[i].forEach(k=>swapDepth(SEA,k,tm)); if(F&&F[i])F[i].forEach(sd=>SEA.fireCoordinator(tm,sd)) }) }
   SEA.featured=(S.featured===undefined?null:S.featured); SEA.deploy=S.deploy||null; SEA.tac=S.tac||null;   // and now, what's chosen now
   // round 111: a question already answered on the day still to play (the loop answers each when its step is played)
   if(SEA.ppl&&SEA.ppl.pend&&!SEA.ppl.pend.done){ const T=SEA.ppl.pend, a=S.talks&&S.talks[T.y+":"+T.id]; if(a)applyTalk(SEA,T,a) }
