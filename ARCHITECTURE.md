@@ -9415,4 +9415,6 @@ Checks: `free-look` MATCH in all seven, 4 of 14 fail on the published hockey pag
 - **Recaps**: pro football gave the interceptions twice in 72 of 179, now 0. Hockey after sixty minutes opens with who won it, or the score the shootout settled. Baseball's card between halves names the half that is starting.
 - **Engine 61, off** (`ENGINE_NOW` stays 60). Soccer's plan re-signs starters first against a bar set by the club itself: by the third summer the league's minutes kept go from PL 82, Championship 48, L1 31, L2 26 to about 88/69/63/65 and
   82/66/60/57 per cent on two seeds (real, summer 2022: 87/69/65/57). College staff bid for men who will come: 2.2 signed a summer against the computer's 2.7 (was 0 in 10 programs of 10). It needs its own references and Ian's yes.
-- Screens move in the goldens where a name became a link. Results, rosters and history do not.
+- **The wipe out of a replay** is a stripe: the home club's colour used to be 1.1 pictures wide and filled the screen for about four frames (the "blue flash").
+- Fast goldens: pro football and both basketball games match; hockey, college football, soccer and baseball move in `screens` alone, and the text of those screens is the same line for line (0 of 17,667 differ from round 182's pages), so it is the
+  link markup and nothing else. Not re-recorded: that waits on Ian. `polish.js` still fails its college basketball rebound check, as before. `three-d-cams.js` failed once for pro football beside other tests and passes 17 of 17 alone.
