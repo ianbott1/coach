@@ -15,3 +15,10 @@ function sportMoments(g,my,meHome){
     else if(last.so)out.push({k:"so", h:"Shootout win", l:`Level after overtime, and won in the shootout.`}) }
   return out;
 }
+/* how a game that went past sixty minutes was won, in one sentence with the score in it: the recap's first (core 96_moments, gameStory) */
+function sportStoryLead(g,W,L,sc){
+  const D=g.drives||[], last=D[D.length-1]; if(!last||last.seg<SEGS)return null;
+  if(last.so){ const n=Math.min(g.hp,g.ap); return {s:`Level at ${n}&ndash;${n} after overtime, ${esc(W)} took the shootout to win ${sc}${compPhrase(g)}.`} }
+  const e=(last.ev||[]).filter(x=>x.k==="goal").slice(-1)[0]; if(!e||g[e.side]!==W)return null;
+  const N=hkGoalNames(W,e), n=N.n; if(N.depth||!n||n==="a forward")return null;
+  const m=e.m-60; return {who:n, s:`${esc(n)} won it for ${esc(W)} ${sc}, ${m>=1?m+" minute"+(m===1?"":"s"):"seconds"} into overtime${compPhrase(g)}.`} }

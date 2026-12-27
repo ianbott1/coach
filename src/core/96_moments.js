@@ -184,12 +184,12 @@ function storyMan(sp,x){
   }
   return bits.length?storyBits(bits):"" }
 /* one fact about the sides, summed off the same box lines. Said only where the box carries it. */
-function storyTeamFact(sp,g,BL){
+function storyTeamFact(sp,g,BL,told){   /* told: the interceptions the paragraph has already given to a man */
   const z=v=>v||0, sum=(sd,k)=>(BL[sd]||[]).reduce((t,x)=>t+z((x.s||{})[k]),0);
   const H=g.home, A=g.away, two=(k,w,n)=>{ const h=sum("home",k), a=sum("away",k); if(h===a&&h)return `The ${n} were level at ${h} apiece`;
     return h+a>0?`${esc(h>=a?H:A)} ${w}, ${Math.max(h,a)} to ${Math.min(h,a)}`:"" };
   if(sp==="football"){ const ti=sum("home","ints")+sum("away","ints");
-    if(ti)return `${ti===1?"One pass was":(STORY_W[ti]||ti)+" passes were"} picked off between them`;
+    if(ti>(told||0))return `${ti===1?"One pass was":(STORY_W[ti]||ti)+" passes were"} picked off between them`;
     const hy=sum("home","pyd")+sum("home","ryd"), ay=sum("away","pyd")+sum("away","ryd");
     if(hy+ay>0)return `${esc(hy>=ay?H:A)} made the yards, ${Math.max(hy,ay)} to ${Math.min(hy,ay)}` }
   if(sp==="basketball")return two("reb","took the boards","rebounds");
@@ -223,7 +223,9 @@ function gameStory(g,step){ try{
 
   const S1=W?`${esc(W)} ${how?"beat":mg>=ROUT?"routed":mg<=CLOSE?"edged":"beat"} ${esc(Ls)} ${ws}&ndash;${ls}${how}${compPhrase(g)}.`
             :`${esc(g.home)} and ${esc(g.away)} drew ${g.hp}&ndash;${g.ap}${how}.`;
-  const bw=headMan||bestBy(wSide), bl=bestBy(lSide), out=[S1];
+  /* settled after time: the headline has said the result, so the paragraph opens with how (27 December 2026: the same words stood twice, and a man beaten in overtime was never told who did it) */
+  const LD=W&&how&&typeof sportStoryLead==="function"?sportStoryLead(g,W,Ls,`${ws}&ndash;${ls}`):null;
+  const bw=headMan||bestBy(wSide), bl=bestBy(lSide), out=[LD?LD.s:S1];
   /* two men of one surname, one on each side, read as a contradiction in a paragraph: both get their full name
      (Grokbot: "Same surnames on both teams"). */
   const share=bw&&bl&&sur(bw.n)===sur(bl.n), nm=x=>esc(share?x.n:sur(x.n));
@@ -241,7 +243,7 @@ function gameStory(g,step){ try{
     if(sp==="soccer"||sp==="hockey"){
       const named=[bw,bl].filter(Boolean), parts=[];
       ["home","away"].forEach(sd=>{
-        const others=(BL[sd]||[]).filter(x=>((x.s||{}).goals||0)>0&&named.indexOf(x)<0);
+        const others=(BL[sd]||[]).filter(x=>((x.s||{}).goals||0)>0&&named.indexOf(x)<0&&!(LD&&LD.who===x.n&&g[sd]===W&&x.s.goals===1));
         if(!others.length)return;
         parts.push([storyJoin(others.map(x=>esc(sur(x.n))+(((x.s||{}).goals||0)>1?` (${(x.s||{}).goals})`:""))),esc(g[sd])]);
       });
@@ -249,7 +251,7 @@ function gameStory(g,step){ try{
         ? `${parts[0][0]} also scored for ${parts[0][1]}.`
         : `${parts[0][0]} also scored for ${parts[0][1]}, and ${parts[1][0]} for ${parts[1][1]}.`);
     }
-    const tf=storyTeamFact(sp,g,BL); if(tf&&out.length<4)out.push(tf.charAt(0).toUpperCase()+tf.slice(1)+".");
+    const told=sp==="football"?[bw,bl].filter(Boolean).reduce((t,x)=>{ const ph=storyMan(sp,x), o=x.s||{}; return t+(/interception/.test(ph)?(o.att?o.int||0:o.ints||0):0) },0):0, tf=storyTeamFact(sp,g,BL,told); if(tf&&out.length<4)out.push(tf.charAt(0).toUpperCase()+tf.slice(1)+".");
   return out.length>1?out.join(" "):"" }catch(e){ return "" } }
 function boxLines(g,step,all){
   if(typeof ENGINE_V==="undefined"||ENGINE_V<4||step===undefined||step===null||typeof SEA==="undefined"||!SEA||!SEA.roster)return null;

@@ -507,7 +507,7 @@ const HL_SPORT=(function(){
       if(ptt<2)return 0; if(ptt<BS_DW)return L0*Math.min(1,(ptt-2)/1.8); const r0=ptt-BS_DW; if(r0<BS_WIND+0.5)return hlLerp(L0,L1,Math.min(1,r0/(BS_WIND+0.5))); return L1*Math.max(0,1-(r0-BS_WIND-0.5)/1.2) };
     if(C.k==="change"){
       const was=prevQ?prevQ.s:null; top=`${half} ${ordw(inn)}`;
-      end=prevQ&&was!==batS?(batS===0?`Middle of the ${ordw(inn)}`:`End of the ${ordw(inn-1)}`):`${half} of the ${ordw(inn)}`;
+      end=`${half==="Top"?"Top":"Bottom"} of the ${ordw(inn)}`;   /* the half that is starting, as the corner of the picture has it ("Middle of the 1st" stood beside "Bot 1st") */
       /* the sides change over, in the 3D view: the men taking the field jog out from their dugout, the men who were out there jog in to theirs */
       if(M3.rec&&typeof m3Dug==="function"){ const u=Math.max(0,Math.min(1,tin/C.w)), sd=batS===0?-1:1, at=(s,al)=>{ const D=m3Dug(s,al,3); return [0.5+D[0]/BS_MX,0.9+D[1]/BS_MY] }; pbDraw.st=null;
         fpos.forEach((p,i)=>{ const a=at(sd,12+i*1.1), k0=i>=6?0.42:i===1?0:0.1, k=k0+(1-k0)*Math.min(1,Math.max(0,(u-(i%3)*0.02)/0.9)); fpos[i]=[hlLerp(a[0],p[0],k),hlLerp(a[1],p[1],k)] });
