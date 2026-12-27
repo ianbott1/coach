@@ -1807,6 +1807,7 @@ function commitOffseason(){
     // the program you leave hires someone else; you take the new job
     U.coach[oldTeam]=newCoach(rng,U.program[oldTeam]); U.coach[oldTeam].since=SEA.year+1;
     C.fired+=(A.userOpen?1:0);
+    if(typeof prLeave==="function")prLeave(oldTeam);   /* your open promises there: you left before they came due (core 93_morale) */
     C.stops.push({team:dest,from:SEA.year+1,w:0,l:0,titles:0});
     S.myTeam=dest; U.userTeam=dest; U.phil="balanced";
     U.coach[dest]=Object.assign({},U.coach[oldTeam]||{},

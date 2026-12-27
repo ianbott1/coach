@@ -64,7 +64,7 @@ function memSettle(M){ const X=M.sum, y=X.y, was=X.club, now=S.myTeam; delete M.
   X.men.forEach(q=>{ if(q.how==="came"){ const R=SEA.roster[was]||[], i=R.findIndex(p=>p&&p.n===q.n); if(i>=0&&now===was&&(q.b==null||SEA.year-R[i].age===q.b)&&memOn(was,memWho(R[i],i))>=0)memAdd(memWho(R[i],i),{k:"came",y:y,o:q.o,w:q.w},was); return }
     const here=memOn(was,q)>=0, at=here?was:memAt(q), e={y:y}; if(!at)return;
     const pr=Object.values(prBook()).some(r=>r&&r.team===was&&r.who===q.n&&r.endY===y&&r.status==="kept");
-    if(here){ if(q.how==="deal"&&!pr)e.k="deal"; else if(q.how==="tag")e.k="tag"; else if(q.how==="paid"&&q.met)Object.assign(e,{k:"deal",w:"pay"}); else if(q.how==="unpaid"&&q.met)e.k="nopay"; else if(q.how==="stay"&&now!==was)Object.assign(e,{k:"gone",o:now}) }
+    if(here){ if(q.how==="deal"&&!pr)e.k="deal"; else if(q.how==="tag")e.k="tag"; else if(q.how==="paid"&&q.met)Object.assign(e,{k:"deal",w:"pay"}); else if(q.how==="unpaid"&&q.met)e.k="nopay"; else if(q.how==="stay"&&now!==was)Object.assign(e,{k:"gone",o:now}); if(e.k==="gone"&&Object.values(prBook()).some(r=>r&&r.team===was&&r.who===q.n&&r.endY===y&&r.status==="left"))e.w="word" }
     else { e.o=at; if(q.how==="let")e.k="let"; else if(q.how==="unpaid")Object.assign(e,{k:"let",w:"pay"}); else if(q.how==="sold"&&at===q.o)e.k="sold"; else if(q.how==="swap")e.k="traded"; else e.k="left" }
     if(e.k)memAdd(q,e,was) }) }
 
@@ -109,7 +109,7 @@ function memSync(){ try{ if(typeof S==="undefined"||!S||!S.myTeam||!SEA||!SEA.ro
    At most one a week, none said twice in a season, and never the last one again. */
 function memPick(M,tonight){ delete M.line; const day=LEAGUE.daily||LEAGUE.skipIdle, my=S.myTeam, u=memAtNow(); if(SEA.phase==="done"&&!tonight.length)return;
   if(M.last&&M.last.y===SEA.year&&memGap(M.last.s,SEA.step)<7)return;
-  const C=[], add=(w,m,L,kinds,x)=>{ const E=L.filter((e,i)=>kinds[e.k]&&!(e.y===x.y&&e.s===x.s)&&!(e.k==="word"&&L.slice(i+1).some(z=>z.k==="kept"||z.k==="broke"))).sort((a,b)=>(MEM_W[a.k]>1?0:1)-(MEM_W[b.k]>1?0:1)||(b.y-a.y)||((b.s==null?9999:b.s)-(a.s==null?9999:a.s))); E.forEach(e=>C.push(Object.assign({w:w,n:m.n,m:m,e:e,id:[w,m.n,e.k,e.y,e.s].join("|")},x))) };
+  const C=[], add=(w,m,L,kinds,x)=>{ const E=L.filter((e,i)=>kinds[e.k]&&!(e.y===x.y&&e.s===x.s)&&!(e.k==="word"&&L.slice(i+1).some(z=>z.k==="kept"||z.k==="broke"||z.k==="gone"))).sort((a,b)=>(MEM_W[a.k]>1?0:1)-(MEM_W[b.k]>1?0:1)||(b.y-a.y)||((b.s==null?9999:b.s)-(a.s==null?9999:a.s))); E.forEach(e=>C.push(Object.assign({w:w,n:m.n,m:m,e:e,id:[w,m.n,e.k,e.y,e.s].join("|")},x))) };
   tonight.sort((a,b)=>b.q-a.q).forEach(z=>add("post",z.m,z.ev,z.team===my?MEM_POST:MEM_VS,{vs:z.team===my?0:1,team:z.team,o:z.g.o,t:z.t,y:SEA.year,s:z.g.k}));
   let g=null; if(SEA.phase==="week"){ g=cardGame(my); if(g&&!day&&g.week!=null&&g.week!==SEA.step)g=null } const opp=g?(g.home===my?g.away:g.home):SEA.phase!=="week"&&SEA.phase!=="done"&&SEA.postNext?(SEA.postNext(my)||{}).opp:null;
   const P=opp&&SEA.ppl&&SEA.userTeam===my?SEA.ppl.prom:{}; M.men.forEach(m=>{ const d=P[m.n]; if(!d||d.t!==my||d.by-SEA.step>(day?7:1)||memOn(my,m)<POS.length)return; add("due",m,m.ev.filter(e=>e.w!=="contract"),{word:1},{team:my,o:opp}) });
@@ -151,7 +151,7 @@ function memFact(e){ const o=esc(e.o||""), by=esc(e.by||""), pay=e.w==="pay";
     case "tag": return "His contract was up. You used the franchise tag on him.";
     case "let": return pay?`You didn't pay him what he asked, and he left for ${o}.`:`You let his contract run out. He is with ${o} for the new season.`;
     case "left": return `He left you${o?` for ${o}`:""}.`;
-    case "gone": return `You left for the ${o} job.` }
+    case "gone": return e.w==="word"?`You left for the ${o} job before the talks you promised him came due.`:`You left for the ${o} job.` }
   return "" }
 /* what he says about it: two the calm way, then the way of a man with a short fuse or a big idea of himself */
 const MEM_POST={
