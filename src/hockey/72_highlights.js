@@ -53,7 +53,7 @@ const HL_SPORT=(function(){
       // engine 43: a stop shows the shooter the box names for it (the logged save's, the stop it takes the place of)
       const ev=(d.ev||[]).filter(e=>e.k==="goal"||e.k==="save").map(e=>took.has(e)?Object.assign({},e,{_sv:took.get(e)}):e).concat(svAll.map(e=>Object.assign({},e,{k:"save",_sv:e}))).sort((a,b)=>a.m-b.m);
       let rows=[]; try{ rows=rowsOf(L.g,L.drives) }catch(e){}
-      const out=[]; let sh=d.sh-(d.h||0), sa=d.sa-(d.a||0);
+      const out=[]; let [sh,sa]=hkB4(d);
       if(d.so)return clips(L,d,"all");
       ev.forEach(e=>{ if(e.k==="goal"){ const c=mk(L,e,"goal",rows,d); if(e.side==="home")sh++; else sa++; c.after=[sh,sa]; out.push(c); return }
         const c=mk(L,e,"save",rows,d); c.base=2200; out.push(c) });
@@ -63,7 +63,7 @@ const HL_SPORT=(function(){
     const svPick=(d.sv||[]).filter(e=>all?e.u%3===0:e.u%5===0||(e.pp&&e.u%2===0)).filter(e=>!logged.some(x=>Math.abs(x.m-e.m)<1&&x.side===e.side));
     const ev=(d.ev||[]).filter(e=>e.k==="goal"||e.k==="save").concat(svPick.map(e=>Object.assign({},e,{k:"save"}))).sort((a,b)=>a.m-b.m);
     let rows=[]; try{ rows=rowsOf(L.g,L.drives) }catch(e){}
-    const out=[]; let chance=0; let sh=d.sh-(d.h||0), sa=d.sa-(d.a||0);
+    const out=[]; let chance=0; let [sh,sa]=hkB4(d);
     // a shoot-out: the engine keeps only who won it (round 67: the deciding attempt was the only clip). Round 113 (Ian:
     // "it showed one team's goal but not the other team's miss: you should see every shot until it is over"; Muse: the
     // overtime before it wasn't shown at all): the overtime's chances, then every attempt, drawn to end as it did
@@ -76,6 +76,8 @@ const HL_SPORT=(function(){
       if((mode==="key"&&chance<2&&Math.abs(sh-sa)<=3||all&&chance<4)&&((e.u||0)%HL_CM===0)){ chance++; out.push(mk(L,e,"save",rows,d)) } });
     return hlTrim(out,mode==="all"||mode==="full"?5:3);
   }
+  /* the score as the stretch began. Overtime is kept with no goals of its own (h and a 0) and a score that has the winner in it, so the board counted him twice: 4-2 on it as the winner went in, in a match that ended 3-2 (27 December 2026) */
+  const hkB4=d=>{ const n=k=>d.ot&&!d.so?(d.ev||[]).filter(e=>e.k==="goal"&&e.side===k).length:0; return [d.sh-((d.h||0)||n("home")),d.sa-((d.a||0)||n("away"))] };
   /* round 113: overtime's chances, for the screen only (the engine keeps the goal, if one came): two to four saves,
      each side's, before the goal or the five minutes' end. Drawn from the fixture and the score, the same every time */
   function hkOTChances(L,d,until){ if(hkV44())return hkOTSv(L.g,d).map(x=>({k:"save",side:x.side,m:x.m,u:x.u,_sv:x}));   /* engine 44: the stretch's own saves (hkOTSv), shots in the box too */

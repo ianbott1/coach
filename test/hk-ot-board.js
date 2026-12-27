@@ -1,0 +1,10 @@
+/* Hockey's board as an overtime goal goes in (27 December 2026). The engine keeps overtime with no goals of its own and a score that has the winner in it: the board counted him twice (4-2 on it in a match that ended 3-2).
+   Every clip that moves the board, in every stretch of watched matches, has to add one goal to what stood before, and the last has to be the final score.
+     node test/hk-ot-board.js [dist folder]     last line: MATCH or MISMATCH */
+const {chromium}=require('playwright'), path=require('path'), dist=path.resolve(process.argv[2]||process.env.DIST||path.join(__dirname,'..','dist'));
+(async()=>{ const b=await chromium.launch(), p=await b.newPage(); await p.goto('file://'+path.join(dist,'hockey-coach-pro.html')+'?3d=0'); await p.waitForTimeout(300);
+  const R=await p.evaluate(()=>{ const o={games:0,ot:0,goals:0,bad:[]}; newDynasty('Boston',7,'T'); S.title=false; S.guide=false; S.watchMode='always'; S.highlights='none';
+    for(let g=0;g<60&&o.ot<6;g++){ for(let i=0;i<9&&!live;i++)doAdvance(); if(!live)break; let n=0; while(live&&!live.done&&n++<6000)live.ask?answerLive(live.ask.dp.opts[0][0]):liveTick(); const L=live, E=L.eng; o.games++; if(E.ot&&!E.so)o.ot++;
+      ['full','all','key'].forEach(m=>{ let h=0, a=0; L.drives.forEach(d=>{ if(d.so)return; (HL_SPORT.clips(L,d,m)||[]).forEach(c=>{ if(!c.after)return; o.goals++; if(c.after[0]+c.after[1]!==h+a+1||c.after[0]<h||c.after[1]<a)o.bad.push(`${m} ${L.g.away} at ${L.g.home}${d.ot?' overtime':''}: ${h}-${a} then ${c.after.join('-')}`); h=c.after[0]; a=c.after[1] }) }); if(!E.so&&(h!==E.h||a!==E.a))o.bad.push(`${m} ${L.g.away} at ${L.g.home}: the board ends ${h}-${a}, the match ${E.h}-${E.a}`) });
+      live=null; render(); doAdvance() } return o }); await b.close();
+  const ok=R.ot>=3&&R.goals>100&&!R.bad.length; console.log(`  ${R.games} matches, ${R.ot} won in overtime, ${R.goals} goals on the board, ${R.bad.length} wrong`); R.bad.slice(0,4).forEach(x=>console.log('  FAIL '+x)); console.log(ok?'MATCH the board ends where the match does':'MISMATCH'); process.exit(ok?0:1) })();

@@ -454,7 +454,7 @@ const HL_SPORT=(function(){
   const bx0=()=>M3.rec?[0.5-1.05/BS_MX,0.9]:BOX.slice();   // the 3D view stands him at the plate, on his own side of it (m3Man)
   /* out of the box, for the 3D view (24 December 2026, Ian: "swing doesn't always look like a swing"): he had stopped swinging and been at a sprinter's
      top speed the instant he met the ball. He finishes the swing (or watches ball four), then gets going: a big-league man is at first in 4.45 s, a quick one in 4.1, a slow one near 5 */
-  const BS_FIN=0.38, bsBatGo=B=>{ const h=Math.max(B.t0||0,BS_FIN), v=B.v; return {h, at:n=>h+bsDur(n*BASE_M,v), k:t=>bsGone(t-h,v)/BASE_M} };
+  const BS_FIN=0.38, bsBatGo=B=>{ const v=B.v, u=v*977.3%1, h=Math.max(B.t0||0,BS_FIN+0.24*u*u/* no two men get out of the box alike, and some are slow about it: the slow tenth was at first in 4.55 s, a real one in 4.73 */); return {h, at:n=>h+bsDur(n*BASE_M,v), k:t=>bsGone(t-h,v)/BASE_M} };
   let pbKey=""; const BS_VMAX=1.4;
   /* round 137 (Ian: "always show both the batter's and the pitcher's stats, today's and the season's"). Four lines
      now: the role, the man, what he has done today (bsRows, the screen's own tally) and his season. The pitcher's
@@ -525,7 +525,7 @@ const HL_SPORT=(function(){
       const ok=C.k==="sb", c=cyc(pt,0,0.43), r0=pt-BS_DW, R3=M3.rec, i3=q.to===3?1:0, BT=BASES[2+i3];
       /* in 3D the race is run at life speed, by the two men in it (26 December 2026; every one was at 8.2 m a second and every throw 1.2 s): he goes on the pitcher's first move and runs at his own pace, the catcher has it away in
          0.65 s or so and throws it with his own arm (real ones: 1.95 s from mitt to bag at the middle). When the two of them would not give what happened, it was a good jump or a bad one first, and the catcher's hands after that */
-      const Sb=R3?(C.stl||(C.stl=(()=>{ const W=bsCrew(q), hk=k=>((strHash(z+"|sb|"+k)>>>0)%1000)/1000, w=Math.max(0.6,bsThrT(bsM(MITT,BT),W.f[1].arm)); let v=W.run(q.nm), g=i3?-0.3+hk("g")*0.1:-0.08+hk("g")*0.14, ex=0.59+hk("x")*0.12; const l=leadAt(BS_DW+g,1+i3), D=(1-l)*BASE_M, tM=BS_WIND+0.43, gap=()=>tM+ex+w-g-bsDur(D,v);
+      const Sb=R3?(C.stl||(C.stl=(()=>{ const W=bsCrew(q), hk=k=>((strHash(z+"|sb|"+k)>>>0)%1000)/1000, w=Math.max(0.6,bsThrT(bsM(MITT,BT),W.f[1].arm)); let v=W.run(q.nm), g=i3?-0.3+hk("g")*0.1:-0.08+hk("g")*0.14, ex=(i3?0.49:0.59)+hk("x")*0.12; const l=leadAt(BS_DW+g,1+i3), D=(1-l)*BASE_M, tM=BS_WIND+0.43, gap=()=>tM+ex+w-g-bsDur(D,v);
         if(ok){ let n=0.08-gap(); if(n>0){ const a=Math.min(n,g+(i3?0.55:0.34)); g-=a; n-=a; const b=Math.min(n,0.3); ex+=b; n-=b } for(let k=0;k<20&&gap()<0.07;k++)v*=1.01 }
         else { let n=gap()+0.2; if(n>0){ const a=Math.min(n,0.3); g+=a; n-=a; const b=Math.min(n,0.07); ex-=b; n-=b } for(let k=0;k<20&&gap()>-0.19;k++)v*=0.99 }
         return {g,l,v,w,tA:g+bsDur(D,v),tB:tM+ex+w} })())):null;
@@ -590,9 +590,13 @@ const HL_SPORT=(function(){
         if(M3.rec&&G.tS&&t>G.tS[0]&&t<G.tS[1]){ const h0=men.filter(m=>m.nm&&!m.box&&G.run.some(r=>r.nm===m.nm&&r.dest===4)).map(m=>m.p).sort((a,b)=>bsM(a,PLATE)-bsM(b,PLATE))[0]; if(h0)m3Hint({home:[(h0[0]-0.5)*BS_MX,(h0[1]-0.9)*BS_MY]}) }
         if(M3.rec&&o==="s3"&&G.tF&&t>G.tF+0.45&&!(G.tS&&t>G.tS[0]&&t<G.tS[1])){ const k=along(Math.min(3,bsBatGo(G.bat).k(t))); m3Hint({bag:[(k[0]-0.5)*BS_MX,(k[1]-0.9)*BS_MY]}) }
         const Bt=G.bat; if(Bt&&!(tA!=null&&t>tA)){ if(Bt.stay!=null){ if(t<Bt.stay)men.push({nm:q.nm,p:bx0(),isB:true,box:true}); else off(q.nm,bx0(),Bt.stay) }
-          else { const Go=bsBatGo(Bt); let k=Math.min(Bt.dest,Go.k(t)); const bsl=Bt.round&&(Bt.dest===3||Bt.dest===2&&(z>>>6)%5<3); if(Bt.round&&Bt.dest<4&&!bsl){ const ta=Go.at(Bt.dest); if(t>ta)k=Bt.dest+0.1*Math.sin(Math.min(1,(t-ta)/2.2)*Math.PI) }
-            if(Bt.out!=null){ k=Math.min(1.12,Go.k(t)); const te=Bt.thru?Math.max(Bt.out+1.1,Go.at(1.12)+0.5):Bt.out+1.1; if(t>te){ off(q.nm,along(Math.min(1.12,Go.k(te))),te); k=-1 } }
-            if(k>=0&&!(Bt.dest>=4&&k>=4&&t>Go.at(4)+0.8))men.push(t<Go.h?{nm:q.nm,p:bx0(),isB:true,box:true}:{nm:q.nm,p:(()=>{ const p=along(k,Bt.round?Bt.dest:0), w=M3.rec?0:1-Math.min(1,Math.max(0,t-Go.h)/1.8); return w>0?[p[0]+(BOX[0]-PLATE[0])*w,p[1]+(BOX[1]-0.9)*w]:p })(),isB:true,sl:M3.rec&&bsl&&sld(t,Go.at(Bt.dest))}) } } }
+          else { const Go=bsBatGo(Bt); let k=Math.min(Bt.dest,Go.k(t)); const bsl=Bt.round&&(Bt.dest===3||Bt.dest===2&&(z>>>6)%5<3); if(Bt.round&&Bt.dest<4&&!bsl){ const ta=Go.at(Bt.dest); if(t>ta){ const u=t-ta; k=Bt.dest+(M3.rec?Bt.v*0.92*u*Math.exp(-u/1.25)/BASE_M/* he rounds it at his own pace, pulls up four metres on and comes back: he had two thirds of his speed gone as he touched the bag, and his body went on without him (27 December 2026) */:0.1*Math.sin(Math.min(1,u/2.2)*Math.PI)) } }
+            if(Bt.out!=null){ k=Math.min(1.12,Go.k(t)); const te=Bt.thru?Math.max(Bt.out+1.1,Go.at(1.12)+0.5):Bt.out+1.1; if(M3.rec){ /* 27 December 2026: at first his mark turned for second at a sprint and stopped dead there. Beaten by a throw he runs straight through the bag; on a ball in the air he rounds it; and when he knows he is out he eases up before he turns for the dugout */
+                const at=u=>{ const k0=Go.k(u), c=Bt.thru?1:0.95, r=0.7*Bt.v/BASE_M, s=k0<=c?k0:c+r*(1-Math.exp(-(k0-c)/r)), a=BASES[0], b=BASES[1]; return Bt.thru?[hlLerp(a[0],b[0],s),hlLerp(a[1],b[1],s)]:along(s,2) };
+                const P=at(te), Q=at(te-0.1), go=bsM(P,Q)>0.1, t2=te+(go?1.5:0), w=u=>{ const e=7*(1-Math.exp(-u/0.7)); return [P[0]+(P[0]-Q[0])*e,P[1]+(P[1]-Q[1])*e] };
+                if(t>t2)off(q.nm,w(t2-te),t2); else if(t>Go.h&&t<G.tDur+3)men.push({nm:q.nm,p:t>te?w(t-te):at(t),isB:t<=te}); if(t>Go.h)k=-1 }
+              else if(t>te){ off(q.nm,along(Math.min(1.12,Go.k(te))),te); k=-1 } }
+            if(k>=0&&!(Bt.dest>=4&&k>=4&&t>Go.at(4)+0.8))men.push(t<Go.h?{nm:q.nm,p:bx0(),isB:true,box:true}:{nm:q.nm,p:(()=>{ const p=along(k,Bt.round?(M3.rec&&Bt.dest===1&&!bsl?2:Bt.dest):0), w=M3.rec?0:1-Math.min(1,Math.max(0,t-Go.h)/1.8); return w>0?[p[0]+(BOX[0]-PLATE[0])*w,p[1]+(BOX[1]-0.9)*w]:p })(),isB:true,sl:M3.rec&&bsl&&sld(t,Go.at(Bt.dest))}) } } }
       top=`${half} ${ordw(inn)} · ${outs} out · ${onTxt(on)} · ${sur(q.nm)} up${q.ph?" (pinch-hitting for "+sur(q.ph)+")":""}`;
       if(pj==null&&done){ outs=q.outs;
         end=bsEndText(q,G);

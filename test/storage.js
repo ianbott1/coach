@@ -60,8 +60,8 @@ const season=api=>h({g:api.SEA.weeks.map(w=>w.games.map(g=>[g.home,g.away,g.hp,g
   // two taps, on the page (no browser dialog: a blocked one made buttons do nothing)
   if(C.nodes.rst&&C.nodes.rst.onclick){await C.nodes.rst.onclick(); await tick()}
   ok(Object.keys(LS).some(k=>/slot1$/.test(k)), 'one tap of "Start over" only asks: slot 1 is still there');
-  if(C.nodes.rst&&C.nodes.rst.onclick){await C.nodes.rst.onclick(); await tick(); await tick()}
-  ok(!Object.keys(LS).some(k=>/slot1$/.test(k)), 'the second tap deletes slot 1');
+  if(C.nodes.dropgo&&C.nodes.dropgo.onclick){await C.nodes.dropgo.onclick(); await tick(); await tick()}   /* the yes is a button of its own card now */
+  ok(!Object.keys(LS).some(k=>/slot1$/.test(k)), 'and "Abandon it" on its card deletes it');
   // 2b. the shared table says it is unavailable rather than claiming a post
   { const E=boot(LS); E.newDynasty(E.firstTeam(),3,'T'); await play(E,1);
     E.S.history=[{year:2026,rec:'1-0',rank:5,result:'x',grade:'B'}];

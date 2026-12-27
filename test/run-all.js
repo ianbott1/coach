@@ -168,6 +168,7 @@ add("hockey's game day: the goalie pull at real benches' times, tonight's lines 
 add('playtest slips stay fixed: wording, stats, the board, the bracket (all seven)',['polish.js'],{fast:true,timeout:1800000});
 add('pro basketball: the win chance follows the score in overtime (browser)',['ot-wp.js'],{fast:true,timeout:900000});
 add('hockey: no even-strength goal inside the other side\'s penalty',['hk-pp-goal.js'],{fast:true});
+add('hockey: the board ends where the match does, overtime too (browser)',['hk-ot-board.js'],{fast:true,timeout:600000});
 add('hockey overtime is drawn three-on-three (browser)',['hk-ot.js'],{fast:true,timeout:1200000});
 /* 25 December 2026: men move and stand as the real ones do. Round 178 fails the basketball, football and hockey ones, and round 177 soccer's */
 add("soccer moves like twenty real matches (browser)",['sc-real.js','dist/soccer-coach.html'],{fast:true,browser:true,timeout:1200000}); add('a soccer plan shows on the pitch (browser)',['sc-styles.js','dist'],{fast:true,browser:true,timeout:600000});
