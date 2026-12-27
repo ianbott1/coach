@@ -6,7 +6,7 @@ Ian is asleep and has seen this plan. Branch `real-movement-all`, worktree `.cla
 wherever you can to improve it for all sports". No cutoff: when the list ends, film a game, find what breaks the illusion, build that.
 Rules tonight: drawing only (no engine number, goldens unchanged, so nothing to re-record); push this branch only; never main; keep each limit in a test as it is.
 
-Next action: steps 1 to 6 are DONE. On branch `after-179`, build the first item in THE UNBLOCKED QUEUE (film a game of each other sport and fix the worst thing the judge finds), then the next one down. Leave `real-movement-all` alone: it is the checked round 179.
+Next action: steps 1 to 6 are DONE. Round 180 is prepared on `after-179` and waits for Ian's push. Then, on a new branch from it, build the first item in THE UNBLOCKED QUEUE (film a game of each other sport and fix the worst thing the judge finds), then the next one down. Leave `real-movement-all` alone: it is the checked round 179.
 
 Changed 25 December after Ian read it (four hours on one sport is too long, and hockey should not be done twice): every sport gets its rebuild
 tonight, one after another, about an hour or so each, and hockey is one job. Start the next as soon as the last is pushed; the order matters, the clock does not.
@@ -26,12 +26,13 @@ tonight, one after another, about an hour or so each, and hockey is one job. Sta
 
 ### WAITING ON IAN
 
-- Merging and releasing round 179.
+- Releasing round 180: `git -C ~/football-coach-new push origin after-179:main`.
 - A post crediting SkillCorner for the data, as they ask.
 - Blender (a 255 MB download), only if wanted.
 
 ### LOG
 
+- 22:20 Round 180 prepared on `after-179`: two faults of the branch found and fixed (a penalised man on the ice, a goalkeeper turned to kick a ball he had saved), pages at the root, notes in ARCHITECTURE.md. The reported cases run with `test/regressions-parts.js` now (7.5 min).
 - 17:16 Football: receivers run through the catch (30% of catches were taken nearly standing, now 0 of 523 on routes that run) and nobody outruns a man (up to 30 mph before, now under the 23.3 record) DONE (`test/fb-pace.js`, `test/fb-real.js`). Next: the sliding feet and harsh starts the judge still finds.
 - 09:55 The 2D view follows the 3D one DONE on `after-179`: football was the one that did not (5.5 yards out, now 0.1); the chase on a long touchdown fixed in both views (`test/fb-flat.js`).
 - 10:07 The kicking game has its own men DONE: a real returner at his own pace, reserves in coverage (an edge rusher used to field every kick).

@@ -467,8 +467,8 @@ Ian merges and releases. Everything below up to the merge is mine; the last step
    stamps must match each page's own BUILD_ID.
 8. Smoke test the released pages: open each one, start a career, play a game, check the title screen's build stamp is
    the new one (`node tools/_stampcheck.js .`: the stamp sits below the fold at 390px, so the phone shots cannot show
-   it), and run the reported-case tests against the root build (`DIST=. node test/regressions.js`,
-   `node test/confirm-taps.js .`; regressions needs `--max-old-space-size=8192` on this machine).
+   it), and run the reported-case tests against the root build (`DIST=$PWD node test/regressions-parts.js`,
+   about 8 minutes, each case in its own process: `regressions.js` in one process runs out of memory; and `node test/confirm-taps.js .`).
    A relative DIST is safe everywhere now, and was not: `file://` plus a relative path is an invalid URL, so a browser
    test died on its first page. Round 136 measured 48 of them dying that way and now resolves the path at every
    `file://` in test/ and tools/ (`path.resolve`, never `path.join`), so a hand-run takes `DIST=dist/site` or a bare

@@ -9326,3 +9326,19 @@ season and results as round 178's page in pro football, pro basketball, hockey, 
 - Tests: `fb-pace.js` (new) and three lines in `fb-real.js`; both fail on the build before. `M3.oldV` brings the old legs back. `m3-capture.js` has `NOPIC=1` (numbers without pictures). Drawing only: both fast goldens unchanged.
 - **Not yet right.** Two hitch routes in three films still show him still for a moment as he turns at the catch. The film judge, three 55 s films before and now: sliding feet 50 and 45, harsh starts or turns 17 and 21, fast sideways or backwards 9 and 12.
   No deep touchdown turned up in the films, so that case is checked by numbers and not by eye.
+
+## Round 180 (26 December 2026): players run, turn, catch and tackle like people; engine 59 unchanged
+
+Everything under the "After round 179" headings above, and these. Drawing only: a game watched in 3D leaves the same season as round 179's page in all seven (one club each).
+
+- **Two faults of this branch's own, found by the release checks and fixed.** Hockey: the commentary can give a short-handed chance to the man in the box, and since the play before a chance is played by the chance's men he
+  was on the ice for that too (4 of 578 moves; `sit` in 72_highlights.js; none now, none on the published build). Soccer: a ball a goalkeeper had beaten away slowly was read as his pass and he was turned to kick it (hand to ball
+  on a save 0.13 to 0.16 m, worst 0.23 to 0.34; now 0.13 and 0.27). An earlier list of known failures had `hk-pb` on it: that was wrong, the published build passes it.
+- **The 87 reported cases** never finished in one process this time (3 h 40 min, all of it clearing memory: the pages a run opens are never freed). `test/regressions-parts.js` cuts the same file at its numbered comments and gives
+  each case its own process: 450 s, no case left out. Five of 11,369 checks fail, the known five (cases 9, 37 twice, 48, 66). Use it from now on.
+- **`reveal-true.js`** read a pair where the card has had two fields, and called all seven sports wrong. Corrected, it still fails in soccer (13 of 38 cards) and baseball (17 of 162) with the same counts on the published build: the
+  cards say 0-0, which the check does not count as a score the game stood at. Open: whether the card or the check is wrong.
+- **Checks for the release.** Before the two fixes: the four long references (both footballs, soccer, baseball) and five short ones match, 65 playback, drawing and tap tests with three failures (the two above and `fb-full`, which fails on the
+  published build too). After them, on pages whose other five sports differ only in one soccer-only line and the stamp: 46 soccer, hockey and shared playback tests with two failures, both the same on the published build (`sc-shot3d` 1 of 22, `sc-ledger` 1 of 28,525);
+  hockey's and soccer's short references match; by hand `sc-ball`, `sc-reveal`, `sc-offside`, `hk-goals-shown`, `bb-drib3d`, `bs-field`, `bs-ledger`, `three-d-cast`, `clocks`, and `three-d-cams` alone in five sports. On the root pages: stamps, `confirm-taps` 195,
+  the reported cases. 28 phone screens read. No full tier: the engine did not change. **Not checked: a real phone, and a long football touchdown by eye.**
