@@ -9327,6 +9327,42 @@ season and results as round 178's page in pro football, pro basketball, hockey, 
 - **Not yet right.** Two hitch routes in three films still show him still for a moment as he turns at the catch. The film judge, three 55 s films before and now: sliding feet 50 and 45, harsh starts or turns 17 and 21, fast sideways or backwards 9 and 12.
   No deep touchdown turned up in the films, so that case is checked by numbers and not by eye.
 
+## Round 181 (27 December 2026): engine 60, a career that remembers, and a camera you can walk with
+
+Engine 60 is what new careers get, and what a career moves to at its next summer. On engine 59 the same source gives the old short references in all seven, field by field, except `screens` (display).
+
+**What engine 60 changes.** Basketball's pace and fouls; college kickers; football's lines; baseball's numbers; soccer's European nights; men in and out of form (`core/97_form.js`); what an assistant is worth (`97_aides.js`); morale (`93_morale.js`);
+fourth downs weighed before the call (`94_staffplan.js`, in slices while the picture runs). A shot is rolled at the side's rate and its man named after (`bbMan60`, `HK_GW`): naming him first let a finished game play again differently once a man in it was traded (69 of 208 games in pro basketball, 0 now; `test/men-shoot.js`).
+Realism at 60, four seasons a league (`test/realism.js`):
+
+| League | Scoring | Favourite wins | Also |
+|---|---|---|---|
+| pro basketball | 114.2 points a side | 68.9% | wins sd 12.3 |
+| college basketball | 72.7 | 71.4% | |
+| hockey | 3.1 goals a side (6.3 a game) | 59.7% | 21.9% to overtime |
+| baseball | 4.4 runs a side | 55.7% | |
+| pro football | 22.3 points a side | 65.6% | |
+| college football | 26.2 | 73.1% | |
+| soccer | 3.0 goals a game (target 2.75; the same on round 180) | | draws 24.6% |
+
+Your club when you only sim, 14 seasons (`--assist`): baseball +5.0 wins on expectation, hockey +1.6, pro basketball +0.1, pro football +0.2. The line without `--assist` (baseball -10) has nobody in charge, which no career is ever in, and soccer's has no expectation to take away: neither is a finding.
+
+**A career that remembers.** The summer opens on three meetings; five men a club remember what passed between you (`94_memory.js`); deadline day by phone in the five pro games (`94_deadline.js`); a promise closes on what you did, and as "left" at a club you leave; the man to watch before a match (`94_*`, `97_*`); the call of the night shown again (`97_proof3d.js`);
+your season in five plays when it ends, the movement itself kept, under 40 KB a season (`94_reel.js`, `test/season-reel.js`). Playoff matches you did not watch are not in the reel.
+
+**The match.** Hands stop on the man and trunks keep a body apart in all seven; baseball slides are three metres and not seven; the puck keeps its pace; five film faults. Any moment can be stopped and walked round (`97_free3d.js`, `test/free-look.js`). Bodies hold up from three metres: socks over pads, laced skates, long trousers, hairlines, hair under a cap, a hockey helmet with a swept edge, vents and a chin strap, four separate fingers.
+Kickoff blockers run with their man before they take hold of him; a man who is out at first runs through the bag and eases up; runners leave the box at different speeds (first base in 4.15 / 4.40 / 4.70 s, real 4.24 / 4.44 / 4.73); a long touchdown gets a longer clip in the 2D view.
+
+**Faults that were on the live build too.** Hockey's board counted an overtime winner twice (4-2 in a match that ended 3-2; `test/hk-ot-board.js`: 36 of 465 goals wrong on round 180, 0 of 570 now). A promise settled wrongly after the summer, and a question about a traded man that stopped the season (`test/word-kept.js`). A cup week that came back different after a reload. The watched football game wrote Q5 on every overtime row of its drive chart (28 of 28 on round 180, 0 of 58 now; `test/fb-ot-live.js`).
+
+**Checks.** On the root pages, or on the same source: all 21 references (7 short, 7 long, 7 shared seat) recorded once and checked again; the short ones were checked again after the last drawing change. Reported cases: 5 of about 11,300 fail
+on the run itself (9, 37, 48 and 66, known; 56, which now looks at up to four careers and passes); case 6 asks after five games, since nobody is under fire before that. `free-look` 77, `season-reel`, `hk-ot-board`, `fb-ot-live`, `storage`, `confirm-taps` 195, `reload-browser` in all seven, stamps, 28 phone screens read.
+Box scores: hockey, soccer, baseball, both footballs and college basketball match; pro basketball fails 2 of 25 (15.8 men at 25 points a game against 19.9 on engine 59; fewest threes 21.1 against a floor of 22). Movement: `fb-turns`, `fb-flat`, `fb-returns`, `fb-real`, `bs-real`, `bs-steal`, `bs-motion` match.
+Alone on the machine: `three-d-cams` (college football), `bb-jump`. Four fingers and the helmet: 60 frames a second in basketball before and after.
+**Known failing.** `bs-legs` 1 (men from their places at a catch, 0.77 m at the 95th against 0.6; round 180 fails it on other seeds), `bb-real` seed 5, `fb-full` on Clemson (a game with no call), `sc-shot3d`, `reveal-true` soccer and baseball, `draftboard`, `fatargets`, `nba-fo`, `nhl-screens`, `bb-offseason-exit`.
+**A consequence to know about.** A call whose choices come out level is not asked on engine 60. In soccer that takes most of the 70th minute calls: 4 in 120 games against 21 on engine 59. The ten-minutes-left call stays (80 against 83).
+**Not checked: a real phone, the full tier, `polish`, portal and firing tests.** Older fault, not fixed: reopening a save in a hockey summer drops `sr` and `spot` on 43 players.
+
 ## Round 180 (26 December 2026): players run, turn, catch and tackle like people; engine 59 unchanged
 
 Everything under the "After round 179" headings above, and these. Drawing only: a game watched in 3D leaves the same season as round 179's page in all seven (one club each).
