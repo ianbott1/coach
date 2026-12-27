@@ -15,7 +15,7 @@ const G=[['football-coach.html','Alabama'],['soccer-coach.html','Arsenal'],['bas
     const errs=[]; p.on('pageerror',e=>errs.push(e.message));
     await p.goto('file://'+path.resolve(DIST,f)); await p.waitForTimeout(300);
     await p.evaluate(t=>{ newDynasty(t,5,'T'); S.title=false; S.guide=false; S.watchMode='never'; render() },t);
-    let n=0; for(;n<400;n++){ const off=await p.evaluate(()=>{ simAdvance(); render(); return !!S.off }); if(off)break }
+    let n=0; for(;n<400;n++){ const off=await p.evaluate(()=>{ simAdvance(); render(); if(S.off&&S.off.meet){ S.off.meet.done=1; render() } /* past the three meetings, as the skip does */ return !!S.off }); if(off)break }
     const got=await p.evaluate(()=>({off:!!S.off, pills:document.querySelectorAll('[data-offjump]').length}));
     ok(got.off&&got.pills>=3,`${f}: the offseason after ${n+1} advances, ${got.pills} pills in the bar`);
     if(!got.off||!got.pills){ await p.close(); continue }
