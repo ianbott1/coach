@@ -177,7 +177,7 @@ if(typeof SPORT!=="undefined"&&SPORT.voiceAlt)Object.assign(VOICE_ALT,SPORT.voic
 function voiceGameKey(){ try{ return typeof live!=="undefined"&&live?`${SEA.year}-${live.step}${live.g&&live.g.cup?"c":""}`:`${SEA&&SEA.year}-${SEA&&SEA.step}` }catch(e){ return "" } }
 function voiceVary(line){
   if(!VOICE_ON||!line||typeof line!=="string")return line;
-  const V=S.voice=S.voice||{}, G=voiceGameKey();
+  if(S.voice===false&&S.caller==null)S.caller=false; /* until 27 December 2026 the commentary switch was kept here too, and this list wrote over it */ const V=S.voice=S.voice&&typeof S.voice==="object"?S.voice:{}, G=voiceGameKey();
   let out=line;
   for(const k of Object.keys(VOICE_ALT)){ const alts=VOICE_ALT[k]; if(!alts||out.indexOf(k)<0)continue;
     const r=V[k]||(V[k]={g:"",i:-1}); if(r.g!==G){ r.i=(r.i+1)%(alts.length+1); r.g=G }

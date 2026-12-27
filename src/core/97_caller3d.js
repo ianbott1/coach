@@ -5,7 +5,8 @@
    moment it is drawn, so he can't know anything early. Display only. Without the files, or with sound or commentary off, he is silent. */
 const VOX={L:{},N:{},B:new Map(),want:{},last:{},cur:null,q:[],log:null,T:"",Bn:"",sc:null,n:0,gone:0};
 function voxHash(s){ let h=0x811c9dc5, g=0x1234567; for(let i=0;i<s.length;i++){ const c=s.charCodeAt(i); h=Math.imul(h^c,16777619)>>>0; g=Math.imul(g^(c+i*7),2246822519)>>>0 } return h.toString(16).padStart(8,"0")+(g>>>24).toString(16).padStart(2,"0") }
-function voxOn(){ return typeof S!=="undefined"&&!!S&&S.voice!==false&&soundOn() }
+function callerOn(){ return S.caller!=null?S.caller!==false:S.voice!==false }
+function voxOn(){ return typeof S!=="undefined"&&!!S&&callerOn()&&soundOn() }
 function voxSport(){ return typeof SPORT!=="undefined"?SPORT.id:"" }
 function voxGet(src,bad){ if(VOX.want[src]||typeof document==="undefined"||!document.head)return; VOX.want[src]=1; const e=document.createElement("script"); e.async=true; e.src="voice/"+(voxSport()==="soccer"?"":"us/")+src+".js"; e.onerror=()=>{ VOX.want[src]=2; if(bad)bad() }; document.head.appendChild(e) }
 /* the files call these with what they hold */
@@ -49,7 +50,7 @@ function voxNo(n){ n=Math.max(0,Math.round(+n||0)); return n===0?(voxSport()==="
 /* the show round the match (Ian, 24 December 2026: "pre-game, half-time and end of game shows"): over the pictures the ground already has, and only what is on them */
 function voxLast(n){ const w=String(n||"").trim().split(" "); return w.length>1?w.slice(1).join(" "):w[0] }
 function voxShow(){ const O=M3.op; if(!O||O.vx||!voxOn()||typeof live==="undefined"||!live||!live.g)return; O.vx=1; const g=live.g, F=O.fin, R=t=>SEA.roster[t]||[]; voxReady(g);
-  if(!F){ const top=s=>{ const L=O.A[s].map(ix=>R([g.home,g.away][s])[ix]).filter(Boolean).sort((a,b)=>(b.r||0)-(a.r||0)); return L[0]&&voxLast(L[0].n) }; return void setTimeout(()=>voxSay([["open",{t:g.away,u:g.home}],["watch",{n:top(1),t:g.away}],["watch",{n:top(0),t:g.home}]],9),VOX.log?0:900) }
+  if(!F){ const top=s=>{ const L=O.A[s].map(ix=>R([g.home,g.away][s])[ix]).filter(Boolean).sort((a,b)=>(b.r||0)-(a.r||0)); return L[0]&&voxLast(L[0].n) }, man=s=>{ const z=O.star&&R([g.home,g.away][s])[O.star[s].ix]; return z?voxLast(z.n):top(s) }; if(!VOX.log&&O.star){ const us=voxSport()!=="soccer", at=(ms,L)=>setTimeout(()=>{ if(M3.op===O)voxSay(L,4) },ms), t2=O.a+2*O.b, W=s=>[["watch",{n:man(s),t:[g.home,g.away][s]}]]; at(900,[["open",{t:g.away,u:g.home}]]); at(t2+250,W(us?1:0)); at(t2+O.c+150,W(us?0:1)); return } return void setTimeout(()=>voxSay([["open",{t:g.away,u:g.home}],["watch",{n:man(1),t:g.away}],["watch",{n:man(0),t:g.home}]],9),VOX.log?0:900) }
   const w=F.h>=F.a?0:1, T=[g.home,g.away], sc=[F.h,F.a], lv=F.h===F.a, st=s=>F.st&&F.st[s]&&F.st[s].nm?{n:voxLast(F.st[s].nm),t:T[s]}:null, P=[];
   if(F.brk){ if(/^HALF/.test(F.brk)){ P.push([voxSport()==="soccer"?"ht":"q2"],lv?["halfl",{a:voxNo(F.h)}]:["half",{t:T[w],a:voxNo(sc[w]),u:T[1-w],b:voxNo(sc[1-w])}]); if(st(w))P.push(["best",st(w)]) } else if(/1ST/.test(F.brk))P.push(["q1"]); else if(/2ND/.test(F.brk))P.push(["q2"]); else if(/3RD/.test(F.brk))P.push(["q3"]) }
   else { const W=F.w<0?0:F.w; P.push(F.w<0?["draw"]:["fin",{t:T[W]}],["final",{t:T[W],a:voxNo(sc[W]),u:T[1-W],b:voxNo(sc[1-W])}]); if(F.w>=0&&st(W))P.push(["star",st(W)]); P.push(["bye"]) }

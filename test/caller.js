@@ -22,7 +22,7 @@ let fail=0;
   const run=n=>p.evaluate(n=>{ for(let j=0;j<n*30&&live&&!live.done;j++){ if(live.ask)answerLive(live.ask.dp.opts[0][0]); __step(1000/30) } return VOX.log.length },n);
   for(let i=0;i<SEC;i+=5)await run(5);
   const R=await p.evaluate(()=>({L:VOX.log,D:__D,err:VOX.err||'',n:[...new Set(Object.values(SEA.roster).flat().filter(Boolean).map(q=>voxSur(q.n.split(' ').slice(1).join(' '))))].length})), n0=R.L.length;
-  await p.evaluate(()=>{ S.watchSpeed='fast' }); const f=await run(15); await p.evaluate(()=>{ S.watchSpeed='normal'; S.voice=false }); await run(1); const m0=await p.evaluate(()=>VOX.log.length), off=await run(15);
+  await p.evaluate(()=>{ S.watchSpeed='fast' }); const f=await run(15); await p.evaluate(()=>{ S.watchSpeed='normal'; S.voice=false; S.caller=false }); await run(1); const m0=await p.evaluate(()=>VOX.log.length), off=await run(15);
   const bad=[], say=R.L; let names=0, res=0, over=0, talk=0; say.forEach(([t,e,ks,d,kinds],i)=>{ talk+=d; const nx=say[i+1]; if(nx&&nx[0]<t+d-1&&nx[1]<=e)over++;
     const show=(kinds||[]).some(k=>/^(open|watch|half|halfl|best|fin|final|star|draw|box|ref)$/.test(k)); /* the show names men off the line-ups before the start, and off the scores once they are in */ const seen=(w,back)=>R.D.some(q=>q[0]<=t&&q[0]>t-back&&q[1].includes(w))||false; ks.filter(k=>!show&&k[0]==='~'&&k[1]+k[2]!=='t|').forEach(k=>{ names++; if(!seen(k.slice(1),9000))bad.push(`name ${k.slice(1)} at ${t-1.8e12}`) });
     (kinds||[]).forEach(k=>{ const r=RES[sp][k]; if(!r)return; res++; if(!R.D.some(q=>q[0]<=t&&q[0]>t-6000&&r.test(q[1])))bad.push(`${k} before its words at ${t-1.8e12}`) }) });

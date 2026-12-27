@@ -398,7 +398,7 @@ function m3Take(w,key,now){
   const T=now/1000, n={}, F={T,key,men:[],by:{},ball:null,hud:M3.hud,cheer:M3.hud.cheer?M3.hud.cheer:null,hint:M3.hint}, C=w.C, K=w.K, sq=K==="football"&&M3.hint&&M3.hint.los!=null;
   const fills={}; M3.men.forEach(q=>{ fills[q.kit.fill]=(fills[q.kit.fill]||0)+1 });
   M3.men.forEach((q,i)=>{ const f=q.kit.fill, base=f+"|"+(q.o&&q.o.num!=null?q.o.num:"i"), k=n[base]=(n[base]||0)+1, p=w.at(q.px,q.py); if(sq)p[2]=m3Split(p[2]); if(k>1&&q.o&&q.o.num!=null)M3.dup=(M3.dup||0)+1;
-    const m={id:base+(k>1?"#"+k:""),x:p[0],z:p[2],kit:q.kit,o:q.o||{},pose:q.pose,pu:q.pu,pv:q.pv,own:q.own,star:q.star,pr:q.pr,sty:q.sty,lc:q.lc,lid:q.lid,gear:q.gear,solo:K==="hockey"?!!(q.o&&q.o.gk):fills[f]===1}; F.men.push(m); F.by[m.id]=m; if(q.ev)q.ev.forEach(([kind,kk])=>{ if(!M3.once.has(kk)){ M3.once.add(kk); M3.evs.push({id:m.id,kind,t:T,key:kk}) } }) });
+    const m={id:base+(k>1?"#"+k:""),x:p[0],z:p[2],kit:q.kit,o:q.o||{},wo:q.wo,pose:q.pose,pu:q.pu,pv:q.pv,own:q.own,star:q.star,pr:q.pr,sty:q.sty,lc:q.lc,lid:q.lid,gear:q.gear,solo:K==="hockey"?!!(q.o&&q.o.gk):fills[f]===1}; F.men.push(m); F.by[m.id]=m; if(q.ev)q.ev.forEach(([kind,kk])=>{ if(!M3.once.has(kk)){ M3.once.add(kk); M3.evs.push({id:m.id,kind,t:T,key:kk}) } }) });
   if(K==="football"){ const B={}; F.men.forEach(m=>{ if(m.lc){ const s=m.lc[0]; if(s[1]!=="h")B[s.slice(1)]=m.id } }); F.men.forEach(m=>{ if(m.lc){ const s=m.lc[0]; m.lp=B[(s[1]==="d"?"o":"d")+s.slice(2)]||null } }) }
   // between plays: the offence breaks from behind the ball and jogs up to the line, the defence shifts across from it, and all are set before the snap
   if(sq&&F.hint.wk&&M3.ball){ const [t0,tr,pi,sd]=F.hint.wk, bz=m3Split(w.at(M3.ball.px,M3.ball.py)[2]), bx=w.at(M3.ball.px,M3.ball.py)[0], B=pi>0?hlEase(m3ck((t0-0.5)/1.3,0,1)):1, of=w.kits[sd].fill, back=-F.hint.dir;
@@ -826,7 +826,8 @@ function m3Man(q,w,T,dt,B,own){
   if(q.sad&&!A.tilt){ A.face=q.sad>0?0:Math.PI; A.lean=0.16; A.hy=0; if(s.h%3===0){ arm("L",[0.05,-0.2,0.98],0.9); arm("R",[0.05,0.2,0.98],0.9) } }
   /* lined up before the match: up straight, hands at his sides, behind his back or in front of him, each man his own way (hockey's were bent over their sticks) */
   const RO=M3.op&&M3.show.hint&&M3.show.hint.op&&!M3.show.hint.fin&&o.dir!=null&&sp<0.4; if(RO){ const n=(s.h>>>7)%5, br=0.006*Math.sin(T*1.6+s.h%7); A.cr=0.02+(K==="hockey"?0.05:0); A.lean=0.02+br; A.wide=0.03+0.02*(s.h%3); A.tw=0; A.roll=0.025*Math.sin(T*0.5+s.h%9); A.wL=A.wR=0; if(K!=="hockey"){ if(n<2){ arm("L",[0.03,-0.25,0.83],1); arm("R",[0.03,0.25,0.83],1) } else if(n===2){ arm("L",[-0.17,-0.04,0.92],1); arm("R",[-0.17,0.05,0.9],1) } else if(n===3){ arm("L",[0.2,-0.03,0.9],1); arm("R",[0.21,0.04,0.93],1) } else { arm("L",[0.03,-0.25,0.83],1); arm("R",[0.05,0.27,0.84],1) } } }
-  if(!M3.oldM&&!RO)m3MvPick(q,A,s,T,K,lh,lb,lt,sp);
+  if(!M3.oldM&&!RO&&!q.wo)m3MvPick(q,A,s,T,K,lh,lb,lt,sp);
+  if(q.wo)woPose(q,A,arm,K,T);
   // which way he faces: the way he runs, or the ball when he's slow or backing off from it
   const inRow=!!(M3.op&&M3.show.hint&&M3.show.hint.op&&!M3.show.hint.fin&&o.dir!=null), toB=inRow?o.dir:B?Math.atan2(B[2]-p[1],B[0]-p[0]):o.dir!=null?o.dir:0, run=Math.atan2(s.vz,s.vx), back=Math.abs(Math.atan2(Math.sin(run-toB),Math.cos(run-toB)));
   /* he makes up his mind which way to face and sticks to it: no flicker at the edge of a speed; and nobody backs up faster than a man can */
