@@ -152,7 +152,7 @@ Your own ratings as a manager (32). Swaps with the bench (16). Challenges (44), 
 - [x] 81. Sometimes the scene randomly cuts rather than playing continuously. This happens quite often and needs to be fixed
 - [x] 82. I switched to very fast but it doesn't seem like the pace changed to me
 - [ ] 83. In the one game i watched teams hit the post four times. Is the ball hitting the post too much?
-- [ ] 84. I don't think i'm hearing any commentary for soccer?
+- [x] 84. I don't think i'm hearing any commentary for soccer? (DONE: he went silent at Fast and Very fast in every sport; in 3D he now calls the shots, saves, scores and cards)
 
 ## Baseball
 
