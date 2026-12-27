@@ -380,10 +380,15 @@ const HL_SPORT=(function(){
       :o==="hr"?(q.runs===4?`GRAND SLAM! ${sur(q.nm)}`:`HOME RUN! ${sur(q.nm)}${q.runs>1?", "+q.runs+" in":""}`)
       :hitN?`${sur(q.nm)}: ${H_[hitN]}${rn}`:q.dp?`Double play${rn}`:q.sf?`Sac fly: ${sur(q.nm)}, a run scores`:`${sur(q.nm)} ${G.air==="pop"?"pops out":G.air==="line"?"lines out":fly?"flies out":"grounds out"}${bsReal()&&G.fi!=null?" to "+BS_TO[G.fi]:""}${rn}` }
   // the ball at t seconds into the play: {p, lift} (lift a share of the field's height), or the last leg's end
+  /* a ball on the ground, in metres off it: one bounce after another from when it first came down, each half the speed of the last, till it rolls
+     (Ian, 27 December 2026: "the balls seems to bounce higher over time after a hit". Each part of its way started again at full height, so off the wall it hopped as high as when it landed) */
+  function bsHop(G,l,t){ const i=G.legs.indexOf(l); let j=i; while(j>0&&G.legs[j-1][5])j--; const a=G.legs[j], q=j>0?G.legs[j-1][6]:null; let v, u=t-a[0];
+    if(q&&q.n>0)v=Math.min(5.5,0.42*(q.Y[q.n-1]-q.Y[q.n])/((G.legs[j-1][1]-G.legs[j-1][0])/q.n)); else if(j===0){ v=G.ev!=null&&G.la!=null?Math.max(0.8,Math.min(4.5,0.55*G.ev*0.447*Math.sin(Math.abs(G.la)*Math.PI/180))):2.2; if(u<0.12)return 0.8*(1-u/0.12)*(1-u/0.12); u-=0.12 } else v=2;
+    for(let k=0;k<9&&v>0.45;k++){ const T=2*v/9.81; if(u<T)return v*u-4.905*u*u; u-=T; v*=0.52 } return 0 }
   function bsBallAt(G,t){ if(!G.legs.length)return null; let L=G.legs[0]; if(t<L[0])return {p:L[2],lift:0};
     for(const l of G.legs){ if(t<=l[1]){ const s=Math.max(0,(t-l[0])/Math.max(1e-6,l[1]-l[0]));   /* in a man's hand until he throws it */
         if(l[6]){ const f=l[6], n=s*f.n, i=Math.min(f.n-1,Math.floor(n)), u=n-i; return {p:bsL(l[2],l[3],hlLerp(f.X[i],f.X[i+1],u)/f.X[f.n]),lift:hlLerp(f.Y[i],f.Y[i+1],u)/BS_MX} }
-        return {p:bsL(l[2],l[3],l[5]?s*(1+l[7])-l[7]*s*s:s),lift:l[4]?4*s*(1-s)*l[4]:l[5]?Math.abs(Math.sin(s*Math.PI*3))*0.008*(1-s):0} } L=l }
+        return {p:bsL(l[2],l[3],l[5]?s*(1+l[7])-l[7]*s*s:s),lift:l[4]?4*s*(1-s)*l[4]:l[5]&&!bsBallAt.old?bsHop(G,l,t)/BS_MX:l[5]?Math.abs(Math.sin(s*Math.PI*3))*0.008*(1-s):0} } L=l }
     return {p:L[3],lift:G.h1?G.h1/BS_MX:0} }
   // a man's base position (0 home .. 4 home again) running from base `from` toward `dest` at v m/s from t0, off a lead
   const bsRunK=(from,dest,t0,v,t,lead)=>{ const st=from+(lead||0), d=Math.min(4,dest)-st; if(d<=0)return Math.min(4,dest); return st+Math.min(d,Math.max(0,t-t0)*v/BASE_M) };
@@ -780,5 +785,5 @@ const HL_SPORT=(function(){
     const TT={}; [g.home,g.away].forEach(tm=>{ const R=Object.values(rows).filter(r=>r.tm===tm&&!r.pit), P=Object.values(rows).filter(r=>r.tm===tm&&r.pit), s=(A,k)=>A.reduce((t,r)=>t+(r[k]||0),0);
       TT[tm]=[["Hits",s(R,"h")],["Home runs",s(R,"hr")],["Walks",s(R,"bb")],["Strikeouts (pitchers)",s(P,"k")]] });   // round 121: team totals
     const T=lsOut(rows,(a,b)=>(b.pit||0)-(a.pit||0)||(a.pit?b.outs-a.outs:b.h-a.h||b.rbi-a.rbi||b.bb-a.bb),r=>r.pit?"P: "+bsPitLine(r):r.ab+r.bb?bsBatLine(r):""); T.__team=TT; return T }
-  return {park:{at:(px,py)=>bsXY([px,py]),pt:bsPt,wall:bsWall,floor:BS_FLR}, liveStats, bsRows, bsShownPA, bsPitches, bsWarm, bsTake, bsBatDay, bsSeasonBat, sfOf:()=>F.kind, drawPos:()=>pbDraw.pos||null, reveal:0.72, collapseIdle:true, ambient:true, m3:"baseball", field9:()=>[[0.5,0.72],[0.5,0.95],[0.6,0.66],[0.56,0.6],[0.44,0.6],[0.4,0.66],[0.25,0.38],[0.5,0.25],[0.75,0.38]], aspect:0.62, clips, pitch, idle, frame, sound, headClock, playback, gameAt:el=>{ const P=live.pb; return bsAtT(pbItems(P.d,P.from||0,P.to),el/Math.max(1,P.ms)) }, allLabel:"Every big hit", fullLabel:"Full game", goalsLabel:"Big home runs", bsPitches, bsCount};
+  return {ballAt:bsBallAt, geoms:d=>pbItems(d,0).P.filter(C=>C.G).map(C=>({q:C.q,G:C.G})), park:{at:(px,py)=>bsXY([px,py]),pt:bsPt,wall:bsWall,floor:BS_FLR}, liveStats, bsRows, bsShownPA, bsPitches, bsWarm, bsTake, bsBatDay, bsSeasonBat, sfOf:()=>F.kind, drawPos:()=>pbDraw.pos||null, reveal:0.72, collapseIdle:true, ambient:true, m3:"baseball", field9:()=>[[0.5,0.72],[0.5,0.95],[0.6,0.66],[0.56,0.6],[0.44,0.6],[0.4,0.66],[0.25,0.38],[0.5,0.25],[0.75,0.38]], aspect:0.62, clips, pitch, idle, frame, sound, headClock, playback, gameAt:el=>{ const P=live.pb; return bsAtT(pbItems(P.d,P.from||0,P.to),el/Math.max(1,P.ms)) }, allLabel:"Every big hit", fullLabel:"Full game", goalsLabel:"Big home runs", bsPitches, bsCount};
 })();

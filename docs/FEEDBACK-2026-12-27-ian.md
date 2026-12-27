@@ -104,10 +104,10 @@ Your own ratings as a manager (32). Swaps with the bench (16). Challenges (44), 
 - [ ] 42. Running backs still sometimes look like they are walking up to the line of scrimmage with the ball
 - [ ] 43. Do we have QB sneak as a play right now? How about hail mary? Those should be added for the relevant times if not
 - [ ] 44. We should add coaches challenges for things like turnovers and coaches that may or may not be in bounds and then you can watch the replay to see
-- [ ] 45. With punts it looked like the players on the kicking team just kind of stopped before reaching the returner and waiting for them to catch it, that would not happen in real life
-- [ ] 46. I believe for a right footed kicker i saw the person holding the kick standing from the wrong side, it should look logical where they are lining up and kicking from
+- [x] 45. With punts it looked like the players on the kicking team just kind of stopped before reaching the returner and waiting for them to catch it, that would not happen in real life **DONE: the gunners slowed to a walk six metres off (13 of 34 under 2 m/s at the catch); now every cover man runs through it (none of 36). The line is seven, a protector and two gunners with a man on each.**
+- [x] 46. I believe for a right footed kicker i saw the person holding the kick standing from the wrong side, it should look logical where they are lining up and kicking from **DONE: right one way, wrong the other. The holder is on the kicker's right and the kicker comes from the left on every kick.**
 - [ ] 47. I haven't seen the ball batted down yet, is that in the game?
-- [ ] 48. Is the clock accounting for whether it was an incomplete pass (where the clock stops) vs a run or complete pass in bounds (where the clock keeps running) it should follow the same guidelines as regular football
+- [x] 48. Is the clock accounting for whether it was an incomplete pass (where the clock stops) vs a run or complete pass in bounds (where the clock keeps running) it should follow the same guidelines as regular football **DONE: it was not; a drive's seconds were shared out evenly. An incompletion, a flag and the end of a drive now stop it, a run or a catch lets it go on. OPEN, for the clock build: each drive still gets the same slice of a quarter however many plays it has.**
 - [ ] 49. Teams should manage the clock like in real life. For example, right now a team is down one point with 30 seconds to play in field goal range. Instead of just running the ball and then calling a timeout with 1 second left as a team would do in real life, they ended up passing the ball, which is unrealistic - in real life the team would run the ball and the defense would call time outs if they have them to try and leave time on the clock. Even worse, on the last play of the game, they threw the ball rather than going for a field goal which is definitely what would happen in real life
 
 ## Basketball
@@ -125,7 +125,7 @@ Your own ratings as a manager (32). Swaps with the bench (16). Challenges (44), 
 - [ ] 60. On free-throws, i want to be able to see someone's free throw percentage once they get to the line
 - [ ] 61. Teams should manage the clock and use more of the shot clock when they are winning big or start to go fast if they are down a lot
 - [ ] 62. Heated moments should occasionally arise during games, usually players jawing at each other, on occasion benches clear like in the NBA and in those cases technical fouls can be issued
-- [ ] 63. Players sometimes do swaps and substitutions when the ball is in bounds in real life that's not possible
+- [x] 63. Players sometimes do swaps and substitutions when the ball is in bounds in real life that's not possible **DONE: about 14 changes a game came with the ball live or straight after a basket. They now come at a whistle: 0 left in 4 pro games, 3 in 4 college games.**
 - [ ] 64. I don't see timeouts built into the game engine at the moment
 - [ ] 65. Are all free throws just going straight in at the moment? Some should hit the rim and bounce in
 - [ ] 66. The game seems kind of low resolution right now hard to see the players faces not sure why
@@ -134,7 +134,7 @@ Your own ratings as a manager (32). Swaps with the bench (16). Challenges (44), 
 
 - [ ] 67. The crowd should cheer more when there's a goal especially if the home team. Maybe there is some groaning if away team scores
 - [ ] 68. Is the slapshot built into the games yet? It should be if not
-- [ ] 69. Sometimes it says "___ go to the power play but I'm not sure I actually saw the foul on the engine
+- [x] 69. Sometimes it says "___ go to the power play but I'm not sure I actually saw the foul on the engine **DONE: there was no foul to see, the man sent off was 9 to 17 metres from the puck. He now goes to the man with it and hooks, trips or hits him, he goes down, and then the whistle.**
 - [ ] 70. Does anyone skate around the back of the net and try to wrap a goal in the other side right now? Because that is something people try to do in in hockey
 
 ## Soccer
@@ -161,5 +161,5 @@ Your own ratings as a manager (32). Swaps with the bench (16). Challenges (44), 
 - [x] 87. I hit several home runs but it seemed to skip the celebration and showing the players rounding the bases with the crowd cheering. Was very anti-climactic. I suppose i am the away team but there should still be some acknowledgement **DONE: round first, a cut, home from third to the men at the plate, both sides, at every speed and in the highlights. At Fast and Very fast later half innings were being cut to half a second (this branch only, never released); fixed, and match-speed now watches later stretches.**
 - [ ] 88. In the pitchers season stats that are showing in game showing ERA (and possibly WHIP) are more important than innings pitched
 - [ ] 89. It's hard to know the position of runners who are not in view on the bases and therefore whether they are going to make a single, double, triple or be waved in etc. Perhaps there's some way of showing that on the diamond even while showing the fielders? I think other games have this
-- [ ] 90. Sometimes the balls seems to bounce higher over time after a hit rather than bouncing lower in accordance with physics
+- [x] 90. Sometimes the balls seems to bounce higher over time after a hit rather than bouncing lower in accordance with physics **DONE: each part of a ball's way started its bounce again at full height, so off the wall it hopped as high as when it landed (5 of 70 balls). One bounce after another, each half the last.**
 - [ ] 91. The crowd noise after a while becomes very repetitive with a weird horn and voice sound effect in the background. I'd change this
