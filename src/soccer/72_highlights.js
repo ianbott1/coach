@@ -767,7 +767,7 @@ const HL_SPORT=(function(){
         const O=[o[0]*105,o[1]*68]; if(rc){ const r=hlArrive(O,VV[si][i],[(b.x+oB[0]+(s===0?-0.0045:0.0045))*105,(b.y+oB[1])*68],B0.tl/1000,dt,8.8,14); return [r[0]/105,r[1]/68] }
         const w0=Q.want&&Q.want[si][i], r=hlFollow(O,VV[si][i],[q[0]*105,q[1]*68],w0?[w0[0]*105,w0[1]*68]:null,dt,(!cutB()?7.3:Math.min(7.3,Math.max(5.4+Math.max(0,Math.min(1.4,(m-18)/8)),w0?Math.hypot(q[0]-w0[0],(q[1]-w0[1])*68/105)*105/Math.max(dt,0.001)+0.6:0)))*spPace(P,g,si,i) /* a man out of his place gets back to it at a run, not a sprint, unless it is the length of the pitch or his place is moving that fast itself */,7); return [r[0]/105,r[1]/68] })) }
       pos=pos.map((A,si)=>A.map((q,i)=>[Math.max(0.005,Math.min(0.995,q[0])),thr&&si===s&&i===a.s?Math.max(-0.014,Math.min(1.014,q[1])):Math.max(0.005,Math.min(0.995,q[1]))]));
-      spDraw.st={rk:hlRk(),d,di,f,kod:nko?mv:Q&&Q.kod,at:Date.now(),pos:pos.map(A=>A.map(q=>q.slice())),want,vel:kept&&Q.vel||pos.map(A=>A.map(()=>[0,0,0,0]))}; spDraw.cl={nCl,lagM} }
+      spDraw.st={rk:hlRk(),d,di,f,kod:nko?mv:Q&&Q.kod,at:mNow(),pos:pos.map(A=>A.map(q=>q.slice())),want,vel:kept&&Q.vel||pos.map(A=>A.map(()=>[0,0,0,0]))}; spDraw.cl={nCl,lagM} }
     spDraw.pos=pos; spDraw.dbg={mi:P.moves.indexOf(mv),k,as:a.s,bs:b.s,s:mv.side,tr,u,bx,by,cl:spDraw.cl,ball:[bx+ox,by+oy],gl:ph?spDraw.bo.gl:null,br:ph&&spDraw.bo.br&&!spDraw.bo.br.dn?spDraw.bo.br:null,nx:ph?spDraw.bo.nx:null,sk:ph&&spDraw.bo.sk||null,skw:ph&&spDraw.bo.skw||null};   // for test/sc-motion.js
     const kits=hlKits(g.home,g.away), r=Math.max(5,W/80), gks=hlFar(["#E8F56B","#C9A0FF","#F2F2F2","#FF9F43","#7CF2D0","#111318"],[kits[0].fill,kits[1].fill]);
     const [qx,qy]=toS(bx+ox,by+oy);
@@ -1037,7 +1037,7 @@ const HL_SPORT=(function(){
     // round 103: in the full match the shot's move grows out of the play before it: each man starts from where the
     // touch-by-touch play had him (found by his shirt) and runs into the move's shape over its first moments
     // round 108: from where the pitch last drew them, when it just did (the shape's spot was a jump of its own)
-    if(x&&c.pbFrom&&t<0.05&&!c._from){ const Q=spDraw.st; if(Q&&Date.now()-Q.at<800&&Math.abs(Q.f-c.f)<0.06)Object.defineProperty(c,"_from",{value:Q.pos.map(A=>A.map(q=>q.slice())),writable:true,configurable:true,enumerable:false}); if(c._from&&!frame.oldR)spReachW(c) }
+    if(x&&c.pbFrom&&t<0.05&&!c._from){ const Q=spDraw.st; if(Q&&mNow()-Q.at<800&&Math.abs(Q.f-c.f)<0.06)Object.defineProperty(c,"_from",{value:Q.pos.map(A=>A.map(q=>q.slice())),writable:true,configurable:true,enumerable:false}); if(c._from&&!frame.oldR)spReachW(c) }
     const JN=c.join||0.16, far=c.plan==="corner"&&SP34()&&!spDraw.old; if(c.pbFrom&&t<(far?JN*3:JN)){ const wAt=(q,z)=>1-hlEase(Math.min(1,t/(far?JN*Math.max(1,Math.min(3,Math.hypot((q[0]-z[0])*105,(q[1]-z[1])*68)/14)):JN))) /* the farther he has to come, the longer he takes */, s0=c.home?0:1, w0=c.W[0], hx=s0?1-w0[0]:w0[0], hy=s0?1-w0[1]:w0[1], S=SP2()&&c._from?c._from:spShape(hx,hy,s0===0), fr=q=>s0?[1-q[0],1-q[1]]:q;
       const XA=spXI(c.pbFrom,c.tm), XD=spXI(c.pbFrom,c.opp);
       att.forEach((q,i)=>{ if(!q)return; const j=c.numsA?XA.nums.indexOf(c.numsA[i]):i, src=fr(S[s0][j>=0?j:i]), w=wAt(q,src); att[i]=[hlLerp(q[0],src[0],w),hlLerp(q[1],src[1],w)] });
@@ -1057,7 +1057,7 @@ const HL_SPORT=(function(){
     // round 108: the play after the clip starts where the clip leaves them (it cut back to the shape, up to 80 m a man)
     if(SP2()&&c.pbFrom&&spDraw.st&&typeof live!=="undefined"&&live&&live.pb&&live.pb.d===spDraw.st.d){ const Q=spDraw.st, sA=c.home?0:1, hm=q=>c.home?q:[1-q[0],1-q[1]];
       const XA=spXI(c.pbFrom,c.tm), XD=spXI(c.pbFrom,c.opp), put=(s,X,arr,nums)=>X.nums.forEach((nn,j)=>{ const i=nums?nums.indexOf(nn):-1; if(i>=0&&arr[i])Q.pos[s][j]=hm(arr[i]) });
-      put(sA,XA,att,c.numsA); put(1-sA,XD,def,c.numsD); Q.f=Math.max(Q.f,c.f); Q.at=Date.now() }
+      put(sA,XA,att,c.numsA); put(1-sA,XD,def,c.numsD); Q.f=Math.max(Q.f,c.f); Q.at=mNow() }
     const kick=t>=tb&&t<ts+0.02, sIdx=c.rec[n-1];
     const r=Math.max(5,W/80), [qx,qy]=P(W,H,c,Math.min(1.03,bx),by);
     // the move so far, faint, and the shot once it's struck
@@ -1115,5 +1115,5 @@ const HL_SPORT=(function(){
     const T=lsOut(rows,(a,b)=>(a.gk||0)-(b.gk||0)||b.g-a.g||b.s-a.s,r=>r.gk?`${r.sv} saves, ${r.ga} against`:`${r.g?(r.g>1?r.g+" goals, ":"goal, "):""}${r.s} shot${r.s>1?"s":""}`); T.__team=TT; return T }
   /* where everybody stands with the ball at a place, for the playbook on the team page: the match's own table */
   const shapeAt=(bx,by,has,ap)=>{ const c0=spCtx; spCtx={ap:ap||["",""],pl:["balanced","balanced"]}; try{ return spShape2(bx,by,has) }finally{ spCtx=c0 } };
-  return {shapeAt, liveStats, planOf:spPlan, spText, reveal:0.85, ambient:true, m3:"soccer", clipLife:{L:105,W:68,v:7.6,b:27,join:0.5,shot:spShot3}, k3log:c=>{ const K=spShot3(c); return K&&Object.assign({},K,{ball:null,body:null}) }, aspect:0.62, clips, pitch, idle, frame, headClock, evPB, amb:(x,W,H,d,f)=>d&&f!=null&&d.seg!=null&&!d.ot?spDraw(x,W,H,d,f):ambient(x,W,H), playback:(L,d)=>hlEvPlayback(L,d), gameAt:hlEvAt, spPlan, spCounts, spShape, spCtxSet:c=>{ spCtx=c }, spDrawPos:()=>spDraw.pos||null, frameDbg:()=>frame.dbg||null, spDrawDbg:()=>spDraw.dbg, spXI, spTally, spTallyHTML};
+  return {shapeAt, liveStats, planOf:spPlan, spText, reveal:0.85, ambient:true, whole:true, m3:"soccer", clipLife:{L:105,W:68,v:7.6,b:27,join:0.5,shot:spShot3}, k3log:c=>{ const K=spShot3(c); return K&&Object.assign({},K,{ball:null,body:null}) }, aspect:0.62, clips, pitch, idle, frame, headClock, evPB, amb:(x,W,H,d,f)=>d&&f!=null&&d.seg!=null&&!d.ot?spDraw(x,W,H,d,f):ambient(x,W,H), playback:(L,d)=>hlEvPlayback(L,d), gameAt:hlEvAt, spPlan, spCounts, spShape, spCtxSet:c=>{ spCtx=c }, spDrawPos:()=>spDraw.pos||null, frameDbg:()=>frame.dbg||null, spDrawDbg:()=>spDraw.dbg, spXI, spTally, spTallyHTML};
 })();

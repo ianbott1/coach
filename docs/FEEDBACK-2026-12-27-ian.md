@@ -4,7 +4,7 @@ His words, numbered here so that commits and the order below can point at them. 
 
 ## The order
 
-**A. Broken or untrue: first.** 36, 82 speed (measured: Fast is the same picture as Normal, men at 4.1 m/s in hockey on both). 81 cuts. 12 "undefined". 84 no commentary in soccer. 87 home runs with nothing after them.
+**A. Broken or untrue: first.** 36, 82 speed and 81 cuts: DONE (round 183: one match clock, 1, 2 and 4 times; it used to leave play out and run the rest at life speed; `test/match-speed.js`). 12 "undefined". 84 no commentary in soccer. 87 home runs with nothing after them.
 80 a penalty from nowhere. 52 the ball after a block. 77 the manager who was not shown. 71 Liverpool and the cups. 49 the last seconds in football. 17 full match before kick-off. 66 low resolution in basketball. 69 a power play with no foul seen.
 75 the corner taker facing the stands. 90 the ball bouncing higher. 45 punt cover stopping. 63 changes while the ball is live. 46 the holder's side. 48 the clock after an incompletion (check).
 M1 "stop and look round does not stop" and Escape's focus (on a machine with no graphics card: reproduce there). M3 soccer records the wrong call. M2 a panel ahead of the picture. M6 a reload that goes back.
@@ -65,7 +65,7 @@ Your own ratings as a manager (32). Swaps with the bench (16). Challenges (44), 
 - [ ] 33. Do goalie's currently come out of net or off the line as they sometimes do in hockey and soccer? That should be built in at appropriate times if not
 - [ ] 34. It looks weird when a manager has their hands in the exact same position as their coaches
 - [ ] 35. You should be able to remove Pearl, the Bears, Capybara if you would like (i like them but I imagine some players will want to just take them out)
-- [ ] 36. I don't think speed change is working in sports right now. I switched to very fast in several sports and it didn't seem to change the speed of the 3D footage
+- [x] 36. I don't think speed change is working in sports right now. I switched to very fast in several sports and it didn't seem to change the speed of the 3D footage
 
 ## Football
 
@@ -122,8 +122,8 @@ Your own ratings as a manager (32). Swaps with the bench (16). Challenges (44), 
 - [ ] 78. You should see managers reactions to things at times, like if they are heated or yelling at the refs for example
 - [ ] 79. There are times where goals are scored and it looks like players are in an offside position
 - [ ] 80. I just watched a penalty appear out of nowhere, no one was near the ball
-- [ ] 81. Sometimes the scene randomly cuts rather than playing continuously. This happens quite often and needs to be fixed
-- [ ] 82. I switched to very fast but it doesn't seem like the pace changed to me
+- [x] 81. Sometimes the scene randomly cuts rather than playing continuously. This happens quite often and needs to be fixed
+- [x] 82. I switched to very fast but it doesn't seem like the pace changed to me
 - [ ] 83. In the one game i watched teams hit the post four times. Is the ball hitting the post too much?
 - [ ] 84. I don't think i'm hearing any commentary for soccer?
 

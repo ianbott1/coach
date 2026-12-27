@@ -81,7 +81,7 @@ function hlPageRun(T){ const Q=typeof M3!=="undefined"&&M3.pq; while(Q&&Q.length
 function hlLate(){ return typeof M3!=="undefined"&&M3.ok&&M3.gl&&typeof m3On==="function"&&m3On()?M3_LAG*1000:0 }
 function hlHeld(){ const H=live.hold; return H&&HL.held&&HL.held.H===H&&typeof M3!=="undefined"&&M3.rec?HL.held:H }
 /* what is counted from how far the stretch has got (the stats) is counted to where the picture is */
-function hlShown(fn){ const P=typeof live!=="undefined"&&live&&live.pb, z=P&&P.frozen==null?Math.min(hlLate(),Math.max(0,Date.now()-P.at)):0; if(!z)return fn(); P.at+=z; try{ return fn() }finally{ P.at-=z } }
+function hlShown(fn){ const P=typeof live!=="undefined"&&live&&live.pb, z=P&&P.frozen==null?Math.min(hlLate(),Math.max(0,mNow()-P.at)):0; if(!z)return fn(); P.at+=z; try{ return fn() }finally{ P.at-=z } }
 /* the next picture; a browser that has stopped giving them (the tab behind another, the window covered) gets one from a clock,
    or the match runs on under a picture that stands still */
 function hlNext(k,fn){ hlNextOff(k); const go=()=>{ hlNextOff(k); fn() }; HL[k]=requestAnimationFrame(go); HL[k+"T"]=setTimeout(go,900) }
@@ -197,12 +197,12 @@ function hlPlayTail(L,drives){
 /* round 113 (Ian: "switching speeds goes into effect at the beginning of the next drive"): a speed change takes hold in
    the clip on screen. The clip keeps how far it has got, the rest of it and the clips queued behind it take the new pace,
    and the next stretch waits for what's left (the wait was set when the stretch began) */
-function hlDurOf(c){ const k=Math.sqrt(1/Math.max(0.2,speedMult())); return c.rtS&&hlMode()==="full"&&typeof fullRT==="function"?Math.round(c.rtS*1000*(hlReelOn()?hlReelShare(c):fullRT())):Math.round(c.base*Math.min(1.6,k)) }
+function hlDurOf(c){ const k=Math.sqrt(1/Math.max(0.2,hlMult())); return c.rtS&&hlMode()==="full"&&typeof fullRT==="function"?Math.round(c.rtS*1000*(hlReelOn()?hlReelShare(c):fullRT())):Math.round(c.base*Math.min(1.6,k)) }
 function hlRescale(){ const c=HL.cur; if(!c||!c.dur||c.dur<=1||(c.base==null&&c.rtS==null))return; if(typeof live!=="undefined"&&live&&live.pb)return;   // a played stretch (pbRescale) keeps its own clock
-  const t=Math.min(1,(Date.now()-HL.t0)/c.dur); if(t>=1)return; const at=c.life?hlLifeT(c,t):t; hlClipDur(c); let t2=at;
-  if(c.life){ const n=c.life[c.life.length-1], m=hlClipMs(c,0,at); c.l0=Math.min(c.l0,m); c.dur=Math.max(1,Math.round(n-c.l0)); t2=(m-c.l0)/(n-c.l0) } HL.t0=Date.now()-t2*c.dur;   /* the move goes on from the same moment */
+  const t=Math.min(1,(mNow()-HL.t0)/c.dur); if(t>=1)return; const at=c.life?hlLifeT(c,t):t; hlClipDur(c); let t2=at;
+  if(c.life){ const n=c.life[c.life.length-1], m=hlClipMs(c,0,at); c.l0=Math.min(c.l0,m); c.dur=Math.max(1,Math.round(n-c.l0)); t2=(m-c.l0)/(n-c.l0) } HL.t0=mNow()-t2*c.dur;   /* the move goes on from the same moment */
   (HL.clips||[]).forEach(hlClipDur);
-  const rest=Math.round((1-t2)*c.dur+(HL.clips||[]).reduce((a,x)=>a+x.dur+250,0)+250);
+  const rest=Math.round(mWait((1-t2)*c.dur+(HL.clips||[]).reduce((a,x)=>a+x.dur+250,0)+250));
   if(typeof live!=="undefined"&&live&&live.timer&&!live.paused&&!live.done&&!live.pb&&!live.ask){ clearTimeout(live.timer); live.timer=setTimeout(liveTick,Math.max(typeof liveGap==="function"?liveGap():0,rest)) } }
 function hlPlay(L,drive){
   if(!hlCan()||hlMode()==="off"||!L||L.ff||L.ask||!drive)return 0;
@@ -213,7 +213,7 @@ function hlPlay(L,drive){
   box.style.display=""; HL.cur={dur:1}; hlMount();
   clips.forEach(hlClipDur);   // slower watching, longer clips (never longer than half again); a clip that knows its real seconds runs them on the full match's pace   // round 111: a clip that knows its real seconds (football's drives) runs them on the full match's pace
   HL.clips=clips.slice(1); hlStart(clips[0]);
-  return clips.reduce((t,c)=>t+c.dur+250,0);
+  return mWait(clips.reduce((t,c)=>t+c.dur+250,0));
 }
 /* round 73: which goal of the game this is for its scorer (Instinct: "He had a hat-trick and the game said nothing");
    name(x) names a goal's scorer as the run of play does. The third is a hat-trick on the banner. */
@@ -264,7 +264,7 @@ function hlStart(c){ if(c&&typeof c.onStart==="function"){ try{ c.onStart() }cat
   if(HL_SPORT.headLive&&typeof live!=="undefined"&&live&&!live.done&&!(live.hold)){ const k=hlHeadClock(c); if(k){ try{ const e=document.querySelector(".wlabel"); if(e)HL_SPORT.headLive(e,k) }catch(x){} } }
   // the rewatch's header follows the clip's time too (round 73)
   if(typeof watch!=="undefined"&&watch&&watch.hl&&(typeof live==="undefined"||!live||live.done)){ const k=hlHeadClock(c); if(watch.hlClock!==k){ watch.hlClock=k; HL.cur=c; if(typeof render==="function")render() } }
-  HL.cur=c; if(HL.leg){ HL.leg.innerHTML=c.legend?hlLegendHTML(c.legend):""; hlLegShow(c) } HL.t0=Date.now(); hlNext("raf",hlFrame) }
+  HL.cur=c; if(HL.leg){ HL.leg.innerHTML=c.legend?hlLegendHTML(c.legend):""; hlLegShow(c) } HL.t0=mNow(); hlNext("raf",hlFrame) }
 /* a score worth seeing twice: a goal, a touchdown, a home run, a dunk (not a shoot-out's) */
 function hlBig(c){ return !!c&&!c.so&&(c.kind==="goal"||c.kind==="td"||c.hr===true||(HL_SPORT.m3==="basketball"&&!!c.made&&(!!c.last||(typeof M3!=="undefined"&&M3.evs.some(e=>e.dunk&&e.kind==="rel"))))) }
 /* and the near things television shows again (23 December: soccer replayed its four goals and none of forty other chances): off the post, off the line, the big
@@ -273,9 +273,9 @@ function hlNear(c){ if(!c||c.so||typeof M3==="undefined"||!M3.rec||(c.kind!=="mi
     c._nr=y&&HLK.now/1000-(M3.nrT==null?-99:M3.nrT)>30?1:0 } return !!c._nr }
 /* a clip under a pause: its clock stands still (round 174). What is left of this one and those behind it, in ms */
 function hlStopped(){ return typeof live!=="undefined"&&!!live&&!live.done&&!!live.paused&&!!live.hlStop&&!!HL.cur }
-function hlRest(){ const c=HL.cur; return (c?Math.max(0,c.dur-(Date.now()-HL.t0)):0)+(HL.clips||[]).reduce((a,x)=>a+x.dur+250,0)+250 }
+function hlRest(){ const c=HL.cur; return mWait((c?Math.max(0,c.dur-(mNow()-HL.t0)):0)+(HL.clips||[]).reduce((a,x)=>a+x.dur+250,0)+250) }
 function hlFrame(){
-  const c=HL.cur; if(!c)return; { const n=Date.now(), z=hlStopped(); if(z&&HL.stopAt)HL.t0+=n-HL.stopAt; HL.stopAt=z?n:0 } const t0=Math.min(1,(Date.now()-HL.t0)/c.dur), t=c.life?hlLifeT(c,t0):t0;
+  const c=HL.cur; if(!c)return; { const n=mNow(), z=hlStopped(); if(z&&HL.stopAt)HL.t0+=n-HL.stopAt; HL.stopAt=z?n:0 } const t0=Math.min(1,(mNow()-HL.t0)/c.dur), t=c.life?hlLifeT(c,t0):t0;
   hlDraw(c,t); if(typeof m3Cue==="function"&&(hlBig(c)||hlNear(c)))m3Cue(c,t>=(c.reveal!=null?c.reveal:HL_SPORT.reveal),t>=0.965);
   // the score on the page changes as the ball goes in, in the last clip of the stretch (round 67: Ian, "see the score
   // change as you cross the touchdown line"); earlier clips' goals show in the clip's own score bug
@@ -291,7 +291,7 @@ function hlFrame(){
   // a beat on the last frame, then the next clip
   // (in 3D the picture runs on through it: it stood still for a quarter of a second between every two plays, with a wipe stopped half way across)
   if(typeof m3On==="function"&&m3On()){ const on=()=>{ if(HL.cur!==c)return; hlDraw(c,1); hlNext("raf",on) }; hlNext("raf",on) }
-  setTimeout(()=>{ if(HL.cur!==c)return; const n=HL.clips.shift(); if(n)hlStart(n); else { HL.cur=null; hlDraw(null,0); hlMount(); hlRelease() } },250);
+  setTimeout(()=>{ if(HL.cur!==c)return; const n=HL.clips.shift(); if(n)hlStart(n); else { HL.cur=null; hlDraw(null,0); hlMount(); hlRelease() } },mWait(250));
 }
 function hlSkip(){
   if(!HL.cur)return; HL.cur=null; HL.clips=[]; hlNextOff("raf"); hlDraw(null,0); hlMount(); hlRelease();
@@ -303,7 +303,7 @@ function hlSkip(){
 function hlDraw(c,t){
   const cv=HL.cv, x=HL.x; if(!cv||!x)return; if(typeof M3!=="undefined"&&M3.ask&&!cv.isConnected)return; const dpr=cv.width/(parseFloat(cv.style.width)||cv.width);
   x.setTransform(dpr,0,0,dpr,0,0); const W=cv.width/dpr, H=cv.height/dpr;
-  HLK.t=t; if(!(typeof live!=="undefined"&&live&&(live.pb&&live.pb.frozen!=null||hlStopped())&&HLK.now))HLK.now=Date.now();   // round 103: a full match paused mid-stretch holds still (the ring round the man on the ball stops pulsing too); stepping plays on
+  HLK.t=t; if(!(typeof live!=="undefined"&&live&&(live.pb&&live.pb.frozen!=null||hlStopped())&&HLK.now))HLK.now=mNow();   // round 103: a full match paused mid-stretch holds still (the ring round the man on the ball stops pulsing too); stepping plays on
   if(typeof M3!=="undefined"&&M3.errC!==undefined&&(M3.errC!==(HL.cur||null)||!M3.errC&&Date.now()-(M3.errT||0)>4000)&&M3.errN<=5&&M3.gl&&!M3.gl.isContextLost()){ M3.errC=undefined; M3.ok=true; M3.err=null; M3.camS=null; hlViewSw() }   /* one clip that would not draw does not cost him the 3D picture for the rest of the game: the next one tries again; a full match, which has no clips, tries again after four seconds */
   /* drawn by the processor, a picture holds the page up for as long as it takes: the buttons get a turn after each one (24 December 2026, Muse: clicks timed out) */
   const sf=typeof m3On==="function"&&M3.soft&&M3.gl, s0=sf?performance.now():0; if(sf&&s0<(M3.nx||0)&&s0>(M3.nx||0)-400)return; const rest=()=>{ if(sf){ const n=performance.now(); M3.nx=n+Math.max(6,Math.min(300,(n-s0)*0.6)); M3.sc=M3.sc==null?n-s0:M3.sc+(Math.min(600,n-s0)-M3.sc)*0.1; if(n-(M3.sa||(M3.sa=n))>3000){ M3.sa=n; const w=M3.sw||600; M3.sw=M3.sc>95?Math.max(400,Math.round(w*0.82)):M3.sc<48?Math.min(1000,Math.round(w*1.18)):w } } };   /* as sharp as this processor can keep up with */
@@ -330,9 +330,23 @@ const FULL_RT={slow:1,normal:0.5,fast:0.25,rapid:0.1};
 /* 23 December 2026 (Ian, on Normal: "the game often cuts to a new scene instead of playing continuously even on full game mode", "I don't see inbound passes or
    people dribbling down", "I don't think that all the fouls are shown even though I'm watching a full game"): in 3D Normal ran at life speed and left out half the
    game to keep to half its length. Where a sport says so (HL_SPORT.whole) Normal in 3D is the whole of it, nothing cut; Fast is half, Very fast the best of it. */
-const FULL_W={slow:1,normal:1,fast:0.5,rapid:0.12};
-function fullRT(){ if(typeof HL_SPORT!=="undefined"&&HL_SPORT&&HL_SPORT.whole&&typeof m3On==="function"&&hlMode()==="full"&&m3On())return FULL_W[(typeof S!=="undefined"&&S&&S.watchSpeed)||"normal"]||1; return FULL_RT[(typeof S!=="undefined"&&S&&S.watchSpeed)||"normal"]||0.5 }
-function hlEvAmb(d){ const E=HL_SPORT.evPB, sp=typeof speedMult==="function"?speedMult():1; return E.rt?E.span(d)*60000*fullRT():E.ms(d)/Math.pow(Math.max(0.25,sp),0.75) }
+const FULL_W={slow:1,normal:1,fast:1,rapid:1};
+/* ---- round 183: one clock for the match (Ian, 27 December 2026: "I switched to very fast in several sports and it didn't seem to change the speed of the 3D footage"; "Sometimes the
+   scene randomly cuts rather than playing continuously") ----
+   Fast and Very fast in 3D left play out and ran the rest at life speed: 27 game seconds in half a minute on Normal, 29 on Fast. Now they show what Normal shows, all of it, and the
+   clock itself runs faster: mNow() is the time of day until a match in 3D is on Fast or Very fast, and then it goes at MATCH_X. The picture, the score, the panels and the calls all
+   read this one clock, so none gets ahead of another; a wait in match time becomes a wait in real time through mWait(). Pictures you hold yourself (stop and look round), the line-ups,
+   the breaks and the huddles run at life speed. */
+const MATCH_X={slow:1,normal:1,fast:2,rapid:4}, MCK={w:0,v:0,r:1,in:0};
+function m3Ff(){ return typeof m3On==="function"&&hlMode()==="full"&&(typeof live!=="undefined"&&!!live&&!live.done||typeof watch!=="undefined"&&!!watch&&!!watch.hl)&&!!m3On() }
+function mRate(){ const x=MATCH_X[(typeof S!=="undefined"&&S&&S.watchSpeed)||"normal"]||1; if(x===1||MCK.in)return MCK.in?MCK.r:1; MCK.in=1; try{ return !m3Ff()||M3.op||M3.ask||M3.rp&&M3.rp.man||typeof live!=="undefined"&&live&&live.ask?1:x }catch(e){ return 1 }finally{ MCK.in=0 } }
+function mNow(){ const w=Date.now(); if(!MCK.w){ MCK.w=w; MCK.v=w } MCK.v+=(w-MCK.w)*MCK.r; MCK.w=w; MCK.r=mRate(); return MCK.v }
+function mWait(ms){ return ms/mRate() }
+/* what of the match is shown at this speed: in 3D Fast and Very fast show what Normal does */
+function hlSpd(){ const k=(typeof S!=="undefined"&&S&&S.watchSpeed)||"normal"; return (k==="fast"||k==="rapid")&&hlMode()==="full"&&typeof m3On==="function"&&m3On()?"normal":k }
+function hlMult(){ const m=typeof speedMult==="function"?speedMult():1; return hlSpd()==="normal"?Math.min(m,0.52):m }
+function fullRT(){ const k=hlSpd(); if(typeof HL_SPORT!=="undefined"&&HL_SPORT&&HL_SPORT.whole&&typeof m3On==="function"&&hlMode()==="full"&&m3On())return FULL_W[k]||1; return FULL_RT[k]||0.5 }
+function hlEvAmb(d){ const E=HL_SPORT.evPB, sp=hlMult(); return E.rt?E.span(d)*60000*fullRT():E.ms(d)/Math.pow(Math.max(0.25,sp),0.75) }
 /* ---- the 3D full match at real speed, cut like a broadcast ----
    Normal ran the game at twice life, Very fast at ten times, and a fifth to a quarter of all running was faster than any
    man has run (docs/AUDIT-3D-2026-12-22.md). In 3D the men move at real speed at every setting; the length a setting gives
@@ -342,7 +356,7 @@ function hlEvAmb(d){ const E=HL_SPORT.evPB, sp=typeof speedMult==="function"?spe
 function hlReelOn(){ return hlMode()==="full"&&fullRT()<0.99&&typeof m3On==="function"&&!!m3On() }
 /* how much of a clip in real seconds the 3D view shows. On Normal never less than what it says it needs (c.needS: football, every snap from the set to the whistle). 24 December 2026, from a film: first and ten, an
    incompletion, and the next picture was third and ten */
-function hlReelShare(c){ const n=c.needS>0&&((typeof S!=="undefined"&&S&&S.watchSpeed)||"normal")==="normal"?(c.needS+0.05)/c.rtS:0; return Math.min(1,Math.max(fullRT()*1.25,n)) }
+function hlReelShare(c){ const n=c.needS>0&&hlSpd()==="normal"?(c.needS+0.05)/c.rtS:0; return Math.min(1,Math.max(fullRT()*1.25,n)) }
 function hlReel(B,a0,a1,bud,o){ const S=a1-a0, gap=(o&&o.gap)||3, adj=(o&&o.adj)||0; if(!(bud<S-0.05))return [[a0,a1]];
   const len=W=>W.reduce((t,q)=>t+q[1]-q[0],0), put=(W,q)=>{ const z=W.concat([[q[0],q[1]]]).sort((x,y)=>x[0]-y[0]), R=[z[0].slice()]; for(let k=1;k<z.length;k++){ const l=R[R.length-1]; if(z[k][0]-l[1]<gap)l[1]=Math.max(l[1],z[k][1]); else R.push(z[k].slice()) } return R };
   const least=Math.min(bud,(o&&o.least)||3);   // no shot shorter than this
@@ -365,9 +379,9 @@ function hlEvReel(L,d,q){ const E=HL_SPORT.evPB; if(!E.rt||!E.beats||!hlReelOn()
   const n=E.span(d)*60, a=q.f0*n, b=q.f1*n; let B=[]; try{ B=E.beats(L,d,q)||[] }catch(e){} return q.reel={r,a,W:hlReel(B,a,b,Math.min((b-a)*r,q.ms/1000),{gap:3,adj:HL_SPORT.whole?1.6:0.45,least:B.least})} }
 /* the view changed in the middle of a stretch: the two run on different clocks, so the picture stays at the same moment of the game */
 function hlViewKeep(go){ const P=typeof live!=="undefined"&&live&&live.pb, at=HL_SPORT&&HL_SPORT.gameAt; if(!P||!P.d||!at||live.done){ go(); return }
-  const el=()=>P.frozen!=null?P.frozen:Date.now()-P.at; let g0=null; try{ g0=at(el()) }catch(e){} const r0=fullRT(); go(); if(fullRT()!==r0&&typeof pbRescale==="function")pbRescale(); if(g0==null)return;
+  const el=()=>P.frozen!=null?P.frozen:mNow()-P.at; let g0=null; try{ g0=at(el()) }catch(e){} const r0=fullRT(); go(); if(fullRT()!==r0&&typeof pbRescale==="function")pbRescale(); if(g0==null)return;
   try{ let a=0, b=P.ms; for(let i=0;i<40;i++){ const m=(a+b)/2; if(at(m)<g0)a=m; else b=m } b=Math.min(P.ms,b+2);   /* past the cut, never a hair before it: that showed a frame from up to a minute back */
-    if(P.frozen!=null)P.frozen=b; else { P.at=Date.now()-b; if(live.timer&&!live.paused){ clearTimeout(live.timer); live.timer=setTimeout(liveTick,Math.max(0,P.ms-b)+hlLate()) } } }catch(e){} }
+    if(P.frozen!=null)P.frozen=b; else { P.at=mNow()-b; if(live.timer&&!live.paused){ clearTimeout(live.timer); live.timer=setTimeout(liveTick,mWait(Math.max(0,P.ms-b)+hlLate())) } } }catch(e){} }
 function hlEvAt(el){ const d=live.pb.d, P=hlEvPlan(live,d); let i=P.seg.findIndex(q=>el<q.at+q.ms+(q.k==="clip"?250:0)); if(i<0)i=P.seg.length-1; const q=P.seg[i], t=Math.max(0,Math.min(1,(el-q.at)/Math.max(1,q.ms)));
   if(q.k==="clip")return i*2+1+t*0.9; const R=hlEvReel(live,d,q), n=HL_SPORT.evPB.span(d)*60, f=R?hlReelAt(R.W,t)[0]/n:q.f0+(q.f1-q.f0)*t; return i*2+(q.f1>q.f0?(f-q.f0)/(q.f1-q.f0):t)*0.99 }
 /* a clip at life speed (the 3D view): its move is timed by the ground the men and the ball have to cover, so nobody has to
@@ -388,7 +402,7 @@ function hlLifeT(c,u){ const T=c.life, n=T.length-1, a=c.l0||0, m=a+Math.max(0,M
 /* the ms between two moments of a clip */
 function hlClipMs(c,a,b){ if(!c.life)return (b-a)*c.dur; const T=c.life, n=T.length-1, at=t=>{ const z=Math.max(0,Math.min(1,t))*n, i=Math.min(n-1,Math.floor(z)); return T[i]+(T[i+1]-T[i])*(z-i) }; return at(b)-at(a) }
 function hlEvPlan(L,d){ if(d._ev)return d._ev; HL_CUR_L=L; const S=HL_SPORT.evPB; let clips=[]; try{ clips=HL_SPORT.clips(L,d,S.mode||"all")||[] }catch(e){}
-  const sp=typeof speedMult==="function"?speedMult():1, k=Math.sqrt(1/Math.max(0.2,sp)), t0=S.t0(d), span=S.span(d); let more=0;
+  const sp=hlMult(), k=Math.sqrt(1/Math.max(0.2,sp)), t0=S.t0(d), span=S.span(d); let more=0;
   clips.forEach(c=>{ c.dur=Math.round(c.base*Math.min(1.6,k)); const m=c.e&&c.e.m; c.f=m!=null&&!(c.e&&c.e.so)?Math.max(0.03,Math.min(0.97,((S.when?S.when(c):m-0.5)-t0)/span)):0.9; c.life=null; c.join=0; c.l0=0; const z=hlLife(c); if(z){ const n=z[z.length-1]; c.l0=fullRT()<0.15?Math.max(0,n-7000):0; more+=n-c.l0-c.dur; c.life=z; c.dur=Math.round(n-c.l0) } });   // very fast: the picture cuts to the last seven seconds of the move
   clips.sort((a,b)=>a.f-b.f);
   for(let i=1;i<clips.length;i++)if(clips[i].f<clips[i-1].f+0.04)clips[i].f=Math.min(0.985,clips[i-1].f+0.04);   // round 103: two in one minute, a moment apart (no play squeezed to nothing between them)
@@ -408,7 +422,7 @@ function hlEvNames(L,d){ if(!d||!d._ev)return null; const g=L.g, out=[];
 function hlEvPlayback(L,d){ if(!HL_SPORT.evPB||!d||d.seg==null||typeof d.seg!=="number"||d.so||(HL_SPORT.evPB.skip&&HL_SPORT.evPB.skip(d)))return 0; return Math.round(hlEvPlan(L,d).tot) }
 let hlEvKey="", hlEvLab=0, hlEvClk="";
 function hlEvDraw(x,W,H){
-  const PB=live.pb, d=PB.d, P=hlEvPlan(live,d), S=HL_SPORT.evPB, el=PB.frozen!=null?PB.frozen:Date.now()-PB.at;
+  const PB=live.pb, d=PB.d, P=hlEvPlan(live,d), S=HL_SPORT.evPB, el=PB.frozen!=null?PB.frozen:mNow()-PB.at;
   let i=P.seg.findIndex(q=>el<q.at+q.ms+(q.k==="clip"?250:0)); if(i<0)i=P.seg.length-1; const q=P.seg[i];
   // the score: the goals of the clips already past, and this one's once it has gone in
   let h=PB.h0, a=PB.a0; const goal=c=>{ if(c.after){ h=c.after[0]; a=c.after[1] } };
@@ -688,7 +702,7 @@ let hlStatT=0;
 /* round 136: the panel and the live box score's team table patched now (basketball calls it as a basket drops, a board
    is taken, a free throw goes in: the stats moved a second after the score) */
 function hlStatNow(){ if(typeof live==="undefined"||!live)return; hlStatT=Date.now(); hlShown(()=>{ try{ const el=document.getElementById("lstats"); if(el){ const h=hlStatRows(false);   /* round 152: the team summary stays. It is not the box: measured, the two share only Turnovers and Drives, while the summary alone carries total yards, passing, rushing and possession. */   /* round 152: the panel's flag, or the second-by-second patch puts the duplicated team totals straight back */ if(h!==el.innerHTML)el.innerHTML=h } }catch(e){} if(typeof liveBoxPatch==="function")liveBoxPatch() }) }
-function hlEvCurF(d){ try{ const P=live.pb; if(!P||P.d!==d)return 1; const E=hlEvPlan(live,d), el=P.frozen!=null?P.frozen:Date.now()-P.at; let i=E.seg.findIndex(q=>el<q.at+q.ms+(q.k==="clip"?250:0)); if(i<0)return 1; const q=E.seg[i];
+function hlEvCurF(d){ try{ const P=live.pb; if(!P||P.d!==d)return 1; const E=hlEvPlan(live,d), el=P.frozen!=null?P.frozen:mNow()-P.at; let i=E.seg.findIndex(q=>el<q.at+q.ms+(q.k==="clip"?250:0)); if(i<0)return 1; const q=E.seg[i];
   return q.k==="clip"?q.f-0.0001:q.f0+(q.f1-q.f0)*Math.min(1,(el-q.at)/Math.max(1,q.ms)) }catch(e){ return 1 } }
 function hlStatRows(noTeam){ if(typeof live==="undefined"||!live||typeof HL_SPORT==="undefined"||typeof HL_SPORT.liveStats!=="function")return "";
   let T=null; try{ T=HL_SPORT.liveStats(live) }catch(e){ return "" } if(!T)return "";

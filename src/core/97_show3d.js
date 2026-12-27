@@ -126,7 +126,7 @@ function m3Open(){ if(typeof live==="undefined"||!live||!live.g||live.ff||live.d
   const g=live.g; try{ M3.op={L:live,t0:Date.now(),a:2900,b:2700,c:0,A:[m3Starters(g.home,"home"),m3Starters(g.away,"away")]} }catch(e){ return 0 } try{ const O=M3.op, z=[woStar(O.A[0],g.home,g.away),woStar(O.A[1],g.away,g.home)]; if(z[0]&&z[1]){ O.star=z; O.c=3300 } }catch(e){} M3.op.ms=M3.op.a+2*M3.op.b+2*M3.op.c;
   const lp=()=>{ if(!m3OpOn())return; if(HL.cv&&HL.cv.isConnected&&!(typeof hlAmbOn==="function"&&hlAmbOn()&&HL.amb))hlDraw(null,0); requestAnimationFrame(lp) }; requestAnimationFrame(lp); return M3.op.ms }
 function m3OpOn(){ const O=M3.op; if(!O)return false; const L=typeof live!=="undefined"?live:null; if(L===O.L&&!L.done&&!L.pb&&(O.fin||!L.drives.length)&&!HL.cur&&!L.ask&&!L.paused&&Date.now()-O.t0<O.ms)return true;
-  M3.op=null; M3.st.clear(); M3.buf=[]; M3.evs=[]; M3.camS=null; M3.camK=null; M3.bst=null; M3.own=null; M3X.st={}; M3.wipe=HLK.now||Date.now(); return false }
+  M3.op=null; M3.st.clear(); M3.buf=[]; M3.evs=[]; M3.camS=null; M3.camK=null; M3.bst=null; M3.own=null; M3X.st={}; M3.wipe=HLK.now||mNow(); return false }
 function m3OpSkip(){ if(!M3.op)return false; M3.op.t0=0; m3OpOn(); if(live&&live.timer&&!live.paused&&!live.done){ clearTimeout(live.timer); live.timer=setTimeout(liveTick,60) } return true }
 /* where each man stands: soccer, basketball and hockey in one row across the middle, football's elevens on the two sides of
    the halfway line, baseball's nines along the two base lines */

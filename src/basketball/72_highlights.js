@@ -267,7 +267,7 @@ const HL_SPORT=(function(){
   function spanOf(d){ return d.seg>=8?5:BB.quarters?6:5 }
   function playback(L,d){ if(!d||!Array.isArray(d.pl)||!d.pl.length)return 0;
     if(BB_RT&&typeof fullRT==="function")return Math.round(spanOf(d)*60000*fullRT());
-    const sp=typeof speedMult==="function"?speedMult():1; return Math.round(pbPlan(d).tot*700/Math.pow(Math.max(0.25,sp),0.75)) }
+    const sp=typeof hlMult==="function"?hlMult():1; return Math.round(pbPlan(d).tot*700/Math.pow(Math.max(0.25,sp),0.75)) }
   /* a possession's phases in game seconds: up the floor (about 5 s, less when short), the acts at their real lengths (a
      shot's gather, flight and board about 2.6 s, a trip to the line 3 s a shot, a turnover 2 s), and the ball worked round
      the floor in what's left, a pass every 2.4 s or so */
@@ -364,7 +364,7 @@ const HL_SPORT=(function(){
   const pbBoard=(PLAY,av,no)=>{ const c=p=>[Math.max(0,Math.min(1,(p[0]-0.5)*2)),Math.max(0,Math.min(1,p[1]))], n=16, t0=-Math.min(av,5.5), ln=[0,1,2,3,4].map(i=>Array.from({length:n+1},(_,j)=>c(PLAY.pos(i,t0*(1-j/n))))), ps=(PLAY.pass||[]).filter(z=>z[0]>t0&&z[0]<0).map((z,k,L)=>{ const all=PLAY.pass.indexOf(z), from=all>0?PLAY.pass[all-1][1]:PLAY.h0||0; return from===z[1]?null:[c(PLAY.pos(from,z[0])),c(PLAY.pos(z[1],Math.min(0,z[0]+0.4)))] }).filter(Boolean);
     const arc=[]; for(let a=0;a<=24;a++){ const v=-1.35+a*2.7/24; arc.push([0.89-Math.cos(v)*7.24/14.3,0.5+Math.sin(v)*7.24/15.24]) } return {nm:PB_NM[PLAY.nm]||"The next one",ln,ps,no,court:[[[1,0],[1,1],[0,1],[0,0],[1,0]],[[1,0.34],[0.595,0.34],[0.595,0.66],[1,0.66]],[[1,arc[0][1]]].concat(arc,[[1,arc[24][1]]]),[[0.915,0.44],[0.915,0.56]]]} };
   function pbDraw(x,W,H){
-    const PB=live.pb, d=PB.d, plan=pbPlan(d), el=PB.frozen!=null?PB.frozen:Date.now()-PB.at, ZR=pbShare(d,plan,el/Math.max(1,PB.ms)), f=Math.max(0,Math.min(0.9999,ZR[0])), T=f*plan.tot; hlReelCut("b|"+d.seg,ZR[1],ZR[2]); hlPage(()=>{ PB.tShown=T; PB.tD=d });   /* round 136: what the court has drawn (liveStats, liveLines) */
+    const PB=live.pb, d=PB.d, plan=pbPlan(d), el=PB.frozen!=null?PB.frozen:mNow()-PB.at, ZR=pbShare(d,plan,el/Math.max(1,PB.ms)), f=Math.max(0,Math.min(0.9999,ZR[0])), T=f*plan.tot; hlReelCut("b|"+d.seg,ZR[1],ZR[2]); hlPage(()=>{ PB.tShown=T; PB.tD=d });   /* round 136: what the court has drawn (liveStats, liveLines) */
     const g=live.g, kits=hlKits(g.home,g.away), r=Math.max(5,W/80);
     let pi=plan.P.findIndex(q=>T<q.at+q.w); if(pi<0)pi=plan.P.length-1;
     const cur=plan.P[pi], u=(T-cur.at)/cur.w;   // 0..1 through this possession
@@ -382,7 +382,7 @@ const HL_SPORT=(function(){
     const acts=cur.acts, na=acts.length, G=cur.w/plan.tot*spanOf(d)*60, gs=(d.seg*spanOf(d)+f*spanOf(d))*60, PT=BB_RT?pbTimes(G,acts,cur.trans):null, tb=PT?PT.tb:0.22, tw=PT?PT.tw:0.42;
     const seed=pbSeed(d,pi,"p"), rr=mulberry32(seed>>>0);
     const passes=[]; { let h=0; const n=PT?PT.np:1+Math.floor(rr()*3); for(let k=0;k<n;k++){ let q=Math.floor(rr()*5); if(q===h)q=(q+1)%5; passes.push(q); h=q } }
-    const clkS=BB_RT?gs:Date.now()/1000;   // round 111: the men's drift on the game's clock (a frozen frame is still)
+    const clkS=BB_RT?gs:mNow()/1000;   // round 111: the men's drift on the game's clock (a frozen frame is still)
     const sway=(i)=>[Math.sin(clkS*1000/700+i*1.7)*0.01,Math.cos(clkS*1000/830+i*2.3)*0.016];
     // the set they run: five out, four out and one in, horns, a post-up (from the possession's own hash; a side that
     // lives on threes spreads the floor more often)
@@ -593,12 +593,12 @@ const HL_SPORT=(function(){
     OFF.forEach(z=>{ const [px,py]=P(W,H,c,z.p[0],z.p[1]); hlDot(x,px,py,r,z.sd===cur.side?ink:dink,"rgba(0,0,0,.6)","",{num:z.q[0],sub:""}) });
     att.forEach((p,i)=>{ const [px,py]=P(W,H,c,p[0],p[1]), q=anD[i]; hlDot(x,px,py,r,ink,"rgba(0,0,0,.6)","",q?{num:q[0],sub:q[1]}:null); if(RC&&RC.h===i&&RC.t<0.5)m3Ev("shield","rch|"+RC.k); if(i===fW)m3Sty(fB&&B3&&B3.oa===i&&B3.soon!==i?"post":sR>PLAY.dl-1&&sR<PLAY.dl+0.75?PLAY.sty:null); if(B3?B3.oa===i:held&&i===holder)m3Own(); if(B3&&B3.soon===i)m3Part("s"); if(B3&&B3.oop===2&&i===acts[0].who)m3Ev("oop","oop|"+d.seg+"|"+pi); if(ftOn&&acts[Math.min(na-1,Math.floor((u-tw)/(1-tw)*na))].who===i)m3CutTo(); if(tip===2&&i===tipA)m3Ev("contest","tip|a") }); m3Hint({kn:1,ft:ftOn?(home?1:-1)*ftOn:0,shot:B3?(B3.shot?1:0):!held&&lift>0&&!tip?1:0,tip}); if(B3)m3Hint({air:B3.p?1:0,mk:B3.mk?1:0,oop:B3.oop?1:0,tr:B3.tr!=null?B3.tr:null,ti:B3.ti||0,blk:B3.blk?1:0,pf:B3.pf||0});
     if(B3){ const q=B3.p||(B3.oa>=0?att[B3.oa]:def[B3.od]); ball=[q[0],q[1]] } if(pbDraw.st)pbDraw.st.ball=home?ball.slice():[1-ball[0],1-ball[1]]; if(B3&&pbDraw.pos)pbDraw.pos.b3={at:pbDraw.st?pbDraw.st.ball:null,p:B3.p?1:0,oa:B3.oa!=null?B3.oa:-1,od:B3.od!=null?B3.od:-1,shot:B3.shot?1:0};
-    let [qx,qy]=P(W,H,c,ball[0],ball[1]); const bo=B3?(B3.p?B3.p[2]/((M3.world&&M3.world.mx)||0.03):0):held?Math.abs(Math.sin(Date.now()/140))*r*1.3:lift;
+    let [qx,qy]=P(W,H,c,ball[0],ball[1]); const bo=B3?(B3.p?B3.p[2]/((M3.world&&M3.world.mx)||0.03):0):held?Math.abs(Math.sin(mNow()/140))*r*1.3:lift;
     if(B3){} else if(held){ qx+=(home?1:-1)*r*0.15; qy+=r*0.75 }
     hlBall(x,qx,qy,r*0.62,bo,null,{fill:"#E8702A",ring:"#2a1406"});
     hlBug(x,W,H,{home:g.home,away:g.away,hs:hs,as:as,hk:kits[0],ak:kits[1],clock:clk,bk:typeof M3!=="undefined"&&M3.rec&&typeof BB_GD!=="undefined"&&!hlBug.old?pbBugOf(d,plan,pi,u,f,acts,G,tw,PT):null});
     hlTicker(x,W,H,top,8.01);   // top right: the score bug has the left
-    if(end){ const key=pi+"|"+end; if(pbDraw._b!==key){ pbDraw._b=key; pbDraw._b0=Date.now(); if(typeof hlStatNow==="function")hlStatNow() } hlBanner(x,W,H,end,endInk&&endInk!=="#fff"?{fill:endInk}:null,Math.max(0,(Date.now()-pbDraw._b0)/1200)) }
+    if(end){ const key=pi+"|"+end; if(pbDraw._b!==key){ pbDraw._b=key; pbDraw._b0=mNow(); if(typeof hlStatNow==="function")hlStatNow() } hlBanner(x,W,H,end,endInk&&endInk!=="#fff"?{fill:endInk}:null,Math.max(0,(mNow()-pbDraw._b0)/1200)) }
     /* the 3D view: the same seconds again after a dunk, a basket and the foul, or one three in five, never two of them close together */
     if(typeof m3Cue==="function"&&M3.rec&&u>=tw){ const v=(u-tw)/(1-tw)*na, k=Math.min(na-1,Math.floor(v)), a=acts[k], ph=v-k, id=d.seg+"|"+pi+"|"+k; if(a.t==="make"){ const Z=pbDraw._cu=pbDraw._cu&&pbDraw._cu.id===id?pbDraw._cu:{id,ink:kits[home?0:1].fill,nm:surname(nj(aT,a.j,an[a.who]))};
       const T9=HLK.now/1000, big=a.and1||(a.three?pbSeed(d,pi,"rp"+k)%5===0:M3.evs.some(e=>e.dk===true&&T9-e.t<3)); m3Cue(Z,ph>=0.75,ph>=0.97&&big&&!(T9-(pbDraw._rpT||-99)<45)); if(Z._m3done&&!Z.sn){ Z.sn=1; if(M3.rp)pbDraw._rpT=T9 } } }
@@ -660,7 +660,7 @@ const HL_SPORT=(function(){
   /* round 136 (Muse: "stats a stretch behind"; one ledger): the stretch on screen counted to the frame the court last drew
      (pbDraw keeps it, tShown), act by act at the moments the court shows them: a basket as it drops (the score moves
      then), each free throw, the board once it's taken, the steal. pbAt: the possession, the act and how far through it */
-  const pbT=L=>{ const P=L.pb; if(P.tShown!=null&&P.tD===P.d)return P.tShown; const el=P.frozen!=null?P.frozen:Date.now()-P.at; return Math.max(0,Math.min(0.9999,el/Math.max(1,P.ms)))*pbPlan(P.d).tot };
+  const pbT=L=>{ const P=L.pb; if(P.tShown!=null&&P.tD===P.d)return P.tShown; const el=P.frozen!=null?P.frozen:mNow()-P.at; return Math.max(0,Math.min(0.9999,el/Math.max(1,P.ms)))*pbPlan(P.d).tot };
   function pbAt(d,T){ const plan=pbPlan(d); let pi=plan.P.findIndex(q=>T<q.at+q.w); if(pi<0)pi=plan.P.length-1; const cur=plan.P[pi]; if(!cur)return null;
     const u=(T-cur.at)/cur.w, na=cur.acts.length, G=cur.w/plan.tot*spanOf(d)*60, PT=BB_RT?pbTimes(G,cur.acts,cur.trans):null, tw=PT?PT.tw:0.42;
     if(u<tw||!na)return {pi:pi,k:-1,ph:0}; const v=(u-tw)/(1-tw)*na, k=Math.min(na-1,Math.floor(v)); return {pi:pi,k:k,ph:v-k} }

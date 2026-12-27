@@ -247,11 +247,11 @@ function presentAsk(r,floorCall){
    to its end. The stretch keeps its place: the same point of the same clip, or the same share of the play. */
 function pbRescale(){ if(typeof M3!=="undefined"&&M3.rp)m3HoldEnd(true); if(typeof hlRescale==="function")try{ hlRescale() }catch(e){}
   const P=live&&live.pb; if(!P||live.done||!P.d||typeof HL_SPORT==="undefined")return;
-  const el=P.frozen!=null?P.frozen:Date.now()-P.at, d=P.d; let el2, ms2;
+  const el=P.frozen!=null?P.frozen:mNow()-P.at, d=P.d; let el2, ms2;
   if(HL_SPORT.evPB&&d._ev&&typeof hlEvPlan==="function"){ const o=d._ev, i0=o.seg.findIndex(q=>el<q.at+q.ms), i=i0<0?o.seg.length-1:i0, q=o.seg[i], t=q.ms?Math.max(0,Math.min(1,(el-q.at)/q.ms)):1;
     delete d._ev; const n=hlEvPlan(live,d), q2=n.seg[i]||n.seg[n.seg.length-1]; el2=q2.at+t*q2.ms; ms2=n.tot }
   else { const m=HL_SPORT.playback(live,d,P.from,P.to); if(!m)return; el2=el/Math.max(1,P.ms)*m; ms2=m }
-  P.ms=ms2; if(P.frozen!=null)P.frozen=el2; else { P.at=Date.now()-el2; if(live.timer&&!live.paused){ clearTimeout(live.timer); live.timer=setTimeout(liveTick,Math.max(0,ms2-el2)+hlLate()) } } }
+  P.ms=ms2; if(P.frozen!=null)P.frozen=el2; else { P.at=mNow()-el2; if(live.timer&&!live.paused){ clearTimeout(live.timer); live.timer=setTimeout(liveTick,mWait(Math.max(0,ms2-el2)+hlLate())) } } }
 /* round 111 (Muse: "the live scoreboard read 22-10 at 13:02 while Run of Play already listed 29-13 at 10:00"): the run of
    play lists what the screen has shown, not the stretch still playing or the ones held behind it */
 function liveShown(){ if(typeof live==="undefined"||!live)return []; let n=live.drives.length;
@@ -268,7 +268,7 @@ function pbPartialStart(r,floorCall){
   const ms=HL_SPORT.playback(live,d,from,to); if(!ms)return false;
   live.hold={n:live.drives.length,h:h0,a:a0,clock:null}; live.pb={d:d,at:Date.now(),ms:ms,h0:h0,a0:a0,from:from,to:to,frozen:null};
   live.pbSeen={seg:D.seg,n:to}; live.askPend={r:r,floorCall:floorCall};
-  render(); live.timer=setTimeout(liveTick,Math.max(0,live.pb.at+ms-Date.now())+hlLate()); return true }
+  render(); live.timer=setTimeout(liveTick,mWait(Math.max(0,live.pb.at+ms-mNow())+hlLate())); return true }
 /* round 101: a sport whose full match plays a stretch as clips (football's drives) shows the stretch up to a call before
    asking it: the drive to its fourth down, or the drive and its touchdown before the two-point call (HL_SPORT.leadUp).
    The stretch, pushed after the answer, plays on from there. */
@@ -287,7 +287,7 @@ function liveTick(){
     const d=live.tailQ.shift(); live.drives.push(d);
     const h=d.sh!==undefined?d.sh:d.h, a=d.sa!==undefined?d.sa:d.a; if(h!==undefined&&a!==undefined)live.tailShow={h:h,a:a};
     render(); if(!live.paused)live.timer=setTimeout(liveTick,liveGap()); return }
-  if(live&&live.grading){ { const pm=typeof m3PfPlay==="function"?m3PfPlay():0; if(pm){ if(live.timer)clearTimeout(live.timer); live.timer=setTimeout(liveTick,pm); return } }   /* the call of the night, once more (97_proof3d) */ live.grading=0; live.graded=1; live.done=true; GRADE.until=0; try{ finishLive() }finally{ GRADE.memo=null } return }
+  if(live&&live.grading){ { const pm=typeof m3PfPlay==="function"?m3PfPlay():0; if(pm){ if(live.timer)clearTimeout(live.timer); live.timer=setTimeout(liveTick,mWait(pm)); return } }   /* the call of the night, once more (97_proof3d) */ live.grading=0; live.graded=1; live.done=true; GRADE.until=0; try{ finishLive() }finally{ GRADE.memo=null } return }
   if(live&&live.finishing){ if(live.timer)clearTimeout(live.timer); if(live.hold&&typeof hlRelease==="function")hlRelease(true); { const cm=typeof m3Close==="function"?m3Close():0; if(cm){ render(); live.timer=setTimeout(liveTick,cm); return } } live.finishing=false; if(gradeSoon())return; live.done=true; finishLive(); return }
   /* round 174 (measured on the live pages: football's Pause let the play run on, and Play then went to the next drive and threw the
      rest of this one away): a clip stops where it is, and goes on from there */
@@ -298,7 +298,7 @@ function liveTick(){
       const hm=typeof hlPlay==="function"?hlPlay(live,d):0; if(!hm&&live.hold&&typeof hlRelease==="function")hlRelease();
       if(!live.paused)live.timer=setTimeout(liveTick,Math.max(400,hm)); return } }
   if(live&&live.pb&&!live.done){ const P=live.pb;
-    if(P.frozen!=null&&!live.paused&&!live.ff){ if(live.timer)clearTimeout(live.timer); P.at=Date.now()-P.frozen; const left=Math.max(0,P.ms-P.frozen)+hlLate(); P.frozen=null; live.timer=setTimeout(liveTick,left); return }   // play on from where it stopped
+    if(P.frozen!=null&&!live.paused&&!live.ff){ if(live.timer)clearTimeout(live.timer); P.at=mNow()-P.frozen; const left=mWait(Math.max(0,P.ms-P.frozen)+hlLate()); P.frozen=null; live.timer=setTimeout(liveTick,left); return }   // play on from where it stopped
     live.pb=null }
   if(live&&live.hold&&typeof hlRelease==="function")hlRelease(true);
   if(live&&live.askPend&&!live.done){ const A=live.askPend; live.askPend=null; if(live.timer){clearTimeout(live.timer);live.timer=null} presentAsk(A.r,A.floorCall); return }
@@ -397,7 +397,7 @@ function liveTick(){
     break;
   }
   render();
-  if(fresh&&live.pb&&live.pb.d===fresh&&!live.done&&!live.ask){ if(!live.paused)live.timer=setTimeout(liveTick,Math.max(0,live.pb.at+live.pb.ms-Date.now())+hlLate()); return }   /* from when it began, not from when it had been got ready: the wait for that was added on at the end, with the last picture held */
+  if(fresh&&live.pb&&live.pb.d===fresh&&!live.done&&!live.ask){ if(!live.paused)live.timer=setTimeout(liveTick,mWait(Math.max(0,live.pb.at+live.pb.ms-mNow())+hlLate())); return }   /* from when it began, not from when it had been got ready: the wait for that was added on at the end, with the last picture held */
   /* round 99 (Ian: "Full match is not showing the full match"): in Full match the stretch is played before its moments, as
      a game is: the play runs with the score as it stood, then the stretch's goals and chances come at its end and the
      score moves with them, then the next stretch. (Elsewhere the moments play first, as before.) */
@@ -1436,7 +1436,7 @@ let seatPick=null;   /* round 172 (engine 63): the slot whose "someone else here
 if(typeof document!=="undefined"&&document.addEventListener)document.addEventListener("click",e=>{ const x=e.target&&e.target.closest?e.target.closest("[data-lsp]"):null; if(!x||!live||live.done)return;
   const [tm,sn]=x.dataset.lsp.split("|"), R=(SEA.roster&&SEA.roster[tm])||[], p=x.dataset.lsn?R.find(q=>q&&q.n===x.dataset.lsn):R.find(q=>q&&String(q.n).split(" ").slice(-1)[0]===sn); if(!p)return;   /* round 136: by his full name where the panel gives it (hockey 44: a goalie's surname opened a skater's page) */
   leaveLive(); try{ window.scrollTo(0,0) }catch(e2){} playerSel={team:tm,name:p.n}; render(); try{ window.scrollTo(0,0) }catch(e2){} atTopNext(); });   // round 121: the team page (sportTacticsView); round 137: at the top before the draw as well as after
-function leaveLive(){ if(!live||live.done)return; live.leavePause=!live.paused; if(!live.paused)live.hlStop=true; live.paused=true; if(live.timer){clearTimeout(live.timer);live.timer=null} if(live.pb&&live.pb.frozen==null)live.pb.frozen=Date.now()-live.pb.at;
+function leaveLive(){ if(!live||live.done)return; live.leavePause=!live.paused; if(!live.paused)live.hlStop=true; live.paused=true; if(live.timer){clearTimeout(live.timer);live.timer=null} if(live.pb&&live.pb.frozen==null)live.pb.frozen=mNow()-live.pb.at;
   liveAway=true; if(view!=="team"&&view!=="stand"&&view!=="scores")view="team"; render(); try{ window.scrollTo(0,0) }catch(e){} }
 /* round 152 (Ian, item 3: "leave the game and come back"). Leaving pauses the match, which is what the button
    promises ("The game waits, paused, until you come back"), but coming back only put the pages back: live.paused
@@ -5130,7 +5130,7 @@ function render0(){
 
       if(el("wtactics"))onPress(el("wtactics"),()=>{ leaveLive(); tacticsOpen=true; render() });
       onPress(el("wpause"),()=>{live.paused=!live.paused;S.watchStep=live.paused;save();
-        if(live.paused){ if(live.timer){clearTimeout(live.timer);live.timer=null} if(live.pb&&live.pb.frozen==null)live.pb.frozen=Date.now()-live.pb.at; live.hlStop=true; render() }else liveTick()});   // pausing stops on the play shown; it used to play one more first
+        if(live.paused){ if(live.timer){clearTimeout(live.timer);live.timer=null} if(live.pb&&live.pb.frozen==null)live.pb.frozen=mNow()-live.pb.at; live.hlStop=true; render() }else liveTick()});   // pausing stops on the play shown; it used to play one more first
       onPress(el("wstep"),()=>{live.paused=true;S.watchStep=true;liveTick()});
       onPress(el("wskip"),()=>skipLive()); { const k=el("wskip"); if(k&&typeof HTMLElement!=="undefined"&&k instanceof HTMLElement)k.title="Plays on at once and stops at your next call" }   /* its key is gone (24 December 2026) */
       document.querySelectorAll("[data-midplan]").forEach(x=>onPress(x,()=>pressPlanMidGame(x.dataset.midplan)));
@@ -5902,7 +5902,7 @@ window.addEventListener("keydown",e=>{
   if(live&&!live.done){
     if(live.ask)return;
     if(e.key===" "){e.preventDefault();live.paused=!live.paused;S.watchStep=live.paused; if(live.paused)live.hlStop=true;
-      if(live.paused){ if(live.timer){clearTimeout(live.timer);live.timer=null} if(live.pb&&live.pb.frozen==null)live.pb.frozen=Date.now()-live.pb.at; render(); return }   // round 101: a full match pauses where it is; round 174: so does everything else, as the button does
+      if(live.paused){ if(live.timer){clearTimeout(live.timer);live.timer=null} if(live.pb&&live.pb.frozen==null)live.pb.frozen=mNow()-live.pb.at; render(); return }   // round 101: a full match pauses where it is; round 174: so does everything else, as the button does
       liveTick();return}
     if(e.key==="ArrowRight"||e.key==="ArrowDown"){e.preventDefault();live.paused=true;S.watchStep=true;liveTick();return}   /* round 137 (Muse: "no keyboard shortcut for Next Drive"): the key and the button do the same thing now. The button set S.watchStep and the key did not, so stepping by key left the game running on at the next moment. The keys are on the buttons' tooltips, which is what was really missing: both shortcuts existed and nothing said so. */
     /* Enter no longer skips (24 December 2026, Muse: "Enter confirmations skipped periods"): answer a call with Enter and the button is gone, so a second press landed here and threw the rest of the period away. Skipping is its button's alone. */

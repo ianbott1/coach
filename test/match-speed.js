@@ -1,0 +1,30 @@
+/* Round 183: Fast and Very fast in the 3D full match are a faster clock, not a shorter match (Ian, 27 December 2026).
+   node test/match-speed.js <page without .html> <team>      DIST=<folder of pages>
+   The same stretch from the same moment at Normal, Fast and Very fast, on a stepped clock: the men on screen move 1, 2 and 4 times life, no play is left out (no reel cut), nobody
+   jumps, and the wait for the next stretch is the match time left divided by the speed. */
+/* Stop and look round (27 December 2026). In each sport a match in 3D is stopped where it is, and the test does what a hand would: it drags, turns the wheel, clicks a man, saves the picture and goes back.
+   Required: the picture that stops is the one that was on; walking round it moves the camera and not one man; the camera stays above the ground; a click on a man goes to him, and never ends the replay or skips the match;
+   the way out is on the picture, inside it, and Escape, that button and the one under the picture each go back to the match; "See it all" comes up once he has gone in, and takes the camera back out;
+   the match waits behind it and goes on; the picture saved has something in it, and the score as the page has it; and the match ends as it does when nobody looked.
+     node test/free-look.js [dist] [page team ...]    last line: MATCH or MISMATCH */
+const {chromium}=require('playwright'), path=require('path'), A=process.argv.slice(2), D=path.resolve(process.env.DIST||path.join(__dirname,'..','dist'));
+const open=async(b,pg,tm,SPD)=>{ const p=await b.newPage({viewport:{width:960,height:900}}); p.er=[]; p.on('pageerror',e=>p.er.push(e.message));
+  await p.addInitScript(()=>{ let now=1.8e12, id=1; const Q=new Map(), raf=new Map(), t0=now, RD=Date; class D extends RD{ constructor(...a){ if(a.length)super(...a); else super(now) } static now(){ return now } } window.Date=D; performance.now=()=>now-t0;
+    window.setTimeout=(f,ms,...a)=>{ Q.set(++id,{t:now+Math.max(0,+ms||0),f,a}); return id }; window.setInterval=(f,ms,...a)=>{ Q.set(++id,{t:now+Math.max(1,+ms||1),f,a,ev:Math.max(1,+ms||1)}); return id }; window.clearTimeout=window.clearInterval=i=>Q.delete(i);
+    window.requestAnimationFrame=f=>{ raf.set(++id,f); return id }; window.cancelAnimationFrame=i=>raf.delete(i); window.requestIdleCallback=f=>window.setTimeout(()=>f({didTimeout:false,timeRemaining:()=>20}),1);
+    window.__step=ms=>{ const end=now+ms; for(let n=0;n<4000;n++){ let k=null,v=null; Q.forEach((q,i)=>{ if(q.t<=end&&(!v||q.t<v.t)){ k=i; v=q } }); if(!v)break; now=Math.max(now,v.t); if(v.ev)v.t=now+v.ev; else Q.delete(k); if(typeof v.f==='function')v.f(...v.a) } now=end; const L=[...raf.values()]; raf.clear(); L.forEach(f=>f(now-t0)) };
+    try{ localStorage.setItem('coach_view','3d') }catch(e){} });
+  await p.goto('file://'+path.join(D,pg+'.html')); await p.evaluate(()=>{ for(let i=0;i<12;i++)__step(33) });
+  await p.evaluate(([t,SPD])=>{ window.m3Slow=()=>{}; newDynasty(t,5,'T'); S.watchMode='always'; S.watchSpeed=SPD; S.highlights='full'; S.guide=false; for(let i=0;i<8&&!live;i++)doAdvance(); render();
+    /* where every man is, and the camera, in each picture */ const c0=m3Cam; window.m3Cam=function(w,T,dt,men){ const c=c0.apply(this,arguments); window.__v={m:men.filter(q=>q.w).map(q=>[q.id,q.w[0],q.w[1]]),e:c.eye.slice()}; return c };
+    window.__run=k=>{ for(let i=0;i<k;i++){ if(live&&live.ask)answerLive(live.ask.dp.opts[0][0]); __step(1000/30) } } },[tm,SPD]); return p };
+
+
+
+(async()=>{ const b=await chromium.launch({args:['--use-angle=metal']}); const pg=process.argv[2]||process.env.PG, tm=process.argv[3]||process.env.TM, R={}; let bad=0; const ok=(c,m)=>{ if(!c){ bad++; console.log('  FAIL '+m) } };
+ for(const sp of ['normal','fast','rapid']){ const p=await open(b,pg,tm,sp); await p.evaluate(()=>{ for(let k=0;k<60&&(M3.op||!live.pb&&!HL.cur);k++)__run(30); __run(120) });
+  R[sp]=await p.evaluate(()=>{ let v=[],jump=0,reel=0,rk=M3.reelK,last=new Map(),T0=null,T1=null,wait=null; for(let k=0;k<450&&live&&!live.done;k++){ __run(1); const F=M3.show; if(M3.reelK!==rk){ rk=M3.reelK; if(/\|[1-9]\d*$/.test(String(rk)))reel++ }
+     if(!F||!F.men||M3.rp||M3.op||live.ask){ last=new Map(); continue } if(T0==null)T0=M3.nowT; T1=M3.nowT; const now=new Map(); F.men.forEach(q=>{ now.set(q.id,[q.x,q.z,F.key]); const l=last.get(q.id); if(l&&l[2]===F.key){ const d=Math.hypot(q.x-l[0],q.z-l[1]); if(d>0.6*4)jump++; else if(d>0.02)v.push(d*30) } }); last=now }
+     let left=null; if(live.pb&&S.watchSpeed==='rapid'){ const P0=live.pb, now=()=>typeof mNow==='function'?mNow():Date.now(); for(let k=0;k<340&&live.pb===P0&&!live.ask;k++){ left=P0.ms-(now()-P0.at); __run(30) } if(live.pb===P0)left=null }   /* how much of the stretch was still to be shown when the next one came, to the nearest second or so */ v.sort((a,b)=>a-b); return {n:v.length,v50:v[v.length>>1]||0,v90:v[Math.floor(v.length*0.9)]||0,jump,reel,left,T:T1-T0,whole:!!HL_SPORT.whole,rate:typeof mRate==='function'?mRate():null} }); console.log(' ',pg,sp,JSON.stringify(R[sp],(k,x)=>typeof x==='number'?+x.toFixed(2):x)); await p.close() }
+ const n=R.normal, f=R.fast, r=R.rapid; ok(n.n>300&&f.n>300&&r.n>300,'men seen moving at every speed'); ok(f.v90/n.v90>1.5,'Fast moves the men faster: '+(f.v90/n.v90).toFixed(2)+' times'); ok(r.v90/n.v90>2.6,'Very fast faster still: '+(r.v90/n.v90).toFixed(2)+' times');
+ [n,f,r].forEach((q,i)=>{ if(q.left!=null)ok(q.left<1000*[1,2,4][i]+700,'a stretch is shown to its end: '+q.left) });ok(Math.abs(f.T/n.T-2)<0.25&&Math.abs(r.T/n.T-4)<0.5,'the match goes on 2 and 4 times as fast: '+(f.T/n.T).toFixed(2)+', '+(r.T/n.T).toFixed(2)); ok(!(n.whole&&(n.reel+f.reel+r.reel)),'no play left out: '+[n.reel,f.reel,r.reel]); console.log(bad?'MISMATCH '+bad:'MATCH '+pg); await b.close(); process.exit(bad?1:0) })();

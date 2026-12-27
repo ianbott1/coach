@@ -54,7 +54,7 @@ const HL_SPORT=(function(){
      flight, which would have left the order a full inning behind all the way through it. */
   function bsShownPA(L){ const out=[];
     (typeof liveShown==="function"?liveShown():L.drives).forEach(d=>(d.pl||[]).forEach(q=>out.push(q)));
-    const P=L.pb; if(P&&P.d&&!L.done&&Array.isArray(P.d.pl)){ const d=P.d, it=pbItems(d,P.from||0,P.to), el=P.frozen!=null?P.frozen:Date.now()-P.at, T=bsAtT(it,Math.min(1,el/Math.max(1,P.ms)));
+    const P=L.pb; if(P&&P.d&&!L.done&&Array.isArray(P.d.pl)){ const d=P.d, it=pbItems(d,P.from||0,P.to), el=P.frozen!=null?P.frozen:mNow()-P.at, T=bsAtT(it,Math.min(1,el/Math.max(1,P.ms)));
       d.pl.forEach((q,i)=>{ if(i<(P.from||0))out.push(q) }); it.P.forEach(C=>{ if(C.G&&C.at+C.tc+C.G.tEnd<=T)out.push(C.q) }) }
     return out }
   /* the at-bats before a clip's own (round 173): a highlight's cards are filled as the clip is made, when the whole inning is
@@ -475,7 +475,7 @@ const HL_SPORT=(function(){
   const sld=(t,at)=>t>at-0.5&&t<at+0.8;   // he goes into the bag feet first (the 3D view)
   const penNo=(tm,FR,nm)=>{ const used=new Set(FR.map((p,i)=>p?+shirtNo(tm,i):0)); let n=40+(strHash(tm+"|"+nm)>>>0)%50; for(let k=0;k<50&&used.has(n);k++)n=40+(n-39)%50; return n };
   function pbDraw(x,W,H){
-    const PB=live.pb, d=PB.d, it=pbItems(d,PB.from||0,PB.to), el=PB.frozen!=null?PB.frozen:Date.now()-PB.at, f=Math.max(0,Math.min(0.9999,el/Math.max(1,PB.ms))), T=bsAtT(it,f), e1=20/Math.max(1,PB.ms), dT1=hlReelOn()?Math.min(bsAtT(it,Math.min(1,f+e1))-T,T-bsAtT(it,Math.max(0,f-e1)))/20:(bsAtT(it,Math.min(1,f+e1))-bsAtT(it,Math.max(0,f-e1)))/40, nJ=bsCutAt(it,f); hlReelCut("s|"+d.seg+"|"+(PB.from||0),nJ,nJ>0);
+    const PB=live.pb, d=PB.d, it=pbItems(d,PB.from||0,PB.to), el=PB.frozen!=null?PB.frozen:mNow()-PB.at, f=Math.max(0,Math.min(0.9999,el/Math.max(1,PB.ms))), T=bsAtT(it,f), e1=20/Math.max(1,PB.ms), dT1=hlReelOn()?Math.min(bsAtT(it,Math.min(1,f+e1))-T,T-bsAtT(it,Math.max(0,f-e1)))/20:(bsAtT(it,Math.min(1,f+e1))-bsAtT(it,Math.max(0,f-e1)))/40, nJ=bsCutAt(it,f); hlReelCut("s|"+d.seg+"|"+(PB.from||0),nJ,nJ>0);
     let ci=it.P.findIndex(q=>T<q.at+q.w); if(ci<0)ci=it.P.length-1; const C=it.P[ci], tin=T-C.at;
     // the pitch cycle: which pitch (pj: an earlier one, or null for the last), seconds into it (pt); t: seconds after the last pitch reaches the plate
     const pj=C.ps&&tin<C.nPre*PS_S?Math.floor(tin/PS_S):null, pt=C.ps?(pj!=null?tin-pj*PS_S:tin-C.nPre*PS_S):tin, t=C.ps?tin-C.tc:tin-(BS_DW+BS_WIND+0.43);
@@ -660,7 +660,7 @@ const HL_SPORT=(function(){
     const clock=`${half==="Top"?"▲":"▼"}${inn} · ${outs} out${pcTxt}`;
     if(M3.rec){ const [cb,cs]=batOn&&C.ps?bsCount(C.ps,Math.min(pbDraw._thrown||0,C.nPre)):[0,0]; hlBug(x,W,H,{home:g.home,away:g.away,hs:hs,as:as,hk:kits[0],ak:kits[1],clock:`${half==="Top"?"▲":"▼"}${inn}`,bs:{on:on.map(v=>!!v),outs,cnt:batOn&&C.ps?cb+"-"+cs:""}}); if(!batOn)hlTicker(x,W,H,top,8.01); else if(typeof voxHear==="function")M3.hud.push(()=>voxHear("T",top)) }   /* the count is in the bug and the pitch beside it; the commentator calls it as it changes there */
     else { hlBug(x,W,H,{home:g.home,away:g.away,hs:hs,as:as,hk:kits[0],ak:kits[1],clock:clock}); hlTicker(x,W,H,top,8.01) }
-    if(end){ const k2=ci+"|"+end; if(pbDraw._b!==k2){ pbDraw._b=k2; pbDraw._b0=Date.now() } hlBanner(x,W,H,end,endInk&&endInk!=="#fff"?{fill:endInk}:null,Math.max(0,(Date.now()-pbDraw._b0)/1200)) }
+    if(end){ const k2=ci+"|"+end; if(pbDraw._b!==k2){ pbDraw._b=k2; pbDraw._b0=mNow() } hlBanner(x,W,H,end,endInk&&endInk!=="#fff"?{fill:endInk}:null,Math.max(0,(mNow()-pbDraw._b0)/1200)) }
     // round 111 (Ian: a play by play in every sport, synced): each at-bat once it's decided, steals as they happen
     if(typeof m3Cue==="function"&&q&&q.o==="hr"&&C.G&&pj==null){ if(!C.nm)C.nm=sur(q.nm); C._m3full=1; m3Cue(C,t>=0,t>=C.G.tEnd+4.8) }   // the 3D view: a home run again from beside the batter
     /* 26 December 2026: only home runs came round again. A catch off his feet, a double play, a run that beats the throw home or doesn't by a step, and a third strike that leaves men on second or third: once, never within 25 seconds of the last.

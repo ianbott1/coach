@@ -662,7 +662,7 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
         const far=m>L2&&m>0; if(far){ nCl++; lagM+=m-L2 } const dt=df*msF/1000, VV=Q.vel, on=si===s&&(i===b.s||i===a.s&&(tr<0.12||a.s===b.s))||i===0; if(!VV||hpDraw.old||on||!rt){ const r=far?[o[0]+dx*L2/m/60,o[1]+dy*L2/m/26]:q; if(VV&&dt>0){ const vx=(r[0]-o[0])*60/dt, vy=(r[1]-o[1])*26/dt, vm=Math.max(1,Math.hypot(vx,vy)/8.5); VV[si][i]=[vx/vm,vy/vm,0,0] } return r }
         const w0=Q.want&&Q.want[si][i], r=hlFollow([o[0]*60,o[1]*26],VV[si][i],[q[0]*60,q[1]*26],w0?[w0[0]*60,w0[1]*26]:null,dt,HP_TOP*pc,10); return [r[0]/60,r[1]/26] })) }
       pos=pos.map(A=>A.map(q=>[Math.max(0.01,Math.min(0.99,q[0])),Math.max(0.02,Math.min(0.98,q[1]))]));
-      hpDraw.st={rk:hlRk(),sg:TK?TK.sg:null,d,di,f,at:Date.now(),pos:pos.map(A=>A.map(q=>q.slice())),want,vel:kept&&Q.vel||pos.map(A=>A.map(()=>[0,0,0,0]))}; hpDraw.cl={nCl,lagM} }
+      hpDraw.st={rk:hlRk(),sg:TK?TK.sg:null,d,di,f,at:mNow(),pos:pos.map(A=>A.map(q=>q.slice())),want,vel:kept&&Q.vel||pos.map(A=>A.map(()=>[0,0,0,0]))}; hpDraw.cl={nCl,lagM} }
     hpDraw.pos=pos; hpDraw.dbg={s,as:a.s,bs:b.s,u,bx,by,cl:hpDraw.cl,k,nT:T.length,tr,free:TK?TK.free:0,fo:a.k,bk:b.k,same:a===b};
     const g=L.g, kits=hlKits(g.home,g.away), inks=kits.map(k=>k.fill), gks=hlFar(["#111318","#E8F56B","#C9A0FF","#FF9F43"],inks), r=Math.max(5,W/80);
     const [qx,qy]=toS(bx,by);
@@ -734,7 +734,7 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
     let bx,by;
     if(t<tb){ const f=t/tb*(n-1); const k=Math.min(n-2,Math.floor(f)), s=hlEase(f-k), a=c.W[k], b=c.W[k+1]; bx=hlLerp(a[0],b[0],s); by=hlLerp(a[1],b[1],s) }
     else if(t<ts){ const s=(t-tb)/(ts-tb), a=c.W[n-1], q=hkShotAt(c,a,s); bx=q[0]; by=q[1];
-      if(x&&M3.rec&&c.post){ m3Hint({iron:Math.max(0.01,hlClipMs(c,Math.min(tc,(tb+(ts-tb)*0.86)*CF),(tb+(ts-tb)*0.86)*CF)/1000)}); const z=frame._ir=frame._ir&&frame._ir.c===c&&s>=frame._ir.s?frame._ir:{c,s}; if(s>=0.86&&z.s<0.86)z.at=Date.now(); if(z.at&&Date.now()-z.at<40){ bx=c.post[0]; by=c.post[1] } z.s=s } }   /* the moment it is on the iron is always one of the pictures: at thirty metres a second it fell between two of them */
+      if(x&&M3.rec&&c.post){ m3Hint({iron:Math.max(0.01,hlClipMs(c,Math.min(tc,(tb+(ts-tb)*0.86)*CF),(tb+(ts-tb)*0.86)*CF)/1000)}); const z=frame._ir=frame._ir&&frame._ir.c===c&&s>=frame._ir.s?frame._ir:{c,s}; if(s>=0.86&&z.s<0.86)z.at=mNow(); if(z.at&&mNow()-z.at<40){ bx=c.post[0]; by=c.post[1] } z.s=s } }   /* the moment it is on the iron is always one of the pictures: at thirty metres a second it fell between two of them */
     else{ bx=c.end[0]; by=c.end[1] }
     if(x&&M3.rec&&t>tb-0.12){ /* for the 3D picture: how high it comes and to which hand, from the words the stop or the goal is going to be told in */ const w=String(c.text||"").toLowerCase(), G=c.kind==="goal", hs=G?/top corner|over the glove|bats|mid-air/.test(w)?1.02:/five-hole|jams|skate|loose|point shot/.test(w)?0.02:null:/glove/.test(w)?0.95:/blocker/.test(w)?0.78:/robb|full stretch/.test(w)?0.86:/pad|rebound|wraparound|sliding/.test(w)?0.06:null, sd=G?0:/glove|robb/.test(w)?1:/blocker/.test(w)?-1:0; if(hs!=null)m3Hint({svh:hs}); if(sd)m3Hint({svs:sd}) }
     const PS=x&&M3.rec&&c.life&&t<tb&&!c.so&&n>1&&!frame.oldP?hkPass3(c,t,tb):null; if(PS){ bx=PS.bx; by=PS.by }
@@ -750,7 +750,7 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
     // round 104: in the full match the shot's move grows out of the play before it (each man from where it had him)
     // round 108: from where the rink last drew them, when it just did, and back to it after (sc-clipjoin's rules)
     const sA=c.home?0:1, flip=q=>q?(c.home?[1-q[0],1-q[1]]:[q[0],q[1]]):q;
-    if(x&&HP2()&&c.pbFrom&&t<0.05&&!c._from&&!c.so){ const Q=hpDraw.st; if(Q&&Date.now()-Q.at<800&&Math.abs(Q.f-c.f)<0.06)Object.defineProperty(c,"_from",{value:{A:Q.pos[sA].map(flip),D:Q.pos[1-sA].map(flip)},writable:true,configurable:true,enumerable:false}) }
+    if(x&&HP2()&&c.pbFrom&&t<0.05&&!c._from&&!c.so){ const Q=hpDraw.st; if(Q&&mNow()-Q.at<800&&Math.abs(Q.f-c.f)<0.06)Object.defineProperty(c,"_from",{value:{A:Q.pos[sA].map(flip),D:Q.pos[1-sA].map(flip)},writable:true,configurable:true,enumerable:false}) }
     if(c.pbFrom&&t<(c.join||0.16)&&!c.so){ const w=1-hlEase(t/(c.join||0.16)), S=HP2()&&c._from?c._from:hpShape(c.W[0][0],c.W[0][1],c.home?0:1);
       att.forEach((p,i)=>{ if(p&&S.A[i])att[i]=[hlLerp(p[0],S.A[i][0],w),hlLerp(p[1],S.A[i][1],w)] }); def.forEach((p,i)=>{ if(p&&S.D[i])def[i]=[hlLerp(p[0],S.D[i][0],w),hlLerp(p[1],S.D[i][1],w)] }) }
     if(PS&&att[PS.on]){ const w=PS.off>0?1-hlEase(PS.off/0.9):1, X=PS.off>0?PS.px:bx, Y=PS.off>0?PS.py:by, q=att[PS.on]; if(w>0)att[PS.on]=[hlLerp(q[0],X-PS.ux*0.9/60,w),hlLerp(q[1],Y-PS.uy*0.9/26,w)] }
@@ -768,7 +768,7 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
     if(!x)return {att,def,b:[bx,by]};   /* only asked where they are (hlLife) */
     frame.dbg={att,def,home:c.home,hold,pre:preHold};
     if(HP2()&&c.pbFrom&&!c.so&&hpDraw.st&&typeof live!=="undefined"&&live&&live.pb&&live.pb.d===hpDraw.st.d){ const Q=hpDraw.st;
-      att.forEach((p,i)=>{ if(p)Q.pos[sA][i]=flip(p) }); def.forEach((p,i)=>{ if(p)Q.pos[1-sA][i]=flip(p) }); Q.f=Math.max(Q.f,c.f); Q.at=Date.now(); Q.sg=null }
+      att.forEach((p,i)=>{ if(p)Q.pos[sA][i]=flip(p) }); def.forEach((p,i)=>{ if(p)Q.pos[1-sA][i]=flip(p) }); Q.f=Math.max(Q.f,c.f); Q.at=mNow(); Q.sg=null }
     let cheer=-1; if(cu>0){ cheer=c.rec[n-1]; const s0=att[cheer], e=hlEase(cu), sp=[hlLerp(s0[0],Math.min(0.9,s0[0]),e),hlLerp(s0[1],s0[1]<0.5?0.1:0.9,e*0.8)]; att[cheer]=sp;
       att.map((p,i)=>[p?Math.hypot(p[0]-sp[0],p[1]-sp[1]):9,i]).filter(([d,i])=>i&&i!==cheer&&att[i]).sort((a,b2)=>a[0]-b2[0]).slice(0,3)
         .forEach(([d,i],q)=>{ const ang=q*2.1+0.4, tg=[sp[0]+Math.cos(ang)*0.035,sp[1]+Math.sin(ang)*0.05]; att[i]=[hlLerp(att[i][0],tg[0],e*0.9),hlLerp(att[i][1],tg[1],e*0.9)] }) }
