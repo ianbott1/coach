@@ -176,6 +176,7 @@ function mtMan(k,c){ const my=S.myTeam, P=S.off.picks, col=mtCollege()||c.m==="r
   const L=team.charAt(0)==="#"?null:mtLive(team,p.n), lp=L&&L.p, st=lp&&lp.st2, pos=POS[i%POS.length].p, lines=[];
   if(st&&st.g){ const s=statLine(lp.p||pos,st); if(s)lines.push(`This season: ${esc(s)}${/\bin \d+ games?$/.test(s)?"":(/ in /.test(s)?", ":" in ")+nOf(st.g,"game")}.`) }
   if(team===my&&lp){ let y=1; const H=lp.hist||[]; for(let j=H.length-1;j>=0&&H[j].t===my;j--)y++; lines.push(`His ${y===1?"first":ordinal(y)} year here${lp.mo!=null?`, and he is ${moWord(lp.mo)}`:""}.`) }
+  if(team===my&&typeof memMeet==="function"){ const q=memMeet(k,p,i); if(q)lines.push(q) }   /* something he remembers (core 94_memory) */
   return {p:p,i:i,team:team,pos:p.p||pos,facts:facts,lines:lines,tag:tag,age:lp?(lp.age!=null?lp.age:lp.c):p.age!=null?p.age:p.c} }
 /* a better man than he is may be going whatever you pay: there is nothing to decide about him, but you should hear it here */
 function mtGone(L,m){ const G=L.minds.filter(x=>L.goes(x,true)&&L.goes(x,false)).map(x=>({pl:x.pl,i:x.i,w:"is going whatever you pay"})).concat((L.minds.pro||[]).map(x=>({pl:x.pl,i:x.k%POS.length,w:"is leaving for the draft"})));

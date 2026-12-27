@@ -161,7 +161,7 @@ function tdDo(d){
   S.promos=S.promos||{}; const k=SEA.step, x={t:d.t,a:d.a,b:d.b,gn:d.give.n,qn:d.get.n,my:S.myTeam,y:SEA.year,d:(LEAGUE.dates||[])[k]||""};
   if(d.give2)Object.assign(x,{a2:d.a2,b2:d.b2,gn2:d.give2.n,qn2:d.get2.n});
   if(d.pk)x.pk=d.pk;
-  if(!tdApply(SEA,x))return; (S.promos[k]=S.promos[k]||[]).push({tr:x});
+  if(!tdApply(SEA,x))return; (S.promos[k]=S.promos[k]||[]).push({tr:x}); if(typeof memTrade==="function")memTrade(d.t,[d.give,d.give2],[d.get,d.get2]);
   TD_UI={done:x}; save(); render() }
 // at the season's end, into the universe's rosters (next season's): the same two men, found by name
 function tdCarry(u){
@@ -232,7 +232,7 @@ function bindTrades(){
   if(LEAGUE.trade&&LEAGUE.trade.on&&LEAGUE.trade.on()){ LEAGUE.trade.bind(); return }
   document.querySelectorAll("[data-tdshop]").forEach(b=>b.onclick=()=>{ const i=+b.dataset.tdshop; TD_UI={shop:i<0?null:i,club:TD_UI.club}; render() });
   document.querySelectorAll("[data-tdask]").forEach(b=>b.onclick=()=>{ const i=+b.dataset.tdask; TD_UI={club:TD_UI.club,ask:i<0?null:i}; render() });
-  document.querySelectorAll("[data-tdno]").forEach(b=>b.onclick=()=>{ TD_UI={no:b.dataset.tdno}; render() });
+  document.querySelectorAll("[data-tdno]").forEach(b=>b.onclick=()=>{ const o=S.tdShown&&S.tdShown.y===SEA.year&&S.tdShown.s[SEA.step]; if(o&&typeof memNo==="function"){ const j=o.indexOf("|"); memNo(o.slice(0,j),o.slice(j+1)) } TD_UI={no:b.dataset.tdno}; render() });
   document.querySelectorAll("[data-tdclub]").forEach(s=>s.onchange=()=>{ TD_UI={club:s.value||null}; render() });
   document.querySelectorAll("[data-tdgo]").forEach(b=>b.onclick=()=>{ const [t,a,c,a2,c2,pk]=b.dataset.tdgo.split("|"), d=a2!==undefined&&a2!==""?tdDeal(t,+a,+c,+a2,+c2,pk||null):tdDeal(t,+a,+c,null,null,pk||null);
     if(!d||!d.yes||!tdState().open)return; tapTwice(b,"Confirm",()=>tdDo(d)) });
