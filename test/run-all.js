@@ -67,6 +67,7 @@ add('men who tackle, check and hold really touch each other (browser)',['touch3d
 add('the call of the night is shown after the match, true and without a grade (all seven, browser)',['proof-call.js'],{timeout:900000});
 add("the summer's three meetings: skipped changes nothing, answered shows on the page (nhl, nba)",['summer-meetings.js','nhl','nba'],{fast:true,timeout:1800000});
 add("the summer's three meetings, the other five games",['summer-meetings.js','nfl','cfb','ncaab','epl','mlb'],{timeout:3600000});
+add('engine 60: the man shoots what he is worth, and every finished game plays again (browser)',['men-shoot.js'],{fast:true,browser:true,timeout:900000}); add('a question about a traded man, and a promise kept (browser)',['word-kept.js'],{fast:true,browser:true,timeout:900000});
 add("players with a memory: every line true by the save's own records, nothing else moves (hockey, pro basketball)",['player-memory.js','nhl','nba','-j2'],{fast:true,timeout:900000});
 add("players with a memory, all seven games",['player-memory.js','-j2'],{timeout:1800000});
 add("deadline day by phone: every call is a deal the Trades tab would do, and a day let go by changes nothing (pro football, hockey)",['deadline-calls.js','nfl','nhl','-j2'],{fast:true,timeout:900000});

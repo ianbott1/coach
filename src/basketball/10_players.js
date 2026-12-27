@@ -314,35 +314,37 @@ function bbOnFr(M,bench,starOff,deep){ const P=M.P, out=P.map(()=>0);
 // 3 a three made, 2 a two made, F a free throw made, f missed, x a three missed, y a two missed, r a board, a an
 // assist, s a steal, b a block, t a turnover. Its own dice (the game's seed, the stretch, the side), so a replay names
 // the same men
+/* engine 60 (27 December 2026): how well each man shoots, from his rating against his side's usual shooter and from his attributes (his Shooting for
+   threes, his Free throws at the line). w is his share of what goes IN, so his share of the tries is that over his own rate: a better shooter needs fewer
+   for the same points. a: his weight in the tries; p: his chance, and the side's own rate is kept exactly. Before it every man, a star or the last man on the
+   bench, shot about the same: 78 to 80% at the line whatever his rating; now 69 to 85 */
+const BB_SHW60=0.010, BB_FTW60=0.035;
+function bbMan60(M,w,kind){ const K={pts2:[BB.two,"pts2",BB_SHW60],tpm:[BB.three,"tpm",BB_SHW60],pts1:[BB.ft,"ftm",BB_FTW60]}[kind], b=K[0], L0=Math.log(b/(1-b)), T=w.reduce((x,v)=>x+v,0)||1;
+  const mean=w.reduce((x,v,j)=>x+v*M.P[j].pl.r,0)/T, rel=M.P.map(x=>Math.max(0.3,Math.min(0.96/b,1/(1+Math.exp(-L0-(x.pl.r-mean)*K[2]))/b*(x.ef?x.ef[K[1]]:bbEff(x.pl,K[1]))*(kind==="pts1"?BB_FT26[x.pos]||1:1))));
+  const a=w.map((v,j)=>v/rel[j]), c=a.reduce((x,v)=>x+v,0)/T; return {a:a,p:rel.map(v=>Math.min(0.97,b*v*c))} }
 function bbNameStretch(d,NM,seed){ if(!NM||!Array.isArray(d.pl))return; const rng=new RNG(strHash(seed+"|nm|"+d.seg)>>>0), SD=["home","away"], ch=["h","a"];
   const pick=(w,ex)=>{ let T=0; for(let k=0;k<w.length;k++)if(k!==ex)T+=w[k]; if(!(T>0))return -1; let u=rng.r()*T, j=0; for(;j<w.length-1;j++){ if(j===ex)continue; if(u<w[j])break; u-=w[j] } if(j===ex)j=j>0?j-1:j+1; return j };
   const W=SD.map((sd,si)=>{ const M=NM[sd]; if(!M)return null; const so=!!(d.star&&d.star[sd]&&(d.star[sd][1]===false||d.star[sd][2])), on=bbOnFr(M,!!(d.bn&&d.bn[sd]),so,!!(d.rot&&d.rot[sd]==="deep"));
     const w=(rk,sc,F)=>M.P.map((x,j)=>on[j]*x.R[rk==="orb"?"reb":rk]*(sc?x.sc:x.st)*bbNmLean(x,rk)*(F?F[j]:1));
     const L=d.ln&&d.ln[sd]||{}, pr=(m,a)=>a>0?m/a:0.5, mw=(v,p,ek,f)=>v.map((q,j)=>{ const z=Math.max(0.05,Math.min(0.97,p*(M.P[j].ef?M.P[j].ef[ek]:bbEff(M.P[j].pl,ek))*(f?f(M.P[j]):1))); return q*(1-z)/z });
     const w3=w("tpm",1,M.f3), w2=w("pts2",1,M.f2), w1=w("pts1",1,M.f1);
-    return {M:M,w3:w3,w2:w2,w1:w1,m3:mw(w3,pr(L.tpm,L.tpa),"tpm"),m2:mw(w2,pr(L.fgm2,L.fga2),"pts2"),wr:w("reb"),wo:bbV43()?w("orb"):w("reb"),wa:w("ast"),ws:w("stl"),wb:w("blk"),
+    const V=ENGINE_V>=60?{t:bbMan60(M,w3,"tpm"),d:bbMan60(M,w2,"pts2"),f:bbMan60(M,w1,"pts1")}:null;
+    return {M:M,w3:w3,w2:w2,w1:w1,m3:V?V.t.a.map((v,j)=>v*(1-V.t.p[j])):mw(w3,pr(L.tpm,L.tpa),"tpm"),m2:V?V.d.a.map((v,j)=>v*(1-V.d.p[j])):mw(w2,pr(L.fgm2,L.fga2),"pts2"),
+      /* a trip to the line, n tried and m made: whose is it; and of a basket and the foul, whose with that free throw */
+      ftw:V?(m,n,one)=>V.f.a.map((v,j)=>(one?w2[j]:v)*Math.pow(V.f.p[j],m)*Math.pow(1-V.f.p[j],n-m)):null,wr:w("reb"),wo:bbV43()?w("orb"):w("reb"),wa:w("ast"),ws:w("stl"),wb:w("blk"),
       wt:M.P.map((x,j)=>on[j]*(0.55*x.R.ast+0.45*x.R.pts)*x.st/(x.la||Math.sqrt(bbLean(x.pl,"ast"))))} });
   d.nm=d.pl.map((q,qi)=>{ const o=q[0], df=1-o, A=W[o], D=W[df], tk=[]; if(!A)return ""; const [, to, fta, ftm, tpa, tpm, fga2, fgm2, ob]=q;
-    /* engine 60: the engine now says WHO took each shot (d.pw[qi], pairs of kind and roster index, in shot order:
-       3 a three made, 1 a three missed, 2 a two made, 0 a two missed). Before this the engine decided how many
-       went in and the namer decided who, with its own dice, so the man whose rating settled a shot and the man
-       credited for it were two independent picks. Now the same man does both. Anything the engine did not record,
-       and every rebound, assist, steal and block, still comes from the namer's own weighted pick. */
-    const PW=Array.isArray(d.pw)&&Array.isArray(d.pw[qi])?d.pw[qi]:null;
-    const qs={3:[],1:[],2:[],0:[],4:[],5:[],6:[]};   /* 4 the free-throw trip, 5 the offensive board, 6 the turnover */
-    if(PW)for(let z=0;z+1<PW.length;z+=2){ const k=PW[z]; if(qs[k])qs[k].push(PW[z+1]) }
-    const said=k=>qs[k]&&qs[k].length?qs[k].shift():-1;
     const put=(si,k,X,j)=>{ if(j>=0)tk.push(ch[si]+k+X.M.P[j].j); return j };
     const ast=j=>{ if(rng.r()<BB_AST43)put(o,"a",A,pick(A.wa,j)) };
-    for(let i=0;i<tpm;i++){ const e=said(3); ast(put(o,"3",A,e>=0?e:pick(A.w3))) }
-    let j2=-1; for(let i=0;i<fgm2;i++){ const e=said(2); j2=put(o,"2",A,e>=0?e:pick(A.w2)); ast(j2) }
-    if(fta){ const e4=said(4), j=(fgm2&&fta===1&&j2>=0)?j2:(e4>=0?e4:pick(A.w1));
+    for(let i=0;i<tpm;i++)ast(put(o,"3",A,pick(A.w3)));
+    let j2=-1; for(let i=0;i<fgm2;i++){ j2=put(o,"2",A,pick(A.ftw&&fta===1&&i===fgm2-1?A.ftw(ftm,1,1):A.w2)); ast(j2) }
+    if(fta){ const j=(fgm2&&fta===1&&j2>=0)?j2:pick(A.ftw?A.ftw(ftm,fta):A.w1);
       for(let i=0;i<ftm;i++)put(o,"F",A,j); for(let i=0;i<fta-ftm;i++)put(o,"f",A,j) }   // (an and-one's free throw is the scorer's)
-    for(let i=0;i<tpa-tpm;i++){ const e=said(1); put(o,"x",A,e>=0?e:pick(A.m3)); if(D&&fga2-fgm2===0&&i>=ob&&rng.r()<BB_REB)put(df,"r",D,pick(D.wr)) }
-    for(let i=0;i<fga2-fgm2;i++){ const e=said(0); put(o,"y",A,e>=0?e:pick(A.m2)); if(D&&rng.r()<(bbV44()?BB_BLK44:BB_BLK26))put(df,"b",D,pick(D.wb)) }
-    for(let i=0;i<ob;i++){ const e5=said(5); put(o,"r",A,e5>=0?e5:pick(A.wo)) }
+    for(let i=0;i<tpa-tpm;i++){ put(o,"x",A,pick(A.m3)); if(D&&fga2-fgm2===0&&i>=ob&&rng.r()<BB_REB)put(df,"r",D,pick(D.wr)) }
+    for(let i=0;i<fga2-fgm2;i++){ put(o,"y",A,pick(A.m2)); if(D&&rng.r()<(bbV44()?BB_BLK44:BB_BLK26))put(df,"b",D,pick(D.wb)) }
+    for(let i=0;i<ob;i++)put(o,"r",A,pick(A.wo));
     if(D&&fga2-fgm2>0){ const dr=Math.max(0,(tpa-tpm)+(fga2-fgm2)-ob); for(let i=0;i<dr;i++)if(rng.r()<BB_REB)put(df,"r",D,pick(D.wr)) }
-    for(let i=0;i<to;i++){ const e6=said(6); put(o,"t",A,e6>=0?e6:pick(A.wt)); if(D&&rng.r()<BB_STL)put(df,"s",D,pick(D.ws)) }
+    for(let i=0;i<to;i++){ put(o,"t",A,pick(A.wt)); if(D&&rng.r()<BB_STL)put(df,"s",D,pick(D.ws)) }
     return tk.join(" ") }) }
 // the box's tally of a side's named possessions (P: bbLines26's men, by roster index)
 function bbName43(rng,c,P,segs){ const me=c.side==="home"?"h":"a", R=c.R, byJ={};
