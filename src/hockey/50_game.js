@@ -230,34 +230,21 @@ function hkWPickO(L,x,not){ const T=L.reduce((t,o)=>t+(o.n===not?0:o.w),0); if(!
    too flat. At 0.05 it finishes at 1.431x against a weighted-mean band of exactly 1.000, which is that corrected
    target. The env override is kept for the next time this is tuned, as ENGINE_NOW does. */
 const HK_SHOT_W=+((typeof process!=="undefined"&&process.env&&process.env.HK_SHOT_W)||0.05);
+/* 27 December 2026: HK_GW is each man's share of the GOALS, and the man drawn by it then also finished better than the rest, so the best were
+   counted twice: the leader ran to 98 goals (52 to 69 in the NHL, 48 to 74 here on engine 59) and twenty men passed fifty. He is drawn by his SHOTS now, his share of
+   the goals over how well he finishes, and his finishing decides the shot. The goals come out in their shares, a better finisher needs fewer shots
+   for them, and the side's rate is exactly the base at any weight (round 172's reason for renormalising). The number drawn is the one the namer reads. */
 function hkShotPool(tm){ if(typeof hkDressed!=="function"||typeof HK_GW==="undefined")return null;
   const L=hkDressed(tm,HK_GW,"sht"); if(!L||!L.length)return null;
   let T=0; for(const o of L)T+=o.w; if(!(T>0))return null;
-  let mean=0; for(const o of L)mean+=o.w/T*((o.p&&typeof o.p.r==="number")?o.p.r:0);
-  return {L:L,mean:mean} }
+  const rt=o=>o&&o.p&&typeof o.p.r==="number"?o.p.r:null; let mean=0; for(const o of L)mean+=o.w/T*(rt(o)||0);
+  const b=HK.sh, L0=Math.log(b/(1-b)), rel=[], cum=[]; let Ta=0;
+  for(let u=0;u<100;u++){ const q=rt(hkWPickO(L,(u+0.5)/100)); rel.push(q===null?1:1/(1+Math.exp(-L0-(q-mean)*HK_SHOT_W))/b); Ta+=1/rel[u]; cum.push(Ta) }
+  return {rel:rel.map(v=>v*Ta/100),cum:cum,T:Ta} }
+/* who shoots: the number (0 to 99) the namer turns into a man */
+function hkShotU(pool,x){ const v=x*pool.T; for(let u=0;u<99;u++)if(v<pool.cum[u])return u; return 99 }
 /* the shot: his finishing against his own side's typical shooter, so an average night is the old number */
-function hkShotP(pool,u,base){ if(!pool)return base;
-  const man=hkWPickO(pool.L,(u+0.5)/100);
-  if(!man||!man.p||typeof man.p.r!=="number")return base;
-  if(typeof actorScale!=="function"||typeof ENGINE_V==="undefined"||ENGINE_V<60)return base;
-  const b=Math.max(1e-6,Math.min(1-1e-6,base));
-  /* round 172: the pool is renormalised on PROBABILITY, not on rating. The weighted mean rating was already the
-     typical shooter (hkShotPool), but centring the rating is not enough: at a base near 0.08 the logistic is convex,
-     so spreading the men in log-odds raises the AVERAGE conversion even when the centre is exactly right. Measured
-     at HK_SHOT_W 0.05 with rating-centring alone: 3.1507 goals a team a game against 3.0350 at 0.02, about +3.8%,
-     with the favourite's win rate unmoved (0.5882 to 0.5896), so it was pure scoring drift and not a competitive
-     change. Dividing through by the pool's own expected conversion makes the weighted mean exactly the base at ANY
-     weight, which is what lets the weight be raised without re-tuning HK.sh. Basketball's free throws failed the
-     same way and were fixed by recentring on the typical shooter; this carries that lesson one step further, to
-     the probability rather than the rating. */
-  const L0=Math.log(b/(1-b)), sg=x=>1/(1+Math.exp(-x));
-  let Tw=0, ex=0;
-  for(const o of pool.L){ const w=o.w||0; if(!(w>0))continue; Tw+=w;
-    const rr=(o.p&&typeof o.p.r==="number")?o.p.r:pool.mean;
-    ex+=w*sg(L0+(rr-pool.mean)*HK_SHOT_W) }
-  const corr=(Tw>0&&ex>0)?b/(ex/Tw):1;
-  const z=Math.log(b/(1-b))+(man.p.r-pool.mean)*HK_SHOT_W;
-  return Math.max(1e-6,Math.min(0.99,1/(1+Math.exp(-z))*corr)) }
+function hkShotP(pool,u,base){ return pool?Math.max(1e-6,Math.min(0.99,base*pool.rel[u])):base }
 function goalsFrom(rng,n,p){ let g=0; for(let i=0;i<n;i++)if(rng.r()<p)g++; return g }
 function hkRead(T){
   const n=Math.max(1,T.n), out={};
@@ -489,7 +476,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
             /* engine 60: draw the scorer's number FIRST and let that man's finishing decide the shot, then put the
                same number on the event, so the man who decided it is the man the namer credits. Below 60 no draw is
                taken here at all and the stream is untouched. */
-            const u60=SP?rng.int(100):null, pEff=SP?hkShotP(SP,u60,p):p;
+            const u60=SP?hkShotU(SP,rng.r()):null, pEff=SP?hkShotP(SP,u60,p):p;
         if(!(rng.r()<Math.max(0.01,pEff))){ sv.push(Object.assign({m:at,side:other(side),k:"sv",pp:!!pp,u:(s*31+i*13+sv.length*7+(side==="home"?3:5))%100},tag||{})); continue }
         { g++; G.ga++;
           // was it soft? A goalie on a bad night lets in more that he should stop

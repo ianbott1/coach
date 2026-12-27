@@ -139,7 +139,7 @@ function possession(rng, edge, mode, st, pressed, m){
     if(bbShotMake(rng,m,three,pMake,st)){
       if(three)st.tpm++; else st.fgm2++;
       let pts=three?3:2;
-      if(!three&&rng.r()<BB.and1){st.fta++; pts+=ftTrip(rng,m,st,1,st)}
+      if(!three&&rng.r()<BB.and1){st.fta++; pts+=ftTrip(rng,m,st,1,st,m.sh&&st.who&&st.who.length?st.who[st.who.length-1]:-1)}
       return pts;
     }
     if(rng.r() >= BB.oreb+(m.or||0)) return 0;        // defense rebounds (engine 11: the two sides' Rebounding)
@@ -176,16 +176,15 @@ function foulTrip(rng,st,m){ st.fta+=2; return ftTrip(rng,m,st,2,st) }
    credits it. The first version redrew the shooter for each throw of the same trip, so a two-shot trip could be
    taken by two different men; that is fixed here. He is recorded, so the namer credits the man who actually shot
    rather than picking one again with its own dice. */
-function ftTrip(rng,m,L,n,st){
+function ftTrip(rng,m,L,n,st,by){   /* by: the man who scored, for an and-one */
   let made=0;
   if(typeof ENGINE_V==="undefined"||ENGINE_V<60||!m||!m.sh||!m.sh.ft){
     for(let i=0;i<n;i++)if(rng.r()<BB.ft){made++; if(st)st.ftm++} return made }
-  const pool=m.sh.ft, j=bbShotPick(rng,pool), man=j>=0?pool.P[j]:null;
+  const pool=m.sh.ft, j=by>=0?by:bbShotPick(rng,pool), man=j>=0?pool.P[j]:null;
   if(!man||!man.pl||typeof man.pl.r!=="number"){
     for(let i=0;i<n;i++)if(rng.r()<BB.ft){made++; if(st)st.ftm++} return made }
   for(let i=0;i<n;i++){
-    const ok=(typeof actorRoll==="function")
-      ? actorRoll(rng,{r:man.pl.r},{r:pool.mean},BB.ft,BB_FT_W) : rng.r()<BB.ft;
+    const ok=rng.r()<Math.min(0.97,BB.ft*pool.rel[j]);
     if(ok){made++; if(st)st.ftm++} }
   if(L)(L.who||(L.who=[])).push(4,j);
   return made }
@@ -195,7 +194,7 @@ function ftMake(rng,m){
   const pool=m&&m.sh&&m.sh.ft;
   if(pool){ const j=bbShotPick(rng,pool), man=j>=0?pool.P[j]:null;
     if(man&&man.pl&&typeof man.pl.r==="number")
-      return (typeof actorRoll==="function")?actorRoll(rng,{r:man.pl.r},{r:pool.mean},BB.ft,BB_FT_W):rng.r()<BB.ft }
+      return rng.r()<Math.min(0.97,BB.ft*pool.rel[j]) }
   if(!m||!m.ftr)return rng.r()<BB.ft;
   const sh=bbFtShooter(rng,m.ftr);
   if(sh===null)return rng.r()<BB.ft;
@@ -478,16 +477,14 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     /* engine 60: who can be at the line rides on the modifier the possession already receives, so no signature
        changes and no caller moves. Gated: below 60 ctx.ft does not exist and `ftr` is never set. */
     if(ctx&&ctx.ft){ modH.ftr=ctx.ft.home; modA.ftr=ctx.ft.away }   /* kept for any career that stored a ctx.ft */
-    /* engine 60: the men themselves, for the shot. Built once a segment, not once a possession. The floor shares
-       use bbOnFr's plain reading, while the namer varies it by bench, star and rotation per stretch, so this is the
-       same weighting but not the identical one: recorded as a known difference rather than claimed as exact. */
+    /* engine 60: the men themselves, for the shot. Built once a stretch, not once a possession, from the men the box names it from. */
     if(typeof ENGINE_V!=="undefined"&&ENGINE_V>=60&&ctx&&ctx.nm43&&typeof bbOnFr==="function"){
       const mk=side=>{ const M=ctx.nm43[side]; if(!M||!M.P)return null;
-        const on=bbOnFr(M,false,false,false);
+        const X=side==="home"?H:A, rst=!!(st.rest&&st.rest[side]), on=bbOnFr(M,(gbR&&s<SEGS)||rst,!(side==="home"?onH:onA)||X.out,st.rot&&st.rot[side]==="deep");   /* the floor the box names this stretch from */
         /* ft, reb and to use the same categories the namer weights those events by (w1, wo, wt), so the man the
            engine picks is drawn from the same pool the namer would have drawn him from. */
         return {two:bbShotPool(M,on,"pts2"), three:bbShotPool(M,on,"tpm"), ft:bbShotPool(M,on,"pts1"),
-                reb:bbShotPool(M,on,"reb"), to:bbShotPool(M,on,"ast")} };
+                reb:bbShotPool(M,on,"orb"), to:bbShotPool(M,on,"to")} };
       modH.sh=mk("home"); modA.sh=mk("away") }
     /* round 151: shot selection, and what the other end does about it. share moves where the shots come from and to
        moves how often a possession is given away; neither changes how well a shot goes in. */
@@ -792,13 +789,23 @@ const BB_FT_W=0.035;
    into pMake, so a league number would count the same ratings twice, on about 90 attempts a game. Against the
    team's own mean, a side whose shooters are typical of itself is left exactly where it was, and only the
    DIFFERENCE between the men actually taking the shots moves anything. */
-const BB_SHOT_W=0.025;
-/* the same weights the namer uses for a make: time on the floor, his rating for THAT shot, his scoring lean */
+const BB_SHOT_W=0.010;
+/* the namer's own weights for a make: floor time, his role, his appetite, his lean and the scorers' cap (core of bbNameStretch, w1 w2 w3 wo wt).
+   27 December 2026: those are shares of what goes IN, so a man picked by them who then also shot better than the rest was counted twice, and the
+   caps were left out: a league's top scorer ran to 56.3 a game (32.7 to 33.9 in life, 29 to 36 here on engine 59) and 664 threes made. Now he is picked by
+   his ATTEMPTS, his share of the makes over how well he shoots, and his own shooting decides it: the makes come out in the shares the box was
+   tuned to, a better shooter needs fewer shots for them, and the side's rate stays exactly the base at any weight. */
 function bbShotPool(M,on,kind){ if(!M||!M.P)return null;
-  const w=M.P.map((x,j)=>(on[j]||0)*((x.R&&x.R[kind])||0)*(x.sc||1));
+  const K={pts2:["f2",BB.two,"pts2",BB_SHOT_W],tpm:["f3",BB.three,"tpm",BB_SHOT_W],pts1:["f1",BB.ft,"ftm",BB_FT_W]}[kind];
+  const w=M.P.map((x,j)=>kind==="to"?(on[j]||0)*(0.55*x.R.ast+0.45*x.R.pts)*x.st/(x.la||1)
+    :(on[j]||0)*((x.R&&x.R[kind==="orb"?"reb":kind])||0)*(K?(x.sc||1):(x.st||1))*bbNmLean(x,kind)*(K&&M[K[0]]?M[K[0]][j]:1));
   let T=0; for(const v of w)T+=v; if(!(T>0))return null;
+  if(!K)return {w:w,T:T,P:M.P};
   let mean=0; for(let j=0;j<w.length;j++)mean+=w[j]/T*(M.P[j].pl?M.P[j].pl.r:0);
-  return {w:w,T:T,mean:mean,P:M.P} }
+  const b=K[1], L0=Math.log(b/(1-b)), rel=M.P.map(x=>Math.max(0.3,Math.min(0.96/b,1/(1+Math.exp(-L0-((x.pl?x.pl.r:mean)-mean)*K[3]))/b
+    *(x.ef&&x.ef[K[2]]||1)*(kind==="pts1"?BB_FT26[x.pos]||1:1))));
+  const a=w.map((v,j)=>v/rel[j]); let Ta=0; for(const v of a)Ta+=v;
+  return {w:a,T:Ta,P:M.P,rel:rel.map(v=>v*Ta/T)} }
 /* who takes THIS one: the INDEX into M.P, which is exactly what the namer needs (it reads M.P[j].j for the jersey) */
 function bbShotPick(rng,pool){ if(!pool)return -1;
   let u=rng.r()*pool.T; for(let j=0;j<pool.w.length;j++){ u-=pool.w[j]; if(u<0)return j }
@@ -813,8 +820,7 @@ function bbShotMake(rng,m,three,base,L){
   if(!pool)return rng.r()<base;
   const j=bbShotPick(rng,pool), man=j>=0?pool.P[j]:null;
   if(!man||!man.pl||typeof man.pl.r!=="number")return rng.r()<base;
-  const made=(typeof actorRoll==="function")
-    ? actorRoll(rng,{r:man.pl.r},{r:pool.mean},base,BB_SHOT_W) : rng.r()<base;
+  const made=rng.r()<Math.min(0.97,base*pool.rel[j]);
   if(L){ (L.who||(L.who=[])).push(three?(made?3:1):(made?2:0), j) }
   return made }
 function bbFtCtx(sea,h,a){ if(typeof ENGINE_V==="undefined"||ENGINE_V<60)return undefined;

@@ -291,7 +291,7 @@ function bbNameMen(t,sea,seed){ const R=(sea&&sea.roster&&sea.roster[t])||[], hu
     x.st=Math.max(0.55,1+(x.pl.r-60)/20*BB_SLOPE26+rg.gauss(0,0.22)); x.sc=Math.exp(ex*(x.pl.r-60)/20+bbScorer(x.pl)+rg.gauss(0,0.3));
     // his leans and shooting (attrOf is the cost): kept with the man while his attributes and rating stand
     let C=BB_NLC.get(x.pl); if(!C||C.at!==x.pl.at||C.r!==x.pl.r||C.pos!==x.pos){ const nl={}; ["tpm","pts2","pts1","reb","orb","ast","stl","blk"].forEach(rk=>{ nl[rk]=Math.pow(bbLean(x.pl,rk),rk==="blk"?BB_BLKX43:rk==="ast"?2:1)*(rk==="blk"&&x.pos==="C"?BB_BLKC:1) });
-      C={at:x.pl.at,r:x.pl.r,pos:x.pos,nl:nl,ef:{tpm:bbEff(x.pl,"tpm"),pts2:bbEff(x.pl,"pts2")},la:bbV43()?bbLean(x.pl,"to"):Math.sqrt(bbLean(x.pl,"ast"))}; BB_NLC.set(x.pl,C) }
+      C={at:x.pl.at,r:x.pl.r,pos:x.pos,nl:nl,ef:{tpm:bbEff(x.pl,"tpm"),pts2:bbEff(x.pl,"pts2"),ftm:bbEff(x.pl,"ftm")},la:bbV43()?bbLean(x.pl,"to"):Math.sqrt(bbLean(x.pl,"ast"))}; BB_NLC.set(x.pl,C) }
     x.nl=C.nl; x.ef=C.ef; x.la=C.la });
   const M={P:P,avgR:avgR,starN:star?star.pl.n:null};
   // the scorers' caps over a usual night's minutes (each man's factor; the shares cap the same way over the game)

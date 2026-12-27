@@ -1222,7 +1222,9 @@ function newDynasty(team,seed,coachName,roster){
   S={seed:seed,uStart:null,seasonSeed:0,steps:0,origProgram:null,
      coaches:people.map(mk), turn:0, guide:!(roster&&roster.length>1)&&!GUIDE_SEEN.__off};   // the coach's notes, for a new career (not a hot seat)
   COACH_FIELDS.forEach(k=>{S[k]=S.coaches[0][k]});
-  const u=newUniverse(seed); syncConf(u);
+  /* built on the career's own engine: ENGINE_V still held the last career's, or 1 in a page just opened, so one club and one seed gave two different careers
+     (27 December 2026: baseball's relievers under other names) */
+  if(ENGINE_NOW>=60)COACH_ID=1; const u=ENGINE_NOW>=60?atEngine(ENGINE_NOW,()=>newUniverse(seed)):newUniverse(seed); syncConf(u);
   S.coaches.forEach(c=>{
     u.coach[c.myTeam]={id:0,n:c.career.name,q:0,t:0,hired:true,you:true,
                        w:0,l:0,titles:0,confs:0,fired:0,stops:[]};
