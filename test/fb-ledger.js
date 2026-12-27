@@ -23,7 +23,7 @@ const r=JSON.parse(ev(`(function(){
         sum:ds.reduce((t,d)=>t+(d.secs||0),0),
         mono:(function(){ let p=3601; for(const d of ds){ if(d.left>p)return false; p=d.left } return true })(),
         lefts:ds.map(d=>d.left),
-        rows:(sc&&sc.map)?sc.map(x=>({q:x.q,clock:x.clock})):null});
+        rows:(sc&&sc.map)?sc.map(x=>({q:x.q,clock:x.clock,lab:typeof fbQn==='function'?fbQn(x.q):'Q'+x.q})):null});
     }
   }
   return JSON.stringify(out) })()`));
@@ -42,7 +42,7 @@ r.forEach((g,i)=>{
        that did not belong to the quarter they claimed, hidden by fbClockOf's clamp pinning them to 0:00 or 15:00. */
     g.rows.forEach((r,ri)=>{
       const lf=g.lefts[ri]; if(lf==null)return;
-      if(r.q>=5){ if(!/OT/.test(String(r.clock)))fail('screen','game '+i+' row '+ri+': overtime row reads "'+r.clock+'", not OT'); return }
+      if(r.q>=5){ if(r.lab!=='OT'||r.clock!=='')fail('screen','game '+i+' row '+ri+': overtime row reads "'+r.lab+' '+r.clock+'", not OT'); return }
       const mm=String(r.clock).match(/^(\d+):(\d\d)$/);
       if(!mm){ fail('screen','game '+i+' row '+ri+': clock is "'+r.clock+'"'); return }
       const inQ=(+mm[1])*60+(+mm[2]), want=lf-(4-Math.min(4,r.q))*900;

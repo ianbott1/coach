@@ -16,7 +16,7 @@ const want=process.argv.slice(2).filter(x=>ALL[x]), PG=want.length?want:Object.k
       const play=async(sliced,out)=>{ newDynasty(tm,7,'T'); S.title=false; S.guide=false; S.watchMode='all'; S.watchSpeed='rapid'; render();
         for(let k=0;k<ng;k++){ for(let i=0;i<9&&!live;i++)doAdvance(); if(!live)break; let n=0;
           while(live&&!live.done&&n++<4000){ if(live.ask){ out.push(live.ask.dp.k+'@'+live.drives.length); answerLive(live.ask.dp.opts[0][0]); continue }
-            const t=performance.now(); liveTick(); const d=performance.now()-t; if(!live)break;
+            const t=performance.now(); if(!live.weigh)liveTick(); /* an answer runs the match on by itself, so a weighing may have begun already */ if(!live)break;
             if(live.weigh){ if(!sliced){ liveTick(); o.whole=Math.max(o.whole,performance.now()-t); continue }
               o.weighed++; const W=live.weigh; if(o.weighed%3===0){ o.cut++; await new Promise(q=>setTimeout(q,20)); if(live&&live.weigh===W)liveTick(); continue }
               const f=weighSlice; weighSlice=function(){ const a=performance.now(); try{ return f.apply(this,arguments) }finally{ o.slices++; o.slow=Math.max(o.slow,performance.now()-a) } };

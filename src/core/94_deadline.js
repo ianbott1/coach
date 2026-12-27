@@ -106,7 +106,7 @@ function dlSay(c,d){ const p=dlGive(d), q=dlGets(d)[0], n=esc(p.n), g=esc(tdGrp(
   const lead=out!=null?`We're ${rec}, and ${esc(T[out].n)} is hurt.`:v?`We're ${rec}, and I want more at ${g}.`:`We're ${rec}. I can't leave ${g} the way it is.`;
   if(c.k==="short")return `${lead} ${n} ${sp?`is sitting behind ${esc(sp.n)} with you. `:"is the man I want. "}${seat}`;
   if(c.k==="vet"&&q)return `We're ${rec}, and this isn't our year. ${esc(q.n)} is ${q.age}, and he can help somebody now. ${p.age<=25?`${n} is ${p.age}. He's the one I want${(dlNt()?d.pa.length:d.pk==="mine")?", and your first-round pick with him":""}.`:"I'm after picks."}`;
-  if(c.k==="rival"&&c.by)return `I saw you put ${esc(c.by)} in for ${n} ${dlWhen(c.s)}. ${seat||"I'd like him over here."}`;
+  if(c.k==="rival"&&c.by)return `I saw you put ${esc(c.by)} in for ${n} ${dlWhen(c.s)}. ${SEA.roster[S.myTeam].indexOf(p)<POS.length?"He's back in your side now, and I'd still like him. ":""}${seat||"I'd like him over here."}`;
   if(c.k==="again"&&c.s!=null)return `I rang about ${n} ${dlWhen(c.s)}${c.no?", and you said not now":" and got nowhere"}. I still want him.${seat?" "+seat:""}`;
   if(c.k==="build")return `We're ${rec}, so I'm looking past this season. ${n} is ${p.age}, and I want him here.`;
   if(c.k==="cover"&&s&&!s.st&&s.o)return `We're ${rec}, and I want better cover at ${g}. ${n} would be behind ${esc(s.o.n)} here.`;

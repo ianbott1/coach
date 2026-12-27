@@ -33,6 +33,7 @@ function fbClockF(q,x,total){ if(q>=5)return ""; const j=k=>((Math.floor(k)*37)%
   return Math.floor(inQ/60)+":"+String(inQ%60).padStart(2,"0") }
 /* round 156: the recorded clock, read off the drive's own `left` (seconds remaining in the game) and shown as the
    time left in its quarter, which is what a scoreboard shows. */
+const fbQn=q=>q>=5?"OT":"Q"+q;   /* the fifth period is overtime, and has no clock of its own */
 function fbClockOf(q,left){ if(q>=5)return "";
   const inQ=Math.max(0,Math.min(900,Math.round(left-(4-Math.min(4,q))*900)));
   return Math.floor(inQ/60)+":"+String(inQ%60).padStart(2,"0") }
@@ -156,7 +157,7 @@ function watchView(){
     <div class="wtop ${done?(mine>theirs?'win':'loss'):''}">
       <div class="wlabel">${done?`FINAL &middot; ${watchRes(g,mine,theirs)}`
         :!done&&watch.hlClock&&typeof HL!=="undefined"&&HL.cur?`<span class="live"></span>${esc(watch.hlClock)}`:kick?`<span class="live"></span>KICKOFF &middot; ${esc(g.title||g.site||(g.home===my?"at home":"on the road"))}`
-        :`<span class="live"></span>Q${q} ${esc(cur.clock)} &middot; drive ${cur.n}`}</div>
+        :`<span class="live"></span>${fbQn(q)} ${esc(cur.clock)} &middot; drive ${cur.n}`}</div>
       <div class="wscore">
         <div class="wside ${A>H?'lead':''}"><span class="wt">${esc(g.away)}</span>
           <span class="wn">${A}</span></div>
@@ -171,7 +172,7 @@ function watchView(){
       :`<div class="fpos">Ready for kickoff at ${esc(venue)}</div>`}
     <div class="grouphead">Drive chart</div>
     <div class="plays">${upto.slice().reverse().map(e=>`<div class="play ${e.team===my?'mine':''}">
-      <span class="pq">Q${e.q} ${e.clock}</span>
+      <span class="pq">${fbQn(e.q)} ${e.clock}</span>
       <div class="ptxt"><b>${esc(e.team)}</b> ${esc(e.text)}${e.miss?esc(e.miss):""}
         <span class="dtag ${e.pts?'sc':''}">${OUT[e.outcome]||e.outcome}</span></div>
       <span class="pscore">${e.a}&ndash;${e.h}</span></div>`).join("")
