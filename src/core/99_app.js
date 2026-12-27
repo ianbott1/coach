@@ -50,7 +50,7 @@ function lateFloorDue(L,any){
    same world. Only one is "active" at a time: their state is swapped onto S so
    the rest of the game needs no changes at all. */
 const COACH_FIELDS=["myTeam","keepStaff","career","plans","calls","promos","fires","featured","featuredLast","callLedger","deploy","planDef","tac","chLog",
-                    "history","expNow","readTally","film","lifeCalls","storyYr","rivals","callCareer","train","saga","mem"];   // round 111: the people's stories   // round 87: training focus   // round 41: the season story
+                    "history","expNow","readTally","film","lifeCalls","storyYr","rivals","callCareer","train","saga","mem","dl"];   // round 111: the people's stories   // round 87: training focus   // round 41: the season story
 
 function coachCount(){ return (S.coaches&&S.coaches.length)||1 }
 function isHotSeat(){ return coachCount()>1 }
@@ -1397,8 +1397,9 @@ function skipIdleDays(){
   // starts a week after the Football League: Arsenal's first click "did nothing": Instinct; a college team's week 0)
   const opening=SEA&&SEA.step===0&&SEA.phase==="week";
   if((!LEAGUE.skipIdle&&!opening)||isHotSeat()||live)return;
-  let g=0;
+  let g=0; const from=SEA.step;
   while(SEA.phase==="week"&&!SEA.nextGame(S.myTeam)&&g++<30){
+    if(SEA.step>from&&typeof dlDay==="function"&&dlOpen())return true;   /* deadline day on a day off, reached from an earlier one (hockey, stopped for an offer): it was played through unseen (27 December 2026) */
     // the same bookkeeping as any advance: a reload replays exactly S.steps steps
     SEA.userTeam=S.myTeam; SEA.featured=(S.featured===undefined?null:S.featured); SEA.deploy=S.deploy||null; SEA.tac=S.tac||null;
     SEA.advance(); clinchAfter(); S.steps++;
@@ -1469,6 +1470,7 @@ function advLabel(){
   // a daily league skips your days off: name the date of the game it takes you to (Instinct: "PLAY OCT 16" under "NEXT UP OCT 17")
   if(LEAGUE.skipIdle&&LEAGUE.dates&&SEA.phase==="week"&&!isHotSeat()&&!SEA.nextGame(S.myTeam)){
     const nx=SEA.sched.filter(x=>x.week>SEA.step&&(x.home===S.myTeam||x.away===S.myTeam)).sort((x,y)=>x.week-y.week)[0];
+    if(nx&&typeof dlAhead==="function"&&dlAhead(SEA.step,nx.week))return "Go to deadline day";
     if(nx&&LEAGUE.dates[nx.week])return `Play ${LEAGUE.dates[nx.week]}`;
   }
   /* round 137 (Instinct: a coach's button read "PLAY OCT 16" under a card headed "NEXT UP OCT 17"): in a shared seat
@@ -1526,7 +1528,7 @@ function doAdvance(){
   try{ if(typeof seniorCapture==="function"&&seniorCapture()){ if(simOnce)S.sign.once=1; save(); render(); return } }catch(e){}
   if(liveAway&&live&&!live.done){ backToLive(); return }   // round 120: a paused game comes first
   scoreWk=null;                                   // Scores follows the new week
-  skipIdleDays();
+  if(skipIdleDays()){ paneToResult(); flash=null; save(); render(); return }
   if(SEA.phase==="done"){ openOffseason(); return; }
   const before=SEA.step;
   const ph=SEA.phase;
@@ -3507,8 +3509,8 @@ function nextUpHTML(my,rk){
   }
   // the race, late in the season (round 57, baseball: magic numbers and the scoreboard; both testers lost interest by September)
   if(LEAGUE.ui.raceCard&&SEA.phase==="week")try{ h+=LEAGUE.ui.raceCard(my)||"" }catch(e){}
-  if(typeof tdOfferCard==="function"&&SEA.phase==="week")try{ h+=tdOfferCard()||(typeof tdReminder==="function"?tdReminder():"") }catch(e){}   // round 84: a trade offer near the deadline; round 136: else a reminder of it
-  if(typeof cpuNewsCard==="function")try{ h+=cpuNewsCard() }catch(e){}   // round 85: deadline deals around the league
+  if(typeof tdOfferCard==="function"&&SEA.phase==="week")try{ h+=(typeof dlCard==="function"&&dlCard()?"":tdOfferCard())||(typeof tdReminder==="function"?tdReminder():"") }catch(e){}   // round 84: a trade offer near the deadline; round 136: else a reminder of it
+  if(typeof cpuNewsCard==="function")try{ h+=(typeof dlAfter==="function"&&dlAfter())||cpuNewsCard() }catch(e){}   // round 85: deadline deals around the league
   let ng=SEA.nextGame(my), ngStep=SEA.step;
   // a league with a game most days (LEAGUE.skipIdle): the button plays through
   // the days you're off, so the card shows your next game, not an open date (cardGame, which the plan line reads too)
@@ -5056,6 +5058,11 @@ function render0(){
     let h=null; try{ h=mtHTML() }catch(e){ S.off.meet.done=1; S.off.meet.err=String(e&&e.message||e) }
     if(h){ el("app").innerHTML=h; mtBind(); return }
   }
+  /* deadline day, once you pick up the phone (core 94_deadline): it lies over the page the same way, and a day played over it is a day of calls let go */
+  if(typeof dlOn==="function"&&dlOn()&&!playerSel&&!simSheet){
+    let h=""; try{ h=dlHTML() }catch(e){ DL_UP=""; DL_MEMO.err=String(e&&e.message||e) }
+    if(h){ el("app").innerHTML=h; dlBind(); return }
+  }
   { const old=document.getElementById("tocall"); if(old&&old.remove)old.remove() }
   if(live&&S.myTeam&&!live.done&&!liveAway){
     // a highlight still playing: the page as it stood before its stretch (round 66)
@@ -5243,7 +5250,7 @@ function render0(){
       <div class="sidebtn"><button class="advance ${done?'gold':''}" id="adv2">${
         advLabel()}${advPlanTag()}</button>${simGameButton("simone2")}${simTargets().length>1?`<button class="skip" id="skip2">Sim ahead&hellip;</button>`:""}
       </div></aside>`:""}
-    <main id="view">${liveAwayBar()}${staleTabHTML()}${(checkAchievements(),achToastHTML())}${inOff?(playerSel?playerView():backupNagHTML()+guideNote("offseason",GUIDE_OFF)+mtRecapHTML()+offNav((typeof attrTrainHTML==="function"?attrTrainHTML():"")+LEAGUE.ui.offseasonScreen())):
+    <main id="view">${liveAwayBar()}${staleTabHTML()}${!inOff&&typeof dlCard==="function"?dlCard():""}${(checkAchievements(),achToastHTML())}${inOff?(playerSel?playerView():backupNagHTML()+guideNote("offseason",GUIDE_OFF)+mtRecapHTML()+offNav((typeof attrTrainHTML==="function"?attrTrainHTML():"")+LEAGUE.ui.offseasonScreen())):
       (flash&&flash.type==="offseason"?LEAGUE.ui.offseasonBanner():
        flash&&flash.type==="digest"?digestBlock():"")+
       /* round 137: a name is a link on the offseason screens too, so the player's page has to win there as well.
@@ -5414,6 +5421,7 @@ function render0(){
   const rw=document.querySelector("[data-rewatch]");
   if(rw)rw.onclick=()=>{const g=heroGame(), st=flash&&flash.step; if(g){ startWatch(g); if(watch)watch.step=st }};
   if(typeof bindTrades==="function")bindTrades();
+  if(typeof dlBind==="function")dlBind();
   document.querySelectorAll("[data-role]").forEach(b=>b.onclick=(ev)=>{ ev.stopPropagation(); const i=+b.dataset.role;
     if(ROLE_SEL===null){ ROLE_SEL=i; render() } else if(ROLE_SEL===i){ ROLE_SEL=null; render() } else { const a=ROLE_SEL; ROLE_SEL=null; swapRoles(a,i) } });
   document.querySelectorAll("[data-talk]").forEach(b=>b.onclick=()=>{ if(typeof answerTalk==="function")answerTalk(b.dataset.talk) });   // round 111
