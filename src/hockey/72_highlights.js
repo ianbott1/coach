@@ -640,7 +640,7 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
     else { if(tr<1){ const [ax,ay]=toR(s,a.a,a.ay); pos[s][a.s]=[hlLerp(pos[s][a.s][0],ax,0.85*(1-tr)),hlLerp(pos[s][a.s][1],ay,0.85*(1-tr))] }
     { const [tx,ty]=toR(s,b.a,b.ay), wb=HP2()?0.95*hlEase(tr):0.4+0.55*tr; pos[s][b.s]=[hlLerp(pos[s][b.s][0],tx,wb),hlLerp(pos[s][b.s][1],ty,wb)] } }
     if(rt&&!hpDraw.old&&k+2<T.length){ const n2=T[k+2]; if(n2.s!==b.s&&n2.s!==a.s){ const [nx,ny]=toR(s,n2.a,n2.ay), left=Math.max(0,(b.f-f)*msF/1000), w=0.75*(1-Math.min(1,left/2.6)); pos[s][n2.s]=[hlLerp(pos[s][n2.s][0],nx,w),hlLerp(pos[s][n2.s][1],ny,w)] } }
-    if(b.hit!=null&&tr>0.6){ const o=1-s; pos[o][b.hit]=[hlLerp(pos[o][b.hit][0],bx,0.8),hlLerp(pos[o][b.hit][1],by,0.8)] }
+    if(b.hit!=null&&tr>0.2){ const o=1-s, wh=0.8*hlEase(Math.min(1,(tr-0.2)/0.7)); /* he skates into it: he was put there in one picture */ pos[o][b.hit]=[hlLerp(pos[o][b.hit][0],bx,wh),hlLerp(pos[o][b.hit][1],by,wh)] }
     if(k===T.length-2&&mv.m.by!=null&&tr>0.5){ const o=1-s; pos[o][mv.m.by]=[hlLerp(pos[o][mv.m.by][0],bx,(tr-0.5)*1.6),hlLerp(pos[o][mv.m.by][1],by,(tr-0.5)*1.6)] }
     }
     /* the whistle after a save he holds on to: a beat with the puck in his glove or under it, men stopping round the crease, before the picture goes to the dot */
