@@ -6,7 +6,7 @@ The plan is `docs/PLAN-2026-12-26-night.md`. Branch `after-179`, worktree `.clau
 
 **Round 182 is LIVE** (27 December 2026; `origin/main` = `23bec5cc`). Work goes on branch `after-182` in the same worktree.
 
-Next action: item 9 of docs/FEEDBACK-2026-12-25-round177.md (tight end and guards as positions, the EFL Trophy), then basketball's arms and gait from item 7. Round 183 so far is on `after-182`: names that open, hockey's solid goal, snow, recaps, and engine 61 (off) with the two summer plans. When tester reports on round 182 arrive, triage them first.
+Next action: docs/FEEDBACK-2026-12-27-ian.md, "The order": A first (speed, cuts, what is untrue), then B, C, D. Ian's 91 notes and Muse's seven on round 182. Round 183 so far is on `after-182`. Tight ends, guards and centers (M4) are the first of the big engine builds.
 
 ## (done) THE PLAN FOR THE NIGHT OF 25 DECEMBER 2026, 22:30 on: EVERY SPORT MOVES LIKE THE REAL ONE
 
