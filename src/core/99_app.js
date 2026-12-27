@@ -5887,6 +5887,7 @@ window.addEventListener("resize",()=>{
 });
 window.addEventListener("keydown",e=>{
   if(!S.myTeam)return;
+  if(typeof reelOn==="function"&&reelOn())return;   /* the season's reel is up and has its own keys: none of these reach the page under it */
   if(quitAsk||dropAsk){                              // nothing advances under an open prompt
     if(e.key==="Escape"){e.preventDefault();quitAsk=dropAsk=false;render()}
     else if(dropAsk&&/^(dropno|dropgo)$/.test((e.target||{}).id||""))return;   // the button he has reached with the keyboard
