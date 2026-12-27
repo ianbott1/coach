@@ -123,7 +123,7 @@ function dlClock(m,end){ const P=(deg,r)=>{ const x=(deg-90)*Math.PI/180; return
 function dlTop(X){ const m=dlTime(X), e=(DL_SHUT[LEAGUE.id]||16)*60, left=e-m; return `<div class="dltop">${dlClock(m,e)}<div><div class="dlhr">${dlHour(m)}</div><div class="fnote">${left>0?`The market shuts at ${dlHour(e)}.`:"The market has shut for calls."}</div></div></div>` }
 function dlMan(t,p,mine){ const R=SEA.roster[t], i=R.indexOf(p), st=p.st2, pos=p.p||POS[i%POS.length].p, L=st&&st.g?statLine(pos,st):"", k=p.k;
   return `<div class="dlman"><div class="dlface">${typeof faceSVG==="function"?faceSVG(p.n,teamColor(t),72,p.age):""}</div><div class="mtwho"><div class="dlnm">${plSafe(t,p.n)}${typeof natTag==="function"?natTag(p.n):""}</div>
-    <div class="fnote"><span class="dpos">${esc(POS[i%POS.length].p)}</span> ${[i<POS.length?"starter":"backup",`age ${p.age}`,`rated ${p.r}`].concat(p.pot>p.r+2?[`ceiling ${p.pot}`]:[]).join(" &middot; ")}</div>
+    <div class="fnote"><span class="dpos">${esc(POS[i%POS.length].p)}</span> ${[i<POS.length?"starter":"backup",`age ${p.age}`,`rated ${p.r}`].concat(p.pot>p.r+2?[`ceiling ${p.pot}`]:[]).map(x=>`<span>${x}</span>`).join(" &middot; ")}</div>
     ${k&&k.sal?`<div class="fnote">${mtMoney(k.sal)} a year, ${k.yrs<=1?"up this summer":`${k.yrs} years to run`}</div>`:""}${L?`<div class="fnote">${esc(L)}</div>`:""}</div></div>` }
 function dlPicks(d,mine){ const L=dlNt()?(mine?d.pa:d.pb).map(q=>esc(ntPickName(q))):d.pk===(mine?"mine":"theirs")?[`${mine?"Your":"Their"} first-round pick, #${d.pkSlot} on today's records`]:[]; return L.map(x=>`<div class="dlpk">${x}</div>`).join("") }
 /* what changes at your place, in words: who plays, who has to go to make room, the payroll */
