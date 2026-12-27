@@ -956,7 +956,6 @@ function auditTrophies(){
 
 let replaceAsk=false;        // the title screen asking which career a new one replaces (all slots full)
 let lockNew=false;           // a schedule lock made on this load, not yet saved (rebuild)
-let introAt=null;            // the "How to play" page showing, or null: never in a save
 let saveOK=null;                     // did the last save land? null = not tried yet
 /* Saves are coalesced: calls made in the same burst share one save, of the
    state as it stands when it runs (compressing a long career takes a
@@ -5174,7 +5173,6 @@ function render0(){
       S.watchSpeed=x.dataset.speed; save(); tickWatch();});
     return;
   }
-  if(introAt!==null){renderIntro();return}
   if(S.title){
     if(!S._slots){allSlots().then(v=>{S._slots=v;render()});
       el("app").innerHTML=`<div class="titlewrap">${LOGO}
@@ -5570,7 +5568,7 @@ function resumeFlash(){
   return SEA.postGamesFor(my).length?{type:"post"}:null;
 }
 /* back to the title screen with nothing open */
-function toTitle(){ introAt=null; S={myTeam:null,uStart:null,seasonSeed:0,steps:0,history:[],seed:0,title:true}; saveRev=null; render() }
+function toTitle(){ S={myTeam:null,uStart:null,seasonSeed:0,steps:0,history:[],seed:0,title:true}; saveRev=null; render() }
 
 function owlMark(size){
   return `<span class="owlmark" style="width:${size}px;height:${size}px">${owlSVG("owlmini",false)}</span>`;
@@ -5642,7 +5640,6 @@ function renderTitle(){
         ? `<div class="note">Pick the career to replace. Replacing erases it: to keep it, open it and save a backup file first.</div>
            <button class="introskip wide" id="tnewx">Cancel</button>`
         : `<button class="introskip wide" id="tnew">Start a new career</button>` })()}
-    <button class="introskip wide" id="thow">How to play</button>
     <label class="introskip wide restorelbl">Restore a career from a backup file<input type="file" id="restorefile" accept=".coach,.txt,text/plain" hidden></label>
     <a class="tellme" href="mailto:ianlawrencebott@gmail.com?subject=Coach">Played a season? Tell me what you think.</a>
     <div class="buildid">Build ${typeof BUILD_ID!=="undefined"?BUILD_ID:"dev"}</div>
@@ -5676,7 +5673,6 @@ function renderTitle(){
   });
   // the page of "How to play" lives outside the career: it read S.introStep, and only with no
   // career loaded, so after leaving a career for the title screen the button resumed it (Muse)
-  el("thow").onclick=()=>{introAt=0;render();try{window.scrollTo(0,0)}catch(e){}};   // it opened halfway down (Grokbot)
   const rf=el("restorefile"); if(rf)rf.onchange=async()=>{ const f=rf.files&&rf.files[0]; if(!f)return;
     const free=slots.find(x=>x.empty); let into=free?free.n:1;
     if(!free&&!confirm("Every slot is full. Replace the career in slot 1 with this backup?"))return;
@@ -5742,28 +5738,6 @@ function renderSetup(){
     S.setup.names[0]=S.setup.name;
     S.setup.ready=true; render();
   };
-}
-
-function renderIntro(){
-  const i=introAt||0;
-  const card=INTRO[i];
-  el("app").innerHTML=`<div class="introwrap">
-    <div class="kicker">How this works &middot; ${i+1} of ${INTRO.length}</div>
-    <h2 class="introh">${card.h}</h2>
-    <p class="introb">${card.b}</p>
-    <div class="intronav">
-      <button class="introskip" id="iskip">Skip</button>
-      <button class="advance" id="inext">${i===INTRO.length-1?"Pick your "+ORG_WORD:"Next"}</button>
-    </div>
-    <div class="dots">${INTRO.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join("")}</div>
-  </div>`;
-  el("inext").onclick=()=>{
-    if(i===INTRO.length-1){ introAt=null; S.introDone=true; S.title=true; render();
-      // "Pick your team" picks one: a new career in the first empty slot (it went back to the title)
-      const e=document.querySelector(".slot.empty[data-slot]"); if(e)e.click() }
-    else{introAt=i+1;render()}
-  };
-  el("iskip").onclick=()=>{introAt=null;S.introDone=true;S.title=true;render()};
 }
 
 function helpPanel(){

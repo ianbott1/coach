@@ -892,7 +892,7 @@ function euroView(){
       +(left?`, ${need==="po"?"inside the eight that go straight through":need===""?"in the play-off places":"outside the places"}.`:`.`)
       +`</div>`;
   } else if(E.english&&E.english.length){
-    h+=`<div class="note">England sent ${E.english.map(t=>TL(t)).join(", ")}. You are not in it this season.</div>`;
+    h+=`<div class="note">England sent ${E.english.map(t=>TL(t)).join(", ")}.</div>`;
   }
   /* the knockout, above the table once it has started: the champion is the thing a player wants first */
   if(E.champion){

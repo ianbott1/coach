@@ -30,7 +30,7 @@ h1 span{color:var(--sodium)}
 .bench a:hover svg,.bench a:focus-visible svg{animation-play-state:paused;transform:translateY(-4px) scale(1.06)}
 .bench a:hover span,.bench a:focus-visible span{color:var(--bone)}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
-h2.sec{font-family:var(--mono);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);margin:34px 0 0;font-weight:500}
+.film{display:block;width:100%;aspect-ratio:16/9;margin-top:30px;border:1px solid var(--line);border-radius:12px;background:#000}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px;margin-top:14px}
 a.game{position:relative;display:flex;flex-direction:column;gap:9px;text-decoration:none;color:inherit;background:var(--panel);
  border:1px solid var(--line);border-top:3px solid var(--c);border-radius:10px;padding:18px 18px 16px;overflow:hidden;
@@ -44,10 +44,6 @@ a.game:hover,a.game:focus-visible{transform:translateY(-2px);background:#1D2334;
 .game p{color:var(--muted);font-size:14px;line-height:1.5}
 .go{margin-top:auto;font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--bone)}
 .go b{color:var(--c)}
-section.how{margin-top:42px;border-top:1px solid var(--line);padding-top:26px;display:grid;
- grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px}
-.how h3{font-family:var(--cond);font-size:21px;text-transform:uppercase;letter-spacing:.02em}
-.how p{color:var(--muted);font-size:14px;line-height:1.55;margin-top:6px}
 footer{margin-top:40px;color:var(--muted);font-size:12px;font-family:var(--mono);letter-spacing:.04em;line-height:1.7}
 /* the one thing in the footer a player can act on: the post asks for exactly this line */
 footer .say{color:var(--sodium);text-decoration:none;border-bottom:1px solid rgba(244,166,58,.38)}
@@ -59,7 +55,7 @@ footer .say:hover,footer .say:focus-visible{border-bottom-color:var(--sodium);ou
 <header class="hero">
   <h1>Coach<span>.</span></h1>
   <!-- round 137 (Ian: "build it into a dynasty", and the read-the-game sentence is fluff) -->
-  <p class="lede">Take over a team and build it into a <b>dynasty</b>, season after season.</p>
+  <p class="lede">Take over a team and build it into a <b>dynasty</b>.</p>
   <nav class="bench" aria-label="The games">
     <a href="football-coach.html"><!--OWL:cfb--><span>College FB</span></a>
     <a href="football-coach-pro.html"><!--OWL:nfl--><span>Pro FB</span></a>
@@ -70,49 +66,42 @@ footer .say:hover,footer .say:focus-visible{border-bottom-color:var(--sodium);ou
     <a href="baseball-coach-pro.html"><!--OWL:mlb--><span>Baseball</span></a>
   </nav>
 </header>
-<h2 class="sec">Pick your game</h2>
+<video class="film" controls playsinline preload="none" poster="media/coach-trailer.jpg" aria-label="The Coach trailer"><source src="media/coach-trailer.mp4" type="video/mp4"></video>
 <div class="grid">
   <a class="game" href="football-coach.html" style="--c:#F4A63A">
     <div class="cowl"><!--OWL:cfb--></div>
     <div class="top"><span class="lvl">College</span></div>
     <h3>College Football Coach</h3>
-    <p>132 programs. Recruit, keep your job, climb the rankings and chase the playoff.</p>
     <span class="go">Play <b>&rarr;</b></span></a>
   <a class="game" href="football-coach-pro.html" style="--c:#E45B4E">
     <div class="cowl"><!--OWL:nfl--></div>
     <div class="top"><span class="lvl">Pro</span></div>
     <h3>Pro Football Coach</h3>
-    <p>32 teams on the real 2026 schedule. The draft, the cap, free agency, and fourth downs you'll argue about.</p>
     <span class="go">Play <b>&rarr;</b></span></a>
   <a class="game" href="basketball-coach.html" style="--c:#46B583">
     <div class="cowl"><!--OWL:ncaab--></div>
     <div class="top"><span class="lvl">College</span></div>
     <h3>College Basketball Coach</h3>
-    <p>Every Division I team. The transfer portal, conference tournaments, and a bracket in March.</p>
     <span class="go">Play <b>&rarr;</b></span></a>
   <a class="game" href="basketball-coach-pro.html" style="--c:#8B9FE8">
     <div class="cowl"><!--OWL:nba--></div>
     <div class="top"><span class="lvl">Pro</span></div>
     <h3>Pro Basketball Coach</h3>
-    <p>30 franchises, 82 games, and four rounds of best-of-seven to win a ring.</p>
     <span class="go">Play <b>&rarr;</b></span></a>
   <a class="game" href="hockey-coach-pro.html" style="--c:#7FC8E8">
     <div class="cowl"><!--OWL:nhl--></div>
     <div class="top"><span class="lvl">Pro</span></div>
     <h3>Pro Hockey Coach</h3>
-    <p>32 teams. Read their system, decide on your goalie after a bad period, and know when to pull him.</p>
     <span class="go">Play <b>&rarr;</b></span></a>
   <a class="game" href="soccer-coach.html" style="--c:#E9E5DA">
     <div class="cowl"><!--OWL:epl--></div>
     <div class="top"><span class="lvl">English football</span></div>
     <h3>Soccer Coach</h3>
-    <p>164 clubs across six divisions. Promotion and relegation, the FA Cup, and the transfer window.</p>
     <span class="go">Play <b>&rarr;</b></span></a>
   <a class="game" href="baseball-coach-pro.html" style="--c:#E8A07F">
     <div class="cowl"><!--OWL:mlb--></div>
     <div class="top"><span class="lvl">Pro</span></div>
     <h3>Pro Baseball Coach</h3>
-    <p>30 clubs and 162 games. Read their hitters, decide when your starter is done, and play October.</p>
     <span class="go">Play <b>&rarr;</b></span></a>
 </div>
 

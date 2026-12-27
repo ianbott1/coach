@@ -112,9 +112,7 @@ function lcupView(){
   const inNext=!!mineIn(C.next)&&!C.res[C.next];
   let h=`<div class="note">${fate?`<b>${esc(fate==="winners"?"Carabao Cup winners.":"Out in the "+fate+".")}</b>`
     :inNext?`<b>Still in it:</b> ${esc(R[C.next].name)} next.`
-    :first>=0?`You enter in ${esc(R[first].name)}.`:`You are not in it this season.`} Every professional club
-    is in it: the lower divisions start, the rest of the top flight enters in the second round and the clubs in
-    Europe in the third. Level after ninety, extra time and penalties. Two-legged semi-finals, final at Wembley.</div>`;
+    :first>=0?`You enter in ${esc(R[first].name)}.`:lcupTier(my)<=4?`You come in at the ${esc(R[lcupWay(my)].name)}.`:`The Carabao Cup is for the top four divisions.`}</div>`;
   if(C.winner)h+=`<div class="note"><b>${esc(C.winner)}</b> win the Carabao Cup${C.finalist?", beating "+esc(C.finalist)+" in the final":""}.</div>`;
   const myPz=(C.prize&&C.prize[my])||0;                     // round 147: this cup's own prize money
   if(myPz>0)h+=`<div class="note">Your run has earned <b>${typeof money==="function"?money(myPz):"\u00a3"+myPz+"M"}</b>, which goes into your budget for the summer.</div>`;

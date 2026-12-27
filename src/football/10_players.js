@@ -486,10 +486,13 @@ function statLine(pos,s){
   if(pos==="QB")return `${n(s.pyd)} yds, ${s.ptd} TD, ${s.int} INT (${s.cmp}/${s.att})`+(s.rtd?`, ${s.rtd} rush TD`:"");
   if(pos==="RB")return `${n(s.ryd)} yds, ${s.rtd} TD (${s.car} car)`+(s.rec?`, ${s.rec} rec for ${n(s.cyd||0)}`:"");   // engine 44: his catches
   if(pos==="WR"||pos==="WR2")return `${s.rec} rec, ${n(s.cyd)} yds, ${s.ctd} TD`;
-  if(pos==="OT")return `${s.pan} pancake${s.pan===1?"":"s"}, ${s.ska} sack${s.ska===1?"":"s"} allowed`;   // "1 SACKS ALLOWED" (Instinct)
-  if(pos==="EDGE"||pos==="DT")return `${s.tkl} tkl, ${s.sck} sack${s.sck===1?"":"s"}, ${s.tfl} TFL`;
-  if(pos==="LB")return `${s.tkl} tkl, ${s.tfl} TFL, ${s.pd} PD`+(s.ints?`, ${s.ints} INT`:"");
-  return `${s.tkl} tkl, ${s.ints} INT, ${s.pd} PD`;
+  /* round 183 (Ian: "undefined pancakes, undefined sacks allowed"): a real man's past season has only what was written down for it (nobody counts a lineman's pancakes), so a figure
+     that isn't there is left out, and a line with none says how often he played. Measured: 3,954 of college football's 9,414 past seasons and 544 of the pros' said "undefined" */
+  const L=(...q)=>q.filter(x=>x[0]!=null).map(x=>`${x[0]} ${x[0]===1?x[1]:x[2]||x[1]}`).join(", ")||`${s.g} game${s.g===1?"":"s"}`;
+  if(pos==="OT")return L([s.pan,"pancake","pancakes"],[s.ska,"sack allowed","sacks allowed"]);   // "1 SACKS ALLOWED" (Instinct)
+  if(pos==="EDGE"||pos==="DT")return L([s.tkl,"tkl"],[s.sck,"sack","sacks"],[s.tfl,"TFL"]);
+  if(pos==="LB")return L([s.tkl,"tkl"],[s.tfl,"TFL"],[s.pd,"PD"],[s.ints||null,"INT"]);
+  return L([s.tkl,"tkl"],[s.ints,"INT"],[s.pd,"PD"]);
 }
 
 /* Award production, built from what a player actually did. */

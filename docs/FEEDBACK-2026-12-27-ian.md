@@ -30,10 +30,10 @@ Your own ratings as a manager (32). Swaps with the bench (16). Challenges (44), 
 
 ## Overall
 
-- [ ] 1. In the title page, I wonder if "Season after Season" is necessary"
-- [ ] 2. I wonder if the pick you game is really necessary given you can choose all the games at the top, but maybe it is and the cards look kind of cool. I just wonder whether the text of like "30 clubs and 162 games" looks like AI and could be removed
-- [ ] 3. Perhaps between the games at the top and the cards we could embed the game trailer. I think that would be really cool
-- [ ] 4. The "How to Play" part seems like AI slop. I'd probably get rid of this as unnecessary unless you could make it MUCH better and not seem like AI slop.
+- [x] 1. In the title page, I wonder if "Season after Season" is necessary"
+- [x] 2. I wonder if the pick you game is really necessary given you can choose all the games at the top, but maybe it is and the cards look kind of cool. I just wonder whether the text of like "30 clubs and 162 games" looks like AI and could be removed
+- [x] 3. Perhaps between the games at the top and the cards we could embed the game trailer. I think that would be really cool
+- [x] 4. The "How to Play" part seems like AI slop. I'd probably get rid of this as unnecessary unless you could make it MUCH better and not seem like AI slop.
 - [ ] 5. In new career I think you should be able to be in your 20s or 70s+ as well
 - [ ] 6. You should be able to choose your nationality too
 - [ ] 7. I see kind of orange hair but it doesn't really look that red? What about red-heads?
@@ -41,9 +41,9 @@ Your own ratings as a manager (32). Swaps with the bench (16). Challenges (44), 
 - [ ] 9. There should be more than just 3 outfits to choose from. Also the polo shirt doesn't really look like a polo right now the color is weird.
 - [ ] 10. There should be more color options for what you wear
 - [ ] 11. Is cap just yes/no? Don't some coaches wear things like beanies or other things? Feel there could be more customization here
-- [ ] 12. In the season preview I see things like "undefined" pancakes, "undefined" sacks allowed. Just take out last season if it's a rookie
-- [ ] 13. In the parts below this where it's like "How the AFC is pick or "Circle these" and "the Favorites" you should be able to click on all the team names". Same thing with Your Side you should be able to click the players
-- [ ] 14. Take out "Each one met is worth reputation: the next job, and the board's patience." that's AI slop
+- [x] 12. In the season preview I see things like "undefined" pancakes, "undefined" sacks allowed. Just take out last season if it's a rookie
+- [x] 13. In the parts below this where it's like "How the AFC is pick or "Circle these" and "the Favorites" you should be able to click on all the team names". Same thing with Your Side you should be able to click the players
+- [x] 14. Take out "Each one met is worth reputation: the next job, and the board's patience." that's AI slop
 - [ ] 15. In schedule if I click on a matchup date I'd like to go to a game preview that shows teams head-vs-head team and player stats, chances of winning, match preview etc
 - [ ] 16. Tapping a man to make changes and swap is good, but right now I only see how to swap with other starters. How to swap with suggested bench players? Like if you click on them suggested bench players could come up with their pictures and ratings
 - [ ] 17. How can I change to full game before the first game starts? Right now I have to wait for the game to get started
@@ -112,8 +112,8 @@ Your own ratings as a manager (32). Swaps with the bench (16). Challenges (44), 
 
 ## Soccer
 
-- [ ] 71. Playing as Liverpool it say "You are not in it this season" for the Carabao cup. I thought every team was in it eventually? Also Liverpool should be in the champions league but I don't see that draw anywhere or as an option to choose. I guess i do now see champions league under standings but it's not under scores and that's showing me the groups or schedule needs to be improved
-- [ ] 72. "You are not in it this season. Every professional club is in it: the lower divisions start, the rest of the top flight enters in the second round and the clubs in Europe in the third. Level after ninety, extra time and penalties. Two-legged semi-finals, final at Wembley." - a lot of noise and AI slop that could be removed
+- [x] 71. Playing as Liverpool it say "You are not in it this season" for the Carabao cup. I thought every team was in it eventually? Also Liverpool should be in the champions league but I don't see that draw anywhere or as an option to choose. I guess i do now see champions league under standings but it's not under scores and that's showing me the groups or schedule needs to be improved
+- [x] 72. "You are not in it this season. Every professional club is in it: the lower divisions start, the rest of the top flight enters in the second round and the clubs in Europe in the third. Level after ninety, extra time and penalties. Two-legged semi-finals, final at Wembley." - a lot of noise and AI slop that could be removed
 - [ ] 73. In game engine, players are still sometimes just standing still with the ball for a bit too long I think
 - [ ] 74. Are own goals part of the game yet? They should be if not
 - [ ] 75. I'm watching a player line up in a totally weird position for a corner with his back to everyone and facing the fans rather than facing the pitch. That should be fixed. There are also times where someone dribbling or standing still with a ball just waits with their back turned in wrong direction which looks weird

@@ -96,29 +96,6 @@ const keys=p=>p.evaluate(()=>Object.keys(localStorage).filter(k=>/slot\d$/.test(
     ok(await A.evaluate(()=>!!document.getElementById('staletab')),`two tabs${db?' (database)':''}: the older tab doesn't say it has stopped saving`);
     await ctx.close(); }
   // "How to play" on the title screen, skipped or read to the end, never touches slot 1
-  // (Grokbot: its Skip and its last Next saved with no career open, an empty one over slot 1)
-  for(const f of ['football-coach.html','football-coach-pro.html','basketball-coach.html','basketball-coach-pro.html','hockey-coach-pro.html','soccer-coach.html']){
-    const ctx=await b.newContext({viewport:{width:1280,height:900}}); const p=await ctx.newPage(); p.on('dialog',d=>d.dismiss());
-    const errs=[]; p.on('pageerror',e=>errs.push(e.message));
-    const url='file://'+path.resolve(DIST,f); await p.goto(url); await p.waitForTimeout(600);
-    if(!(await p.$('#qstart'))){ ok(false,`${f}: no quick start (missing build?)`); await ctx.close(); continue }
-    await p.click('#qstart'); await p.waitForTimeout(900);
-    const key=await p.evaluate(()=>KEYFOR(1)), team=await p.evaluate(()=>S.myTeam);
-    for(const how of ['skip','next']){
-      await p.goto(url); await p.waitForTimeout(700);
-      const th=await p.$('#thow'); ok(!!th,`${f}: no How to play on the title screen`); if(!th)break;
-      await th.click(); await p.waitForTimeout(250);
-      if(how==='skip') await p.click('#iskip');
-      else for(let i=0;i<20&&(await p.$('#inext'));i++){ await p.click('#inext'); await p.waitForTimeout(120) }
-      await p.waitForTimeout(500);
-      await p.goto(url); await p.waitForTimeout(700);
-      const has=await p.evaluate(k=>!!localStorage.getItem(k),key); ok(has,`${f}: How to play (${how}) erased slot 1`);
-      if(has){ await p.click('[data-slot="1"]'); await p.waitForTimeout(1200);
-        ok(await p.evaluate(()=>S.myTeam)===team,`${f}: after How to play (${how}), slot 1 opens as ${await p.evaluate(()=>S.myTeam)} not ${team}`) }
-    }
-    ok(!errs.length,`${f}: page errors around How to play: ${errs[0]}`);
-    await ctx.close();
-  }
   // the same season builds the same schedule every time, once the page has been playing a while
   // (the draw was inside a sort comparator: about one build in four differed in pro basketball,
   // and a reload replayed the season on another schedule)
@@ -140,29 +117,16 @@ const keys=p=>p.evaluate(()=>Object.keys(localStorage).filter(k=>/slot\d$/.test(
     ok(r===0,`${f}: the season's schedule depends on how the browser sorts`);
     await ctx.close();
   }
-  // How to play after leaving a career for the title screen opens the tutorial, not the career (Muse);
-  // its last button opens a new career; Back leaves the new-career screens with nothing started
-  for(const f of ['football-coach.html','football-coach-pro.html','basketball-coach.html','basketball-coach-pro.html','hockey-coach-pro.html','soccer-coach.html']){
+  // leaving a career for the title screen: no tutorial there (Ian, 27 December 2026), and Back out of a new career starts nothing
+  for(const f of ['football-coach.html','football-coach-pro.html','basketball-coach.html','basketball-coach-pro.html','hockey-coach-pro.html','soccer-coach.html','baseball-coach-pro.html']){
     const ctx=await b.newContext({viewport:{width:1280,height:900}}); const p=await ctx.newPage(); p.on('dialog',d=>d.dismiss());
     const errs=[]; p.on('pageerror',e=>errs.push(e.message));
-    const url='file://'+path.resolve(DIST,f); await p.goto(url); await p.waitForTimeout(600); await p.click('#qstart'); await p.waitForTimeout(900);
+    await p.goto('file://'+path.resolve(DIST,f)); await p.waitForTimeout(600); await p.click('#qstart'); await p.waitForTimeout(900);
     await p.click('#ttl',{timeout:3000}).catch(()=>{}); await p.waitForTimeout(400); { const q=await p.$('#quitgo'); if(q)await q.click() } await p.waitForTimeout(600);
-    ok(!!(await p.$('[data-slot]')),`${f}: the title button didn't reach the title screen`);
-    await p.click('#thow',{timeout:3000}).catch(()=>{}); await p.waitForTimeout(300);
-    ok(!!(await p.$('#iskip'))&&!(await p.$('#rst')),`${f}: How to play from the title screen, after a career, didn't open the tutorial`);
-    for(let i=0;i<20&&(await p.$('#inext'));i++){ await p.click('#inext',{timeout:2000}).catch(()=>{}); await p.waitForTimeout(150) }
-    await p.waitForTimeout(400);
-    ok(!!(await p.$('#cgo')),`${f}: the tutorial's last button didn't open a new career`);
-    const cb=await p.$('#cback'); if(cb){ await cb.click(); await p.waitForTimeout(400) }
-    ok(!!(await p.$('[data-slot]'))&&!(await p.$('#cgo')),`${f}: Back on the new-career screen didn't return to the title`);
-    const em=await p.$('.slot.empty[data-slot]'); if(em){ await em.click(); await p.waitForTimeout(300); await p.click('#cgo',{timeout:2000}).catch(()=>{}); await p.waitForTimeout(400);
-      const pb=await p.$('#pback'); ok(!!pb,`${f}: no Back on the team picker`); if(pb){ await pb.click(); await p.waitForTimeout(300) }
-      ok(!!(await p.$('#cgo')),`${f}: Back on the team picker didn't return to the setup`) }
-    const slots=await p.evaluate(()=>Object.keys(localStorage).filter(k=>/slot\d$/.test(k)).length);
-    ok(slots===1,`${f}: after the tutorial and Back, ${slots} saves (one expected)`);
-    ok(!errs.length,`${f}: page errors on the title paths: ${errs[0]}`);
-    await ctx.close();
-  }
+    ok(!!(await p.$('[data-slot]'))&&!(await p.$('#thow')),`${f}: the title button didn't reach the title screen, or How to play is still on it`);
+    await p.click('.slot.empty[data-slot]',{timeout:3000}).catch(()=>{}); await p.waitForTimeout(400); ok(!!(await p.$('#cgo')),`${f}: an empty slot didn't open a new career`);
+    const slots=await p.evaluate(()=>Object.keys(localStorage).filter(k=>/slot\d$/.test(k)).length); ok(slots===1,`${f}: ${slots} saves after opening a new career and going no further (one expected)`);
+    ok(!errs.length,`${f}: page errors on the title paths: ${errs[0]}`); await ctx.close() }
   // a trophy the record says wasn't earned is taken back on load (Muse: Century at 64 career wins)
   { const ctx=await b.newContext(); const p=await ctx.newPage(); p.on('dialog',d=>d.dismiss());
     const url='file://'+path.resolve(DIST,'hockey-coach-pro.html'); await p.goto(url); await p.waitForTimeout(500); await p.click('#qstart'); await p.waitForTimeout(900);

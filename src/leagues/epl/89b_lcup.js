@@ -42,6 +42,8 @@ const LCUP_WEEKS={}; LCUP_ROUNDS.forEach((r,i)=>LCUP_WEEKS[r.week]=i);
 const LCUP_CLASH=(()=>{ const bad=[];
   LCUP_ROUNDS.forEach(r=>{ if(typeof CUP_WEEKS!=="undefined"&&CUP_WEEKS[r.week]!==undefined)bad.push(r.short+" on FA Cup week "+r.week) });
   return bad })();
+/* the round a club comes in at: the lower divisions in the first, the top flight in the second, its clubs in Europe in the third (Ian, 27 December 2026: Liverpool were told they were not in it) */
+function lcupWay(t){ return lcupTier(t)!==1?0:lcupInEurope(typeof U!=="undefined"?U:null).indexOf(t)>=0?2:1 }
 const lcupTier=t=>{ const c=DIVS[CONF[t]]; return c?c.tier:0 };
 function lcupTitle(i){ return "Carabao Cup "+LCUP_ROUNDS[i].name }
 const lcupElo=(sea,t)=>{ const e=sea&&sea.elo?sea.elo[t]:null; return (e==null)?1700:e };
