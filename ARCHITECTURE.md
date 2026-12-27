@@ -9402,3 +9402,17 @@ Everything under the "After round 179" headings above, and these. Drawing only: 
 Checks: `free-look` MATCH in all seven, 4 of 14 fail on the published hockey page; seven fast references MATCH; `three-d-cams` baseball and soccer.
 
 **The release** (engine 60, unchanged: nothing here moves a result). Pages from `72db92d8`, the same bytes the tests ran. Stamps match in all seven, `confirm-taps` 195, 28 phone screens read, the 87 reported cases in 561 s with `test/regressions-parts.js`: 5 of 11,313 fail, the known five (cases 9, 37, 48, 56, 66). No full tier: the engine did not change. Not checked: a real phone, a real trackpad, the free-throw and field-goal cameras.
+
+## Round 183 (27 December 2026, in progress): names that open, a goal that is solid, and two summer plans on engine 61
+
+- **Names** (all seven): a name in the news, on signing day, in a farewell, a talk, at the deadline, on draft night or in a "behind X" line opens his page. Names on signing day looked like links and did nothing. A name two men
+  share is linked only when the sentence says which club. `test/names-open.js` (real clicks), `tools/measure/plainnames.js` (what is still text). Left as text: football's kicker and punter, who have no page.
+- **Hockey's goal is solid**: about once a minute a skater went straight through the cage, usually with the puck, and set the net off. The spots men are sent to kept clear of it; the running layer with their momentum did not.
+  `m3Cage` turns his pace along it, `m3OutNet` and `m3Post` take a carried or loose puck round it, and only a puck in over the line between the posts moves the net. A puck in the net is nobody's, one behind it is not the goalie's:
+  the first try at that gave two goals of three to the nearest defender, and the puck came back out. `test/hk-cage.js`: 0 pictures with a man in a cage (34 before), three goals each 0.77 m in with the net moving.
+- **Snow**: the spray off a hard stop had never been drawn (it waited on `M3.rec`, which is off while the men are drawn). Now a shaded plume with a shadow, and a low fan in a turn over 7.4 m/s2. A puck over 13 m/s smears along the ice.
+  Basketball's ball has a spot on the floor. The middle of a baseball dugout always has men in it (1 close-up in 360 half-inning shots opened on nobody).
+- **Recaps**: pro football gave the interceptions twice in 72 of 179, now 0. Hockey after sixty minutes opens with who won it, or the score the shootout settled. Baseball's card between halves names the half that is starting.
+- **Engine 61, off** (`ENGINE_NOW` stays 60). Soccer's plan re-signs starters first against a bar set by the club itself: by the third summer the league's minutes kept go from PL 82, Championship 48, L1 31, L2 26 to about 88/69/63/65 and
+  82/66/60/57 per cent on two seeds (real, summer 2022: 87/69/65/57). College staff bid for men who will come: 2.2 signed a summer against the computer's 2.7 (was 0 in 10 programs of 10). It needs its own references and Ian's yes.
+- Screens move in the goldens where a name became a link. Results, rosters and history do not.

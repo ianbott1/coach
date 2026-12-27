@@ -2,11 +2,11 @@
 
 ## THE PLAN FOR THE NIGHT OF 26 DECEMBER 2026, 23:35 on: BODIES THAT TOUCH, AND A CAREER THAT REMEMBERS
 
-The plan is `docs/PLAN-2026-12-26-night.md`. Branch `after-179`, worktree `.claude/worktrees/match-3d`. Commit there; push nothing until `origin/main` is `8579a244` (round 180), then push the branch as each piece is done; never main.
+The plan is `docs/PLAN-2026-12-26-night.md`. Branch `after-179`, worktree `.claude/worktrees/match-3d`. Push the branch as each piece is done; never main.
 
-**Round 181 is LIVE** (27 December 2026, 08:22; `origin/main` = `f347dae8`, all eight pages compared with the tested ones). Work goes on branch `after-181` in the same worktree.
+**Round 182 is LIVE** (27 December 2026; `origin/main` = `23bec5cc`). Work goes on branch `after-182` in the same worktree.
 
-Next action: 2b of docs/FEEDBACK-2026-12-25-round177.md ("Next, in this order"): measure soccer's plan re-signing starters first, and the portal plan not all long shots; then items 6 to 9. Done in round 182, on `after-181`: the football trench, the cameras (flies kept in the picture, faces centred), and a way out of the stopped picture (Ian's report on round 181, 27 December). Left from the cameras: the free-throw camera loses the ball for up to 0.6 s, the field-goal camera has not been looked at, hockey's hanging scoreboard is in the High camera's way. Round 182 is live (engine 60; checked byte for byte, 27 December); work goes on `after-182`. The testers' note is `docs/TESTERS-round182.md`. New engine behaviour goes on 61.
+Next action: item 9 of docs/FEEDBACK-2026-12-25-round177.md (tight end and guards as positions, the EFL Trophy), then the blue flash leaving Replay and basketball's arms and gait from item 7. Round 183 so far is on `after-182`: names that open, hockey's solid goal, snow, recaps, and engine 61 (off) with the two summer plans. When tester reports on round 182 arrive, triage them first.
 
 ## (done) THE PLAN FOR THE NIGHT OF 25 DECEMBER 2026, 22:30 on: EVERY SPORT MOVES LIKE THE REAL ONE
 
