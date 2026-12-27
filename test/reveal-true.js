@@ -47,7 +47,7 @@ function one(sp){
     const P=walk('total')||walk('add');
     if(!P){ noPath++; return }
     const hv=(typeof A.halfReveal58==='function')?A.halfReveal58(g):null;
-    const sh=hv?hv[0]:g.hh, sa=hv?hv[1]:g.ah;
+    const sh=hv?hv.h:g.hh, sa=hv?hv.a:g.ah;   /* the card's own fields (99_app.js, halfReveal58); it read the pair this once was, and called every card undefined */
     seen++; if(!P.some(([x,y])=>x===sh&&y===sa)){ never++; if(miss.length<2)miss.push(`${sh}-${sa} shown, the game went ${P.map(x=>x.join('-')).join(' ')}`) }
   }));
   checks++;
