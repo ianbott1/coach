@@ -172,6 +172,7 @@ add("soccer moves like twenty real matches (browser)",['sc-real.js','dist/soccer
 add("basketball moves like ten real games (browser)",['bb-real.js','dist'],{fast:true,browser:true,timeout:1200000});
 add("basketball: a second shot goes on from where the ten are (browser)",['bb-second.js','dist'],{fast:true,browser:true,timeout:900000});
 add("basketball: a trip watched again is the same trip (browser)",['bb-rewatch.js','dist'],{fast:true,browser:true,timeout:900000});
+add("stop the match and walk round it, in all seven (browser)",['free-look.js','dist'],{fast:true,browser:true,timeout:900000});
 add("basketball: nobody is thrown across the court (browser)",['bb-jump.js','dist'],{fast:true,browser:true,timeout:900000});
 add("football takes the seconds the league's tracking says (both games, browser)",['fb-real.js','dist'],{fast:true,browser:true,timeout:900000}); add("football's men go no faster than men do (browser)",['fb-pace.js','dist'],{fast:true,browser:true,timeout:900000});
 add("hockey skates and stands as the real thing (browser)",['hk-real.js','dist'],{fast:true,browser:true,timeout:900000});
