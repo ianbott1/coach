@@ -1437,6 +1437,7 @@ if(typeof document!=="undefined"&&document.addEventListener)document.addEventLis
   leaveLive(); try{ window.scrollTo(0,0) }catch(e2){} playerSel={team:tm,name:p.n}; render(); try{ window.scrollTo(0,0) }catch(e2){} atTopNext(); });   // round 121: the team page (sportTacticsView); round 137: at the top before the draw as well as after
 function leaveLive(){ if(!live||live.done)return; live.leavePause=!live.paused; if(!live.paused)live.hlStop=true; live.paused=true; if(live.timer){clearTimeout(live.timer);live.timer=null} if(live.pb&&live.pb.frozen==null)live.pb.frozen=mNow()-live.pb.at;
   liveAway=true; if(view!=="team"&&view!=="stand"&&view!=="scores")view="team"; render(); try{ window.scrollTo(0,0) }catch(e){} }
+if(typeof document!=="undefined"&&document.addEventListener)document.addEventListener("keydown",e=>{ if((e.key==="Enter"||e.key===" ")&&e.target&&e.target.classList&&e.target.classList.contains("lsp")){ e.preventDefault(); e.target.click() } });
 /* round 152 (Ian, item 3: "leave the game and come back"). Leaving pauses the match, which is what the button
    promises ("The game waits, paused, until you come back"), but coming back only put the pages back: live.paused
    stayed true, the timer stayed cleared and the playback clock stayed frozen, so the match sat there. Measured at
@@ -4994,7 +4995,7 @@ function miniBarShow(){ try{ const m=document.getElementById("minibar"), top=doc
   m.classList.toggle("on",on) }catch(e){} }   /* round 140: once the score it copies is actually gone, not when 60% of it is. The old threshold (sb+60% of the row) left up to 40% of the real scoreboard showing UNDER an opaque fixed bar, which sliced the team names and clock through the middle: that is the "mini scoreboard cut by the panel's top edge" of round 138's phone read, measured at 390px with the bar 128px over a 151px scoreboard. With no sticky header above it (sb=0, which is the live screen) the strip now simply scrolls away as any row does. */
 function finalIntoView(){ try{ if(typeof live==="undefined"||!live||!live.done||live._seen)return; live._seen=true;
   const t=document.querySelector(".wtop"); if(t&&t.getBoundingClientRect().top<0)t.scrollIntoView({block:"start",behavior:"auto"}) }catch(e){} }
-function render(){ SHEETS={}; WATCHG={}; if(typeof M3!=="undefined")M3.endk=null; try{ return render0() }finally{ bindSheets(); bindWatchG(); fitBar(); miniBar(); try{ lgMount() }catch(e){} try{ wchMount() }catch(e){} try{ pvMount() }catch(e){ PVW.err=String(e&&e.stack||e) } try{ if(typeof bsDugMount==="function")bsDugMount() }catch(e){} try{ if(typeof iceMount==="function")iceMount() }catch(e){ hkIceTally.err=String(e&&e.stack||e) } try{ bkMount() }catch(e){ if(typeof BKP!=="undefined")BKP.err=String(e&&e.stack||e) } try{ stfMount() }catch(e){ if(typeof YOU_P!=="undefined")YOU_P.err=String(e&&e.stack||e) } try{ youMount() }catch(e){ if(typeof YOU_P!=="undefined")YOU_P.err=String(e&&e.stack||e) } finalIntoView(); if(typeof facePhotos==="function")facePhotos(); if(typeof m3EndMount==="function")try{ m3EndMount(); m3OneMount(); m3TitleMount() }catch(e){} } }
+function render(){ SHEETS={}; WATCHG={}; if(typeof M3!=="undefined")M3.endk=null; try{ return render0() }finally{ bindSheets(); bindWatchG(); fitBar(); miniBar(); try{ lgMount() }catch(e){} try{ wchMount(); wchBar() }catch(e){} try{ pvMount() }catch(e){ PVW.err=String(e&&e.stack||e) } try{ if(typeof bsDugMount==="function")bsDugMount() }catch(e){} try{ if(typeof iceMount==="function")iceMount() }catch(e){ hkIceTally.err=String(e&&e.stack||e) } try{ bkMount() }catch(e){ if(typeof BKP!=="undefined")BKP.err=String(e&&e.stack||e) } try{ stfMount() }catch(e){ if(typeof YOU_P!=="undefined")YOU_P.err=String(e&&e.stack||e) } try{ youMount() }catch(e){ if(typeof YOU_P!=="undefined")YOU_P.err=String(e&&e.stack||e) } finalIntoView(); if(typeof facePhotos==="function")facePhotos(); if(typeof m3EndMount==="function")try{ m3EndMount(); m3OneMount(); m3TitleMount() }catch(e){} } }
 function bindWatchG(){ try{ document.querySelectorAll("[data-watchg]").forEach(b=>b.onclick=(ev)=>{ if(ev&&ev.stopPropagation)ev.stopPropagation(); const x=WATCHG[b.dataset.watchg]; if(!x)return;
   const g=x[2]?x[0]:replayGame(x[0],x[1]); if(!g){ b.textContent="Can't replay this one"; b.disabled=true; return } startWatch(g); if(watch){ watch.step=x[1];
     /* round 137 (Ian: "a replay of another game should open on the key moments by default"). The game page's own
@@ -5759,6 +5760,11 @@ function helpPanel(){
     <div class="helpcard"><div class="cdesc">Your games play out score by score without
       revealing the final. You can skip to the result at any point, or rewatch afterwards
       from the result card.</div></div>
+    ${typeof staffReal==="function"?`<div class="grouphead">Pearl, the Bears and the Capybara</div>
+    <div class="setrow">${[["cast","Keep them"],["real","Take them out"]].map(([k,l])=>`<button class="setbtn" data-staffreal="${k}"
+      aria-pressed="${(staffReal()?"real":"cast")===k}">${l}</button>`).join("")}</div>
+    <div class="helpcard"><div class="cdesc">Take them out and they leave the touchline and the staff room, in this game: a working staff with names and
+      jobs gives you the same advice, said straight.</div></div>`:""}
     <div class="grouphead">Coach's notes</div>
     <div class="setrow">${[[true,"On"],[false,"Off"]].map(([v,l])=>`<button class="setbtn" data-guide="${v}" aria-pressed="${(S.guide===true)===v}">${l}</button>`).join("")}</div>
     <div class="fnote" style="padding:0 16px 8px">A short note the first time you meet each kind of call and screen.</div>
@@ -5796,12 +5802,7 @@ function helpPanel(){
       aria-pressed="${(S.advice==="full"?"full":"hints")===k}">${l}</button>`).join("")}</div>
     <div class="helpcard"><div class="cdesc">Hints only (the default): ${typeof staffNameOf==="function"?esc(staffNameOf("pearl")):"Pearl"} points at the number to watch and leaves the answer to you.
       Full: you hear what they see and what to do about it.</div></div>
-    ${typeof staffReal==="function"?`<div class="grouphead">Staff room</div>
-    <div class="setrow">${[["real","Realistic"],["cast","Characters"]].map(([k,l])=>`<button class="setbtn" data-staffreal="${k}"
-      aria-pressed="${(staffReal()?"real":"cast")===k}">${l}</button>`).join("")}</div>
-    <div class="helpcard"><div class="cdesc">Realistic: a working staff with names and jobs, who say it straight
-      (the default in the pro leagues). Characters: Pearl, the Bears and the rest of the cast (the default in college).
-      Only the voices change; the advice is the same.</div></div>`:""}
+    
     <div class="grouphead">Playback speed</div>
     <div class="setrow">${SPEEDS.map(s=>`<button class="setbtn" data-speed="${s[0]}"
       aria-pressed="${(S.watchSpeed||"normal")===s[0]}">${s[2]}</button>`).join("")}</div>

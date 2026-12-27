@@ -73,33 +73,33 @@ Your own ratings as a manager (32). Swaps with the bench (16). Challenges (44), 
 - [x] 14. Take out "Each one met is worth reputation: the next job, and the board's patience." that's AI slop
 - [ ] 15. In schedule if I click on a matchup date I'd like to go to a game preview that shows teams head-vs-head team and player stats, chances of winning, match preview etc
 - [ ] 16. Tapping a man to make changes and swap is good, but right now I only see how to swap with other starters. How to swap with suggested bench players? Like if you click on them suggested bench players could come up with their pictures and ratings
-- [ ] 17. How can I change to full game before the first game starts? Right now I have to wait for the game to get started
-- [ ] 18. Should we update the 2D photos from the Staff Room of the Bears, Pearl and the Capybara to 3D now that we have those?
+- [x] 17. How can I change to full game before the first game starts? Right now I have to wait for the game to get started **DONE: what you will watch is written beside the Play button in every game, and Change opens the choices there.**
+- [x] 18. Should we update the 2D photos from the Staff Room of the Bears, Pearl and the Capybara to 3D now that we have those? **DONE: the staff room shows the four of them in 3D, photographed out of the match.**
 - [ ] 19. Pearl and the Bears are still a bit too big, just a bit
 - [ ] 20. The commentary is more of a neutral voice rather than a commentators voice. Not sure if there is a fix for that. Also they are basically just giving descriptive commentary of the plays rather than the kind of exciting dynamic commentary actual commentators give. I understand that be possible
-- [ ] 21. When you see players listed just below the game engine you cannot currently click on them
+- [x] 21. When you see players listed just below the game engine you cannot currently click on them **DONE: every name under the picture, and baseball's batting order, pauses the match and opens his page.**
 - [ ] 22. Are in-game injuries a thing? They should be if not - it should show the player and then note their status (e.g. out, doubtful, questionable) - you could then have an injury updating from a female announcer or something in-game like in real life
-- [ ] 23. In the around the league scores can you show the teams' records in parentheses? If you think this is warranted. Or you might just show their place in the league standings for soccer
-- [ ] 24. Build a table as it stands with all the matches could be a good feature if it isn't too noisy or crowd things out too much
+- [x] 23. In the around the league scores can you show the teams' records in parentheses? If you think this is warranted. Or you might just show their place in the league standings for soccer **DONE: record beside each side; in soccer its place in the table.**
+- [x] 24. Build a table as it stands with all the matches could be a good feature if it isn't too noisy or crowd things out too much **DONE: "Table as it stands" opens under the scores, off until you ask for it, moving with the scores on show.**
 - [ ] 25. It would be cool if you could see player ratings in real time. Like right now when you show players it doesn't show everyone or all the stats and how they are performing
 - [ ] 26. I haven't seen anyone do a flip yet, either in-game or as a celebration
 - [ ] 27. I haven't seen any pre-game, half-time or post-game shows yet. It could be cool to show at half-time highlights from other games if that's not too hard or just have like an announcer comment on how other games are going. Of course the commentator voice would need to be good for this
 - [ ] 28. Are timeouts built into the game engine now? They should be if not. Teams should also manage the clock using timeouts as they do in real life
-- [ ] 29. When it says "___ wants a mentor" you can't even see the player's photo right now
-- [ ] 30. In "most to gain from him" under the coaches it shows 2D photos of the players still rather than 3D players
+- [x] 29. When it says "___ wants a mentor" you can't even see the player's photo right now **DONE: both men are pictured on the card.**
+- [x] 30. In "most to gain from him" under the coaches it shows 2D photos of the players still rather than 3D players **DONE: the photo gave up if the 3D side was not ready in the first moment; it waits now.**
 - [ ] 31. The crowd doesn't look very real in all the games - in particular i notice it in hockey where they don't look like real people just like stick drawings almost
 - [ ] 32. as a manager you should get your own attribute scores that are based on your performance and reputation (e.g. with players, with coaching staff, with management, with press) - similar to how football manager handles this and it should be able to increase or decrease over time
 - [ ] 33. Do goalie's currently come out of net or off the line as they sometimes do in hockey and soccer? That should be built in at appropriate times if not
-- [ ] 34. It looks weird when a manager has their hands in the exact same position as their coaches
-- [ ] 35. You should be able to remove Pearl, the Bears, Capybara if you would like (i like them but I imagine some players will want to just take them out)
+- [x] 34. It looks weird when a manager has their hands in the exact same position as their coaches **DONE: your coach never holds his arms as the coaches beside him do, and has a hand-to-chin stance of his own.**
+- [x] 35. You should be able to remove Pearl, the Bears, Capybara if you would like (i like them but I imagine some players will want to just take them out) **DONE: Help has "Pearl, the Bears and the Capybara: Keep them / Take them out".**
 - [x] 36. I don't think speed change is working in sports right now. I switched to very fast in several sports and it didn't seem to change the speed of the 3D footage
 
 ## Football
 
-- [ ] 37. Team page is too crowded with both offensive and defense, you should be able to toggle between them instead
-- [ ] 38. In the defensive book I don't see any visuals which would be helpful to see like for the offense
+- [x] 37. Team page is too crowded with both offensive and defense, you should be able to toggle between them instead **DONE: Offense and Defense buttons; each side has the whole pitch, its own bench and its own book.**
+- [x] 38. In the defensive book I don't see any visuals which would be helpful to see like for the offense **DONE: the fronts your book leans on are drawn, man to man or zone, and run when tapped.**
 - [ ] 39. In penalties the referees pronounce "offense" wrong - the pronounce it like the offended version rather than the attaching version
-- [ ] 40. add a sound effect for when someone is sacked or makes a big hit
+- [x] 40. add a sound effect for when someone is sacked or makes a big hit **DONE: pads, the crack of the helmets and the ground on sacks and big hits.**
 - [ ] 41. Add hurdles to the game
 - [ ] 42. Running backs still sometimes look like they are walking up to the line of scrimmage with the ball
 - [ ] 43. Do we have QB sneak as a play right now? How about hail mary? Those should be added for the relevant times if not
@@ -159,7 +159,7 @@ Your own ratings as a manager (32). Swaps with the bench (16). Challenges (44), 
 - [ ] 85. I feel like the right handed pitcher's neck still looks weird in their motion and they seem to be stepping slightly to the right rather than straight forward is that normal?
 - [ ] 86. Crowd should make some noise after a walk even if more muted
 - [x] 87. I hit several home runs but it seemed to skip the celebration and showing the players rounding the bases with the crowd cheering. Was very anti-climactic. I suppose i am the away team but there should still be some acknowledgement **DONE: round first, a cut, home from third to the men at the plate, both sides, at every speed and in the highlights. At Fast and Very fast later half innings were being cut to half a second (this branch only, never released); fixed, and match-speed now watches later stretches.**
-- [ ] 88. In the pitchers season stats that are showing in game showing ERA (and possibly WHIP) are more important than innings pitched
+- [x] 88. In the pitchers season stats that are showing in game showing ERA (and possibly WHIP) are more important than innings pitched **DONE: ERA first, then record and strikeouts.**
 - [ ] 89. It's hard to know the position of runners who are not in view on the bases and therefore whether they are going to make a single, double, triple or be waved in etc. Perhaps there's some way of showing that on the diamond even while showing the fielders? I think other games have this
 - [x] 90. Sometimes the balls seems to bounce higher over time after a hit rather than bouncing lower in accordance with physics **DONE: each part of a ball's way started its bounce again at full height, so off the wall it hopped as high as when it landed (5 of 70 balls). One bounce after another, each half the last.**
 - [ ] 91. The crowd noise after a while becomes very repetitive with a weird horn and voice sound effect in the background. I'd change this
@@ -167,3 +167,4 @@ Your own ratings as a manager (32). Swaps with the bench (16). Challenges (44), 
 ## Sent while building, 27 December
 
 - [x] "I don't really get the weird dots on the outfits either can we remove those" **DONE: the round badge is off every jacket, and the polo's buttons are its own color.**
+- [x] "Can you make the capybara look more cute and like the capybara in these photos. The apprehensiveness comes more from the hands and not the expression" **DONE: rebuilt from the photographs: cream fur, flat dark nose with the stitched line, amber eyes, no eyebrows, clipboard or shirt; the paws rub together and go up to his mouth when it is close.**

@@ -205,7 +205,7 @@ function bsLineupHTML(){ try{
     if(!nm)continue;
     const r=RW[tm+"|"+nm], day=r&&(r.ab||r.bb)?HL_SPORT.bsBatDay(r):"";
     const tag=i===at?"At the plate":i===(at+1)%9?"On deck":i===(at+2)%9?"In the hole":"";
-    rows.push(`<div class="lurow${i===at?" at":""}"><span class="lun">${i+1}</span><span class="luman">${esc(surname(nm))}</span>`
+    rows.push(`<div class="lurow${i===at?" at":""}"><span class="lun">${i+1}</span><span class="luman lsp" data-lsp="${esc(tm)}|${esc(surname(nm))}" data-lsn="${esc(nm)}" role="button" tabindex="0">${esc(surname(nm))}</span>`
       +(tag?`<span class="lutag">${tag}</span>`:"")+(day?`<span class="luday">${esc(day)}</span>`:"")+`</div>`) }
   if(rows.length<9)return "";
   return `<div class="grouphead">Batting order &middot; ${esc(tm)}</div><div class="lineup">${rows.join("")}</div>`;

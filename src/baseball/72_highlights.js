@@ -97,9 +97,9 @@ const HL_SPORT=(function(){
     return `${(h/ab).toFixed(3).replace(/^0/,"")} \u00b7 ${((bl&&bl.hr)||0)+((r&&r.hr)||0)} HR \u00b7 ${((bl&&bl.rbi)||0)+((r&&r.rbi)||0)} RBI` };
   const bsSeasonPit=(pl,r,closer)=>{ const o=((pl&&pl.ip)||0)+((r&&r.outs)||0), k=((pl&&pl.k)||0)+((r&&r.k)||0);
     if(!o&&!k)return "No innings yet this season";
-    const era=(pl&&pl.ip)?`${(pl.er*27/pl.ip).toFixed(2)} ERA \u00b7 `:"";
+    const era=(pl&&pl.ip)?`${(pl.er*27/pl.ip).toFixed(2)} ERA \u00b7 `:"";   /* what he gives up, not how long he has pitched (Ian, 88) */
     return closer?`${(pl&&pl.sv)||0} SV \u00b7 ${era}${k} K`
-                 :`${era}${(pl&&pl.w)||0}-${(pl&&pl.l)||0} \u00b7 ${Math.floor(o/3)}.${o%3} IP \u00b7 ${k} K` };
+                 :`${era}${(pl&&pl.w)||0}-${(pl&&pl.l)||0} \u00b7 ${k} K${era?"":` \u00b7 ${Math.floor(o/3)}.${o%3} IP`}` };
   const bsPitDay=r=>r&&(r.outs||r.h||r.bb)?bsPitLine(r):"just in";
   function mk(L,e,d){
     const g=L.g, fieldEv=e.k==="dp"||e.k==="kk"||e.k==="cs", bat=e.k==="end"?e.bat:fieldEv?(e.side==="home"?"away":"home"):e.side, tm=bat==="home"?g.home:g.away, u=e.u||0;

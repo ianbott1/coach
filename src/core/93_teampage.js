@@ -8,7 +8,8 @@ let tpPick=null;
    one. In Make changes, tapping a man picks him up and tapping a second exchanges the two, through swapRoles,
    which has recorded and replayed a two-slot exchange since round 82 (baseball's staff), so a reload replays every
    change at the step it was made. Tap the same man twice to put him back down. */
-let tpMode="open", tpSwap=null;
+let tpMode="open", tpSwap=null, tpSide="off";   /* football shows one side of the ball at a time (Ian, 27 December, 37) */
+const TP_HALF={off:{WR:[50,15],WR2:[77,15],OT:[50,37],QB:[50,61],RB:[50,86]},def:{S:[50,13],CB:[50,34],LB:[50,56],EDGE:[50,83],DT:[50,83]}}, TP_HGAP={S:34,CB:82,LB:27,EDGE:70,DT:23,OT:19};
 function tpKind(){ const p=POS.map(x=>x.p); return p.includes("QB")?"fb":p.includes("PG")?"bb":p.includes("LW")?"hk":p.includes("SS")?"bs":null }
 const TP_AT={
   fb:{S:[50,9],CB:[50,17],LB:[50,25],EDGE:[50,38],DT:[50,38],OT:[48,55],WR:[9,47],WR2:[82,55],QB:[50,67],RB:[50,82]},
@@ -18,11 +19,11 @@ const TP_AT={
 };
 /* how far apart men who share a job stand: corners wide, the edge rushers outside the tackles */
 const TP_GAP={S:24,CB:82,LB:21,EDGE:54,DT:18,OT:12};
-const TP_NOTE={fb:"Offense below the line, defense above it.",bb:"Your five, attacking the basket at the top.",hk:"The first line and the top pair, the goalie behind them.",bs:"The nine in the field, tonight's starter on the mound."};
+const TP_NOTE={fb:"One side of the ball at a time. The dashed line is where the ball is snapped.",bb:"Your five, attacking the basket at the top.",hk:"The first line and the top pair, the goalie behind them.",bs:"The nine in the field, tonight's starter on the mound."};
 function teamPageView(){ const my=S.myTeam, R=(SEA.roster&&SEA.roster[my])||[], kind=tpKind(), back=`<button class="skip small" data-tpback="1">&larr; Back</button>`;
   if(!kind||!R.length)return back+`<p class="fnote">No team page for this game.</p>`;
   const hurt={}; try{ SEA.talent.active(my).forEach(e=>hurt[e.idx]=e) }catch(e){}
-  const ink=teamColor(my), sn=n=>esc(String(n||"").split(" ").slice(-1)[0]), AT=TP_AT[kind], playing=typeof live!=="undefined"&&live&&!live.done;
+  const ink=teamColor(my), sn=n=>esc(String(n||"").split(" ").slice(-1)[0]), half=kind==="fb"?TP_HALF[tpSide]:null, AT=half||TP_AT[kind], GP=half?TP_HGAP:TP_GAP, other=q=>!!half&&!AT[(POS[q]||{}).p]&&!!TP_AT.fb[(POS[q]||{}).p], playing=typeof live!=="undefined"&&live&&!live.done;
   /* lab: round 151. A man is drawn at his ROSTER place now, not at a POS index, because the eleven holds the
      second receiver and the third backer (places 13, 27 and the like), and POS[13] does not exist: the page threw
      "Cannot read properties of undefined (reading 'p')" on both football games and drew nothing at all. The
@@ -50,17 +51,17 @@ function teamPageView(){ const my=S.myTeam, R=(SEA.roster&&SEA.roster[my])||[], 
     if(XI&&XI.men&&XI.men.length){
       const at={}, spread=11;
       XI.men.forEach(m=>{ const lab=m.lab||((POS[m.u]||{}).p)||"", a=AT[lab]||AT[(POS[m.u]||{}).p]; if(!a)return;
-        const lb=AT[lab]?lab:(POS[m.u]||{}).p, key=kind==="fb"?lb:a[0]+","+a[1]; (at[key]=at[key]||{a:a,gap:kind==="fb"&&TP_GAP[lb]||spread,men:[]}).men.push(m) });
+        const lb=AT[lab]?lab:(POS[m.u]||{}).p, key=kind==="fb"?lb:a[0]+","+a[1]; (at[key]=at[key]||{a:a,gap:kind==="fb"&&GP[lb]||spread,men:[]}).men.push(m) });
       Object.keys(at).forEach(k=>{ const g=at[k], n=g.men.length; if(kind==="fb"&&n===5){ const c=g.men.findIndex(m=>m.lab==="C"||m.j==null); if(c>=0)g.men.splice(2,0,g.men.splice(c,1)[0]) } /* the center in the middle of the line */
-        g.men.forEach((m,q)=>{ const dx=n>1?(q-(n-1)/2)*(n>3&&g.gap>spread+1?Math.min(g.gap,60/(n-1)):g.gap):0, wide=kind==="fb"&&g.a===AT.WR&&n>1, x=wide?(q===1?94:q===0?6:18):Math.max(3,Math.min(97,g.a[0]+dx)); /* receivers line up on both sides of the field, the third one in the slot */
+        g.men.forEach((m,q)=>{ const dx=n>1?(q-(n-1)/2)*(n>3&&g.gap>spread+1?Math.min(g.gap,(half?76:60)/(n-1)):g.gap):0, wide=kind==="fb"&&g.a===AT.WR&&n>1, x=wide?(q===1?93:q===0?7:half?23:18):Math.max(3,Math.min(97,g.a[0]+dx)); /* receivers line up on both sides of the field, the third one in the slot */
           on.push(m.j==null?specMan(m,x,g.a[1]):man(m.j,x,g.a[1],m.lab)) }) });
       const used=new Set(XI.men.map(m=>m.j).filter(j=>j!=null));
-      POS.forEach((P,q)=>{ if(!used.has(q)&&!AT[P.p])off.push(q) });
+      POS.forEach((P,q)=>{ if(!used.has(q)&&!AT[P.p]&&!other(q))off.push(q) });
     }
-    else POS.forEach((P,q)=>{ const a=AT[P.p]; if(a)on.push(man(q,a[0],a[1])); else off.push(q) });
+    else POS.forEach((P,q)=>{ const a=AT[P.p]; if(a)on.push(man(q,a[0],a[1])); else if(!other(q))off.push(q) });
   /* the bench: each starter's own backup, so there is somebody to bring on. BK is the roster's own backup slot. */
   const benchOf=[]; try{ if(typeof BK==="function"){ const seen={}; const onIt=new Set(XI&&XI.men?XI.men.map(m=>m.j).filter(j=>j!=null):[]);
-    (XI&&XI.men?XI.men.map(m=>m.j):POS.map((P,q)=>AT[P.p]?q:null)).forEach(j=>{ if(j==null)return; let k=BK(j); while(R[k]&&onIt.has(k))k=BK(k); /* a man already in the eleven is not on the bench too (football's linemen, second receiver and third backer were drawn twice): the next one behind him is */
+    (XI&&XI.men?XI.men.map(m=>m.j):POS.map((P,q)=>AT[P.p]?q:null)).forEach(j=>{ if(j==null||other(j%POS.length))return; let k=BK(j); while(R[k]&&onIt.has(k))k=BK(k); /* a man already in the eleven is not on the bench too (football's linemen, second receiver and third backer were drawn twice): the next one behind him is */
       if(k!=null&&R[k]&&!seen[k]){ seen[k]=1; benchOf.push({j:k,fr:j}) } }) } }catch(e){}
   const benchRow=benchOf.length?`<div class="grouphead">On the bench</div>`
     +`<div class="fnote">${tpMode==="swap"?"Tap a man here to send him on for whoever you picked up.":"Tap a man to open his page."}</div>`
@@ -106,8 +107,8 @@ function teamPageView(){ const my=S.myTeam, R=(SEA.roster&&SEA.roster[my])||[], 
     const row=(p,lab,bi)=>p?`<div class="prow2">${typeof faceSVG==="function"?faceSVG(p.n,ink,34,p.age):""}<div class="pmain"><div class="pname">${plLink(my,p.n)}${hurt[bi]?` <span class="outtag">OUT ${typeof outFor==="function"?outFor(hurt[bi].w,my):""}</span>`:` <span class="${lab==="STARTER"?"startag":"psub"}">${lab}</span>`}</div><div class="psub">${p.age} &middot; ${p.pot>p.r?"ceiling "+p.pot:"at ceiling"}</div></div><span class="prate">${p.r}</span></div>${line(p)}`:"";
     det=`<div class="depth"><div class="dpos">${esc(((POS[i%POS.length]||{}).p)||"")}</div><div class="dbody">${row(s,"STARTER",i)}${row(b,b&&s?(s.r-b.r>0?(s.r-b.r)+" behind":"even"):"",typeof BK==="function"?BK(i):-1)}
       ${b?(playing?`<div class="fnote">Changes wait until your game is over.</div>`:`<button class="promo" data-promo="${i}">Start ${esc(b.n)} over ${esc(s.n)}</button>`):""}</div></div>` }
-  return `${back}<div class="dateline"><h2>Team page</h2><span>${esc(my)}</span></div><div class="fnote">${TP_NOTE[kind]}</div>
-    ${modeRow}<div class="tppitch tp-${kind}">${on.join("")}</div>${benchRow}${tpMode==="swap"?"":det}${offRow}${tac}${axes}${typeof sportTacMore==="function"?sportTacMore():""}` }
+  return `<div class="tppage">${back}<div class="dateline"><h2>Team page</h2><span>${esc(my)}</span></div><div class="fnote">${TP_NOTE[kind]}</div>
+    ${half?`<div class="setrow tpside" role="group" aria-label="Side of the ball">${[["off","Offense"],["def","Defense"]].map(([k,l])=>`<button class="skip small${tpSide===k?" on":""}" data-tpside="${k}" aria-pressed="${tpSide===k}">${l}</button>`).join("")}</div>`:""}${modeRow}<div class="tppitch tp-${kind}${half?" tp-"+tpSide:""}">${on.join("")}</div>${benchRow}${tpMode==="swap"?"":det}${offRow}${tac}${axes}${typeof sportTacMore==="function"?sportTacMore(half?tpSide:null):""}</div>` }
 function teamPageBind(){ if(typeof document==="undefined")return; if(typeof sportTacMoreBind==="function")sportTacMoreBind();
   /* round 152 (Ian, item 3: "easy to access that page or leave the game and come back"). Back used to clear the
      page and render, leaving a parked match parked: you landed on the team page and had to find "Back to the game"
@@ -134,6 +135,7 @@ function teamPageBind(){ if(typeof document==="undefined")return; if(typeof spor
      the promote action (93_people), so nothing the compare panel did is lost. The panel stays on the chevron,
      for handing the job over without leaving the field. tacticsOpen must be cleared or the team page outranks
      the player page in the render chain (99_app's <main>). */
+  document.querySelectorAll("[data-tpside]").forEach(b=>b.onclick=()=>{ tpSide=b.dataset.tpside==="def"?"def":"off"; tpPick=null; render(); const n=document.querySelector(`[data-tpside="${tpSide}"]`); if(n)n.focus({preventScroll:true}) });
   document.querySelectorAll("[data-tpmode]").forEach(b=>b.onclick=()=>{ tpMode=b.dataset.tpmode==="swap"?"swap":"open"; tpSwap=null; tpPick=null; render() });
   document.querySelectorAll("[data-tpon]").forEach(b=>b.onclick=()=>{ const i=+b.dataset.tpon, R=(SEA.roster&&SEA.roster[S.myTeam])||[], p=R[i];
     /* making changes: pick a man up, then tap the man he swaps with. Never while a game is on, which is the rule

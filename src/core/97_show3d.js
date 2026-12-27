@@ -16,7 +16,8 @@ function m3ExtPose(q,A,arm,s,T,slow){ if(q.ring&&typeof m3RingPose==="function"&
   else if(q.pose==="drop"){ A.lean=0.62; A.cr=0.28; A.face=q.pu; arm("R",[0.5,0.04,0.55],1); arm("L",[-0.12,-0.2,0.95],1) }
   else if(q.pose==="td"){ arm("L",[0.05,-0.2,2.1],1); arm("R",[0.05,0.2,2.1],1) }
   else if(q.pose==="point"){ A.face=q.pu; arm("R",[0.62,0.05,1.42],1) }
-  else if(q.pose==="stand"&&!up){ if(q.lift)A.jump=q.lift; const c=(T*0.11+(s.h%37)/37)%1, m=c<0.55?v:(v+2)%5; if(m===0||m===3){ arm("L",[0.17,0.05,1.12],slow); arm("R",[0.235,-0.05,1.09],slow); A.fold=slow } else if(m===1){ arm("L",[-0.02,-0.27,0.98],slow); arm("R",[-0.02,0.27,0.98],slow); } else if(m===2&&q.boss){ const b=Math.sin(T*3.1+s.h); arm("R",[0.55,0.1,1.35+0.12*b],slow); arm("L",[0.12,-0.24,0.95],slow) } } }
+  else if(q.pose==="stand"&&!up){ if(q.lift)A.jump=q.lift; const c=(T*0.11+(s.h%37)/37)%1, m=q.boss?(c<0.45?1:c<0.75?2:4):c<0.55?v:(v+2)%5; if(m===0||m===3){ arm("L",[0.17,0.05,1.12],slow); arm("R",[0.235,-0.05,1.09],slow); A.fold=slow } else if(m===1){ arm("L",[-0.02,-0.27,0.98],slow); arm("R",[-0.02,0.27,0.98],slow); } else if(m===4&&q.boss){ /* one hand to his chin, the other under the elbow: the manager's own way of standing (Ian, 34) */ arm("L",[0.2,0.06,1.08],slow); arm("R",[0.17,0.03,1.5],slow); A.hy=(A.hy||0)+Math.sin(T*0.4+s.h)*0.12 }
+    else if(m===2&&q.boss){ const b=Math.sin(T*3.1+s.h); arm("R",[0.55,0.1,1.35+0.12*b],slow); arm("L",[0.12,-0.24,0.95],slow) } } }
 /* the officials' hands. One set of signals for every sport, each a keyed movement in seconds from when it began: the football
    referee's calls, the basketball referee's, the plate umpire's. `d` is the side he points to (his left or right). */
 function m3Sig(g,A,arm,T){ const t=g.t, k=g.k, on=m3Bump(t,g.t0||0,(g.t0||0)+0.28,g.t1||3,(g.t1||3)+0.35), b=Math.sin(T*9);
@@ -107,7 +108,7 @@ function m3Hear(w,T,bl,SF,RP){ if(typeof audio!=="function"||typeof document!=="
       else if(e.kind==="get"){ if(K==="hockey")hit(1700,2,0.05,30); else if(K==="football"||K==="baseball")hit(K==="baseball"?900:420,1.2,0.09,60) }
       else if((e.kind==="checked"||e.kind==="checkf")&&e.wb){ /* the boards boom and the glass rattles */ hit(95,0.8,0.62,260,"lowpass"); hit(420,1.6,0.2,180); hit(2600,3,0.07,420); hit(5200,2,0.03,300) }
       else if(e.kind==="check"){ hit(170,0.7,0.36,150,"lowpass"); hit(900,0.9,0.12,220); hit(3100,1.2,0.03,260) }
-      else if(e.kind==="tackle"&&K==="football"){ const bg=e.big; hit(bg?150:210,0.7,bg?0.62:0.34,bg?220:140,"lowpass"); hit(1200,1.4,bg?0.2:0.07,bg?80:50); if(bg&&typeof crowd==="function")crowd(ac,{f:620,q:0.9,peak:0.13,up:0.12,down:0.9}) }
+      else if(e.kind==="tackle"&&K==="football"){ const sk=!!(SF.hint&&SF.hint.sk), bg=e.big||sk; if(bg){ /* pads, then the crack of the helmets, and the ground under them (Ian, 40) */ hit(64,0.9,0.7,300,"lowpass"); hit(2100,2.6,0.34,55); hit(3900,3,0.12,30); tone(ac,{f:92,glide:44,dur:0.2,peak:0.22}) } hit(bg?150:210,0.7,bg?0.62:0.34,bg?220:140,"lowpass"); hit(1200,1.4,bg?0.2:0.07,bg?80:50); if(bg&&typeof crowd==="function")crowd(ac,{f:620,q:0.9,peak:0.13,up:0.12,down:0.9}) }
       else if(e.kind==="fall"&&!RP)[0,1].forEach(i=>tone(ac,{f:2650+i*90,type:"sine",at:0.28,dur:0.24,peak:0.02,vib:32})) });
     if(K==="basketball"&&!RP&&Math.random()<dt0*1.5&&bl)tone(ac,{f:2300+Math.random()*900,glide:1700+Math.random()*700,dur:0.07+Math.random()*0.05,peak:0.012,type:"triangle"});
     const P=M3X.pb; if(bl&&P&&P.k===SF.key&&T>P.T&&T-P.T<0.2){ const D=T-P.T, vy=(bl[1]-P.y)/D, vz=(bl[2]-P.z)/D; if(P.vy<-1.6&&vy>0.6&&bl[1]<0.8){ if(K==="basketball"){ tone(ac,{f:118,glide:74,dur:0.075,peak:0.1}); hit(500,1,0.035,30) } else if(K==="soccer")tone(ac,{f:95,glide:60,dur:0.05,peak:0.04}) }

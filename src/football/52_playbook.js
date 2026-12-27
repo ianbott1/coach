@@ -79,6 +79,11 @@ const FB_BOOKS={
     two:{l:"Two deep",w:[2,1,3,3,0,12,0],z:0.85,d:"Two safeties back, corners up, zones in front of them."}}}};
 /* from engine 59.5 a book is a trade as well as a look, in the same units and read by the same code as the three axes (14_tactics.js) */
 function fbBookTrade(sea,team){ if(typeof ENGINE_V==="undefined"||ENGINE_V<59.5)return null; const O=FB_BOOKS.book.opts[fbBookOf(sea,team).book]; return O&&O.to!=null?O:null }
+/* where the eleven stand in each front, over the usual spots z: [yards off the ball, how far across]. The match (72_highlights.js) and the cards on the team page (76_playbook.js) both read it */
+function fbFrontAt(d,z,lean,slot,wk){ if(d==="4-3"){ z[4][1]=0.39+lean; z[6][1]=0.61+lean } else if(d==="3-4"){ z[0]=[1,0.44]; z[1]=[1,0.5]; z[2]=[1,0.56]; z[3]=[1,0.635]; z[4]=[1.3,0.365]; z[5]=[4.4,0.46+lean]; z[6]=[4.4,0.55+lean] }
+  else if(d==="nickel"){ z[6]=[4.6,slot[1]]; z[4][1]=0.44; z[5][1]=0.56 } else if(d==="dime"){ z[6]=[4.8,slot[1]]; z[4]=wk?[6,wk[1]]:[6,0.4]; z[5][1]=0.5 }
+  else if(d==="bear front"){ z[0]=[1,0.45]; z[1]=[1,0.5]; z[2]=[1,0.55]; z[3]=[1,0.62]; z[4]=[1.2,0.38]; z[5]=[3.6,0.47]; z[6]=[3.6,0.56] } else if(d==="cover 2 shell"){ z[7][0]=4.6; z[8][0]=4.6; z[9]=[14,0.27]; z[10]=[14,0.73] } else if(d==="single-high"){ z[9]=[15,0.5]; z[10]=[6.2,0.64] }
+  return z }
 const FB_BOOKC=new Map();
 /* a club's book. No key: the one drawn from its name (round 121), which is what every club had before there was a choice */
 function fbBook(tm,key){ const id=(key||"own")+"|"+tm; if(FB_BOOKC.has(id))return FB_BOOKC.get(id); const O=key&&FB_BOOKS.book.opts[key], h=k=>strHash("book|"+tm+"|"+k)>>>0;

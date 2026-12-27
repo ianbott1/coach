@@ -492,7 +492,8 @@ function talkHTML(my){
   if(!SEA||!SEA.ppl||my!==S.myTeam||isHotSeat())return "";
   const P=SEA.ppl, T=P.pend, said=P.said;
   if(T&&!T.done){ const x=talkText(T); if(!x.h)return "";
-    return `<div class="attn talk"><div class="attnmain"><div class="fname">${x.h}</div><div class="cdesc">${x.b}</div></div>
+    const pic=[T.n,T.n2].map(n=>{ const A=n?talkWho(n):null; return A&&A.p&&typeof faceSVG==="function"?faceSVG(A.p.n,teamColor(my),46,A.p.age||A.p.c):"" }).join("");   /* the men it is about, in pictures (Ian, 29) */
+    return `<div class="attn talk">${pic?`<div class="talkpics">${pic}</div>`:""}<div class="attnmain"><div class="fname">${x.h}</div><div class="cdesc">${x.b}</div></div>
       <div class="attnbtns">${talkOpts(T).map(([a,l])=>`<button class="attnbtn" data-talk="${a}">${esc(l)}</button>`).join("")}</div></div>
       <div class="fnote talknote">Play on and your assistant has a quiet word instead.</div>`+talkStaff(T) }
   if(said&&said.st===SEA.step)return `<div class="note talkdone ${said.tone||""}">${esc(said.l)}</div>`;
@@ -573,7 +574,7 @@ function staffPerson(who){
   return {n:F[h%F.length]+" "+L[(h>>>8)%L.length],role:(STAFF_ROLES[sp]||STAFF_ROLES.football)[who]||"Assistant"} }
 function staffNameOf(who){ if(!staffReal())return STAFF[who]?STAFF[who].name:who; const x=staffPerson(who); return x.n+", "+x.role.toLowerCase() }
 function staffFaceOf(who){
-  if(!staffReal())return staffFace(who);
+  if(!staffReal())return typeof STAFF_PIC!=="undefined"&&STAFF_PIC[who]?`<img class="castpic" src="${STAFF_PIC[who]}" alt="">`:staffFace(who);
   const x=staffPerson(who), ini=x.n.split(" ").map(w=>w[0]).join(""), col={bears:"#C9A173",pearl:"#E8C494",capy:"#9BA7B4"}[who]||"#9BA7B4";
   return `<svg viewBox="0 0 40 40" class="face" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="${col}"/><text x="20" y="25" text-anchor="middle" font-size="13" font-family="system-ui,sans-serif" font-weight="700" fill="#14171F">${esc(ini)}</text></svg>` }
 const STAFF_WHIMSY=/\bbears?\b|mascot|woof|squirrel|treat bag|capybara|chocolate cake|cookies and cream|tail going|spin in a circle|is it dinner|can we go outside|\bBALL\b|someone's at the door/i;

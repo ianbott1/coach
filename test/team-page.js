@@ -9,7 +9,10 @@ const GAMES=['football-coach','football-coach-pro','basketball-coach','basketbal
     await p.goto('file://'+path.resolve(process.env.DIST||path.join(__dirname,'..','dist'),f+'.html')); await p.waitForTimeout(500); await p.click('#qstart'); await p.waitForTimeout(700);
     await p.evaluate(()=>{ S.guide=false; view='team'; teamTab='roster'; render() }); await p.waitForTimeout(200);
     const btn=await p.$('[data-tactics]'); ok(!!btn,`${f}: the roster offers the team page`); if(!btn)continue; await btn.click(); await p.waitForTimeout(200);
-    const ids=await p.$$eval('[data-tpon]',a=>a.map(x=>+x.dataset.tpon)), nPos=await p.evaluate(()=>POS.length);
+    let ids=await p.$$eval('[data-tpon]',a=>a.map(x=>+x.dataset.tpon));
+    /* 27 December: football shows one side of the ball at a time, so the eleven and the eleven are read off the two */
+    if(/football/.test(f)){ const one=ids; await p.click('[data-tpside="def"]'); await p.waitForTimeout(150); const two=await p.$$eval('[data-tpon]',a=>a.map(x=>+x.dataset.tpon)); const side=async()=>p.$$eval('.tppitch .tacman',a=>a.length); const nd=await side(); await p.click('[data-tpside="off"]'); await p.waitForTimeout(150); const no=await side(); ok(no===11&&nd===11,`${f}: eleven a side (${no} and ${nd})`); ids=[...new Set(one.concat(two))] }
+    const nPos=await p.evaluate(()=>POS.length);
     const st=ids.filter(i=>i<nPos); ok(st.length===nPos&&new Set(ids).size===ids.length,`${f}: every starter on it once (${st.length} of ${nPos}, ${ids.length-st.length} on the bench)`);
     const before=await p.evaluate(()=>{ const R=SEA.roster[S.myTeam]; return [R[0].n,R[BK(0)].n] });
     /* round 151: a tap opens his page; under Make changes the first tap picks him up and the second is the man he swaps with */
