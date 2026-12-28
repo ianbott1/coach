@@ -89,7 +89,7 @@ Your own ratings as a manager (32). Swaps with the bench (16). Challenges (44), 
 - [x] 30. In "most to gain from him" under the coaches it shows 2D photos of the players still rather than 3D players **DONE: the photo gave up if the 3D side was not ready in the first moment; it waits now.**
 - [x] 31. The crowd doesn't look very real in all the games - in particular i notice it in hockey where they don't look like real people just like stick drawings almost. DONE: he was right about the sticks: on a busy or slower machine the stands fell back to drawn shapes. Photographed people stay on now at every quality (sixteen of them, eight poses, their own clothes, phones, drinks and scarves); 24 and 28 ms a frame against 23 and 29 before
 - [ ] 32. as a manager you should get your own attribute scores that are based on your performance and reputation (e.g. with players, with coaching staff, with management, with press) - similar to how football manager handles this and it should be able to increase or decrease over time
-- [ ] 33. Do goalie's currently come out of net or off the line as they sometimes do in hockey and soccer? That should be built in at appropriate times if not
+- [~] 33. Do goalie's currently come out of net or off the line as they sometimes do in hockey and soccer? That should be built in at appropriate times if not **DONE for the line: he comes out to a shooter (1.55 m) and far out when play is away; before he stood half a metre off at every distance. Soccer keepers already came 20 m out. Not yet: a hockey goalie behind his net to stop a dumped puck.**
 - [x] 34. It looks weird when a manager has their hands in the exact same position as their coaches **DONE: your coach never holds his arms as the coaches beside him do, and has a hand-to-chin stance of his own.**
 - [x] 35. You should be able to remove Pearl, the Bears, Capybara if you would like (i like them but I imagine some players will want to just take them out) **DONE: Help has "Pearl, the Bears and the Capybara: Keep them / Take them out".**
 - [x] 36. I don't think speed change is working in sports right now. I switched to very fast in several sports and it didn't seem to change the speed of the 3D footage
@@ -133,9 +133,9 @@ Your own ratings as a manager (32). Swaps with the bench (16). Challenges (44), 
 ## Hockey
 
 - [x] 67. The crowd should cheer more when there's a goal especially if the home team. Maybe there is some groaning if away team scores. DONE: measured, a goal used to be over in a second and lifted a loud ground by 3 dB; now about 11 dB over it for three seconds, a groan when the visitors score, and their own corner cheers
-- [ ] 68. Is the slapshot built into the games yet? It should be if not
+- [x] 68. Is the slapshot built into the games yet? It should be if not **DONE: it was not. Wind-up, hip turn, 38 m/s and a louder crack, 2 to 5 a match (a real game has more).**
 - [x] 69. Sometimes it says "___ go to the power play but I'm not sure I actually saw the foul on the engine **DONE: there was no foul to see, the man sent off was 9 to 17 metres from the puck. He now goes to the man with it and hooks, trips or hits him, he goes down, and then the whistle.**
-- [ ] 70. Does anyone skate around the back of the net and try to wrap a goal in the other side right now? Because that is something people try to do in in hockey
+- [x] 70. Does anyone skate around the back of the net and try to wrap a goal in the other side right now? Because that is something people try to do in in hockey **DONE: nobody did. One or two a match now.**
 
 ## Soccer
 
@@ -147,11 +147,11 @@ Your own ratings as a manager (32). Swaps with the bench (16). Challenges (44), 
 - [x] 76. Crowd should make noise when there is a foul particularly against a home player like "ooh" or whatever is appropriate. Crowd should cheer or boo more at appropriate times. DONE: "ooh" when a home man is fouled, a boo at a card, a penalty or a flag against them; seven sports, 32 kinds of moment
 - [x] 77. It flashed to "Ian, manager" but did not actually show me **DONE: at Very fast the manager's shot lasted two thirds of a second; it is left out at that speed, and nobody stands in front of him at the others.**
 - [ ] 78. You should see managers reactions to things at times, like if they are heated or yelling at the refs for example
-- [ ] 79. There are times where goals are scored and it looks like players are in an offside position
+- [~] 79. There are times where goals are scored and it looks like players are in an offside position **DONE for play: forwards hold the line until the ball is played (two metres or more offside in 0.7% of pictures, 8.2% before; passes to an offside man 0 of 433, 8 of 463 before). The four goals I could check were onside both ways, so say if you see one again.**
 - [x] 80. I just watched a penalty appear out of nowhere, no one was near the ball **DONE: the foul, the referee pointing, the ball put on the spot, a close-up, the run-up.**
 - [x] 81. Sometimes the scene randomly cuts rather than playing continuously. This happens quite often and needs to be fixed
 - [x] 82. I switched to very fast but it doesn't seem like the pace changed to me
-- [ ] 83. In the one game i watched teams hit the post four times. Is the ball hitting the post too much?
+- [x] 83. In the one game i watched teams hit the post four times. Is the ball hitting the post too much? **DONE: yes, 3.4 times a match; 0.8 now, about the real rate. Clearances off the line 3.0 to 0.5.**
 - [x] 84. I don't think i'm hearing any commentary for soccer? (DONE: he went silent at Fast and Very fast in every sport; in 3D he now calls the shots, saves, scores and cards)
 
 ## Baseball

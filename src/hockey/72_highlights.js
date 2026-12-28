@@ -15,8 +15,8 @@ const HL_SPORT=(function(){
     trail:[[[0.4,0.62],[0.69,0.2],[0.765,0.6]],0,0,"rush"], behind:[[[0.7,0.76],[0.945,0.84],[0.965,0.5],[0.865,0.45]],0,0,"cycle"], wrap:[[[0.72,0.8],[0.95,0.72],[0.968,0.46],[0.9,0.35]],2,0,"cycle"], walk:[[[0.69,0.7],[0.925,0.87],[0.872,0.6]],1,0,"cycle"],
     half:[[[0.93,0.84],[0.8,0.85],[0.8,0.52]],0,0,"cycle"], tip:[[[0.9,0.86],[0.655,0.64],[0.865,0.51]],0,1,"point"], jam:[[[0.92,0.84],[0.68,0.6],[0.893,0.54]],0,1,"point"], point:[[[0.92,0.84],[0.79,0.86],[0.67,0.4]],0,0,"point"], dd:[[[0.84,0.86],[0.655,0.7],[0.665,0.34]],0,0,"point"],
     seam:[[[0.655,0.52],[0.79,0.82],[0.805,0.22]],0,0,"pp"], bump:[[[0.655,0.48],[0.8,0.85],[0.8,0.5]],0,0,"pp"], umb:[[[0.79,0.84],[0.655,0.52],[0.775,0.2]],0,0,"pp"], low:[[[0.79,0.84],[0.935,0.74],[0.855,0.4]],0,0,"pp"]};
-  const hkLooks=(T,pp)=>/point shot|deflect/.test(T)?["tip"]:/in alone/.test(T)?["alone"]:/two-on-one/.test(T)?["two"]:/wraparound/.test(T)?["wrap"]:/from the circle/.test(T)?["seam","umb"]:/rebound|loose puck|crease|out of mid-air|off a skate/.test(T)?["jam","tip","walk"]:/screen/.test(T)?["point","dd"]:/sliding across|full stretch/.test(T)?["seam","two","trail","low"]
-    :pp?["seam","bump","umb","low","dd","tip"]:["wide","drop","trail","wide","behind","walk","half","point","dd","two"];
+  const hkLooks=(T,pp)=>/point shot|deflect/.test(T)?["tip"]:/in alone/.test(T)?["alone"]:/two-on-one/.test(T)?["two"]:/wraparound|wraps it/.test(T)?["wrap"]:/slap shot/.test(T)?["point","dd","half"]:/from the circle/.test(T)?["seam","umb"]:/rebound|loose puck|crease|out of mid-air|off a skate/.test(T)?["jam","tip","walk"]:/screen/.test(T)?["point","dd"]:/sliding across|full stretch/.test(T)?["seam","two","trail","low"]
+    :pp?["seam","bump","umb","low","dd","tip"]:hk605()?["wide","drop","trail","wide","behind","walk","half","point","dd","two","wrap"]:["wide","drop","trail","wide","behind","walk","half","point","dd","two"];
   const unitOf=u=>{ const x=u%100; return x<30?"C":x<52?"LW":x<74?"RW":x<88?"D":"D2" };
   const HL_CM=(typeof window!=="undefined"&&window.HLCM)||1;
   /* round 104: one rule for when a side is short a man, for the clips and the play between them. The engine places a
@@ -731,21 +731,28 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
      gets there; a shot from the point that is tipped goes at a shot's */
   function hkPass3(c,t,tb){ const n=c.W.length, q=t/tb*(n-1), k=Math.min(n-2,Math.floor(q)), a=c.W[k], b=c.W[k+1], tk=tb*k/(n-1), CF=c.kind==="goal"&&!c.so&&c.base===HK_CEL_BASE?3200/HK_CEL_BASE:1, seg=hlClipMs(c,tk*CF,tb*(k+1)/(n-1)*CF)/1000, el=hlClipMs(c,tk*CF,t*CF)/1000, dx=(b[0]-a[0])*60, dy=(b[1]-a[1])*26, m=Math.hypot(dx,dy);
     if(!(seg>0)||m<0.5)return null; const own=c.rec[k]===c.rec[k+1], v=c.tip&&k===n-2?27:16.5, cd=own?m:Math.min(m*0.45,Math.max(0,seg-m*0.55/v)*5.5), fl=own?0:Math.min(seg*0.95,(m-cd)/v), hold=seg-fl;
-    if(own||el<hold){ const g=own?Math.min(1,el/seg):hold>0?cd/m*Math.min(1,el/hold):0; return {bx:a[0]+(b[0]-a[0])*g,by:a[1]+(b[1]-a[1])*g,on:c.rec[k],ux:dx/m,uy:dy/m,off:0} }
-    const g=cd/m+(1-cd/m)*Math.min(1,(el-hold)/fl); return {bx:a[0]+(b[0]-a[0])*g,by:a[1]+(b[1]-a[1])*g,on:c.rec[k],ux:dx/m,uy:dy/m,off:el-hold,px:a[0]+(b[0]-a[0])*cd/m,py:a[1]+(b[1]-a[1])*cd/m} }
+    if(own||el<hold){ const g=own?Math.min(1,el/seg):hold>0?cd/m*Math.min(1,el/hold):0; return {bx:a[0]+(b[0]-a[0])*g,by:a[1]+(b[1]-a[1])*g,on:c.rec[k],ux:dx/m,uy:dy/m,off:0,lf:own?9:hold-el} }
+    const g=cd/m+(1-cd/m)*Math.min(1,(el-hold)/fl); return {bx:a[0]+(b[0]-a[0])*g,by:a[1]+(b[1]-a[1])*g,on:c.rec[k],ux:dx/m,uy:dy/m,off:el-hold,lf:hold-el,px:a[0]+(b[0]-a[0])*cd/m,py:a[1]+(b[1]-a[1])*cd/m} }
+  /* the slap shot (28 December 2026, Ian: "Is the slapshot built into the games yet?"). Until now every shot was one short drag of the blade. From range, with room, he may lean back and hit it: the point man's shot that
+     is tipped, or the shot itself from out by the circles or the blue line. Whether he does is his point shot and this number (m3Man) */
+  function hkSlapOf(c){ if(c._slp===undefined){ const n=c.W.length, w=String(c.text||"").toLowerCase(), u=((strHash("slap|"+(c.m||0)+"|"+c.nm+"|"+c.home)>>>0)%1000)/1000, named=/slap shot/.test(w); let v=0; if(!c.so&&!c.en){ if(c.tip){ if(c.W[n-2][0]<0.74)v=0.01+u*0.75 } else if(named)v=0.01; else if(c.W[n-1][0]<0.845&&!/snaps|wires|five-hole|jams|alone|wrap|loose|skate|mid-air|two-on-one/.test(w))v=0.01+u*(c.W[n-1][0]<0.72?0.7:1.15) } Object.defineProperty(c,"_slp",{value:v,writable:true,configurable:true,enumerable:false}) } return c._slp }
+  function hkRb(c,tb,ts,CF){ const a=c.W[c.W.length-1], d=Math.hypot((c.end[0]-a[0])*61,(c.end[1]-a[1])*26), z=hkSlapOf(c), v=z&&!c.tip&&z<0.5?38:22+((strHash("wr|"+(c.m||0)+"|"+c.nm)>>>0)%9), ms=hlClipMs(c,tb*CF,ts*CF); if(!(ms>0))return tb; return ts-(ts-tb)*Math.min(1,Math.max(0.16,d/v*1000/ms)) }
   function hkShotAt(c,a,s){ const e=c.end, p=c.post; if(!p)return [hlLerp(a[0],e[0],s),hlLerp(a[1],e[1],s)]; const u=0.86; return s<u?[hlLerp(a[0],p[0],s/u),hlLerp(a[1],p[1],s/u)]:[hlLerp(p[0],e[0],(s-u)/(1-u)),hlLerp(p[1],e[1],(s-u)/(1-u))] }
   function frame(x,W,H,c,tc){ hpSysOf(live,null);
     /* round 114 (Ian: celebrations): a goal's clip runs 1.2 s longer; the play keeps its old timing (t) and the scorer's
        team-mates mob him in the rest (cu). Not in the shoot-out. */
     const CF=c.kind==="goal"&&!c.so&&c.base===HK_CEL_BASE?3200/HK_CEL_BASE:1, t=Math.min(1,tc/CF), cu=CF<1&&tc>0.86*CF?Math.min(1,(tc-0.86*CF)/(1-0.86*CF)):0;
     const n=c.W.length, tb=0.72, ts=0.86;
+    /* a shot leaves at a shot's pace (28 December 2026: every one had the same part of the clip to get there, so from close in it crawled at thirteen metres a second and a slap shot at sixteen). He has it on his blade a moment longer
+       and lets it go so that it arrives when it always did: 38 metres a second for a slap shot, 22 to 30 for the rest */
+    const rb=x&&M3.rec&&c.life&&!c.so&&!frame.oldR?hkRb(c,tb,ts,CF):tb;
     let bx,by;
     if(t<tb){ const f=t/tb*(n-1); const k=Math.min(n-2,Math.floor(f)), s=hlEase(f-k), a=c.W[k], b=c.W[k+1]; bx=hlLerp(a[0],b[0],s); by=hlLerp(a[1],b[1],s) }
-    else if(t<ts){ const s=(t-tb)/(ts-tb), a=c.W[n-1], q=hkShotAt(c,a,s); bx=q[0]; by=q[1];
-      if(x&&M3.rec&&c.post){ m3Hint({iron:Math.max(0.01,hlClipMs(c,Math.min(tc,(tb+(ts-tb)*0.86)*CF),(tb+(ts-tb)*0.86)*CF)/1000)}); const z=frame._ir=frame._ir&&frame._ir.c===c&&s>=frame._ir.s?frame._ir:{c,s}; if(s>=0.86&&z.s<0.86)z.at=mNow(); if(z.at&&mNow()-z.at<40){ bx=c.post[0]; by=c.post[1] } z.s=s } }   /* the moment it is on the iron is always one of the pictures: at thirty metres a second it fell between two of them */
+    else if(t<ts){ const s=Math.max(0,(t-rb)/(ts-rb)), a=c.W[n-1], q=hkShotAt(c,a,s); bx=q[0]; by=q[1];
+      if(x&&M3.rec&&c.post){ m3Hint({iron:Math.max(0.01,hlClipMs(c,Math.min(tc,(rb+(ts-rb)*0.86)*CF),(rb+(ts-rb)*0.86)*CF)/1000)}); const z=frame._ir=frame._ir&&frame._ir.c===c&&s>=frame._ir.s?frame._ir:{c,s}; if(s>=0.86&&z.s<0.86)z.at=mNow(); if(z.at&&mNow()-z.at<40){ bx=c.post[0]; by=c.post[1] } z.s=s } }   /* the moment it is on the iron is always one of the pictures: at thirty metres a second it fell between two of them */
     else{ bx=c.end[0]; by=c.end[1] }
     if(x&&M3.rec&&t>tb-0.12){ /* for the 3D picture: how high it comes and to which hand, from the words the stop or the goal is going to be told in */ const w=String(c.text||"").toLowerCase(), G=c.kind==="goal", hs=G?/top corner|over the glove|bats|mid-air/.test(w)?1.02:/five-hole|jams|skate|loose|point shot/.test(w)?0.02:null:/glove/.test(w)?0.95:/blocker/.test(w)?0.78:/robb|full stretch/.test(w)?0.86:/pad|rebound|wraparound|sliding/.test(w)?0.06:null, sd=G?0:/glove|robb/.test(w)?1:/blocker/.test(w)?-1:0; if(hs!=null)m3Hint({svh:hs}); if(sd)m3Hint({svs:sd}) }
-    const PS=x&&M3.rec&&c.life&&t<tb&&!c.so&&n>1&&!frame.oldP?hkPass3(c,t,tb):null; if(PS){ bx=PS.bx; by=PS.by }
+    const PS=x&&M3.rec&&c.life&&t<tb&&!c.so&&n>1&&!frame.oldP?hkPass3(c,t,tb):null; if(PS){ bx=PS.bx; by=PS.by } if(x&&M3.rec&&n===4&&c.W[2][0]>0.955&&c.rec[1]===c.rec[3]&&t>rb-0.03&&t<rb+0.06)m3Hint({wr:1}); if(x&&M3.rec&&!frame.noSlap){ const z=hkSlapOf(c); if(z&&(c.tip?PS&&t>tb*(n-2)/(n-1)&&PS.lf<0.08&&PS.lf>-0.3:t>rb-0.03&&t<rb+0.06))m3Hint({sl:z}) }
     const prog=Math.min(1,t/tb);
     const att=ATT.map((p,i)=>{ if(i===0)return c.en?[0.5,0.5]:[0.08,0.5]; let a=hlLerp(p[0]-0.25,p[0],prog), y=p[1]+(by-0.5)*0.15;
       /* round 79: a man who takes the puck twice goes to each spot in turn (it found his first only, and the pass went to

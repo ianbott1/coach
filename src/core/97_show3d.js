@@ -105,7 +105,7 @@ function m3Hear(w,T,bl,SF,RP){ if(typeof audio!=="function"||typeof document!=="
     if(typeof speedMult==="function"&&speedMult()>1.01)return;
     const hit=(f,q,pk,ms,ty)=>{ const s=ac.createBufferSource(), F=ac.createBiquadFilter(), g=ac.createGain(); s.buffer=M3S.nb=M3S.nb||noiseBuf(ac,0.5); F.type=ty||"bandpass"; F.frequency.value=f; F.Q.value=q; g.gain.setValueAtTime(pk,t); g.gain.exponentialRampToValueAtTime(0.0001,t+ms/1000); s.connect(F); F.connect(g); g.connect(ac.destination); s.start(t,Math.random()*0.2); s.stop(t+ms/1000+0.02) };
     M3.evs.forEach(e=>{ if(e.snd||e.t>T||T-e.t>0.25)return; e.snd=1; const p=m3ck((e.v||8)/26,0.2,1);
-      if(e.kind==="rel"){ if(K==="soccer"){ tone(ac,{f:130,glide:52,dur:0.09,peak:0.16*p}); hit(1500,0.8,0.05*p,35) } else if(K==="hockey")hit(2300,2.2,0.2*p,45); }
+      if(e.kind==="rel"){ if(K==="soccer"){ tone(ac,{f:130,glide:52,dur:0.09,peak:0.16*p}); hit(1500,0.8,0.05*p,35) } else if(K==="hockey"&&e.slp){ hit(1150,1.3,0.62,70); hit(3400,2.4,0.3,28); tone(ac,{f:210,glide:90,dur:0.06,peak:0.12}) } else if(K==="hockey")hit(2300,2.2,0.2*p,45); }
       else if(e.kind==="get"){ if(K==="hockey")hit(1700,2,0.05,30); else if(K==="football"||K==="baseball")hit(K==="baseball"?900:420,1.2,0.09,60) }
       else if((e.kind==="checked"||e.kind==="checkf")&&e.wb){ /* the boards boom and the glass rattles */ hit(95,0.8,0.62,260,"lowpass"); hit(420,1.6,0.2,180); hit(2600,3,0.07,420); hit(5200,2,0.03,300) }
       else if(e.kind==="check"){ hit(170,0.7,0.36,150,"lowpass"); hit(900,0.9,0.12,220); hit(3100,1.2,0.03,260) }

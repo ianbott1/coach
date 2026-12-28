@@ -70,6 +70,10 @@ const CUE={
   direct:["Long ball forward from {t}'s keeper, flicked on","{t} going route one, straight to the big man","{t} skip midfield entirely: ball over the top"]
 };
 const MISS=["drags it wide from close range","heads over from a corner","hits the post","blazes over with only the keeper to beat","sees a shot blocked on the line"];
+/* 60.5 (28 December 2026, Ian: "In the one game i watched teams hit the post four times"). Five phrases, one in five of them the post and one in five a clearance off the line, over about fifteen misses a match: three of each, where the
+   Premier League hits the woodwork about once and clears one off the line now and then. Forty places: two for the post, one for the line, the rest wide or over in the ways a shot goes wide or over */
+const MISS605=(()=>{ const o=[]; [["hits the post",2],["sees a shot blocked on the line",1],["drags it wide from close range",4],["curls one wide from distance",4],["glances a header wide",4],["slices it wide from the edge of the box",4],["shoots across the face of goal and wide",4],["snatches at it and puts it wide",3],["heads over from a corner",4],["fires over from distance",4],["leans back and lifts it over",3],["blazes over with only the keeper to beat",2],["volleys over from inside the box",1]].forEach(([t,n])=>{ for(let i=0;i<n;i++)o.push(t) }); return o })();
+const scMissText=(e,u)=>typeof ENGINE_V!=="undefined"&&ENGINE_V>=60.5?MISS605[(strHash("miss|"+(e.m||0)+"|"+(e.side||"")+"|"+u+"|"+(e.nm||""))>>>0)%MISS605.length]:pickOf(MISS,u>>3);
 const SAVE=["saves well from","tips over a header from","gets down to keep out","spreads himself to deny"];
 function pickOf(a,u){return a[u%a.length]}
 /* who is booked: once per player per match. The engine books a unit (a centre-back on a yellow can see red; any other
@@ -107,7 +111,7 @@ function scEventText(g,e,used){
     // round 72: the row is the keeper's, as its sentence is: "Fulham Orozco gets down to keep out Faulkner" put
     // Sunderland's keeper under Fulham (Instinct); every other row names the team of the man it starts with, as hockey's saves do
     return {team:opp,tag:"",text:`${surname(gk)} ${pickOf(SAVE,u>>3)} ${surname(s.n)}`} }
-  if(e.k==="miss"){ const s=e.nm?{n:e.nm,unit:e.un||"ST"}:scScorer(tm,u,on); return {team:tm,tag:"",text:`${s.n} ${pickOf(MISS,u>>3)}`} }
+  if(e.k==="miss"){ const s=e.nm?{n:e.nm,unit:e.un||"ST"}:scScorer(tm,u,on); return {team:tm,tag:"",text:`${s.n} ${scMissText(e,u)}`} }
   if(e.k==="yellow"){ const n=cardName(g,e,tm,u,on);
     return {team:tm,tag:"YELLOW",text:`${n||"a defender"} booked${e.def&&n===scPlayer(tm,"CB",u,on)?" (centre-back)":""}`} }
   if(e.k==="red"){ const n=cardName(g,e,tm,u,on); return {team:tm,tag:"RED",text:`${n||"The centre-back"} sees a second yellow. Down to ten.`} }

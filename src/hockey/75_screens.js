@@ -142,6 +142,8 @@ function hkGoalie(team,backup){ const R=SEA.roster&&SEA.roster[team]; if(!R)retu
   const p=backup?R[BK(5)]:R[5]; return p?p.n:"the goalie" }
 const HK_FINISH=["snaps one in off the post","jams a loose puck home at the crease","tips in a point shot","wires one over the glove","walks in alone and finishes","one-times it from the circle",
   "pounces on the loose puck","goes five-hole","finishes a two-on-one","bats it in out of mid-air","picks the top corner","banks it in off a skate"];
+/* 60.5 (28 December 2026, Ian: the slap shot, and "does anyone skate around the back of the net and try to wrap a goal in the other side"): two more ways to score, in the words and so in the picture */
+const hk605=()=>typeof ENGINE_V!=="undefined"&&ENGINE_V>=60.5, HK_FINISH605=HK_FINISH.concat(["hammers a slap shot past everybody","wraps it around the net and in at the far post"]), hkFinish=()=>hk605()?HK_FINISH605:HK_FINISH;
 /* the words around a goal or save: no template twice in a game until the pool runs out (Grokbot: the
    same phrases over and over; 5.4 repeats a game, measured Nov 2026) */
 const HK_AFTER=["No chance for {g}.","Nothing {g} could do.","{g} never saw it.","{g} was screened on it.","",""];
@@ -181,9 +183,9 @@ function hkEventText(g,e,swapped,used){
     const N=hkGoalNames(tm,e), n=N.n, a1=N.a, gk=hkGoalie(opp,swapped&&swapped[e.side==="home"?"away":"home"]);
     if(e.en)return {team:tm,tag:"EMPTY NET",text:`${n} into the empty net`};
     if(e.extra)return {team:tm,tag:"GOAL",text:`${n} scores with the extra attacker`};
-    let how=pickFresh(HK_FINISH,w>>2,"fin",used); const ast=a1?` (from ${surname(a1)})`:"";
+    let how=pickFresh(hkFinish(),w>>2,"fin",used); const ast=a1?` (from ${surname(a1)})`:"";
     // engine 44: a goalie who leaves rebounds gives up more goals off them (his Rebound control; the words only)
-    if(hkV44()){ const gp=((SEA.roster&&SEA.roster[opp])||[]).find(p=>p&&p.n===gk), z=gp?hkGLeans(gp).rb:0, reb=((w*37+11)%100)/100<0.25*Math.exp(-0.8*z), P=HK_FINISH.filter((x,i)=>HK_REB.indexOf(i)>=0===reb);
+    if(hkV44()){ const gp=((SEA.roster&&SEA.roster[opp])||[]).find(p=>p&&p.n===gk), z=gp?hkGLeans(gp).rb:0, reb=((w*37+11)%100)/100<0.25*Math.exp(-0.8*z), P=hkFinish().filter((x,i)=>HK_REB.indexOf(i)>=0===reb);
       how=pickFresh(P,w>>2,reb?"finR":"finN",used) }
     const after=fillTok(e.soft?pickFresh(HK_SOFT,w,"soft",used):pickFresh(HK_AFTER,w,"after",used),"g",surname(gk));
     return {team:tm,tag:e.pp?"PP GOAL":"GOAL",text:`${n} ${how}${ast}.${after?" "+after:""}`};

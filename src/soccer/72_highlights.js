@@ -834,6 +834,7 @@ const HL_SPORT=(function(){
     if(txt)hlTicker(x,W,H,txt.charAt(0).toUpperCase()+txt.slice(1),8+Math.max(10,Math.round(W/44))*1.7+6);
     if(mv.end==="off"&&u>0.72&&spDraw.ofl&&spDraw.ofl.m===mv&&spDraw.ofl.g>0.15&&typeof m3Hint==="function")m3Hint({ofl:[spDraw.ofl.x,(u-0.72)/0.28,s]});
     if(typeof crMo==="function"&&k===T.length-2&&u>0.7){ const kk=d.f0+"|"+(d.seg||0)+"|"+(live.drives||[]).indexOf(d)+"|"+P.moves.indexOf(mv); if(mv.end==="card")crMo("card",s,kk); else if(mv.end==="foul")crMo("hurt",s,kk); else if(mv.end==="off")crMo("offs",1-s,kk); else if(mv.end==="corner")crMo("nice",s,kk) }
+    if(M3.rec&&mv.end==="off")m3Hint({offm:1});
     if(mv.end==="card"&&k===T.length-2&&u>0.7)hlBanner(x,W,H,"YELLOW CARD",{fill:"#F2C14E"},(u-0.7)/0.3);
     // round 121 (Ian: "not really seeing fouls or free kicks ... offsides"): they were in the play by play (about twenty fouls
     // and three or four offsides a match, the Premier League's); now the whistle is on the pitch too
