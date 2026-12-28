@@ -4,6 +4,7 @@
 
 Ian is asleep. The plan is `docs/PLAN-2026-12-27-night.md`. Branch `after-182`, worktree `.claude/worktrees/match-3d`. Push the branch as each piece is done; never main.
 Ian, 27 December 2026, before going to sleep: YES to switching engine 60.5 on in `after-182` if its last checks pass (favorite win rate against the live build, `replayGame` gives the same result, save size, a browser look); if one fails it stays off and he is told which.
+DONE 28 December: all passed, engine 60.5 is ON in this branch. The crowd (step 2) is done too.
 Goldens: re-record only if it is very important, else don't. It isn't: compare builds directly.
 Load: he doesn't want his Mac slowed. Watch the actual load before each batch and use what is free, leaving about three of the ten cores (his words: "just monitor the usage and make sure I don't go over"); run under `nice`.
 
