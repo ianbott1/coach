@@ -3,7 +3,9 @@
 ## THE PLAN FOR THE NIGHT OF 27 DECEMBER 2026, 23:30 on: A CROWD THAT LIVES, MOMENTS THAT LAND, A SHOW AROUND THE MATCH
 
 Ian is asleep. The plan is `docs/PLAN-2026-12-27-night.md`. Branch `after-182`, worktree `.claude/worktrees/match-3d`. Push the branch as each piece is done; never main.
-Engine 60.5 stays off (`ENGINE_NOW` 60) and goldens are not re-recorded unless Ian has said yes in the chat; build behind the gate either way.
+Ian, 27 December 2026, before going to sleep: YES to switching engine 60.5 on in `after-182` if its last checks pass (favorite win rate against the live build, `replayGame` gives the same result, save size, a browser look); if one fails it stays off and he is told which.
+Goldens: re-record only if it is very important, else don't. It isn't: compare builds directly.
+Load: he doesn't want his Mac slowed. Watch the actual load before each batch and use what is free, leaving about three of the ten cores (his words: "just monitor the usage and make sure I don't go over"); run under `nice`.
 
 Next action: carry on with the first step of docs/PLAN-2026-12-27-night.md that is not ticked in git log or the feedback file, starting with step 0. When the list ends, film a game, find what breaks the illusion and build that.
 

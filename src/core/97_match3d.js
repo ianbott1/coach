@@ -1121,11 +1121,12 @@ function m3Cam(w,T,dt,men,bl){ if(M3.ask)return m3AskCam(w); if(M3.show.hint&&M3
   if(K==="basketball"&&hint.ft&&vw==="tv"){ const d=Math.sign(hint.ft), X=C.len/2, cut=M3.camK!=="ft"; M3.camS=null; const u=T-(cut?T:M3.camAt||T); return {eye:[d*(X+1.9-u*0.04),3.0,narrow?2.2:2.6],at:[d*(X-3.9),2.05,0],fov:narrow?34:38,cut,k:"ft"} }
   if(hint.fight){ const N=m3FightCam(w,T,hint.fight,narrow); if(N)return N }
   if(K!=="baseball"&&hint.cut){ const N=m3Near1(w,T,dt,men,narrow); if(N)return N }
-  if(vw!=="tv"&&vw!=="behind"&&!(K==="baseball"&&(hint.swap||hint.chg||hint.trot||hint.home||hint.bag||(hint.pitch&&hint.cut)||(!bl&&!hint.pitch))))return m3Pick(vw,w,T,dt,men,bl,f,narrow,hint);
+  if(vw!=="tv"&&vw!=="behind"&&!(K==="baseball"&&(hint.swap||hint.chg||hint.trot||hint.visit||hint.home||hint.bag||(hint.pitch&&hint.cut)||(!bl&&!hint.pitch))))return m3Pick(vw,w,T,dt,men,bl,f,narrow,hint);
   let az=0, el, hw, look=1;   // az 0: from the near side
   if(K==="baseball"&&hint.home){ const h=hint.home, cut=M3.camK!=="home", A=M3.hmA=cut||!M3.hmA?h.slice():M3.hmA, e=1-Math.exp(-dt*7); A[0]+=(h[0]-A[0])*e; A[1]+=(h[1]-A[1])*e; return {eye:[7.6,2.1,5.4],at:[A[0]*0.8,1.0,A[1]*0.8],fov:m3ck(2*Math.atan((narrow?1.9:3.1)/Math.hypot(7.6-A[0],5.4-A[1])/(w.W/w.H))*180/Math.PI*(narrow?1.6:1),9,40),cut,k:"home"} }
   /* a triple: from the plate's side of third as the relay comes in, the man coming round from second and the bag he is after */
   if(K==="baseball"&&hint.bag){ const h=hint.bag, cut=M3.camK!=="bag", E=[-10.5,2.6,-3.5], B=[-20,-18.6], m=[hlLerp(B[0],h[0],0.55),hlLerp(B[1],h[1],0.55)], d=Math.hypot(m[0]-E[0],m[1]-E[2]), A=M3.bgA=cut||!M3.bgA?[m[0],m[1]]:M3.bgA, e=1-Math.exp(-dt*6), sp=Math.hypot(h[0]-B[0],h[1]-B[1]); A[0]+=(m[0]-A[0])*e; A[1]+=(m[1]-A[1])*e; return {eye:E,at:[A[0],1.1,A[1]],fov:m3ck(2*Math.atan((2.6+sp*0.17)/d/(w.W/w.H)*(narrow?1.5:1))*180/Math.PI*1.25,12,42),cut,k:"bag"} }
+  if(K==="baseball"&&hint.visit&&hint.visit.on){ const v=hint.visit, cut=M3.camK!=="visit", a=0.78*v.sd+0.25*Math.sin(v.t*0.08), D=narrow?9.5:8; return {eye:[v.x-Math.sin(a)*D,2.15,v.z+Math.cos(a)*D],at:[v.x,1.35,v.z],fov:narrow?34:30,cut,k:"visit"} }   /* a mound visit: from the plate's side of it, at the height of their caps */
   if(K==="baseball"&&hint.trot){ const N=m3Near1(w,T,dt,men,narrow); if(N){ N.fov*=hint.trot===2?2.05:1.35; return N } }
   if(K==="baseball"){ if(hint.cut==="dug"&&M3.q)hint.cut=null; /* nobody is drawn on the bench on a slow machine */ if(hint.pitch&&hint.cut){ const cu=hint.cut, sd=hint.side||1, a=0.05*Math.sin(T*0.5), D=m3Dug(sd,16.5,12), G=m3Dug(sd,16.5,3), cv=hint.cv||0, nk="cu"+cu+cv; M3.camS=null;
       /* the runner's lead: from the far side of the bag, close, with the infield behind him */

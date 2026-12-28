@@ -198,7 +198,7 @@ const HL_SPORT=(function(){
      third for the catch, then the throw comes in late. Between pitches the pitcher stands BS_DW seconds (the real pitch
      clock is 15 to 20: the wait is the one thing not in real time). Distances in metres (BS_MX, BS_MY: the field's
      width and depth in metres; the bases 27.4 m apart). */
-  const BS_MX=167, BS_MY=103.5, BS_DW=6, BS_WIND=0.8, BS_SET=1.5, BS_CHANGE=10, BS_PEN=16, BS_VCAP=9.5;
+  const BS_MX=167, BS_MY=103.5, BS_DW=6, BS_WIND=0.8, BS_SET=1.5, BS_CHANGE=10, BS_PEN=16, BS_VISIT=19, BS_VCAP=9.5;
   const V_RUN=8.35, BASE_M=27.4;
   const PLATE=[0.5,0.905], MOUND=[0.5,0.72], MITT=[0.5,0.93];
   /* 26 December 2026: the park at its real size. The plot (0 to 1 each way) stays the map it was, true to scale out to 50 m from the plate; past that it is drawn in, and these two
@@ -395,12 +395,18 @@ const HL_SPORT=(function(){
   /* a man on a ball in play, from the base he was on (a lead of a fifth of the way, unless he tags up), at his own speed: how far round he is at t, and when he gets to base n */
   const bsGoK=(r,dest,t)=>{ const st=r.from+(r.tag?0:0.2), d=Math.min(4,dest)-st; return st+Math.min(d,bsGone(t-(r.t0||0),r.v||V_RUN)/BASE_M) }, bsBaseAt=(r,n)=>(r.t0||0)+bsDur((n-r.from-(r.tag?0:0.2))*BASE_M,r.v||V_RUN);
   const W_ITEM={sb:BS_DW+BS_WIND+5,cs:BS_DW+BS_WIND+5,wp:BS_DW+BS_WIND+6,pb:BS_DW+BS_WIND+6,po:BS_DW+4.2};
+  /* a visit to the mound (27 December 2026; Ian, 28: teams should slow a game down as they do in real life): the pitching coach comes out once in a half-inning, when his man is in trouble and stays in: two on, or a run in and one on.
+     The picture's own, by the at-bat's hash: nothing in the innings changes */
+  function bsVisit(L,d,i){ const q=L[i], at=k=>{ const u=L[k], pv=L[k-1], on=pv&&pv.s===u.s?pv.post||[]:[], n=on.filter(Boolean).length; let b=k-1; while(b>=0&&L[b].s===u.s)b--; const f=L[b+1], r0=b>=0&&L[b].h!=null?(u.s===0?L[b].h:L[b].a):null, c=pv&&pv.h!=null?(u.s===0?pv.h:pv.a):null, r=c==null?0:c-(r0==null?(live.pb&&live.pb.d===d?(u.s===0?live.pb.h0:live.pb.a0)||0:c):r0);
+      return u.t==="pa"&&!u.ibb&&pv&&pv.t==="pa"&&pv.s===u.s&&(pv.outs||0)<3&&(n>=2||n&&r>0)&&(strHash("visit|"+d.seg+"|"+k+"|"+(u.nm||""))>>>0)%100<BS_VISP };
+    if(!at(i))return false; for(let k=i-1;k>=0&&L[k].s===q.s;k--)if(at(k))return false; return true }
+  const BS_VISP=34;
   function pbItems(d,from,to){ const key=(from||0)+"|"+(to==null?d.pl.length:to)+"|"+d.pl.length+"|rt"; if(d._pb&&d._pb.key===key)return d._pb;
     const L=d.pl.slice(0,to==null?d.pl.length:to), out=[]; let tot=0, side=from>0&&L[from-1]?L[from-1].s:null;
     for(let i=from||0;i<L.length;i++){ const q=L[i], pv=i>0?L[i-1]:null, on=pv&&pv.s===q.s?(pv.post||[null,null,null]):[null,null,null];
       if(q.s!==side){ out.push({k:"change",s:q.s,at:tot,w:BS_CHANGE,i:i}); tot+=BS_CHANGE; side=q.s }
       // a new pitcher in the middle of an inning gets his walk in; between innings he has already warmed up
-      else if(q.t==="pa"&&q.p&&q.p!=="bullpen"){ let b=i-1; while(b>=0&&L[b].s===q.s&&L[b].t!=="pa")b--; const lp=b>=0&&L[b].s===q.s?L[b].p:null; if(lp&&lp!==q.p){ out.push({k:"pen",s:q.s,at:tot,w:BS_PEN,i:i,was:lp}); tot+=BS_PEN } }
+      else if(q.t==="pa"&&q.p&&q.p!=="bullpen"){ let b=i-1; while(b>=0&&L[b].s===q.s&&L[b].t!=="pa")b--; const lp=b>=0&&L[b].s===q.s?L[b].p:null; if(lp&&lp!==q.p){ out.push({k:"pen",s:q.s,at:tot,w:BS_PEN,i:i,was:lp}); tot+=BS_PEN } else if(lp&&bsVisit(L,d,i)){ out.push({k:"visit",s:q.s,at:tot,w:BS_VISIT,i:i}); tot+=BS_VISIT } }
       const z=strHash("bs|"+d.seg+"|"+i+"|"+(q.nm||"")), ps=q.t==="pa"?bsPitches(q,z):null;
       const sf=bsField(live,d,q,q.pre||on,q.out0!=null?q.out0:pv&&pv.s===q.s?pv.outs||0:0,pv); F=sf;
       if(ps){ const G=bsGeom(q,z,on), nPre=ps.length-1, fl=bsFlight(bsBreak(z,nPre),q.p&&q.p!=="bullpen"&&!q.ibb?bsPitchOf(q.p,pKey(q,d),nPre):null), w=nPre*PS_S+BS_DW+BS_WIND+fl+G.tDur;
@@ -417,7 +423,7 @@ const HL_SPORT=(function(){
      gives way, and a long jog (to the plate, in and out between innings) is cut short; faster than that, the last pitch to each
      man is shown with what comes of it, and the pitches before it as there is time */
   function bsWarp3(it,r){ const Z=[], add=(n,c,w,e)=>{ if(n>1e-6)Z.push([n,c,w||0,e||0]) };   // c: 0 the play, 1 a jog, 2 a wait; e: which end of a jog is kept (1 the start, 2 the end)
-    it.P.forEach(C=>{ if(C.k==="change"||C.k==="pen"){ add(C.w,1,0.1,2); return } if(!C.G){ const a=Math.min(C.w,BS_DW); add(a,1,0.1,2); add(C.w-a,0,3); return }
+    it.P.forEach(C=>{ if(C.k==="visit"){ add(7,1,0.1,2); add(6.6,0); add(C.w-13.6,1,0.1,1); return } if(C.k==="change"||C.k==="pen"){ add(C.w,1,0.1,2); return } if(!C.G){ const a=Math.min(C.w,BS_DW); add(a,1,0.1,2); add(C.w-a,0,3); return }
       const o=C.G.o, big=2+(/^s|hr/.test(o)?0.5:0)+(C.q.runs?1:0);
       C.ps.forEach((_,j)=>{ const cu=j>0&&(strHash(C.z+"|"+j+"|cut")>>>0)%8<4, lob=j>0&&"BCWF".indexOf(C.ps[j-1])>=0; if(j===0)add(BS_DW,1,0.1,2); else if(lob&&!cu&&j===C.ov){ add(1.4,1); add(BS_OV-2,2); add(3.1,0,0.7); add(BS_DW-BS_OV-2.5,2) } else if(lob&&!cu){ add(1.4,1); add(BS_DW-1.4,2) } else if(cu){ add(1.4,lob?1:2); add(2.3,1); add(BS_DW-3.7,2) } else if(j===C.ov){ add(BS_OV-0.6,2); add(3.1,0,0.7); add(BS_DW-BS_OV-2.5,2) } else add(BS_DW,2); if(j<C.nPre){ const ac=C.ps[j]==="F"?1.9:0.95; add(BS_WIND+ac,0,0.4+j*0.05); add(BS_SET+0.5-ac,1) } });
       const fl=C.tc-C.nPre*PS_S-BS_DW-BS_WIND, act=o==="k"||o==="bb"||o==="hbp"?0.8:Math.min(C.G.tDur,Math.max(C.G.tEnd+1,C.G.tS?C.G.tS[1]:0,C.G.rw?C.G.rw+1.3:0)); add(BS_WIND+fl+act,0,big);
@@ -429,7 +435,7 @@ const HL_SPORT=(function(){
     let at=0; const B=[]; Z.forEach(q=>{ if(q[1]===0)B.push({a:at,b:at+q[0],w:q[2]}); at+=q[0] }); hlReel(B,0,at,at*r,{gap:1.6}).forEach(q=>go(q[0],q[1],1)); return {r,on:1,P,J,u,T:at,ra:1,rb:1} }
   function bsCutAt(it,f){ const w=bsWarp(it); if(!w.J)return 0; const x=Math.max(0,Math.min(1,f))*w.u; let n=0; while(n<w.J.length&&w.J[n]<=x)n++; return n }
   function bsWarp(it){ const r=typeof fullRT==="function"?fullRT():0.5, on=typeof hlReelOn==="function"&&hlReelOn()?1:0; if(it.wp&&it.wp.r===r&&(it.wp.on||0)===on)return it.wp; if(on)return it.wp=bsWarp3(it,r); const Z=[], add=(n,c)=>{ if(n>1e-6)Z.push([n,c]) };   // c: 0 the play, 1 a jog, 2 a wait
-    it.P.forEach(C=>{ if(C.k==="change"||C.k==="pen"){ add(C.w,1); return } if(!C.G){ const a=Math.min(C.w,BS_DW); add(a,1); add(C.w-a,0); return }
+    it.P.forEach(C=>{ if(C.k==="visit"){ add(7,1); add(6.6,0); add(C.w-13.6,1); return } if(C.k==="change"||C.k==="pen"){ add(C.w,1); return } if(!C.G){ const a=Math.min(C.w,BS_DW); add(a,1); add(C.w-a,0); return }
       C.ps.forEach((_,j)=>{ const cu=j>0&&(strHash(C.z+"|"+j+"|cut")>>>0)%8<4; const lob=j>0&&"BCWF".indexOf(C.ps[j-1])>=0; if(j===0)add(BS_DW,1); else if(j===C.ov){ add(BS_OV-0.6,2); add(3.1,0); add(BS_DW-BS_OV-2.5,2) } else if(lob&&!cu){ add(1.4,1); add(BS_DW-1.4,2) } else if(cu){ add(1.4,lob?1:2); add(2.3,1); add(BS_DW-3.7,2) } else add(BS_DW,2); if(j<C.nPre){ const ac=C.ps[j]==="F"?1.9:0.95; add(BS_WIND+ac,0); add(BS_SET+0.5-ac,1) } });
       const fl=C.tc-C.nPre*PS_S-BS_DW-BS_WIND, o=C.G.o, act=o==="k"?0.4:o==="bb"||o==="hbp"?0.4:Math.min(C.G.tDur,C.G.tEnd+1); add(BS_WIND+fl+act,0); add(C.G.tDur-act,1) });
     const A=Z.reduce((t,q)=>t+(q[1]===0?q[0]:0),0), B=Z.reduce((t,q)=>t+(q[1]===2?q[0]:0),0); let ra=1/r, rb=1/r; if(r<0.99&&A>0&&B>0){ const W=r*(A+B); ra=Math.max(1.2*Math.max(1,0.5/r),A/Math.max(1e-6,W-B/(5*Math.max(1,0.5/r)))); if(ra>1/r)ra=1/r; rb=B/Math.max(1e-6,W-A/ra) }
@@ -488,10 +494,10 @@ const HL_SPORT=(function(){
     // the pitch cycle: which pitch (pj: an earlier one, or null for the last), seconds into it (pt); t: seconds after the last pitch reaches the plate
     const pj=C.ps&&tin<C.nPre*PS_S?Math.floor(tin/PS_S):null, pt=C.ps?(pj!=null?tin-pj*PS_S:tin-C.nPre*PS_S):tin, t=C.ps?tin-C.tc:tin-(BS_DW+BS_WIND+0.43);
     const g=live.g, Pp=(a,b)=>[a*W,b*H], r=Math.max(5,W/85), kits=hlKits(g.home,g.away);
-    const prevQ=C.i>0?d.pl[C.i-1]:null, q=C.q||(C.k==="change"||C.k==="pen"?d.pl[C.i]:null), batS=C.s!=null?C.s:q.s, bat=batS===0?"home":"away", fld=bat==="home"?"away":"home";
+    const prevQ=C.i>0?d.pl[C.i-1]:null, q=C.q||(C.k==="change"||C.k==="pen"||C.k==="visit"?d.pl[C.i]:null), batS=C.s!=null?C.s:q.s, bat=batS===0?"home":"away", fld=bat==="home"?"away":"home";
     const btm=g[bat], ftm=g[fld], ink=kits[batS===0?0:1].fill, dink=kits[batS===0?1:0].fill;
     const sameHalf=prevQ&&prevQ.s===batS;
-    let hs=prevQ&&prevQ.h!=null?prevQ.h:PB.h0, as=prevQ&&prevQ.a!=null?prevQ.a:PB.a0;
+    let visit=null, hs=prevQ&&prevQ.h!=null?prevQ.h:PB.h0, as=prevQ&&prevQ.a!=null?prevQ.a:PB.a0;
     let outs=sameHalf?prevQ.outs:0, on=sameHalf?(prevQ.post||[null,null,null]):[null,null,null];
     if(C.k==="change"){ on=[null,null,null]; outs=0 }
     const inn=(d.seg||0)+1, half=bat==="home"?"Bot":"Top";
@@ -523,6 +529,12 @@ const HL_SPORT=(function(){
           F.forEach((p,i)=>{ if(i===0&&pp<0)return; const a=at(-sd,12+i*1.1), k=Math.min(1,u/(i>=6?0.85:0.5)); if(k<1)men.push({nm:"#in"+i,o:ob&&ob[i],p:[hlLerp(p[0],a[0],k),hlLerp(p[1],a[1],k)]}) }) }
         m3Hint({swap:[u,sd]}) }
       if(!prevQ)end=batS===1?`Top of the ${ordw(inn)}: ${btm} up`:`Bottom of the ${ordw(inn)}`;
+    }else if(C.k==="visit"){   /* the pitching coach walks out, the infield comes in round the two of them with the catcher, a word, and back */
+      const sd=batS===0?-1:1, od=typeof m3Dug==="function"?m3Dug(sd,12,3):[sd*22,-4], D=[0.5+od[0]/BS_MX,0.9+od[1]/BS_MY], M=F[0], rd=(a,R)=>[M[0]+Math.cos(a)*R/BS_MX,M[1]+Math.sin(a)*R/BS_MY], dir=Math.atan2((D[1]-M[1])*BS_MY,(D[0]-M[0])*BS_MX), vC=2.9, dC=bsM(D,M)-1.05, tC=0.3+dC/vC, tL=Math.min(C.w-4.6,tC+5.2);
+      top=`${half} ${ordw(inn)} \u00b7 ${outs} out \u00b7 ${onTxt(on)}`; end="Mound visit"; endInk=dink;
+      const cp=tin<tC?bsL(D,rd(dir,1.05),Math.max(0,tin-0.3)/(tC-0.3)):tin<tL?rd(dir,1.05):bsL(rd(dir,1.05),D,Math.min(1,(tin-tL)*vC/dC)); visit={M,cp,in:[tC,tL]};
+      const ring=[1,2,3,4,5].map(i=>[i,Math.atan2((F[i][1]-M[1])*BS_MY,(F[i][0]-M[0])*BS_MX)]).map(([i,a])=>[i,Math.atan2(Math.sin(a-dir),Math.cos(a-dir))]).sort((a,b)=>a[1]-b[1]); ring.forEach(([i],n)=>{ const a=dir+(-1+2*(n+0.5)/ring.length)*Math.PI*0.72+(n*2<ring.length?-0.45:0.45)*1, to=rd(a,1.45), dd=bsM(F[i],to), v=3.6, t0=0.8+n*0.18, tb=tL+0.25+n*0.12; fpos[i]=tin<tb?bsL(F[i],to,Math.min(1,Math.max(0,tin-t0)*v/dd)):bsL(to,F[i],Math.min(1,(tin-tb)*v/dd)); if(tin>t0&&tin<tb+0.3&&bsM(fpos[i],to)<0.6)visit[i]=1 });
+      on.forEach((nm,i)=>{ if(nm)men.push({nm,p:along(i+1)}) }); m3Hint({visit:{x:(M[0]-0.5)*BS_MX,z:(M[1]-0.9)*BS_MY,t:tin,on:tin>tC-2.2&&tin<tL+0.9?1:0,sd}});
     }else if(C.k==="pen"){   // the new man jogs in from beyond the infield, the catcher waits for him at the mound, the old one walks off
       const u=Math.max(0,Math.min(1,tin/C.w)), sd=batS===0?-1:1, far=bsTo(F[0],[0.5+sd*0.3,0.4],42), wi=FR.findIndex(p=>p&&p.n===(C.was==="closer"?(FR[BS_CL]&&FR[BS_CL].n):C.was)), od=typeof m3Dug==="function"?m3Dug(sd,12,3):[sd*22,-4], out=[0.5+od[0]/BS_MX,0.9+od[1]/BS_MY];
       top=`${half} ${ordw(inn)} · ${outs} out · ${onTxt(on)}`; end=`Pitching change: ${sur(pn)}`; endInk=dink;
@@ -639,7 +651,8 @@ const HL_SPORT=(function(){
     /* a fielder on a bag stands on the side the throw comes from, a stride off it, and the runner has the bag (the 3D view) */
     if(M3.rec&&C.k!=="change")[1,2,3].forEach(b=>{ const B=BASES[b]; let nr=9; men.forEach((m,j)=>{ if(m.nm&&!m.box)nr=Math.min(nr,bsM(mpos[j],B)) }); if(nr>5)return; const w=hlEase(Math.min(1,(5-nr)/3.4)); [2,3,4,5].forEach(i=>{ const dd=bsM(fpos[i],B); if(dd<1.3){ const u=(1-dd/1.3)*w, v=b===1?[-0.9,-0.95]:b===2?[-1.25,0.35]:[0.9,-0.95], to=[fpos[i][0]+v[0]*u/BS_MX,fpos[i][1]+v[1]*u/BS_MY]; if(ball&&lift<0.012&&bsM(ball,fpos[i])<0.9)ball=to.slice(); fpos[i]=to } }) });
     // draw: the fielders, the runners and the batter with his bat, the ball
-    fpos.forEach((p,i)=>{ const [px,py]=Pp(p[0],p[1]); hlDot(x,px,py,r,dink,"rgba(0,0,0,.6)","",fn&&fn[i]?{num:fn[i][0],sub:fn[i][1]}:null); if(C.G&&C.G.dv&&i===C.G.dv.i&&t>C.G.dv.t-0.34&&t<C.G.dv.t+1)m3Ev("bdive","bd|"+d.seg+"|"+ci); if(i===0&&C.k==="pen")m3CutTo(); if(i===0&&M3.rec&&M3.men.length)M3.men[M3.men.length-1].mnd=1; if(i===1)m3Catcher(1); if(i===1&&C.k!=="change"&&batOn){ if(back3>=0)m3Pose("mitt",back3+0.001); else m3Pose("mitt") } if(i===0&&C.k!=="change"&&batOn){ const wu=(pt-BS_DW)/BS_WIND; if(C.k!=="po"&&wu>-1.25&&wu<2.2)m3Pose("pitch",Math.max(0,Math.min(1.2,wu)),(wu-1)*BS_WIND) } });
+    fpos.forEach((p,i)=>{ const [px,py]=Pp(p[0],p[1]); hlDot(x,px,py,r,dink,"rgba(0,0,0,.6)","",fn&&fn[i]?{num:fn[i][0],sub:fn[i][1]}:null); if(C.G&&C.G.dv&&i===C.G.dv.i&&t>C.G.dv.t-0.34&&t<C.G.dv.t+1)m3Ev("bdive","bd|"+d.seg+"|"+ci); if(visit&&(visit[i]||i===0&&tin>visit.in[0]-0.8&&tin<visit.in[1]))m3Pose("hud",Math.atan2((visit[i]?(visit.M[1]-p[1]):(visit.cp[1]-p[1]))*BS_MY,(visit[i]?(visit.M[0]-p[0]):(visit.cp[0]-p[0]))*BS_MX)); if(i===0&&C.k==="pen")m3CutTo(); if(i===0&&M3.rec&&M3.men.length)M3.men[M3.men.length-1].mnd=1; if(i===1)m3Catcher(1); if(i===1&&C.k!=="change"&&batOn){ if(back3>=0)m3Pose("mitt",back3+0.001); else m3Pose("mitt") } if(i===0&&C.k!=="change"&&batOn){ const wu=(pt-BS_DW)/BS_WIND; if(C.k!=="po"&&wu>-1.25&&wu<2.2)m3Pose("pitch",Math.max(0,Math.min(1.2,wu)),(wu-1)*BS_WIND) } });
+    if(visit){ const [vx,vy]=Pp(visit.cp[0],visit.cp[1]); hlDot(x,vx,vy,r,dink,"rgba(0,0,0,.6)","",{num:40+(strHash("pc|"+ftm)>>>0)%50,sub:""}); if(tin>visit.in[0]&&tin<visit.in[1])m3Pose("hud",Math.atan2((visit.M[1]-visit.cp[1])*BS_MY,(visit.M[0]-visit.cp[0])*BS_MX)) }
     /* between pitches, as a telecast does it: the batter as he steps in, later his face again, the pitcher's or the dugout,
        and back to centre field well before the windup. By the at-bat's hash; the 3D view alone looks at it */
     if(batOn&&C.ps){ const j=pj!=null?pj:C.nPre, h0=strHash(z+"|"+j+"|cut")>>>0, hc=h0%8, rb=on[2]?2:on[1]?1:on[0]?0:-1, cu=j===0?"bat":["bat","arm","dug",rb>=0?"run":"arm"][hc]||null; if(cu&&pt>(j===0?0.25:1.4)&&pt<3.7)m3Hint({cut:cu,cv:(h0>>>5)%3,rb,side:batS===0?1:-1}) }

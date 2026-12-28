@@ -293,6 +293,10 @@ const HL_SPORT=(function(){
     const XI=[spXI(L,g.home),spXI(L,g.away)];
     const planAt=sd=>{ let v=L.args?L.args[sd==="home"?2:3]:"balanced"; (L.pm||[]).forEach(x=>{ if(x[1]===sd&&x[0]<=Math.max(0,di)&&String(x[2]).indexOf("sub:")!==0)v=x[2] }); return v||"balanced" };
     const ctx={ap:[d.ap?d.ap.home:"",d.ap?d.ap.away:""],pl:d.md?[spMode(d.md.home),spMode(d.md.away)]:[planAt("home"),planAt("away")],E:d.E?[d.E.home,d.E.away]:null}, ctx0=spCtx; spCtx=ctx;
+    /* 27 December 2026 (Ian, 28 and 49: a team manages the clock as it does in real life). From the eightieth minute the side a goal or two up takes its time over a dead ball and the side that is behind has it back in play at once.
+       The score at that moment, the goals of this stretch in it as they come; the picture's own, no counted event moves: 1 slow, -1 quick, 0 as ever */
+    const h9=(L.drives||[]).slice(0,di<0?nD:di).reduce((q,x)=>[q[0]+(x&&x.h||0),q[1]+(x&&x.a||0)],[0,0]);
+    const twAt=(s,f)=>{ if(!SP34()||spDraw.old||d.ot||!(d.seg>=16))return 0; const q=h9.slice(); (EP.clips||[]).forEach(c=>{ if(c.kind==="goal"&&c.f<f)q[c.home?0:1]++ }); const v=q[s]-q[1-s]; return v>=1&&v<=2?1:v<0&&v>=-3?-1:0 };
     // the stretch's numbers
     const dl=(sd,k)=>{ const a=d.TA&&d.TA[sd], b=pv&&pv.TA&&pv.TA[sd]; return a?Math.max(0,Math.round((a[k]||0)-(b?b[k]||0:0))):null };
     const N={}; ["home","away"].forEach(sd=>{ const a=d.TA&&d.TA[sd], b=pv&&pv.TA&&pv.TA[sd], posL=a?((a.pos||0)-(b?b.pos||0:0))/Math.max(1,(a.n||0)-(b?b.n||0:0)):0;
@@ -422,7 +426,10 @@ const HL_SPORT=(function(){
          cross that wins it goes behind, and the man who takes it walks over, puts it down and takes it */
       if(SP34()&&!spDraw.old&&m.end==="clip"&&m.c.plan==="corner"&&T.length>1&&(fB-fA)*300>=10){ const E=T[T.length-1], av=(fB-fA)*300, hi=E.y<0.5, wx=A(0.92), wy=hi?0.13:0.87, pv=T[T.length-2], far=spDist(pv,{x:wx,y:wy}), dead=Math.max(4.5,Math.min(cutB()?12:8,Math.max(6,av*0.5),av-2.4-far/7.5)), /* a break the length of the pitch needs its time: the wait at the flag gives it up */ wf=fB-(dead+2.4)/300, k0=(wf-fA)/(fB-fA);
         T.forEach((t,k)=>{ if(k<T.length-1)t.f=fA+(t.f-fA)*k0 }); const ws=spNear(spShape(wx,wy,s===0)[s],wx,wy,pv.s,E.s); T.splice(T.length-1,0,{x:wx,y:wy,s:ws===E.s?pv.s:ws,k:"cross",nc:1,lk:0,f:wf}   /* nc: turned behind for the corner, so the engine counts no cross */,{x:A(0.985),y:hi?0.07:0.93,s:E.s,k:"cdead",lk:0,f:fB-dead/300}); if(far>32){ /* and it goes there by way of somebody: it was one kick of eighty metres */ const mx=hlLerp(pv.x,wx,0.5), my=hlLerp(pv.y,wy,0.55), ms=spNear(spShape(mx,my,s===0)[s],mx,my,pv.s,ws); T.splice(T.length-3,0,{x:mx,y:my,s:ms,k:"pass",lk:0,f:hlLerp(pv.f,wf,0.5)}) } }
-      if(SP34()&&!spDraw.old){ const fl=()=>spFill(T,s,fA,fB,cl,k=>offK(s,k),d.seg); spGoal(T,s); fl(); spGoal(T,s); fl(); spGoal(T,s,1) }
+      const tw=T.length>1&&/^(throw|gk|free|corner)$/.test(T[0].k)?twAt(s,fA):0;
+      if(tw>0&&(fB-fA)*300>9){ /* he is in no hurry: the wait is as long as the referee will have it, and the play after it gives up the time */ const w=Math.max(T[0].f,fA+Math.min({throw:9,gk:14,free:12,corner:15}[T[0].k]/300,(fB-fA)*0.5)), o=T[0].f, k=(fB-w)/Math.max(1e-9,fB-o); if(w>o)T.forEach(t=>{ t.f=w+(t.f-o)*k }) }
+      if(tw)Object.defineProperty(T,"_tw",{value:tw,writable:true,configurable:true,enumerable:false});
+      if(SP34()&&!spDraw.old){ const fl=()=>spFill(T,s,fA,fB,cl,k=>offK(s,k),d.seg,tw); spGoal(T,s); fl(); spGoal(T,s); fl(); spGoal(T,s,1) }
       /* a touch moved in time, or given to the nearest man, can fall to one who has been sent off: the next nearest has it (the man who starts a shot is the shot's own) */
       T.forEach((t,k)=>{ const x=offK(s,t.f); if(x>0&&t.s===x&&!(k===T.length-1&&m.end==="clip"))t.s=spNear(spShape(t.x,t.y,s===0)[s],t.x,t.y,x,k?T[k-1].s:-1) });
       /* a ball that is to be headed on is gone the moment it reaches him: he has no time on it (its own dice, and only the time of the touch moves) */
@@ -442,7 +449,7 @@ const HL_SPORT=(function(){
       if(SP34()&&!spDraw.old&&T.length>1){ const hq=((strHash("spe|"+Math.round(fA*1e5)+"|"+d.seg)>>>0)%100)/100, X=s?1-e.x:e.x, D=Math.hypot((1-X)*105,(e.y-0.5)*68);
         if(m.end==="out"){ if(m.cr)e.x=A(1.014); else e.y=e.y<0.5?-0.016:1.016 } else if(m.end==="corner"){ e.x=A(1.014); if(Math.abs(e.y-0.5)>0.4)e.y=e.y<0.5?0.1+hq*0.12:0.9-hq*0.12 }
         else if((m.end==="foul"||m.end==="card")&&X>0.7&&(X>0.835&&Math.abs(e.y-0.5)*68<21||D<30)){ if(m.cr||hq<0.4){ e.y=e.y<0.5?0.07+hq*0.1:0.93-hq*0.1; e.x=A(Math.min(0.93,X)) } else e.x=A(0.695+hq*0.02) } }
-      if(SP34()&&!spDraw.old)T.forEach(t=>{ if(t.k==="cdead"){ t.x=t.x<0.5?0.005:0.995; t.y=t.y<0.5?0.005:0.995 } });   /* in the arc, where the kick is taken from: it lay two metres in and rolled there by itself */
+      if(SP34()&&!spDraw.old)T.forEach((t,k)=>{ if(t.k==="cdead"){ t.x=t.x<0.5?0.005:0.995; t.y=t.y<0.5?0.005:0.995; const n=T[k+1]; t.f=Math.min(t.f+0.6/300,(t.f+(n?n.f:fB))/2) /* and the time to walk the two metres more */ } });   /* in the arc, where the kick is taken from: it lay two metres in and rolled there by itself */
       if(SP34()&&(m.end==="out"||m.end==="corner"))Object.defineProperty(T,"_out",{value:1,writable:true,configurable:true,enumerable:false}); moves.push({side:s,end:m.end,m:m,T:T,f0:fA,f1:fB}); if(SP34()&&!spDraw.old&&T.length>1){ const L0=moves[moves.length-2], q=L0&&L0.T, z=q&&q[q.length-2], w=q&&q[q.length-1]; if(z&&T[0].k==="won"&&(L0.end==="lost"||L0.end==="high")&&(z.k==="cross"||z.k==="corner"||z.k==="long"||z.lk||z.k==="gk"||spDist(z,w)>27)&&spDist(z,w)>14){ [[q,"_duel",1],[T,"_hz",fA]].forEach(([o,n,v])=>Object.defineProperty(o,n,{value:v,writable:true,configurable:true,enumerable:false})) } }
       const nx=spAfter(m); ball={side:nx.side,kind:nx.kind,x:e.x,y:e.y,by:nx.kind==="won"?m.by:null};
       if(SP34()&&!spDraw.old){ if(nx.kind==="throw"){ ball.y=e.y<0.5?0.001:0.999; ball.x=cl(e.x) } else if(nx.kind==="corner"){ ball.x=s?0.004:0.996; ball.y=e.y<0.5?0.006:0.994 } }
@@ -462,7 +469,7 @@ const HL_SPORT=(function(){
     for(let k=T.length-2;k>0;k--){ const t=T[k], n=T[k+1], x=A1(t.x), top=Math.max(0.72,A1(n.x)+0.03); if(x<=top||t.k==="cross"||t.k==="cdead"||t.k==="corner"||t.lk&&t.k!=="pass"||t.nc)continue; t.x=A1(top-0.012*((k*7)%3)); if(Math.abs(t.y-0.5)>0.42)t.y=t.y<0.5?0.1:0.9 }
     for(let k=T.length-2;k>0;k--){ const a=T[k-1], t=T[k], n=T[k+1]; if(t.k!=="pass"||t.lk||a.k==="drib"||a.k==="cross"||a.k==="cdead"||a.k==="corner"||a.s===n.s||A1(t.x)<0.7||T.length<4)continue; if(Math.hypot((t.x-a.x)*105,(t.y-a.y)*68)<6)T.splice(k,1) }
     if(last)return; for(let k=T.length-2;k>0;k--){ const t=T[k], n=T[k+1]; if(A1(t.x)<0.71||set.test(t.k))continue; const box=A1(t.x)>0.84, cap=(Math.hypot((n.x-t.x)*105,(n.y-t.y)*68)/15+(box?0.75:1.15)+((k*5)%4)*0.12)/S; if(n.f-t.f>cap)t.f=n.f-cap } }
-  function spFill(T,s,fA,fB,cl,off,seg){ const S=300, D={throw:4,gk:cutB()?7:5.5,free:6,corner:cutB()?12:8,kickoff:6} /* 26 December 2026: twelve seconds for a corner, or the big men have fifty metres to sprint */, r=mulberry32(strHash("spf|"+seg+"|"+s+"|"+Math.round(fA*1e5))>>>0), A1=x=>s?1-x:x; if(D[T[0].k]&&(T[0].f-fA)*S>D[T[0].k])T[0].f=fA+D[T[0].k]/S;
+  function spFill(T,s,fA,fB,cl,off,seg,tw){ const S=300, D=tw>0?{throw:9,gk:14,free:12,corner:15,kickoff:6}:tw<0?{throw:2.4,gk:3.6,free:3.6,corner:cutB()?12:8 /* no quicker: the big men have the length of the pitch to come */,kickoff:4}:{throw:4,gk:cutB()?7:5.5,free:6,corner:cutB()?12:8,kickoff:6} /* 26 December 2026: twelve seconds for a corner, or the big men have fifty metres to sprint */, r=mulberry32(strHash("spf|"+seg+"|"+s+"|"+Math.round(fA*1e5))>>>0), A1=x=>s?1-x:x; if(D[T[0].k]&&(T[0].f-fA)*S>D[T[0].k])T[0].f=fA+D[T[0].k]/S;
     /* and the other way about (23 December 2026): a short stretch with too many touches in it had the ball at 35 to 50 metres a second, with nobody near it. Touches go
        until what is left can be played at a pass's pace, and a dead ball gives up its wait first */
     { const leg=(a,b)=>Math.hypot((b.x-a.x)*105,(b.y-a.y)*68)/15+(a.k==="cdead"?5.5:a.k==="drib"?1.4:0.7), need=U=>U.reduce((t,q,k)=>k?t+leg(U[k-1],q):t,0), av=(fB-fA)*S, nt=[], fix=q=>q===0||q>=T.length-1||/^(cross|corner|drib|long|cdead)$/.test(T[q].k)||T[q].lk||T[q-1].k==="drib"; let cut=0;
@@ -532,8 +539,8 @@ const HL_SPORT=(function(){
       if(mv.end==="out")return `Out of play off ${a}. Throw-in`;
       if(mv.end==="high")return `Won back high up the pitch by ${by}`;
       return `${by} wins it off ${a}` }
-    if(t.k==="kickoff")return `${a} kicks off`; if(t.k==="gk")return `Goal kick, ${a}`; if(t.k==="corner")return `${a} swings in the corner`;
-    if(t.k==="free")return `${a} takes the free kick`; if(t.k==="throw")return `${a} takes the throw`;
+    if(t.k==="kickoff")return `${a} kicks off`; const slow=k===0&&t.k!=="corner"&&mv.T._tw>0; if(t.k==="gk")return `Goal kick, ${a}${slow?". No hurry at all":""}`; if(t.k==="corner")return `${a} swings in the corner`;
+    if(t.k==="free")return `${a} takes the free kick${slow?", eventually":""}`; if(t.k==="throw")return `${a} takes the throw${slow?" in his own time":""}`;
     if(t.k==="cross")return t.nc?`${a} looks for the middle`:`${a} crosses`; if(t.k==="cdead")return `Corner. ${b} goes over to take it`; if(t.k==="drib"){ const G=spDraw.bo; if(G&&G.mv===mv&&G.k===k&&!spDraw.old&&G.sk!==undefined)return G.sk?`${a} takes on ${spWho(P.XI[1-mv.side],G.sk.j)}${G.sk.lft<0?" and goes past him":""}`:`${a} runs with it`; const Xo2=P.XI[1-mv.side], o=1-mv.side, S2=spShape(t.x,t.y,o===0)[o], j=spNear(S2,t.x,t.y,-1,0); return `${a} takes on ${spWho(Xo2,j)} and goes past him` } if(t.k==="long")return `${a} goes long for ${b}`; if(t.k==="won")return `${a} on the ball`;
     return a===b?`${a} on the ball`:`${a} to ${b}` }
   /* round 108: the play by play. Every move of the stretch as a line once it has been played: who moved it, the touch
@@ -615,7 +622,7 @@ const HL_SPORT=(function(){
   /* 25 December 2026: the men where real ones are (71_real.js), worked out for the whole stretch the first time it is drawn */
   /* the drawing's own copy of the plan, its free touches moved to where the men who take them really are (at(side,slot,t), metres from the centre). The plan put each pass where an old formula had its man, a median ten metres from
      where a real one stands, and the man was then hauled across the pitch to it. Restarts, crosses, shots, fouls and balls out stay where they were; who touches it and when does not change, and the words still read the plan */
-  function spWarp(P,sec,at){ const M=P.moves.map(m=>{ const T=m.T.map(t=>Object.assign({},t)); ["_out","_duel","_hz"].forEach(k=>{ if(m.T[k]!==undefined)Object.defineProperty(T,k,{value:m.T[k],writable:true,configurable:true,enumerable:false}) }); return Object.assign({},m,{T}) });
+  function spWarp(P,sec,at){ const M=P.moves.map(m=>{ const T=m.T.map(t=>Object.assign({},t)); ["_out","_duel","_hz","_tw"].forEach(k=>{ if(m.T[k]!==undefined)Object.defineProperty(T,k,{value:m.T[k],writable:true,configurable:true,enumerable:false}) }); return Object.assign({},m,{T}) });
     const lim=v=>Math.max(0.03,Math.min(0.97,v)), W=0.92;
     M.forEach((m,i)=>{ const T=m.T, n=T.length, nx=M[i+1], pv=M[i-1]; let dx=0, dy=0;
       T.forEach((t,k)=>{ const a=k?T[k-1]:null, end=k===n-1; if(k===0){ return }   /* the first is where the move before ended: moved with it */
@@ -778,7 +785,9 @@ const HL_SPORT=(function(){
       const nm9=pv&&pv.end==="clip"&&pv.m&&pv.m.c&&/^(miss|save)$/.test(pv.m.c.kind); if(mi>0&&(nm9?gone>0.08&&rem>0.75:gone>(T[0].k==="kickoff"&&pv&&pv.end==="clip"&&cutB()?0.02:0.7)&&rem>1.5)&&gone<3.4){ const ko=T[0].k==="kickoff", bk=pv&&pv.end==="card"&&pv.m&&pv.m.by>0, bs=!bk&&(h===5||ko); m3Hint({cut:bk?"ref":bs?"boss":"man",side:ko?1-s:h===4?s:1-s}); const fl=!bk&&!ko&&pv&&pv.end==="foul"&&pv.m&&pv.m.by>0, ms=!bk&&!ko&&pv&&pv.end==="clip"&&pv.m&&pv.m.c&&(pv.m.c.kind==="miss"||pv.m.c.kind==="save")&&!pv.m.c.so;
         /* 24 December 2026 (Ian): the man who gave the foul away and what he makes of it, and the man who missed, with his head in his hands */
         if(fl||ms){ const c9=ms?pv.m.c:null, q=fl?pv.m.by:Math.max(1,P.XI[pv.side].nm.findIndex((v,i)=>i&&v&&c9.nm&&sur9(v)===c9.nm)); star=[fl?1-s:pv.side,q,fl?((strHash("flr|"+d.seg+"|"+mi)>>>0)%3?1:2):3]; m3Hint({cut:"man",side:star[0],why:fl?`Foul on ${spWho(P.XI[pv.side],pv.T[pv.T.length-1].s)}`:c9.kind==="save"?"Denied by the keeper":c9.how==="post"?"Off the woodwork":c9.how==="blocked"?"Blocked on the line":c9.how==="over"?"Over the bar":"Wide of the post"}) }
-        else if(bk)star=[1-s,pv.m.by,1]; else if(!bs)star=[s,a.s] } }
+        else if(bk)star=[1-s,pv.m.by,1]; else if(!bs)star=[s,a.s];
+        /* a side seeing it out: the picture is on the man who is taking his time, or on the manager who is waiting for him to get on with it */
+        if(T._tw>0&&!bk&&!ko){ const m9=(strHash("tw|"+d.seg+"|"+mi)>>>0)%3===0; star=m9?null:[s,a.s,2]; m3Hint(m9?{cut:"boss",side:1-s,why:"Wants them to get on with it"}:{cut:"man",side:s,why:"In no hurry"}) } } }
     /* a restart as the laws have it, for the 3D view alone (the play's own places don't move): ten yards for a free kick or a
        corner, a wall when it's near enough to shoot, the throw from behind the head, and the man who made the foul told so */
     const cut3=typeof M3!=="undefined"&&M3.rec&&rt, A3=cut3?hlEvSec(d):0, dead=cut3&&k===0&&/^(throw|free|corner)$/.test(T[0].k)?T[0].k:null, rem3=dead?(T[0].f-f)*A3:0, wall3={}; let pos3=pos;
