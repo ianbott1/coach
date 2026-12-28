@@ -815,7 +815,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
        the cards are asked, so without it the clock would run only in simmed games and every card would still be
        speaking possessions. Same window, same durations and same seeding as the simmed loop. */
     let _cs=null; const F=st.F, w0=F&&fbfWin(F), t0=F?(st.t0!=null?st.t0:F.sec):0;
-    if(F){ if(!w0)F.sec-=fbfSecs(F,res.kind,res.kind==="TD"?100-start:res.stall!=null?res.stall-start:20,rng,aggr==="sit"?1.2:1); _cs=t0-F.sec; q=Math.min(4,(F.half-1)*2+(t0>900?1:2)) }
+    if(F){ if(!w0)F.sec-=st.part!=null?fbfRest(F,st.part,res.kind,!!res.converted,rng):fbfSecs(F,res.kind,res.kind==="TD"?100-start:res.stall!=null?res.stall-start:20,rng,aggr==="sit"?1.2:1); st.part=null; _cs=t0-F.sec; q=fbfEndQ(fbfLeft(F)) }
     else if(fbClockV()){
       const _lf=st.total-st.i;
       if(st.sec===undefined&&_lf<=FB55_WIN){ st.sec=_lf*FB55_SEC; if(st.toH==null)st.toH=FB55_TO; if(st.toA==null)st.toA=FB55_TO }
@@ -1013,7 +1013,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
       const oMine=home?st.a:st.h, oTheirs=home?st.h:st.a, d=oMine-oTheirs, left=st.total-i;   // left: possessions to go, this one included
       const oUsed=home?st.usedA:st.usedH;
       // you just scored and still trail, with too few possessions to win it the slow way
-      if(!oUsed.onside&&(st.prev==="TD"||st.prev==="FG")&&d<0&&d>=-16&&left<=4){
+      if(!oUsed.onside&&(st.prev==="TD"||st.prev==="FG")&&d<0&&d>=-16&&(F?F.half===2&&fbfWin(F):left<=4)){
         oUsed.onside=true; if(home)st.callsA++; else st.callsH++; st.lateAsked=true;
         st.stage="onside"; st.pend={q:q};
         return {ask:Object.assign(onsideCall(d,left,{sec:st.sec,toH:st.toH,toA:st.toA,cHome:!home}),{sec:st.sec}),mine:oMine,theirs:oTheirs,q:q,side:oth} }
@@ -1040,7 +1040,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
         st.stage="clock"; st.pend={q:q};
         return {ask:clockCall(d,{sec:st.sec,toH:st.toH,toA:st.toA,cHome:!home}),mine:oMine,theirs:oTheirs,q:q,side:oth} }
       // their late drive, you ahead by a score or level
-      if(!oUsed.defend&&d>=0&&d<=8&&left<=3){
+      if(!oUsed.defend&&d>=0&&d<=8&&(F?F.half===2&&fbfWin(F):left<=3)){
         oUsed.defend=true; if(home)st.callsA++; else st.callsH++; st.lateAsked=true;
         st.stage="defend"; st.pend={q:q};
         return {ask:Object.assign(defendCall(d,left,{sec:st.sec,toH:st.toH,toA:st.toA,cHome:!home}),{sec:st.sec}),mine:oMine,theirs:oTheirs,q:q,side:oth} }
@@ -1073,7 +1073,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
     if(isUser&&!st.stage&&restNow&&!(home?st.usedH:st.usedA).rest){
       (home?st.usedH:st.usedA).rest=true; st.stage="rest"; st.pend={q:q}; st.startHold=start;
       return {ask:{k:"rest",h:`Up ${mine-theirs} in the ${q>=4?"fourth":"third"} quarter`,
-        b:`Rest your starters? The backups run the clock out: a lead this size usually holds, though not always, and nobody gets hurt on the sideline. ${(c=>c?c+" left in the "+(q>=4?"game":"third quarter")+".":"")(st._clk=st.sec!=null?fbSecSay(st.sec):fbClock(q,i,st.total))}`,
+        b:`Rest your starters? The backups run the clock out: a lead this size usually holds, though not always, and nobody gets hurt on the sideline. ${(c=>c?c+" left in the "+(q>=4?"game":"third quarter")+".":"")(st._clk=st.sec!=null?(F?fbClockOf(q,st.sec):fbSecSay(st.sec)):fbClock(q,i,st.total))}`,
         opts:[["rest","Rest the starters"],["keep","Keep them in until it's safe"],["normal","Leave it to your assistant"]],sec:st.sec,clk:fbClockV()?st._clk:null},mine:mine,theirs:theirs,q:q,side:side} }
 
     // ---- strategic call before the snap ----
@@ -1137,6 +1137,8 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
       return {drive:push(home,q,start,r2,aggr),h:st.h,a:st.a}; }
   };
   st.reply=function(v){ st.answer=v; };
+  /* 60.5: every question carries the clock it is asked at. One asked part of the way through a possession is asked when that much of it has gone */
+  if(st.F){ const nx=st.next; st.next=function(){ const r=nx(); if(r&&r.ask&&r.ask.sec==null&&st.F.half<3){ const F=st.F, P=st.pend, R=P&&P.res; if(R&&!R.tp&&(st.stage==="fourth"||st.stage==="two")&&st.part==null)st.part=fbfPart(F,R.kind,R.kind==="TD"?100-P.start:R.stall!=null?R.stall-P.start:20,rng); const l=fbfLeft(F)-(st.part||0); r.ask.sec=l; r.q=fbfEndQ(l-1) } return r } }
   return st;
 }
 
@@ -1179,7 +1181,7 @@ const FB55_DUR={TD:172,FG:158,PUNT:138,DOWNS:124,TO:96};
    possessions: "Tied late ... Possessions left: 2 for you, 2 for them", caught by test/fb-clock.js. This returns
    the value the window is about to take, the same arithmetic the window itself uses, so the card and the game
    cannot disagree. */
-function fbClockAt(st,i){
+function fbClockAt(st,i){ if(st&&st.F)return st.sec;
   if(!fbClockV()||!st)return undefined;
   if(st.sec!==undefined)return st.sec;
   const lf=st.total-i;
@@ -1241,6 +1243,7 @@ function possLeft(left,mineNext,C){
        always the same tells the player nothing, so the card says the clock and stops. The timeouts stay on the
        drive record (`drive.toH`/`toA`), which is what test/fb-clock.js keys the finish on, so they are there for
        the day a decision spends them again. */
+    if(fbFinV()){ const q=fbfEndQ(C.sec-1); return `${fbClockOf(q,C.sec)} left${q<4?" in the "+["first","second","third"][q-1]+" quarter":""}.` }
     return `${fbSecSay(C.sec)} left.`;
   }
   const you=mineNext?Math.ceil(left/2):Math.floor(left/2), them=left-you;
@@ -1302,10 +1305,10 @@ function decisionPoint(state, isUser){
   // asked on your last possession, when what you need is known: a field
   // goal to win or tie, or nothing less than a touchdown
   const lastBall = idx >= total - 2;
-  if (lastBall && diff < 0 && diff >= -8 && !used.chase) {
+  if (lastBall && diff < 0 && diff >= -8 && !used.chase && !(fbFinV()&&state.sec>200)) {
     return {
       k:"chase",
-      h:`Down ${-diff}, last possession`,
+      h:fbFinV()&&_C?`Down ${-diff}, ${fbSecSay(_C.sec)} to play`:`Down ${-diff}, last possession`,
       b:(-diff<=3 ? `A field goal ${-diff===3?"ties it":"wins it"}. Take what they give you, or go for the touchdown?`
                   : `Only a touchdown will do. Force it downfield, or work it and trust the clock?`)+clock,
       opts:[["push","Open it up"],["normal","Stay patient"]]

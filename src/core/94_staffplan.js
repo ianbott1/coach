@@ -417,6 +417,7 @@ const LIVE_WP_ON=true, LIVE_MU={}, LIVE_TAUP={mlb:0.7}, LIVE_MUP={mlb:1.5};   //
 const LIVE_SIG={cfb:18,nfl:14,ncaab:16,nba:18,nhl:2.75,epl:1.9,mlb:4.2}, LIVE_POSS=1.5;   // fitted, 400 live games a league (test/live-wp.js); football: the ball next is worth about a point and a half
 function liveTau(d){
   if(!d)return 1;
+  if(d.q!==undefined&&d.left!=null&&d.q<5&&typeof fbFinV==="function"&&fbFinV())return Math.max(0,d.left/3600);   /* football on a real clock */
   if(d.q!==undefined){ const T=typeof DRIVES_PER_TEAM!=="undefined"?DRIVES_PER_TEAM*2:24; return d.q>=5?0.02:Math.max(0,1-(d.n||0)/T) }
   if(d.ot||d.so)return 0.03;
   const N=typeof SEGS!=="undefined"?SEGS:8; return Math.max(0,1-((d.seg||0)+1)/N);

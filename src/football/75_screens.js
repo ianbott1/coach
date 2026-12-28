@@ -100,21 +100,22 @@ function driveScript(g,drives,rosters){
     const nm=i=>d.by&&d.by[i]?d.by[i]:off&&off[i]?off[i].n:"the offense";
     const dn=i=>d.by&&d.by["d"+i]?d.by["d"+i]:def&&def[i]?def[i].n:"the defense";
     let text, who=null, miss="";   /* round 151: the missed tackle rides BESIDE the text, never inside it (see the note on fbMissedTackle) */
+    const tl=d.kind==="TD"&&Array.isArray(d.tp)&&d.tp.length?d.tp[d.tp.length-1]:null;   /* 60.5: the play that scored, as it was called */
     if(d.kind==="TD"){
       // round 101 (engine 19): never longer than the field the drive had (a 64-yard touchdown from their 30 read in the full match
       // as a play that began behind where the drive did); the same draw
-      const yr=Math.round(rng.range(2,64)), v19=typeof ENGINE_V!=="undefined"&&ENGINE_V>=19, y0=v19&&d.start!=null&&d.start<100?Math.max(1,Math.min(yr,100-d.start)):yr, cap=d.cv&&d.cv[2]?100-Math.min(90,d.cv[0]+Math.max(2,d.cv[1])):99, y=Math.min(y0,cap);   /* a fourth down made at their 14 and then a 64-yard touchdown: the full match had to lose 53 yards on a sack to get back there */
+      const yr=Math.round(rng.range(2,64)), v19=typeof ENGINE_V!=="undefined"&&ENGINE_V>=19, y0=v19&&d.start!=null&&d.start<100?Math.max(1,Math.min(yr,100-d.start)):yr, cap=d.cv&&d.cv[2]?100-Math.min(90,d.cv[0]+Math.max(2,d.cv[1])):99, y=tl?tl[2]:Math.min(y0,cap);   /* a fourth down made at their 14 and then a 64-yard touchdown: the full match had to lose 53 yards on a sack to get back there */
       // round 91 (engine 14): who scores leans with the attributes (Arm against the back's Speed and Strength for pass or
       // run; a receiver's Hands and Speed for which one), the same draws as before
       const v14=typeof ENGINE_V!=="undefined"&&ENGINE_V>=14, pl=i=>v14?pOf(off,d,i):null;
       const lq=v14?fbLean(pl(0),fbK("arm",["arm","dac"])):1, lr=v14?fbLean(pl(1),fbK(["spd","str"],["elu","str"])):1, pp=0.56*lq/(0.56*lq+0.44*lr);
-      if(rng.r()<pp){ const u=rng.r(), v4=!(typeof ENGINE_V!=="undefined"&&ENGINE_V<4);
+      if(tl?tl[0]==="pass":rng.r()<pp){ const u=rng.r(), v4=!(typeof ENGINE_V!=="undefined"&&ENGINE_V<4);
         let ri; if(!v14)ri=!v4?(u<0.62?2:3):u<0.42?2:u<0.68?3:u<0.86?BK(2):BK(3);
         else { const I=[2,3,BK(2),BK(3)], W=(v26?[0.31,0.24,0.24,0.21]:[0.42,0.26,0.18,0.14]).map((w,j)=>w*fbLean(pl(I[j]),fbK(["hnd","spd"],["sep","rte","hnd"]))*(v26&&I[j]>=POS.length&&d.by&&!d.by[I[j]]?0:1)), T=W.reduce((a,b)=>a+b,0); let x=u*T, j=0; while(j<3&&x>=W[j]){ x-=W[j]; j++ } ri=I[j] }
         who={k:"pass",i:ri,y:y}; text=`${nm(0)} ${y}-yd TD pass to ${nm(ri)}` }   // round 74: the backups catch some (a tight end, the slot): one receiver caught 30 in a season
-      else if(rng.r()<0.8){ const ri=v26&&d.by&&d.by[BK(1)]&&(((d.n||0)*0.7548776662+(di%7)*0.5698402910)%1)<0.3?BK(1):1;   // engine 26: the second back gets some (no draw)
+      else if(tl?tl[1]!=="q":rng.r()<0.8){ const ri=v26&&d.by&&d.by[BK(1)]&&(((d.n||0)*0.7548776662+(di%7)*0.5698402910)%1)<0.3?BK(1):1;   // engine 26: the second back gets some (no draw)
         who={k:"run",i:ri,y:y}; text=`${nm(ri)} ${y}-yd TD run`; miss=fbMissedTackle(d,def) }
-      else { const yq=Math.round(rng.range(1,12)), yy=Math.min(cap,v19&&d.start!=null&&d.start<100?Math.max(1,Math.min(yq,100-d.start)):yq); who=v26?{k:"run",i:0,y:yy}:{k:"run",i:0}; text=`${nm(0)} ${yy}-yd TD run`; miss=fbMissedTackle(d,def) }
+      else { const yq=Math.round(rng.range(1,12)), yy=tl?tl[2]:Math.min(cap,v19&&d.start!=null&&d.start<100?Math.max(1,Math.min(yq,100-d.start)):yq); who=v26?{k:"run",i:0,y:yy}:{k:"run",i:0}; text=`${nm(0)} ${yy}-yd TD run`; miss=fbMissedTackle(d,def) }
     } else if(d.kind==="FG"){ const r=Math.round(rng.range(19,ENGINE_V>=54?59:52));   /* round 154: no 52-yard wall on a save with no stall to read */ text=`${kickerName(d.home?g.home:g.away)} ${d.stall?fgDistance(d.stall):r}-yd field goal`; }   // the kick's own length (it was made up: 72 on one screen, 63 on another)
     else if(d.kind==="INT"){ let di=typeof ENGINE_V!=="undefined"&&ENGINE_V<4?8:FB_PICKER[(d.n||0)%FB_PICKER.length];
       if(typeof ENGINE_V!=="undefined"&&ENGINE_V>=14){ const I=v26?[8,9,18,19,7]:[8,9,18,19], W=(v26?[2.2,2.0,1.4,0.9,1.1]:[2,3,2,1]).map((w,j)=>w*fbLean(pOf(def,d,I[j],true),fbK("cov",["bsk","cov","zcv"]))*(v26&&I[j]>=POS.length&&d.by&&!d.by["d"+I[j]]?0:1)), T=W.reduce((a,b)=>a+b,0); let x=(((d.n||0)*0.6180339887)%1)*T, j=0; while(j<I.length-1&&x>=W[j]){ x-=W[j]; j++ } di=I[j] }   // round 91: Coverage, by the drive's number (no draw)
@@ -125,6 +126,7 @@ function driveScript(g,drives,rosters){
        the exception that ends a pro overtime before the other side has had the ball. */
     else if(d.kind==="TWO"&&d.pts>0){ text="two-point conversion is good"; }
     else if(d.kind==="SAF"){ text=`${dn(0)} brings him down in the end zone \u2014 safety`; }   // no new draw here: the rows after it must not move
+    else if(d.kind==="END"){ text=d.note||"ran out of time" }
     else { text=rng.pick(OUTTXT[d.kind]||["punt"]); }
     const sec=Math.max(5,Math.round(890-((d.n-1)%6+1)*140-rng.range(0,50)));   // (still drawn: the next row's draws stay as they were)
     /* round 156, the one ledger: where the game RECORDED how long each drive took (engine 55), show the recorded
@@ -206,7 +208,7 @@ function liveScoreboard(){
   const q=ask&&live.ask.q?live.ask.q:last?last.q:1;
   const kick=!live.drives.length&&!ask;
   return `<div class="wtop">
-    <div class="wlabel"><span class="live"></span>${live.hold&&!ask&&live.hold.clock?esc(live.hold.clock):kick&&!ask&&typeof HL!=="undefined"&&HL.cur&&hlHeadClock(HL.cur)?esc(hlHeadClock(HL.cur)):kick?"KICKOFF":(q>=5?"OT":"Q"+q)+(ENGINE_V>=7&&q<5?" "+((ask&&live.ask.dp&&live.ask.dp.sec!=null)?fbSecSay(live.ask.dp.sec):(ask&&live.ask.dp&&live.ask.dp.clk)?live.ask.dp.clk:(ask?fbClock(q,Math.max(0,live.drives.length)+(live.ask.dp&&(live.ask.dp.k==="fourth"||live.ask.dp.k==="two")?0.7:0),DRIVES_PER_TEAM*2):last&&last.left!=null&&typeof m3On==="function"&&m3On()?fbClockOf(q,last.left):fbClockF(q,live.drives.length,DRIVES_PER_TEAM*2))):"")+" &middot; drive "+(live.drives.length+(ask?1:0))}
+    <div class="wlabel"><span class="live"></span>${live.hold&&!ask&&live.hold.clock?esc(live.hold.clock):kick&&!ask&&typeof HL!=="undefined"&&HL.cur&&hlHeadClock(HL.cur)?esc(hlHeadClock(HL.cur)):kick?"KICKOFF":(q>=5?"OT":"Q"+q)+(ENGINE_V>=7&&q<5?" "+((ask&&live.ask.dp&&live.ask.dp.sec!=null)?(fbFinV()?fbClockOf(q,live.ask.dp.sec):fbSecSay(live.ask.dp.sec)):(ask&&live.ask.dp&&live.ask.dp.clk)?live.ask.dp.clk:(ask?fbClock(q,Math.max(0,live.drives.length)+(live.ask.dp&&(live.ask.dp.k==="fourth"||live.ask.dp.k==="two")?0.7:0),DRIVES_PER_TEAM*2):last&&last.left!=null&&(fbFinV()||typeof m3On==="function"&&m3On())?fbClockOf(q,last.left):fbClockF(q,live.drives.length,DRIVES_PER_TEAM*2))):"")+" &middot; drive "+(live.drives.length+(ask?1:0))}
       ${fbVenueTag()}</div>
     <div class="wscore">
       <div class="wside ${A>H?'lead':''}"><span class="wt">${esc(g.away)}</span>
@@ -231,7 +233,7 @@ function liveView(){
   const g=live.g, my=S.myTeam;
   const shown=liveShown(), last=shown[shown.length-1]||null;   // round 111: the drives the screen has shown
   const venue=g.neutral?(g.site||"neutral site"):g.home;
-  const OUT={TD:"TD",FG:"FG",PUNT:"PUNT",DOWNS:"DOWNS",MISS:"NO GOOD",INT:"INT",FUM:"FUMBLE"};
+  const OUT={TD:"TD",FG:"FG",PUNT:"PUNT",DOWNS:"DOWNS",MISS:"NO GOOD",INT:"INT",FUM:"FUMBLE",END:"END"};
   const ballOf=d=>{const end=d.pts>0?100:Math.min(95,d.start+18);
     return d.home?100-end:end};
   return `<div class="watchwrap">
@@ -272,6 +274,7 @@ function driveWord(d){
   if(d.kind==="FUM")return "fumbled, recovered by the defense";
   if(d.kind==="MISS")return "missed the field goal";
   if(d.kind==="DOWNS")return "turned over on downs";
+  if(d.kind==="END")return "ran out of time";
   return "forced to punt";
 }
 

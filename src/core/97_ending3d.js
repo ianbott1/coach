@@ -16,7 +16,8 @@ function m3Close(){ if(typeof live==="undefined"||!live||!live.g||!live.eng||liv
 /* a quarter, a half or a period over (23 December): a watched game ran straight from one into the next with nothing said. The men come off,
    the ground from above, and the card with the score by period. Baseball's card between half innings is its own (its clips). */
 function m3BreakAt(){ const D=live.drives, n=D.length, d=D[n-1], K=m3Kind(); if(!d||K==="baseball"||d.ot||d.so)return null; let per=0, of=4;
-  if(d.q!==undefined){ const T=DRIVES_PER_TEAM*2, q=Math.min(4,Math.floor(n/(T/4))+1); if(d.q>4||n>=T||q<=d.q)return null; per=d.q }
+  if(d.q!==undefined&&typeof fbFinV==="function"&&fbFinV()){ if(d.q>4||d.left!==1800&&d.left!==0)return null; per=d.left?2:4 }   /* the end of the first and the third come in the middle of a drive (72_highlights, fbStand) */
+  else if(d.q!==undefined){ const T=DRIVES_PER_TEAM*2, q=Math.min(4,Math.floor(n/(T/4))+1); if(d.q>4||n>=T||q<=d.q)return null; per=d.q }
   else { const P=GP_PER[LEAGUE.id], pp=P&&SEGS/P[0], sg=+d.seg; if(!pp||!(sg>=0)||(sg+1)%pp||sg+1>SEGS)return null; per=(sg+1)/pp; of=P[0] }
   if(per>=of&&(K==="soccer"||liveH()!==liveA()))return null;
   const half=of%2===0&&per===of/2, long=per<of&&(half||K==="hockey"), wd=K==="hockey"?"PERIOD":"QUARTER";
