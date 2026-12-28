@@ -147,7 +147,8 @@ Your own ratings as a manager (32). Swaps with the bench (16). Challenges (44), 
 - [~] 75. I'm watching a player line up in a totally weird position for a corner with his back to everyone and facing the fans rather than facing the pitch. That should be fixed. There are also times where someone dribbling or standing still with a ball just waits with their back turned in wrong direction which looks weird **DONE for corners, free kicks and goal kicks: the taker stands behind the ball facing the pitch (one waiting corner faced the stands for 15 s). OPEN: a man on the ball in open play with his back turned.**
 - [x] 76. Crowd should make noise when there is a foul particularly against a home player like "ooh" or whatever is appropriate. Crowd should cheer or boo more at appropriate times. DONE: "ooh" when a home man is fouled, a boo at a card, a penalty or a flag against them; seven sports, 32 kinds of moment
 - [x] 77. It flashed to "Ian, manager" but did not actually show me **DONE: at Very fast the manager's shot lasted two thirds of a second; it is left out at that speed, and nobody stands in front of him at the others.**
-- [ ] 78. You should see managers reactions to things at times, like if they are heated or yelling at the refs for example
+- [x] 78. You should see managers reactions to things at times, like if they are heated or yelling at the refs for example
+  - Done, `after-183`: nine reactions in five sports, 3 to 6 in 12 to 15 minutes of match. In 12 of the 12 that could be checked against what the match showed, it was the right manager.
 - [~] 79. There are times where goals are scored and it looks like players are in an offside position **DONE for play: forwards hold the line until the ball is played (two metres or more offside in 0.7% of pictures, 8.2% before; passes to an offside man 0 of 433, 8 of 463 before). The four goals I could check were onside both ways, so say if you see one again.**
 - [x] 80. I just watched a penalty appear out of nowhere, no one was near the ball **DONE: the foul, the referee pointing, the ball put on the spot, a close-up, the run-up.**
 - [x] 81. Sometimes the scene randomly cuts rather than playing continuously. This happens quite often and needs to be fixed
@@ -169,3 +170,7 @@ Your own ratings as a manager (32). Swaps with the bench (16). Challenges (44), 
 
 - [x] "I don't really get the weird dots on the outfits either can we remove those" **DONE: the round badge is off every jacket, and the polo's buttons are its own color.**
 - [x] "Can you make the capybara look more cute and like the capybara in these photos. The apprehensiveness comes more from the hands and not the expression" **DONE: rebuilt from the photographs: cream fur, flat dark nose with the stitched line, amber eyes, no eyebrows, clipboard or shirt; the paws rub together and go up to his mouth when it is close.**
+
+## Sent while building, 28 December
+
+- [ ] "We should probably add bands to college basketball and college football by the way" (read as: a pep band in the stands at the basketball, a marching band at the football, seen and heard)

@@ -794,12 +794,20 @@ const HL_SPORT=(function(){
     /* the ball is dead and the restart is seconds away (they are known): the picture goes to the man who will take it, the
        keeper or a manager, and is back on the pitch well before he does. By the move's hash; the 3D view alone */
     const sur9=n=>String(n||"").split(" ").slice(-1)[0]; let star=null; if(rt&&k===0&&f<T[0].f&&/^(kickoff|throw|gk|free|corner)$/.test(T[0].k)){ const A=hlEvSec(d), gone=(f-mv.f0)*A, rem=(T[0].f-f)*A, mi=P.moves.indexOf(mv), h=(strHash("scut|"+g.home+"|"+d.seg+"|"+mi)>>>0)%6, pv=P.moves[mi-1];
-      const nm9=pv&&pv.end==="clip"&&pv.m&&pv.m.c&&/^(miss|save)$/.test(pv.m.c.kind); if(mi>0&&(nm9?gone>0.08&&rem>0.75:gone>(T[0].k==="kickoff"&&pv&&pv.end==="clip"&&cutB()?0.02:0.7)&&rem>1.5)&&gone<3.4){ const ko=T[0].k==="kickoff", bk=pv&&pv.end==="card"&&pv.m&&pv.m.by>0, bs=!bk&&(h===5||ko); m3Hint({cut:bk?"ref":bs?"boss":"man",side:ko?1-s:h===4?s:1-s}); const fl=!bk&&!ko&&pv&&pv.end==="foul"&&pv.m&&pv.m.by>0, ms=!bk&&!ko&&pv&&pv.end==="clip"&&pv.m&&pv.m.c&&(pv.m.c.kind==="miss"||pv.m.c.kind==="save")&&!pv.m.c.so;
+      const nm9=pv&&pv.end==="clip"&&pv.m&&pv.m.c&&/^(miss|save)$/.test(pv.m.c.kind); if(mi>0&&(nm9?gone>0.08&&rem>0.75:gone>(T[0].k==="kickoff"&&pv&&pv.end==="clip"&&cutB()?0.02:0.7)&&rem>1.5)&&gone<(pv&&pv.end==="card"&&pv.m&&pv.m.by>0?4.7:3.4)){ const ko=T[0].k==="kickoff", bk=pv&&pv.end==="card"&&pv.m&&pv.m.by>0, bs=!bk&&(h===5||ko); m3Hint({cut:bk?"ref":bs?"boss":"man",side:ko?1-s:h===4?s:1-s}); const fl=!bk&&!ko&&pv&&pv.end==="foul"&&pv.m&&pv.m.by>0, ms=!bk&&!ko&&pv&&pv.end==="clip"&&pv.m&&pv.m.c&&(pv.m.c.kind==="miss"||pv.m.c.kind==="save")&&!pv.m.c.so;
         /* 24 December 2026 (Ian): the man who gave the foul away and what he makes of it, and the man who missed, with his head in his hands */
         if(fl||ms){ const c9=ms?pv.m.c:null, q=fl?pv.m.by:Math.max(1,P.XI[pv.side].nm.findIndex((v,i)=>i&&v&&c9.nm&&sur9(v)===c9.nm)); star=[fl?1-s:pv.side,q,fl?((strHash("flr|"+d.seg+"|"+mi)>>>0)%3?1:2):3]; m3Hint({cut:"man",side:star[0],why:fl?`Foul on ${spWho(P.XI[pv.side],pv.T[pv.T.length-1].s)}`:c9.kind==="save"?"Denied by the keeper":c9.how==="post"?"Off the woodwork":c9.how==="blocked"?"Blocked on the line":c9.how==="over"?"Over the bar":"Wide of the post"}) }
         else if(bk)star=[1-s,pv.m.by,1]; else if(!bs)star=[s,a.s];
         /* a side seeing it out: the picture is on the man who is taking his time, or on the manager who is waiting for him to get on with it */
-        if(T._tw>0&&!bk&&!ko){ const m9=(strHash("tw|"+d.seg+"|"+mi)>>>0)%3===0; star=m9?null:[s,a.s,2]; m3Hint(m9?{cut:"boss",side:1-s,why:"Wants them to get on with it"}:{cut:"man",side:s,why:"In no hurry"}) } } }
+        if(T._tw>0&&!bk&&!ko){ const m9=(strHash("tw|"+d.seg+"|"+mi)>>>0)%3===0; star=m9?null:[s,a.s,2]; if(m9)m3Rx(1-s,"watch",gone-0.7,"Wants them to get on with it"); else m3Hint({cut:"man",side:s,why:"In no hurry"}) }
+        /* 28 December 2026 (Ian, 78): or on the manager, and what he makes of what has just happened */
+        else if(pv&&typeof m3Rx==="function"&&!spDraw.old){ const k9=g.home+"|"+d.seg+"|"+mi, z=n=>m3RxPick(k9,n), on=(si,k,at,why)=>{ if(m3Rx(si,k,gone-at,why))star=null };
+          if(ko&&pv.end==="clip"){ const n=z(5); if(n<3)on(1-s,n===2?"clap":"fist",0.02); else on(s,n===3?"head":"turn",0.02) }
+          else if(bk){ if(gone>2.2&&z(2)===0)on(1-s,"rail",2.2,"Not happy with the card"); else if(gone>=3.4){ star=null; if(M3.hint)delete M3.hint.cut } }
+          else if(fl){ const n=z(5); if(n===0)on(1-s,"whyo",0.7,"Can't believe that was given"); else if(n===1)on(s,"rail",0.7,"Wants a card for it") }
+          else if(ms){ if(z(3)===0)on(pv.side,z(7)%2?"head":"turn",0.08,M3.hint.why) }
+          else if(pv.end==="off"){ if(z(3)===0)on(pv.side,"whyo",0.7,"Sure he was onside") }
+          else if(bs)on(1-s,"shout",0.7) } } }
     /* a restart as the laws have it, for the 3D view alone (the play's own places don't move): ten yards for a free kick or a
        corner, a wall when it's near enough to shoot, the throw from behind the head, and the man who made the foul told so */
     const cut3=typeof M3!=="undefined"&&M3.rec&&rt, A3=cut3?hlEvSec(d):0, dead=cut3&&k===0&&/^(throw|free|corner)$/.test(T[0].k)?T[0].k:null, rem3=dead?(T[0].f-f)*A3:0, wall3={}; let pos3=pos;

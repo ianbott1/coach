@@ -9487,3 +9487,12 @@ Checks: `free-look` MATCH in all seven, 4 of 14 fail on the published hockey pag
   1.6 s in two matches. The added runs carry no skill move (`ro`). The first fix, on how far a man carries it, changed nothing: it was a guess, and the measurement said so.
 - The 21 real-match checks of `sc-real` hold (jogging went over at first, 44.1% against 43.3 at most; the runs are runs now and the shifting is a walk: 43.1). Results are the same on 60 and 60.5. `test/sc-still.js` fails on round 183's build.
 - Basketball's five-second waits are the referee stopping play for free throws, and hockey's longest is a faceoff: left alone.
+
+### The managers react (28 December 2026, branch `after-183`, five sports, drawing only; note 78)
+- `src/core/97_bossrx.js`: nine reactions (up to the official, arms out, a shout, hands on the head, a clap, a fist, the watch, turning away). Each sport says what has just been seen, and the hash of the
+  play decides whether the picture goes to him and which one it is. Nothing here is a booking or a technical foul: those would have to be in the books.
+- Measured over 65 minutes of match in the five sports: 3 to 6 each in 12 to 15 minutes. `test/boss-react.js` works out whose manager it should be from something else on the screen (the restart, the club on
+  the referee's sign, who is in the box, who is at bat, the yards in the caption): 12 could be read and 12 were right. The rest could not be read either way. Round 183's build has 0, and fails.
+- The test was wrong twice before it was right: a shot put behind for a corner is the same side's restart, and a film can end in the middle of a reaction.
+- Seen in ordinary matches: shout, turn, head, up to the official, arms out. The clap and the fist have only been seen in forced films; the picker is even over 2,080 plays.
+- Results on engine 60.5 are the same as round 183's in all five sports checked.

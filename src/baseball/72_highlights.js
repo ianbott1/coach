@@ -627,6 +627,9 @@ const HL_SPORT=(function(){
       if(typeof M3!=="undefined"&&M3.rec){ if(c.phase==="in"&&pj!=null&&(code==="C"||code==="W")&&c.after>0.15&&c.after<1.7)m3Hint({ump:{w:"hp",k:"strike",t:c.after-0.15,t0:0,t1:0.95}});
         else if(pj==null&&t>=0.2&&t<2.2&&o==="k")m3Hint({ump:{w:"hp",k:"strike",t:t-0.2,t0:0,t1:1.4}});
         else if(pj==null&&G.bat&&G.bat.out!=null&&G.bat.thru&&t>G.bat.out+0.1&&t<G.bat.out+2)m3Hint({ump:{w:"1b",k:"out",t:t-G.bat.out-0.1,t0:0,t1:1.2}}) }
+      /* rung up on a pitch he let go: now and then his manager is up on the top step about it (28 December 2026) */
+      if(typeof m3Rx==="function"&&M3.rec&&pj==null&&o==="k"&&t>=1.75&&C.ps[C.ps.length-1]==="KC"&&m3RxPick("ks|"+z,3)<2){ const st=m3Stop("rx|"+ci,2700); if(st>=0)m3Rx(batS,m3RxPick("kt|"+z,2)?"rail":"why",st,"Thought it was outside") }
+      else if(typeof m3Rx==="function"&&M3.rec&&pj==null&&G.bat&&G.bat.out!=null&&G.bat.thru&&t>G.bat.out+1.6&&m3RxPick("fb|"+z,4)===0){ const st=m3Stop("rx|"+ci,2700); if(st>=0)m3Rx(batS,m3RxPick("ft|"+z,2)?"rail":"why",st,"Had him safe at first") }
       // the count and the call
       let call=""; if(c.phase==="in"&&pj!=null)call=code==="B"?"Ball":code==="C"?"Called strike":code==="W"?"Swinging strike":"Foul";
       const thrown=pj!=null?(c.phase==="in"?pj+1:pj):(c.phase==="in"||t>=0?C.ps.length:C.ps.length-1), [cb,cs]=bsCount(C.ps,Math.min(thrown,C.nPre));
