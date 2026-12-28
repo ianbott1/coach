@@ -65,7 +65,7 @@ def build(league="cfb"):
 def voice(out):
     """The commentator's recordings (voice/ at the root, made by tools/voice) go beside the pages: a page fetches its sport's lines and the names in the match."""
     import shutil
-    for d in ("voice", "music", "media"):
+    for d in ("voice", "music", "band", "media"):
         src = os.path.join(HERE, d)
         if os.path.isdir(src):
             shutil.copytree(src, os.path.join(out, d), dirs_exist_ok=True)

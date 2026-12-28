@@ -107,7 +107,8 @@ Your own ratings as a manager (32). Swaps with the bench (16). Challenges (44), 
 - [ ] 44. We should add coaches challenges for things like turnovers and coaches that may or may not be in bounds and then you can watch the replay to see
 - [x] 45. With punts it looked like the players on the kicking team just kind of stopped before reaching the returner and waiting for them to catch it, that would not happen in real life **DONE: the gunners slowed to a walk six metres off (13 of 34 under 2 m/s at the catch); now every cover man runs through it (none of 36). The line is seven, a protector and two gunners with a man on each.**
 - [x] 46. I believe for a right footed kicker i saw the person holding the kick standing from the wrong side, it should look logical where they are lining up and kicking from **DONE: right one way, wrong the other. The holder is on the kicker's right and the kicker comes from the left on every kick.**
-- [ ] 47. I haven't seen the ball batted down yet, is that in the game?
+- [x] 47. I haven't seen the ball batted down yet, is that in the game?
+  - It was not: a defender breaks up three incompletions in ten downfield, but nothing was ever stopped at the line. Now about two throws in a hundred are (`after-183`): a lineman jumps on his block and the ball comes down short of the line.
 - [x] 48. Is the clock accounting for whether it was an incomplete pass (where the clock stops) vs a run or complete pass in bounds (where the clock keeps running) it should follow the same guidelines as regular football **DONE: it was not; a drive's seconds were shared out evenly. An incompletion, a flag and the end of a drive now stop it, a run or a catch lets it go on. OPEN, for the clock build: each drive still gets the same slice of a quarter however many plays it has.**
 - [x] 49. Teams should manage the clock like in real life. For example, right now a team is down one point with 30 seconds to play in field goal range. Instead of just running the ball and then calling a timeout with 1 second left as a team would do in real life, they ended up passing the ball, which is unrealistic - in real life the team would run the ball and the defense would call time outs if they have them to try and leave time on the clock. Even worse, on the last play of the game, they threw the ball rather than going for a field goal which is definitely what would happen in real life DONE (engine 60.5, on in Round 183: Ian said yes and it passed its checks): the leading side runs, the defense spends its timeouts, and the field goal is the last play (`test/fb-finish.js`)
 
@@ -173,4 +174,5 @@ Your own ratings as a manager (32). Swaps with the bench (16). Challenges (44), 
 
 ## Sent while building, 28 December
 
-- [ ] "We should probably add bands to college basketball and college football by the way" (read as: a pep band in the stands at the basketball, a marching band at the football, seen and heard)
+- [x] "We should probably add bands to college basketball and college football by the way" (read as: a pep band in the stands at the basketball, a marching band at the football, seen and heard)
+  - Done, `after-183`: a marching band in the stand at the football and on the field at half-time, spelling the school's name; a pep band at the basketball. Fifteen tunes written for the games.

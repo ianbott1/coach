@@ -18,7 +18,7 @@ function crMo(what,side,key,x){ if(typeof HL!=="undefined"&&HL.dry||!CR_ON[what]
   const t=mNow(), k=what+"|"+key, was=CRM.k.get(k); if(CRM.k.size>600)CRM.k.clear(); CRM.k.set(k,t); if(was!=null&&t-was<30000&&t>=was)return;
   const R=CR_ON[what], hm=R[side===0?0:1], aw=R[side===1?0:1], bl=typeof M3!=="undefined"&&M3.bst&&M3.bst.p?M3.bst.p[0]:0, F=crFlat()*(x||1), s=Math.max(hm?hm[1]:0,aw?aw[1]*0.6:0)*F, C=CRM.now;
   if(C&&t>=C.t&&t-C.t<1700&&C.s>=s*0.92)return;   /* one thing at a time: the bigger of two that come together is the one they answer */
-  CRM.n++; CRM.now={what,side,t,s,x:bl||0,h:hm?[CR_KIND[hm[0]],hm[1]*F]:null,a:aw?[CR_KIND[aw[0]],aw[1]*F]:null,key:k}; if(CRM.tap)CRM.tap(CRM.now); crHear(hm,aw,F) }
+  if(typeof bndMo==="function")bndMo(what,side,k); CRM.n++; CRM.now={what,side,t,s,x:bl||0,h:hm?[CR_KIND[hm[0]],hm[1]*F]:null,a:aw?[CR_KIND[aw[0]],aw[1]*F]:null,key:k}; if(CRM.tap)CRM.tap(CRM.now); crHear(hm,aw,F) }
 /* a match that is long over is answered with less: read off the score the page shows, never off the engine's, which is ahead of the picture */
 function crFlat(){ const L=typeof live!=="undefined"?live:null, H=L&&(L.hold||L.eng); if(!H||H.h==null)return 1; const K=(typeof M3!=="undefined"&&M3.kind0)||(typeof SPORT!=="undefined"&&SPORT.id)||"", big={soccer:3,hockey:4,baseball:7,football:22,basketball:22}[K]||9; return Math.abs(H.h-H.a)>=big?0.75:1 }
 function crHear(hm,aw,F){ if(typeof audio!=="function"||typeof document!=="undefined"&&document.hidden||typeof soundOn==="function"&&!soundOn())return; const L=typeof live!=="undefined"?live:null, r=typeof mRate==="function"?mRate():1, top=Math.max(hm?hm[1]:0,aw?aw[1]:0);

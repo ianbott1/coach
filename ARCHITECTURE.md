@@ -9496,3 +9496,21 @@ Checks: `free-look` MATCH in all seven, 4 of 14 fail on the published hockey pag
 - The test was wrong twice before it was right: a shot put behind for a corner is the same side's restart, and a film can end in the middle of a reaction.
 - Seen in ordinary matches: shout, turn, head, up to the official, arms out. The clap and the fist have only been seen in forced films; the picker is even over 2,080 plays.
 - Results on engine 60.5 are the same as round 183's in all five sports checked.
+
+### The college bands (28 December 2026, branch `after-183`, college football and college basketball, drawing and sound only)
+- `src/core/97_band.js`. Football: 162 in uniform between two aisles behind the home end's posts, and up to 250 on the field at half-time: a block that marches, then the school's name or letters spelled two
+  abreast (`BND_F`, a stroke alphabet). Basketball: 40 in school shirts beside the basket, with a part of their own at half-time. Twelve instruments, each held and played; flat pictures of posed men from a
+  sheet drawn once, and real men close to the camera. None at a neutral ground, and none without a graphics chip.
+- When they play: a song after a home touchdown, a takeaway or a win; three seconds for a big play; the drums on the visitors' third down, every other one; a few bars at the basketball when play has stopped.
+  The picture goes to them once after a home touchdown. Only at normal speed.
+- The music is `band/`, fifteen pieces written for these games by `tools/band.py` from CC0 recordings of single notes; no school's song. `build.py` copies `band/` beside the pages as it does `voice/`: a
+  release needs that folder too. It ducks under the commentator.
+- Found on the way: the near stand was laid over the far one round both ends, with its own aisles, so a gym's end had steps up through the middle of a block. The near stand no longer draws those.
+- Cost: 1.9 ms a frame for the whole show on this Mac against 1.4 for the desk. Results on 60.5 are the same as round 183's in both games.
+- `test/bands.js` checks each tune against the caption, the shirt with the ball and the referee's sign. Heard by nobody yet: the levels and the pitch are measured.
+
+### Passes batted down at the line, and how the ball leaves the hand (28 December 2026, branch `after-183`, both footballs, drawing and words only)
+- Six incompletions in a hundred that used to be off target are knocked down by a lineman (`incKind` "bat", `incBat` whose hand): the end on that side for a wide throw, the tackle for one inside. He stays on his
+  block, stops in the lane and jumps; the ball goes from the passer to where he is, up, and down short of the line. `test/fb-bat.js`: 6 of 512 throws at Denver, 0 on round 182. On film the ball was
+  0.25 and 0.27 m from his hand. The short clips and the flat view draw it too. Results on 60.5 are round 183's in both games.
+- A pass in the 3D view rose about a metre in the one picture in which it left the hand: the record's height starts at the ground, and that was added to where the hand held it. Now 1 to 5 cm over eight passes.
