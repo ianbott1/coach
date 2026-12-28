@@ -690,6 +690,7 @@ const HL_SPORT=(function(){
     if(cheer>=0){ const [cx,cy]=P(W,H,c,att[cheer][0],att[cheer][1]); hlCheer(x,cx,cy,r,ink,cu) }
     const top=c.last?"Last shot":c.m;
     const end=t>=ts?(c.last?(c.won!=null?(c.won?`${c.nm} puts them ahead!`:`${c.nm} ties it!`):c.made?(c.kind==="three"?`${c.nm} hits it! Game over`:`${c.nm} ties it!`):"No good!"):c.kind==="three"?`${c.nm} from three!`:`${c.nm}, and one!`):null;
+    if(end&&typeof crMo==="function")crMo(!c.made?"rim":c.last&&c.won?"goal":c.kind==="three"?"three":c.last?"goal":"and1",c.home?0:1,"cl|"+(c.f||"")+"|"+c.m+"|"+end);
     hlCaption(x,W,H,top,end,c.made?ink:null);
   }
   // round 72: the header's clock while a clip plays: the clip's stretch, as the court shows it

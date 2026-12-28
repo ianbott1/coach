@@ -110,7 +110,7 @@ function feelSpell(L,prevH,prevA,quiet,shown){
   // a sport can pick its sound (round 70, baseball: a home run is a bigger moment than a run)
   const k=typeof SPORT!=="undefined"&&typeof SPORT.scoreSfx==="function"?SPORT.scoreSfx(L,who):"score";
   /* no picture of it: the ground answers all the same, by whose ground it is and not by whose side you are on */
-  const cr=typeof crMo==="function"; if(cr)crMo(k==="run"?"run":k==="hr"?"hr":"goal",(who==="mine")===(L.g.home===S.myTeam)?0:1,"fs|"+L.eng.h+"-"+L.eng.a);
+  const cr=typeof crMo==="function"; if(cr&&!(crJust(8000)&&/^(goal|hr|run|three|and1|win)$/.test(CRM.now.what)))/* a clip of it has just been cheered */crMo(k==="run"?"run":k==="hr"?"hr":"goal",(who==="mine")===(L.g.home===S.myTeam)?0:1,"fs|"+L.eng.h+"-"+L.eng.a);
   if(who==="mine"){ sfx(k,cr?1:0); buzz([40,60,90]) } else sfx("against",cr?1:0);
 }
 function feelFinal(L){
