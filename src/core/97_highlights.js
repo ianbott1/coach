@@ -218,7 +218,7 @@ function hlPlay(L,drive){
 /* round 73: which goal of the game this is for its scorer (Instinct: "He had a hat-trick and the game said nothing");
    name(x) names a goal's scorer as the run of play does. The third is a hat-trick on the banner. */
 function hlGoalNo(L,e,name){ const n=name(e); if(!n)return 1; let k=0;
-  for(const d of (L&&L.drives)||[])for(const x of d.ev||[]){ if(x.k==="goal"&&x.side===e.side&&name(x)===n)k++; if(x===e)return k } return k+1 }
+  for(const d of (L&&L.drives)||[])for(const x of d.ev||[]){ if(x.k==="goal"&&x.side===e.side&&name(x)===n)k++; if(x===e||x.k===e.k&&x.side===e.side&&x.m!=null&&x.m===e.m&&x.u===e.u)return k } return k+1 }   /* a full match draws copies of its goals (soccer pbClips): by sameness alone none was ever found, and a second goal was called a hat-trick (28 December 2026) */
 function hlGoalWord(k,nm){ return k===3?`HAT-TRICK! ${nm}`:k===4?`FOUR GOALS! ${nm}`:k>4?`${k} GOALS! ${nm}`:`GOAL! ${nm}` }
 /* ---- round 73: Rewatch plays the clips on the pitch (Instinct: "Rewatch is text only ... the pitch is the best thing
    in the game"). The rewatch reads the run of play row by row; a drive's clips play as its first row comes up, and the

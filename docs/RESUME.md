@@ -10,9 +10,11 @@ Load: he doesn't want his Mac slowed. Watch the actual load before each batch an
 
 DONE 28 December, morning: steps 0 to 7 of that plan except the linemen, and the final checks (ARCHITECTURE.md, Round 183).
 
-Next action: build the linemen and the tight end (M4), both footballs, on the next engine number. Sized 28 December: the club is ten spots four deep (slot i + 10k); 271 places read `POS.length`, 126 use `BK(`, 56 take a man's position from
+Next action: build the linemen and the tight end (M4), both footballs, on an engine number between 60.5 and 61 (61 already holds two summer plans that wait for Ian). Sized 28 December: the club is ten spots four deep (slot i + 10k); 271 places read `POS.length`, 126 use `BK(`, 56 take a man's position from
 his slot and one takes it from the man, so a new spot is a new column for the whole game and `POS` has to follow the engine (10 spots to 60.5, 13 after: TE, G, C beside OT). In this order, each step measured before the next:
-1. `POS` by engine, switched where `atEngine` and the summer's adoption (`99_app.js`, `U.engV=ENGINE_NOW`) switch it; a forty-man club made fifty-two at its summer, from its own four linemen and the receiver who plays tight end now. Engine 60
+0. First count what is saved by slot number (injury `idx`, logs, `E.st`, `p.i`, the clips' tables). Thirteen spots wide renumbers every slot from 10 up in every save; the new men appended at 40 and up through `fbSlots` keep them all, at the cost
+   of the 56 readers of `POS[i%PL]`. Decide by that count.
+1. If the grid it is: `POS` by engine, switched where `atEngine` and the summer's adoption (`99_app.js`, `U.engV=ENGINE_NOW`) switch it; a forty-man club made fifty-two at its summer, from its own four linemen and the receiver who plays tight end now. Engine 60
    and 60.5 byte for byte the same in both footballs.
 2. Weights: tackle 0.12 shared out, the line's four profiles (`fbLine59Men`) become five real ones; the league's spread held as at engine 59 (`tools/measure/fb-line-scale.js`). A tight end counts through his own attributes: change what seeds them to test it.
 3. Every table keyed by a label: `FO_TAG`, `FO_TOP`, `POS_PAY`, `weights`, `premium`, `TP_*`, number ranges, `STAT_KEYS` (reuse `rec/cyd/ctd`, `pan/ska`), records, the real players' files (which give tackles only).
