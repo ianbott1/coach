@@ -1,12 +1,19 @@
 # Resume
 
-## THE PLAN FOR THE NIGHT OF 26 DECEMBER 2026, 23:35 on: BODIES THAT TOUCH, AND A CAREER THAT REMEMBERS
+## THE PLAN FOR THE NIGHT OF 27 DECEMBER 2026, 23:30 on: A CROWD THAT LIVES, MOMENTS THAT LAND, A SHOW AROUND THE MATCH
+
+Ian is asleep. The plan is `docs/PLAN-2026-12-27-night.md`. Branch `after-182`, worktree `.claude/worktrees/match-3d`. Push the branch as each piece is done; never main.
+Engine 60.5 stays off (`ENGINE_NOW` 60) and goldens are not re-recorded unless Ian has said yes in the chat; build behind the gate either way.
+
+Next action: carry on with the first step of docs/PLAN-2026-12-27-night.md that is not ticked in git log or the feedback file, starting with step 0. When the list ends, film a game, find what breaks the illusion and build that.
+
+## (done) THE PLAN FOR THE NIGHT OF 26 DECEMBER 2026, 23:35 on: BODIES THAT TOUCH, AND A CAREER THAT REMEMBERS
 
 The plan is `docs/PLAN-2026-12-26-night.md`. Branch `after-179`, worktree `.claude/worktrees/match-3d`. Push the branch as each piece is done; never main.
 
 **Round 182 is LIVE** (27 December 2026; `origin/main` = `23bec5cc`). Work goes on branch `after-182` in the same worktree.
 
-Next action: docs/FEEDBACK-2026-12-27-ian.md, "The order": A first (speed, cuts, what is untrue), then B, C, D. Ian's 91 notes and Muse's seven on round 182. Round 183 so far is on `after-182`. Tight ends, guards and centers (M4) are the first of the big engine builds.
+(Round 183 so far is on `after-182`; the 91 notes are in docs/FEEDBACK-2026-12-27-ian.md.)
 
 ## (done) THE PLAN FOR THE NIGHT OF 25 DECEMBER 2026, 22:30 on: EVERY SPORT MOVES LIKE THE REAL ONE
 
