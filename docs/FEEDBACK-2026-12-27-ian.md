@@ -84,7 +84,7 @@ Your own ratings as a manager (32). Swaps with the bench (16). Challenges (44), 
 - [ ] 25. It would be cool if you could see player ratings in real time. Like right now when you show players it doesn't show everyone or all the stats and how they are performing
 - [ ] 26. I haven't seen anyone do a flip yet, either in-game or as a celebration
 - [ ] 27. I haven't seen any pre-game, half-time or post-game shows yet. It could be cool to show at half-time highlights from other games if that's not too hard or just have like an announcer comment on how other games are going. Of course the commentator voice would need to be good for this
-- [ ] 28. Are timeouts built into the game engine now? They should be if not. Teams should also manage the clock using timeouts as they do in real life
+- [x] 28. Are timeouts built into the game engine now? They should be if not. Teams should also manage the clock using timeouts as they do in real life DONE (engine 60.5, off until Ian says): timeouts were in both footballs, basketball and hockey; at engine 60.5 football's last minutes of each half and basketball's last two are played on a real clock with them
 - [x] 29. When it says "___ wants a mentor" you can't even see the player's photo right now **DONE: both men are pictured on the card.**
 - [x] 30. In "most to gain from him" under the coaches it shows 2D photos of the players still rather than 3D players **DONE: the photo gave up if the 3D side was not ready in the first moment; it waits now.**
 - [ ] 31. The crowd doesn't look very real in all the games - in particular i notice it in hockey where they don't look like real people just like stick drawings almost
@@ -102,13 +102,13 @@ Your own ratings as a manager (32). Swaps with the bench (16). Challenges (44), 
 - [x] 40. add a sound effect for when someone is sacked or makes a big hit **DONE: pads, the crack of the helmets and the ground on sacks and big hits.**
 - [ ] 41. Add hurdles to the game
 - [ ] 42. Running backs still sometimes look like they are walking up to the line of scrimmage with the ball
-- [ ] 43. Do we have QB sneak as a play right now? How about hail mary? Those should be added for the relevant times if not
+- [x] 43. Do we have QB sneak as a play right now? How about hail mary? Those should be added for the relevant times if not DONE (engine 60.5, off until Ian says): the sneak was there; the Hail Mary is new and drawn as one (`test/fb-finish.js`)
 - [ ] 44. We should add coaches challenges for things like turnovers and coaches that may or may not be in bounds and then you can watch the replay to see
 - [x] 45. With punts it looked like the players on the kicking team just kind of stopped before reaching the returner and waiting for them to catch it, that would not happen in real life **DONE: the gunners slowed to a walk six metres off (13 of 34 under 2 m/s at the catch); now every cover man runs through it (none of 36). The line is seven, a protector and two gunners with a man on each.**
 - [x] 46. I believe for a right footed kicker i saw the person holding the kick standing from the wrong side, it should look logical where they are lining up and kicking from **DONE: right one way, wrong the other. The holder is on the kicker's right and the kicker comes from the left on every kick.**
 - [ ] 47. I haven't seen the ball batted down yet, is that in the game?
 - [x] 48. Is the clock accounting for whether it was an incomplete pass (where the clock stops) vs a run or complete pass in bounds (where the clock keeps running) it should follow the same guidelines as regular football **DONE: it was not; a drive's seconds were shared out evenly. An incompletion, a flag and the end of a drive now stop it, a run or a catch lets it go on. OPEN, for the clock build: each drive still gets the same slice of a quarter however many plays it has.**
-- [ ] 49. Teams should manage the clock like in real life. For example, right now a team is down one point with 30 seconds to play in field goal range. Instead of just running the ball and then calling a timeout with 1 second left as a team would do in real life, they ended up passing the ball, which is unrealistic - in real life the team would run the ball and the defense would call time outs if they have them to try and leave time on the clock. Even worse, on the last play of the game, they threw the ball rather than going for a field goal which is definitely what would happen in real life
+- [x] 49. Teams should manage the clock like in real life. For example, right now a team is down one point with 30 seconds to play in field goal range. Instead of just running the ball and then calling a timeout with 1 second left as a team would do in real life, they ended up passing the ball, which is unrealistic - in real life the team would run the ball and the defense would call time outs if they have them to try and leave time on the clock. Even worse, on the last play of the game, they threw the ball rather than going for a field goal which is definitely what would happen in real life DONE (engine 60.5, off until Ian says): the leading side runs, the defense spends its timeouts, and the field goal is the last play (`test/fb-finish.js`)
 
 ## Basketball
 
@@ -123,10 +123,10 @@ Your own ratings as a manager (32). Swaps with the bench (16). Challenges (44), 
 - [ ] 58. Same with blocks and steals there should be big cheers
 - [ ] 59. If a dunk or an alley oop goes in the crowd should get hype, if it misses the crowd should make noise like "oooooh"
 - [x] 60. On free-throws, i want to be able to see someone's free throw percentage once they get to the line **DONE: his percentage beside him while he is at the line, this season, last season or career, from the first game on.**
-- [ ] 61. Teams should manage the clock and use more of the shot clock when they are winning big or start to go fast if they are down a lot
+- [x] 61. Teams should manage the clock and use more of the shot clock when they are winning big or start to go fast if they are down a lot DONE (engine 60.5, off until Ian says): trips lengthen with a lead and shorten when behind, by the figures of 4,920 real games
 - [ ] 62. Heated moments should occasionally arise during games, usually players jawing at each other, on occasion benches clear like in the NBA and in those cases technical fouls can be issued
 - [x] 63. Players sometimes do swaps and substitutions when the ball is in bounds in real life that's not possible **DONE: about 14 changes a game came with the ball live or straight after a basket. They now come at a whistle: 0 left in 4 pro games, 3 in 4 college games.**
-- [ ] 64. I don't see timeouts built into the game engine at the moment
+- [x] 64. I don't see timeouts built into the game engine at the moment DONE (engine 60.5, off until Ian says): see 28; late ones are taken by the side that needs them (`test/bb-finish.js`, `test/bb-late-score.js`)
 - [ ] 65. Are all free throws just going straight in at the moment? Some should hit the rim and bounce in
 - [x] 66. The game seems kind of low resolution right now hard to see the players faces not sure why **DONE: the picture dropped to a softer setting when the machine was busy and stopped coming back after four tries; it now keeps coming back.**
 
