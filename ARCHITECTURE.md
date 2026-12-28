@@ -9475,4 +9475,5 @@ Checks: `free-look` MATCH in all seven, 4 of 14 fail on the published hockey pag
 - **Older engines**: 60 and 60.5 give the same fast golden before and after in both footballs, 60.5 in the other five. `test/fb-line.js` is the standing test. Football's own tests MATCH with it on, but for `fb-full` (Clemson), `fb-playbook` and
   `fb-carrier-bands`, which fail on 60.5 too, and one play each in `fb-pace` (a linebacker at 24.7 mph for a sixth of a second; 0 in two more games) and `fb-returns` (one slow returner in 28).
 - **Saves** are bigger: career 868 to 967 KB and replays 2063 to 2218 (pro), 1521 to 1761 and 7382 to 7932 (college).
-- **Open**: real tight ends, guards and centers under invented names (these are invented men); `FB61_POS` for engine 61; `fb-flat`'s slowest picture and `live-stats` (crashes at start) not compared with 60.5.
+- **Open**: real tight ends, guards and centers under invented names (these are invented men); `FB61_POS` for engine 61.
+- `fb-flat` had failed on "tackles with nobody near" for a while: it counted quarterbacks kneeling down, who should have nobody near. Left out, limit unchanged: 1.42% of tackles on 60.5 and 1.44% on 60.7 over eight games in the flat view, 0.99% and 1.53% in 3D. `live-stats` MATCHes on both.
