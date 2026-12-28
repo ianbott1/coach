@@ -6,7 +6,7 @@ const CASES=[['basketball-coach-pro','Boston',36],['basketball-coach-pro','Bosto
 (async()=>{ const b=await chromium.launch({args:['--use-angle=metal']}), tmp=fs.mkdtempSync(path.join(os.tmpdir(),'late-'));
   const h=fs.readFileSync(path.join(__dirname,'match-speed.js'),'utf8'), i0=h.indexOf('await p.addInitScript('), j0=h.indexOf("try{ localStorage.setItem('coach_view'",i0);
   const one=async([pg,tm,sd])=>{ /* the late clock is engine 60.5's: a page that starts careers on an older one is read as if it did not */
-    let s=fs.readFileSync(path.join(DIST,pg+'.html'),'utf8'); s=s.replace(/(ENGINE_NOW\s*=[^;]{0,150}?)\b60\b(?=[^;]{0,20};)/,(m,a)=>a+'60.5'); const f=path.join(tmp,pg+sd+'.html'); fs.writeFileSync(f,s);
+    let s=fs.readFileSync(path.join(DIST,pg+'.html'),'utf8'); s=s.replace(/(ENGINE_NOW\s*=[^;]{0,150}?)\b60\b(?!\.\d)(?=[^;]{0,20};)/,(m,a)=>a+'60.5'); const f=path.join(tmp,pg+sd+'.html'); fs.writeFileSync(f,s);
     const p=await b.newPage({viewport:{width:900,height:900}}), errs=[]; p.on('pageerror',e=>errs.push(e.message)); await eval('(async()=>{'+h.slice(i0,j0)+"try{ localStorage.setItem('coach_view','flat') }catch(e){} }) })()"); await p.goto('file://'+f);
     const at=await p.evaluate(([t,sd])=>{ for(let i=0;i<12;i++)__step(33); newDynasty(t,sd,'T'); S.watchMode='always'; S.watchSpeed='fast'; S.highlights='full'; S.guide=false; for(let i=0;i<8&&!live;i++)doAdvance(); let n=0;
       while(live&&!live.done&&n++<6000){ if(live.ask){ const q=live.ask.dp; answerLive(q.opts[q.opts.length-1][0]); continue } if(live.eng.seg>=7)break; if(live.weigh){ __step(5); continue } if(live.timer){ clearTimeout(live.timer); live.timer=null } live.pb=null; live.hold=null; liveTick() }

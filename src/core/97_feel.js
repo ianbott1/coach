@@ -72,11 +72,12 @@ function signal(ac){
   else if(k==="basketball"){ tone(ac,{f:330,type:"square",dur:0.7,peak:0.05}) }
   else { tone(ac,{f:2600,type:"sine",dur:0.35,peak:0.06,vib:30}) }   // football: the referee's whistle
 }
-function sfx(kind){
-  const ac=audio(); if(!ac)return;
+/* pic: the picture showed it, and the ground has had its say (97_crowd.js): only what is not the crowd is left to play */
+function sfx(kind,pic){
+  const ac=audio(); if(!ac)return; if(pic&&typeof crMo==="function"&&/^(score|run|against)$/.test(kind))return;
   try{
     if(kind==="score"){ crowd(ac,{f:1000,peak:0.24,up:0.1,down:1.6}); crowd(ac,{f:2400,q:1.2,peak:0.06,up:0.08,down:0.9}) }
-    else if(kind==="hr"){ crowd(ac,{f:1000,peak:0.28,up:0.1,down:2.4}); crowd(ac,{f:2600,q:1.2,peak:0.08,up:0.08,down:1.4});
+    else if(kind==="hr"){ if(!pic){ crowd(ac,{f:1000,peak:0.28,up:0.1,down:2.4}); crowd(ac,{f:2600,q:1.2,peak:0.08,up:0.08,down:1.4}) }
       [392,523,659,784,659,784].forEach((f,i)=>tone(ac,{f:f,type:"square",at:0.25+i*0.12,dur:i===5?0.5:0.11,peak:0.045})) }   // the organ
     else if(kind==="run"){ crowd(ac,{f:950,peak:0.15,up:0.1,down:1.0}) }
     else if(kind==="against"){ crowd(ac,{f:380,type:"lowpass",peak:0.13,up:0.18,down:0.8}) }
@@ -108,12 +109,14 @@ function feelSpell(L,prevH,prevA,quiet,shown){
   if(!shown)showFlash(L,who); if(quiet)return;   // shown: a highlight showed the score already (round 72)
   // a sport can pick its sound (round 70, baseball: a home run is a bigger moment than a run)
   const k=typeof SPORT!=="undefined"&&typeof SPORT.scoreSfx==="function"?SPORT.scoreSfx(L,who):"score";
-  if(who==="mine"){ sfx(k); buzz([40,60,90]) } else sfx("against");
+  /* no picture of it: the ground answers all the same, by whose ground it is and not by whose side you are on */
+  const cr=typeof crMo==="function"; if(cr)crMo(k==="run"?"run":k==="hr"?"hr":"goal",(who==="mine")===(L.g.home===S.myTeam)?0:1,"fs|"+L.eng.h+"-"+L.eng.a);
+  if(who==="mine"){ sfx(k,cr?1:0); buzz([40,60,90]) } else sfx("against",cr?1:0);
 }
 function feelFinal(L){
   const mine=L.g.home===S.myTeam?L.eng.h:L.eng.a, theirs=L.g.home===S.myTeam?L.eng.a:L.eng.h;
   let won=mine>theirs; if(L.eng.pens)won=((L.eng.pens==="home")===(L.g.home===S.myTeam));
-  sfx("end");
+  sfx("end"); if(typeof crMo==="function"&&(L.eng.h!==L.eng.a||L.eng.pens))crMo("win",L.eng.pens?(L.eng.pens==="home"?0:1):L.eng.h>L.eng.a?0:1,"fin");
   if(mine===theirs&&!L.eng.pens)sfx("draw"); else if(won){ sfx("win"); buzz([60,40,60,40,140]) } else sfx("loss");
 }
 /* the flash over the screen when someone scores: your colours for you.

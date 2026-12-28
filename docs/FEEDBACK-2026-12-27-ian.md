@@ -50,7 +50,7 @@ Your own ratings as a manager (32). Swaps with the bench (16). Challenges (44), 
 - [x] I17. Call of the night: "a 82-70 win"; the replay should show what the call did **DONE: basketball shows the next shot by the side the call was about and says what came of it; a/an fixed earlier.**
 - [x] I18. Baseball: the pitcher walks into the camera while the pitch chart is up; "ATLANTA" breaks into specks close up; fielders are dots **DONE: the button trim stops for the lettering and the pitch chart stays on the picture; the close-up is a zoom, no pitcher comes within 7 m of the camera.**
 - [x] I19. Season reel: say so when there is nothing to show **DONE: a line at the end of the season when there is nothing to show.**
-- [ ] I20. The crowd: one still figure repeated (31, 58, 59, 67, 76, 86)
+- [x] I20. The crowd: one still figure repeated (31, 58, 59, 67, 76, 86). DONE: see 31
 - [ ] I21. Faces look like one head recolored
 - [ ] I22. College has no deadline-day drama: a transfer portal night
 - [ ] I23. Bigger ideas: rivalry week, signing day live, two-minute drill (28, 49), Selection Sunday, senior night, goal horn, playoff grudges, derby day, final-day table, walk-offs, mound visits; a legacy page across sports; a Sunday wrap; send a clip
@@ -84,10 +84,10 @@ Your own ratings as a manager (32). Swaps with the bench (16). Challenges (44), 
 - [ ] 25. It would be cool if you could see player ratings in real time. Like right now when you show players it doesn't show everyone or all the stats and how they are performing
 - [ ] 26. I haven't seen anyone do a flip yet, either in-game or as a celebration
 - [ ] 27. I haven't seen any pre-game, half-time or post-game shows yet. It could be cool to show at half-time highlights from other games if that's not too hard or just have like an announcer comment on how other games are going. Of course the commentator voice would need to be good for this
-- [x] 28. Are timeouts built into the game engine now? They should be if not. Teams should also manage the clock using timeouts as they do in real life DONE (engine 60.5, off until Ian says): timeouts were in both footballs, basketball and hockey; at engine 60.5 football's last minutes of each half and basketball's last two are played on a real clock with them
+- [x] 28. Are timeouts built into the game engine now? They should be if not. Teams should also manage the clock using timeouts as they do in real life DONE (engine 60.5, on in Round 183: Ian said yes and it passed its checks): timeouts were in both footballs, basketball and hockey; at engine 60.5 football's last minutes of each half and basketball's last two are played on a real clock with them
 - [x] 29. When it says "___ wants a mentor" you can't even see the player's photo right now **DONE: both men are pictured on the card.**
 - [x] 30. In "most to gain from him" under the coaches it shows 2D photos of the players still rather than 3D players **DONE: the photo gave up if the 3D side was not ready in the first moment; it waits now.**
-- [ ] 31. The crowd doesn't look very real in all the games - in particular i notice it in hockey where they don't look like real people just like stick drawings almost
+- [x] 31. The crowd doesn't look very real in all the games - in particular i notice it in hockey where they don't look like real people just like stick drawings almost. DONE: he was right about the sticks: on a busy or slower machine the stands fell back to drawn shapes. Photographed people stay on now at every quality (sixteen of them, eight poses, their own clothes, phones, drinks and scarves); 24 and 28 ms a frame against 23 and 29 before
 - [ ] 32. as a manager you should get your own attribute scores that are based on your performance and reputation (e.g. with players, with coaching staff, with management, with press) - similar to how football manager handles this and it should be able to increase or decrease over time
 - [ ] 33. Do goalie's currently come out of net or off the line as they sometimes do in hockey and soccer? That should be built in at appropriate times if not
 - [x] 34. It looks weird when a manager has their hands in the exact same position as their coaches **DONE: your coach never holds his arms as the coaches beside him do, and has a hand-to-chin stance of his own.**
@@ -102,13 +102,13 @@ Your own ratings as a manager (32). Swaps with the bench (16). Challenges (44), 
 - [x] 40. add a sound effect for when someone is sacked or makes a big hit **DONE: pads, the crack of the helmets and the ground on sacks and big hits.**
 - [ ] 41. Add hurdles to the game
 - [ ] 42. Running backs still sometimes look like they are walking up to the line of scrimmage with the ball
-- [x] 43. Do we have QB sneak as a play right now? How about hail mary? Those should be added for the relevant times if not DONE (engine 60.5, off until Ian says): the sneak was there; the Hail Mary is new and drawn as one (`test/fb-finish.js`)
+- [x] 43. Do we have QB sneak as a play right now? How about hail mary? Those should be added for the relevant times if not DONE (engine 60.5, on in Round 183: Ian said yes and it passed its checks): the sneak was there; the Hail Mary is new and drawn as one (`test/fb-finish.js`)
 - [ ] 44. We should add coaches challenges for things like turnovers and coaches that may or may not be in bounds and then you can watch the replay to see
 - [x] 45. With punts it looked like the players on the kicking team just kind of stopped before reaching the returner and waiting for them to catch it, that would not happen in real life **DONE: the gunners slowed to a walk six metres off (13 of 34 under 2 m/s at the catch); now every cover man runs through it (none of 36). The line is seven, a protector and two gunners with a man on each.**
 - [x] 46. I believe for a right footed kicker i saw the person holding the kick standing from the wrong side, it should look logical where they are lining up and kicking from **DONE: right one way, wrong the other. The holder is on the kicker's right and the kicker comes from the left on every kick.**
 - [ ] 47. I haven't seen the ball batted down yet, is that in the game?
 - [x] 48. Is the clock accounting for whether it was an incomplete pass (where the clock stops) vs a run or complete pass in bounds (where the clock keeps running) it should follow the same guidelines as regular football **DONE: it was not; a drive's seconds were shared out evenly. An incompletion, a flag and the end of a drive now stop it, a run or a catch lets it go on. OPEN, for the clock build: each drive still gets the same slice of a quarter however many plays it has.**
-- [x] 49. Teams should manage the clock like in real life. For example, right now a team is down one point with 30 seconds to play in field goal range. Instead of just running the ball and then calling a timeout with 1 second left as a team would do in real life, they ended up passing the ball, which is unrealistic - in real life the team would run the ball and the defense would call time outs if they have them to try and leave time on the clock. Even worse, on the last play of the game, they threw the ball rather than going for a field goal which is definitely what would happen in real life DONE (engine 60.5, off until Ian says): the leading side runs, the defense spends its timeouts, and the field goal is the last play (`test/fb-finish.js`)
+- [x] 49. Teams should manage the clock like in real life. For example, right now a team is down one point with 30 seconds to play in field goal range. Instead of just running the ball and then calling a timeout with 1 second left as a team would do in real life, they ended up passing the ball, which is unrealistic - in real life the team would run the ball and the defense would call time outs if they have them to try and leave time on the clock. Even worse, on the last play of the game, they threw the ball rather than going for a field goal which is definitely what would happen in real life DONE (engine 60.5, on in Round 183: Ian said yes and it passed its checks): the leading side runs, the defense spends its timeouts, and the field goal is the last play (`test/fb-finish.js`)
 
 ## Basketball
 
@@ -120,19 +120,19 @@ Your own ratings as a manager (32). Swaps with the bench (16). Challenges (44), 
 - [ ] 55. I haven't really seen an finger rolls where someone kind of takes it to the net for an easy layup - is that built in?
 - [ ] 56. I haven't really seen "and-ones" come up - the foul and the shot - these are big moments and there should be a lot of cheering if they do and the player celebrates hard
 - [ ] 57. OVerall I think we could add a few more player celebrations on big shots.
-- [ ] 58. Same with blocks and steals there should be big cheers
-- [ ] 59. If a dunk or an alley oop goes in the crowd should get hype, if it misses the crowd should make noise like "oooooh"
+- [x] 58. Same with blocks and steals there should be big cheers. DONE: blocks and steals (`src/core/97_crowd.js`, `test/crowd.js`)
+- [x] 59. If a dunk or an alley oop goes in the crowd should get hype, if it misses the crowd should make noise like "oooooh". DONE: a dunk or a lob thrown down, and the "ooh" when it misses; real recordings (CC0)
 - [x] 60. On free-throws, i want to be able to see someone's free throw percentage once they get to the line **DONE: his percentage beside him while he is at the line, this season, last season or career, from the first game on.**
-- [x] 61. Teams should manage the clock and use more of the shot clock when they are winning big or start to go fast if they are down a lot DONE (engine 60.5, off until Ian says): trips lengthen with a lead and shorten when behind, by the figures of 4,920 real games
+- [x] 61. Teams should manage the clock and use more of the shot clock when they are winning big or start to go fast if they are down a lot DONE (engine 60.5, on in Round 183: Ian said yes and it passed its checks): trips lengthen with a lead and shorten when behind, by the figures of 4,920 real games
 - [ ] 62. Heated moments should occasionally arise during games, usually players jawing at each other, on occasion benches clear like in the NBA and in those cases technical fouls can be issued
 - [x] 63. Players sometimes do swaps and substitutions when the ball is in bounds in real life that's not possible **DONE: about 14 changes a game came with the ball live or straight after a basket. They now come at a whistle: 0 left in 4 pro games, 3 in 4 college games.**
-- [x] 64. I don't see timeouts built into the game engine at the moment DONE (engine 60.5, off until Ian says): see 28; late ones are taken by the side that needs them (`test/bb-finish.js`, `test/bb-late-score.js`)
+- [x] 64. I don't see timeouts built into the game engine at the moment DONE (engine 60.5, on in Round 183: Ian said yes and it passed its checks): see 28; late ones are taken by the side that needs them (`test/bb-finish.js`, `test/bb-late-score.js`)
 - [ ] 65. Are all free throws just going straight in at the moment? Some should hit the rim and bounce in
 - [x] 66. The game seems kind of low resolution right now hard to see the players faces not sure why **DONE: the picture dropped to a softer setting when the machine was busy and stopped coming back after four tries; it now keeps coming back.**
 
 ## Hockey
 
-- [ ] 67. The crowd should cheer more when there's a goal especially if the home team. Maybe there is some groaning if away team scores
+- [x] 67. The crowd should cheer more when there's a goal especially if the home team. Maybe there is some groaning if away team scores. DONE: measured, a goal used to be over in a second and lifted a loud ground by 3 dB; now about 11 dB over it for three seconds, a groan when the visitors score, and their own corner cheers
 - [ ] 68. Is the slapshot built into the games yet? It should be if not
 - [x] 69. Sometimes it says "___ go to the power play but I'm not sure I actually saw the foul on the engine **DONE: there was no foul to see, the man sent off was 9 to 17 metres from the puck. He now goes to the man with it and hooks, trips or hits him, he goes down, and then the whistle.**
 - [ ] 70. Does anyone skate around the back of the net and try to wrap a goal in the other side right now? Because that is something people try to do in in hockey
@@ -144,7 +144,7 @@ Your own ratings as a manager (32). Swaps with the bench (16). Challenges (44), 
 - [ ] 73. In game engine, players are still sometimes just standing still with the ball for a bit too long I think
 - [ ] 74. Are own goals part of the game yet? They should be if not
 - [~] 75. I'm watching a player line up in a totally weird position for a corner with his back to everyone and facing the fans rather than facing the pitch. That should be fixed. There are also times where someone dribbling or standing still with a ball just waits with their back turned in wrong direction which looks weird **DONE for corners, free kicks and goal kicks: the taker stands behind the ball facing the pitch (one waiting corner faced the stands for 15 s). OPEN: a man on the ball in open play with his back turned.**
-- [ ] 76. Crowd should make noise when there is a foul particularly against a home player like "ooh" or whatever is appropriate. Crowd should cheer or boo more at appropriate times
+- [x] 76. Crowd should make noise when there is a foul particularly against a home player like "ooh" or whatever is appropriate. Crowd should cheer or boo more at appropriate times. DONE: "ooh" when a home man is fouled, a boo at a card, a penalty or a flag against them; seven sports, 32 kinds of moment
 - [x] 77. It flashed to "Ian, manager" but did not actually show me **DONE: at Very fast the manager's shot lasted two thirds of a second; it is left out at that speed, and nobody stands in front of him at the others.**
 - [ ] 78. You should see managers reactions to things at times, like if they are heated or yelling at the refs for example
 - [ ] 79. There are times where goals are scored and it looks like players are in an offside position
@@ -157,7 +157,7 @@ Your own ratings as a manager (32). Swaps with the bench (16). Challenges (44), 
 ## Baseball
 
 - [x] 85. I feel like the right handed pitcher's neck still looks weird in their motion and they seem to be stepping slightly to the right rather than straight forward is that normal? **DONE: the step was straight to three degrees, but he stood 47 cm off centre, off the end of the rubber, and one delivery tipped 17 degrees the wrong way with the neck bent to match; both put right.**
-- [ ] 86. Crowd should make some noise after a walk even if more muted
+- [x] 86. Crowd should make some noise after a walk even if more muted. DONE: hands for a walk, a small groan at the visitors' one
 - [x] 87. I hit several home runs but it seemed to skip the celebration and showing the players rounding the bases with the crowd cheering. Was very anti-climactic. I suppose i am the away team but there should still be some acknowledgement **DONE: round first, a cut, home from third to the men at the plate, both sides, at every speed and in the highlights. At Fast and Very fast later half innings were being cut to half a second (this branch only, never released); fixed, and match-speed now watches later stretches.**
 - [x] 88. In the pitchers season stats that are showing in game showing ERA (and possibly WHIP) are more important than innings pitched **DONE: ERA first, then record and strikeouts.**
 - [x] 89. It's hard to know the position of runners who are not in view on the bases and therefore whether they are going to make a single, double, triple or be waved in etc. Perhaps there's some way of showing that on the diamond even while showing the fielders? I think other games have this **DONE: a small diamond in the corner with every runner, the ball and the fielders.**

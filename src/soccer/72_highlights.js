@@ -833,6 +833,7 @@ const HL_SPORT=(function(){
     const txt=rt&&tr>=1&&k<T.length-2&&P.XI[s].nm[b.s]?String(P.XI[s].nm[b.s]).split(" ").slice(-1)[0]+" on the ball":spText(P,mv,k===T.length-2&&u>0.62?T.length-1:k);   // once it has reached him it is his: the line said the passer's name until the next pass
     if(txt)hlTicker(x,W,H,txt.charAt(0).toUpperCase()+txt.slice(1),8+Math.max(10,Math.round(W/44))*1.7+6);
     if(mv.end==="off"&&u>0.72&&spDraw.ofl&&spDraw.ofl.m===mv&&spDraw.ofl.g>0.15&&typeof m3Hint==="function")m3Hint({ofl:[spDraw.ofl.x,(u-0.72)/0.28,s]});
+    if(typeof crMo==="function"&&k===T.length-2&&u>0.7){ const kk=d.f0+"|"+(d.seg||0)+"|"+(live.drives||[]).indexOf(d)+"|"+P.moves.indexOf(mv); if(mv.end==="card")crMo("card",s,kk); else if(mv.end==="foul")crMo("hurt",s,kk); else if(mv.end==="off")crMo("offs",1-s,kk); else if(mv.end==="corner")crMo("nice",s,kk) }
     if(mv.end==="card"&&k===T.length-2&&u>0.7)hlBanner(x,W,H,"YELLOW CARD",{fill:"#F2C14E"},(u-0.7)/0.3);
     // round 121 (Ian: "not really seeing fouls or free kicks ... offsides"): they were in the play by play (about twenty fouls
     // and three or four offsides a match, the Premier League's); now the whistle is on the pitch too
@@ -1111,6 +1112,7 @@ const HL_SPORT=(function(){
     const said=c.red?t>=c.pre+0.04:t>=ts;
     if(K3&&M3.rec)HL_SPORT.how3=t>=tb?K3.vk:"";   /* for the man with the microphone */
     if(said&&c.text)hlTicker(x,W,H,c.text,8+Math.max(10,Math.round(W/44))*1.7+6);
+    if(typeof crMo==="function"){ const aS=c.home?0:1, kk=(c.f||"")+"|"+c.m+"|"+c.sh+"-"+c.sa+(c.so?"|so"+(c.soI||0):""); if(c.red){ if(said)crMo("red",aS,kk) } else { if(PN?PN.el>0.9&&PN.el<4.4:c.plan==="pen"&&c.pre&&t>=c.pre+0.03&&t<tb)crMo("pen",aS,kk); if(t>=ts)crMo({goal:"goal",save:"save",post:"post",over:"wide",blocked:"line",wide:"wide"}[c.how]||"wide",c.how==="save"||c.how==="blocked"?1-aS:aS,kk) } }
     if(c.red){ if(said)hlBanner(x,W,H,`RED CARD! ${c.nm||""}`.trim(),{fill:"#E3262F"},(t-c.pre-0.04)/(1-c.pre)); return }
     if(PN?PN.el>0.9&&PN.el<4.4:c.plan==="pen"&&c.pre&&t>=c.pre+0.03&&t<tb)hlBanner(x,W,H,"PENALTY!",null,PN?(PN.el-0.9)/3.5:(t-c.pre-0.03)/(tb-c.pre));
     const end=t>=ts?({goal:hlGoalWord(c.gno||1,c.nm),save:"Saved!",post:"Off the post!",over:"Over the bar!",blocked:"Cleared off the line!",wide:"Wide!"})[c.how]||"":null;

@@ -434,7 +434,7 @@ function hlEvDraw(x,W,H){
   let clock; const H0=live.hold, hold=()=>{ if(!H0)return; HL.held=Object.assign({},H0,{H:H0,h,a,clock}); hlPage(()=>{ if(live&&live.hold===H0){ H0.h=h; H0.a=a; H0.clock=clock; if(typeof lwRefresh==="function")lwRefresh() } }) };
   if(q.k==="clip"){ const u=Math.min(1,(el-q.at)/Math.max(1,q.ms)), lf=!!q.c.life, t=lf?hlLifeT(q.c,u):u, rv0=q.c.reveal!=null?q.c.reveal:HL_SPORT.reveal, rv=rv0;   // the 3D picture runs M3_LAG behind: what the page says and the sound wait for it in hlPage
     if(rv!=null&&t>=rv&&HL_SPORT.feedClips&&q.c.text&&typeof hlFeedTick==="function"){ const c0=q.c; hlFeedTick(()=>[{k:"c|"+d.seg+"|"+c0.f, m:S.clock(d,c0.f), team:c0.tm||"", text:c0.text, big:c0.kind==="goal"?"goal":null}]) }   // round 111: the clip's line in the play by play
-    if(rv!=null&&t>=rv){ goal(q.c); if(q.c.after&&!q.c._snd){ q.c._snd=1; const g0=live.g; hlPage(()=>{ if(!live||live.g!==g0)return; try{ if(HL_SPORT.sound)HL_SPORT.sound(q.c); else if(typeof sfx==="function"){ const mine=(q.c.e&&q.c.e.side==="home")===(live.g.home===S.myTeam); sfx(mine?"score":"against") } }catch(e){} }) } }
+    if(rv!=null&&t>=rv){ goal(q.c); if(q.c.after&&!q.c._snd){ q.c._snd=1; const g0=live.g; hlPage(()=>{ if(!live||live.g!==g0)return; try{ if(HL_SPORT.sound)HL_SPORT.sound(q.c); else if(typeof sfx==="function"){ const mine=(q.c.e&&q.c.e.side==="home")===(live.g.home===S.myTeam); sfx(mine?"score":"against",1) } }catch(e){} }) } }
     clock=(HL_SPORT.headClock&&HL_SPORT.headClock(q.c))||S.clock(d,q.f);
     hold();
     if(q.c.l0>0)hlReelCut("c|"+d.seg+"|"+i,0,true); HL_SPORT.frame(x,W,H,q.c,t); if(typeof m3Cue==="function"&&(hlBig(q.c)||hlNear(q.c)))m3Cue(q.c,rv0!=null&&t>=rv0,t>=0.965) }

@@ -682,6 +682,7 @@ const HL_SPORT=(function(){
     const clock=`${half==="Top"?"▲":"▼"}${inn} · ${outs} out${pcTxt}`;
     if(M3.rec){ const [cb,cs]=batOn&&C.ps?bsCount(C.ps,Math.min(pbDraw._thrown||0,C.nPre)):[0,0]; hlBug(x,W,H,{home:g.home,away:g.away,hs:hs,as:as,hk:kits[0],ak:kits[1],clock:`${half==="Top"?"▲":"▼"}${inn}`,bs:{on:on.map(v=>!!v),outs,cnt:batOn&&C.ps?cb+"-"+cs:""}}); if(!batOn)hlTicker(x,W,H,top,8.01); else if(typeof voxHear==="function")M3.hud.push(()=>voxHear("T",top)) }   /* the count is in the bug and the pitch beside it; the commentator calls it as it changes there */
     else { hlBug(x,W,H,{home:g.home,away:g.away,hs:hs,as:as,hk:kits[0],ak:kits[1],clock:clock}); hlTicker(x,W,H,top,8.01) }
+    if(end&&q&&typeof crMo==="function"){ const s9=q.s, o=q.o, kk=d.seg+"|"+ci+"|"+end, cm=(w,s,x)=>crMo(w,s,kk,x), rn=q.runs||0; if(q.t==="sb")cm("good",s9); else if(q.t==="cs"||q.t==="po")cm("gem",1-s9); else if(q.t==="wp"||q.t==="pb")cm(rn?"run":"nice",s9,0.8); else if(q.t==="pa"||o){ if(o==="k")cm("k",1-s9); else if(o==="bb")cm("walk",s9,rn?1.8:1); else if(o==="hbp")cm("hurt",s9,1.3); else if(o==="hr")cm("hr",s9); else if(/^s[123]$/.test(o))cm(rn?"run":"hit",s9,(o==="s1"?0.9:1.2)*(rn>1?1.1:1)); else if(q.dp)cm("gem",1-s9); else if(q.sf)cm("run",s9,0.8); else cm("out",1-s9) } }
     if(end){ const k2=ci+"|"+end; if(pbDraw._b!==k2){ pbDraw._b=k2; pbDraw._b0=mNow() } hlBanner(x,W,H,end,endInk&&endInk!=="#fff"?{fill:endInk}:null,Math.max(0,(mNow()-pbDraw._b0)/1200)) }
     // round 111 (Ian: a play by play in every sport, synced): each at-bat once it's decided, steals as they happen
     if(typeof m3Cue==="function"&&q&&q.o==="hr"&&C.G&&pj==null){ if(!C.nm)C.nm=sur(q.nm); C._m3full=1; m3Cue(C,t>=0,t>=C.G.tEnd+4.8) }   // the 3D view: a home run again from beside the batter
@@ -699,7 +700,7 @@ const HL_SPORT=(function(){
     for(let i=0;i<C.i;i++){ const qq=d.pl[i]; if(qq&&qq.t==="pa"&&HIT[qq.o])hh[qq.s]++ } if(q&&C.k==="pa"&&C.G&&pj==null&&t>=C.G.tEnd&&HIT[q.o])hh[q.s]++; PB.hits=hh;
     const head=`${half==="Top"?"Top":"Bottom"} of the ${ordw(inn)}, ${outs} out`, k2=hs+"|"+as+"|"+head+"|"+hh.join(",");
     if(k2!==pbKey){ const was=pbKey, H0=live.hold; pbKey=k2; hlPage(()=>{ if(live&&live.hold&&live.hold===H0){ const runUp=live.hold.h!==hs||live.hold.a!==as; live.hold.h=hs; live.hold.a=as; live.hold.clock=head; live.hold.hits=hh;
-        if(runUp&&was&&typeof sfx==="function"){ const mine=(bat==="home")===(g.home===S.myTeam); sfx(mine?(q&&q.o==="hr"?"hr":"run"):"against") } }
+        if(runUp&&was&&typeof sfx==="function"){ const mine=(bat==="home")===(g.home===S.myTeam); sfx(mine?(q&&q.o==="hr"?"hr":"run"):"against",1) } }
       setTimeout(()=>{ if(live&&live.pb&&typeof render==="function")render() },0) }) }
   }
   function idle(x,W,H){ if(typeof live!=="undefined"&&live&&live.pb&&live.pb.d&&!live.done){ pbDraw(x,W,H); return } }   // round 67: otherwise nothing to say until something happens (Ian)
@@ -784,11 +785,12 @@ const HL_SPORT=(function(){
       :K==="hr"?(c.n===4?`GRAND SLAM! ${c.nm}${c.ft?` · ${c.ft} ft`:""}`:`HOME RUN! ${c.nm}${c.ft?` · ${c.ft} ft`:""}`)
       :K==="hit"?`${c.nm}: ${HITS[c.e.hit||1]}, ${c.n} in`:K==="sf"?"Caught at the wall! The run scores"
       :K==="kk"?`STRIKE THREE! ${c.runners} left on`:K==="dp"?"DOUBLE PLAY!":K==="cs"?"CAUGHT STEALING!":null;
+    if(end&&typeof crMo==="function"){ const s9=c.side==="home"?0:1, kk=(c.f||"")+"|"+c.inn+c.half+"|"+end; if(c.kind==="end")crMo("win",1-s9,kk); else crMo(K==="hr"?"hr":K==="hit"||K==="sf"?"run":K==="kk"?"k":"gem",K==="hr"||K==="hit"||K==="sf"?s9:1-s9,kk,K==="kk"?1.4:1) }
     hlCaption(x,W,H,top,end,K==="dp"||K==="kk"||K==="cs"||c.kind==="end"?dink:ink);
   }
   /* the crowd at the moment the run crosses (round 70: Ian, a celebration for your home runs, a smaller one for a run) */
   function sound(c){ if(!c.after||typeof sfx!=="function")return false; const mine=(c.side==="home")===(live&&live.g.home===S.myTeam);
-    sfx(mine?(c.kind==="hr"?"hr":"run"):"against"); return true }
+    sfx(mine?(c.kind==="hr"?"hr":"run"):"against",1); return true }
 
   // round 72: the header says the inning a clip shows ("After the 1st" stayed up through the 2nd's home run)
   const headClock=c=>c&&c.inn&&c.half?`${c.half} of the ${ordw(c.inn)}`:null;

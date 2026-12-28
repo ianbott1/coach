@@ -524,7 +524,7 @@ const HL_SPORT=(function(){
           const o=Math.sin(Math.min(1,hp)*Math.PI); att=att.slice(); att[to]=[Math.min(0.94,att[to][0]+depth*o),Math.max(0.05,Math.min(0.95,att[to][1]+side*o+(RIM[1]-att[to][1])*0.25*o))] }
         ball=[att[to][0]-0.012,att[to][1]] }
       def=defOf(att,holder); top=`${clk} · ${aT} ball` }
-      { const cf=R34&&PT?pbCommon(d,plan)[pi]:null; if(cf&&!cf.of){ const uc=tb+(tw-tb)*cf.r, th=["1st","2nd","3rd"][cf.n-1]||cf.n+"th", nm0=["reaching in","blocking","pushing"][cf.z], pd=d.seg>=8?"overtime":BB.quarters?"quarter":"half"; if(u>=uc&&(u-uc)*G<2.6){ top=`${clk} \u00b7 Foul on ${dT}, ${nm0}: their ${th} this ${pd}`;
+      { const cf=R34&&PT?pbCommon(d,plan)[pi]:null; if(cf&&!cf.of){ const uc=tb+(tw-tb)*cf.r, th=["1st","2nd","3rd"][cf.n-1]||cf.n+"th", nm0=["reaching in","blocking","pushing"][cf.z], pd=d.seg>=8?"overtime":BB.quarters?"quarter":"half"; if(u>=uc&&(u-uc)*G<2.6){ if(typeof crMo==="function")crMo("hurt",home?0:1,"cf|"+d.seg+"|"+pi,0.75); top=`${clk} \u00b7 Foul on ${dT}, ${nm0}: their ${th} this ${pd}`;
           if((u-uc)*G<0.8&&typeof M3!=="undefined"&&M3.rec){ const st=m3Stop("cf|"+d.seg+"|"+pi,7000); if(st>=0&&st<2.5)m3Hint({cut:"ref",sig:{k:["hold","block","pi"][cf.z],pre:"fist",t:st,t0:0.8,t1:1.9,d2:home?-1:1,id:"cf"+d.seg+"|"+pi,a:`Foul: ${nm0}`,b:`${dT}, ${th} of the ${pd}. Side out`,ink:kits[home?1:0].fill}});
             if(st>0.5)SO=st; if(st>=2.5)top=`${clk} \u00b7 ${aT} to throw it in` } } } }
     }else{ // the acts: shots, boards, the turnover, free throws
@@ -552,7 +552,7 @@ const HL_SPORT=(function(){
         ftOn=1+j;
         /* the whistle, before the first of them: the referee comes out to the table, fist up, shows what it was and points to the line; the game's clock waits */
         if(j===0&&pj<0.2&&pj*(1-tw)*G/na/n>Math.min(0.47,0.18*(1-tw)*G/na/n)&&typeof M3!=="undefined"&&M3.rec){ const st=m3Stop("ft|"+d.seg+"|"+pi+"|"+k,3900); if(st<0&&PLAY)m3Stop("fl|"+d.seg+"|"+pi+"|"+k,1700); /* and the men take their places while he settles */ if(st>=0){ ftOn=0; const z=pbSeed(d,pi,"fl"+k)%3; m3Hint({cut:"ref",sig:{k:["hold","block","pi"][z],pre:"fist",t:st,t0:1.0,t1:2.3,d2:home?-1:1,id:"ft"+d.seg+"|"+pi+"|"+k,a:a.late?"Foul to stop the clock":["Foul: on the arm","Foul: block","Foul: push"][z],b:`${nm||aT}, ${n===1?"one shot":n===2?"two shots":n===3?"three shots":n+" shots"}`,ink:kits[home?1:0].fill}}) } }
-        const ok=j<a.m; top=`${clk} · ${a.late?"Fouled to stop the clock: ":"Fouled: "}${nm||aT} at the line, ${n===1?"one shot":n+" shots"}${ftLine(aT,a.j)}`; if(nm&&W>=300)ftCard(x,W,H,String(nm).split(" ").slice(-1)[0],ftOf(aT,a.j),kits[home?0:1],[j+(pj>0.6?1:0),n]); end=pj>0.6?`${j+1} of ${n}: ${ok?"good":"no good"}`:"";
+        if(j===0&&typeof crMo==="function")crMo("hurt",home?0:1,"ft|"+d.seg+"|"+pi+"|"+k); const ok=j<a.m; top=`${clk} · ${a.late?"Fouled to stop the clock: ":"Fouled: "}${nm||aT} at the line, ${n===1?"one shot":n+" shots"}${ftLine(aT,a.j)}`; if(nm&&W>=300)ftCard(x,W,H,String(nm).split(" ").slice(-1)[0],ftOf(aT,a.j),kits[home?0:1],[j+(pj>0.6?1:0),n]); end=pj>0.6?`${j+1} of ${n}: ${ok?"good":"no good"}`:"";
         if(ok&&pj>0.6){ if(home)hs+=1; else as+=1 } for(let z=0;z<j;z++)if(z<a.m){ if(home)hs+=1; else as+=1 } endInk=ok?kits[home?0:1].fill:null }
       else { // a shot: made, or missed and rebounded
         const sp=TW?TW.sp:spotOf(a,k); att=att.slice(); const me=a.who, e1=hlEase(Math.min(1,ph/0.4));
@@ -633,6 +633,10 @@ const HL_SPORT=(function(){
     hlBall(x,qx,qy,r*0.62,bo,null,{fill:"#E8702A",ring:"#2a1406"});
     hlBug(x,W,H,{home:g.home,away:g.away,hs:hs,as:as,hk:kits[0],ak:kits[1],clock:clk,bk:typeof M3!=="undefined"&&M3.rec&&typeof BB_GD!=="undefined"&&!hlBug.old?pbBugOf(d,plan,pi,u,f,acts,G,tw,PT):null});
     hlTicker(x,W,H,top,8.01);   // top right: the score bug has the left
+    /* the crowd's answer (97_crowd.js), with the words */
+    if(end&&u>=tw&&typeof crMo==="function"){ const k9=Math.min(na-1,Math.floor((u-tw)/(1-tw)*na)), a9=acts[k9], aS=home?0:1, dS=1-aS, cm=(w,s,x)=>crMo(w,s,d.seg+"|"+pi+"|"+k9+"|"+end,x);
+      if(/^(Blocked|Chased)/.test(end))cm("block",dS,/^Chased/.test(end)?1.15:1); else if(/^Steal/.test(end))cm("steal",dS); else if(/^(Offensive foul|Shot clock)/.test(end))cm("stop",dS); else if(/^(Out of bounds|Turnover)/.test(end))cm("stop",dS,0.6); else if(a9.t==="ft"){ if(/no good$/.test(end))cm("short",aS); else cm("two",aS,0.7) }
+      else if(a9.t==="make")cm(a9.and1?"and1":a9.three?"three":isOop(a9,d,pi,k9,cur.trans)?"oop":"two",aS); else if(a9.t==="miss"){ if(isOop(a9,d,pi,k9,cur.trans))cm("rim",aS); else if(!a9.three||pbSeed(d,pi,"aw"+k9)%3===0)cm("short",aS,a9.three?1.2:0.8) } }
     if(end){ const key=pi+"|"+end; if(pbDraw._b!==key){ pbDraw._b=key; pbDraw._b0=mNow(); if(typeof hlStatNow==="function")hlStatNow() } hlBanner(x,W,H,end,endInk&&endInk!=="#fff"?{fill:endInk}:null,Math.max(0,(mNow()-pbDraw._b0)/1200)) }
     /* the 3D view: the same seconds again after a dunk, a basket and the foul, or one three in five, never two of them close together */
     if(typeof m3Cue==="function"&&M3.rec&&u>=tw){ const v=(u-tw)/(1-tw)*na, k=Math.min(na-1,Math.floor(v)), a=acts[k], ph=v-k, id=d.seg+"|"+pi+"|"+k; if(a.t==="make"){ const Z=pbDraw._cu=pbDraw._cu&&pbDraw._cu.id===id?pbDraw._cu:{id,ink:kits[home?0:1].fill,nm:surname(nj(aT,a.j,an[a.who]))};
@@ -647,7 +651,7 @@ const HL_SPORT=(function(){
     // the crowd, once a basket: your side's three, or a basket that takes the lead
     { const L0=pbDraw._sc; pbDraw._sc={d:d,h:hs,a:as};
       if(L0&&L0.d===d&&(hs!==L0.h||as!==L0.a)&&typeof sfx==="function"){ const meH=live.userIsHome, mineUp=meH?hs-L0.h:as-L0.a, my=meH?hs:as, th=meH?as:hs, was=meH?L0.h-L0.a:L0.a-L0.h;
-        if(mineUp>=3||(mineUp>0&&my>th&&was<=0))sfx("run") } }
+        if(mineUp>=3||(mineUp>0&&my>th&&was<=0)){ if(typeof crMo==="function")crMo("good",hs>L0.h?0:1,"ld|"+hs+"-"+as); else sfx("run") } } }
   }
   function idle(x,W,H){ if(typeof live!=="undefined"&&live&&live.pb&&live.pb.d&&!live.done){ pbDraw(x,W,H); return } if(typeof hlAmbOn==="function"?hlAmbOn():typeof hlMode==="function"&&hlMode()==="full")ambient(x,W,H) }   // round 67: nothing until something happens, unless you asked for the full match
   /* round 114 (Ian: celebrations): a basket's clip runs a second longer; the play keeps its old timing (t), and in the rest
