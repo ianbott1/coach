@@ -550,7 +550,7 @@ function m3Left(w,q,bat){ if(w.K!=="baseball"||typeof bsBats!=="function"||q.ext
    Both of them go for it every time and in the same way; how it ends shows only when it arrives. How early the hands go out, how high he gets
    and how close the other man's hand comes are his own ratings */
 function m3Play(q,A,arm,s,T,p,k,ps,own,sp){ const rt=M3.show.rt||1, t=ps[0]/rt, mine=own===q.id, tg=q.pr==="t", S=M3.pw=M3.pw&&T>=M3.pw.T&&T-M3.pw.T<0.4&&t>=M3.pw.at0-0.05?M3.pw:{}; S.T=T; S.at0=t;
-  if(t<0&&t>-0.5){ const b=m3Ball(T-t); if(b)S.at=[b.x,b.y,b.z] } if(!S.at)return; if(t<0){ const z=m3Pos(q.id,T-t); if(z)S["p_"+q.pr]=z } const e=S["p_"+q.pr]||p, f=S.at[0]-e[0], z=S.at[2]-e[1], ca=Math.cos(s.ang), sa=Math.sin(s.ang), L=[(f*ca+z*sa)/k,(-f*sa+z*ca)/k,S.at[1]/k];
+  if(t<0&&t>-0.5){ const b=m3Ball(T-t); if(b)S.at=[b.x,b.y,b.z] } if(!S.at)return; if(t<0){ const z=m3Pos(q.id,T-t); if(z)S["p_"+q.id]=z } const e=S["p_"+q.id]||p, f=S.at[0]-e[0], z=S.at[2]-e[1], ca=Math.cos(s.ang), sa=Math.sin(s.ang), L=[(f*ca+z*sa)/k,(-f*sa+z*ca)/k,S.at[1]/k];
   const late=tg?0:ps[3]===1||ps[3]===2?-0.03:0.06+0.12*(1-s.at("cls",0.5)), hn=s.at(tg?"hnd":"rrc",0.5), u=t-late, j=tg?s.at("jmp",0.5):s.at("jmp",0.5), d=Math.hypot(L[0],L[1]);
   const go=m3Bump(u,-0.36+0.1*hn,-0.05,0.05,0.42)*(tg?1:m3ck((1.9-d)/0.5,0,1)), hi=L[2]-1.98, up=hi>0&&(tg||d<1.6)?Math.min(hi,0.3+0.45*j):0; if(!tg)L[0]=Math.max(L[0],0.02); A.act=go>0.05?1:A.act;
   if(up>0.02&&u>-0.32&&u<0.34)A.jump=Math.max(A.jump,up*Math.max(0,1-Math.pow(u/0.32,2)));

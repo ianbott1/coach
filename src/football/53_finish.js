@@ -109,7 +109,8 @@ function fbfOnside(F,d){ if(F.half!==2||!fbfWin(F)||d>=0||d<-16)return false; co
 /* a possession dealt whole, or the window's: what every simmed game goes through (playGame), by the rules a coached one keeps */
 const fbfPlan=(aggr,base)=>aggr==="sit"||aggr==="chase"||aggr==="force"||aggr==="urgent"?(base||"balanced"):aggr;
 function fbfNote(D,res){ const L=D.plays[D.plays.length-1]; if(res.kind==="END"&&!res.note)res.note=D.plays.length&&D.plays.every(p=>p[1]==="k")?"knelt it out":L&&L[1]==="h"?"the last heave came down incomplete":D.half===1?"ran out of time before the break":D.diff>0?"ran out the clock":"ran out of time"; else if(res.kind==="TD"&&L&&L[1]==="h")res.note="scored on a Hail Mary"; else if((res.kind==="FG"||res.kind==="MISS")&&D.sec<=0)res.note=(res.kind==="FG"?"kicked a ":"missed a ")+fgDistance(res.stall)+"-yard field goal as time ran out" }
-function fbfTry(rng,res,d,F){ if(res.kind!=="TD"||res.pts!==7)return; if(F.half===2&&twoChart(d+6,true)){ const ok=rng.r()<0.47; res.pts=ok?8:6; res.note=(res.note?res.note+"; ":"")+(ok?"went for two and got it":"went for two and was stopped") } }
+/* no try when the clock has run out and it could not change who wins */
+function fbfTry(rng,res,d,F){ if(res.kind!=="TD"||res.pts!==7)return; if(F.half===2&&F.sec<=0&&(d+6>0||d+6<-2)){ res.pts=6; res.notry=1; return } if(F.half===2&&twoChart(d+6,true)){ const ok=rng.r()<0.47; res.pts=ok?8:6; res.note=(res.note?res.note+"; ":"")+(ok?"went for two and got it":"went for two and was stopped") } }
 /* what an onside kick takes off the clock, and the ball back to the side that kicked it */
 function fbfOns(st,home,q){ const F=st.F, d=st.drives[st.drives.length-1]; F.sec=Math.max(1,F.sec-3); d.secs=3; d.left=fbfLeft(F); d.clocked=true; d.toH=F.toH; d.toA=F.toA; fbfHalf(st,fbfDone(F,home)) }
 /* a new half opens with a kickoff */
@@ -122,5 +123,5 @@ function fbfGame(st,rng,eloH,eloA,M,opts){ const F=st.F=fbfNew(rng);
     else { res=rollDrive(rng,offE,defE,start,aggr,null,sm); F.sec-=fbfSecs(F,res.kind,res.kind==="TD"?100-start:res.stall!=null?res.stall-start:20,rng,aggr==="sit"?1.2:1) }
     if(home)st.h+=res.pts; else st.a+=res.pts;
     const dr={home,q:fbfEndQ(fbfLeft(F)),start,pts:res.pts,kind:res.kind,h:st.h,a:st.a,n:st.drives.length+1,aggr,secs:t0-F.sec,left:fbfLeft(F),clocked:true,toH:F.toH,toA:F.toA};
-    if(res.kind==="FG"||res.kind==="MISS"||res.kind==="DOWNS"&&res.tp)dr.stall=res.stall; if(res.tp){ dr.tp=res.tp; if(res.los!=null)dr.los=res.los; if(res.note)dr.note=res.note; if(res.cv)dr.cv=res.cv; if(res.togo)dr.togo=res.togo; if((res.kind==="INT"||res.kind==="FUM"||res.kind==="PUNT"||res.kind==="END")&&res.stall!=null){ dr.stall=res.stall; dr.lost=res.stall } }
+    if(res.kind==="FG"||res.kind==="MISS"||res.kind==="DOWNS"&&res.tp)dr.stall=res.stall; if(res.tp){ dr.tp=res.tp; if(res.los!=null)dr.los=res.los; if(res.note)dr.note=res.note; if(res.notry)dr.notry=1; if(res.cv)dr.cv=res.cv; if(res.togo)dr.togo=res.togo; if((res.kind==="INT"||res.kind==="FUM"||res.kind==="PUNT"||res.kind==="END")&&res.stall!=null){ dr.stall=res.stall; dr.lost=res.stall } }
     st.drives.push(dr); st.prev=res.kind; st.at=res.stall; fbfHalf(st,fbfDone(F,home)) } }

@@ -833,7 +833,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
                  h:st.h,a:st.a,n:st.i+1,aggr:aggr,note:res.note||null,
                  converted:(res.converted===undefined?null:res.converted),
                  togo:res.togo||null};
-    if(F){ drive.secs=_cs; drive.left=fbfLeft(F); drive.clocked=true; drive.toH=F.toH; drive.toA=F.toA; if(res.tp)drive.tp=res.tp; if(res.los!=null)drive.los=res.los; st.t0=null }
+    if(F){ drive.secs=_cs; drive.left=fbfLeft(F); drive.clocked=true; drive.toH=F.toH; drive.toA=F.toA; if(res.tp)drive.tp=res.tp; if(res.los!=null)drive.los=res.los; if(res.notry)drive.notry=1; st.t0=null }
     else if(_cs!=null){ drive.secs=_cs; drive.left=Math.max(0,Math.round(st.sec)); drive.toH=st.toH; drive.toA=st.toA }
     if(res.kind==="FG"||res.kind==="MISS")drive.stall=res.stall;   // where the kick was from: the box score says how long
     // round 101: where a turnover on downs happened and where a fourth down was made, for the full match's plays
@@ -857,7 +857,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
       return {ask:dp,mine,theirs,q,side:home?"home":"away"} }
     fbfClose(F,D,home); res.tp=D.plays; const cv=D.cv; if(cv&&res.kind!=="DOWNS"){ res.cv=[cv[0],cv[1],1]; res.converted=true }
     fbfNote(D,res);
-    if(res.kind==="TD"&&isUser&&(used.two||0)<2&&calls<MAX_CALLS&&F.sec>0){ const z=twoPointCall(mine,theirs,q,true); if(z){ used.two=(used.two||0)+1; if(home)st.callsH++; else st.callsA++; st.stage="two"; st.pend={q,start,res,aggr}; if(home)st.h+=6; else st.a+=6; return {ask:z,mine:mine+6,theirs,q,side:home?"home":"away"} } }
+    if(res.kind==="TD"&&isUser&&(used.two||0)<2&&calls<MAX_CALLS&&(F.sec>0||F.half===2&&mine+7===theirs)){ const z=F.sec>0?twoPointCall(mine,theirs,q,true):{k:"two",h:`No time left, ${mine+6}-${theirs}`,b:"One kick ties it and it goes to overtime. Two yards wins it, or loses it, right here.",opts:[["kick","Kick for overtime"],["two","Go for the win"]],sec:0}; if(z){ used.two=(used.two||0)+1; if(home)st.callsH++; else st.callsA++; st.stage="two"; st.pend={q,start,res,aggr}; if(home)st.h+=6; else st.a+=6; return {ask:z,mine:mine+6,theirs,q,side:home?"home":"away"} } }
     fbfTry(rng,res,mine-theirs,F);
     return {drive:push(home,q,start,res,aggr),h:st.h,a:st.a} }
 
@@ -1001,7 +1001,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
                              : {pts:6,kind:"TD",stall:100,note:"scored, but missed the extra point"};
         }
         if(home)st.h-=6; else st.a-=6;            // put on the board at the question; push adds the whole score
-        if(P.res&&P.res.tp){ res.tp=P.res.tp; res.los=P.res.los; if(P.res.cv){ res.cv=P.res.cv; res.converted=true } }
+        if(P.res&&P.res.tp){ res.tp=P.res.tp; res.los=P.res.los; if(P.res.note)res.note=res.note?P.res.note+"; "+res.note.replace(/^scored, (and|but) /,""):P.res.note; if(P.res.cv){ res.cv=P.res.cv; res.converted=true } }
         return {drive:push(home,P.q,P.start,res,P.aggr),h:st.h,a:st.a};
       }
     }
