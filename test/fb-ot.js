@@ -74,7 +74,7 @@ for(const [lg,file] of [['cfb','football-coach.html'],['nfl','football-coach-pro
 
   for(const sim of [true,false]){
     const where=sim?'simmed':'coached';
-    const runs=otRuns(G,sim?1500:400,sim);
+    const runs=otRuns(G,sim?1500:pro?400:3000,sim);   /* a coached college game reaches a third overtime about once in 330 (27 December 2026: 25 in 6,000 at engine 60, 18 at 60.5), so 400 could miss it */
     ok(runs.length>=8, `${lg} ${where}: only ${runs.length} overtimes in the sample, too few to assert on`);
 
     /* 1. nobody wins before the other side has had the ball, bar the exception the sport allows */

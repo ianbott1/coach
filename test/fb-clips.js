@@ -15,7 +15,8 @@ const DIR=process.env.DIST||path.join(__dirname,'..','dist'); let bad=0; const o
       const real=hlDot; let dots=[]; window.hlDot=function(x,px,py,r,fill){ dots.push([px,py,fill]); return real.apply(this,arguments) };
       const cv=document.createElement('canvas'); cv.width=1000; cv.height=460; const x=cv.getContext('2d');
       SEA.weeks.forEach(W=>W.games.forEach(g=>{ if(!g.drives)return; g.drives.forEach((d,i)=>{ const cs=HL_SPORT.clips({g,drives:g.drives},d,'key'), ca=HL_SPORT.clips({g,drives:g.drives},d,'all');
-        const nx=g.drives[i+1]&&!g.drives[i+1].ot?g.drives[i+1]:null;   // overtime starts at the 25 whatever came before (a punt as regulation ran out)
+        const nx=g.drives[i+1]&&!g.drives[i+1].ot&&!(d.q<=2&&g.drives[i+1].q>=3)?g.drives[i+1]:null;   // the last play of a half is followed by a kickoff (27 December 2026: a pick at 0:00 of the second quarter)
+          // overtime starts at the 25 whatever came before (a punt as regulation ran out)
         if(i===0&&!d.ot){ o.open++; if(ca[0]&&ca[0].ko&&ca[0].open&&ca[0].end===100-d.start&&!!ca[0].home!==!!d.home&&!ca[0].scores)o.openOk++ }   // the match opens with a kickoff, to where the first drive starts, by the side without the ball
         if(d.kind==='PUNT'&&nx){ o.punts++; const pc=ca.find(c=>c.kind==='punt'&&!c.ko); if(pc){ o.puntClips++; if(pc.end===100-g.drives[i+1].start)o.puntsOk++ } }
         if(d.converted===true&&/converted on fourth and/.test(d.note||"")){ o.conv++; if(cs.some(c=>c.kind==='conv'))o.convClip++ }
