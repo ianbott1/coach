@@ -526,6 +526,7 @@ function playGame(rng, eloH, eloA, planH, planA, opts){
     used:{}, rng:rng
   };
   const M=fbSideMods(opts.ctx,planH||"balanced",planA||"balanced",opts.decide?{home:!!opts.userIsHome,away:!opts.userIsHome}:(opts.userSide?{home:opts.userSide==="home",away:opts.userSide==="away"}:null));   /* round 172 */   // engine 14: each side's shape against the other's
+  if(fbFinV())fbfGame(st,rng,eloH,eloA,M,opts); else
   for(let i=0;i<st.total||fbClockMore(st,i);i++){
     if(st.endAfter!==undefined&&i>st.endAfter)break;   // clock ran out
     /* round 155/156: the finish on a real clock. The window opens once (FB55_WIN possessions to go) and from
@@ -632,7 +633,7 @@ function playGame(rng, eloH, eloA, planH, planA, opts){
                     h:st.h,a:st.a,n:st.total+ot,aggr:"aggressive",note:"overtime",ot:true});
   }
   }
-  fbClockLedger(st,rng);
+  if(!st.F)fbClockLedger(st,rng);
   return st;
 }
 
@@ -801,6 +802,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
     if(fav){ const w=SCHEME_KEYS.map(k=>k===fav?fbFavW():1); let x=rng.r()*w.reduce((a,b)=>a+b), i=0; while(x>w[i]){x-=w[i];i++} sch=SCHEME_KEYS[i] }
     else sch=SCHEME_KEYS[rng.int(3)];
     st.D[sd]={sch:sch,fav:fav,T:{bl:0,sh:0,bx:0,n:0},T2:{bl:0,sh:0,bx:0,n:0},last:null,asked:{}} });
+  if(fbFinV()){ st.F=fbfNew(rng); fbfHalf(st) }
   const smOf=home=>{ const M=fbSideMods(ctx,st.baseH,st.baseA,humans); return home?M.home:M.away };   // engine 14 (the plan as it stands)
   const readMod=sd=>{ const D=st.D[sd], a=st.ans[sd]; if(!D||!a||!FB_ANSWERS[a])return null; if(FB_ANSWERS[a].beats!==D.sch)return FB_READ.wrong;
     const f=fbReadFit(a,ctx,sd); return f===1?FB_READ.right:{td:FB_READ.right.td*f, fg:FB_READ.right.fg*f, to:FB_READ.right.to*f} };
@@ -812,8 +814,9 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
     /* round 156: the finish's clock on the LIVE path too. This is the path a WATCHED game takes and it is where
        the cards are asked, so without it the clock would run only in simmed games and every card would still be
        speaking possessions. Same window, same durations and same seeding as the simmed loop. */
-    let _cs=null;
-    if(fbClockV()){
+    let _cs=null; const F=st.F, w0=F&&fbfWin(F), t0=F?(st.t0!=null?st.t0:F.sec):0;
+    if(F){ if(!w0)F.sec-=fbfSecs(F,res.kind,res.kind==="TD"?100-start:res.stall!=null?res.stall-start:20,rng,aggr==="sit"?1.2:1); _cs=t0-F.sec; q=Math.min(4,(F.half-1)*2+(t0>900?1:2)) }
+    else if(fbClockV()){
       const _lf=st.total-st.i;
       if(st.sec===undefined&&_lf<=FB55_WIN){ st.sec=_lf*FB55_SEC; if(st.toH==null)st.toH=FB55_TO; if(st.toA==null)st.toA=FB55_TO }
       if(st.sec!==undefined){
@@ -830,7 +833,8 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
                  h:st.h,a:st.a,n:st.i+1,aggr:aggr,note:res.note||null,
                  converted:(res.converted===undefined?null:res.converted),
                  togo:res.togo||null};
-    if(_cs!=null){ drive.secs=_cs; drive.left=Math.max(0,Math.round(st.sec)); drive.toH=st.toH; drive.toA=st.toA }
+    if(F){ drive.secs=_cs; drive.left=fbfLeft(F); drive.clocked=true; drive.toH=F.toH; drive.toA=F.toA; if(res.tp)drive.tp=res.tp; if(res.los!=null)drive.los=res.los; st.t0=null }
+    else if(_cs!=null){ drive.secs=_cs; drive.left=Math.max(0,Math.round(st.sec)); drive.toH=st.toH; drive.toA=st.toA }
     if(res.kind==="FG"||res.kind==="MISS")drive.stall=res.stall;   // where the kick was from: the box score says how long
     // round 101: where a turnover on downs happened and where a fourth down was made, for the full match's plays
     if(res.kind==="DOWNS"&&res.stall!=null)drive.stall=res.stall; if(res.cv)drive.cv=res.cv;
@@ -841,16 +845,29 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
       drive.lost=res.stall; fbSpecSet(ctx,!home); try{ const cp=new RNG(0); cp.a=rng.a; cp.sp=rng.sp; drive.retTo=nextStart(cp,res.kind,res.stall) }catch(e){} }
     st.drives.push(drive);
     st.prev=res.kind; st.at=res.stall; st.i++; st.pend=null; st.stage=null;
+    if(F)fbfHalf(st,fbfDone(F,home));
     return drive;
   }
+
+  /* 60.5: the last possessions of a half, a snap at a time (53_finish.js). Your fourth down is asked where it comes, with the seconds left on it */
+  function drill(D,home,q,start,aggr,do4,his){ const F=st.F, isUser=home?humans.home:humans.away, used=home?st.usedH:st.usedA, calls=home?st.callsH:st.callsA; if(do4)D.do4=do4;
+    const mine=home?st.h:st.a, theirs=home?st.a:st.h, offE=home?eloH:eloA, defE=home?eloA:eloH; let dp=null;
+    const res=fbfRun(D,rng,isUser&&calls<MAX_CALLS?(d,rolled)=>{ if((used.fourth||0)>=4||!callMatters(q,mine-theirs))return false; const z=fourthDownCall(d.yd,d.togo,offE,defE); if(!z||!z.opts.some(o=>o[0]===rolled))return false; z.rolled=rolled; z.sec=d.sec+(d.half===1?1800:0); z.b+=` ${fbSecSay(d.sec)} left in the ${d.half===1?"half":"game"}.`; dp=z; return true }:null);
+    if(res.ask4){ used.fourth=(used.fourth||0)+1; if(home)st.callsH++; else st.callsA++; st.stage="fourth"; st.pend={q,start,aggr,home,D,rolled:res.rolled}; st.startHold=undefined;
+      return {ask:dp,mine,theirs,q,side:home?"home":"away"} }
+    fbfClose(F,D,home); res.tp=D.plays; const cv=D.cv; if(cv&&res.kind!=="DOWNS"){ res.cv=[cv[0],cv[1],1]; res.converted=true }
+    fbfNote(D,res);
+    if(res.kind==="TD"&&isUser&&(used.two||0)<2&&calls<MAX_CALLS&&F.sec>0){ const z=twoPointCall(mine,theirs,q,true); if(z){ used.two=(used.two||0)+1; if(home)st.callsH++; else st.callsA++; st.stage="two"; st.pend={q,start,res,aggr}; if(home)st.h+=6; else st.a+=6; return {ask:z,mine:mine+6,theirs,q,side:home?"home":"away"} } }
+    fbfTry(rng,res,mine-theirs,F);
+    return {drive:push(home,q,start,res,aggr),h:st.h,a:st.a} }
 
   st.next=function(){
     /* round 156: in the finish the LIVE game ends on the clock too, exactly as the simmed loop does. Without this
        the live path still ended on the possession count, so the seconds a timeout saved bought nothing and the
        card had no effect at all: measured, always taking one answer gave results bit-identical to always taking
        the other, 205-193-2 either way. */
-    const _clk = fbClockV()&&st.sec!==undefined;
-    const regOver = (_clk ? (st.sec<FB55_MINPOSS&&st.i>=st.total) || st.i>=st.total+FB55_EXTRA
+    const F=st.F, _clk = !F&&fbClockV()&&st.sec!==undefined;
+    const regOver = F ? F.half>2 : (_clk ? (st.sec<FB55_MINPOSS&&st.i>=st.total) || st.i>=st.total+FB55_EXTRA
                           : st.i>=st.total)
                     ||(st.endAfter!==undefined&&st.i>st.endAfter);
     if(regOver){
@@ -859,7 +876,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
            coached and a game being simmed end the same way. */
         const post=!!(ctx&&ctx.post), n0=st.otGuard||0;
         if(st.otEnd||n0>=24||fbOTOver(n0,st.h,st.a,post)){
-          fbClockLedger(st,rng);
+          if(!F)fbClockLedger(st,rng);
           return {done:true,h:st.h,a:st.a,drives:st.drives} }
         const n=st.otGuard=n0+1;
         fbSpecSet(ctx,fbOTHome(n));
@@ -884,9 +901,9 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
       return {drive:st.drives[st.drives.length-1],h:st.h,a:st.a};
     }
 
-    const i=st.i, home=i%2===0; fbSpecSet(ctx,home);
+    const i=F?fbfIdx(F):st.i, home=F?F.home:i%2===0; fbSpecSet(ctx,home); if(F)st.sec=fbfLeft(F),st.toH=F.toH,st.toA=F.toA;
     const isUser = home ? humans.home : humans.away;
-    const q=Math.min(4,Math.floor(i/(st.total/4))+1);
+    const q=F?fbfQ(F):Math.min(4,Math.floor(i/(st.total/4))+1);
     // asks only ever go to the side with the ball, so the score is theirs
     const mine=home?st.h:st.a, theirs=home?st.a:st.h;
     const side=home?"home":"away", sideNow=side;
@@ -905,9 +922,11 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
         if(choice==="push"){ const m=(P.k==="chase"?"force":"chase"); if(home)st.aggrH=m; else st.aggrA=m }
         else if(choice==="sit"){
           if(home)st.aggrH="sit"; else st.aggrA="sit";
-          st.endAfter=Math.min(st.total-1,i+3);
+          if(F){ if(!fbfWin(F))F.W=Math.max(180,F.W-60) } else st.endAfter=Math.min(st.total-1,i+3);
         } else { if(home)st.aggrH=st.baseH; else st.aggrA=st.baseA }
         // fall through and play the drive normally
+      } else if(stage==="fourth"&&P.D){
+        return drill(P.D,P.home,P.q,P.start,P.aggr,choice==="go"||choice==="kick"||choice==="punt"?choice:P.rolled,choice==="go"||choice==="kick"||choice==="punt");
       } else if(stage==="fourth"){
         let res;
         // the call comes at the stall with the drive's end already rolled: choosing what was rolled keeps it. A missed
@@ -960,6 +979,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
         if(choice==="onside"){ const ok=rng.r()<ONSIDE_P;
           if(ok){ st.drives.push({home:home,q:q,start:null,pts:0,kind:"ONSIDE",h:st.h,a:st.a,n:st.i+1,aggr:"balanced",
               note:"never had it: the onside kick was recovered",converted:null,togo:null});
+            if(F)fbfOns(st,home,q);
             st.prev="ONSIDE"; st.at=null; st.i++; return {drive:st.drives[st.drives.length-1],h:st.h,a:st.a} }
           st.prev="ONSIDEX"; st.at=null; st.onsideMiss=true }
         // fall through: their possession, from wherever the kick left it
@@ -981,6 +1001,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
                              : {pts:6,kind:"TD",stall:100,note:"scored, but missed the extra point"};
         }
         if(home)st.h-=6; else st.a-=6;            // put on the board at the question; push adds the whole score
+        if(P.res&&P.res.tp){ res.tp=P.res.tp; res.los=P.res.los; if(P.res.cv){ res.cv=P.res.cv; res.converted=true } }
         return {drive:push(home,P.q,P.start,res,P.aggr),h:st.h,a:st.a};
       }
     }
@@ -1025,16 +1046,18 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
         return {ask:Object.assign(defendCall(d,left,{sec:st.sec,toH:st.toH,toA:st.toA,cHome:!home}),{sec:st.sec}),mine:oMine,theirs:oTheirs,q:q,side:oth} }
     }
     if(!st.stage)st.lateAsked=false;
+    /* the computer's side that has scored and still trails with no time left tries the onside kick, as yours is asked to (60.5) */
+    if(F&&!st.stage&&!othUser&&(st.prev==="TD"||st.prev==="FG")&&st.startHold===undefined&&fbfOnside(F,(home?st.a-st.h:st.h-st.a))){ if(rng.r()<ONSIDE_P){ st.drives.push({home:home,q:q,start:null,pts:0,kind:"ONSIDE",h:st.h,a:st.a,n:st.i+1,aggr:"balanced",note:"never had it: the onside kick was recovered",converted:null,togo:null}); fbfOns(st,home,q); st.prev="ONSIDE"; st.at=null; st.i++; return {drive:st.drives[st.drives.length-1],h:st.h,a:st.a} } st.prev="ONSIDEX"; st.at=null; st.onsideMiss=true }
 
     const start=st.startHold!==undefined?st.startHold:nextStart(rng,st.prev,st.at); st.startHold=undefined;
 
     // ---- their defense: the half-time change, and your reads (before your drive) ----
-    if(!st.stage&&i>=st.total/2){ ["home","away"].forEach(sd=>{ const D=st.D[sd]; if(!D||D.half)return; D.half=true;
+    if(!st.stage&&(F?F.half===2:i>=st.total/2)){ ["home","away"].forEach(sd=>{ const D=st.D[sd]; if(!D||D.half)return; D.half=true;
         const behind=(sd==="home"?st.a-st.h:st.h-st.a)<0;   // their side behind
         if(rng.r()<(behind?FB_READ.swBehind:FB_READ.sw)){ const ks=SCHEME_KEYS.filter(k=>k!==D.sch); D.sch=ks[rng.int(ks.length)] } }) }
     // round 113 (Ian: "your call before the first drive happens into the first quarter... have it before the game starts"):
     // when they have the ball first, the scouting report still comes before kickoff (the same report, the same draws)
-    if(ENGINE_V>=27&&i===0&&!isUser&&othUser&&!st.stage&&st.D[oth]&&!st.D[oth].asked.prep&&st.D[oth].fav){ const D=st.D[oth]; D.asked.prep=true;   /* engine 27: a season begun before replays its calls in their order */
+    if(ENGINE_V>=27&&(F?st.i===0:i===0)&&!isUser&&othUser&&!st.stage&&st.D[oth]&&!st.D[oth].asked.prep&&st.D[oth].fav){ const D=st.D[oth]; D.asked.prep=true;   /* engine 27: a season begun before replays its calls in their order */
       const dp=fbPrepCall(fbReport(D.fav,(ctx.seed||0)+(oth==="home"?2:1)),(ctx.gp||{})[oth==="home"?"away":"home"]);
       st.stage="fbread"; st.pend={q:q,dp:dp,side:oth}; st.startHold=start; return {ask:dp,mine:theirs,theirs:mine,q:q,side:oth} }
     if(isUser&&!st.stage&&st.D[side]){ const D=st.D[side]; let dp=null;
@@ -1076,6 +1099,9 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
     // their drive against your rested starters: the backups give up more (the price of resting them)
     if(!isUser&&st.rest&&st.rest[home?"away":"home"]){ const D0=typeof dm==="string"?DEF_MODE[dm]:dm, R0=FB_REST_DEF;
       dm={td:(D0?D0.td:0)+R0.td, fg:(D0?D0.fg:0)+R0.fg, to:(D0?D0.to:0)+R0.to} }   // your defense, this drive only; your offense's answer, until you change it
+    if(F&&fbfWin(F)){ st.t0=F.sec; if(isUser)tellDrive(side); const u=home?st.aggrH:st.aggrA;
+      const D=fbfDrill(rng,F,home,start,mine-theirs,offE,defE,fbfPlan(aggr,home?st.baseH:st.baseA),dm,smOf(home),{push:isUser&&(u==="force"||u==="chase"),sit:isUser&&u==="sit"});
+      return drill(D,home,q,start,aggr) }
     const res=rollDrive(rng,offE,defE,start,aggr,dm,smOf(home));
     if(isUser)tellDrive(side);
     if(dm&&!isUser)res.note=(res.note?res.note+"; ":"")+(dm==="prevent"?"against your prevent defense":"against your pressure");
@@ -1104,7 +1130,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
         }
       }
     }
-    { const effT=st.endAfter!==undefined?Math.min(st.total,st.endAfter+1):st.total;
+    { const effT=F?st.total+9:st.endAfter!==undefined?Math.min(st.total,st.endAfter+1):st.total;
       const r2=endgameDrive(rng,res,mine-theirs,effT-i,offE,defE,smOf(home));
       if(r2.kind==="TD"&&r2.pts===7&&twoChart(mine+6-theirs,q>=4||effT-i<=8)){
         const ok=rng.r()<0.47; r2.pts=ok?8:6; r2.note=(r2.note?r2.note+"; ":"")+(ok?"went for two and got it":"went for two and was stopped") }

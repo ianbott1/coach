@@ -1,0 +1,19 @@
+/* How football's halves end. Real pairings of a new career's clubs, played by the engine with nobody watching, or down the watched path with every call left to the assistant (LIVE=1).
+   Printed: the scoring and closeness the calibration holds to, and what the last possession of the game was for a side behind by one score or level.
+     DIST=<dir> [ENGINE_NOW=60.5] [LIVE=1] node tools/measure/fb-finish.js <page> [games]  */
+const fs=require('fs'),path=require('path'); const src=fs.readFileSync(path.join(__dirname,'..','..','test','golden.js'),'utf8'), m={exports:{}};
+new Function('require','module',src.slice(0,src.indexOf('const args'))+'\nmodule.exports={load};')(require,m);
+const DIST=path.resolve(process.env.DIST||'dist'), PAGE=process.argv[2]||'football-coach-pro.html', N=+(process.argv[3]||2000);
+const s=fs.readFileSync(path.join(DIST,PAGE),'utf8').split('<script>'), js=s[1].split('</script>'); js[0]=js[0].replace(/\(async function\(\)\{[\s\S]*?\}\)\(\);\s*$/,'')+'\nglobalThis.__ev=(c)=>eval(c);\n';
+const tmp=path.join(require('os').tmpdir(),'fbfin-'+process.pid+'.html'); fs.writeFileSync(tmp,s[0]+'<script>'+js.join('</script>')); m.exports.load(tmp); fs.unlinkSync(tmp); const ev=globalThis.__ev;
+ev('newDynasty(NAMES[3],'+(+(process.env.SEED||5))+',"T")');
+const r=JSON.parse(ev(`(function(){ const N=${N}, LIVE=${process.env.LIVE?1:0}, T=Object.keys(SEA.roster), o={n:0,pts:0,one:0,three:0,ot:0,draw:0,fav:0,favN:0,pos:0,K:{},hp:0,last:{},half:0,h1:0,q:[0,0,0,0,0],home:0,ms:0,odd:{}}; const t0=Date.now();
+  for(let i=0;i<N;i++){ const R=new RNG(7001+i*7919), a=T[R.int(T.length)]; let b=a; while(b===a)b=T[R.int(T.length)]; const E=SEA.matchupElo({home:a,away:b},"balanced"), ea=E.h, eb=E.a; if(!(ea>0&&eb>0))throw new Error("no strengths"); const ctx=gameCtx(a,b,SEA.year,1,SEA), pa=typeof cpuPlan==="function"?null:null;
+    let G; if(LIVE){ const e=makeLiveGame(R,ea,eb,"balanced","balanced",{home:true,away:false},null,ctx); let g=0,z; while(g++<200){ z=e.next(); if(z.ask){ const op=z.ask.opts.map(x=>x[0]); e.reply(op.includes("normal")?"normal":z.ask.rolled&&op.includes(z.ask.rolled)?z.ask.rolled:op[op.length-1]==="two"?"kick":op[0]); continue } if(z.done)break } G={h:z.h,a:z.a,drives:z.drives} } else { G=playGame(R,ea,eb,"balanced","balanced",{ctx:ctx}) }
+    const D=G.drives, reg=D.filter(d=>d.q<5), d1=Math.abs(G.h-G.a); o.n++; o.pts+=G.h+G.a; if(d1<=8)o.one++; if(d1<=3)o.three++; if(D.length>reg.length)o.ot++; if(G.h===G.a)o.draw++; if(Math.abs(ea-eb)>40){ o.favN++; if((G.h>G.a)===(ea>eb))o.fav++ } if(G.h>G.a)o.home++; o.pos+=reg.length;
+    reg.forEach(d=>{ o.K[d.kind]=(o.K[d.kind]||0)+1; o.q[d.q]+=d.pts }); 
+    const L=reg[reg.length-1], pre=(L.home?L.h:L.a)-L.pts-(L.home?L.a:L.h), key=pre<=-9?"-9..":pre<=-4?"-8..-4":pre<0?"-3..-1":pre===0?"level":"ahead"; const k=o.last[key]=o.last[key]||{n:0}; k.n++; const kk=L.kind+(L.kind==="PUNT"||L.kind==="DOWNS"||L.kind==="TO"?"":"")+(L.left?"+"+(L.left>40?"time left":""):""); k[kk]=(k[kk]||0)+1 }
+  o.ms=Date.now()-t0; return JSON.stringify(o) })()`));
+const p=(a,b)=>(100*a/b).toFixed(1)+'%'; console.log(PAGE,'engine',process.env.ENGINE_NOW||'',process.env.LIVE?'watched':'simmed',r.n,'games',(r.ms/r.n).toFixed(2)+' ms each');
+console.log('points',(r.pts/r.n).toFixed(2),'| one score',p(r.one,r.n),'| three or fewer',p(r.three,r.n),'| overtime',p(r.ot,r.n),'| favourite',p(r.fav,r.favN),'| home',p(r.home,r.n),'| possessions',(r.pos/r.n).toFixed(2),'| by quarter',r.q.slice(1).map(x=>(x/r.n).toFixed(1)).join(' '));
+console.log('a game:',Object.entries(r.K).sort((a,b)=>b[1]-a[1]).map(([k,v])=>k+' '+(v/r.n).toFixed(2)).join('  ')); Object.entries(r.last).forEach(([k,v])=>console.log('last possession,',k.padEnd(7),v.n,Object.entries(v).filter(z=>z[0]!=='n').sort((a,b)=>b[1]-a[1]).map(([x,y])=>x+' '+p(y,v.n)).join('  ')));
