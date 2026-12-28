@@ -544,13 +544,13 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     if(GD&&ENGINE_V>=34&&(st.rot.home!=="normal"||st.rot.away!=="normal"))d.rot={home:st.rot.home,away:st.rot.away};   // round 120: the rotation each stretch was played on (no draws), for the box's minutes
     if(pl)d.pl=pl;
     if(R9){ if(R9.r.length)d.tp={k:R9.k0,sec:Math.round(R9.sec0*10),r:R9.r}; if(R9.last)d.last=R9.last }
-    if(pl&&NM43&&typeof bbNameStretch==="function")bbNameStretch(d,NM43,ctx.seed||0);   // engine 43: every possession named (10_players)
+    if(pl&&NM43&&typeof bbNameStretch==="function")bbNameStretch(d,NM43,ctx.seed||0); if(R9&&d.nm&&st.lpNm&&st.lpNm.s===s)st.lpNm.nm.forEach((n,i)=>{ d.nm[i]=n });   /* the trips shown before a call are by the men who were shown (a star fouling out after it moved them) */   // engine 43: every possession named (10_players)
     st.drives.push(d); return d;
     };
     /* the stretch so far, for the picture up to a call inside it: the same men, by the same names, as the whole of it will have */
     const soFar=(h,a,x)=>{ const q=Object.assign({seg:s,pl:pl?pl.slice():null,sh:h,sa:a,ev:ev.slice(),star:{home:[H.f,onH,H.out],away:[A.f,onA,A.out]}},x||{});
-      if(st.rest&&(st.rest.home||st.rest.away))q.bn={home:!!st.rest.home,away:!!st.rest.away}; if(GD&&ENGINE_V>=34&&(st.rot.home!=="normal"||st.rot.away!=="normal"))q.rot={home:st.rot.home,away:st.rot.away};
-      if(pl&&NM43&&typeof bbNameStretch==="function")bbNameStretch(q,NM43,ctx.seed||0); return q };
+      const g9=Math.min(s,SEGS-1)>=5&&s<SEGS&&Math.abs(st.h-st.a)>=BB.garbage; if(g9||st.rest&&(st.rest.home||st.rest.away))q.bn={home:!!(g9||st.rest&&st.rest.home),away:!!(g9||st.rest&&st.rest.away)}; if(GD&&ENGINE_V>=34&&(st.rot.home!=="normal"||st.rot.away!=="normal"))q.rot={home:st.rot.home,away:st.rot.away};
+      if(pl&&NM43&&typeof bbNameStretch==="function")bbNameStretch(q,NM43,ctx.seed||0); if(q.nm){ if(st.lpNm&&st.lpNm.s===s)st.lpNm.nm.forEach((n,i)=>{ q.nm[i]=n }); st.lpNm={s,nm:q.nm.slice()} } return q };
     /* on the clock: on to the horn, or to a call of yours, and on from it */
     if(R9){ const go=()=>{ const c=R9.run(); if(c){ st.lpD=soFar(st.h+dh+R9.h,st.a+da+R9.a,{tp:{k:R9.k0,sec:Math.round(R9.sec0*10),r:R9.r.slice()}}); st.lpFinish=go;
           const q=c.k==="defend"?defendCall(-c.down,c.ftm,c.fta):lastCall(c.left); q.sec=Math.round(R9.sec); if(c.k==="defend"){ q.h=`Down ${c.down}, ${q.sec} seconds left`; q.b="Foul now, stop the clock and send them to the line, or let them use it and get a stop?" } else q.h=`Down 2, ${q.sec} seconds left`; queueCall(c.side,q); return null }
