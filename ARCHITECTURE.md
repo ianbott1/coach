@@ -9478,3 +9478,12 @@ Checks: `free-look` MATCH in all seven, 4 of 14 fail on the published hockey pag
 - `fb-playbook` crashed on a last-play heave, on 60.5 as well (15 of 15): only the test's probe, which skips them now.
 - **Open**: that closing burst; `fb-flat` in Denver is at 2.48% on 60.7 with a limit of 2.5, so it may flicker; real tight ends, guards and centers under invented names (these are invented men); `FB61_POS` for engine 61.
 - `fb-flat` had failed on "tackles with nobody near" for a while: it counted quarterbacks kneeling down, who should have nobody near. Left out, limit unchanged: 1.42% of tackles on 60.5 and 1.44% on 60.7 over eight games in the flat view, 0.99% and 1.53% in 3D. `live-stats` MATCHes on both.
+
+### Nobody stands about with the ball (28 December 2026, branch `after-183`, soccer, drawing only)
+
+- **Ian, note 73.** Measured on round 183's build (`tools/measure/ball-still.js`, three matches of four minutes): the man with the ball stood still 17 to 19% of the time, with waits of up to 3.4 s half a metre from an opponent. Three causes, read off the plan at the
+  moment of each wait: the last man of a move took the ball and waited for whoever takes it off him; the man who won it waited 1 to 2.6 s before his first pass; and in a chance a man with four seconds on it crept a metre and a half.
+- Now the last man takes it farther back and runs with it until he is caught, the winner brings it away and passes from there (`spRunOn`, in the drawing's own copy of the plan), and a man with time shifts it to one side. 8 to 10% now, the longest wait
+  1.6 s in two matches. The added runs carry no skill move (`ro`). The first fix, on how far a man carries it, changed nothing: it was a guess, and the measurement said so.
+- The 21 real-match checks of `sc-real` hold (jogging went over at first, 44.1% against 43.3 at most; the runs are runs now and the shifting is a walk: 43.1). Results are the same on 60 and 60.5. `test/sc-still.js` fails on round 183's build.
+- Basketball's five-second waits are the referee stopping play for free throws, and hockey's longest is a faceoff: left alone.

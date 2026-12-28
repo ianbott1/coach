@@ -10,7 +10,7 @@ Load: he doesn't want his Mac slowed. Watch the actual load before each batch an
 
 DONE 28 December, morning: steps 0 to 7 of that plan except the linemen, and the final checks (ARCHITECTURE.md, Round 183).
 
-Next action: the open feedback notes, in this order: 73 (men standing with the ball too long), 78 (coaches reacting on the sideline), 44 (coach's challenges with the replay), 47 (balls batted down), 15 (game preview from the schedule).
+Next action: the open feedback notes, on branch `after-183` (cut from `linemen`; 73 is done there), in this order: 78 (coaches reacting on the sideline), 44 (coach's challenges with the replay), 47 (balls batted down), 15 (game preview from the schedule).
 The linemen (M4) are BUILT on branch `linemen`, engine 60.7, off: `ARCHITECTURE.md`, "After round 183". Round 183 itself is on `after-182` (a82a409d), ready to be released when Ian asks; `linemen` is cut from it.
 
 ## (done) THE PLAN FOR THE NIGHT OF 26 DECEMBER 2026, 23:35 on: BODIES THAT TOUCH, AND A CAREER THAT REMEMBERS
