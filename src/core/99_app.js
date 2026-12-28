@@ -261,13 +261,15 @@ function pbOn(){ return typeof hlMode==="function"&&hlMode()==="full"&&typeof HL
 function pbFrom(d){ const S0=live.pbSeen; return S0&&S0.seg===d.seg?S0.n:0 }
 function pbScoreAt(d,i,h,a){ const q=i>0&&d.pl&&d.pl[i-1]; return q&&q.h!=null?[q.h,q.a]:[h,a] }
 /* the score as the picture had it when it stopped: the stretch's start and the trips shown since */
+/* where the stretch began, once part of it has been shown: the score a call was asked at has those trips in it already */
+function pbBase(d,i,h,a){ if(!i||d.sh==null||typeof HL_SPORT.playPts!=="function")return [h,a]; const q=HL_SPORT.playPts(d,d.pl.length); return [d.sh-q[0],d.sa-q[1]] }
 function pbHeld(d,i,h,a){ if(!i||typeof HL_SPORT.playPts!=="function")return [h,a]; const q=HL_SPORT.playPts(d,i); return [h+q[0],a+q[1]] }
 function pbEnd(P){ return P.stop!=null?P.stop:P.ms }
 function pbPartialStart(r,floorCall){
   if(!pbOn()||live.paused||!live.eng||typeof live.eng.partial!=="function")return false;
   const D=live.eng.partial(); if(!D||!Array.isArray(D.pl))return false;
   const from=pbFrom(D), to=D.pl.length; if(to<=from)return false;
-  const d=Object.assign({},D,{pl:D.pl.slice(0,to),partial:true}), [h0,a0]=pbScoreAt(d,from,live.lastH||0,live.lastA||0);
+  const d=Object.assign({},D,{pl:D.pl.slice(0,to),partial:true}), [h0,a0]=pbBase(d,from,...pbScoreAt(d,from,live.lastH||0,live.lastA||0));
   const ms=HL_SPORT.playback(live,d,from,to); if(!ms)return false;
   /* it stops at the call, and starts where the last one stopped */
   const PA=HL_SPORT.playAt, st=PA?PA(live,d,to,ms):ms, off=PA?PA(live,d,from,ms):0; if(st-off<300)return false;
@@ -391,7 +393,7 @@ function liveTick(){
     // round 101: a sport that plays the stretch back possession by possession (basketball's full match) holds the score
     // for the whole stretch and moves it as each basket drops (HL_SPORT.playback: its length on screen, or 0)
     const pbF=pbFrom(r.drive), pbMs=!live.ff&&!live.paused&&pbOn()?HL_SPORT.playback(live,r.drive,pbF):0;
-    if(pbMs){ const [h0,a0]=pbScoreAt(r.drive,pbF,pH,pA); const [h1,a1]=pbHeld(r.drive,pbF,h0,a0), of=pbF&&HL_SPORT.playAt?HL_SPORT.playAt(live,r.drive,pbF,pbMs):0; live.hold={n:live.drives.length-1,h:h1,a:a1,clock:null}; live.pb={d:r.drive,at:mNow()-of,ms:pbMs,h0:h0,a0:a0,from:pbF,frozen:null}; r.drive.pbShown=true }
+    if(pbMs){ const [h0,a0]=pbBase(r.drive,pbF,...pbScoreAt(r.drive,pbF,pH,pA)); const [h1,a1]=pbHeld(r.drive,pbF,h0,a0), of=pbF&&HL_SPORT.playAt?HL_SPORT.playAt(live,r.drive,pbF,pbMs):0; live.hold={n:live.drives.length-1,h:h1,a:a1,clock:null}; live.pb={d:r.drive,at:mNow()-of,ms:pbMs,h0:h0,a0:a0,from:pbF,frozen:null}; r.drive.pbShown=true }
     else if(!live.ff){ if(typeof hlWillPlay==="function"&&hlWillPlay(live,r.drive))live.hold={n:live.drives.length-1,h:pH,a:pA,clock:typeof hlHeadClock==="function"&&HL.pending&&HL.pending.clips?hlHeadClock(HL.pending.clips[0]):null}; else feelSpell(live,pH,pA) }
     live.pbSeen=null;
     live.lastH=live.eng.h; live.lastA=live.eng.a;
@@ -5076,7 +5078,7 @@ function render0(){
   { const old=document.getElementById("tocall"); if(old&&old.remove)old.remove() }
   if(live&&S.myTeam&&!live.done&&!liveAway){
     // a highlight still playing: the page as it stood before its stretch (round 66)
-    const Hd=live.hold&&!live.ask?live.hold:null, sv=Hd?[live.drives,live.eng.h,live.eng.a]:null;
+    const AQ=live.ask&&live.askScore&&live.askScore.n===live.drives.length&&live.askScore.h>=live.eng.h&&live.askScore.a>=live.eng.a?live.askScore:null, Hd=live.hold&&!live.ask?live.hold:AQ /* a call inside a stretch: the score it is asked at */, sv=Hd?[live.drives,live.eng.h,live.eng.a]:null;
     if(Hd){ live.drives=sv[0].slice(0,Hd.n); live.eng.h=Hd.h; live.eng.a=Hd.a }
     try{
     el("app").innerHTML=live.ask?liveCallView().replace('<div class="callbox">',(typeof liveWPHTML==="function"?liveWPHTML(true):"")+guideForCall(live.ask.dp)+(typeof filmMemoryHTML==="function"?filmMemoryHTML(live.ask.dp):"")+'<div class="callbox">'):autoNoteIn(liveView()).replace('<div class="actionbar">',livePlanBarHTML()+'<div class="actionbar">');

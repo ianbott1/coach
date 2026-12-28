@@ -545,6 +545,10 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     if(pl)d.pl=pl;
     if(R9){ if(R9.r.length)d.tp={k:R9.k0,sec:Math.round(R9.sec0*10),r:R9.r}; if(R9.last)d.last=R9.last }
     if(pl&&NM43&&typeof bbNameStretch==="function")bbNameStretch(d,NM43,ctx.seed||0); if(R9&&d.nm&&st.lpNm&&st.lpNm.s===s)st.lpNm.nm.forEach((n,i)=>{ d.nm[i]=n });   /* the trips shown before a call are by the men who were shown (a star fouling out after it moved them) */   // engine 43: every possession named (10_players)
+    /* 60.5: a foul once the bonus is on is a trip to the line or a foul by the man with the ball, never a throw-in, so what is counted is what can be seen */
+    if(bbFinV()&&pl){ const pr=s>=SEGS?"o"+s:Math.floor(s/(BB.quarters?2:4)), mx=BB.quarters?4:6, F9=st.f9&&st.f9.p===pr?st.f9:(st.f9={p:pr,home:0,away:0}), k9=d.tp?d.tp.k:1e9;
+      ["home","away"].forEach((sd,i)=>{ const t0=st.lastSeg[sd]+(BB.quarters?0:strHash((ctx.seed||0)+"|nf|"+s+"|"+i)%100<40?1:0), L=pl.filter(q=>q[0]!==i&&q[2]>0).length, ex=Math.max(0,t0-L), room=Math.min(ex,Math.max(0,mx-F9[sd]-Math.floor(L/3))), ch=(i?"h":"a")+"s", off=Math.min(2,pl.filter((q,x)=>q[0]===i&&q[1]>0&&x<k9&&!(d.nm&&String(d.nm[x]).split(" ").some(t=>t.indexOf(ch)===0))).length), t1=L+room+Math.min(ex-room,off);
+        st.fouls[sd]+=t1-st.lastSeg[sd]; st.lastSeg[sd]=t1; F9[sd]+=t1 }); d.fouls=Object.assign({},st.fouls) }
     st.drives.push(d); return d;
     };
     /* the stretch so far, for the picture up to a call inside it: the same men, by the same names, as the whole of it will have */

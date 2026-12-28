@@ -29,7 +29,7 @@ for(let c=0;c<CAREERS;c++){
     const E=api.SEA, U=api.U, NAMES=api.NAMES, yr=E.year;
     // --- rules ---
     const cnt={}, wk={}, ti={}; NAMES.forEach(t=>{cnt[t]=0;ti[t]=0;wk[t]=new Set()});
-    E.weeks.forEach((W,i)=>W.games.forEach(x=>{[x.home,x.away].forEach(t=>{cnt[t]++; if(x.hs!=null&&x.hs===x.as)ti[t]++; /* the record keeps wins and losses: a tie is read off the game */ if(wk[t].has(i))broke(`${yr} ${t} twice in week ${i+1}`); wk[t].add(i)})}));
+    E.weeks.forEach((W,i)=>W.games.forEach(x=>{[x.home,x.away].forEach(t=>{cnt[t]++; if(x.hp!=null&&x.hp===x.ap)ti[t]++; /* the record keeps wins and losses: a tie is read off the game */ if(wk[t].has(i))broke(`${yr} ${t} twice in week ${i+1}`); wk[t].add(i)})}));
     NAMES.forEach(t=>{if(cnt[t]!==17)broke(`${yr} ${t} played ${cnt[t]} games`);
       if(E.rec[t][0]+E.rec[t][1]+ti[t]!==17)broke(`${yr} ${t} record ${E.rec[t]} is not 17 games`)});
     if(E.field.length!==14)broke(`${yr} playoff field of ${E.field.length}`);
