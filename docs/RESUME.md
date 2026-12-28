@@ -8,7 +8,17 @@ DONE 28 December: all passed, engine 60.5 is ON in this branch. (The browser loo
 Goldens: re-record only if it is very important, else don't. It isn't: compare builds directly.
 Load: he doesn't want his Mac slowed. Watch the actual load before each batch and use what is free, leaving about three of the ten cores (his words: "just monitor the usage and make sure I don't go over"); run under `nice`.
 
-Next action: carry on with the first step of docs/PLAN-2026-12-27-night.md that is not ticked in git log or the feedback file, starting with step 0. When the list ends, film a game, find what breaks the illusion and build that.
+DONE 28 December, morning: steps 0 to 7 of that plan except the linemen, and the final checks (ARCHITECTURE.md, Round 183).
+
+Next action: build the linemen and the tight end (M4), both footballs, on the next engine number. Sized 28 December: the club is ten spots four deep (slot i + 10k); 271 places read `POS.length`, 126 use `BK(`, 56 take a man's position from
+his slot and one takes it from the man, so a new spot is a new column for the whole game and `POS` has to follow the engine (10 spots to 60.5, 13 after: TE, G, C beside OT). In this order, each step measured before the next:
+1. `POS` by engine, switched where `atEngine` and the summer's adoption (`99_app.js`, `U.engV=ENGINE_NOW`) switch it; a forty-man club made fifty-two at its summer, from its own four linemen and the receiver who plays tight end now. Engine 60
+   and 60.5 byte for byte the same in both footballs.
+2. Weights: tackle 0.12 shared out, the line's four profiles (`fbLine59Men`) become five real ones; the league's spread held as at engine 59 (`tools/measure/fb-line-scale.js`). A tight end counts through his own attributes: change what seeds them to test it.
+3. Every table keyed by a label: `FO_TAG`, `FO_TOP`, `POS_PAY`, `weights`, `premium`, `TP_*`, number ranges, `STAT_KEYS` (reuse `rec/cyd/ctd`, `pan/ska`), records, the real players' files (which give tackles only).
+4. The picture: `ori` today is [0,1,2,3,13,12,14,24,4,34,null], so one of the five in front is on no roster. The test that has to fail on the build before: nobody drawn who is on no roster, and a tight end's catches in the box.
+Position goes on the man, never on his depth: `fbSortUnit`, `fbPlace32` and `fbUpUnit` reorder a unit by rating.
+After that: 73, 78, 44, 47 and 15 in the feedback file.
 
 ## (done) THE PLAN FOR THE NIGHT OF 26 DECEMBER 2026, 23:35 on: BODIES THAT TOUCH, AND A CAREER THAT REMEMBERS
 
