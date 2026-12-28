@@ -47,7 +47,7 @@ function bbEventText(g,e,d){
   if(e.k==="foul"){ const n=bbStar(tm); return {team:tm,tag:e.f>=BB.foulOut-2?"FOULS":"",text:`${n} picks up his ${ordw(e.f)} foul`} }
   if(e.k==="sit"){ return {team:tm,tag:"BENCH",text:e.again?`${bbStar(tm)} stays on the bench to start the half, still on ${e.f} fouls`:`${bbStar(tm)} heads to the bench with ${e.f} fouls`} }   // review round: the second sit on the same fouls read as a repeat
   if(e.k==="out"){ return {team:tm,tag:"FOULED OUT",text:`${bbStar(tm)} has fouled out`} }
-  if(e.k==="to")return {team:tm,tag:"TIMEOUT",text:`${e.mine?"Timeout":"Timeout to stop the run"}${e.left!=null?` (${e.left} left)`:""}`};
+  if(e.k==="to")return {team:tm,tag:"TIMEOUT",text:`${e.mine||e.late?"Timeout":"Timeout to stop the run"}${e.left!=null?` (${e.left} left)`:""}`};
   if(e.k==="rot")return {team:tm,tag:"BENCH",text:e.rot==="tight"?"Tighten the rotation: the starters play heavy minutes":e.rot==="deep"?"Go deep into the bench: fresh legs, more minutes for the second unit":"Back to the usual rotation"};
   if(e.k==="cue")return {team:tm,tag:"",text:fillTok(pickOf(BB_CUE[e.cue],u),"t",tm),cue:true};
   return {team:tm,tag:"",text:""};
@@ -62,6 +62,8 @@ function rowsOf(g,drives){
       return }
     const lab=segClock(d.seg);
     (d.ev||[]).filter(shown).forEach(e=>{ const t=bbEventText(g,e,d); rows.push({m:lab,team:t.team,tag:t.tag,text:t.text,h:d.sh,a:d.sa,cue:t.cue}) });
+    if(d.last&&Array.isArray(d.nm)){ const sd=d.last.side, tm=sd==="home"?g.home:g.away, t=String(d.nm[d.last.pi]||"").split(" ").find(t=>t[0]===sd[0]&&"32xy".indexOf(t[1])>=0), j=t?+t.slice(2):-1, R=(SEA.roster&&SEA.roster[tm])||[], n=R[j]&&R[j].n;
+      if(n)rows.push({m:"0:0"+Math.max(1,Math.min(9,Math.ceil(d.last.sec))),team:tm,tag:d.last.made?"GOOD":"MISS",text:`${n} ${t[1]==="3"||t[1]==="x"?"pulls up from three":"goes for two"}: ${d.last.made?"good!":"no good."}`,h:d.sh,a:d.sa,goal:d.last.made}) }
     const run=Math.abs(d.h-d.a)>=8, tm=d.h>=d.a?g.home:g.away;
     rows.push({m:lab,team:run?tm:"",tag:run?"RUN":"",text:run?`${aN(Math.max(d.h,d.a))} ${Math.max(d.h,d.a)}-${Math.min(d.h,d.a)} stretch`:`${d.h}-${d.a} stretch, ${g.home} first`,h:d.sh,a:d.sa,seg:true,run:run});
   });

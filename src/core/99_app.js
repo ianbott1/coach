@@ -251,7 +251,7 @@ function pbRescale(){ if(typeof M3!=="undefined"&&M3.rp)m3HoldEnd(true); if(type
   if(HL_SPORT.evPB&&d._ev&&typeof hlEvPlan==="function"){ const o=d._ev, i0=o.seg.findIndex(q=>el<q.at+q.ms), i=i0<0?o.seg.length-1:i0, q=o.seg[i], t=q.ms?Math.max(0,Math.min(1,(el-q.at)/q.ms)):1;
     delete d._ev; const n=hlEvPlan(live,d), q2=n.seg[i]||n.seg[n.seg.length-1]; el2=q2.at+t*q2.ms; ms2=n.tot }
   else { const m=HL_SPORT.playback(live,d,P.from,P.to); if(!m)return; el2=el/Math.max(1,P.ms)*m; ms2=m }
-  P.ms=ms2; if(P.frozen!=null)P.frozen=el2; else { P.at=mNow()-el2; if(live.timer&&!live.paused){ clearTimeout(live.timer); live.timer=setTimeout(liveTick,mWait(Math.max(0,ms2-el2)+hlLate())) } } }
+  if(P.stop!=null)P.stop=HL_SPORT.playAt?HL_SPORT.playAt(live,d,P.to,ms2):P.stop/Math.max(1,P.ms)*ms2; P.ms=ms2; if(P.frozen!=null)P.frozen=el2; else { P.at=mNow()-el2; if(live.timer&&!live.paused){ clearTimeout(live.timer); live.timer=setTimeout(liveTick,mWait(Math.max(0,pbEnd(P)-el2)+hlLate())) } } }
 /* round 111 (Muse: "the live scoreboard read 22-10 at 13:02 while Run of Play already listed 29-13 at 10:00"): the run of
    play lists what the screen has shown, not the stretch still playing or the ones held behind it */
 function liveShown(){ if(typeof live==="undefined"||!live)return []; let n=live.drives.length;
@@ -260,15 +260,20 @@ function liveShown(){ if(typeof live==="undefined"||!live)return []; let n=live.
 function pbOn(){ return typeof hlMode==="function"&&hlMode()==="full"&&typeof HL_SPORT!=="undefined"&&typeof HL_SPORT.playback==="function"&&typeof hlCan==="function"&&hlCan() }
 function pbFrom(d){ const S0=live.pbSeen; return S0&&S0.seg===d.seg?S0.n:0 }
 function pbScoreAt(d,i,h,a){ const q=i>0&&d.pl&&d.pl[i-1]; return q&&q.h!=null?[q.h,q.a]:[h,a] }
+/* the score as the picture had it when it stopped: the stretch's start and the trips shown since */
+function pbHeld(d,i,h,a){ if(!i||typeof HL_SPORT.playPts!=="function")return [h,a]; const q=HL_SPORT.playPts(d,i); return [h+q[0],a+q[1]] }
+function pbEnd(P){ return P.stop!=null?P.stop:P.ms }
 function pbPartialStart(r,floorCall){
   if(!pbOn()||live.paused||!live.eng||typeof live.eng.partial!=="function")return false;
   const D=live.eng.partial(); if(!D||!Array.isArray(D.pl))return false;
   const from=pbFrom(D), to=D.pl.length; if(to<=from)return false;
-  const d={seg:D.seg,pl:D.pl.slice(0,to),sh:D.sh,sa:D.sa,partial:true}, [h0,a0]=pbScoreAt(d,from,live.lastH||0,live.lastA||0);
+  const d=Object.assign({},D,{pl:D.pl.slice(0,to),partial:true}), [h0,a0]=pbScoreAt(d,from,live.lastH||0,live.lastA||0);
   const ms=HL_SPORT.playback(live,d,from,to); if(!ms)return false;
-  live.hold={n:live.drives.length,h:h0,a:a0,clock:null}; live.pb={d:d,at:mNow(),ms:ms,h0:h0,a0:a0,from:from,to:to,frozen:null};
+  /* it stops at the call, and starts where the last one stopped */
+  const PA=HL_SPORT.playAt, st=PA?PA(live,d,to,ms):ms, off=PA?PA(live,d,from,ms):0; if(st-off<300)return false;
+  const [h1,a1]=pbHeld(d,from,h0,a0); live.hold={n:live.drives.length,h:h1,a:a1,clock:null}; live.pb={d:d,at:mNow()-off,ms:ms,stop:st,h0:h0,a0:a0,from:from,to:to,frozen:null};
   live.pbSeen={seg:D.seg,n:to}; live.askPend={r:r,floorCall:floorCall};
-  render(); live.timer=setTimeout(liveTick,mWait(Math.max(0,live.pb.at+ms-mNow())+hlLate())); return true }
+  render(); live.timer=setTimeout(liveTick,mWait(Math.max(0,live.pb.at+st-mNow())+hlLate())); return true }
 /* round 101: a sport whose full match plays a stretch as clips (football's drives) shows the stretch up to a call before
    asking it: the drive to its fourth down, or the drive and its touchdown before the two-point call (HL_SPORT.leadUp).
    The stretch, pushed after the answer, plays on from there. */
@@ -298,7 +303,7 @@ function liveTick(){
       const hm=typeof hlPlay==="function"?hlPlay(live,d):0; if(!hm&&live.hold&&typeof hlRelease==="function")hlRelease();
       if(!live.paused)live.timer=setTimeout(liveTick,Math.max(400,hm)); return } }
   if(live&&live.pb&&!live.done){ const P=live.pb;
-    if(P.frozen!=null&&!live.paused&&!live.ff){ if(live.timer)clearTimeout(live.timer); P.at=mNow()-P.frozen; const left=mWait(Math.max(0,P.ms-P.frozen)+hlLate()); P.frozen=null; live.timer=setTimeout(liveTick,left); return }   // play on from where it stopped
+    if(P.frozen!=null&&!live.paused&&!live.ff){ if(live.timer)clearTimeout(live.timer); P.at=mNow()-P.frozen; const left=mWait(Math.max(0,pbEnd(P)-P.frozen)+hlLate()); P.frozen=null; live.timer=setTimeout(liveTick,left); return }   // play on from where it stopped
     live.pb=null }
   if(live&&live.hold&&typeof hlRelease==="function")hlRelease(true);
   if(live&&live.askPend&&!live.done){ const A=live.askPend; live.askPend=null; if(live.timer){clearTimeout(live.timer);live.timer=null} presentAsk(A.r,A.floorCall); return }
@@ -386,7 +391,7 @@ function liveTick(){
     // round 101: a sport that plays the stretch back possession by possession (basketball's full match) holds the score
     // for the whole stretch and moves it as each basket drops (HL_SPORT.playback: its length on screen, or 0)
     const pbF=pbFrom(r.drive), pbMs=!live.ff&&!live.paused&&pbOn()?HL_SPORT.playback(live,r.drive,pbF):0;
-    if(pbMs){ const [h0,a0]=pbScoreAt(r.drive,pbF,pH,pA); live.hold={n:live.drives.length-1,h:h0,a:a0,clock:null}; live.pb={d:r.drive,at:mNow(),ms:pbMs,h0:h0,a0:a0,from:pbF,frozen:null}; r.drive.pbShown=true }
+    if(pbMs){ const [h0,a0]=pbScoreAt(r.drive,pbF,pH,pA); const [h1,a1]=pbHeld(r.drive,pbF,h0,a0), of=pbF&&HL_SPORT.playAt?HL_SPORT.playAt(live,r.drive,pbF,pbMs):0; live.hold={n:live.drives.length-1,h:h1,a:a1,clock:null}; live.pb={d:r.drive,at:mNow()-of,ms:pbMs,h0:h0,a0:a0,from:pbF,frozen:null}; r.drive.pbShown=true }
     else if(!live.ff){ if(typeof hlWillPlay==="function"&&hlWillPlay(live,r.drive))live.hold={n:live.drives.length-1,h:pH,a:pA,clock:typeof hlHeadClock==="function"&&HL.pending&&HL.pending.clips?hlHeadClock(HL.pending.clips[0]):null}; else feelSpell(live,pH,pA) }
     live.pbSeen=null;
     live.lastH=live.eng.h; live.lastA=live.eng.a;

@@ -469,18 +469,28 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     // round 101: the full match's possession log (live games only): what each possession did, read off the box-score
     // lines before and after it (no draws, so no game moves): [side 0 home / 1 away, turnovers, free throws tried, made,
     // threes tried, made, twos tried, made, offensive boards, late foul (1)]
+    /* engine 60.5 (53_finish.js): the last stretch and overtime are dealt down to about two minutes, and played on the clock from there. Who has the ball first in the last quarter (or half)
+       and in overtime goes by the game's own seed: home always went first, which only matters once somebody gets the last trip */
+    const FIN=typeof bbFinV==="function"&&bbFinV()&&s>=SEGS-1, span=s>=SEGS||!BB.quarters?300:360, P0=BB.quarters?SEGS-2:SEGS/2;
+    if(typeof bbFinV==="function"&&bbFinV()&&(s===P0||s>=SEGS))st.flip=(strHash((ctx.seed||0)+"|"+s+"|"+poss+"|"+(st.h*7+st.a*13))>>>3)%2;
+    const fl9=typeof bbFinV==="function"&&bbFinV()&&s>=P0&&st.flip;
     const pl=st.plog||(typeof bbV43==="function"&&bbV43())?[]:null, snapL=L=>[L.to,L.fta,L.ftm,L.tpa,L.tpm,L.fga2,L.fgm2,L.oreb];
     const plRec=(sd,L,b,f)=>{ const a=snapL(L); pl.push([sd].concat(a.map((v,i)=>v-b[i]),[f?1:0])) };
-    for(let i=0;i<Math.max(nn,nA);i++){
+    const cnt9=FIN&&s>=SEGS&&BB.quarters?Math.max(1,Math.round(nn*300/360)):Math.max(nn,nA), dealt=FIN?Math.max(0,Math.min(cnt9-1,Math.floor(cnt9*(1-BBF.W/span)))):Math.max(nn,nA);
+    for(let i=0;i<dealt;i++){
       let b0=pl?snapL(st.lines.h):null;
       dh+=possession(rng,ehH,mH,st.lines.h,pressA,modH); if(pl){ plRec(0,st.lines.h,b0); b0=snapL(st.lines.a) }
-      da+=possession(rng,ehA,mA,st.lines.a,pressH,modA); if(pl)plRec(1,st.lines.a,b0);
+      da+=possession(rng,ehA,mA,st.lines.a,pressH,modA); if(pl)plRec(1,st.lines.a,b0); if(pl&&fl9)pl.push(pl.splice(pl.length-2,1)[0]);
       // the stars' fouls: on defense, while on the floor
       // a star who fouls out mid-stretch is gone at once (Muse: an "8th foul" in a six-foul league); the
       // dice are drawn as before, so nothing else in the game moves
       if(s<SEGS){ if(onH&&rng.r()<pStarH){ const u=rng.int(100); if(!H.out){ H.f++; ev.push({side:"home",k:"foul",f:H.f,u:u}); if(H.f>=BB.foulOut){H.out=true; H.outEv={side:"home",k:"out"}; ev.push(H.outEv)} } }
         if(onA&&rng.r()<pStarA){ const u=rng.int(100); if(!A.out){ A.f++; ev.push({side:"away",k:"foul",f:A.f,u:u}); if(A.f>=BB.foulOut){A.out=true; A.outEv={side:"away",k:"out"}; ev.push(A.outEv)} } } }
     }
+    let R9=null;
+    if(FIN)R9=bbFinish({rng,st,sec:span*(cnt9-dealt)/cnt9,first:st.flip?1:0,m:span/(2*cnt9),eh:ehH,ea:ehA,modH,modA,mode:[humans.home?st.mode.home:planH,humans.away?st.mode.away:planA],press:[pressH,pressA],dh,da,pl,rec:(i,L,b,late)=>plRec(i,L,b,late),ot:s>=SEGS,ev,
+      lean:["home","away"].map((sd,i)=>ctx.tm?bbfLean(ctx.tm[i],ctx.tm[2]):BBF.up3),
+      foul:i=>{ if(s>=SEGS)return; const X=i?A:H, on=i?onA:onH, q=i?pStarA:pStarH; if(on&&rng.r()<q){ const u=rng.int(100); if(!X.out){ X.f++; ev.push({side:i?"away":"home",k:"foul",f:X.f,u:u}); if(X.f>=BB.foulOut){ X.out=true; ev.push({side:i?"away":"home",k:"out",u:rng.int(100)}) } } } }});
     [["home",H],["away",A]].forEach(([sd,X])=>{ if(X.outEv&&X.outEv.u===undefined){ X.outEv.u=rng.int(100); delete X.outEv }   // drawn where it always was
       else if(!X.out&&X.f>=BB.foulOut){X.out=true; ev.push({side:sd,k:"out",u:rng.int(100)})} });
     // the last minute of regulation: whoever is behind by one to eight fouls
@@ -491,7 +501,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     // here, inside the stretch (core: the full match plays the stretch up to the call, eng.partial). The rest of the
     // stretch waits in st.lpFinish; nothing is drawn while it waits
     const tail=()=>{
-    let foulH=lastSeg&&trail<0&&trail>=-8, foulA=lastSeg&&trail>0&&trail<=8;
+    let foulH=!FIN&&lastSeg&&trail<0&&trail>=-8, foulA=!FIN&&lastSeg&&trail>0&&trail<=8;
     // round 111: behind in the last minute, a person may play it out instead: they run a possession down, you get one
     const outH=foulH&&GD&&st.lf&&st.lf.home==="defend", outA=foulA&&GD&&st.lf&&st.lf.away==="defend";
     if(outH){ foulH=false; let b0=pl?snapL(st.lines.a):null; da+=possession(rng,ehA,"sit",st.lines.a); if(pl){ plRec(1,st.lines.a,b0); b0=snapL(st.lines.h) } dh+=possession(rng,ehH,"push",st.lines.h); if(pl)plRec(0,st.lines.h,b0) }
@@ -533,12 +543,21 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     if(bn)d.bn=bn;
     if(GD&&ENGINE_V>=34&&(st.rot.home!=="normal"||st.rot.away!=="normal"))d.rot={home:st.rot.home,away:st.rot.away};   // round 120: the rotation each stretch was played on (no draws), for the box's minutes
     if(pl)d.pl=pl;
+    if(R9){ if(R9.r.length)d.tp={k:R9.k0,sec:Math.round(R9.sec0*10),r:R9.r}; if(R9.last)d.last=R9.last }
     if(pl&&NM43&&typeof bbNameStretch==="function")bbNameStretch(d,NM43,ctx.seed||0);   // engine 43: every possession named (10_players)
     st.drives.push(d); return d;
     };
+    /* the stretch so far, for the picture up to a call inside it: the same men, by the same names, as the whole of it will have */
+    const soFar=(h,a,x)=>{ const q=Object.assign({seg:s,pl:pl?pl.slice():null,sh:h,sa:a,ev:ev.slice(),star:{home:[H.f,onH,H.out],away:[A.f,onA,A.out]}},x||{});
+      if(st.rest&&(st.rest.home||st.rest.away))q.bn={home:!!st.rest.home,away:!!st.rest.away}; if(GD&&ENGINE_V>=34&&(st.rot.home!=="normal"||st.rot.away!=="normal"))q.rot={home:st.rot.home,away:st.rot.away};
+      if(pl&&NM43&&typeof bbNameStretch==="function")bbNameStretch(q,NM43,ctx.seed||0); return q };
+    /* on the clock: on to the horn, or to a call of yours, and on from it */
+    if(R9){ const go=()=>{ const c=R9.run(); if(c){ st.lpD=soFar(st.h+dh+R9.h,st.a+da+R9.a,{tp:{k:R9.k0,sec:Math.round(R9.sec0*10),r:R9.r.slice()}}); st.lpFinish=go;
+          const q=c.k==="defend"?defendCall(-c.down,c.ftm,c.fta):lastCall(c.left); q.sec=Math.round(R9.sec); if(c.k==="defend"){ q.h=`Down ${c.down}, ${q.sec} seconds left`; q.b="Foul now, stop the clock and send them to the line, or let them use it and get a stop?" } else q.h=`Down 2, ${q.sec} seconds left`; queueCall(c.side,q); return null }
+        dh+=R9.h; da+=R9.a; return tail() }; return go() }
     const lh=GD&&lastSeg&&!st.lpAsked?(trail<0&&trail>=-8&&humans.home?"home":trail>0&&trail<=8&&humans.away?"away":null):null;
     if(lh){ st.lpAsked=true; const o=other(lh), Lo=st.lines[o==="home"?"h":"a"];
-      st.lpD={seg:s,pl:pl?pl.slice():null,sh:st.h+dh,sa:st.a+da}; st.lpFinish=tail;
+      st.lpD=soFar(st.h+dh,st.a+da); st.lpFinish=tail;
       queueCall(lh,defendCall(lh==="home"?trail:-trail,Lo.ftm,Lo.fta)); return null }
     return tail();
   };
@@ -604,8 +623,9 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
       if(pick&&DEFENSES[pick]){ st.log.push({side:side,h:dp.h,k:"close",pick:pick,truth:t,right:DEFENSES[pick].beats===t}); if(pick!==X.def)X.prepd=false; X.def=pick }
       else { const was=X.def; readIt(side,0.45); st.autoDid=X.def!==was&&DEFENSES[X.def]?"read their finish himself and switched to "+DEFENSES[X.def].l.split(":")[0].toLowerCase():"read their finish himself and kept the defense as it was" }
       return }
+    if(dp.k==="last"&&typeof bbFinV==="function"&&bbFinV()){ st.lastPick=v==="three"||v==="two"?v:null; if(!st.lastPick)st.autoDid="drew one up for the best look they could get"; return }
     if(dp.k==="last"){ lastShot(side,v==="three"?"three":"two"); st.lastDone=true }
-    if(dp.k==="defend"){ (st.lf=st.lf||{})[side]=v==="defend"?"defend":"foul"; if(v!=="foul"&&v!=="defend")st.autoDid="fouled to stop the clock, as every computer coach does"; return }
+    if(dp.k==="defend"){ if(typeof bbFinV==="function"&&bbFinV()&&v!=="foul"&&v!=="defend"){ st.autoDid="fouled when the clock said to, as every computer coach does"; return } (st.lf=st.lf||{})[side]=v==="defend"?"defend":"foul"; if(v!=="foul"&&v!=="defend")st.autoDid="fouled to stop the clock, as every computer coach does"; return }
   };
   st.next=function(){
     if(st.done)return {done:true,h:st.h,a:st.a,drives:st.drives};
@@ -616,7 +636,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
               theirs:Q.side==="home"?sa:sh,q:st.seg<4?1:st.seg<SEGS?2:3,side:Q.side};
       const r=st.ask; st.ask=null; st.waiting=r; return r}
     // round 111: the rest of a stretch that stopped for a call inside it
-    if(st.lpFinish){ const f=st.lpFinish; st.lpFinish=null; st.lpD=null; const d=f(); st.seg++; return {drive:d,h:st.h,a:st.a} }
+    if(st.lpFinish){ const f=st.lpFinish; st.lpFinish=null; st.lpD=null; const d=f(); if(!d)return st.next(); st.seg++; return {drive:d,h:st.h,a:st.a} }
     const s=st.seg;
     if(s===0&&!st.p0){st.p0=true; ["home","away"].forEach(sd=>{ const o=other(sd);
       if(humans[sd]&&!humans[o]&&fav[o])queueCall(sd,prepCall(scoutReport(fav[o],(ctx.seed||0)+(o==="home"?1:2)),ctx&&ctx.gp?ctx.gp[o]:null)) });
@@ -647,7 +667,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
         if(humans[sd]){ const d=readCall(2,O.tell,O.lastCue,st.S[sd].def); d.pearl1=(st.p1||{})[sd]; d.best1=(st.b1||{})[sd]; queueCall(sd,d) } else if(rng.r()<0.3)readIt(sd,1) });   // what Pearl read the first time
       queueCalls("half"); if(st.queue.length)return st.next()}
     if(s===SEGS-1&&!st.lateDone){st.lateDone=true; queueCalls("late"); if(st.queue.length)return st.next()}
-    if(s===SEGS&&!st.lastDone){
+    if(s===SEGS&&!st.lastDone&&!(typeof bbFinV==="function"&&bbFinV())){
       st.lastDone=true;
       // someone trails by two with the last possession: a coin flip says who has the ball
       const trailer=st.h-st.a===-2?"home":st.a-st.h===-2?"away":null;

@@ -1170,7 +1170,7 @@ function m3Cue(c,scored,end,back){ if(!c||!M3.ok||m3Flat()||M3.rp||c._m3done||!M
   M3.cel=0; M3.rp={c:HL.cur||null,d:typeof live!=="undefined"&&live&&live.pb?live.pb.d:null,ms:cel+ms,cel,el:0,last:mNow(),T:a,goal:c._m3t,b,two:two?Math.max(a,c._m3t-1.1):null,sk,tape,fx:c.fx||null,evs:M3.evs.map(e=>Object.assign({},e)),nm:c.nm||(c.kind==="td"&&c.who)||"",ink:c.ink||null}; m3Timer(M3.rp.ms) }
 function m3Rate(T,g){ return hlLerp(0.8,0.42,m3Bump(T,g-1.5,g-0.7,g+0.2,g+0.6)) }
 function m3Timer(extra){ const c=HL.cur, L=typeof live!=="undefined"?live:null, W=typeof watch!=="undefined"?watch:null; let rest;
-  if(c)rest=Math.max(0,c.dur-(mNow()-HL.t0))+(HL.clips||[]).reduce((a,x)=>a+x.dur+250,0)+250; else if(L&&L.pb&&L.pb.frozen==null)rest=Math.max(0,L.pb.ms-(mNow()-L.pb.at))+M3_LAG*1000; else return;
+  if(c)rest=Math.max(0,c.dur-(mNow()-HL.t0))+(HL.clips||[]).reduce((a,x)=>a+x.dur+250,0)+250; else if(L&&L.pb&&L.pb.frozen==null)rest=Math.max(0,pbEnd(L.pb)-(mNow()-L.pb.at))+M3_LAG*1000; else return;
   if(L&&!L.done){ if(L.timer&&!L.paused&&!L.ask){ clearTimeout(L.timer); L.timer=setTimeout(liveTick,Math.max(c&&typeof liveGap==="function"?liveGap():0,mWait(rest+extra))) } }
   else if(W&&W.hlWait&&W.timer){ clearTimeout(W.timer); W.timer=setTimeout(()=>{ watch.hlWait=false; watch.i++; tickWatch() },mWait(rest+extra)) } }
 /* a stoppage worth looking at (a penalty, a timeout): the full match's clock waits while the picture goes to it, once, at
