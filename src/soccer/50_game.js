@@ -487,9 +487,13 @@ function sc42Shooter(rng,X,Q,u){ let J=sc43On(X,u), uu=u; if((!J||!J.length)&&u=
   for(const m of M){ v-=(m.f||1); if(v<0)return {u:uu,j:m.j,n:m.n} } const m=M[M.length-1]; return {u:uu,j:m.j,n:m.n} }
 /* the chains, packed small for a game that is kept (your games keep their stretches, and Rewatch replays them): a chain
    is side, outcome, flags and start, its minute, then each touch as unit.man.act; ";" between chains */
+/* own goals (28 December 2026, Ian: "Are own goals part of the game yet?"; engine 60.5): about three goals in a hundred go in off a defender, a match in ten, as in the Premier League (30 to 49 a season). The score, the shot and
+   the dice are what they were: the draw is the goal's own, from its minute and its men. Never one from the spot. Who: a centre back most often, a full back, now and then a midfielder, of the men on at the time */
+const OG={rate:0.034};
+function scOG(X,Q,e,sh,kp){ if(!(ENGINE_V>=60.5)||!sh||!X||!Q||(strHash("own|"+[e.m,e.side,e.u,sh.n,kp&&kp.n].join("|"))>>>0)%1000>=OG.rate*1000)return null; const q=new RNG(strHash("ogw|"+[e.m,e.u,sh.n].join("|"))), x=q.r(), M=sc42Man(q,X,Q,x<0.58?1:x<0.88?2:3); return M&&M.u>0?M.n:null }
 const SC42_O={g:"g",v:"v",x:"x",t:"t",out:"o"}, SC42_OI={g:"g",v:"v",x:"x",t:"t",o:"out"};
-function sc42Pack(ch){ return ch.map(c=>(c.sd==="home"?0:1)+SC42_O[c.o]+(c.cr?"c":"")+(c.lb?"l":"")+(c.hi?"h":"")+(c.fo?"f":"")+(c.co?"n":"")+(c.of?"s":"")+(c.bk?"y":"")+":"+c.m+":"+c.a.map(z=>z[0]+"."+z[1]+"."+z[2]).join(",")).join(";") }
-function sc42Unpack(s){ if(!s)return null; return String(s).split(";").map(t=>{ const [h,m,a]=t.split(":"); return {sd:h[0]==="0"?"home":"away",o:SC42_OI[h[1]],cr:h.indexOf("c",2)>0?1:0,lb:h.indexOf("l",2)>0?1:0,hi:h.indexOf("h",2)>0?1:0,fo:h.indexOf("f",2)>0?1:0,co:h.indexOf("n",2)>0?1:0,of:h.indexOf("s",2)>0?1:0,bk:h.indexOf("y",2)>0?1:0,m:+m,
+function sc42Pack(ch){ return ch.map(c=>(c.sd==="home"?0:1)+SC42_O[c.o]+(c.cr?"c":"")+(c.lb?"l":"")+(c.hi?"h":"")+(c.fo?"f":"")+(c.co?"n":"")+(c.of?"s":"")+(c.bk?"y":"")+(c.og?"w":"")+":"+c.m+":"+c.a.map(z=>z[0]+"."+z[1]+"."+z[2]).join(",")).join(";") }
+function sc42Unpack(s){ if(!s)return null; return String(s).split(";").map(t=>{ const [h,m,a]=t.split(":"); return {sd:h[0]==="0"?"home":"away",o:SC42_OI[h[1]],cr:h.indexOf("c",2)>0?1:0,lb:h.indexOf("l",2)>0?1:0,hi:h.indexOf("h",2)>0?1:0,fo:h.indexOf("f",2)>0?1:0,co:h.indexOf("n",2)>0?1:0,of:h.indexOf("s",2)>0?1:0,bk:h.indexOf("y",2)>0?1:0,og:h.indexOf("w",2)>0?1:0,m:+m,
   a:a?a.split(",").map(z=>{ const q=z.split("."); return [+q[0],+q[1],q[2]] }):[]} }) }
 function sc42Stretch(rng,s,st,XI,lam,fin,ev){ const C43=scV43()&&XI&&XI.home&&XI.home.u&&XI.home.u[0].m[0]&&XI.home.u[0].m[0].L!==undefined;
   // engine 43: each side's averages, once a stretch (again after a man is sent off)
@@ -531,11 +535,11 @@ function sc42Stretch(rng,s,st,XI,lam,fin,ev){ const C43=scV43()&&XI&&XI.home&&XI
         if(SC43_DBG){ const D=globalThis.__s43=globalThis.__s43||{}, k=sd+(sh?sh.u:"x"), d=D[k]=D[k]||{n:0,za:0,es:0,q:0}; d.n++; d.za+=za; d.es+=E.s; d.q+=Math.max(0.3,Math.min(3,1+SC43C.shot*(za-E.s)-SC43C.keep*(zg-E.g))) }
         o=rng.r()<pg?"g":rng.r()<(pT-pG)/Math.max(1e-9,pS-pG)?"v":"x";
         if(o==="g"&&as&&!(rng.r()<SC42.assisted)){ a.splice(a.findIndex(z=>z[2]==="a"),1); as=null } }   // a goal's last ball three times in four, as before
-      if(o==="g"){ out[sd]++; ev.push({m:m,side:sd,k:"goal",u:rng.int(100),nm:sh?sh.n:undefined,un:sh?POS[sh.u].p:undefined,as:as&&o==="g"?as.n:undefined}) }
+      if(o==="g"){ out[sd]++; ev.push({m:m,side:sd,k:"goal",u:rng.int(100),nm:sh?sh.n:undefined,un:sh?POS[sh.u].p:undefined,as:as&&o==="g"?as.n:undefined}); const oe=ev[ev.length-1], og=scOG(O,QO,oe,sh,keeper); if(og){ oe.og=og; delete oe.as } }
       else if(keeper&&o==="v")a.push([keeper.u,keeper.j,"v",keeper.n]);
     } else { o=rng.r()<0.62?"t":"out";   // lost: a tackle or an interception, or the ball out
       if(o==="t"){ const w=sc42Man(rng,O,QO,SC_UNIT[sc42Unit(rng,SC42.win)]); if(w)a.push([w.u,w.j,"w",w.n]) } }
-    const cc={sd:sd,m:m,st:st0,a:a,o:o}; ch.push(cc);
+    const cc={sd:sd,m:m,st:st0,a:a,o:o}; if(o==="g"&&ev[ev.length-1].og)cc.og=1; ch.push(cc);
     const K=st.c43&&st.c43[od]; if(K&&!K.done&&o==="t"&&i>=K.at*n)sc43Card(rng,st,XI,od,cc,K,ev);
   }
   // a booking still to make: on the last move of theirs we lost, else none to hang it on

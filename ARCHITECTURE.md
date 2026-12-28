@@ -9442,5 +9442,9 @@ Checks: `free-look` MATCH in all seven, 4 of 14 fail on the published hockey pag
   offside 0 of 433 (8 of 463). The scorers of the four goals in four watched matches were onside with the rule on or off, so his note is about play, as far as this sample goes. Woodwork 0.83 a match (3.42), cleared off the line 0.50 (3.00),
   engine 60.5. `test/sc-line.js` judges the drawn men; it first read the record the rule had just corrected and said 0.2%. Own error on the way: a hint named `ofl`, already the offside line on the grass, turned the 3D view off 580 s into a
   match and no test saw it, because the view keeps its errors to itself. Both new tests fail now if the view goes off.
+- **Own goals** (note 74, soccer, engine 60.5). A goal already scored may be off a defender: no score or dice move, the attacker keeps the shot, nobody gets the goal, the keeper has let it in. `scOG` picks who (centre backs 60%, full backs 30%).
+  319 in 9,166 goals, one match in 10.6. The ball turns on the man named (cross or long shot), the picture cuts to him, hands on his head, before the celebration; box "(o.g.)", four recorded lines for the analyst. `test/sc-own.js`.
+  `sc-ledger` caught the live panel leaving them out of the keeper's goals against (26 of 29,353). Two faults found by `sc-shot3d` and fixed: tonight's offside rule let a whole side go at once when the ball changed hands, and `m3Legs`
+  took a celebration with enough men far from their places for a cut, and began the picture again every frame (older than this round; the keeper's hips at 31.8 m/s). Still failing there: one goal 0.17 m from his hand (0.2 allowed), as before.
 - Open: `sc-shot3d` on 60.5's matches has a keeper's hands up to 0.77 m from a loose ball (3 shots of 40; the same build on engine 60 passes 43 of 43); `hk-oneshift` counts 8 unexplained puck turns on its seed (5 allowed; 13 against 15 before
   over four matches).

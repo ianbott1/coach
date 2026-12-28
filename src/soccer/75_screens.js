@@ -51,7 +51,7 @@ function scScorer(team,u,on){
 function scGoalBy(team,e,on){ return e&&e.nm?{n:e.nm,unit:e.un||"ST"}:scScorer(team,(e&&e.u)||0,on) }
 /* a game you watched: the goals go to the men the commentary named (core 80_season) */
 function scLogCredit(tm,side,drives){
-  const C={}; (drives||[]).forEach(d=>(d.ev||[]).forEach(e=>{ if(e.k!=="goal"||e.side!==side)return; const s=scGoalBy(tm,e,scOnAt(drives,side,e.m)); if(!s.n||s.n==="a forward")return; (C[s.n]=C[s.n]||{goals:0}).goals++ }));
+  const C={}; (drives||[]).forEach(d=>(d.ev||[]).forEach(e=>{ if(e.k!=="goal"||e.side!==side||e.og)return; const s=scGoalBy(tm,e,scOnAt(drives,side,e.m)); if(!s.n||s.n==="a forward")return; (C[s.n]=C[s.n]||{goals:0}).goals++ }));
   return C;
 }
 const FINISH={
@@ -106,6 +106,8 @@ function scEventText(g,e,used){
   const tm=e.side==="home"?g.home:g.away, opp=e.side==="home"?g.away:g.home, u=e.u||0;
   // engine 26: the men the team sheet had on at that minute (the match's drives: the caller's, else the game's)
   const D=(used&&used.__D)||(g&&g.drives)||(typeof live!=="undefined"&&live&&live.g===g?live.drives:null), on=scOnAt(D,e.side,e.m), onO=scOnAt(D,e.side==="home"?"away":"home",e.m);
+  if(e.k==="goal"&&e.og){ const s=scGoalBy(tm,e,on).n, o=surname(e.og), of=s+(/s$/.test(s)?"'":"'s");   // his side's goal, so it is his row; never his goal
+    return {team:tm,tag:"OWN GOAL",text:[`${of} cross is turned into his own net by ${o}`,`${of} shot goes in off ${o}, an own goal`,`${of} low ball across goal comes off ${o} and in, an own goal`,`${of} shot is on its way past the post until ${o} puts it into his own net`][u%4]} }
   if(e.k==="goal"){ const s=scGoalBy(tm,e,on); return {team:tm,tag:"GOAL",text:`${s.n} ${scFinish(s,u,used)}`} }
   if(e.k==="save"){ const s=e.nm?{n:e.nm,unit:e.un||"ST"}:scScorer(tm,u,on), gk=e.gk||scPlayer(opp,"GK",u,onO)||"the keeper";   // engine 42: the chain's shooter and keeper
     // round 72: the row is the keeper's, as its sentence is: "Fulham Orozco gets down to keep out Faulkner" put

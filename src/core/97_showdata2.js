@@ -31,6 +31,7 @@
   ice:["Tired legs, and now they cannot change.","That will bring it all the way back."],
   pp:["This is a chance to take hold of this game.","Move the puck, get bodies in front, and shoot it.","The best penalty killer has to be your goalie."] },
  soccer:{
+  own:["Oh, that is an own goal! He will not want to see that one again.","He has put it past his own goalkeeper! You have to feel for him.","It has come off the defender and gone in. Nothing the keeper could do.","That is what happens when you put the ball in there. Somebody gets a touch, and it is an own goal."],
   goal:["That is why you play the game! What a goal!","Ruthless. Absolutely ruthless!","The goalkeeper had no chance with that!","Listen to that noise! Just listen to it!","He has waited for his moment, and he has taken it!"],
   save:["That is what you pay a goalkeeper for.","He had to be alert there, and he was.","You could see him thinking goal, and the keeper had other ideas."],
   wide:["Oh, he should be working the goalkeeper from there.","He leaned back on it, just a touch.","The idea was right. The finish was not.","They will not get many better openings than that."],

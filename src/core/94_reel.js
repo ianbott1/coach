@@ -51,7 +51,7 @@ function reelSee(){ try{ const L=typeof live!=="undefined"?live:null; if(!L||L.d
     /* basketball's key moments: a basket that went in is one, whether or not the view shows it again (it does that for dunks only) */
     { const c=HL.cur; if(!X.w&&c&&c.made&&HL_SPORT.m3==="basketball"&&!X.seen.has(c)&&HL.t0&&(mNow()-HL.t0)/c.dur>=(c.reveal!=null?c.reveal:HL_SPORT.reveal||0.9)&&c._m3t==null){ X.seen.add(c); X.w={R:null,g:T,ink:null,nm:c.nm||"",near:false,tm:c.tm||""}; return } }
     /* on a fast speed the view shows nothing twice, but it marks the same moments */
-    if(!X.w){ const E=L.pb&&L.pb.d&&L.pb.d._ev, c=[HL.cur].concat(E&&E.clips||[]).find(e=>e&&e._m3done&&e._m3t!=null&&T-e._m3t<6&&!X.seen.has(e)); if(c){ X.seen.add(c); X.w={R:null,g:c._m3t,ink:c.ink||null,nm:c.nm||c.kind==="td"&&c.who||"",near:!!c._nr,tm:typeof c.tm==="string"?c.tm:""} } } }catch(e){ reelSee.err=String(e&&e.stack||e) } }
+    if(!X.w){ const E=L.pb&&L.pb.d&&L.pb.d._ev, c=[HL.cur].concat(E&&E.clips||[]).find(e=>e&&e._m3done&&e._m3t!=null&&T-e._m3t<6&&!X.seen.has(e)); if(c){ X.seen.add(c); X.w={R:null,g:c._m3t,ink:c.ink||null,nm:c.rnm||c.nm||c.kind==="td"&&c.who||"",near:!!c._nr,tm:typeof c.tm==="string"?c.tm:""} } } }catch(e){ reelSee.err=String(e&&e.stack||e) } }
 /* the seconds round it, off the view's own tape: after the last cut before it, up to the next */
 function reelMade(L,X,w){ const Z=(M3.tape||[]).slice(), bs=M3.kind0==="baseball", W=M3.world, g=w.g; if(Z.length<20)return; const N=Z.filter(q=>q.T<=g).length-1; if(N<8)return;
   const cut=i=>{ const p=Z[i-1], q=Z[i], a=p.hint||{}, b=q.hint||{}; return q.T-p.T>0.35||q.key!==p.key||a.reel!==b.reel||a.cutk!==b.cutk }; let i=N, j=N; while(i>0&&!cut(i))i--; while(j<Z.length-1&&!cut(j+1))j++;

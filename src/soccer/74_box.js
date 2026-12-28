@@ -11,7 +11,7 @@ function sportBox(g){
   const tot=sd=>goals.filter(e=>e.side===sd).length;
   const rows=[["Goals",tot("away"),tot("home")],["Shots",st.away[0],st.home[0]],["On target",st.away[1],st.home[1]],["Saves",saves("away"),saves("home")],
     ["Yellow cards",cards.away[0],cards.home[0]],cards.away[1]||cards.home[1]?["Red cards",cards.away[1],cards.home[1]]:null];
-  const list=goals.slice().sort((a,b)=>a.m-b.m).map(e=>{ const tm=e.side==="home"?g.home:g.away; return {c:[e.m+"'",esc(tAb(tm)),esc(scGoalBy(tm,e).n)]} });
+  const list=goals.slice().sort((a,b)=>a.m-b.m).map(e=>{ const tm=e.side==="home"?g.home:g.away; return {c:[e.m+"'",esc(tAb(tm)),esc(e.og?e.og+" (o.g.)":scGoalBy(tm,e).n)]} });
   return boxTeams(g,rows,true)+(list.length?`<div class="boxhead">Goals</div>`+statTable(["","",""],list,3):"")
     +(g.pens?`<div class="fnote">Level after extra time: ${esc(g.pens==="home"?g.home:g.pens==="away"?g.away:g.pens)} won on penalties.</div>`:"");
 }
