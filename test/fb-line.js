@@ -19,7 +19,7 @@ for(const [pg,tm] of PG){ const nfl=/pro/.test(pg); let t=fs.readFileSync(path.j
   /* 5 and 1: begun on the engine before, then its summer */
   set(60.5); A.newDynasty(tm,7,'T'); A.S.watchMode='never'; ok(A.POS.length===10&&!wide(A.U,10),'engine 60.5: ten kinds, forty men'); const was=new Map(A.NAMES.map(q=>[q,new Set(A.U.roster[q].map(p=>p.n))]));
   set(60.7); const moved=year(); ok(moved,'his summer came'); ok(A.POS.length===13&&!wide(A.U,13),`after it: ${A.POS.length} kinds, ${A.U.roster[tm].length} men, clubs with a man out of place ${wide(A.U,A.POS.length)}`);
-  const twice=()=>{ const L=nfl?[A.NAMES.flatMap(q=>A.U.roster[q].map(p=>p.n))]:A.NAMES.map(q=>A.U.roster[q].map(p=>p.n)); return L.reduce((s,x)=>s+x.length-new Set(x).size,0) };
+  const twice=()=>{ const R=A.S.uStart.roster /* the start of the season as it is saved: the season renames doubles as it opens, so the screen's own copy never shows them */, L=nfl?[A.NAMES.flatMap(q=>R[q].map(p=>p.n))]:A.NAMES.map(q=>R[q].map(p=>p.n)); return L.reduce((s,x)=>s+x.length-new Set(x).size,0) };
   ok(twice()===0,`no two men share a name (${nfl?'in the league':'at a club'}; a load renames the second): ${twice()}`);
   const kept=A.NAMES.map(q=>A.U.roster[q].filter(p=>was.get(q).has(p.n)).length); ok(Math.min(...kept)>=8,`men still there after the summer: ${Math.min(...kept)} at the fewest, ${(kept.reduce((a,b)=>a+b,0)/kept.length).toFixed(1)} on average of 40`);
   const again=year(); ok(again&&!wide(A.U,13),'and a second season and summer thirteen wide');
