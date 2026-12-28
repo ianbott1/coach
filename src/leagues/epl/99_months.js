@@ -22,7 +22,7 @@ function epGoalOfMonth(mo){
   mo.steps.forEach(s=>{ const W=SEA.weeks[s]; if(!W)return; W.games.forEach(g=>{ if(!g.drives||(g.home!==my&&g.away!==my))return; const side=g.home===my?"home":"away";
     const ev=g.drives.flatMap(d=>(d.ev||[]).filter(e=>e.k==="goal")).sort((a,b)=>a.m-b.m), fH=g.hp!==undefined?g.hp:g.h, fA=g.ap!==undefined?g.ap:g.a;
     let h=0,a=0; const by={};
-    ev.forEach(e=>{ if(e.side==="home")h++; else a++; if(e.side!==side||!e.nm)return; by[e.nm]=(by[e.nm]||0)+1;
+    ev.forEach(e=>{ if(e.side==="home")h++; else a++; if(e.side!==side||!e.nm||e.og)return; by[e.nm]=(by[e.nm]||0)+1;
       const me=side==="home"?h:a, them=side==="home"?a:h, fMe=side==="home"?fH:fA, fThem=side==="home"?fA:fH;
       const decisive=(fMe>fThem&&me===fThem+1)||(fMe===fThem&&me===them&&me===fMe);   // the winner (the goal that put you ahead for good) or the last equaliser
       const sc=(e.m>=80&&decisive?3:by[e.nm]===3?2.5:decisive?1.5:1)+e.m/1000;
