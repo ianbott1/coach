@@ -8,7 +8,7 @@
 const path=require('path');
 const {load}=require('/Users/ianbott/football-coach-new/test/harness.js');
 const N=+(process.argv[2]||40);
-const A=load({file:path.resolve('dist','football-coach-pro.html'),
+const A=load({file:path.join((process.env.DIST?path.resolve(process.env.DIST):path.join(__dirname,'..','dist')),'football-coach-pro.html'),
   expose:['newDynasty','SEA','NAMES','ENGINE_V','doAdvance','live','answerLive','liveTick','HL_SPORT']});
 A.newDynasty(A.NAMES[0],7,'T');
 const BK=[[0,49],[50,57],[58,64],[65,99]];
@@ -71,5 +71,5 @@ console.log('    band fingerprint: '+fp+'   (engine 59 and 60 must DIFFER; compa
 const mono=out.every((x,i)=>i===0||x[1]>=out[i-1][1]-0.01);
 if(A.ENGINE_V>=60){ console.log(mono&&rise>0.2
     ? 'MATCH the carrier\'s rating moves his yards in the live play-by-play, monotonically'
-    : 'MISMATCH engine 60 is not monotonic across the bands: '+JSON.stringify(out.map(x=>+x[1].toFixed(2)))) }
+    : 'MISMATCH engine 60 is not monotonic across the bands: '+JSON.stringify(out.map(x=>+x[1].toFixed(2)))); if(!(mono&&rise>0.2))process.exitCode=1 }
 else console.log('BASELINE engine 59: '+JSON.stringify(out.map(x=>+x[1].toFixed(2)))+'  (no claim made here)');

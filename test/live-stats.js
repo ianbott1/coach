@@ -4,7 +4,7 @@
    field hasn't shown (points above the header's score). Round 136 (football, engine 44: one ledger): at the final whistle
    each man's line equals his box score line.   node test/live-stats.js [dist] [file-prefix]   last line: MATCH or MISMATCH */
 const {chromium}=require('playwright'), path=require('path');
-const DIST=process.argv[2]||path.join(__dirname,'..','dist');
+const DIST=process.argv[2]||(process.env.DIST?path.resolve(process.env.DIST):path.join(__dirname,'..','dist'));
 const ONLY=process.argv[3]; const G0=[['soccer-coach.html','Arsenal','g'],['basketball-coach-pro.html','Orlando','pts'],['basketball-coach.html','Duke','pts'],['hockey-coach-pro.html','Winnipeg','g'],['baseball-coach-pro.html','Houston','h'],['football-coach-pro.html','San Francisco',null],['football-coach.html','Alabama',null]], G=G0.filter(x=>!ONLY||x[0].startsWith(ONLY));
 (async()=>{ const b=await chromium.launch(); let bad=0;
  for(const [f,t,k] of G){ const p=await (await b.newContext({viewport:{width:1280,height:800}})).newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message)); await p.goto('file://'+path.resolve(DIST,f)); await p.waitForTimeout(300);

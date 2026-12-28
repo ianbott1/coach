@@ -44,12 +44,17 @@ const r=JSON.parse(ev(`(function(){
   }
   return JSON.stringify(out) })()`));
 
+/* engine 60.5 (round 183): the whole game is on the clock, so every possession is timed and together they are sixty minutes */
+const WHOLE=ev('typeof fbFinV==="function"&&fbFinV()');
 if(!r.length)fail('finish','no pro game in 140 produced a timed finish: the clock is not running');
 r.forEach(c=>{
   G.finish++;
-  if(c.a.timed.length<2||c.a.timed.length>8)
+  if(WHOLE){ const T=c.a.timed, sum=T.reduce((t,d)=>t+d.took,0);
+    if(sum!==3600||T[T.length-1].left!==0)fail('finish','seed '+c.seed+': the possessions add up to '+sum+' seconds and the last leaves '+T[T.length-1].left);
+    let at=3600; T.forEach(d=>{ if(d.took<0||d.took>720||at-d.took!==d.left)fail('finish','seed '+c.seed+': '+at+' less '+d.took+' is not '+d.left); at=d.left }) }
+  else if(c.a.timed.length<2||c.a.timed.length>8)
     fail('finish','seed '+c.seed+': '+c.a.timed.length+' timed drives, which is not a finish');
-  if(!c.a.timed.every(d=>d.took>=18&&d.took<=320))
+  if(!WHOLE&&!c.a.timed.every(d=>d.took>=18&&d.took<=320))
     fail('finish','seed '+c.seed+': a drive spent '+JSON.stringify(c.a.timed));
   G.falling++;
   let prev=null, ok=true;

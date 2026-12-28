@@ -6,7 +6,7 @@ const fs=require('fs'),path=require('path');
 const src=fs.readFileSync(path.join(__dirname,'golden.js'),'utf8');
 const mk=()=>{const m={exports:{}};new Function('require','module',src.slice(0,src.indexOf('const args'))+'\nmodule.exports={load};')(require,m);return m.exports.load};
 const args=process.argv.slice(2);
-const file=args.find(a=>a.endsWith('.html'))||path.join(__dirname,'..','dist','football-coach-pro.html');
+const file=args.find(a=>a.endsWith('.html'))||path.join((process.env.DIST?path.resolve(process.env.DIST):path.join(__dirname,'..','dist')),'football-coach-pro.html');
 const nums=args.filter(a=>/^\d+$/.test(a)).map(Number); const CAREERS=nums[0]||4, YEARS=nums[1]||12;
 let bad=0; const broke=(msg)=>{bad++; if(bad<=12)console.log('  FAIL '+msg)};
 const M={games:0,fav:0,favN:0,margin:0,pts:0,homeW:0,homeG:0,unbeaten:0,winless:0,w13:0,seasons:0,
@@ -28,10 +28,10 @@ for(let c=0;c<CAREERS;c++){
       await new Promise(r=>setImmediate(r));}          // let saves finish, as a browser does between clicks
     const E=api.SEA, U=api.U, NAMES=api.NAMES, yr=E.year;
     // --- rules ---
-    const cnt={}, wk={}; NAMES.forEach(t=>{cnt[t]=0;wk[t]=new Set()});
-    E.weeks.forEach((W,i)=>W.games.forEach(x=>{[x.home,x.away].forEach(t=>{cnt[t]++; if(wk[t].has(i))broke(`${yr} ${t} twice in week ${i+1}`); wk[t].add(i)})}));
+    const cnt={}, wk={}, ti={}; NAMES.forEach(t=>{cnt[t]=0;ti[t]=0;wk[t]=new Set()});
+    E.weeks.forEach((W,i)=>W.games.forEach(x=>{[x.home,x.away].forEach(t=>{cnt[t]++; if(x.hs!=null&&x.hs===x.as)ti[t]++; /* the record keeps wins and losses: a tie is read off the game */ if(wk[t].has(i))broke(`${yr} ${t} twice in week ${i+1}`); wk[t].add(i)})}));
     NAMES.forEach(t=>{if(cnt[t]!==17)broke(`${yr} ${t} played ${cnt[t]} games`);
-      if(E.rec[t][0]+E.rec[t][1]!==17)broke(`${yr} ${t} record ${E.rec[t]} is not 17 games`)});
+      if(E.rec[t][0]+E.rec[t][1]+ti[t]!==17)broke(`${yr} ${t} record ${E.rec[t]} is not 17 games`)});
     if(E.field.length!==14)broke(`${yr} playoff field of ${E.field.length}`);
     const pg=E.postPools().reduce((s,p)=>s+p.length,0); if(pg!==13)broke(`${yr} ${pg} playoff games`);
     if(!E.champion)broke(`${yr} no champion`);

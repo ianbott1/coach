@@ -6,7 +6,7 @@
 const path=require('path');
 const {load}=require('/Users/ianbott/football-coach-new/test/harness.js');
 const N=+(process.argv[2]||60);
-const A=load({file:path.resolve('dist','football-coach-pro.html'),
+const A=load({file:path.join((process.env.DIST?path.resolve(process.env.DIST):path.join(__dirname,'..','dist')),'football-coach-pro.html'),
   expose:['newDynasty','SEA','NAMES','ENGINE_V','doAdvance','live','answerLive','liveTick','HL_SPORT']});
 A.newDynasty(A.NAMES[0],7,'T');
 let pairs=0, betterY=0, betterC=0, worseY=0, worseC=0, same=0, drives=0;

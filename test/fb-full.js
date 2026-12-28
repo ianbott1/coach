@@ -34,7 +34,9 @@ const DIST=process.env.DIST||path.join(__dirname,'..','dist');
     const L={g:g,drives:drives}, out={withPn:0,real:0,sumBad:0,kept:[],box:[],mism:0,ex:[],v44:ENGINE_V>=44};
     drives.forEach((d,k)=>{ if(d.start==null)return; out.real++; if(Array.isArray(d.pn)){ out.withPn++; out.kept.push(k) }
       const Q=HL_SPORT.playsFor(L,d); if(Q){ const s=Q.plays.reduce((t,p)=>t+p.g,Q.start), eng=d.kind==='TD'?null:d.stall!=null?d.stall:d.lost!=null?d.lost:null;
-        if(s!==Q.end||eng!=null&&Math.max(1,Math.min(99,eng))!==s){ out.sumBad++; if(out.ex.length<4)out.ex.push(`drive ${k} ${d.kind}: plays end at ${s}, engine ${eng}`) } } });
+        /* engine 60.5: a drive kept snap by snap (d.tp) ends on its own clip, so the plays stop where that snap was taken, and that snap has to finish it: at the goal line, or where the engine has the ball lost */
+        const l9=d.tp&&/^(TD|INT|FUM)$/.test(d.kind)?d.tp[d.tp.length-1]:null, ok9=l9?l9[5]===s&&(d.kind==='TD'?l9[5]+l9[2]===100:Math.max(1,Math.min(97,l9[5]+l9[2]))===eng):null;
+        if(l9?!ok9:s!==Q.end||eng!=null&&Math.max(1,Math.min(99,eng))!==s){ out.sumBad++; if(out.ex.length<4)out.ex.push(`drive ${k} ${d.kind}: plays end at ${s}, engine ${eng}`) } } });
     // the box against the plays, for a side whose every drive was shown
     const rows=driveScript(g,drives);
     [[true,g.home],[false,g.away]].forEach(([home,tm])=>{ const own=drives.filter(d=>d.home===home&&d.start!=null); if(!own.length||own.some(d=>!Array.isArray(d.pn)))return;

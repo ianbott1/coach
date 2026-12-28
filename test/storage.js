@@ -5,7 +5,7 @@
    browser with storage blocked reports the save failed instead of hiding it.
      node test/storage.js [file.html]   last line: MATCH or MISMATCH */
 const fs=require('fs'),path=require('path'),crypto=require('crypto');
-const file=process.argv.slice(2).find(a=>a.endsWith('.html'))||path.join(__dirname,'..','dist','football-coach.html');
+const file=process.argv.slice(2).find(a=>a.endsWith('.html'))||path.join((process.env.DIST?path.resolve(process.env.DIST):path.join(__dirname,'..','dist')),'football-coach.html');
 const h=o=>crypto.createHash('md5').update(JSON.stringify(o)).digest('hex');
 function boot(LS,blocked){
   let js=fs.readFileSync(file,'utf8').split('<script>')[1].split('</script>')[0].replace(/\(async function\(\)\{[\s\S]*?\}\)\(\);\s*$/,'');

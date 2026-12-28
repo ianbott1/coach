@@ -11,7 +11,7 @@
 
      node test/fb-ot.js [dist]                                                                                  */
 const fs=require('fs'), path=require('path');
-const DIST=path.resolve(process.argv[2]||'dist');
+const DIST=path.resolve(process.argv[2]||process.env.DIST||path.join(__dirname,'..','dist'));
 let bad=0, checks=0;
 const ok=(c,m)=>{ checks++; if(!c){ bad++; console.log('  FAIL '+m) } };
 

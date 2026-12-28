@@ -10,7 +10,7 @@
      summer that starts its engine 32 season
      node test/fb-squad.js [new.html] [old.html]      last line: MATCH or MISMATCH */
 const fs=require('fs'),path=require('path');
-const newF=process.argv[2]||path.join(__dirname,'..','dist','football-coach-pro.html');
+const newF=process.argv[2]||path.join((process.env.DIST?path.resolve(process.env.DIST):path.join(__dirname,'..','dist')),'football-coach-pro.html');
 const oldF=process.argv[3]||(()=>{ const f=path.join(require('os').tmpdir(),'fb-squad-r118.html');
   try{ if(!fs.existsSync(f))fs.writeFileSync(f,require('child_process').execSync('git show '+(process.env.OLDREV||'89c9f8b')+':football-coach-pro.html',{cwd:path.join(__dirname,'..'),maxBuffer:64<<20})) }catch(e){}
   return f })();

@@ -3,7 +3,7 @@
    hand at 2.1 s, receivers had 1.4 yards of room, backs were at the line in 2.2 s, every sack came at 2.8 s and defenders broke on the ball at 24 miles an hour.
      node test/fb-real.js [dist]   last line: MATCH or MISMATCH */
 const {execFileSync}=require('child_process'), path=require('path'), DIST=path.resolve(process.argv[2]||process.env.DIST||path.join(__dirname,'..','dist'));
-const R=JSON.parse(execFileSync(process.execPath,[path.join(__dirname,'..','tools','measure','fb-track.js'),DIST,'70'],{env:{...process.env,JSON:'1'},maxBuffer:1<<28}).toString()); let bad=0;
+const R=JSON.parse(execFileSync(process.execPath,[path.join(__dirname,'..','tools','measure','fb-track.js'),DIST,'420'/* 70 gave about 900 throws a page, and the share of tight ones swung four points either way with them (27 December 2026) */],{env:{...process.env,JSON:'1'},maxBuffer:1<<28}).toString()); let bad=0;
 const m=a=>a.reduce((x,y)=>x+y,0)/a.length, md=a=>a.slice().sort((x,y)=>x-y)[a.length>>1], eff=a=>a.reduce((x,y)=>x+y[0],0)/a.reduce((x,y)=>x+y[1],0);
 const T=[['snap to throw, s','tt',m,2.56,3.23],['air yards, every throw','air',m,5.4,10.2],['air yards, caught','airC',m,3.4,7.6],['throws with a defender within a yard, %','tight',m,11,20],['cushion at the snap, yd','cush',m,4.5,7.8],['room as it arrives, yd','sep',m,1.9,4.6],['after the catch, yd','yac',m,1.3,8.1],['a back to the line, s','tlos',m,2.5,3.19],['yards run for each gained','eff',eff,3.2,4.85],
   /* not ranges of players: the quickest edge men in the league average 0.57 s, the quickest sack of 2025 was 2.09 s and the second quickest passer to go down averages 4.12; nobody has been timed over 23.3 miles an hour, 11.4 yards a second */

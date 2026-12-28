@@ -3,7 +3,7 @@
    in a play nobody jumps, and the cap that does it holds a man back rarely.
      node test/fb-motion.js [dist]   last line: MATCH or MISMATCH */
 const {chromium}=require('playwright'), path=require('path');
-const DIST=process.argv[2]||path.join(__dirname,'..','dist');
+const DIST=process.argv[2]||(process.env.DIST?path.resolve(process.env.DIST):path.join(__dirname,'..','dist'));
 (async()=>{ const b=await chromium.launch(); let bad=0;
  for(const [f,team] of [['football-coach-pro.html','Kansas City'],['football-coach.html','Alabama']]){ const p=await b.newPage({viewport:{width:1000,height:700}}); await p.goto('file://'+path.resolve(DIST,f)); await p.waitForTimeout(300);
   const R=await p.evaluate((team)=>{ newDynasty(team,7,'T'); S.title=false; S.guide=false; S.highlights='off'; render(); for(let k=0;k<5&&!live;k++)doAdvance();

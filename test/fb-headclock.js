@@ -34,7 +34,7 @@ const PROBE=[
 '        if(mm){',
 '          /* the header, built exactly as 75_screens builds it: the decision s own seconds, then the string the',
 '             card itself quoted, and only then an interpolation. */',
-'          const hdr=(r.ask.sec!=null)?fbSecSay(r.ask.sec)',
+'          const hdr=(r.ask.sec!=null)?(typeof fbFinV==="function"&&fbFinV()?fbClockOf(r.q,r.ask.sec):fbSecSay(r.ask.sec))',
 '                   :(r.ask.clk?r.ask.clk:fbClock(r.q||4,(r.drives||[]).length,DRIVES_PER_TEAM*2));',
 '          if(r.ask.sec!=null){ g.recorded++; if(hdr===mm[1])g.agree++; else if(bad.length<6)bad.push({seed:sd,k:r.ask.k,card:mm[1],header:hdr,where:"recorded"}); }',
 '          else { g.interpolated++; if(hdr===mm[1])g.sameGuess++; else if(bad.length<6)bad.push({seed:sd,k:r.ask.k,card:mm[1],header:hdr,where:"interpolated"}); }',
@@ -51,7 +51,10 @@ const out=JSON.parse(ev(PROBE)); const G=out.g;
 let fails=[];
 /* counted groups: a group that never ran is a FAIL, not a pass (CLAUDE.md) */
 if(G.recorded<20) fails.push(`only ${G.recorded} cards quoted a recorded clock; the finish was never reached, so this proves nothing`);
-if(G.interpolated<5) fails.push(`only ${G.interpolated} cards quoted an interpolated clock, too few to judge`);
+/* engine 60.5: the whole game is recorded, so no card may guess */
+const WHOLE=ev('typeof fbFinV==="function"&&fbFinV()');
+if(WHOLE&&G.interpolated) fails.push(`${G.interpolated} cards guessed the time in a game that has a clock`);
+if(!WHOLE&&G.interpolated<5) fails.push(`only ${G.interpolated} cards quoted an interpolated clock, too few to judge`);
 if(G.agree!==G.recorded) fails.push(`header disagreed with the card on ${G.recorded-G.agree} of ${G.recorded} recorded-clock cards`);
 if(G.sameGuess!==G.interpolated) fails.push(`header disagreed with the card on ${G.interpolated-G.sameGuess} of ${G.interpolated} interpolated cards`);
 for(const b of out.bad) console.log(`  FAIL ${b.where} ${b.k} seed ${b.seed}: card says ${b.card}, header says ${b.header}`);
