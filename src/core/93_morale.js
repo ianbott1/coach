@@ -135,19 +135,19 @@ function pplStep(sea,phase,at){
          is Object.keys(users)[0] (20_engine.js:633). In a shared seat the second coach's team card would
          otherwise have shown the FIRST coach's dressing room. */
       const WHY=((typeof U!=="undefined"&&U&&U.coach&&U.coach[t]&&U.coach[t].you)||t===sea.userTeam)?[]:null;
-      R.forEach((p,i)=>{ if(!p)return; const T=traitsOf(p), tf=1.3-(T.te-1)/19*0.6, st=i<POS.length?p:R[i-POS.length];
+      R.forEach((p,i)=>{ if(!p)return; const T=traitsOf(p), tf=1.3-(T.te-1)/19*0.6, st=startsAt(i)?p:R[i-POS.length];
         let d=(won?2:lost?-2:0)*big*tf;
         const W=WHY?{res:(won?2:lost?-2:0)*big*tf,play:0,form:0,deal:0,run:0}:null;
-        const active=i<POS.length?!hurt.has(i):hurt.has(i-POS.length);
-        if(i<POS.length)d+=active?0.6:-0.3;
+        const active=startsAt(i)?!hurt.has(i):hurt.has(i-POS.length);
+        if(startsAt(i))d+=active?0.6:-0.3;
         else if(active)d+=0.8;
         else if(st&&wantsToStart(p,st))d-=0.3+T.am/20;
         else d-=0.05;
-        if(W){ if(i<POS.length)W.play=active?0.6:-0.3;
+        if(W){ if(startsAt(i))W.play=active?0.6:-0.3;
           else if(active)W.play=0.8;
           else if(st&&wantsToStart(p,st))W.play=-(0.3+T.am/20);
           else W.play=-0.05;
-          W.sat=(i>=POS.length)&&!active; W.played=active; W.start=i<POS.length }
+          W.sat=!startsAt(i)&&!active; W.played=active; W.start=startsAt(i) }
         const fm=typeof formOf==="function"&&p.st2?formOf(p,p.p||POS[i%POS.length].p):null; if(fm==="hot")d+=0.8; else if(fm==="cold")d-=0.6;
         if(!pplCollege()&&p.k&&p.k.yrs<=1&&T.am>=13&&T.lo<=9)d-=0.5;
         if(lost&&run.n>=RN(3)&&T.te<=7)d-=0.8;
@@ -164,7 +164,7 @@ function pplStep(sea,phase,at){
   });
   // what the coaches did since the last step: a starter now on the bench (by choice: an injured man keeps his slot)
   NAMES.forEach(t=>{ const R=sea.roster[t]; if(!R)return; const was=P.roles[t]||[], now=R.slice(0,POS.length).map(p=>p?p.n:null);
-    was.forEach((n,i)=>{ if(!n||now.indexOf(n)>=0)return; const j=R.findIndex(p=>p&&p.n===n); if(j<POS.length)return;   // gone, or still starting
+    was.forEach((n,i)=>{ if(!n||now.indexOf(n)>=0)return; const j=R.findIndex(p=>p&&p.n===n); if(j<0||startsAt(j))return;   // gone, or still starting
       const p=R[j], T=traitsOf(p), took=R[j-POS.length], kid=took&&ageOf(took)+4<=ageOf(p);
       p.mo=Math.max(3,p.mo-(10+T.am*0.4)*(1.3-(T.te-1)/19*0.6)*(kid?1.4:1)); p.bench=sea.step;
       if(took){ took.mo=Math.min(97,took.mo+5) }
@@ -184,6 +184,8 @@ function pplStep(sea,phase,at){
 /* the league's own middle: a club's morale counts against it, so the edge is about being happier than the rest */
 function pplMid(sea){ let s=0,n=0; NAMES.forEach(t=>{ if(sea.roster[t]){ s+=teamMorale(sea,t); n++ } }); sea.ppl.mid=n?s/n:MO_MID }
 function g0(L){ return L[L.length-1]||{} }
+/* a starter by his slot, or a sport's second man at a spot that starts two (football's line and corners, core asks the sport) */
+function startsAt(i){ return i<POS.length||(typeof sportStarts==="function"&&sportStarts(i)) }
 function wantsToStart(p,st){ const T=traitsOf(p); return p.r>=st.r-3||(T.am>=14&&p.r>=st.r-6) }
 
 /* ---- conversations: one at a time, at most one a TALK_GAP ---- */
@@ -270,10 +272,10 @@ function talkNext(sea,games,phase){
   const tr=live.filter(x=>x.p.mo<25&&(traitsOf(x.p).am>=12||traitsOf(x.p).lo<=8)&&once("trade",x.p.n)).sort((a,b)=>b.p.r-a.p.r)[0];
   if(tr){ mk("trade",{n:tr.p.n}); return }
   // a veteran you benched
-  const bn=live.filter(x=>x.i>=POS.length&&x.p.bench!=null&&sea.step-x.p.bench<=P.gap+1&&x.p.mo<50&&isVet(x.p)&&once("bench",x.p.n))[0];
+  const bn=live.filter(x=>!startsAt(x.i)&&x.p.bench!=null&&sea.step-x.p.bench<=P.gap+1&&x.p.mo<50&&isVet(x.p)&&once("bench",x.p.n))[0];
   if(bn){ mk("bench",{n:bn.p.n,st:R[bn.i-POS.length]?R[bn.i-POS.length].n:null}); return }
   // a backup who thinks he should be starting
-  const mn=live.filter(x=>x.i>=POS.length&&R[x.i-POS.length]&&wantsToStart(x.p,R[x.i-POS.length])&&x.p.mo<46&&once("minutes",x.p.n)).sort((a,b)=>a.p.mo-b.p.mo)[0];
+  const mn=live.filter(x=>!startsAt(x.i)&&R[x.i-POS.length]&&wantsToStart(x.p,R[x.i-POS.length])&&x.p.mo<46&&once("minutes",x.p.n)).sort((a,b)=>a.p.mo-b.p.mo)[0];
   if(mn&&talkGate(sea,"minutes",mn.p.n,70)){ mk("minutes",{n:mn.p.n,st:R[mn.i-POS.length].n,slot:mn.i-POS.length}); return }
   // a starter who wants more of the team run through him: driven, unhappy, and the club losing more than it wins
   const W=sea.rec&&sea.rec[my], losing=W&&W[1]>W[0];

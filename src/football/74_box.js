@@ -24,7 +24,7 @@ function sportBox(g){
 /* ---- ratings out of 10 (23 December 2026, Ian): what his line was worth; rate10 (core 96) sets it against an ordinary game for his place ---- */
 function ratingRaw(x){ const s=x.s, p=x.pos, n=v=>v||0; if(p==="QB")return n(s.pyd)*0.04+n(s.ptd)*4-n(s.int)*3.5-(n(s.att)-n(s.cmp))*0.35+n(s.ryd)*0.06+n(s.rtd)*4; if(p==="RB")return n(s.ryd)*0.08-n(s.car)*0.12+n(s.rtd)*4+n(s.cyd)*0.06+n(s.rec)*0.2; if(p==="WR"||p==="WR2"||p==="TE")return n(s.cyd)*0.07+n(s.rec)*0.35+n(s.ctd)*4;
   if(fbLineP(p))return n(s.pan)*0.5-n(s.ska)*1.6; return n(s.tkl)*0.6+n(s.sck)*3+n(s.tfl)*1+n(s.pd)*1.4+n(s.ints)*5-n(s.mt)*0.7 }
-function RATE_AV(p){ const C=LEAGUE.id==="cfb"; return {QB:C?[12.5,10]:[10.4,8.1],RB:C?[4.6,6.2]:[4.25,5.6],WR:C?[8,5.7]:[7,4.85],WR2:C?[7.5,5.4]:[6.7,4.8],OT:C?[1.6,1.8]:[0.9,1.45],OG:C?[1.6,1.8]:[0.9,1.45],C:C?[1.6,1.8]:[0.9,1.45],TE:C?[5.6,4.4]:[5.2,4.2],EDGE:[3.9,3.1],DT:[2.7,2.4],LB:[3.1,3.35],CB:[3.45,3.1],S:[3.7,3.15]}[p]||[3,3] }
+function RATE_AV(p){ const C=LEAGUE.id==="cfb"; return {QB:C?[12.5,10]:[10.4,8.1],RB:C?[4.6,6.2]:[4.25,5.6],WR:C?[8,5.7]:[7,4.85],WR2:C?[7.5,5.4]:[6.7,4.8],OT:POS.length>10?(C?[1.25,1.65]:[1.8,1.4]):C?[1.6,1.8]:[0.9,1.45],OG:C?[1.1,1.6]:[1.7,1.4],C:C?[1.4,1.55]:[1.9,1.45],TE:C?[6.7,4.8]:[6.3,4.6],EDGE:[3.9,3.1],DT:[2.7,2.4],LB:[3.1,3.35],CB:[3.45,3.1],S:[3.7,3.15]}[p]||[3,3] }
 function sportBoxPlayers(g,BL){
   return ["away","home"].map(sd=>{ const R=BL[sd], nm=x=>boxNm(g[sd],x.n), q=R.find(x=>x.pos==="QB"), out=[];
     if(ENGINE_V>=44)fbBoxOff44(R,nm,out); else {

@@ -160,18 +160,22 @@ function fbXIFlat(t){
    before a place moves. Everybody he had is still there. The tight end is the man who has stood at tight end since engine 51, the second receiver's backup; the men behind him move
    up. The centre is the one the screens have named since then. The rest of the new men are drawn about the club's own line, from their own dice (a hash), so no draw of the summer moves. */
 const FB_LN_PAY={TE:0.6,OG:0.66,C:0.6};
-function fbAdopt(u){ const T=Object.keys(u.roster); if(!(u.engV>=FB_LN_V)||POS.length>10||!T.length)return false; const old={}, nfl=LEAGUE.id==="nfl";
-  T.forEach(t=>{ const R=u.roster[t]; if(!R||R.length!==40)return; const N=new Array(52).fill(null), rg=new RNG(strHash("line13|"+u.seed+"|"+u.year+"|"+t)>>>0), cen=fbOff51Named(u,t);
+function fbAdopt(u){ const T=Object.keys(u.roster); if(!(u.engV>=FB_LN_V)||POS.length>10||!T.length)return false; const old={}, nfl=LEAGUE.id==="nfl", ALL=new Set(); T.forEach(t=>(u.roster[t]||[]).forEach(p=>{ if(p)ALL.add(p.n) }));   /* nobody new carries a name the league has: a load renames the second of two (measured: twenty clubs came back from a save with a man renamed) */
+ 
+  T.forEach(t=>{ const R=u.roster[t]; if(!R||R.length!==40)return; const N=new Array(52).fill(null), rg=new RNG(strHash("line13|"+u.seed+"|"+u.year+"|"+t)>>>0), cen=fbOff51Named(u,t); if(!nfl){ ALL.clear(); R.forEach(p=>{ if(p)ALL.add(p.n) }) }   /* college: its own names only, as distinctLeague (three thousand names for seven thousand men) */
+   
     for(let j=0;j<40;j++)N[j%10+13*Math.floor(j/10)]=R[j];
     const wr2=[0,1,2,3].map(k=>R[3+10*k]), te=wr2[1], ot=[0,1,2,3].map(k=>R[4+10*k]&&R[4+10*k].r||55), have=new Set(R.filter(Boolean).map(p=>String(p.n).split(" ").slice(-1)[0]));
     const mk=(i,r,k,nm)=>{ const P=FB_ROWS[i-10].p, a=nfl?(k===0?25+rg.int(6):k===1?23+rg.int(8):22+rg.int(4)):(k===0?2+rg.int(2):k===1?1+rg.int(2):rg.int(2)); r=Math.round(Math.max(nfl?42:32,Math.min(nfl?90:94,r)));
-      const room=nfl?(a<=23?rg.gauss(8,3):a<=25?rg.gauss(4,2.5):a<=27?rg.gauss(1.5,1):0):rg.gauss(10-a*2.5,4); let n=nm||playerName(rg), q=0; while(!nm&&have.has(n.split(" ").slice(-1)[0])&&q++<30)n=playerName(rg); have.add(n.split(" ").slice(-1)[0]);
+      const room=nfl?(a<=23?rg.gauss(8,3):a<=25?rg.gauss(4,2.5):a<=27?rg.gauss(1.5,1):0):rg.gauss(10-a*2.5,4); let n=nm&&!ALL.has(nm)?nm:playerName(rg), q=0; while(n!==nm&&(ALL.has(n)||q<30&&have.has(n.split(" ").slice(-1)[0]))&&q++<400)n=playerName(rg); have.add(n.split(" ").slice(-1)[0]); ALL.add(n);
       const o={n:n,p:P,i:i,c:a,r:r,pot:Math.round(Math.max(r,Math.min(99,r+Math.max(0,room)))),hz:0,prod:0,st:0}; if(nfl){ o.age=a; o.k=fbLnDeal(u,o) } return o };
-    const lift=[1,-6,-11,-16], put=(i,L)=>L.sort((a,b)=>b.r-a.r).forEach((p,k)=>{ N[i+13*k]=p });
-    const mean=(ot[0]+ot[1])/2;
-    put(11,[0,1,2,3].map(k=>mk(11,k===1?Math.min(mean-3,mean+rg.gauss(-3,3)):mean+lift[k]+rg.gauss(-1,3),k)));
-    put(12,[0,1,2,3].map(k=>mk(12,mean+lift[k]+rg.gauss(-1,3),k,k===0?cen:null)));
-    const L=[]; if(te){ te.p="TE"; te.i=10; delete te.at; delete te.ar; L.push(te) } const top=te?te.r:mean-4; while(L.length<4){ const k=L.length; L.push(mk(10,top-[0,5,9,13][k]+rg.gauss(0,2),k)) } N[10]=L[0]; L.slice(1).sort((a,b)=>b.r-a.r).forEach((p,k)=>{ p.r=Math.min(p.r,L[0].r); N[10+13*(k+1)]=p });
+    /* measured: rated off the second receiver's backup and a second tackle, tight ends averaged 57 and guards and centres 61 where every other spot's starters average 66, and the league had no good tight end.
+       So each stands about the CLUB's level (its ten starters, and its first tackle for the line), and the tight end is rated for the job he now has */
+    const st10=R.slice(0,10).filter(Boolean), club=st10.reduce((s,p)=>s+p.r,0)/Math.max(1,st10.length), lift=[0,-7,-13,-18], put=(i,L)=>L.sort((a,b)=>b.r-a.r).forEach((p,k)=>{ N[i+13*k]=p });
+    const mean=club*0.6+ot[0]*0.4, sd=nfl?4.5:4;
+    put(11,[0,1,2,3].map(k=>mk(11,mean+lift[k]+rg.gauss(0,k?3:sd),k)));
+    put(12,[0,1,2,3].map(k=>mk(12,mean+lift[k]-(k?2:0)+rg.gauss(0,k?3:sd),k,k===0?cen:null)));
+    const L=[]; if(te){ te.p="TE"; te.i=10; delete te.at; delete te.ar; te.r=Math.round(Math.max(te.r,Math.min(nfl?90:94,club*0.6+(te.r+(nfl?10:14))*0.4+rg.gauss(0,nfl?5:4)))); te.pot=Math.max(te.pot||0,te.r); if(te.peak!=null)te.peak=Math.max(te.peak,te.r); L.push(te) } const top=te?te.r:club; while(L.length<4){ const k=L.length; L.push(mk(10,top-[0,9,15,20][k]+rg.gauss(0,3),k)) } N[10]=L[0]; L.slice(1).sort((a,b)=>b.r-a.r).forEach((p,k)=>{ p.r=Math.min(p.r,L[0].r); N[10+13*(k+1)]=p });
     N[3]=wr2[0]; N[16]=wr2[2]; N[29]=wr2[3]; const lo=wr2[3]||wr2[2]||wr2[0], w=mk(10,(lo?lo.r:50)-2+rg.gauss(0,2),3); w.p="WR2"; w.i=3; if(nfl)w.k=fbLnDeal(u,w); N[42]=w;
     old[t]=N });
   if(Object.keys(old).length!==T.length)return false;   /* every club, or none: half a league thirteen wide is the fault this guards against */
@@ -182,6 +186,9 @@ function fbLnDeal(u,p){ if(!foNew(u)){ return {sal:Math.max(0.9,Math.round(nflAs
   const a=nflAsk(p.r,p.p,p.age), k=p.r>=58?foContract(Math.max(FO_MIN,Math.round(a*(FB_LN_PAY[p.p]||0.5)*10)/10),1+(strHash(p.n)%3),p.r,"ask",u.year):foMinDeal(u.year); return k }
 /* the centre the screens have named since engine 51, whatever the width (fbOff51 is only for ten) */
 function fbOff51Named(u,t){ try{ const yr=u.year||0, o=Math.abs(strHash("fboff51gen|"+t+"|C"))%FB_OFF51_GEN; return fbOff51Make(t,"C",Math.floor((yr+o)/FB_OFF51_GEN)).n }catch(e){ return null } }
+/* does the man in this slot start? Both tackles, guards, edge rushers, tackles inside, corners and safeties do, and three linebackers (thirteen wide only: the roster called the second of each a backup) */
+const FB_STARTN={4:2,11:2,5:2,6:2,7:3,8:2,9:2};
+function sportStarts(i){ return POS.length>10&&i>=POS.length&&Math.floor(i/POS.length)<(FB_STARTN[i%POS.length]||1) }
 function sportXISlots(t){ return fbXIFlat(t) }
 
 /* ============ round 151 (engine 51): the tight end and the centre ============

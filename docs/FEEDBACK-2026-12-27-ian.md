@@ -23,7 +23,8 @@ Your own ratings as a manager (32). Swaps with the bench (16). Challenges (44), 
 - [x] M1. Stop and look round must halt the match, its clock and the panels together; Escape from anywhere; the way back always on show. DONE: `test/stop-any.js`
 - [ ] M2. Nothing on a panel before the picture has shown it; a resume never goes back
 - [x] M3. The call recorded, graded and replayed is the call made: soccer can name the wrong one. DONE: 1,180 real presses all right, with and without a reload (`test/call-truth.js`); the way a wrong one got in was a tap made while a slow machine was still drawing the call
-- [ ] M4. Tight end, guards and center in both footballs; EFL Trophy; hockey time on ice from shifts
+- [x] M4, football: tight end, guards and center on every roster, both footballs, engine 60.7, built and off (branch `linemen`, 28 December; `test/fb-line.js`)
+- [ ] M4, the rest: EFL Trophy; hockey time on ice from shifts
 - [ ] M5. Hold pro basketball's calibration; publish the bands
 - [ ] M6. A career's memories survive a reload exactly
 - [ ] M7. A picture good enough without a graphics card; full match and 3D easy to find before play; no blank first load

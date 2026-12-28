@@ -3029,7 +3029,7 @@ function rosterView(){
   if(_xi)h+=_xi;
   h+=`<div class="grouphead">${_xi?"Who is behind them":(typeof scDeep==="function"&&scDeep(R))?"First and second in each unit (the team sheet starts the formation's numbers from each)":(typeof hkDeep==="function"&&hkDeep(R))||(typeof bbDeep==="function"&&bbDeep(R))?"First and second at each spot":(LEAGUE.text&&LEAGUE.text.depthHead)||"First team and backups"}${_xi?"":` &middot; starters average ${avg}`}</div>`;   // round 115: hockey's full squad (the rest below)
   if(typeof attrShapeHTML==="function")h+=attrShapeHTML(my);   // round 87: the team's shape
-  h+=((typeof sportPosOrder==="function"&&sportPosOrder())||POS.map((_,i)=>i)).map(i=>{ const P=POS[i];
+  h+=((typeof sportPosOrder==="function"&&sportPosOrder())||POS.map((_,i)=>i)).map(i=>{ const P=POS[i], st2=q=>typeof sportStarts==="function"&&sportStarts(BK(q));   /* the second man starts too */
     const s=R[i], b=R[BK(i)], inj=hurt[i];
     const feat=S.featured===i;
     const tag=p=>`${typeof attrRole==="function"&&attrRole(p)?`<span class="roletag" style="color:var(--vote)">${esc(attrRole(p))}</span> &middot; `:""}${classTag(p.c)}${p.pot>p.r?" &middot; ceiling "+p.pot:" &middot; at ceiling"}${SEA.ppl&&p.mo!=null?` &middot; <span class="motag ${moTone(p.mo)}">${moWord(p.mo)}</span>`:""}`;   // round 111: his morale
@@ -3045,9 +3045,9 @@ function rosterView(){
           ${starBar(s.r)}<span class="prate">${s.r}</span></div>
         ${s.st2&&s.st2.g?`<div class="sline2">${esc(statLine(typeof oopStatPos==="function"?oopStatPos(s,i):P.p,s.st2))}</div>`:""}
         ${(typeof oopHas==="function"&&oopHas()&&(seatPick===i||seatPick===BK(i)))?seatListHTML(my,seatPick):""}<div class="prow2 bk">
-          <div class="pmain"><div class="pname sm"><span style="font-family:var(--mono);color:var(--muted);margin-right:5px">#${shirtNo(my,BK(i))}</span>${plLink(my,b.n)}${(typeof sportDepthPos==="function"&&sportDepthPos(i,1))?`<span class="dpos2">${esc(sportDepthPos(i,1))}</span>`:""}${natTag(b.n)}${hurt[BK(i)]?` <span class="outtag">OUT ${outFor(hurt[BK(i)].w,my)}</span>`:""}</div>
-            <div class="psub">${tag(b)} &middot; ${s.r-b.r>0?(s.r-b.r)+" behind":"even"}${(typeof oopCostAt==="function"&&oopCostAt(b,i))?" &middot; <span style=\"color:var(--warn,#c98a00)\">not his spot</span>":""}</div></div>
-          <button class="promo" data-promo="${i}">Start him</button>${(typeof oopHas==="function"&&oopHas())?`<button class="promo" data-seat="${i}">Someone else</button><button class="promo" data-seat="${BK(i)}">${(typeof oopStarts==="function"&&oopStarts(my,BK(i)))?"Alongside him":"Behind him"}</button>`:""}
+          <div class="pmain"><div class="pname sm"><span style="font-family:var(--mono);color:var(--muted);margin-right:5px">#${shirtNo(my,BK(i))}</span>${plLink(my,b.n)}${(typeof sportDepthPos==="function"&&sportDepthPos(i,1))?`<span class="dpos2">${esc(sportDepthPos(i,1))}</span>`:""}${natTag(b.n)}${hurt[BK(i)]?` <span class="outtag">OUT ${outFor(hurt[BK(i)].w,my)}</span>`:st2(i)?` <span class="startag">STARTER</span>`:""}</div>
+            <div class="psub">${tag(b)}${st2(i)?"":` &middot; ${s.r-b.r>0?(s.r-b.r)+" behind":"even"}`}${(typeof oopCostAt==="function"&&oopCostAt(b,i))?" &middot; <span style=\"color:var(--warn,#c98a00)\">not his spot</span>":""}</div></div>
+          <button class="promo" data-promo="${i}">${st2(i)?"Move up":"Start him"}</button>${(typeof oopHas==="function"&&oopHas())?`<button class="promo" data-seat="${i}">Someone else</button><button class="promo" data-seat="${BK(i)}">${(typeof oopStarts==="function"&&oopStarts(my,BK(i)))?"Alongside him":"Behind him"}</button>`:""}
           <span class="prate sm">${b.r}</span></div>
         ${b.st2&&b.st2.g?`<div class="sline2 bk">${esc(statLine(typeof oopStatPos==="function"?oopStatPos(b,BK(i)):P.p,b.st2))}</div>`:""}
       </div></div>`;   // the backup's season too, where you decide whether to start him (Muse: 3 goals the roster wouldn't show)
@@ -3455,7 +3455,7 @@ function attentionHTML(my){
   const hurt={}; SEA.talent.active(my).forEach(e=>hurt[e.idx]=e);
   POS.forEach((P,i)=>{
     const s=R[i], b=R[BK(i)];
-    if(!s||!b||hurt[i]||hurt[BK(i)])return;      // never "start him" for a man who's hurt (Muse: an OUT player was recommended)
+    if(!s||!b||hurt[i]||hurt[BK(i)]||(typeof sportStarts==="function"&&sportStarts(BK(i))))return;      // both start (football's tackles), and never "start him" for a man who's hurt (Muse: an OUT player was recommended)
     if(b.r>s.r+2)out.push({k:"depth",i:i,
       h:`${b.n} has passed ${s.n} at ${P.p}`,
       b:`${b.r} to ${s.r}. He's ready.`});

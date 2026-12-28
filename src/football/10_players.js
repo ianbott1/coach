@@ -192,7 +192,8 @@ function gameStats(rng,pl,posIdx,forPts,oppPts,won){
     s.rec=Math.max(0,Math.round(R(2,6)*(0.8+q*0.22))); s.cyd=Math.max(0,Math.round(s.rec*(10.6+q*1.8+rng.gauss(0,1.6)))); s.ctd=0;   /* the game's own catches replace it (teamLines44) */
   } else if(fbLineP(pos)){
     s.pan=Math.max(0,Math.round((R(2,7)+q*2)*Lr(fbK(null,null,["rbk","dri","fns"]))));   // engine 44: pancakes and sacks allowed lean too
-    s.ska=Math.max(0,Math.round((R(0,2.2)-q*0.6)/Lr(fbK(null,null,["pbk","anc","pst"]))));
+    const ps=(R(0,2.2)-q*0.6)/Lr(fbK(null,null,["pbk","anc","pst"]));
+    s.ska=POS.length>10?(ps>1.5?1:0)+(ps>2.05?1:0):Math.max(0,Math.round(ps));   /* five men share a club's sacks now (about 0.4 each a game: a club allows two and a half) */
   } else if(pos==="EDGE"){
     s.tkl=Math.max(0,Math.round((R(2,5.5)+q*0.7)*Lr(fbK("tkl",["tkl","rdf"],["tkl","shd","rdf"]))));
     const ER=fbK("rsh","rsh",["rsh","bul","fin","fst","bnd"]), PR=1+(FBTS?FBTS.prs*FBTS_SK:0);   /* round 151: the pressure axis */
@@ -428,6 +429,9 @@ function teamLines44(rng,c){
     give(7,1,2.6,0.05);   /* the second linebacker */
     give(7,2,1.8,0);      /* the third linebacker, on the field in a base front */
   }
+  /* thirteen wide: the second tackle and the second guard play every down, so they have a line of their own (own stream, as the defenders above) */
+  if(POS.length>10){ const r5=new RNG(strHash("fb-ol5|"+((c.sea&&c.sea.year)||0)+"|"+((c.sea&&c.sea.step)||0)+"|"+c.tm+"|"+(c.side||"")));
+    [4,11].forEach(i=>{ const p=kth(i,1); if(!p||onF.has(p))return; const o=ln(p); if(!o)return; const l=gameStats(r5,p,i,c.pf,c.pa,c.pf>c.pa); o.pan=l.pan; o.ska=l.ska }) }
    /* round 151 (Ian: "There is 'Missed' for missed tackle" and "Missed for Missed Tackle"). Round 114 made the broken
       tackle real on the pitch and said so in its own note: "drawing only: the gain is the engine's". The label the
       carrier runs past (72_highlights.js, now "MISSED TACKLE") therefore stood for nothing a defender carried. Now he

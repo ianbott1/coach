@@ -23,7 +23,7 @@ const TP_NOTE={fb:"One side of the ball at a time. The dashed line is where the 
 function teamPageView(){ const my=S.myTeam, R=(SEA.roster&&SEA.roster[my])||[], kind=tpKind(), back=`<button class="skip small" data-tpback="1">&larr; Back</button>`;
   if(!kind||!R.length)return back+`<p class="fnote">No team page for this game.</p>`;
   const hurt={}; try{ SEA.talent.active(my).forEach(e=>hurt[e.idx]=e) }catch(e){}
-  const ink=teamColor(my), sn=n=>esc(String(n||"").split(" ").slice(-1)[0]), half=kind==="fb"?TP_HALF[tpSide]:null, AT=half||TP_AT[kind], GP=half?TP_HGAP:TP_GAP, other=q=>!!half&&!AT[(POS[q]||{}).p]&&!!TP_AT.fb[(POS[q]||{}).p], playing=typeof live!=="undefined"&&live&&!live.done;
+  const ink=teamColor(my), sn=n=>esc(String(n||"").split(" ").slice(-1)[0]), half=kind==="fb"?TP_HALF[tpSide]:null, AT=half||TP_AT[kind], GP=half?TP_HGAP:TP_GAP, jb=p=>kind!=="fb"?p:p==="OG"||p==="C"?"OT":p==="TE"?"WR2":p /* football's line stands in one row, its tight end where he always has */, other=q=>!!half&&!AT[jb((POS[q]||{}).p)]&&!!TP_AT.fb[jb((POS[q]||{}).p)], playing=typeof live!=="undefined"&&live&&!live.done;
   /* lab: round 151. A man is drawn at his ROSTER place now, not at a POS index, because the eleven holds the
      second receiver and the third backer (places 13, 27 and the like), and POS[13] does not exist: the page threw
      "Cannot read properties of undefined (reading 'p')" on both football games and drew nothing at all. The
@@ -50,13 +50,13 @@ function teamPageView(){ const my=S.myTeam, R=(SEA.roster&&SEA.roster[my])||[], 
     let XI=null; try{ XI=typeof sportXISlots==="function"?sportXISlots(my):null }catch(e){ XI=null }
     if(XI&&XI.men&&XI.men.length){
       const at={}, spread=11;
-      XI.men.forEach(m=>{ const lab=m.lab||((POS[m.u]||{}).p)||"", a=AT[lab]||AT[(POS[m.u]||{}).p]; if(!a)return;
-        const lb=AT[lab]?lab:(POS[m.u]||{}).p, key=kind==="fb"?lb:a[0]+","+a[1]; (at[key]=at[key]||{a:a,gap:kind==="fb"&&GP[lb]||spread,men:[]}).men.push(m) });
-      Object.keys(at).forEach(k=>{ const g=at[k], n=g.men.length; if(kind==="fb"&&n===5){ const c=g.men.findIndex(m=>m.lab==="C"||m.j==null); if(c>=0)g.men.splice(2,0,g.men.splice(c,1)[0]) } /* the center in the middle of the line */
+      XI.men.forEach(m=>{ const lab=m.lab||((POS[m.u]||{}).p)||"", a=AT[lab]||AT[jb((POS[m.u]||{}).p)]; if(!a)return;
+        const lb=AT[lab]?lab:jb((POS[m.u]||{}).p), key=kind==="fb"?lb:a[0]+","+a[1]; (at[key]=at[key]||{a:a,gap:kind==="fb"&&GP[lb]||spread,men:[]}).men.push(m) });
+      Object.keys(at).forEach(k=>{ const g=at[k], n=g.men.length; if(kind==="fb"&&n===5){ const c=g.men.findIndex(m=>m.lab==="C"||m.j==null); if(c>=0)g.men.splice(2,0,g.men.splice(c,1)[0]); const w=["OT","OG","C","OG","OT"]; if(g.men.some(m=>m.lab==="OG"))g.men=w.map(l=>g.men.splice(g.men.findIndex(m=>m.lab===l),1)[0]) } /* the center in the middle of the line */
         g.men.forEach((m,q)=>{ const dx=n>1?(q-(n-1)/2)*(n>3&&g.gap>spread+1?Math.min(g.gap,(half?76:60)/(n-1)):g.gap):0, wide=kind==="fb"&&g.a===AT.WR&&n>1, x=wide?(q===1?93:q===0?7:half?23:18):Math.max(3,Math.min(97,g.a[0]+dx)); /* receivers line up on both sides of the field, the third one in the slot */
           on.push(m.j==null?specMan(m,x,g.a[1]):man(m.j,x,g.a[1],m.lab)) }) });
       const used=new Set(XI.men.map(m=>m.j).filter(j=>j!=null));
-      POS.forEach((P,q)=>{ if(!used.has(q)&&!AT[P.p]&&!other(q))off.push(q) });
+      POS.forEach((P,q)=>{ if(!used.has(q)&&!AT[jb(P.p)]&&!other(q))off.push(q) });
     }
     else POS.forEach((P,q)=>{ const a=AT[P.p]; if(a)on.push(man(q,a[0],a[1])); else if(!other(q))off.push(q) });
   /* the bench: each starter's own backup, so there is somebody to bring on. BK is the roster's own backup slot. */
@@ -105,7 +105,7 @@ function teamPageView(){ const my=S.myTeam, R=(SEA.roster&&SEA.roster[my])||[], 
     let det=`<div class="fnote">Tap a man to open his player page. The chevron compares him with the man behind him.</div>`;
   if(tpPick!=null&&R[tpPick]){ const i=tpPick, s=R[i], b=typeof BK==="function"?R[BK(i)]:null, line=(p)=>p&&p.st2&&p.st2.g&&typeof statLine==="function"?`<div class="sline2">${esc(statLine(POS[i].p,p.st2))}</div>`:"";
     const row=(p,lab,bi)=>p?`<div class="prow2">${typeof faceSVG==="function"?faceSVG(p.n,ink,34,p.age):""}<div class="pmain"><div class="pname">${plLink(my,p.n)}${hurt[bi]?` <span class="outtag">OUT ${typeof outFor==="function"?outFor(hurt[bi].w,my):""}</span>`:` <span class="${lab==="STARTER"?"startag":"psub"}">${lab}</span>`}</div><div class="psub">${p.age} &middot; ${p.pot>p.r?"ceiling "+p.pot:"at ceiling"}</div></div><span class="prate">${p.r}</span></div>${line(p)}`:"";
-    det=`<div class="depth"><div class="dpos">${esc(((POS[i%POS.length]||{}).p)||"")}</div><div class="dbody">${row(s,"STARTER",i)}${row(b,b&&s?(s.r-b.r>0?(s.r-b.r)+" behind":"even"):"",typeof BK==="function"?BK(i):-1)}
+    det=`<div class="depth"><div class="dpos">${esc(((POS[i%POS.length]||{}).p)||"")}</div><div class="dbody">${row(s,"STARTER",i)}${row(b,b&&s?(typeof sportStarts==="function"&&sportStarts(BK(i))?"STARTER":s.r-b.r>0?(s.r-b.r)+" behind":"even"):"",typeof BK==="function"?BK(i):-1)}
       ${b?(playing?`<div class="fnote">Changes wait until your game is over.</div>`:`<button class="promo" data-promo="${i}">Start ${esc(b.n)} over ${esc(s.n)}</button>`):""}</div></div>` }
   return `<div class="tppage">${back}<div class="dateline"><h2>Team page</h2><span>${esc(my)}</span></div><div class="fnote">${TP_NOTE[kind]}</div>
     ${half?`<div class="setrow tpside" role="group" aria-label="Side of the ball">${[["off","Offense"],["def","Defense"]].map(([k,l])=>`<button class="skip small${tpSide===k?" on":""}" data-tpside="${k}" aria-pressed="${tpSide===k}">${l}</button>`).join("")}</div>`:""}${modeRow}<div class="tppitch tp-${kind}${half?" tp-"+tpSide:""}">${on.join("")}</div>${benchRow}${tpMode==="swap"?"":det}${offRow}${tac}${axes}${typeof sportTacMore==="function"?sportTacMore(half?tpSide:null):""}</div>` }

@@ -29,17 +29,17 @@ const SUMMER=`(()=>{ openOffseason(); for(let c=0;c<6&&S.off;c++){ if(S.off.act&
 (async()=>{
 const g=load(newF);
 g.ev(`newDynasty("Denver",5,'T'); S.title=false; S.guide=false;`);
-const a=JSON.parse(g.ev(`JSON.stringify((()=>{ const all=[]; let forty=true, over=0; NAMES.forEach(t=>{ const R=U.roster[t]; if(R.length!==40||R.some(p=>!p))forty=false; R.forEach(p=>p&&all.push(p.n)); if(payroll(R)>nflCapRoom(U,t))over++ });
+const a=JSON.parse(g.ev(`JSON.stringify((()=>{ const all=[]; let forty=true, over=0; NAMES.forEach(t=>{ const R=U.roster[t]; if(R.length!==4*POS.length||R.some(p=>!p))forty=false; R.forEach(p=>p&&all.push(p.n)); if(payroll(R)>nflCapRoom(U,t))over++ });
   return {engV:U.engV, forty, n:all.length, uniq:new Set(all).size, over} })())`));
 console.log('new career:',JSON.stringify(a));
 ok(a.engV>=32,'a new career is on engine 32 or later'); ok(a.forty,'forty men at every club, four at each spot'); ok(a.uniq===a.n,'no name twice in the league ('+(a.n-a.uniq)+' repeated)');
 ok(a.over===0,'every club under the cap ('+a.over+' over)');
 g.ev(SIM);
 const s=JSON.parse(g.ev(`JSON.stringify((()=>{ let inj=[0,0,0,0], gp=[0,0,0,0], third=0, pts=0, G=0, missed=0;
-  NAMES.forEach(t=>{ const R=SEA.roster[t]; (SEA.talent.log[t]||[]).forEach(e=>{ if(e.kind!=="injury")return; const i=R.findIndex(p=>p&&p.n===e.who); if(i>=0){ inj[Math.floor(i/10)]++; if(i<10)missed+=e.weeks } });
-    R.forEach((p,j)=>{ const k=Math.floor(j/10), n=(p&&p.st2&&p.st2.g)||0; gp[k]+=n; if(k>=2&&n>0)third++ }) });
+  NAMES.forEach(t=>{ const R=SEA.roster[t]; (SEA.talent.log[t]||[]).forEach(e=>{ if(e.kind!=="injury")return; const i=R.findIndex(p=>p&&p.n===e.who); if(i>=0){ inj[Math.floor(i/POS.length)]++; if(i<POS.length)missed+=e.weeks } });
+    R.forEach((p,j)=>{ const k=Math.floor(j/POS.length), n=(p&&p.st2&&p.st2.g)||0; gp[k]+=n; if(k>=2&&n>0)third++ }) });
   SEA.weeks.slice(0,LEAGUE.weeks).forEach(W=>(W.games||[]).forEach(x=>{ if(x.hp==null)return; G++; pts+=x.hp+x.ap }));
-  return {inj, gp, third, pts:pts/G/2, missed:missed/(32*10*LEAGUE.weeks)} })())`));
+  return {inj, gp, third, pts:pts/G/2, missed:missed/(32*POS.length*LEAGUE.weeks)} })())`));
 console.log('a season:',JSON.stringify(s));
 ok(s.inj[0]/32>=3&&s.inj[0]/32<=7,'starters hurt about four or five times a club a season ('+(s.inj[0]/32).toFixed(1)+')');
 ok(s.missed>0.07&&s.missed<0.18,'a starter misses about 12% of his games ('+(100*s.missed).toFixed(1)+'%, an estimate of the NFL\'s)');
@@ -49,11 +49,11 @@ ok(s.pts>20.5&&s.pts<24.5,'points a team a game '+s.pts.toFixed(1)+' (NFL 2015-2
 g.ev(`view="team"; render();`);
 const page=g.ev(`rosterView()`);
 ok(/class="grouphead">Bench</.test(page)&&/Move up/.test(page),'the roster page shows the third and fourth men with Move up');
-const sw=JSON.parse(g.ev(`JSON.stringify((()=>{ const R=SEA.roster[S.myTeam], a=R[13]&&R[13].n, b=R[23]&&R[23].n; swapDepth(SEA,13); return {ok:R[13].n===b&&R[23].n===a} })())`));
+const sw=JSON.parse(g.ev(`JSON.stringify((()=>{ const R=SEA.roster[S.myTeam], j=3+POS.length, k=j+POS.length, a=R[j]&&R[j].n, b=R[k]&&R[k].n; swapDepth(SEA,j); return {ok:R[j].n===b&&R[k].n===a} })())`));
 ok(sw.ok,'Move up swaps the third man with the backup');
 g.ev(SUMMER);
-const f=JSON.parse(g.ev(`JSON.stringify((()=>{ let forty=true, order=true, over=0; NAMES.forEach(t=>{ const R=U.roster[t]; if(R.length!==40||R.some(p=>!p))forty=false;
-    if(t!==S.myTeam)for(let i=0;i<10;i++){ const r=[0,1,2,3].map(k=>R[i+10*k].r); for(let k=1;k<4;k++)if(r[k]>r[k-1]+3){ order=false; (globalThis.__ord=globalThis.__ord||[]).push(t+":"+i+":"+r.join("/")) } } if(payroll(R)>nflCapRoom(U,t)+0.1)over++ });
+const f=JSON.parse(g.ev(`JSON.stringify((()=>{ let forty=true, order=true, over=0; NAMES.forEach(t=>{ const R=U.roster[t]; if(R.length!==4*POS.length||R.some(p=>!p))forty=false;
+    if(t!==S.myTeam)for(let i=0;i<POS.length;i++){ const r=[0,1,2,3].map(k=>R[i+POS.length*k].r); for(let k=1;k<4;k++)if(r[k]>r[k-1]+3){ order=false; (globalThis.__ord=globalThis.__ord||[]).push(t+":"+i+":"+r.join("/")) } } if(payroll(R)>nflCapRoom(U,t)+0.1)over++ });
   return {year:U.year, forty, order, over} })())`));
 console.log('the summer:',JSON.stringify(f), (g.ev('JSON.stringify((globalThis.__ord||[]).slice(0,8))')));
 ok(f.forty,'forty again at every club after the summer'); ok(f.order,'best first at each spot, within 3 (ratings move a little after the order is set; the computer\'s clubs: yours keeps the order you set)'); ok(f.over===0,'every club under the cap ('+f.over+' over)');
@@ -69,7 +69,7 @@ if(fs.existsSync(oldF)){
   console.log('old save, loaded:',JSON.stringify(f0));
   ok(got===want,'an old career replays as it was played'); ok(f0.engV<32&&f0.len===20,'an old career keeps twenty until its summer');
   n.ev(SIM); n.ev(SUMMER);
-  const f1=JSON.parse(n.ev(`JSON.stringify((()=>{ let forty=true, over=0; NAMES.forEach(t=>{ const R=U.roster[t]; if(R.length!==40||R.some(p=>!p))forty=false; if(payroll(R)>nflCapRoom(U,t)+0.1)over++ }); return {engV:U.engV, forty, over} })())`));
+  const f1=JSON.parse(n.ev(`JSON.stringify((()=>{ let forty=true, over=0; NAMES.forEach(t=>{ const R=U.roster[t]; if(R.length!==4*POS.length||R.some(p=>!p))forty=false; if(payroll(R)>nflCapRoom(U,t)+0.1)over++ }); return {engV:U.engV, forty, over} })())`));
   console.log('old save, after its summer:',JSON.stringify(f1));
   ok(f1.engV>=32&&f1.forty,'the old career has forty and engine 32 from its summer'); ok(f1.over===0,'every club under the cap ('+f1.over+' over)');
   n.ev(SIM);

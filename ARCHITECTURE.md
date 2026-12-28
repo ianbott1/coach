@@ -9459,3 +9459,20 @@ Checks: `free-look` MATCH in all seven, 4 of 14 fail on the published hockey pag
 - **Sources used in this round**: FiveThirtyEight nba-elo (CC BY 4.0) and shufinskiy/nba_data (Apache-2.0) for how often things happen; crowd recordings 264378, 264499 and 221568 from freesound.org (CC0). Voices are synthetic (Kokoro).
 - Open: `sc-shot3d` on 60.5's matches has a keeper's hands up to 0.77 m from a loose ball (3 shots of 40; the same build on engine 60 passes 43 of 43); `hk-oneshift` counts 8 unexplained puck turns on its seed (5 allowed; 13 against 15 before
   over four matches).
+
+## After round 183: a tight end, two guards and a center on every roster (28 December 2026, branch `linemen`, engine 60.7, OFF)
+
+- **Why** (Muse M4): a club had ten kinds of man, four deep: no tight end, one spot for five linemen, a center on no roster. Now thirteen, fifty-two men. `ENGINE_NOW` stays 60.5; it goes on when Ian says so (`FB_LN_V`).
+- **Stored so nothing old moves.** TE, OG, C are rows 10 to 12 of `POS`, after the ten, so `p.i` and the game logs mean what they did. The width follows the ROSTERS (`fbWide`, called where a season is built), never the engine number, so table
+  and roster cannot disagree: 0 in 15 million reads. One way in (`fbAdopt`): new careers and old ones at their summer, after its choices, which are kept by the old places, are committed. "OG" because a bare G is hockey's goalie in shared tables.
+- **Who they are.** The four tackles stay; the second receiver's backup, who has stood at tight end since engine 51, becomes the tight end; the center the screens named is the center; the rest are drawn at the club's level. Rated off a backup's level
+  first, tight ends averaged 57 where every other spot's starters average 66 (`fb-attrs44` caught it: the league had no good one); 65 to 67 now.
+- **Weights** still come to one (WR2 .035, TE .025; OT .055, OG .04, C .025), and injuries. The line's drive term reads the five who play. Points a game 44.1 to 43.8 (pro), 51.9 to 52.0 (college); spread of wins 3.08 to 3.29 and 2.92 to 2.95, six seasons each.
+  Tight ends catch 18% of passes. The second tackle and guard have a season line; sacks allowed are shared by five (1.9 and 2.6 a game). Payrolls go up with twelve more men, 226 to 249 on average after six summers, nobody over 301.
+- **Faults found on the way**: the second corner and second safety were asked for by the numbers 18 and 19, so at thirteen wide they stopped intercepting (97 to 14; 113 now); a newcomer could have another club's man's name, and a load renamed him (`career-crosses`);
+  the tight end's awareness, vision and footwork reached no term (`FB_VIS`).
+- The roster and team page show the eleven who play, the line left to right, and call the second man at a two-man spot a starter (`sportStarts`: morale too, thirteen wide only).
+- **Older engines**: 60 and 60.5 give the same fast golden before and after in both footballs, 60.5 in the other five. `test/fb-line.js` is the standing test. Football's own tests MATCH with it on, but for `fb-full` (Clemson), `fb-playbook` and
+  `fb-carrier-bands`, which fail on 60.5 too, and one play each in `fb-pace` (a linebacker at 24.7 mph for a sixth of a second; 0 in two more games) and `fb-returns` (one slow returner in 28).
+- **Saves** are bigger: career 868 to 967 KB and replays 2063 to 2218 (pro), 1521 to 1761 and 7382 to 7932 (college).
+- **Open**: real tight ends, guards and centers under invented names (these are invented men); `FB61_POS` for engine 61; `fb-flat`'s slowest picture and `live-stats` (crashes at start) not compared with 60.5.

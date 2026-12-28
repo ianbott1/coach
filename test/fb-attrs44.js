@@ -19,7 +19,8 @@ for(const [f,team] of [['football-coach-pro.html','Kansas City'],['football-coac
   for(const g in W4){ const n=Object.keys(W4[g]).length; msg.push(`${g} ${n}`); if(n<18||n>22)fams=false;
     const t4={}, t3={}; for(const k in W4[g]){ const t=term(A.FB44_FAM,g,k); t4[t]=(t4[t]||0)+W4[g][k]; for(const m of ['name','desc','band','role'])if(!A.ATTRS[m][k])meta=false }
     for(const k in W3[g]){ const t=term(A.FB43_FAM,g,k); t3[t]=(t3[t]||0)+W3[g][k] }
-    for(const t of new Set([...Object.keys(t3),...Object.keys(t4)]))if(Math.abs((t4[t]||0)-(t3[t]||0))>1e-9){ fams=false; msg.push(`${g}.${t} ${t4[t]} vs ${t3[t]}`) }
+    if(!W3[g]){ /* a group 43 had no men for (the tight end, 60.7): every weight must reach a term the drive engine reads */ for(const t in t4)if(!Object.keys(W3).some(q=>Object.keys(W3[q]).some(k=>term(A.FB43_FAM,q,k)===t))){ fams=false; msg.push(`${g}.${t} reaches nothing`) } }
+    else for(const t of new Set([...Object.keys(t3),...Object.keys(t4)]))if(Math.abs((t4[t]||0)-(t3[t]||0))>1e-9){ fams=false; msg.push(`${g}.${t} ${t4[t]} vs ${t3[t]}`) }
     if(Math.abs(Object.values(W4[g]).reduce((a,b)=>a+b,0)-1)>1e-9)fams=false }
   ok(fams,`${f}: every group 18-22, each drive-engine term weighing what it did on 43 (${msg.join(', ')})`);
   ok(meta,`${f}: every attribute has a name, what it does, a band and a role`);
