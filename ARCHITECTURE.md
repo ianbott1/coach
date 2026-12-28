@@ -9502,7 +9502,7 @@ Checks: `free-look` MATCH in all seven, 4 of 14 fail on the published hockey pag
   abreast (`BND_F`, a stroke alphabet). Basketball: 40 in school shirts beside the basket, with a part of their own at half-time. Twelve instruments, each held and played; flat pictures of posed men from a
   sheet drawn once, and real men close to the camera. None at a neutral ground, and none without a graphics chip.
 - When they play: a song after a home touchdown, a takeaway or a win; three seconds for a big play; the drums on the visitors' third down, every other one; a few bars at the basketball when play has stopped.
-  The picture goes to them once after a home touchdown. Only at normal speed.
+  The picture goes to them once after a home touchdown. A field goal gets the short one. Only at normal speed.
 - The music is `band/`, fifteen pieces written for these games by `tools/band.py` from CC0 recordings of single notes; no school's song. `build.py` copies `band/` beside the pages as it does `voice/`: a
   release needs that folder too. It ducks under the commentator.
 - Found on the way: the near stand was laid over the far one round both ends, with its own aisles, so a gym's end had steps up through the middle of a block. The near stand no longer draws those.
