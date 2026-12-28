@@ -200,6 +200,8 @@ function iscale(r){return 0.70+0.45*Math.max(0,Math.min(1,(r-1150)/900))}
    the old rates. Same draws either way. */
 function injTune25(){ const T=typeof ENGINE_V!=="undefined"&&ENGINE_V>=25&&LEAGUE.tuning&&LEAGUE.tuning.inj25;
   return {hz:T&&T.hz||1, mul:T&&T.mul||[1.05,2.1], cap:T&&T.cap||1e9} }
+/* how likely a club is to lose a man this week. own: without the part that only the finished match settles (soccer: the legs it took), which can only raise it */
+function injHaz(T,t,w,rest,own){ return INJ_HAZARD*talentScale()*rest*injTune25().hz*(typeof deployHazard==="function"?deployHazard(t):1)*(!own&&typeof sportInjMul==="function"&&typeof SEA!=="undefined"&&SEA&&SEA.talent===T?sportInjMul(t,w):1) }
 function talentScale(){const T=LEAGUE.tuning&&LEAGUE.tuning.talentSteps; return T?T/LEAGUE.weeks:1}
 /* engine 25: how much a rating gap counts in a league's games (tuning.gap25; unset, 1): the spread of a league's results
    without re-rating every club (and with the same ratings, the shown chances' curve: wpK25) */
@@ -352,6 +354,7 @@ class Talent{
   advance(w){
     const r=this.rng, K=talentScale();
     NAMES.forEach(t=>{
+      const q=typeof injOwn==="function"&&injOwn()&&this.roster?injRng(this,t,w):r;   /* 60.5: a club's injuries on dice of their own (97_hurt): a watched match can show the man the week rules out */
       this.inj[t].forEach(e=>e.w--);
       this.inj[t].filter(e=>e.w<=0).forEach(e=>
         this.log[t].push({wk:w,kind:"back",what:e.k,mag:0}));
@@ -361,15 +364,15 @@ class Talent{
       // only ever removes an injury, never adds one elsewhere)
       const rest=(typeof SEA!=="undefined"&&SEA&&SEA.talent===this&&SEA.restAt&&SEA.restAt[t]===w-1)?REST_HZ:1;
       const IJ=injTune25();
-      if(r.r()<INJ_HAZARD*K*rest*IJ.hz*(typeof deployHazard==="function"?deployHazard(t):1)*(typeof sportInjMul==="function"&&typeof SEA!=="undefined"&&SEA&&SEA.talent===this?sportInjMul(t,w):1)){   // soccer (engine 26): a club whose starters were short of condition   // hockey: riding your top players gets more of them hurt
+      if(q.r()<injHaz(this,t,w,rest)){   // soccer (engine 26): a club whose starters were short of condition   // hockey: riding your top players gets more of them hurt
         if(this.roster){
           // pick a starter, weighted toward the positions that take hits
-          let idx=pickInjuredPos(r); if(typeof sportInjSlot==="function")idx=sportInjSlot(this.roster[t],t,idx,w);   // round 117 (soccer, engine 30): which of the unit's starters, by hash (no die)
+          let idx=pickInjuredPos(q); if(typeof sportInjSlot==="function")idx=sportInjSlot(this.roster[t],t,idx,w);   // round 117 (soccer, engine 30): which of the unit's starters, by hash (no die)
           const pl=this.roster[t][idx];
           if(!this.inj[t].some(e=>e.idx===idx)){
-            const sev=r.r();
-            const wk=Math.max(1,Math.round((sev<0.12?14:r.pick([1,2,2,3,4,5,6]))/K));
-            const m=Math.max(-IJ.cap,injuryCost(this.roster[t],idx,this.inj[t])*r.range(IJ.mul[0],IJ.mul[1]));   // round 119: who's hurt already (pro football four deep reads it; the others ignore it)
+            const sev=q.r();
+            const wk=Math.max(1,Math.round((sev<0.12?14:q.pick([1,2,2,3,4,5,6]))/K));
+            const m=Math.max(-IJ.cap,injuryCost(this.roster[t],idx,this.inj[t])*q.range(IJ.mul[0],IJ.mul[1]));   // round 119: who's hurt already (pro football four deep reads it; the others ignore it)
             this.inj[t].push({m:m,w:wk,k:pl.p,idx:idx,who:pl.n,rating:pl.r});
             this.log[t].push({wk:w,kind:"injury",what:pl.p,who:pl.n,
                               mag:Math.round(m),weeks:wk});

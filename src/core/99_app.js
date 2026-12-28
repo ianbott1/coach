@@ -295,7 +295,7 @@ function liveTick(){
     const h=d.sh!==undefined?d.sh:d.h, a=d.sa!==undefined?d.sa:d.a; if(h!==undefined&&a!==undefined)live.tailShow={h:h,a:a};
     render(); if(!live.paused)live.timer=setTimeout(liveTick,liveGap()); return }
   if(live&&live.grading){ { const pm=typeof m3PfPlay==="function"?m3PfPlay():0; if(pm){ if(live.timer)clearTimeout(live.timer); live.timer=setTimeout(liveTick,mWait(pm)); return } }   /* the call of the night, once more (97_proof3d) */ live.grading=0; live.graded=1; live.done=true; GRADE.until=0; try{ finishLive() }finally{ GRADE.memo=null } return }
-  if(live&&live.finishing){ if(live.timer)clearTimeout(live.timer); if(live.hold&&typeof hlRelease==="function")hlRelease(true); { const cm=typeof m3Close==="function"?m3Close():0; if(cm){ render(); live.timer=setTimeout(liveTick,cm); return } } live.finishing=false; if(gradeSoon())return; live.done=true; finishLive(); return }
+  if(live&&live.finishing){ if(live.timer)clearTimeout(live.timer); if(live.hold&&typeof hlRelease==="function")hlRelease(true); { const im=typeof ijLast==="function"?ijLast():0; if(im){ render(); live.timer=setTimeout(liveTick,im); return } } { const cm=typeof m3Close==="function"?m3Close():0; if(cm){ render(); live.timer=setTimeout(liveTick,cm); return } } live.finishing=false; if(gradeSoon())return; live.done=true; finishLive(); return }
   /* round 174 (measured on the live pages: football's Pause let the play run on, and Play then went to the next drive and threw the
      rest of this one away): a clip stops where it is, and goes on from there */
   if(live&&live.hlStop&&!live.done){ live.hlStop=false; if(typeof HL!=="undefined"&&HL.cur&&!live.paused&&!live.ff){ if(live.timer)clearTimeout(live.timer); live.timer=setTimeout(liveTick,hlRest()+liveGap()); return } }
@@ -318,7 +318,7 @@ function liveTick(){
     return;
   }
   const W0=live.weigh||null; live.weigh=null;
-  if(!W0){ const bm=typeof m3Break==="function"?m3Break():0; if(bm){ render(); live.timer=setTimeout(liveTick,bm); return } }   /* the full match in 3D: a quarter, half or period that has just ended says so (97_ending3d) */
+  if(!W0){ const im=typeof ijTick==="function"?ijTick():0; if(im){ render(); live.timer=setTimeout(liveTick,im); return }   /* a man down (97_hurt) */ const bm=typeof m3Break==="function"?m3Break():0; if(bm){ render(); live.timer=setTimeout(liveTick,bm); return } }   /* the full match in 3D: a quarter, half or period that has just ended says so (97_ending3d) */
   let guard=0, fresh=null;
   while(guard++<(live.ff||live.back?4000:200)){
     const r=W0&&guard===1?W0.r:live.eng.next();
@@ -337,6 +337,7 @@ function liveTick(){
       // no highlights to play it (college basketball's court, Very Fast): the tail plays as stretches (round 78)
       if(!live.ff&&tail.length){ live.drives.length=k0; live.tailQ=tail.slice(); live.tailShow={h:live.lastH||0,a:live.lastA||0}; render();
         if(!live.paused)live.timer=setTimeout(liveTick,liveGap()); return }
+      { const im=typeof ijLast==="function"?ijLast():0; if(im){ live.finishing=true; render(); live.timer=setTimeout(liveTick,im); gradeWarm(); return } }   /* the man the week rules out went down in it (97_hurt) */
       { const cm=typeof m3Close==="function"?m3Close():0; if(cm){ live.finishing=true; render(); live.timer=setTimeout(liveTick,cm); gradeWarm(); return } }   /* the full match in 3D ends with the hands shaken and the score (97_ending3d) */
       if(gradeSoon())return; live.done=true; finishLive(); return }
     if(r.ask){
