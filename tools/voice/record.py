@@ -53,6 +53,7 @@ def lines(P):
         f=S+'l/'+hid(p['t'])+'.wav'
         if os.path.exists(f): continue
         t=p['t'].rstrip(',')
+        if t[1:2]==':': t=t[2:]   # whose line it is (R referee, A analyst, W host) is not said
         if t[-1] not in '.!?': t+='!' if p['e']>1 else '.'
         t=t[0].upper()+t[1:]; w=None; lim=0.5+0.11*len(t)
         for tr in range(5):
