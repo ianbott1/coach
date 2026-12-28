@@ -42,6 +42,25 @@ const POS=[
   {p:"CB",  w:0.07, drop:11, hz:0.08, fam:"cover", side:"back"},
   {p:"S",   w:0.05, drop:9,  hz:0.05, fam:"cover", side:"back"},
 ];
+/* ============ the line and the tight end (Muse M4, 28 December 2026; engine 60.7) ============
+   Ten kinds of man a club made nine starters on offence: no tight end, and one lineman's spot for five linemen. Thirteen now: the tight end, the guards and the
+   centre stand after the ten, so a saved position (p.i, a game log's) means what it always did. How many a career has goes by its ROSTERS, not by its engine
+   number: a club is thirteen wide once fbAdopt has made it so, and the table is set to match wherever a season is built (fbWide), so the two can never disagree.
+   Weights: the receivers' second spot and the tight end share what the second receiver had, the three line spots what the tackle had (the sums do not move, and
+   nor do the injuries'). "OG", because a bare G is hockey's goalie in the tables every sport shares. */
+const FB_LN_V=60.7, FB_ROWS=[
+  {p:"TE",  w:0.025,drop:9,  hz:0.04, fam:"rec",   side:"skill"},
+  {p:"OG",  w:0.040,drop:11, hz:0.05, fam:"line",  side:"line"},
+  {p:"C",   w:0.025,drop:11, hz:0.03, fam:"line",  side:"line"}];
+const FB_W10={WR2:[0.06,0.09],OT:[0.12,0.13]}, FB_W13={WR2:[0.035,0.05],OT:[0.055,0.05]};
+function fbWide(n){ const on=n>=13; if(on===(POS.length>10))return; if(on)FB_ROWS.forEach(r=>POS.push(r)); else POS.length=10;
+  POS.forEach(P=>{ const w=(on?FB_W13:FB_W10)[P.p]; if(w){ P.w=w[0]; P.hz=w[1] } }); if(typeof fbSlotsReset==="function")fbSlotsReset() }
+/* the core's two calls: a season about to be built from these rosters, and a career taking up an engine */
+function sportPosSet(u){ const R=u&&u.roster&&Object.values(u.roster)[0]; fbWide(R&&R.length>=52?13:10) }
+function sportOffence(i){ i%=POS.length; return i<5||i>9 }
+const fbTeI=()=>POS.length>10?10:BK(3);   /* the tight end's place: his own, or (before) the second receiver's backup */
+const FB_SHOW=[0,1,2,3,10,4,11,12,5,6,7,8,9]; function sportPosOrder(){ return POS.length>10?FB_SHOW:null }
+const fbLineP=p=>p==="OT"||p==="OG"||p==="C";
 function pickInjuredPos(rng){
   let x=rng.r(), acc=0;
   for(let i=0;i<POS.length;i++){acc+=POS[i].hz; if(x<acc)return i}
@@ -94,6 +113,7 @@ const STAT_KEYS={
   WR  :["rec","cyd","ctd"],
   WR2 :["rec","cyd","ctd"],
   OT  :["pan","ska"],
+  TE  :["rec","cyd","ctd"], OG  :["pan","ska"], C   :["pan","ska"],
   /* round 151: missed tackles (mt) join the defensive lines, APPENDED so a log written before 51 still reads at the
      same offsets (the log packs STAT_KEYS in order and reads gl[j+6+q] by index). Gated the way the running back's
      catches were in round 136, with a getter per position, so a season begun on 50 or below keeps its own layout. */
@@ -168,7 +188,9 @@ function gameStats(rng,pl,posIdx,forPts,oppPts,won){
     s.rec=Math.max(0,Math.round(R(3,9)*(0.8+q*0.22)*Math.max(0.35,tgt)));
     s.cyd=Math.max(0,Math.round(s.rec*(12.8+q*2.4+rng.gauss(0,2))));
     s.ctd=Math.max(0,Math.round(pass/7*share*R(0.8,1.6)));
-  } else if(pos==="OT"){
+  } else if(pos==="TE"){
+    s.rec=Math.max(0,Math.round(R(2,6)*(0.8+q*0.22))); s.cyd=Math.max(0,Math.round(s.rec*(10.6+q*1.8+rng.gauss(0,1.6)))); s.ctd=0;   /* the game's own catches replace it (teamLines44) */
+  } else if(fbLineP(pos)){
     s.pan=Math.max(0,Math.round((R(2,7)+q*2)*Lr(fbK(null,null,["rbk","dri","fns"]))));   // engine 44: pancakes and sacks allowed lean too
     s.ska=Math.max(0,Math.round((R(0,2.2)-q*0.6)/Lr(fbK(null,null,["pbk","anc","pst"]))));
   } else if(pos==="EDGE"){
@@ -319,7 +341,7 @@ function fbBenchLines(rng,c,L,X){
    The defence's and the line's lines are drawn as before (the panel doesn't show them). */
 const FB44_TGT=[0.27,0.22,0.20,0.15,0.16];   // first receiver, second, the tight-end spot (second receiver's backup), the slot (first's backup), the back
 function fbTgtLean(p){ return p?Math.max(0.5,1+(p.r-58)/22*0.25)*fbLean(p,fbK("hnd",["rte","hnd"],["rte","hnd","cth","rls"])):0 }
-function fbTgtMen(V){ return [V[2],V[3],V[BK(3)],V[BK(2)],V[1]] }
+function fbTgtMen(V){ return [V[2],V[3],V[fbTeI()],V[BK(2)],V[1]] }
 function teamLines44(rng,c){
   const R0=c.R, tm=c.tm, sea=c.sea, H0=sea&&sea.talent?new Set(sea.talent.active(tm).map(x=>x.idx)):new Set(), V=fbView(R0,H0).R;
   const home=c.side==="home", g={home:c.home,away:c.away,hp:home?c.pf:c.pa,ap:home?c.pa:c.pf}, me=home?"h":"a";
@@ -328,7 +350,7 @@ function teamLines44(rng,c){
   // who played: the starters (tonight's first fit men), the second back and the third and fourth receivers; once rested,
   // each spot's next men
   c.drives.forEach(d=>{ d.by=d.by||{}; const rs=d.rs===me;
-    if(d.home===home){ [0,1,2,3].forEach(i=>{ const p=rs?(kth(i,1)||slot[i]&&slot[i].pl):slot[i]&&slot[i].pl; if(p)d.by[i]=p.n }); [1,2,3].forEach(i=>{ const p=rs?kth(i,2):bkOf(i); if(p)d.by[BK(i)]=p.n }) }
+    if(d.home===home){ [0,1,2,3].forEach(i=>{ const p=rs?(kth(i,1)||slot[i]&&slot[i].pl):slot[i]&&slot[i].pl; if(p)d.by[i]=p.n }); [1,2,3].forEach(i=>{ const p=rs?kth(i,2):bkOf(i); if(p)d.by[BK(i)]=p.n }); if(POS.length>10){ const p=kth(10,rs?1:0)||kth(10,0); if(p)d.by[10]=p.n } }
     else { [7,8,9].forEach(i=>{ const p=rs?(kth(i,1)||slot[i]&&slot[i].pl):slot[i]&&slot[i].pl; if(p)d.by["d"+i]=p.n }); [8,9].forEach(i=>{ const p=rs?kth(i,2):bkOf(i); if(p)d.by["d"+BK(i)]=p.n }) } });
   const rows=typeof driveScript==="function"?driveScript(g,c.drives,[sea.roster[c.home],sea.roster[c.away]]):[];
   try{ if(typeof fbTacSimSet==="function")fbTacSimSet(typeof SEA!=="undefined"?SEA:null,c.tm) }catch(e){}   /* round 151 */
@@ -337,11 +359,11 @@ function teamLines44(rng,c){
   const ln=p=>{ if(!p)return null; const a=c.act.find(x=>x.pl===p); if(a)return L[a.i]; let e=X.get(p); if(!e){ const pos=posOf(p), o={}; (STAT_KEYS[pos]||[]).forEach(k=>o[k]=0); e={pl:p,pos:pos,line:o}; X.set(p,e) } return e.line };
   const byN=n=>n?R0.find(p=>p&&p.n===n)||null:null, inc=(o,k,v)=>{ if(o)o[k]=(o[k]||0)+(v==null?1:v) };
   const Q0=slot[0]&&L[0];
-  if(Q0){ Q0.ptd=0; Q0.int=0 } if(L[1])L[1].rtd=0; [2,3].forEach(i=>{ if(L[i])L[i].ctd=0 }); [7,8,9].forEach(i=>{ if(L[i]&&"ints" in L[i])L[i].ints=0 });
+  if(Q0){ Q0.ptd=0; Q0.int=0 } if(L[1])L[1].rtd=0; [2,3,10].forEach(i=>{ if(L[i])L[i].ctd=0 }); [7,8,9].forEach(i=>{ if(L[i]&&"ints" in L[i])L[i].ints=0 });
   const own=c.drives.filter(d=>d.home===home&&d.start!=null), played=own.length&&own.every(d=>Array.isArray(d.pn));
   if(played){
     // the plays, man by man: 0 run, 1 catch, 2 incomplete, 3 sack, 4 scramble, 5 touchdown pass, 6 touchdown run, 7 pick
-    const OFK=["cmp","att","pyd","car","ryd","rtd","rec","cyd"]; [0,1,2,3].forEach(i=>{ if(L[i])OFK.forEach(k=>{ if(k in L[i])L[i][k]=0 }) });
+    const OFK=["cmp","att","pyd","car","ryd","rtd","rec","cyd"]; [0,1,2,3,10].forEach(i=>{ if(L[i])OFK.forEach(k=>{ if(k in L[i])L[i][k]=0 }) });
     own.forEach(d=>d.pn.forEach(q=>{ const t=q[0], y=q[2]||0, Q=ln(q[3]!=null&&q[3]>=0?R0[q[3]]:null), M=ln(q[1]!=null&&q[1]>=0?R0[q[1]]:null);
       if(t===1||t===5){ inc(Q,"cmp"); inc(Q,"att"); inc(Q,"pyd",y); inc(M,"rec"); inc(M,"cyd",y); if(t===5){ inc(Q,"ptd"); inc(M,"ctd") } }
       else if(t===2)inc(Q,"att"); else if(t===7){ inc(Q,"att"); inc(Q,"int") }
@@ -485,11 +507,11 @@ function statLine(pos,s){
   const n=x=>(x==null?0:x).toLocaleString();   /* round 172: a man seated in another spot carries his OWN stats, so a column this line asks for may not be there. It threw on undefined and took the roster screen down with it. */
   if(pos==="QB")return `${n(s.pyd)} yds, ${s.ptd} TD, ${s.int} INT (${s.cmp}/${s.att})`+(s.rtd?`, ${s.rtd} rush TD`:"");
   if(pos==="RB")return `${n(s.ryd)} yds, ${s.rtd} TD (${s.car} car)`+(s.rec?`, ${s.rec} rec for ${n(s.cyd||0)}`:"");   // engine 44: his catches
-  if(pos==="WR"||pos==="WR2")return `${s.rec} rec, ${n(s.cyd)} yds, ${s.ctd} TD`;
+  if(pos==="WR"||pos==="WR2"||pos==="TE")return `${s.rec} rec, ${n(s.cyd)} yds, ${s.ctd} TD`;
   /* round 183 (Ian: "undefined pancakes, undefined sacks allowed"): a real man's past season has only what was written down for it (nobody counts a lineman's pancakes), so a figure
      that isn't there is left out, and a line with none says how often he played. Measured: 3,954 of college football's 9,414 past seasons and 544 of the pros' said "undefined" */
   const L=(...q)=>q.filter(x=>x[0]!=null).map(x=>`${x[0]} ${x[0]===1?x[1]:x[2]||x[1]}`).join(", ")||`${s.g} game${s.g===1?"":"s"}`;
-  if(pos==="OT")return L([s.pan,"pancake","pancakes"],[s.ska,"sack allowed","sacks allowed"]);   // "1 SACKS ALLOWED" (Instinct)
+  if(fbLineP(pos))return L([s.pan,"pancake","pancakes"],[s.ska,"sack allowed","sacks allowed"]);   // "1 SACKS ALLOWED" (Instinct)
   if(pos==="EDGE"||pos==="DT")return L([s.tkl,"tkl"],[s.sck,"sack","sacks"],[s.tfl,"TFL"]);
   if(pos==="LB")return L([s.tkl,"tkl"],[s.tfl,"TFL"],[s.pd,"PD"],[s.ints||null,"INT"]);
   return L([s.tkl,"tkl"],[s.ints,"INT"],[s.pd,"PD"]);
@@ -502,7 +524,8 @@ function statProd(pos,s){
   if(pos==="RB")  return s.ryd*0.062 + s.rtd*4.6 + (s.cyd||0)*0.05;   // engine 44: his catches (none before)
   if(pos==="WR")  return s.cyd*0.060 + s.ctd*4.6 + s.rec*0.32;
   if(pos==="WR2") return s.cyd*0.046 + s.ctd*3.4;
-  if(pos==="OT")  return s.pan*0.55 - s.ska*0.9;
+  if(pos==="TE")  return s.cyd*0.056 + s.ctd*4.4 + s.rec*0.30;
+  if(fbLineP(pos))return s.pan*0.55 - s.ska*0.9;
   if(pos==="EDGE")return s.sck*5.2 + s.tfl*1.9 + s.tkl*0.30;
   if(pos==="DT")  return s.sck*4.6 + s.tfl*1.7 + s.tkl*0.28;
   if(pos==="LB")  return s.tkl*0.55 + s.tfl*2.1 + s.pd*1.1 + (s.ints||0)*6;
@@ -518,7 +541,7 @@ const STAT_ABBR={cmp:"Cmp",att:"Att",pyd:"Pass Yds",ptd:"Pass TD",int:"Int",car:
 const LEADERS=[
   {l:"Passing yards",pos:["QB"],v:s=>s.pyd||0},{l:"Passing touchdowns",pos:["QB"],v:s=>s.ptd||0},
   {l:"Rushing yards",pos:["RB","QB"],v:s=>s.ryd||0},{l:"Rushing touchdowns",pos:["RB","QB"],v:s=>s.rtd||0},
-  {l:"Receiving yards",pos:["WR","WR2"],v:s=>s.cyd||0},{l:"Receptions",pos:["WR","WR2"],v:s=>s.rec||0},{l:"Receiving touchdowns",pos:["WR","WR2"],v:s=>s.ctd||0},
+  {l:"Receiving yards",pos:["WR","WR2","TE"],v:s=>s.cyd||0},{l:"Receptions",pos:["WR","WR2","TE"],v:s=>s.rec||0},{l:"Receiving touchdowns",pos:["WR","WR2","TE"],v:s=>s.ctd||0},
   {l:"Sacks",pos:["EDGE","DT","LB"],v:s=>s.sck||0,f:v=>v.toFixed(1).replace(/\.0$/,"")},{l:"Tackles",pos:["EDGE","DT","LB","CB","S"],v:s=>s.tkl||0},
   {l:"Interceptions",pos:["CB","S","LB"],v:s=>s.ints||0}];
 
@@ -534,7 +557,7 @@ const ATTRS={
     agl:"changes of direction",elu:"broken tackles: breakaways",sep:"open deep: breakaways",rte:"open on time: drives that keep going",bsc:"fewer fumbles",
     rbk:"short yardage: drives that keep going",rdf:"stops short yardage",pur:"gets to the ball carrier: stops breakaways",zcv:"reads the throw: fewer touchdowns allowed",bsk:"picks and break-ups"},
   band:{arm:"p",acc:"t",spd:"p",hnd:"t",blk:"t",str:"p",rsh:"t",cov:"m",tkl:"t",vis:"m",dac:"t",rel:"t",dcs:"m",acl:"p",agl:"p",elu:"t",sep:"t",rte:"t",bsc:"t",rbk:"t",rdf:"t",pur:"p",zcv:"m",bsk:"t"},
-  group:p=>p==="QB"?"QB":p==="RB"?"RB":/^WR/.test(p)?"WR":p==="OT"?"OL":/^(EDGE|DT)$/.test(p)?"DL":p==="LB"?"LB":"DB",
+  group:p=>p==="QB"?"QB":p==="RB"?"RB":/^WR/.test(p)?"WR":p==="TE"?"TE":p==="OT"||p==="OG"||p==="C"?"OL":/^(EDGE|DT)$/.test(p)?"DL":p==="LB"?"LB":"DB",
   w8:{QB:{arm:.3,acc:.4,vis:.2,spd:.1}, RB:{spd:.4,vis:.25,hnd:.15,blk:.1,str:.1}, WR:{spd:.4,hnd:.45,vis:.15},
      OL:{blk:.55,str:.35,vis:.1}, DL:{rsh:.5,str:.3,tkl:.15,spd:.05}, LB:{tkl:.4,cov:.2,vis:.2,rsh:.1,spd:.1}, DB:{cov:.5,spd:.3,tkl:.1,vis:.1}},
   lean:{},
@@ -560,11 +583,12 @@ const ATTRS={
   w44:{QB:{arm:.10,dac:.09,otr:.04,pac:.04,tou:.03, sac:.08,mac:.08,rel:.05,dcs:.07,poc:.05,cps:.03,ant:.04, vis:.08,awr:.05,ftw:.04,ldr:.03, spd:.03,agl:.03,acl:.02,elu:.02},
      RB:{spd:.09,acl:.07,agl:.07,elu:.09,jkm:.03,spn:.02,stm:.03, vis:.12,pat:.06,awr:.04,ctb:.03, hnd:.06,bsc:.05,rte:.04, pbk:.06,pkp:.04, str:.03,brk:.03,stf:.02,bal:.02},
      WR:{spd:.10,acl:.07,agl:.05,sep:.08,rls:.04,elu:.03,jkm:.02,stm:.01, hnd:.10,rte:.09,drt:.05,cth:.06,cct:.05,jmp:.03,bsc:.03,bdy:.04, vis:.06,awr:.05,ftw:.04},
+     TE:{spd:.05,acl:.04,agl:.03,sep:.05,rls:.03,stm:.01, hnd:.10,rte:.08,cth:.09,cct:.05,jmp:.03,bsc:.03,bdy:.03, pbk:.07,rbk:.10,dri:.04,str:.07, vis:.04,awr:.04,ftw:.02},   /* he catches and he blocks */
      OL:{pbk:.15,hnt:.09,anc:.09,pst:.07,pkp:.05,lat:.05,rcv:.05, rbk:.09,str:.07,dri:.05,pul:.04,rch:.03,lbk:.03,cmb:.02,bal:.01,fns:.01, awr:.04,ftw:.04,vis:.02},
      DL:{rsh:.11,bul:.08,fin:.08,hus:.06,fst:.07,bnd:.05,pmv:.03,mtr:.02, str:.08,rdf:.08,hpt:.05,gap:.04, awr:.05, tkl:.06,shd:.05,pur:.02,hit:.02, spd:.02,acl:.02,agl:.01},
      LB:{tkl:.13,pur:.09,hit:.05,shd:.08,fil:.05, zcv:.08,mcv:.05,bsk:.04,cls:.03, prc:.08,awr:.06,ldr:.03,ins:.03, blz:.05,rsh:.03,mtr:.02, spd:.04,acl:.03,agl:.02,stm:.01},
      DB:{mcv:.13,zcv:.10,prs:.06,bsk:.07,cls:.05,rrc:.04,trn:.03,rge:.02, spd:.13,acl:.07,agl:.07,stm:.03, tkl:.04,pur:.02,hit:.02,fil:.02, awr:.03,ftw:.03,prc:.02,ins:.02}},
-  train44:{"Passing game":{groups:["QB","WR"],keys:["sac","mac","dac","arm","poc","dcs","rte","hnd","sep","cth","spd"]}, "Run game":{groups:["RB","OL"],keys:["vis","elu","spd","brk","bsc","pbk","rbk","anc","dri","str"]},
+  train44:{"Passing game":{groups:["QB","WR","TE"],keys:["sac","mac","dac","arm","poc","dcs","rte","hnd","sep","cth","spd"]}, "Run game":{groups:["RB","OL"],keys:["vis","elu","spd","brk","bsc","pbk","rbk","anc","dri","str"]},
          "Front seven":{groups:["DL","LB"],keys:["rsh","bul","fin","shd","rdf","tkl","pur","zcv","prc","spd"]}, "Secondary":{groups:["DB"],keys:["mcv","zcv","prs","bsk","cls","spd","tkl","awr"]}}
 };// engine 44 careers carry about 20 a group (w44), engine 43 the 24 (w43), older ones their ten exactly
 /* round 136 (engine 44): the new attributes' names, what each does, band and role (older engines never carry them) */
@@ -598,7 +622,8 @@ Object.assign(ATTRS.role,{sac:"Rhythm passer",mac:"Precision passer",otr:"Playma
   hnt:"Technician",anc:"Anchor",pst:"Pass protector",lat:"Mirror blocker",rcv:"Technician",pul:"Puller",rch:"Zone blocker",dri:"Road grader",lbk:"Zone blocker",cmb:"Road grader",fns:"Mauler",
   bul:"Bull rusher",fin:"Finesse rusher",hus:"Technician",fst:"Speed rusher",bnd:"Edge bender",pmv:"Pass rush artist",mtr:"High motor",hpt:"Run stuffer",gap:"Gap plugger",shd:"Block shedder",
   hit:"Big hitter",fil:"Downhill defender",mcv:"Lockdown corner",cls:"Closer",prc:"Instinctive",ins:"Instinctive",blz:"Blitzer",prs:"Press corner",rrc:"Route reader",trn:"Smooth cover man",rge:"Deep safety"});
-["QB","RB","WR","OL","DL","LB","DB"].forEach(g=>Object.assign(ATTRS.roleBy[g]=ATTRS.roleBy[g]||{},{QB:{ldr:"Field general",awr:"Field general",elu:"Scrambler",otr:"Scrambler"},RB:{awr:"Third-down back",rte:"Third-down back"},
+["QB","RB","WR","TE","OL","DL","LB","DB"].forEach(g=>Object.assign(ATTRS.roleBy[g]=ATTRS.roleBy[g]||{},{QB:{ldr:"Field general",awr:"Field general",elu:"Scrambler",otr:"Scrambler"},RB:{awr:"Third-down back",rte:"Third-down back"},
+  TE:{hnd:"Safety valve",cth:"Safety valve",rbk:"Blocking tight end",pbk:"Blocking tight end",dri:"Blocking tight end",str:"Blocking tight end",spd:"Seam threat",acl:"Seam threat",sep:"Seam threat",rte:"Route runner",awr:"Complete tight end",vis:"Complete tight end",ftw:"Complete tight end"},
   WR:{awr:"Route runner",ftw:"Route runner",elu:"Run-after-catch threat",jkm:"Run-after-catch threat"},OL:{awr:"Technician",ftw:"Technician",str:"Mauler"},DL:{awr:"Run stuffer",shd:"Run stuffer",tkl:"Run stuffer",acl:"Speed rusher"},
   LB:{prc:"Field general",ldr:"Field general",mcv:"Coverage backer",cls:"Coverage backer",fil:"Downhill backer",shd:"Thumper",hit:"Thumper"},DB:{fil:"Box safety",hit:"Enforcer",tkl:"Enforcer",pur:"Enforcer",zcv:"Zone defender",rge:"Deep safety",awr:"Instinctive"}}[g]));
 function fbV43(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=43 }

@@ -89,7 +89,7 @@ function driveScript(g,drives,rosters){
       if(fbDeep(R)){ keys.forEach(i=>{ const j=fbOn(R,i,hurt,k0)!=null?fbOn(R,i,hurt,k0):fbOn(R,i,hurt,0); if(j!=null)o[pre+i]=R[j].n }); bks.forEach(b=>{ const j=fbOn(R,b%POS.length,hurt,1+k0); if(j!=null)o[pre+b]=R[j].n }); return }   // round 119 (engine 32): four deep, the first fit man in the starter's role, the next in the backup's
       const act=new Set(POS.map((P,i)=>hurt.has(i)?R[BK(i)]:R[i]).filter(Boolean));
       keys.forEach(i=>{ const p=hurt.has(i)?R[BK(i)]:R[i]; if(p)o[pre+i]=p.n }); bks.forEach(i=>{ const p=R[i]; if(p&&!act.has(p)&&!(v26&&hurt.has(i)))o[pre+i]=p.n }) };
-    side(d.home?g.home:g.away,d.home?RH:RA,[0,1,2,3],v26?[BK(1),BK(2),BK(3)]:[BK(2),BK(3)],"");
+    side(d.home?g.home:g.away,d.home?RH:RA,POS.length>10?[0,1,2,3,10]:[0,1,2,3],v26?[BK(1),BK(2),BK(3)]:[BK(2),BK(3)],"");
     side(d.home?g.away:g.home,d.home?RA:RH,[7,8,9],[BK(8),BK(9)],"d");
     return o };
   const v26=typeof ENGINE_V!=="undefined"&&ENGINE_V>=26;
@@ -110,8 +110,8 @@ function driveScript(g,drives,rosters){
       const v14=typeof ENGINE_V!=="undefined"&&ENGINE_V>=14, pl=i=>v14?pOf(off,d,i):null;
       const lq=v14?fbLean(pl(0),fbK("arm",["arm","dac"])):1, lr=v14?fbLean(pl(1),fbK(["spd","str"],["elu","str"])):1, pp=0.56*lq/(0.56*lq+0.44*lr);
       if(tl?tl[0]==="pass":rng.r()<pp){ const u=rng.r(), v4=!(typeof ENGINE_V!=="undefined"&&ENGINE_V<4);
-        let ri; if(!v14)ri=!v4?(u<0.62?2:3):u<0.42?2:u<0.68?3:u<0.86?BK(2):BK(3);
-        else { const I=[2,3,BK(2),BK(3)], W=(v26?[0.31,0.24,0.24,0.21]:[0.42,0.26,0.18,0.14]).map((w,j)=>w*fbLean(pl(I[j]),fbK(["hnd","spd"],["sep","rte","hnd"]))*(v26&&I[j]>=POS.length&&d.by&&!d.by[I[j]]?0:1)), T=W.reduce((a,b)=>a+b,0); let x=u*T, j=0; while(j<3&&x>=W[j]){ x-=W[j]; j++ } ri=I[j] }
+        let ri; if(!v14)ri=!v4?(u<0.62?2:3):u<0.42?2:u<0.68?3:u<0.86?BK(2):fbTeI();
+        else { const I=[2,3,BK(2),fbTeI()], W=(v26?[0.31,0.24,0.24,0.21]:[0.42,0.26,0.18,0.14]).map((w,j)=>w*fbLean(pl(I[j]),fbK(["hnd","spd"],["sep","rte","hnd"]))*(v26&&I[j]>=POS.length&&d.by&&!d.by[I[j]]?0:1)), T=W.reduce((a,b)=>a+b,0); let x=u*T, j=0; while(j<3&&x>=W[j]){ x-=W[j]; j++ } ri=I[j] }
         who={k:"pass",i:ri,y:y}; text=`${nm(0)} ${y}-yd TD pass to ${nm(ri)}` }   // round 74: the backups catch some (a tight end, the slot): one receiver caught 30 in a season
       else if(tl?tl[1]!=="q":rng.r()<0.8){ const ri=v26&&d.by&&d.by[BK(1)]&&(((d.n||0)*0.7548776662+(di%7)*0.5698402910)%1)<0.3?BK(1):1;   // engine 26: the second back gets some (no draw)
         who={k:"run",i:ri,y:y}; text=`${nm(ri)} ${y}-yd TD run`; miss=fbMissedTackle(d,def) }

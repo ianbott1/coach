@@ -161,7 +161,7 @@ function mtAnswer(id){ if(!mtOn())return false; const M=S.off.meet, k=MT_K[M.at]
 function mtSkip(all){ if(!mtOn())return false; const M=S.off.meet; if(all)M.done=1; else { M.at++; mtSettle() } return true }
 
 /* ---- the screen ---- */
-function mtSide(i){ const K=SPORT.id, p=POS[i%POS.length].p; return K==="football"?(i%POS.length<5?"oc":"dc"):K==="baseball"?(isPitcher(p)?"dc":"oc"):/^(GK|G|D|D2|CB|FB|C|PF)$/.test(p)&&!(K==="hockey"&&p==="C")?"dc":"oc" }
+function mtSide(i){ const K=SPORT.id, p=POS[i%POS.length].p; return K==="football"?(sportOffence(i)?"oc":"dc"):K==="baseball"?(isPitcher(p)?"dc":"oc"):/^(GK|G|D|D2|CB|FB|C|PF)$/.test(p)&&!(K==="hockey"&&p==="C")?"dc":"oc" }
 /* the assistant who works with him; the other one where that job is open this summer */
 function mtAide(i){ const s=mtSide(i), open=S.off.staff||{}; for(const d of [s,s==="oc"?"dc":"oc"]){ const c=!open[d]&&stfOf(S.myTeam,d); if(c&&!c.interim)return {c:c,side:d} } return null }
 /* who he is: where from, how old, how good, his season, and how long he has been here */

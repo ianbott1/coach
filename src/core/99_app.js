@@ -1239,6 +1239,7 @@ function newDynasty(team,seed,coachName,roster){
   NAT_ENG=u.engV; distinctLeague(u); distinctNewcomers(u,new Set()); NAT_ENG=0;   // college: one first name and one surname a roster (core 21_names); round 115: names by origin on the career's engine
   u.schedV=4;                                            // a schedule drawn the same way every time (schedOrder); 3: round 71's spreads; 4: round 79, no back-to-back sets (baseball)
   u.engV=ENGINE_NOW;                                     // round 71: new careers on the current engine
+  if(typeof sportAdopt==="function")sportAdopt(u);
   atEngine(u.engV,()=>attrSync(u));                      // round 87: every player's attributes (core 93_attrs); round 130: on the career's engine (soccer's engine 43 carries its own set)
   S.uStart=snap(u); S.origProgram=snap(u.program);
   S.seasonSeed=(seed*2654435761)>>>0 % 2147483647;
@@ -1983,6 +1984,7 @@ function endSeason(rng,choices,act,seasonTeam){
   distinctLeague(U); distinctNewcomers(U,known);   // college: the summer's unmet newcomers take names free on their roster
   U.schedV=4;                                            // (schedOrder; 3: round 71; 4: round 79)
   U.engV=ENGINE_NOW;                                     // a new season on the current engine (round 71)
+  if(typeof sportAdopt==="function")sportAdopt(U);      // football's line and tight end: after the summer's choices, which are kept by the old places
   delete S.schedLock;                                    // a new season draws its own, the same way every time
   attrSync(U,trainFocus(),true);                              // round 87: the summer's change, spread across each player's attributes
   // a promotion or a firing belongs to its season: kept by step, last season's were replayed into this one on every
@@ -3027,7 +3029,7 @@ function rosterView(){
   if(_xi)h+=_xi;
   h+=`<div class="grouphead">${_xi?"Who is behind them":(typeof scDeep==="function"&&scDeep(R))?"First and second in each unit (the team sheet starts the formation's numbers from each)":(typeof hkDeep==="function"&&hkDeep(R))||(typeof bbDeep==="function"&&bbDeep(R))?"First and second at each spot":(LEAGUE.text&&LEAGUE.text.depthHead)||"First team and backups"}${_xi?"":` &middot; starters average ${avg}`}</div>`;   // round 115: hockey's full squad (the rest below)
   if(typeof attrShapeHTML==="function")h+=attrShapeHTML(my);   // round 87: the team's shape
-  h+=POS.map((P,i)=>{
+  h+=((typeof sportPosOrder==="function"&&sportPosOrder())||POS.map((_,i)=>i)).map(i=>{ const P=POS[i];
     const s=R[i], b=R[BK(i)], inj=hurt[i];
     const feat=S.featured===i;
     const tag=p=>`${typeof attrRole==="function"&&attrRole(p)?`<span class="roletag" style="color:var(--vote)">${esc(attrRole(p))}</span> &middot; `:""}${classTag(p.c)}${p.pot>p.r?" &middot; ceiling "+p.pot:" &middot; at ceiling"}${SEA.ppl&&p.mo!=null?` &middot; <span class="motag ${moTone(p.mo)}">${moWord(p.mo)}</span>`:""}`;   // round 111: his morale

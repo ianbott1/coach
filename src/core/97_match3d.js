@@ -501,7 +501,7 @@ const M3_LEG={soccer:[5.6,7,["pac"],["pac"],["agi","pac"]],football:[5.8,7.4,["s
 /* football: how fast each position can go, meters a second (26 December 2026: defenders were drawn at 25 to 30 miles an hour). The best a man reaches in a game, the upper quarter of each position, 768 NFL games of
    2018 to 2020 (Sanchez and others, Applied Sciences 2023, 13(16) 9278; docs/REAL-MOVEMENT-DATA.md). A Speed rating is given within a position, so it moves him about his own position's figure and no farther than the
    fastest man ever timed. The edge men are ours, between the linemen's figure and the linebackers' */
-const M3_POSV={CB:9.17,S:9.17,WR:9.03,TE:8.86,LB:8.64,RB:8.28,QB:7.92,EDGE:7.9,DT:7.19,OT:6.25,K:8.2}, M3_FBMAX=10.4;
+const M3_POSV={CB:9.17,S:9.17,WR:9.03,TE:8.86,LB:8.64,RB:8.28,QB:7.92,EDGE:7.9,DT:7.19,OT:6.25,OG:6.15,C:6.25,K:8.2}, M3_FBMAX=10.4;
 const m3PosV=(pos,r)=>Math.min(M3_FBMAX,(M3_POSV[String(pos||"").replace(/\d+$/,"")]||8.6)*(0.94+0.16*r));
 const M3_SEE=0.46;   /* how far ahead he sees where he is wanted */
 function m3Stride(S0,K,C,upto){ const G=M3_LEG[K]; if(!G||K==="baseball"&&M3.oldK)return; const H=M3.sd||(M3.sd=new Map()), sc=C.men||1;

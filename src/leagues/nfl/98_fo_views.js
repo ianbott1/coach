@@ -7,7 +7,7 @@
 function foPlannedSal(P,i){ const a=P.asks&&P.asks[i]; if(!a)return 0; const R=U.roster[S.myTeam], p=R[i];
   return foContract(a.sal,a.yrs,p?p.r:60,(P.deal&&P.deal[i])||"ask",U.year+1).sal }
 /* where the cap goes: the twenty you track, the rest of the roster, dead money */
-function foCapNote(pay){ const my=S.myTeam, dead=foDeadNext(U,my), R=U.roster[my], DL=foDepthOf(R), n=fbDeepRoster(R)?"forty":"twenty";   // engine 32: forty tracked
+function foCapNote(pay){ const my=S.myTeam, dead=foDeadNext(U,my), R=U.roster[my], DL=foDepthOf(R), n=fbDeepRoster(R)?(R.length>=52?"fifty-two":"forty"):"twenty";   // engine 32: forty tracked
   return `<div class="note">The ${U.year+1} cap is $${FO_CAP}M. Your ${n} main players take $${(pay-DL).toFixed(1)}M of it; the rest of the
     53 and the practice squad about $${DL}M${dead>0?`; dead money from players you've let go $${dead.toFixed(1)}M`:""}. About $${nflRookieRoom()}M goes to
     the draft class, on the rookie scale by where you pick.</div>`+foSpecLine(my) }

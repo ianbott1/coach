@@ -548,6 +548,7 @@ const CARRY=0.45,CHURN_SD=95,RECRUIT=0.16,PROG_NOISE=22,
    finished season's), so a weight gated on the engine (soccer's keeper, posW) is read on the engine the season will play */
 function atEngine(v,fn){ const e=ENGINE_V; ENGINE_V=v||e; try{ return fn() }finally{ ENGINE_V=e } }
 function newUniverse(seed){
+  if(typeof sportPosSet==="function")sportPosSet(null);   /* made ten wide; taken up after (sportAdopt) */
   const rng=new RNG(seed);
   const u={seed:seed,year:2026,program:{},perceived:{},trueBase:{},
            tenure:{},bad:{},history:[],rng:seed,engV:ENGINE_NOW};   // round 71: on the current engine

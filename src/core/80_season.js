@@ -46,6 +46,7 @@ class Season{
     Object.defineProperty(this.talent,"_y",{value:this.year,writable:true,enumerable:false});   // round 119 (pro football, engine 32): the backups' knocks are keyed by the season (football 11_deep)
     this.poll=new LEAGUE.Ranking(Object.assign({},u.perceived));
     SCHED_V=u.schedV||1;                    // see schedOrder
+    if(typeof sportPosSet==="function")sportPosSet(u);   /* football: thirteen kinds of man or ten, by the rosters (28 December 2026) */
     ENGINE_V=u.engV||1;                     // round 71 (core 20_engine)
     Object.defineProperty(this,"_styles",{value:typeof styleTable==="function"?styleTable(this):null,writable:true,enumerable:false});
     /* round 151: every computer club's tactical axes for this season, from the squad it starts with, held off the

@@ -93,7 +93,7 @@ function developRoster(u,t,rng,focus,devMod,bud,featured,staff,board){
       // development: biggest jumps early, capped by potential, nudged by coaching
       const base=[6.2,4.0,2.2][pl.c];
       const feat=(featured!==undefined&&featured!==null&&featured===i)?3.8:0;
-      const side=(i%POS.length)<5 ? (staff?staff.oc:0) : (staff?staff.dc:0);
+      const side=sportOffence(i) ? (staff?staff.oc:0) : (staff?staff.dc:0);
       let g=rng.gauss(base+coach.q*0.035+devMod+(pl.up||0)+feat+(side||0)+(typeof moraleDev==="function"?moraleDev(pl):0),3.0);   // round 111: a happy, professional player grows a touch faster
       pl.r=Math.round(Math.max(30,Math.min(pl.pot,pl.r+g)));
       pl.peak=Math.max(pl.peak||0,pl.r);
@@ -171,9 +171,9 @@ const RECRUIT_FOCUS={
   balanced:{l:"Best available", d:"Take the best player on the board at every spot.",
             pos:null, r:0, pot:0},
   trenches:{l:"Win the trenches", d:"Load up on the lines, at the cost of the skill spots. Sturdier teams.",
-            pos:["OT","EDGE","DT"], r:8, off:-5, pot:0},
+            pos:["OT","OG","C","EDGE","DT"], r:8, off:-5, pot:0},
   skill:   {l:"Skill players",   d:"Quarterbacks and playmakers, at the cost of the lines. Explosive, and streakier.",
-            pos:["QB","RB","WR","WR2"], r:5, off:-5, pot:0},
+            pos:["QB","RB","WR","WR2","TE"], r:5, off:-5, pot:0},
   upside:  {l:"Chase upside",    d:"Raw prospects with ceilings. Weaker next year, dangerous in three or four.",
             pos:null, r:-7, pot:14, dev:3.4}
 };
@@ -345,7 +345,7 @@ LEAGUE.market={
   // what the open market pays a year: a starter at a contender about $1M, the best quarterbacks $3-5M (ESPN, Jan 2026),
   // the lines $1M and more; a Group of Six starter tens of thousands
   v0:1.2, r0:82, k:9.5, floor:0.02,
-  pos:{QB:2.2,OT:1.25,EDGE:1.25,DT:1.1,WR:1.0,CB:1.0,WR2:0.8,RB:0.75,LB:0.75,S:0.7},
+  pos:{QB:2.2,OT:1.25,OG:0.85,C:0.8,TE:0.8,EDGE:1.25,DT:1.1,WR:1.0,CB:1.0,WR2:0.8,RB:0.75,LB:0.75,S:0.7},
   rosterLimit:105, window:"Jan 4-13", maxIn:8, posPush:{QB:0.3}, draft:"NFL draft",
   /* round 137 (engine 45): what a paid man's pull up a level still counts for. Round 120's third left the Group of Six
      keeping about half its all-conference players where the real sport kept 29.5%. Measured at 6 careers x 6 seasons,

@@ -6,6 +6,7 @@ ATTRS.arch={
       {l:"Third-down back",k:["hnd","rte","pkp"]},{l:"Workhorse",k:["stm","bsc","bal"]}],
   WR:[{l:"Deep threat",k:["spd","drt","sep"]},{l:"Possession receiver",k:["hnd","cth","rte"]},{l:"Route technician",k:["rte","rls","ftw"]},{l:"Jump-ball receiver",k:["cct","jmp","bdy"]},
       {l:"Slot receiver",k:["acl","agl","cth"]},{l:"Yards after the catch",k:["elu","jkm","acl"]}],
+  TE:[{l:"Seam threat",k:["spd","sep","acl"]},{l:"Safety valve",k:["hnd","cth","rte"]},{l:"Blocking tight end",k:["rbk","pbk","str","dri"]},{l:"Red zone target",k:["cct","jmp","bdy"]}],
   OL:[{l:"Pass protector",k:["pbk","anc","pst"]},{l:"Road grader",k:["rbk","dri","str"]},{l:"Technician",k:["hnt","ftw","awr"]},{l:"Puller",k:["pul","lbk","lat"]},
       {l:"Mauler",k:["str","dri","fns"]}],
   DL:[{l:"Speed rusher",k:["fst","bnd","fin"]},{l:"Power rusher",k:["bul","str","hus"]},{l:"Run stuffer",k:["rdf","hpt","gap"]},{l:"Pass rusher",k:["rsh","fin","pmv"]},

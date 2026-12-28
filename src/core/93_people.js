@@ -147,7 +147,7 @@ function milestoneNews(my){
    in that range. Nothing is drawn from the game's dice. Round 107: the number is kept with the man (p.sh). */
 const SHIRT_RANGE={
   soccer:{GK:{l:[1,13,31]},CB:{l:[5,4,6,15,23]},FB:{l:[2,3,12,22,24]},CM:{l:[8,14,16,25,26]},W:{l:[7,11,17,19,21]},ST:{l:[9,10,18,20,27]}},
-  football:{QB:[1,19],RB:[20,49],WR:[10,19,80,89],WR2:[10,19,80,89],OT:[50,79],EDGE:[90,99,50,59],DT:[90,99,60,79],LB:[40,59],CB:[20,49],S:[20,49]},
+  football:{QB:[1,19],RB:[20,49],WR:[10,19,80,89],WR2:[10,19,80,89],OT:[50,79],TE:[80,89,40,49],OG:[60,79],C:[50,79],EDGE:[90,99,50,59],DT:[90,99,60,79],LB:[40,59],CB:[20,49],S:[20,49]},
   hockey:{G:{l:[30,31,35,1,29,40,33]}}
 };
 const _SHIRT={};

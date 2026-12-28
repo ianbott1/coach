@@ -16,10 +16,12 @@ const SPORT={
   /* career milestones: [stat, words, the numbers that count]; college careers are four years */
   milestones:{QB:["pyd","passing yards",[10000,20000,30000,40000,50000,60000]], RB:["ryd","rushing yards",[2500,5000,7500,10000,12500,15000]],
     WR:["cyd","receiving yards",[2500,5000,7500,10000,12500]], WR2:["cyd","receiving yards",[2500,5000,7500,10000,12500]],
+    TE:["cyd","receiving yards",[2000,4000,6000,8000,10000]], OG:["pan","pancakes",[250,500,750,1000]], C:["pan","pancakes",[250,500,750,1000]],
     OT:["pan","pancakes",[250,500,750,1000]], EDGE:["sck","sacks",[25,50,75,100,125,150]], DT:["sck","sacks",[25,50,75,100]],
     LB:["tkl","tackles",[250,500,750,1000,1250,1500]], CB:["ints","interceptions",[10,20,30,40,50]], S:["ints","interceptions",[10,20,30,40,50]]},
   milestonesCollege:{QB:["pyd","passing yards",[5000,7500,10000,12500]], RB:["ryd","rushing yards",[2000,3000,4000,5000]],
     WR:["cyd","receiving yards",[2000,3000,4000]], WR2:["cyd","receiving yards",[2000,3000,4000]],
+    TE:["cyd","receiving yards",[1000,1500,2000,3000]], OG:["pan","pancakes",[200,300,400]], C:["pan","pancakes",[200,300,400]],
     OT:["pan","pancakes",[200,300,400]], EDGE:["sck","sacks",[20,30,40]], DT:["sck","sacks",[15,25]],
     LB:["tkl","tackles",[300,400,500]], CB:["ints","interceptions",[10,15,20]], S:["ints","interceptions",[10,15,20]]},
   featureMore:"gives a player the ball more",          // what featuring a player means in this sport
@@ -33,7 +35,7 @@ const SPORT={
     let v=0,txt="";
     if(P==="QB"&&L.pyd>=300){v=L.pyd+L.ptd*45;txt=`${L.pyd} yards and ${L.ptd} touchdown${L.ptd===1?"":"s"}`}
     else if(P==="RB"&&L.ryd>=150){v=L.ryd*1.5+L.rtd*45;txt=`${L.ryd} rushing yards and ${L.rtd} score${L.rtd===1?"":"s"}`}
-    else if((P==="WR"||P==="WR2")&&L.cyd>=140){v=L.cyd*1.6+L.ctd*45;
+    else if((P==="WR"||P==="WR2"||P==="TE")&&L.cyd>=140){v=L.cyd*1.6+L.ctd*45;
       txt=`${L.rec} catch${L.rec===1?"":"es"} for ${L.cyd} yards`}
     else if(P==="EDGE"&&L.sck>=2){v=L.sck*90;txt=`${L.sck} sack${L.sck===1?"":"s"}`}
     else if((P==="CB"||P==="S")&&L.ints>=2){v=L.ints*95;txt=`${L.ints} interception${L.ints===1?"":"s"}`}

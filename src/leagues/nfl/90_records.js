@@ -7,18 +7,18 @@ function nflCareerLine(a){
   const P=a.p, n=x=>(x||0).toLocaleString();
   if(P==="QB")   return `${n(c.pyd)} yds, ${c.ptd||0} TD, ${c.int||0} INT`;
   if(P==="RB")   return `${n(c.ryd)} rush yds, ${c.rtd||0} TD`;
-  if(P==="WR"||P==="WR2") return `${c.rec||0} catches, ${n(c.cyd)} yds, ${c.ctd||0} TD`;
+  if(P==="WR"||P==="WR2"||P==="TE") return `${c.rec||0} catches, ${n(c.cyd)} yds, ${c.ctd||0} TD`;
   if(P==="EDGE"||P==="DT") return `${c.sck||0} sacks, ${c.tkl||0} tackles`;
   if(P==="LB")   return `${c.tkl||0} tackles, ${c.tfl||0} for loss`;
   if(P==="CB"||P==="S") return `${c.ints||0} INT, ${c.pd||0} passes defended`;
-  if(P==="OT")   return `${c.ska||0} sack${(c.ska||0)===1?"":"s"} allowed in ${a.yrs} season${a.yrs===1?"":"s"}`;
+  if(fbLineP(P))   return `${c.ska||0} sack${(c.ska||0)===1?"":"s"} allowed in ${a.yrs} season${a.yrs===1?"":"s"}`;
   return `${a.yrs} season${a.yrs===1?"":"s"}`;
 }
 const NFL_LEADERS=[
   {k:"pyd",label:"Passing yards",pos:["QB"],re:/([\d,]+) yds,/},
   {k:"ptd",label:"Passing TD",pos:["QB"],re:/([\d,]+) TD/},
   {k:"ryd",label:"Rushing yards",pos:["RB"],re:/([\d,]+) rush yds/},
-  {k:"cyd",label:"Receiving yards",pos:["WR","WR2"],re:/catches, ([\d,]+) yds/},
+  {k:"cyd",label:"Receiving yards",pos:["WR","WR2","TE"],re:/catches, ([\d,]+) yds/},
   {k:"sck",label:"Sacks",pos:["EDGE","DT"],re:/([\d,]+) sacks/},
   {k:"ints",label:"Interceptions",pos:["CB","S"],re:/([\d,]+) INT/}
 ];

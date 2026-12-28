@@ -27,7 +27,7 @@ function fbDeepRoster(R){ return !!R&&R.length>=FB32_DEPTH*POS.length }
 function fbDeep(R){ return fbDeepOn()&&fbDeepRoster(R) }
 /* a new roster, or a summer's: build four deep (the engine the next season plays) */
 function fbDeepNext(){ return ENGINE_NOW>=fbVOf() }
-let FB32_SL=null;
+let FB32_SL=null; function fbSlotsReset(){ FB32_SL=null }
 function fbSlots(i){ if(!FB32_SL){ const P=POS.length; FB32_SL=POS.map((_,s)=>Object.freeze(Array.from({length:FB32_DEPTH},(_,k)=>s+k*P))) } return FB32_SL[i%POS.length] }
 /* the fit men at spot i, in the roster's order (slots); two deep, the starter and his backup */
 function fbFit(R,i,H){ const S=fbDeep(R)?fbSlots(i):[i%POS.length,BK(i%POS.length)]; return S.filter(j=>R&&R[j]&&!(H&&H.has(j))) }
@@ -130,6 +130,7 @@ const FB_XI_OFF=[[0,1,"QB"],[1,1,"RB"],[2,2,"WR"],[3,1,"WR"],[4,4,"OL"]];
 /* round 151: the second man at the receiver's own spot is the tight end, the man the clip already stands at
    slot 4. He is a roster man, so he carries a rating and the starters' average counts him. */
 const FB_XI_TE=[3,1,"TE",1];   /* the SECOND man at the receiver's spot: the one FB44_OF seats at clip slot 4 */
+const FB_XI_OFF13=[[0,1,"QB"],[1,1,"RB"],[2,2,"WR"],[3,1,"WR"],[10,1,"TE"],[4,2,"OT"],[11,2,"OG"],[12,1,"C"]];
 const FB_XI_DEF=[[5,2,"EDGE"],[6,2,"DT"],[7,3,"LB"],[8,2,"CB"],[9,2,"S"]];
 function fbXIFlat(t){
   try{
@@ -142,8 +143,8 @@ function fbXIFlat(t){
          SECOND man and not the starter over again (measured: both read slot 3, so one man stood in it twice) */
       let k=from||0, put=0;
       while(put<n&&k<F.length){ const x=F[k++]; if(x==null||!R[x]||seen.has(x))continue; seen.add(x); men.push({j:x,u:i,lab:lab}); put++ } });
-    take(FB_XI_OFF);
-    if(fbOff51On())take([FB_XI_TE]);
+    if(POS.length>10)take(FB_XI_OFF13); else { take(FB_XI_OFF);
+    if(fbOff51On())take([FB_XI_TE]); }
     /* round 151: the tight end and the centre, who are not on the roster grid (see FB_OFF51 above). They carry
        no slot, so they ride as `spec` and the roster screen draws them beside the nine. */
     const X=fbOff51(t);
@@ -154,6 +155,33 @@ function fbXIFlat(t){
     return {fm:`${nOff} on offence, ${nDef} on defence`, men:men, off:nOff, def:nDef};
   }catch(e){ return null } }
 /* what the core asks every sport: which slots start, or nothing if the sport cannot say */
+/* ============ thirteen wide: the summer a club gets its line and its tight end (28 December 2026) ============
+   One way in for everyone: a new career is made ten wide and comes through here as an old one does at its summer (core 99_app), so its choices, kept by the old places, are done with
+   before a place moves. Everybody he had is still there. The tight end is the man who has stood at tight end since engine 51, the second receiver's backup; the men behind him move
+   up. The centre is the one the screens have named since then. The rest of the new men are drawn about the club's own line, from their own dice (a hash), so no draw of the summer moves. */
+const FB_LN_PAY={TE:0.6,OG:0.66,C:0.6};
+function fbAdopt(u){ const T=Object.keys(u.roster); if(!(u.engV>=FB_LN_V)||POS.length>10||!T.length)return false; const old={}, nfl=LEAGUE.id==="nfl";
+  T.forEach(t=>{ const R=u.roster[t]; if(!R||R.length!==40)return; const N=new Array(52).fill(null), rg=new RNG(strHash("line13|"+u.seed+"|"+u.year+"|"+t)>>>0), cen=fbOff51Named(u,t);
+    for(let j=0;j<40;j++)N[j%10+13*Math.floor(j/10)]=R[j];
+    const wr2=[0,1,2,3].map(k=>R[3+10*k]), te=wr2[1], ot=[0,1,2,3].map(k=>R[4+10*k]&&R[4+10*k].r||55), have=new Set(R.filter(Boolean).map(p=>String(p.n).split(" ").slice(-1)[0]));
+    const mk=(i,r,k,nm)=>{ const P=FB_ROWS[i-10].p, a=nfl?(k===0?25+rg.int(6):k===1?23+rg.int(8):22+rg.int(4)):(k===0?2+rg.int(2):k===1?1+rg.int(2):rg.int(2)); r=Math.round(Math.max(nfl?42:32,Math.min(nfl?90:94,r)));
+      const room=nfl?(a<=23?rg.gauss(8,3):a<=25?rg.gauss(4,2.5):a<=27?rg.gauss(1.5,1):0):rg.gauss(10-a*2.5,4); let n=nm||playerName(rg), q=0; while(!nm&&have.has(n.split(" ").slice(-1)[0])&&q++<30)n=playerName(rg); have.add(n.split(" ").slice(-1)[0]);
+      const o={n:n,p:P,i:i,c:a,r:r,pot:Math.round(Math.max(r,Math.min(99,r+Math.max(0,room)))),hz:0,prod:0,st:0}; if(nfl){ o.age=a; o.k=fbLnDeal(u,o) } return o };
+    const lift=[1,-6,-11,-16], put=(i,L)=>L.sort((a,b)=>b.r-a.r).forEach((p,k)=>{ N[i+13*k]=p });
+    const mean=(ot[0]+ot[1])/2;
+    put(11,[0,1,2,3].map(k=>mk(11,k===1?Math.min(mean-3,mean+rg.gauss(-3,3)):mean+lift[k]+rg.gauss(-1,3),k)));
+    put(12,[0,1,2,3].map(k=>mk(12,mean+lift[k]+rg.gauss(-1,3),k,k===0?cen:null)));
+    const L=[]; if(te){ te.p="TE"; te.i=10; delete te.at; delete te.ar; L.push(te) } const top=te?te.r:mean-4; while(L.length<4){ const k=L.length; L.push(mk(10,top-[0,5,9,13][k]+rg.gauss(0,2),k)) } N[10]=L[0]; L.slice(1).sort((a,b)=>b.r-a.r).forEach((p,k)=>{ p.r=Math.min(p.r,L[0].r); N[10+13*(k+1)]=p });
+    N[3]=wr2[0]; N[16]=wr2[2]; N[29]=wr2[3]; const lo=wr2[3]||wr2[2]||wr2[0], w=mk(10,(lo?lo.r:50)-2+rg.gauss(0,2),3); w.p="WR2"; w.i=3; if(nfl)w.k=fbLnDeal(u,w); N[42]=w;
+    old[t]=N });
+  if(Object.keys(old).length!==T.length)return false;   /* every club, or none: half a league thirteen wide is the fault this guards against */
+  T.forEach(t=>{ u.roster[t]=old[t] }); fbWide(13); return true }
+const sportAdopt=fbAdopt;
+/* pay: what the league gives his spot, most of the way there (an extra dozen men came out of the money the club kept for the men the screen didn't track: FO_DEPTH52) */
+function fbLnDeal(u,p){ if(!foNew(u)){ return {sal:Math.max(0.9,Math.round(nflAsk(p.r,p.p,p.age)*FB_LN_PAY.OG*10)/10),yrs:1+(strHash(p.n)%3)} }
+  const a=nflAsk(p.r,p.p,p.age), k=p.r>=58?foContract(Math.max(FO_MIN,Math.round(a*(FB_LN_PAY[p.p]||0.5)*10)/10),1+(strHash(p.n)%3),p.r,"ask",u.year):foMinDeal(u.year); return k }
+/* the centre the screens have named since engine 51, whatever the width (fbOff51 is only for ten) */
+function fbOff51Named(u,t){ try{ const yr=u.year||0, o=Math.abs(strHash("fboff51gen|"+t+"|C"))%FB_OFF51_GEN; return fbOff51Make(t,"C",Math.floor((yr+o)/FB_OFF51_GEN)).n }catch(e){ return null } }
 function sportXISlots(t){ return fbXIFlat(t) }
 
 /* ============ round 151 (engine 51): the tight end and the centre ============
@@ -192,6 +220,7 @@ function fbOff51On(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=51 }
    has one, and a career below 51, which has a TE in neither place, is unchanged. Returns null for every other man,
    and the core caller emits nothing for a null, so the six other sports' markup does not move. */
 function fbDepthPos(i,k){
+  if(POS.length>10)return null;
   if(!fbOff51On()||typeof FB_XI_TE==="undefined")return null;
   return (i===FB_XI_TE[0]&&k===FB_XI_TE[1])?FB_XI_TE[2]:null }
 const sportDepthPos=fbDepthPos;
@@ -207,6 +236,7 @@ function fbOff51Make(t,role,gen){
    is what round 136's defect (men on no roster) was about; storing him is not. */
 function fbOff51(t){
   try{
+    if(POS.length>10)return null;   /* thirteen wide the centre is on the roster */
     if(!fbOff51On())return null;
     const u=(typeof U!=="undefined")?U:null; if(!u||!t)return null;
     const yr=u.year||0;

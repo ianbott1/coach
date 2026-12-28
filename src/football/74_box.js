@@ -22,9 +22,9 @@ function sportBox(g){
 /* round 74: each side's passer, runner, receivers (and the receivers the roster doesn't carry, the tight ends and backs:
    the rest of the catches and yards; review round: named for who they are, not a row that reads like a missing man) and the defenders who made a play */
 /* ---- ratings out of 10 (23 December 2026, Ian): what his line was worth; rate10 (core 96) sets it against an ordinary game for his place ---- */
-function ratingRaw(x){ const s=x.s, p=x.pos, n=v=>v||0; if(p==="QB")return n(s.pyd)*0.04+n(s.ptd)*4-n(s.int)*3.5-(n(s.att)-n(s.cmp))*0.35+n(s.ryd)*0.06+n(s.rtd)*4; if(p==="RB")return n(s.ryd)*0.08-n(s.car)*0.12+n(s.rtd)*4+n(s.cyd)*0.06+n(s.rec)*0.2; if(p==="WR"||p==="WR2")return n(s.cyd)*0.07+n(s.rec)*0.35+n(s.ctd)*4;
-  if(p==="OT")return n(s.pan)*0.5-n(s.ska)*1.6; return n(s.tkl)*0.6+n(s.sck)*3+n(s.tfl)*1+n(s.pd)*1.4+n(s.ints)*5-n(s.mt)*0.7 }
-function RATE_AV(p){ const C=LEAGUE.id==="cfb"; return {QB:C?[12.5,10]:[10.4,8.1],RB:C?[4.6,6.2]:[4.25,5.6],WR:C?[8,5.7]:[7,4.85],WR2:C?[7.5,5.4]:[6.7,4.8],OT:C?[1.6,1.8]:[0.9,1.45],EDGE:[3.9,3.1],DT:[2.7,2.4],LB:[3.1,3.35],CB:[3.45,3.1],S:[3.7,3.15]}[p]||[3,3] }
+function ratingRaw(x){ const s=x.s, p=x.pos, n=v=>v||0; if(p==="QB")return n(s.pyd)*0.04+n(s.ptd)*4-n(s.int)*3.5-(n(s.att)-n(s.cmp))*0.35+n(s.ryd)*0.06+n(s.rtd)*4; if(p==="RB")return n(s.ryd)*0.08-n(s.car)*0.12+n(s.rtd)*4+n(s.cyd)*0.06+n(s.rec)*0.2; if(p==="WR"||p==="WR2"||p==="TE")return n(s.cyd)*0.07+n(s.rec)*0.35+n(s.ctd)*4;
+  if(fbLineP(p))return n(s.pan)*0.5-n(s.ska)*1.6; return n(s.tkl)*0.6+n(s.sck)*3+n(s.tfl)*1+n(s.pd)*1.4+n(s.ints)*5-n(s.mt)*0.7 }
+function RATE_AV(p){ const C=LEAGUE.id==="cfb"; return {QB:C?[12.5,10]:[10.4,8.1],RB:C?[4.6,6.2]:[4.25,5.6],WR:C?[8,5.7]:[7,4.85],WR2:C?[7.5,5.4]:[6.7,4.8],OT:C?[1.6,1.8]:[0.9,1.45],OG:C?[1.6,1.8]:[0.9,1.45],C:C?[1.6,1.8]:[0.9,1.45],TE:C?[5.6,4.4]:[5.2,4.2],EDGE:[3.9,3.1],DT:[2.7,2.4],LB:[3.1,3.35],CB:[3.45,3.1],S:[3.7,3.15]}[p]||[3,3] }
 function sportBoxPlayers(g,BL){
   return ["away","home"].map(sd=>{ const R=BL[sd], nm=x=>boxNm(g[sd],x.n), q=R.find(x=>x.pos==="QB"), out=[];
     if(ENGINE_V>=44)fbBoxOff44(R,nm,out); else {
@@ -47,7 +47,7 @@ function sportBoxPlayers(g,BL){
 function fbBoxOff44(R,nm,out){ const sub=t=>` <span style="color:var(--muted)">${t}</span>`, z=v=>v||0, Q=R.filter(x=>x.pos==="QB"&&(z(x.s.att)||z(x.s.car))), q0=R.find(x=>x.pos==="QB");
   (Q.length?Q:q0?[q0]:[]).forEach(q=>{ if(z(q.s.att)||!Q.length)out.push({c:[nm(q)+sub("passing"),`${z(q.s.cmp)}/${z(q.s.att)}`,z(q.s.pyd),z(q.s.ptd),z(q.s.int)].map(String)}) });
   Q.concat(R.filter(x=>x.pos==="RB")).filter(x=>z(x.s.car)||z(x.s.rtd)).forEach(x=>out.push({c:[nm(x)+sub("rushing"),`${z(x.s.car)} car`,z(x.s.ryd),z(x.s.rtd),""].map(String)}));
-  R.filter(x=>(x.pos==="WR"||x.pos==="WR2"||x.pos==="RB")&&(z(x.s.rec)||z(x.s.ctd))).sort((a,b)=>z(b.s.cyd)-z(a.s.cyd)).forEach(x=>out.push({c:[nm(x)+sub("receiving"),`${z(x.s.rec)} rec`,z(x.s.cyd),z(x.s.ctd),""].map(String)})) }
+  R.filter(x=>(x.pos==="WR"||x.pos==="WR2"||x.pos==="TE"||x.pos==="RB")&&(z(x.s.rec)||z(x.s.ctd))).sort((a,b)=>z(b.s.cyd)-z(a.s.cyd)).forEach(x=>out.push({c:[nm(x)+sub("receiving"),`${z(x.s.rec)} rec`,z(x.s.cyd),z(x.s.ctd),""].map(String)})) }
 
 /* round 151 (Ian: "In top performers on the game page, it shows my quarterback in a game even when he had a weak
    performance. Probably this should show the top quarterback, top running back, top wide receiver, and defensive
@@ -58,7 +58,7 @@ function fbBoxOff44(R,nm,out){ const sub=t=>` <span style="color:var(--muted)">$
    men of his own role. Core keeps its own two-a-side selection for the other six sports; this is football only.
    `gs` is passed in so the score is the page's own, not a second definition of it. */
 function sportTopPerformers(g,BL,gs){
-  const ROLE=[p=>p==="QB", p=>p==="RB", p=>p==="WR"||p==="WR2",
+  const ROLE=[p=>p==="QB", p=>p==="RB", p=>p==="WR"||p==="WR2"||p==="TE",
               p=>p==="EDGE"||p==="DT"||p==="LB"||p==="CB"||p==="S"];
   const all=[];
   ["away","home"].forEach(sd=>(BL[sd]||[]).forEach(r=>{ if(r)all.push({sd:sd,r:r,v:gs(r)}) }));

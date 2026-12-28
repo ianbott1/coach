@@ -54,12 +54,12 @@ const FO_CAP=301.2, FO_MIN=0.885, FO_DEPTH=62, FO_MAX=60;
 /* engine 32 (round 119, football 11_deep): forty tracked, so the depth line is what the rest take: thirteen men near the
    minimum (13 x $0.885M), the kicker and punter (about $6M between them) and the practice squad (16 at about $0.25M):
    about $22M (our estimate from the 2026 minimum) */
-const FO_DEPTH32=FO_ENV("FO_DEPTH32",22);
-function foDepthOf(R){ return typeof fbDeepRoster==="function"&&fbDeepRoster(R)?FO_DEPTH32:FO_DEPTH }
+const FO_DEPTH32=FO_ENV("FO_DEPTH32",22), FO_DEPTH52=FO_ENV("FO_DEPTH52",5);   /* fifty-two tracked: one man near the minimum, the practice squad and the kickers */
+function foDepthOf(R){ return typeof fbDeepRoster==="function"&&fbDeepRoster(R)?(R.length>=52?FO_DEPTH52:FO_DEPTH32):FO_DEPTH }
 // the market's top at each spot, a little above the franchise tender (the five highest cap hits' average): ESPN gives
 // the 2026 tenders for QB (43.9) and WR (27.3); the rest are SI's 2026 projections. FO_TAG is the tender itself.
-const FO_TAG={QB:43.9,RB:14.5,WR:27.3,WR2:27.3,OT:27.9,EDGE:27.3,DT:26.3,LB:28.2,CB:21.4,S:20.9,K:6.9,P:6.9};
-const FO_TOP={QB:55,RB:16,WR:33,WR2:30,OT:31,EDGE:33,DT:29,LB:21,CB:25,S:21,K:6,P:4};
+const FO_TAG={QB:43.9,RB:14.5,WR:27.3,WR2:27.3,OT:27.9,TE:15.0,OG:27.9,C:27.9,EDGE:27.3,DT:26.3,LB:28.2,CB:21.4,S:20.9,K:6.9,P:6.9};
+const FO_TOP={QB:55,RB:16,WR:33,WR2:30,OT:31,TE:19,OG:22,C:18,EDGE:33,DT:29,LB:21,CB:25,S:21,K:6,P:4};
 const FO_PAY=FO_ENV("FO_PAY",1.0);
 let FO_U=null;                                       // the universe an offseason run is working on (else the open game's)
 function foU(){ return FO_U||(typeof U!=="undefined"?U:null) }

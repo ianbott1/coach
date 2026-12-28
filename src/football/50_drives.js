@@ -111,11 +111,12 @@ function fbV57(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=57 }
    NOT claimed by this change: that a better-RATED lineman helps. He does not, and nor does a better-rated player
    anywhere in six of the seven games (docs/FOOTBALL-RATINGS-2026-12-17.md). The term is a gap between a man's
    attributes and his own rating, so what this buys is four PROFILES being read where one was. */
-const FB_LINE59_N=4, FB_LINE59_SCALE=2.14;
+const FB_LINE59_N=4, FB_LINE59_SCALE=2.14, FB_LN_W=0.12/5*1.12;   /* thirteen wide the line's 0.12 is shared by five, and averaging five shrinks a club's difference by root 4/5 more: put back */
 function fbLine59On(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=59 }
 function fbLine59Pos(){ return 4 }                      /* the OL entry in POS, measured: 0 QB 1 RB 2 WR 3 WR2 4 OT */
 /* every reader of the line counts the same men, so a figure on one screen cannot disagree with another */
 function fbLine59Men(R,H){ const out=[];
+  if(POS.length>10){ [[4,0],[4,1],[11,0],[11,1],[12,0]].forEach(([i,k])=>{ const j=fbOn(R,i,H,k); out.push(j!=null&&R[j]?R[j]:null) }); return out }   /* the five who play: two tackles, two guards, the centre */
   for(let k=0;k<FB_LINE59_N;k++){ const j=(typeof fbOn==="function")?fbOn(R,fbLine59Pos(),H,k):null;
     out.push(j!=null&&R&&R[j]?R[j]:null) }
   return out }
@@ -126,7 +127,7 @@ function fbShapeOf(R,H){ const O={}, D={}; FB_OK.forEach(k=>O[k]=0); FB_DK.forEa
   POS.forEach((P,i)=>{
     /* engine 59: this spot is four men sharing the weight, not one (see the note above fbShapeOf) */
     if(fbLine59On()&&i===fbLine59Pos()){
-      const men=fbLine59Men(R,H), wEach=P.w/FB_LINE59_N*FB_LINE59_SCALE;
+      const men=fbLine59Men(R,H), wEach=(POS.length>10?FB_LN_W:P.w/FB_LINE59_N)*FB_LINE59_SCALE;
       men.forEach(p=>{ if(!p)return;                     /* missing: replacement level, a gap of 0, counted by dividing by N */
         const A=attrOf(p); if(!A)return;
         const g=attrGrp(p), W=ATTRS.w[g]||{}, T=/^(DL|LB|DB)$/.test(g)?D:O;
@@ -134,6 +135,7 @@ function fbShapeOf(R,H){ const O={}, D={}; FB_OK.forEach(k=>O[k]=0); FB_DK.forEa
         Object.keys(W).forEach(k=>{ if(A[k]==null)return; const f=F43?F43[k]:k, kk=f==="vis"?FB_VIS[g]:f;
           if(kk&&kk in T)T[kk]+=wEach*W[k]*(A[k]-p.r) }) });
       return }
+    if(i>10&&fbLine59On())return;   /* the guards and the centre are in the line above */
     const j=fbOn(R,i,H,0), p=j!=null?R[j]:null; if(!p)return; const A=attrOf(p); if(!A)return;
     const g=attrGrp(p), W=ATTRS.w[g]||{}, T=/^(DL|LB|DB)$/.test(g)?D:O;
     const F43=typeof fbV43==="function"&&fbV43()?ATTRS.fam:null;   // engine 43 (round 134): the 24 fold into the families' terms (44: FB44_FAM)

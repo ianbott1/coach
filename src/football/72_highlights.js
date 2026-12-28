@@ -338,6 +338,8 @@ const HL_SPORT=(function(){
   // linebacker, corner, safety); the rest of the eleven take free numbers in their position's range. Key below.
   const OFF_SL={0:0,1:1,2:2,3:3,8:4}, DEF_SL={0:5,1:6,5:7,7:8,9:9};
   const FILL_O=[null,null,null,null,85,11,72,64,null,61,77], FILL_D=[null,null,97,94,52,null,45,null,24,null,31];
+  /* thirteen wide every man stands at his own place: tackle, guard, centre, guard, tackle from left to right, and the tight end (before, the centre stood at right tackle and a tackle at centre) */
+  const OFF13={0:0,1:1,2:2,3:3,8:12}, FB13_OF=[[5,2],[4,10],[6,4],[7,11],[9,11],[10,4]];
   const FB44_OF=[[5,2],[4,3],[6,4],[7,4],[9,4],[10,4]], FB44_DF=[[2,6],[3,5],[4,7],[6,7],[8,8],[10,9]];
   /* round 151 (Ian: the missed tackle should be one fact, not three). Round 114 draws MISSED TACKLE on the pitch,
      the play feed named a man from its own draw and the box score counted from a third. They could not agree,
@@ -405,7 +407,7 @@ const HL_SPORT=(function(){
        are the club's own men, each spot's next fit men (a rested side's starters sit): the slot the first receiver's
        backup, the tight-end spot the second's, the line the line's, the front, the backers, the corner and the safety
        theirs. A spot with no one left stays unnamed and unnumbered (the roster carries four linemen: the fifth) */
-    if(typeof ENGINE_V!=="undefined"&&ENGINE_V>=44&&typeof fbFit==="function"){ const F44=fill===FILL_O?FB44_OF:FB44_DF, H=HL_CUR_L&&HL_CUR_L.hurt0&&HL_CUR_L.hurt0[team]?HL_CUR_L.hurt0[team]:new Set(SEA.talent.active(team).map(x=>x.idx));
+    if(typeof ENGINE_V!=="undefined"&&ENGINE_V>=44&&typeof fbFit==="function"){ const F44=fill===FILL_O?(POS.length>10?FB13_OF:FB44_OF):FB44_DF, H=HL_CUR_L&&HL_CUR_L.hurt0&&HL_CUR_L.hurt0[team]?HL_CUR_L.hurt0[team]:new Set(SEA.talent.active(team).map(x=>x.idx));
       const taken=new Set(ri.filter(x=>x!=null)), rest=REST&&team===S.myTeam;
       /* the club's own men first, each marking his number used, and only then the spots with nobody left: a filler
          picked inside the loop could otherwise take a number a real man is about to be given (round 137) */
@@ -443,9 +445,9 @@ const HL_SPORT=(function(){
     const h=strHash("st|"+team), pick=(lo,hi,k)=>{ const span=hi-lo+1; for(let j=0;j<span;j++){ const v=lo+((h+k*31+j*7)%span); if(!used[v]){ used[v]=1; return v } } return lo };
     const k=pick(1,19,1), hh=pick(10,19,2);
     // round 136 (engine 44): the line is the club's line and front (numbers its men wear), not numbers no one wears
-    if(ENGINE_V>=44&&typeof fbFit==="function"){ const H=new Set(SEA.talent.active(team).map(x=>x.idx)), big=[4,6,5].flatMap(sp=>fbFit(R,sp,H)).slice(0,9).map(j=>shirtNo(team,j)); while(big.length<9)big.push(pick(50,79,20+big.length)); return {k:k,h:hh,line:big} }   /* round 137: was null, so the kicking unit's line could be drawn a man short of numbers */
+    if(ENGINE_V>=44&&typeof fbFit==="function"){ const H=new Set(SEA.talent.active(team).map(x=>x.idx)), big=(POS.length>10?[12,11,4,10,6,5]:[4,6,5]).flatMap(sp=>fbFit(R,sp,H)).slice(0,9).map(j=>shirtNo(team,j)); while(big.length<9)big.push(pick(50,79,20+big.length)); return {k:k,h:hh,line:big} }   /* round 137: was null, so the kicking unit's line could be drawn a man short of numbers */
     return {k:k, h:hh, line:[0,1,2,3,4,5,6,7,8].map(j=>pick(50,79,3+j))} }
-  function base(L,d){ /* d.of: a kickoff and an extra point are drawn from a copy of their drive, which is in no list, so a rested starter took the kick back */ if(typeof HL_CUR_L!=="undefined")HL_CUR_L=L; REST=!!(L&&L.restAt!=null&&L.drives&&L.drives.indexOf(d.of||d)>=L.restAt); const g=L.g, tm=d.home?g.home:g.away, opp=d.home?g.away:g.home, K=hlKits(g.home,g.away), O=numbers(tm,OFF_SL,FILL_O), D=numbers(opp,DEF_SL,FILL_D);
+  function base(L,d){ /* d.of: a kickoff and an extra point are drawn from a copy of their drive, which is in no list, so a rested starter took the kick back */ if(typeof HL_CUR_L!=="undefined")HL_CUR_L=L; REST=!!(L&&L.restAt!=null&&L.drives&&L.drives.indexOf(d.of||d)>=L.restAt); const g=L.g, tm=d.home?g.home:g.away, opp=d.home?g.away:g.home, K=hlKits(g.home,g.away), O=numbers(tm,POS.length>10?OFF13:OFF_SL,FILL_O), D=numbers(opp,DEF_SL,FILL_D);
     return {offN:O.nums,defN:D.nums,onm:O.nm,ori:O.ri,dnm:D.nm,dri:D.ri,legend:[{team:tm,kit:K[d.home?0:1],list:O.list},{team:opp,kit:K[d.home?1:0],list:D.list}],d,tm:d.home?g.home:g.away,opp:d.home?g.away:g.home,home:!!d.home,q:d.q,inks:hlKits(g.home,g.away).map(k=>k.fill),kits:hlKits(g.home,g.away),hm:g.home,aw:g.away,ot:d.q>=5} }
   /* the 3D view's kicks are longer: the ball has to be seen to go through, and the officials to say so */
   const on3=()=>typeof M3!=="undefined"&&M3.ok!==false&&!m3Flat();

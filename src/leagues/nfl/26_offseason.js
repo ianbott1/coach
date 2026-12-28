@@ -28,7 +28,7 @@ const age26=p=>{ const P=String(p.p).replace(/\d+$/,""); if(P==="QB"){ const a=p
    the league's starters, so the flat bar let few reach it, fewer still at 36) */
 const bar26=p=>eng26()?((REFPOS26.nfl||{})[String(p.p).replace(/\d+$/,"")]||0):0;
 const vetOK=(p,lim)=>eng26()?(p.age-age26(p)<=lim||(p.age-age26(p)<=lim+3&&p.r>=RS_BAR+6+bar26(p))):p.age<=lim;
-const POS_PAY={QB:1.75,EDGE:1.15,OT:1.0,WR:1.05,WR2:0.8,CB:0.95,DT:0.9,LB:0.7,S:0.7,RB:0.6};
+const POS_PAY={QB:1.75,EDGE:1.15,OT:1.0,TE:0.7,OG:0.75,C:0.7,WR:1.05,WR2:0.8,CB:0.95,DT:0.9,LB:0.7,S:0.7,RB:0.6};
 
 /* What the market pays veterans, scaled so payrolls of the players the sim
    tracks sit near the cap (Nov 2026: hockey payrolls were ~25 against 104,
@@ -325,7 +325,7 @@ function nflRun(u,rng,healthy,elo,rec,choices){
       const was=p.r; p.age++; p.c=p.age;
       const a=p.age-(E26?age26(p):(AGE_SHIFT[p.p]||0));
       const base=E26?ageBase26(a):a<=22?3.4:a<=23?2.7:a<=24?1.9:a<=25?1.1:a<=26?0.4:a<=27?-0.2:a<=28?-0.8:a<=29?-1.5:a<=30?-2.3:a<=31?-3.3:a<=32?-4.3:-5.5;
-      const side=(i%POS.length)<5?ocq*0.02:dcq*0.02;
+      const side=sportOffence(i)?ocq*0.02:dcq*0.02;
       const org=a<=29?orgEdge(u,t)*0.75:0;
       const mu=base+c.q*0.02+devMod+side+org+featDev(ch,i)+(typeof moraleDev==="function"?moraleDev(p):0);
       if(E26)develop26(u,p,a,mu,rng,{leap:0,floor:35});   // engine 26: never past 99 (core 20_engine)
