@@ -340,9 +340,12 @@ function bbNameStretch(d,NM,seed){ if(!NM||!Array.isArray(d.pl))return; const rn
     let j2=-1; for(let i=0;i<fgm2;i++){ j2=put(o,"2",A,pick(A.ftw&&fta===1&&i===fgm2-1?A.ftw(ftm,1,1):A.w2)); ast(j2) }
     if(fta){ const j=(fgm2&&fta===1&&j2>=0)?j2:pick(A.ftw?A.ftw(ftm,fta):A.w1);
       for(let i=0;i<ftm;i++)put(o,"F",A,j); for(let i=0;i<fta-ftm;i++)put(o,"f",A,j) }   // (an and-one's free throw is the scorer's)
+    /* engine 60.5: the man who gets his own side's board is most often the man who goes back up with it (Ian, 27 December 2026: "Do we have players tipping the offensive rebound into the net"; 600 NBA games of 2024-25: three in four of the twos that follow one are his own, 9.6 a game). Whose shot it is stays as it was; the board goes to him as often as it can without anybody getting more boards than he had coming (pick2) */
+    const pick2=(X,s,q)=>{ let P=0, Q=0; X.forEach(v=>P+=v); q.forEach(v=>Q+=v); if(!(P>0)||!(Q>0)||s<0)return pick(X); const p=j=>X[j]/P, z=j=>q[j]/Q; if(rng.r()<Math.min(1,p(s)/Math.max(1e-9,z(s))))return s; const R=X.map((v,j)=>Math.max(0,p(j)-z(j))); return R.some(v=>v>0)?pick(R):pick(X) };
+    let j9=-1, q9=null; if(ob>0&&typeof bbFinV==="function"&&bbFinV()){ if(fgm2){ j9=j2; q9=A.ftw&&fta===1?A.ftw(ftm,1,1):A.w2 } }
     for(let i=0;i<tpa-tpm;i++){ put(o,"x",A,pick(A.m3)); if(D&&fga2-fgm2===0&&i>=ob&&rng.r()<BB_REB)put(df,"r",D,pick(D.wr)) }
-    for(let i=0;i<fga2-fgm2;i++){ put(o,"y",A,pick(A.m2)); if(D&&rng.r()<(bbV44()?BB_BLK44:BB_BLK26))put(df,"b",D,pick(D.wb)) }
-    for(let i=0;i<ob;i++)put(o,"r",A,pick(A.wo));
+    for(let i=0;i<fga2-fgm2;i++){ const y9=put(o,"y",A,pick(A.m2)); if(ob>0&&!fgm2&&!tpm&&!fta&&!(tpa-tpm)&&i===fga2-fgm2-1&&fga2-fgm2===ob+1&&typeof bbFinV==="function"&&bbFinV()){ j9=y9; q9=A.m2 } if(D&&rng.r()<(bbV44()?BB_BLK44:BB_BLK26))put(df,"b",D,pick(D.wb)) }
+    for(let i=0;i<ob;i++)put(o,"r",A,i===ob-1&&j9>=0?pick2(A.wo,j9,q9):pick(A.wo));
     if(D&&fga2-fgm2>0){ const dr=Math.max(0,(tpa-tpm)+(fga2-fgm2)-ob); for(let i=0;i<dr;i++)if(rng.r()<BB_REB)put(df,"r",D,pick(D.wr)) }
     for(let i=0;i<to;i++){ put(o,"t",A,pick(A.wt)); if(D&&rng.r()<BB_STL)put(df,"s",D,pick(D.ws)) }
     return tk.join(" ") }) }

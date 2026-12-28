@@ -112,22 +112,22 @@ Your own ratings as a manager (32). Swaps with the bench (16). Challenges (44), 
 
 ## Basketball
 
-- [ ] 50. Do we have bounce passes added to the game? We should if not.
-- [ ] 51. Do we have players tipping the offensive rebound into the net built in or catching it and quickly finishing it? We should if not
+- [x] 50. Do we have bounce passes added to the game? We should if not. **DONE: 46% of passes into the last 4.4 m and 22% elsewhere now go off the floor.**
+- [x] 51. Do we have players tipping the offensive rebound into the net built in or catching it and quickly finishing it? We should if not **DONE: tip-ins and quick putbacks: 6.0 own-board tries and 4.4 made a pro game (real 7.2 and 5.3 within a second; before 1.0 and 0.5).**
 - [x] 52. After a block the ball just kind of glitched and then randomly the team inbounded instead of being recovered from in the court **DONE: a ball nobody rebounds goes out over the sideline and is thrown in from there; it was drawn as a clean catch, then a throw-in. The caption says out of play.**
-- [ ] 53. Watching the full game I don't think I am seeing all the fouls that happen and subsequent inbound passes? I've only seen one foul in the whole first quarter so far
-- [ ] 54. You never really see players fall onto the ground right now, but in real life it happens quite often, especially after fouls. Sometimes players even slide into the stands
-- [ ] 55. I haven't really seen an finger rolls where someone kind of takes it to the net for an easy layup - is that built in?
-- [ ] 56. I haven't really seen "and-ones" come up - the foul and the shot - these are big moments and there should be a lot of cheering if they do and the player celebrates hard
-- [ ] 57. OVerall I think we could add a few more player celebrations on big shots.
+- [x] 53. Watching the full game I don't think I am seeing all the fouls that happen and subsequent inbound passes? I've only seen one foul in the whole first quarter so far **DONE: every shooting foul and offensive foul stops and shows the contact, the whistle and who; `test/bb-fouls.js` counts them all called. Common fouls in Fast mode still pass quickly.**
+- [x] 54. You never really see players fall onto the ground right now, but in real life it happens quite often, especially after fouls. Sometimes players even slide into the stands **DONE: men go down on shooting fouls (46% near the rim), charges (82% of defenders) and some and-ones. Sliding into the stands is not built.**
+- [x] 55. I haven't really seen an finger rolls where someone kind of takes it to the net for an easy layup - is that built in? **DONE: finger rolls and floaters, 5 to 10 a half for both sides (real about 11), by the man's finish and handle.**
+- [x] 56. I haven't really seen "and-ones" come up - the foul and the shot - these are big moments and there should be a lot of cheering if they do and the player celebrates hard **DONE: the basket and the foul has its own scene, celebration and cheer, and the extra free throw is taken as its own shot.**
+- [x] 57. OVerall I think we could add a few more player celebrations on big shots. **DONE: nine or so solo celebrations a half on big threes, dunks and blocks, with new moves.**
 - [x] 58. Same with blocks and steals there should be big cheers. DONE: blocks and steals (`src/core/97_crowd.js`, `test/crowd.js`)
 - [x] 59. If a dunk or an alley oop goes in the crowd should get hype, if it misses the crowd should make noise like "oooooh". DONE: a dunk or a lob thrown down, and the "ooh" when it misses; real recordings (CC0)
 - [x] 60. On free-throws, i want to be able to see someone's free throw percentage once they get to the line **DONE: his percentage beside him while he is at the line, this season, last season or career, from the first game on.**
 - [x] 61. Teams should manage the clock and use more of the shot clock when they are winning big or start to go fast if they are down a lot DONE (engine 60.5, on in Round 183: Ian said yes and it passed its checks): trips lengthen with a lead and shorten when behind, by the figures of 4,920 real games
-- [ ] 62. Heated moments should occasionally arise during games, usually players jawing at each other, on occasion benches clear like in the NBA and in those cases technical fouls can be issued
+- [x] 62. Heated moments should occasionally arise during games, usually players jawing at each other, on occasion benches clear like in the NBA and in those cases technical fouls can be issued **DONE: words between two men after hard fouls, double technicals, and now and then the benches come on. Drawing only: no result moves.**
 - [x] 63. Players sometimes do swaps and substitutions when the ball is in bounds in real life that's not possible **DONE: about 14 changes a game came with the ball live or straight after a basket. They now come at a whistle: 0 left in 4 pro games, 3 in 4 college games.**
 - [x] 64. I don't see timeouts built into the game engine at the moment DONE (engine 60.5, on in Round 183: Ian said yes and it passed its checks): see 28; late ones are taken by the side that needs them (`test/bb-finish.js`, `test/bb-late-score.js`)
-- [ ] 65. Are all free throws just going straight in at the moment? Some should hit the rim and bounce in
+- [x] 65. Are all free throws just going straight in at the moment? Some should hit the rim and bounce in **DONE: some free throws bounce up off the ring and in (4 to 20% held by `test/bb-moments.js`).**
 - [x] 66. The game seems kind of low resolution right now hard to see the players faces not sure why **DONE: the picture dropped to a softer setting when the machine was busy and stopped coming back after four tries; it now keeps coming back.**
 
 ## Hockey

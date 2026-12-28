@@ -14,7 +14,7 @@ const CR_ON={   /* what: [the side it is good for, or whose shot it was; the oth
   check:[["cheer",0.45],["ooh",0.35]], fight:[["cheer",0.85],["cheer",0.7]], fgno:[["groan",0.8],["cheer",0.8]], fg:[["cheer",0.65],["groan",0.35]] };
 const CRM={k:new Map(),now:null,n:0};
 function crMo(what,side,key,x){ if(typeof HL!=="undefined"&&HL.dry||!CR_ON[what])return; if(typeof M3!=="undefined"&&M3.rec){ M3.hud.push(()=>crMo(what,side,key,x)); return }
-  if(typeof M3!=="undefined"&&M3.rp&&M3.rp.on)return; if((what==="two"||what==="short")&&typeof M3!=="undefined"&&M3.evs&&typeof HLK!=="undefined"&&M3.evs.some(e=>e.dk===true&&HLK.now/1000-e.t<2.8))what=what==="two"?"dunk":"rim";   /* who throws it down and who lays it in is the picture's to say */
+  if(typeof M3!=="undefined"&&M3.rp&&M3.rp.on)return; if((what==="two"||what==="short")&&!/ of \d/.test(key)/* a free throw is not a dunk, however he went up to earn it */&&typeof M3!=="undefined"&&M3.evs&&typeof HLK!=="undefined"&&M3.evs.some(e=>e.dk===true&&HLK.now/1000-e.t<2.8))what=what==="two"?"dunk":"rim";   /* who throws it down and who lays it in is the picture's to say */
   const t=mNow(), k=what+"|"+key, was=CRM.k.get(k); if(CRM.k.size>600)CRM.k.clear(); CRM.k.set(k,t); if(was!=null&&t-was<30000&&t>=was)return;
   const R=CR_ON[what], hm=R[side===0?0:1], aw=R[side===1?0:1], bl=typeof M3!=="undefined"&&M3.bst&&M3.bst.p?M3.bst.p[0]:0, F=crFlat()*(x||1), s=Math.max(hm?hm[1]:0,aw?aw[1]*0.6:0)*F, C=CRM.now;
   if(C&&t>=C.t&&t-C.t<1700&&C.s>=s*0.92)return;   /* one thing at a time: the bigger of two that come together is the one they answer */
