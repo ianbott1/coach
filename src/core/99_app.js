@@ -50,7 +50,7 @@ function lateFloorDue(L,any){
    same world. Only one is "active" at a time: their state is swapped onto S so
    the rest of the game needs no changes at all. */
 const COACH_FIELDS=["myTeam","keepStaff","career","plans","calls","promos","fires","featured","featuredLast","callLedger","deploy","planDef","tac","chLog",
-                    "history","expNow","readTally","film","lifeCalls","storyYr","rivals","callCareer","train","saga","mem","dl","reel","hof"];   // round 111: the people's stories   // round 87: training focus   // round 41: the season story
+                    "history","expNow","readTally","film","lifeCalls","storyYr","rivals","callCareer","train","saga","mem","dl","reel","hof","mgr"];   // round 111: the people's stories   // round 87: training focus   // round 41: the season story
 
 function coachCount(){ return (S.coaches&&S.coaches.length)||1 }
 function isHotSeat(){ return coachCount()>1 }
@@ -913,6 +913,8 @@ function rebuild(){
     SEA.decideHook=(ans.length&&!(pl&&pl.length))?(()=>ans[ai++]||"normal"):null;
     SEA.plan=planFor(i,SEA.half);
     SEA.forcedList=pl?JSON.parse(JSON.stringify(pl)):[];
+    /* engine 64: an answer is given on the day it was given. It waited here for your own next game, so on the days between the league's middle was a hair off what it had been (measured by test/press.js: 0.04 on a reload in basketball) */
+    if(pcOn()){ pcOpen(SEA); const T=SEA.ppl&&SEA.ppl.pend, a=T&&!T.done&&S.talks&&S.talks[T.y+":"+T.id]; if(a)applyTalk(SEA,T,a) }
     SEA.advance();
     SEA.forcedList=[]; SEA.forced=null;
   }
@@ -922,6 +924,8 @@ function rebuild(){
   { const i=stepKey(); coachMoves().forEach(([tm,P,F])=>{ if(P&&P[i])P[i].forEach(k=>swapDepth(SEA,k,tm)); if(F&&F[i])F[i].forEach(sd=>SEA.fireCoordinator(tm,sd)) }) }
   SEA.featured=(S.featured===undefined?null:S.featured); SEA.deploy=S.deploy||null; SEA.tac=S.tac||null;   // and now, what's chosen now
   // round 111: a question already answered on the day still to play (the loop answers each when its step is played)
+  if(pcOn()&&!S.mgr&&!isHotSeat())S.mgr=mgrNew();
+  pcOpen(SEA);   // engine 64: the day before the season (core 93_press)
   if(SEA.ppl&&SEA.ppl.pend&&!SEA.ppl.pend.done){ const T=SEA.ppl.pend, a=S.talks&&S.talks[T.y+":"+T.id]; if(a)applyTalk(SEA,T,a) }
     /* round 151: the live game's plan comes from this module variable, and planFor is what knows the order of
        precedence: the choice you made for THIS step, else your standing order, else balanced. Before this the two
@@ -1252,7 +1256,7 @@ function newDynasty(team,seed,coachName,roster){
   atEngine(u.engV,()=>attrSync(u));                      // round 87: every player's attributes (core 93_attrs); round 130: on the career's engine (soccer's engine 43 carries its own set)
   S.uStart=snap(u); S.origProgram=snap(u.program);
   S.seasonSeed=(seed*2654435761)>>>0 % 2147483647;
-  rebuild(); S.expNow=expectations(); skipOffDaysNow(); save(); view="team"; render();
+  rebuild(); S.expNow=expectations(); pcAim(); skipOffDaysNow(); save(); view="team"; render();
 }
 
 /* ============ advance ============ */
@@ -1654,8 +1658,8 @@ function openOffseason(){
   if(titles.natl)st.titles++;
   st.to=SEA.year;
   const staffCands={};
-  if(A.staffOpen&&A.staffOpen.oc)staffCands.oc=coordCandidates(rng,U.program[my],"oc",C.rep);
-  if(A.staffOpen&&A.staffOpen.dc)staffCands.dc=coordCandidates(rng,U.program[my],"dc",C.rep);
+  if(A.staffOpen&&A.staffOpen.oc)staffCands.oc=coordCandidates(rng,U.program[my],"oc",mgrRep(C.rep,"staff"));
+  if(A.staffOpen&&A.staffOpen.dc)staffCands.dc=coordCandidates(rng,U.program[my],"dc",mgrRep(C.rep,"staff"));
   // an assistant you fired during the season doesn't come back: his job is open (Muse: he returned the next season)
   // no two candidates with one name (two "Scott Blackmon"s, one unproven, one among the best: Instinct).
   // Renamed without dice, so nothing else changes.
@@ -1678,8 +1682,8 @@ function openOffseason(){
   // then the second's departure handed it to a computer coach, and the first was left coaching nothing.
   const humanT=isHotSeat()?new Set((S.coaches||[]).map((x,i)=>i===(S.turn||0)?null:x&&x.myTeam).filter(Boolean)):null;
   const openJ=humanT?A.openJobs.filter(t=>!humanT.has(t)):A.openJobs;
-  const jobs=A.userOpen?(LEAGUE.jobMarket?LEAGUE.jobMarket(U,rng,C.rep,openJ,my,!!A.fired):jobMarket(U,rng,C.rep,openJ,my)):[];
-  const poach=A.userOpen?[]:(LEAGUE.poachOffers?LEAGUE.poachOffers(U,rng,C.rep,openJ,my):poachOffers(U,rng,C.rep,openJ,my));
+  const jobs=A.userOpen?(LEAGUE.jobMarket?LEAGUE.jobMarket(U,rng,mgrRep(C.rep),openJ,my,!!A.fired):jobMarket(U,rng,mgrRep(C.rep),openJ,my)):[];
+  const poach=A.userOpen?[]:(LEAGUE.poachOffers?LEAGUE.poachOffers(U,rng,mgrRep(C.rep),openJ,my):poachOffers(U,rng,mgrRep(C.rep),openJ,my));
   const LO=LEAGUE.offseason.open(U,my,SEA.rec[my][0]);   // the league's own choices
   S.off={year:SEA.year,act:A,jobs:jobs,poach:poach,move:null,pool:LO.pool,staff:staffCands,
     picks:Object.assign({phil:(U.phil||"balanced"),oc:staffDefault(staffCands.oc),dc:staffDefault(staffCands.dc)},LO.picks),
@@ -1953,6 +1957,7 @@ function endSeason(rng,choices,act,seasonTeam){
   try{ h2hBank(my) }catch(e){}
   const known=new Set(); NAMES.forEach(t=>(U.roster[t]||[]).forEach(p=>{ if(p)known.add(p) }));   // who was on a roster before the summer
   if(typeof peopleBank==="function"&&!isHotSeat())peopleBank(entry,my);   // round 111: the room's stories (core 93_morale)
+  const mgrJ=mgrPre(my);
   const hofJ=typeof hofPre==="function"?hofPre(my):[];   // the club's book: everybody who played this season (core 91_hall)
   const before=!isHotSeat()&&U.roster&&U.roster[my]?U.roster[my].filter(Boolean).map(p=>({n:p.n,r:p.r})):null;
   const B=LEAGUE.offseason.run(U,rng,SEA.healthy(),SEA.elo,SEA.rec,choices);
@@ -1991,7 +1996,7 @@ function endSeason(rng,choices,act,seasonTeam){
         coachNow:(U.coach&&U.coach[t])?{n:U.coach[t].n,q:U.coach[t].q,t:U.coach[t].t}:null},
       league:LEAGUE.historyExtras(SEA,off,t)});
   });
-  if(typeof hofPost==="function")hofPost(hofJ,off);
+  if(typeof hofPost==="function")hofPost(hofJ,off); mgrPost(mgrJ);
   distinctLeague(U); distinctNewcomers(U,known);   // college: the summer's unmet newcomers take names free on their roster
   U.schedV=4;                                            // (schedOrder; 3: round 71; 4: round 79)
   U.engV=ENGINE_NOW;                                     // a new season on the current engine (round 71)
@@ -2003,7 +2008,7 @@ function endSeason(rng,choices,act,seasonTeam){
   archiveSeason();   // round 172: keep the season's own games before the clears below take them
   S.uStart=snap(U); S.off=null; S.plans={}; S.played={}; S.carousel=null; S.promos={}; S.fires={}; S.choiceYear=U.year; delete S.talks;
   S.seasonSeed=(S.seasonSeed*1103515245+12345)>>>0;
-  S.steps=0; rebuild(); S.expNow=expectations(); skipOffDaysNow();   // round 110: the opening day off too
+  S.steps=0; rebuild(); S.expNow=expectations(); pcAim(); skipOffDaysNow();   // round 110: the opening day off too
   if(isHotSeat()){
     // a new season: every coach's expectations for the team they now coach,
     // no plans carried over from last year, and coach 1 goes first
@@ -2833,7 +2838,8 @@ function seasonMissed(h){return h.miss!==undefined?!!h.miss:/Short of the mark|A
 function missedTwiceFor(team,history,exp){
   const now=seasonGrade(SEA.rec[team][0],SEA.rec[team][1],SEA.seasonResult(team),exp);
   const prev=(history||[]).find(h=>h.year===SEA.year-1&&h.team===team);
-  return !!(now.miss&&prev&&seasonMissed(prev));
+  const out=!!(now.miss&&prev&&seasonMissed(prev)); if(out&&team===S.myTeam&&mgrSpared()){ S._spare=SEA.year; return false }   /* engine 64: upstairs believes in you, once (core 93_press) */
+  return out;
 }
 function missedTwice(my,exp){return missedTwiceFor(my,S.history,exp)}
 /* why the seat is hot, in a sentence: last year's target and what this year means */
@@ -4548,6 +4554,7 @@ function dynastyView(){
         <span class="stopyr">${s.from}${s.to&&s.to>s.from?"\u2013"+s.to:s.to?"":"\u2013"}</span>
         <span class="stoprec">${careerRec(s,s.team,s.from,s.to)}${s.titles?" \u00b7 "+s.titles+"\u00d7":""}</span>
       </div>`}).join("")}</div>`;
+    h+=mgrHTML();
     if(SEA)h+=tallyHTML();   // round 136 (Ian): the season's reading of the game, here, not on the team page
     h+=yourSeasonsHTML();
     h+=filmRoomHTML();
@@ -5461,6 +5468,7 @@ function render0(){
   if(typeof reelButtons==="function")reelButtons();
   document.querySelectorAll("[data-role]").forEach(b=>b.onclick=(ev)=>{ ev.stopPropagation(); const i=+b.dataset.role;
     if(ROLE_SEL===null){ ROLE_SEL=i; render() } else if(ROLE_SEL===i){ ROLE_SEL=null; render() } else { const a=ROLE_SEL; ROLE_SEL=null; swapRoles(a,i) } });
+  document.querySelectorAll("[data-pc]").forEach(b=>b.onclick=()=>pcSay(b.dataset.pc));
   document.querySelectorAll("[data-talk]").forEach(b=>b.onclick=()=>{ if(typeof answerTalk==="function")answerTalk(b.dataset.talk) });   // round 111
   if(el("wback"))el("wback").onclick=()=>backToLive();
   document.querySelectorAll("[data-tactics]").forEach(b=>b.onclick=(ev)=>{ ev.stopPropagation(); tacticsOpen=true; gameSel=null; playerSel=null; render(); try{ window.scrollTo(0,0) }catch(e){} });

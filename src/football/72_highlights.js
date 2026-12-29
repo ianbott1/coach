@@ -881,6 +881,18 @@ const HL_SPORT=(function(){
   function fbTkl(c,pl,i){ const g=pl.g||0; if(pl.sl||pl.knee||pl.spk||pl.t==="pen"||pl.t==="inc"||(pl.from||0)+g>=100)return [-1,-1]; const key=c.tm+"|"+c.q+"|"+c.start+"|"+i, h=n=>(strHash(n+"|"+key)>>>0)%100; let k=-1;
     if(pl.t==="sack")return [pl.by||0,-1]; if(pl.t==="scr")k=5; else if(pl.t==="run")k=fbTk(key,g,fbTrue(0.5+((i*37)%5-2)*0.09)); else if(pl.t==="pass"){ const Z=fbShape(c,pl); k=(pl._r3||fbPlan3(c,pl,i,Z[0],Z[1],null)).hk }
     if(k<0)return [-1,-1]; const run=pl.t==="run"; let a=-1; if(run&&g<=3){ if(h("as")<48)a=k<4&&h("al")<60?4+h("al")%3:h("al")%4 } else if(!run&&g>=7){ if(h("as")<34)a=9+h("al")%2 } else if(h("as")<14)a=[4,5,6].filter(q=>q!==k)[h("al")%2]; if(a===k)a=-1; return [k,a] }
+  /* engine 64: the tackle is missed by a man who was there to miss it. The place in the defence was drawn from a table, whoever was near, so the record blamed a man on the other side of the field for two misses in five and the picture could show nothing
+     (test/fb-dive.js). Now the play is laid out as the match will show it, and of the men who could have got to him in the open, less the one who does bring him down, it is the one with the best chance. Where nobody could have been there nobody missed him (a ball caught at full stretch and down: two in five of the long ones), and a run of eight yards or more can now have a miss in it,
+     which keeps the count about where it was */
+  function fbMissMen(c,pl,i){ const Z=fbShape(c,pl), OF=Z[0], DE=Z[1], g=pl.g||0, A=fbPlayS(pl), key=c.tm+"|"+c.q+"|"+c.start+"|"+i, j=pl.rc==null?1:pl.rc, R3=pl.t==="pass"?fbPlan3(c,pl,i,OF,DE,null):null, lane=0.5+((i*37)%5-2)*0.09, z={key,O:OF,D:DE,A,g,j,mk:null}; let car, t0;
+    if(R3){ if(R3.how!=="catch"&&R3.how!=null&&R3.tC==null)return []; const at=(k,t)=>{ const p=R3.offAt(k,t); return [p[0],fbTrue(p[1]/FB_W)] }; car=t=>at(j,t); t0=R3.tC+0.5; Object.assign(z,{q:t=>at(0,t),tT:R3.tT,bat:-1,ball:t=>{ const b=R3.ballAt(Math.min(t,R3.A)); return [b[0],fbTrue(b[1]/FB_W)] }}) }
+    else { const cn=(fbCon(c,pl,i)||{}).n, R=fbRun3({A,g,st:OF[j]||OF[1],lane,q0:OF[0][0],keep:j===0,snk:j===0&&fbSnk(pl,OF),td:false,con:cn}); car=t=>R.at(t); t0=1.4; Object.assign(z,{run:1,full:1,car:R.at,yL:R.yL,keep:R.tH,tk:fbTk(key,g,R.yL),pull:(FB_RUN[cn]||{}).pull}) }
+    const L3=fbLine3(c,z), tk=fbTkl(c,pl,i)[0], out=[]; for(let k=0;k<DE.length;k++){ if(k===tk)continue; const m=fbMeet(car,t=>{ const p=R3&&k>=4?R3.defAt(k,t):L3.at("d"+k,t); return R3&&k>=4?[p[0],fbTrue(p[1]/FB_W)]:[p[0],fbTrue(p[1])] },t0,A-1); if(m)out.push([m.z,k]) } return out.sort((x,y)=>x[0]-y[0]) }
+  function fbMissNear(L,d,c){ if(typeof ENGINE_V==="undefined"||ENGINE_V<64)return;
+    /* a match that has been played has it written down, and is shown as it is written. The match in front of you is laid out; the hundreds the league plays in the background keep the table (laying them all out took a season from 16 seconds to over two minutes) */
+    if(Array.isArray(d.pn)){ let k=0; c.plays.forEach(p=>{ if(p.t==="pen")return; const e=d.pn[k++]; if(Array.isArray(e)&&c.dri)p._mk=e[4]>=0?c.dri.indexOf(e[4]):-1 }); return }
+    if(typeof live==="undefined"||!live||!L||live.g!==L.g)return;
+    c.plays.forEach((p,i)=>{ const g=p.g||0; if(p.sl||!(p.t==="run"||p.t==="pass")||p.from+g>=100||!(p._mk>=0)&&!(g>=8&&g<15&&(i*13+Math.round(p.from||0))%3===0))return; try{ const M=fbMissMen(c,p,i); p._mk=M.length?M[0][1]:-1 }catch(e){ if(HL_SPORT&&HL_SPORT.missErr)HL_SPORT.missErr(e) } }) }
   function record(B,P,out){ const K={run:0,pass:1,inc:2,sack:3,scr:4};
     if(ENGINE_V>=44){ const qi=B.ori&&B.ori[0]!=null?B.ori[0]:-1, R=(SEA.roster&&SEA.roster[B.tm])||[], at=n=>R.findIndex(p=>p&&p.n===n);   /* round 136: the passer too, and the scorer by name: one ledger */
       /* round 151: a fifth element, the roster place of the man who missed the tackle on this play, in the
@@ -984,7 +996,7 @@ const HL_SPORT=(function(){
     if(d.rv){ const i=P.plays.findIndex(p=>p.rv); if(i>=0)B.rvi=i }
     const c=Object.assign(B,{kind:"drive",plays:P.plays,start:P.start,end:P.end,left:P.left,forced:P.forced,conv:P.conv,base:Math.min(16500,Math.max(1,P.plays.length)*1100),reveal:0.999});
     fbTimes(c);
-    c.rec=record(B,P,next||[]); return c }
+    fbMissNear(L,d,c); c.rec=record(B,P,next||[]); return c }
   // round 113 (Muse: "#undefined runs for 2 yards", a second back's run with no second back named): a name always
   const who=(c,pl)=>{ if(pl.alt&&c.rb2nm)return c.rb2nm;
     const r=pl.alt?1:pl.rc; if(c.onm&&c.onm[r])return c.onm[r];
@@ -1423,7 +1435,7 @@ const HL_SPORT=(function(){
     if(i>0&&u<T.snap*0.6){ const q=k=>{ const b=c.bk; return fbQC(fbLeftAt(b,hlLerp(b.x0,b.x1,fbGone(c,k))),c.q)[0] }, a=q(i-1), b=q(i); if(b>a&&(a===1||a===3))card("qe|"+a,"End of the "+(a===1?"1st":"3rd")+" quarter",2600) }
     return false }
   /* round 111: live player stats from the drives as far as the screen has shown: passing, rushing, receiving */
-  const lsOut=(rows,key,line)=>{ const T={}; Object.values(rows).forEach(r=>{ (T[r.tm]=T[r.tm]||[]).push(r) }); Object.keys(T).forEach(tm=>{ T[tm]=T[tm].sort(key).map(r=>Object.assign(r.full?{nm:r.nm,full:r.full,line:line(r)}:{nm:r.nm,line:line(r)},{dfn:!!(r.sck||r.ints||r.mt||r.tk)})).filter(r=>r.line) }); return T };
+  const lsOut=(rows,key,line)=>{ const T={}; Object.values(rows).forEach(r=>{ (T[r.tm]=T[r.tm]||[]).push(r) }); Object.keys(T).forEach(tm=>{ T[tm]=T[tm].sort(key).map(r=>Object.assign(r.full?{nm:r.nm,r,full:r.full,line:line(r)}:{nm:r.nm,r,line:line(r)},{dfn:!!(r.sck||r.ints||r.mt||r.tk)})).filter(r=>r.line) }); return T };
   const FB_LS=new WeakMap();
   function liveStats(L){ const rows={}, add=(tm,nm,k,v)=>{ if(!nm||/#|^the /.test(nm))return; const key=tm+"|"+nm, r=rows[key]=rows[key]||{tm,nm,cmp:0,att:0,py:0,car:0,ry:0,rec:0,cy:0,ptd:0,rtd:0,ctd:0,sck:0,ints:0,pd:0,mt:0}; r[k]+=v };
     const one=(c,upto)=>{ const qb=c.onm&&c.onm[0]; c.plays.slice(0,upto).forEach(pl=>{ const g0=pl.g||0;
@@ -1519,7 +1531,7 @@ const HL_SPORT=(function(){
   /* round 136 (engine 44): what a live game keeps of each drive for the box score: what the page showed (d._pb), or for a
      drive it didn't show, its plays as the full match draws them */
   const recAll=(L,d)=>{ if(Array.isArray(d._pb))return d._pb; if(!d||d.start==null)return null; try{ const X=clips(L,d,"full")||[], c=X.find(x=>x.kind==="drive"); return c?c.rec:Array.isArray(d.tp)&&X.rec||null }catch(e){ return null } };
-  return {liveStats, recAll, stNums, drivePos:()=>driveFrame.pos||null,
+  return {fbMissMen,liveStats, recAll, stNums, drivePos:()=>driveFrame.pos||null,
     /* round 151, for measurement only (as drivePos is): which roster man stands in each defensive clip slot,
        so a test can say whether the missed tackle can ever fall on the first-choice men */
     defMap:(L,d)=>{ try{ const c=(clips(L,d,"full")||[]).find(x=>x.kind==="drive");

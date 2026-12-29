@@ -332,6 +332,7 @@ function sportTacticsView(){ const my=S.myTeam, back=`<button class="skip small"
   return `${back}${scPlanDefHTML()}<div class="dateline"><h2>Team and tactics</h2><span>${L?"your game is paused":"next game"}</span></div>${fmB}${left}
     <div class="tacpitch">${pitch}</div>
     <div class="fnote">${scPick?`Now pick who comes on for ${sn((Q.u[scPick.u].m.find(x=>x.j===scPick.j)||{}).n)}.`:"Tap a man on the pitch, then a man on the bench to bring on in his place. Each shows his rating and his legs."}</div>
+    ${scPick&&typeof tpSubCard==="function"?`<div class="tpsubrow">${benchFor(scPick.u).filter(x=>R[x.j]).slice().sort((a,b)=>b.r-a.r).slice(0,6).map(x=>tpSubCard(R[x.j],{pos:POS[scPick.u].p,r:x.r,vs:(Q.u[scPick.u].m.find(y=>y.j===scPick.j)||x).r,legs:C(x),attr:`data-tacin="${scPick.u}:${x.j}"`,off:!pairLive(scPick.u,x.j)})).join("")}</div>`:""}
     <div class="grouphead">Bench</div>${bench||`<p class="fnote">Nobody on the bench.</p>`}
     ${scTacAxesHTML(L)}
     ${scCmHTML(L)}

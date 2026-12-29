@@ -811,7 +811,7 @@ const HL_SPORT=(function(){
   // round 72: the header says the inning a clip shows ("After the 1st" stayed up through the 2nd's home run)
   const headClock=c=>c&&c.inn&&c.half?`${c.half} of the ${ordw(c.inn)}`:null;
   /* round 111: live player stats from the log, as far as the screen has shown: each batter's hits and at-bats, homers, runs batted in, walks */
-  const lsOut=(rows,key,line)=>{ const T={}; Object.values(rows).forEach(r=>{ (T[r.tm]=T[r.tm]||[]).push(r) }); Object.keys(T).forEach(tm=>{ T[tm]=T[tm].sort(key).map(r=>({nm:r.nm,line:line(r)})).filter(r=>r.line) }); return T };
+  const lsOut=(rows,key,line)=>{ const T={}; Object.values(rows).forEach(r=>{ (T[r.tm]=T[r.tm]||[]).push(r) }); Object.keys(T).forEach(tm=>{ T[tm]=T[tm].sort(key).map(r=>({nm:r.nm,r,line:line(r)})).filter(r=>r.line) }); return T };
   function liveStats(L){ const g=L.g, rows=bsRows(L);
     const TT={}; [g.home,g.away].forEach(tm=>{ const R=Object.values(rows).filter(r=>r.tm===tm&&!r.pit), P=Object.values(rows).filter(r=>r.tm===tm&&r.pit), s=(A,k)=>A.reduce((t,r)=>t+(r[k]||0),0);
       TT[tm]=[["Hits",s(R,"h")],["Home runs",s(R,"hr")],["Walks",s(R,"bb")],["Strikeouts (pitchers)",s(P,"k")]] });   // round 121: team totals

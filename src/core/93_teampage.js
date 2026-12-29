@@ -20,6 +20,14 @@ const TP_AT={
 /* how far apart men who share a job stand: corners wide, the edge rushers outside the tackles */
 const TP_GAP={S:24,CB:82,LB:21,EDGE:54,DT:18,OT:12};
 const TP_NOTE={fb:"One side of the ball at a time. The dashed line is where the ball is snapped.",bb:"Your five, attacking the basket at the top.",hk:"The first line and the top pair, the goalie behind them.",bs:"The nine in the field, tonight's starter on the mound."};
+/* Ian, 27 December (16): "How to swap with suggested bench players? Like if you click on them suggested bench players could come up with their pictures and ratings". Pick a man up in Make changes and the men who could come in for him are there above the
+   field, nearest to his own job first: a picture, the rating he would play at there, how he has been playing, and his season so far. One tap and he is in. */
+function tpSubCard(p,o){ const pos=o.pos||"", form=typeof formOf==="function"&&p.st2?formOf(p,pos):null, st=p.st2&&p.st2.g&&typeof statLine==="function"?(()=>{ try{ return statLine(pos,p.st2) }catch(e){ return "" } })():"", d=o.r-o.vs;
+  return `<button class="tpsubc" ${o.attr}${o.off?" disabled":""}><span class="tpsubf">${typeof faceSVG==="function"?faceSVG(p.n,teamColor(S.myTeam),62,p.age):""}<b>${o.r}</b></span><strong>${esc(p.n)}</strong><i>${o.words?"":esc(pos.replace(/2$/,""))+" &middot; "}${d===0?"rated the same":d>0?`${d} better`:`${-d} behind`}${o.legs!=null?` &middot; legs ${o.legs}%`:""}</i>${o.words?`<i class="tpoopw">${esc(o.words)}</i>`:form==="hot"||form==="cold"?`<i class="${form==="hot"?"up":"dn"}">${form==="hot"?"Playing well":"Off form"}</i>`:""}${st?`<i>${esc(st)}</i>`:""}</button>` }
+function tpSubs(i,on){ const my=S.myTeam, R=(SEA.roster&&SEA.roster[my])||[], me=R[i]; if(!me||!on.has(i))return ""; const hurt=new Set(); try{ SEA.talent.active(my).forEach(e=>hurt.add(e.idx)) }catch(e){} const his=POS[i%POS.length].p, hf=POS[i%POS.length].fam, L=[];
+  R.forEach((m,j)=>{ if(!m||on.has(j)||hurt.has(j))return; const p=typeof oopAsFrom==="function"?oopAsFrom(m,j):m, nat=typeof oopNat==="function"?oopNat(p,j):null, pos=POS[(nat==null?j:nat)%POS.length], same=pos.p.replace(/2$/,"")===his.replace(/2$/,""), t=typeof oopTier==="function"?oopTier(p,i):0; L.push({j,p:m,pos:pos.p,k:same?0:hf&&pos.fam===hf?1:2+t,r:typeof oopR==="function"?Math.round(oopR(p,i)):m.r,words:!same?`${pos.p.replace(/2$/,"")} by trade`:""}) });
+  L.sort((a,b)=>a.k-b.k||b.r-a.r); const near=L.filter(x=>x.k<2), use=(near.length>=2?near:L.slice(0,4)).slice(0,6), vs=typeof oopR==="function"?Math.round(oopR(me,i)):me.r; if(!use.length)return "";
+  return `<div class="tpsubs"><div class="tpsubrow">${use.map(x=>tpSubCard(x.p,{pos:x.pos,r:x.r,vs,words:x.words,attr:`data-tpin="${x.j}"`})).join("")}</div></div>` }
 function teamPageView(){ const my=S.myTeam, R=(SEA.roster&&SEA.roster[my])||[], kind=tpKind(), back=`<button class="skip small" data-tpback="1">&larr; Back</button>`;
   if(!kind||!R.length)return back+`<p class="fnote">No team page for this game.</p>`;
   const hurt={}; try{ SEA.talent.active(my).forEach(e=>hurt[e.idx]=e) }catch(e){}
@@ -70,8 +78,8 @@ function teamPageView(){ const my=S.myTeam, R=(SEA.roster&&SEA.roster[my])||[], 
   const modeRow=`<div class="setrow"><button class="skip small${tpMode==="open"?" on":""}" data-tpmode="open">Open a man</button>`
     +`<button class="skip small${tpMode==="swap"?" on":""}" data-tpmode="swap">Make changes</button></div>`
     +(tpMode==="swap"?`<div class="fnote">${playing?"Changes wait until your game is over."
-      :tpSwap!=null&&R[tpSwap]?`You have ${esc(R[tpSwap].n)}. Tap the man he swaps with.`
-      :"Tap a man to pick him up, then tap the man he swaps with."}</div>`:"");
+      :tpSwap!=null&&R[tpSwap]?`You have ${esc(R[tpSwap].n)}, ${R[tpSwap].r}. Tap a man below and he starts instead, or tap another on the field and the two change places.`
+      :"Tap a man to pick him up, then tap the man he swaps with."}</div>`:"")+(tpMode==="swap"&&!playing&&tpSwap!=null?tpSubs(tpSwap,new Set(XI&&XI.men?XI.men.map(m=>m.j).filter(j=>j!=null).concat(off):POS.map((P,q)=>q))):"");
   const offRow=off.length?`<div class="grouphead">${kind==="bs"?"Also in the lineup, the rotation and the closer":"Also starting"}</div><div class="setrow">${off.map(i=>{ const p=R[i]; return p?`<button class="setbtn" data-tpon="${i}" aria-pressed="${tpPick===i}">${typeof faceSVG==="function"?faceSVG(p.n,ink,24,p.age):""} ${esc(POS[i].p)} ${sn(p.n)} ${p.r}${hurt[i]?" OUT":""}</button>`:"" }).join("")}</div>`:"";
     /* round 151 (Ian, 0.2: "so you can set your default team and tactics going into each game"). The plans are
        the sport's own (PLANS), in its own words, and the page never says which is best (CLAUDE.md). */
@@ -150,4 +158,5 @@ function teamPageBind(){ if(typeof document==="undefined")return; if(typeof spor
     if(!p){ tpPick=tpPick===i?null:i; render(); return }
     tacticsOpen=false; tpPick=null; playerSel={team:S.myTeam,name:p.n};
     render(); try{ window.scrollTo(0,0) }catch(e){} if(typeof atTopNext==="function")atTopNext() });
+  document.querySelectorAll("[data-tpin]").forEach(b=>b.onclick=()=>{ const j=+b.dataset.tpin, a=tpSwap; if(a===null||typeof live!=="undefined"&&live&&!live.done)return; tpSwap=null; swapRoles(a,j) });
   document.querySelectorAll("[data-tpcmp]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); const i=+b.dataset.tpcmp; tpPick=tpPick===i?null:i; render() }) }

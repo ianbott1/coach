@@ -719,7 +719,7 @@ const HL_SPORT=(function(){
   // round 72: the header's clock while a clip plays: the clip's stretch, as the court shows it
   const headClock=c=>c?(c.last?"Last shot":c.m||null):null;
   /* round 111: live player stats from the log, as far as the screen has shown: points, boards, steals, threes */
-  const lsOut=(rows,key,line)=>{ const T={}; Object.values(rows).forEach(r=>{ (T[r.tm]=T[r.tm]||[]).push(r) }); Object.keys(T).forEach(tm=>{ T[tm]=T[tm].sort(key).map(r=>({nm:r.nm,line:line(r)})).filter(r=>r.line) }); return T };
+  const lsOut=(rows,key,line)=>{ const T={}; Object.values(rows).forEach(r=>{ (T[r.tm]=T[r.tm]||[]).push(r) }); Object.keys(T).forEach(tm=>{ T[tm]=T[tm].sort(key).map(r=>({nm:r.nm,r,line:line(r)})).filter(r=>r.line) }); return T };
   /* round 136 (Muse: "stats a stretch behind"; one ledger): the stretch on screen counted to the frame the court last drew
      (pbDraw keeps it, tShown), act by act at the moments the court shows them: a basket as it drops (the score moves
      then), each free throw, the board once it's taken, the steal. pbAt: the possession, the act and how far through it */

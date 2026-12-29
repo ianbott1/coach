@@ -816,7 +816,7 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
   const hkCap=c=>{ const L=typeof live!=="undefined"?live:null, Q=hpDraw.st; if(!c.so&&L&&L.pb&&Q&&L.pb.d===Q.d&&Q.f>0&&Q.f<1)return evPB.clock(Q.d,Q.f); return hkClk(hkShownAt(c)) };
   const headClock=c=>c?(c.so?"Shootout":c.m!=null?hkCap(c):null):null;
   /* round 111: live player stats from the log, as far as the screen has shown: goals and shots */
-  const lsOut=(rows,key,line)=>{ const T={}; Object.values(rows).forEach(r=>{ (T[r.tm]=T[r.tm]||[]).push(r) }); Object.keys(T).forEach(tm=>{ T[tm]=T[tm].sort(key).map(r=>({nm:r.nm,line:line(r),full:r.full})).filter(r=>r.line) }); return T };
+  const lsOut=(rows,key,line)=>{ const T={}; Object.values(rows).forEach(r=>{ (T[r.tm]=T[r.tm]||[]).push(r) }); Object.keys(T).forEach(tm=>{ T[tm]=T[tm].sort(key).map(r=>({nm:r.nm,r,line:line(r),full:r.full})).filter(r=>r.line) }); return T };
   /* round 136 (engine 44): one ledger. The panel counts what the box counts, from the same shots: every goal and every stop
      the rink has shown (overtime's too, the shootout not), each stop and each goal against (not into an empty net) the
      goalie in net's (the backup once he's in), the empty-net goals named; each man by his full name, so a tap opens his

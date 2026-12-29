@@ -256,8 +256,8 @@ function talkNext(sea,games,phase){
   // the press: after a play-off game, a run of three (or six), a rivalry, sometimes an upset. The players' own questions
   // come first in the season; in the play-offs the press does
   const streak=run.n===RN(3)||run.n===RN(6);
-  const press=g.w&&(g.po||streak&&!g.cup||riv&&talkGate(sea,"pressr",opp,25)||owned&&talkGate(sea,"pressn",opp,60)||g.up&&talkGate(sea,"pressu",opp,20));
-  const doPress=()=>mk("press",{won:won,lost:lost,opp:opp,po:!!g.po,up:!!g.up,run:streak?run.n:0,riv:riv,m:g.m,owned:owned,ol:owned&&ownRec?ownRec.l:0,on:owned&&ownRec?ownRec.n:0});
+  const press=g.w&&(g.po||streak&&!g.cup||riv&&talkGate(sea,"pressr",opp,25)||owned&&talkGate(sea,"pressn",opp,60)||g.up&&talkGate(sea,"pressu",opp,pcOn()?60:20)||pcOn()&&reg&&!g.cup&&talkGate(sea,"pressv",opp,LEAGUE.daily?14:40));
+  const doPress=()=>{ mk("press",{won:won,lost:lost,opp:opp,po:!!g.po,up:!!g.up,run:streak?run.n:0,riv:riv,m:g.m,owned:owned,ol:owned&&ownRec?ownRec.l:0,on:owned&&ownRec?ownRec.n:0,big:pcOn()&&(g.m||0)>=(SPORT.id==="football"?21:SPORT.id==="basketball"?18:SPORT.id==="baseball"?6:3),close:pcOn()&&(g.m||0)<=(SPORT.id==="football"?3:SPORT.id==="basketball"?4:1)}); if(pcOn())pcAsk(sea,P.pend) };
   /* the night before the one that ends it comes before any microphone */
   const dec=deciderOf(sea,g,my,opp);
   if(dec){ const dk="decider|"+sea.year+"|"+dec.round;
@@ -265,7 +265,7 @@ function talkNext(sea,games,phase){
       if(F){ P.asked[dk]=1;
         mk("decider",{n:F.p.n,opp:opp,yw:dec.yw,ow:dec.ow,both:dec.both,cap:F.cap});
         return } } }
-  if(press&&!reg){ if((P.ppress||0)<2){ P.ppress=(P.ppress||0)+1; doPress() } return }   // two in a play-off run at most
+  if(press&&!reg){ if((P.ppress||0)<(pcOn()?4:2)){ P.ppress=(P.ppress||0)+1; doPress() } return }   // two in a play-off run at most
   if(!reg)return;
   const hurt=new Set(sea.talent.active(my).map(e=>e.idx)), live=R.map((p,i)=>({p:p,i:i})).filter(x=>x.p&&!hurt.has(x.i));
   // a trade request (college: thinking about the portal): miserable, and not the kind to stay out of loyalty
@@ -286,7 +286,7 @@ function talkNext(sea,games,phase){
     const S2=R.filter(p=>p&&p!==S1).sort((a,b)=>traitsOf(a).te-traitsOf(b).te)[0];
     if(S1&&S2){ mk("rift",{n:S1.n,n2:S2.n}); return } }
   // the press in the season: a few, so the room is heard (2 in the NFL, 3 in the NBA and the NHL, 5 in baseball)
-  if(press&&(P.press||0)<Math.max(2,Math.round(P.G/30))){ P.press=(P.press||0)+1; doPress(); return }
+  if(press&&(P.press||0)<(pcOn()?Math.max(5,Math.round(P.G/14)):Math.max(2,Math.round(P.G/30)))){ P.press=(P.press||0)+1; doPress(); return }
   // contract talk: a leading player in his last year, happy enough to want to stay
   if(!pplCollege()){ const top=R.slice(0,POS.length).filter(Boolean).sort((a,b)=>b.r-a.r).slice(0,3);
     const ct=top.filter(p=>p.k&&p.k.yrs<=1&&p.mo>=55&&traitsOf(p).am>=11&&once("contract",p.n))[0];
@@ -299,6 +299,8 @@ function talkNext(sea,games,phase){
   /* round 136 (engine 44; both testers): a captain from the starters only */
   if(!P.cap[my]&&once("captain","")){ const L=(eng44()?R.slice(0,POS.length):R).filter(p=>p&&traitsOf(p).le>=14&&p.mo>=55).sort((a,b)=>traitsOf(b).le-traitsOf(a).le||b.r-a.r)[0];
     if(L&&talkGate(sea,"captain",L.n,45)){ mk("captain",{n:L.n}); return } }
+  /* engine 64: and with nothing else to settle, the day before one that people will be watching (core 93_press) */
+  if(pcOn()){ const pr=pcPre(sea); if(pr){ mk("press",pr); pcAsk(sea,P.pend) } }
 }
 /* the answers each kind offers; def is your assistant's (it changes nothing) */
 function talkOpts(T){
@@ -328,7 +330,8 @@ function applyTalk(sea,T,a){
   const assist=a==="assist";
   /* he was traded away with the question still open: nothing to answer. It threw, and the season could not go on (27 December 2026) */
   if(!p&&!assist&&(/^(trade|bench|minutes|contract|mentor|role|captain)$/.test(T.k)||T.k==="rift"&&a==="star")){ T.done=a; P.said={id:T.id,st:sea.step,k:T.k,n:T.n,a:a,l:`${T.n} is at another club now, so there is nothing left to settle.`,tone:""}; return P.said.l }
-  if(T.k==="press"){
+  if(T.k==="press"&&T.qs){ if(/^pc:/.test(a)){ const z=pcApply(sea,T,a); out=z.l; tone=z.t } else { out="An assistant took the questions. Nobody wrote much down."; tone="" } }
+  else if(T.k==="press"){
     const starters=R.slice(0,POS.length).filter(Boolean), avg=k=>starters.reduce((s,x)=>s+traitsOf(x)[k],0)/Math.max(1,starters.length);
     if(a==="praise"){ starters.forEach(x=>add(x,2+(traitsOf(x).am>=13?1:0))); fan(T.won?2:-2); out=T.won?"The players liked hearing it. So did the fans.":"Praise after that? The fans didn't buy it."; tone=T.won?"ok":"no" }
     else if(a==="protect"){ all(3); chem(2); fan(-1); out="You took it on yourself. The room noticed; a few fans wanted someone else's head."; tone="ok" }
@@ -394,13 +397,14 @@ function applyTalk(sea,T,a){
   return out }
 /* your club's next game starts: a question still open is answered (yours from the log, else your assistant's) */
 function pplResolve(sea){
+  pcOpen(sea);
   const P=sea.ppl; if(!P||!P.pend||P.pend.done)return;
-  const T=P.pend, a=(sea.talkLog&&sea.talkLog[T.y+":"+T.id])||TALK_DEF[T.k]||"assist";
+  const T=P.pend, a=(sea.talkLog&&sea.talkLog[T.y+":"+T.id])||(T.qs?"assist":TALK_DEF[T.k])||"assist";
   applyTalk(sea,T,a) }
 /* yours, at the click */
 function answerTalk(a){
   const T=SEA&&SEA.ppl&&SEA.ppl.pend; if(!T||T.done)return;
-  if(!talkOpts(T).some(o=>o[0]===a))return;
+  if(T.qs?!(a==="assist"||/^pc:[a-z]+[0-2](,[a-z]+[0-2])*$/.test(a)):!talkOpts(T).some(o=>o[0]===a))return;
   if(typeof memTalk==="function")memTalk(T,a);
   S.talks=S.talks||{}; S.talks[T.y+":"+T.id]=a; SEA.talkLog=S.talks;
   /* ROUND 151, tier 1 thread 4: THE NIGHT IS RECORDED.
@@ -493,11 +497,13 @@ function talkStaff(T){
 function talkHTML(my){
   if(!SEA||!SEA.ppl||my!==S.myTeam||isHotSeat())return "";
   const P=SEA.ppl, T=P.pend, said=P.said;
+  if(T&&!T.done&&T.qs)return pcHTML(T);
   if(T&&!T.done){ const x=talkText(T); if(!x.h)return "";
     const pic=[T.n,T.n2].map(n=>{ const A=n?talkWho(n):null; return A&&A.p&&typeof faceSVG==="function"?faceSVG(A.p.n,teamColor(my),46,A.p.age||A.p.c):"" }).join("");   /* the men it is about, in pictures (Ian, 29) */
     return `<div class="attn talk">${pic?`<div class="talkpics">${pic}</div>`:""}<div class="attnmain"><div class="fname">${x.h}</div><div class="cdesc">${x.b}</div></div>
       <div class="attnbtns">${talkOpts(T).map(([a,l])=>`<button class="attnbtn" data-talk="${a}">${esc(l)}</button>`).join("")}</div></div>
       <div class="fnote talknote">Play on and your assistant has a quiet word instead.</div>`+talkStaff(T) }
+  if(said&&said.st===SEA.step&&T&&T.qs&&T.hd)return pcPaper(T,said);
   if(said&&said.st===SEA.step)return `<div class="note talkdone ${said.tone||""}">${esc(said.l)}</div>`;
   return "" }
 /* round 147. Instinct: "morale moves and nobody says why", and every reviewer put the living dressing room
