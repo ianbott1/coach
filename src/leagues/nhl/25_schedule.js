@@ -20,15 +20,15 @@ function nbaSchedule(rng,R,year){
   });
   // the other conference: one each way
   NAMES.forEach(a=>NAMES.forEach(b=>{ if(a<b&&sideOf(a)!==sideOf(b)){add(a,b,1);add(b,a,1)} }));
-  if(year===2026&&typeof REAL_NHL2026!=="undefined")return nhlWithReal(rng,byDiv,sideOf);
+  if(year===2026&&typeof REAL_NHL2026!=="undefined")return nhlWithReal(rng,byDiv,sideOf,year);
   // fit into dates: each date a matching, teams with the most games left first
   const DAYS=LEAGUE.weeks;
   for(let attempt=0;attempt<30;attempt++){
     const left={}; NAMES.forEach(t=>left[t]=0); games.forEach(g=>{left[g.home]++;left[g.away]++});
     const pool=rng.shuffle(games.slice()), out=[];
     let ok=true;
-    for(let d=0;d<DAYS;d++){
-      const busy=new Set(); const daysLeft=DAYS-d;
+    for(let d=0;d<DAYS;d++){ if(nhlDark(d,year))continue;
+      const busy=new Set(); const daysLeft=nhlLeft(d,DAYS,year);
       schedOrder(pool,left,rng);
       for(let i=0;i<pool.length;i++){const g=pool[i];
         if(busy.has(g.home)||busy.has(g.away))continue;
@@ -47,7 +47,7 @@ function nbaSchedule(rng,R,year){
    the rest of the matrix. Each pairing's remaining games are the matrix's count
    less what's been played; in a three-game pairing whose host-twice side the
    real games haven't settled yet, it's chosen so every team ends on 42 home. */
-function nhlWithReal(rng,byDiv,sideOf){
+function nhlWithReal(rng,byDiv,sideOf,year){
   const K=(h,a)=>h+"|"+a, need={}, played={};
   const set=(h,a,n)=>need[K(h,a)]=n;
   Object.values(byDiv).forEach(D=>D.forEach(a=>D.forEach(b=>{if(a!==b)set(a,b,2)})));
@@ -94,7 +94,7 @@ function nhlWithReal(rng,byDiv,sideOf){
   for(let attempt=0;attempt<40;attempt++){
     const left={}; NAMES.forEach(t=>left[t]=0); games.forEach(g=>{left[g.home]++;left[g.away]++});
     const pool=rng.shuffle(games.slice()), rest=[]; let ok=true;
-    for(let d=first;d<DAYS;d++){ const b=new Set(), daysLeft=DAYS-d;
+    for(let d=first;d<DAYS;d++){ if(nhlDark(d,year))continue; const b=new Set(), daysLeft=nhlLeft(d,DAYS,year);
       schedOrder(pool,left,rng);
       const cap=paceCap(pool.length,daysLeft,rng);
       for(let i=0;i<pool.length;i++){const g=pool[i]; if(b.has(g.home)||b.has(g.away))continue; if(b.size>=2*cap)break;
@@ -105,6 +105,10 @@ function nhlWithReal(rng,byDiv,sideOf){
   }
   throw new Error("NHL 2026: couldn't fit the rest of the season");
 }
+/* the nights nobody plays (29 December 2026, Muse: "no Christmas Day game"; engine 60.95): three round Christmas and the four of the All-Star break. 2026-27 as the league published it: December 23 to 25,
+   Thanksgiving (November 26) and February 4 to 7 (nhl.com, the 2026-27 schedule's stats pack); other years December 24 to 26, as the players' agreement has long had it, and the same week of February */
+function nhlDark(d,year){ if(typeof ENGINE_V==="undefined"||ENGINE_V<60.95)return false; const t=LEAGUE.dates[d]||""; return (year===2026?["Nov 26","Dec 23","Dec 24","Dec 25"]:["Dec 24","Dec 25","Dec 26"]).concat(["Feb 4","Feb 5","Feb 6","Feb 7"]).indexOf(t)>=0 }
+function nhlLeft(d,DAYS,year){ let n=0; for(let k=d;k<DAYS;k++)if(!nhlDark(k,year))n++; return n }
 /* a day's share of the games left: about the average, give or take, so the
    season runs to its last day (a daily schedule would otherwise pack them early) */
 function paceCap(left,daysLeft,rng){ return Math.max(1,Math.round(left/Math.max(1,daysLeft)*(0.75+0.5*rng.r()))) }

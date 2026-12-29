@@ -39,9 +39,10 @@ function bbFinish(o){
     if(pressed){ if(rng.r()<BB.pressTO)lastTo=true; else e+=BB.pressEasy }
     if(!lastTo&&rng.r()<(BB.toBase-e*BB.toGap*0.1+(m.to||0))*(t<3?0.6:1))lastTo=true;
     if(lastTo){ L.to++; o.foul(1-i,true); F.dead=false; end(i,b0,0,t*U(0.45,1),0,kind); return }
-    let three=false, made=false;
-    for(let k=0;k<3;k++){ three=rng.r()<ck(w,0,1); const p=three?(BB.three+e*2/3+(m.p3||0))*q3:(BB.two+e+(m.p2||0))*q2;
-      if(rng.r()<(three?BB.foul3:BB.foul2*(m.f2==null?1:m.f2)*(q2<1?0.8:1))*(F.sec<5?0.3:1)){ const n=three?3:2; L.fta+=n; pts=ftTrip(rng,n,L); made=pts===n; break }
+    let three=false, made=false; const b9=bbBonus(L); if(b9&&F.sec>1&&rng.r()<BB69.bon){ pts=bbBonusTrip(rng,L,b9); o.foul(1-i,true); F.dead=pts>0; end(i,b0,pts,t*U(0.4,0.9),0,kind); return }
+    const two9=bbK("two"), three9=bbK("three"), f29=bbK("foul2"), f39=bbK("foul3");
+    for(let k=0;k<3;k++){ three=rng.r()<ck(w,0,1); const p=three?(three9+e*2/3+(m.p3||0))*q3:(two9+e+(m.p2||0))*q2;
+      if(rng.r()<(three?f39:f29*(m.f2==null?1:m.f2)*(q2<1?0.8:1))*(F.sec<5?0.3:1)){ const n=three?3:2; L.fta+=n; pts=ftTrip(rng,n,L); made=pts===n; break }
       if(three)L.tpa++; else L.fga2++;
       if(rng.r()<p){ made=true; if(three)L.tpm++; else L.fgm2++; pts=three?3:2; if(!three&&rng.r()<BB.and1){ L.fta++; pts+=ftTrip(rng,1,L) } break }
       if(left<0.6||k===2||rng.r()>=BB.oreb+(m.or||0))break; /* the defence has it, or the horn has */

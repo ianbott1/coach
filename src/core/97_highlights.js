@@ -580,7 +580,7 @@ function hlBug(x,W,H,o){
   let cx=l; cells.forEach(([s,k],i)=>{ if(k){ x.fillStyle=k.fill; x.fillRect(cx,t+3,3,h-6) }
     if(i%2===1){ x.fillStyle="rgba(255,255,255,.1)"; x.fillRect(cx,t,cw[i],h) }
     x.fillStyle="#fff"; x.textAlign="center"; const kx=bk&&i%2===0?LW*0.54:0; x.fillText(s,cx+cw[i]/2+(k?1.5:0)-kx,t+h/2+1-(kx&&bk.max?fs*0.1:0));
-    if(kx){ const s2=OD[i/2], X=cx+cw[i]-LW*0.64, F0=x.font, bo=bk.bon&&bk.bon[s2]; x.font=`700 ${Math.max(8,Math.round(fs*(bo?0.52:0.6)))}px 'Barlow Condensed',Impact,sans-serif`; x.fillStyle=bo?"#F4C95D":"rgba(255,255,255,.72)"; x.fillText(bo?"BONUS":bk.lab?bk.lab[s2]:"F "+bk.fl[s2],X,t+h/2+1); x.font=F0;
+    if(kx){ const s2=OD[i/2], X=cx+cw[i]-LW*0.64, F0=x.font, bo=bk.bon&&bk.bon[s2]; x.font=`700 ${Math.max(8,Math.round(fs*(bo?0.52:0.6)))}px 'Barlow Condensed',Impact,sans-serif`; x.fillStyle=bo?"#F4C95D":"rgba(255,255,255,.72)"; x.fillText(bo?bo===true?"BONUS":bo:bk.lab?bk.lab[s2]:"F "+bk.fl[s2],X,t+h/2+1); x.font=F0;
       const n=bk.max, bwT=(cw[i]-fs*0.9)/n; for(let j=0;j<n;j++){ x.fillStyle=j<bk.to[s2]?"#F4C95D":"rgba(255,255,255,.2)"; x.fillRect(cx+fs*0.45+1.5+j*bwT,t+h-fs*0.24,bwT*0.72,Math.max(1.5,fs*0.11)) } }
     cx+=cw[i]+(i===1?6:0) });
   if(F){ let fx=cx; x.fillStyle="rgba(255,226,92,.95)"; x.fillText(fq,fx+fw[0]/2,t+h/2+1); fx+=fw[0]; const pk=F.pos==null?null:CK[F.pos?1:0];

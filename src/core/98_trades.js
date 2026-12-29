@@ -201,7 +201,7 @@ function tradesView(){
   if(LEAGUE.trade.on&&LEAGUE.trade.on())return LEAGUE.trade.view();   // a league's own trade machine (pro basketball's front office)
   const my=S.myTeam, st=tdState(), R=SEA.roster[my];
   // round 136 (Ian): the deadline is a reminder on the week's page as it nears (tdReminder), not a paragraph here every visit; the tab says why it's shut
-  let h=st.open?`<div class="fnote" style="margin:6px 0">One for one at the same position, or two for two (a pair at each of two positions).</div>`:`<div class="note">${esc(st.why)}</div>`;
+  let h=st.open?`<div class="fnote" style="margin:6px 0">One for one at the same position, or two for two (a pair at each of two positions). Open until ${esc(LEAGUE.trade.window?(LEAGUE.dates||[])[tdLastOpen()]||LEAGUE.trade.by:LEAGUE.trade.by)}.</div>`:`<div class="note">${esc(st.why)}</div>`;
   const nm2=(a,b)=>esc(a)+(b?" and "+esc(b):"");
   if(TD_UI.done){ const x=TD_UI.done; h+=`<div class="card" style="padding:10px 12px;margin:8px 0"><b>Done.</b> ${nm2(x.gn,x.gn2)}${x.pk==="mine"?" and your first-round pick":""} to ${esc(x.t)}, ${nm2(x.qn,x.qn2)}${x.pk==="theirs"?" and their first-round pick":""} to you.</div>` }
   if(typeof cpuTradesHTML==="function")h+=cpuTradesHTML();   // round 85: the computer's clubs' deadline deals

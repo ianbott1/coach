@@ -116,6 +116,16 @@ function bbAggr(mode){ const A=AGGR[mode]||AGGR.balanced; return bbV26()&&AGGR26
    that kind is worth (3 a three, 2 a two), over the share of the other kind it now takes */
 const BB26_FIT={safe:(0.82-0.71)*2/(0.29*3), aggressive:(0.64-0.49)*3/(0.51*2)};
 function bbFit26(pl){ return bbV26()&&BB26_FIT[pl]||0 }
+/* engine 60.95: the college bonus (29 December 2026, Muse: "the bonus shown, one-and-one, free throws tracking fouls"; Ian's I14). A side shot 11.3 free throws a game where a real one shoots about 20.7
+   (the middle side of Division I in 2025-26, teamrankings.com), because a foul away from the shot never sent anybody to the line. From a side's seventh foul of a half such a foul is a one-and-one (miss the
+   first and there is no second), from the tenth two shots. What a side has fouled is what the picture has counted: the half so far and this stretch's trips. More of the shots are fouled too, and the rest go
+   in a little less often, so that a side scores what it did. Professionals have their own rule and are left alone */
+const BB69={foul2:0.125,foul3:0.018,two:0.519,three:0.352,bon:0.13};
+function bb69V(){ return !BB.quarters&&typeof ENGINE_V!=="undefined"&&ENGINE_V>=60.95 }
+const bbK=k=>bb69V()?BB69[k]:BB[k];
+/* 0: not in it, 1: one-and-one, 2: two shots; for the side whose line L is */
+function bbBonus(L){ const B=L&&L.bon9; if(!B||!bb69V())return 0; const n=B.f+B.pl.reduce((k,q)=>k+(q[0]===B.i&&q[2]>0?1:0),0); return n>=9?2:n>=6?1:0 }
+function bbBonusTrip(rng,L,b){ L.fta++; const one=ftTrip(rng,1,L); if(b===1&&!one)return 0; L.fta++; return one+ftTrip(rng,1,L) }
 /* one possession: points scored, and a line for the box score */
 const NOMOD={share:0,p2:0,p3:0,to:0,f2:1};
 function possession(rng, edge, mode, st, pressed, m){
@@ -123,12 +133,14 @@ function possession(rng, edge, mode, st, pressed, m){
   if(pressed){ if(rng.r()<BB.pressTO){st.to++; return 0} edge+=BB.pressEasy }   // against the press
   if(rng.r() < BB.toBase - edge*BB.toGap*0.1 + m.to){ st.to++;
     return 0 }
+  if(st.bon9){ const b=bbBonus(st); if(b&&rng.r()<BB69.bon)return bbBonusTrip(rng,st,b) }
+  const two9=bbK("two"), three9=bbK("three"), f29=bbK("foul2"), f39=bbK("foul3");
   for(let tries=0;tries<3;tries++){
     const three = rng.r() < (bbV26()?Math.max(BB26_SHR[0],Math.min(BB26_SHR[1],A.three+m.share)):Math.max(0.05,Math.min(0.85,A.three+m.share)));
     // talent is worth the same per shot either way (2/3 of the edge on a
     // three), so taking more threes adds variance, not an edge
-    const pMake = (three?BB.three+edge*2/3+m.p3:BB.two+edge+m.p2);
-    if(rng.r() < (three?BB.foul3:BB.foul2*m.f2)){          // fouled in the act
+    const pMake = (three?three9+edge*2/3+m.p3:two9+edge+m.p2);
+    if(rng.r() < (three?f39:f29*m.f2)){          // fouled in the act
       const n=three?3:2; st.fta+=n;
       return ftTrip(rng,n,st);
     }
@@ -159,7 +171,7 @@ function gameState(seg,lead,eH,planH,planA){
 const blankTeamLine=()=>({to:0,fta:0,ftm:0,tpa:0,tpm:0,fga2:0,fgm2:0,oreb:0});
 /* Late, the team behind fouls: the leader goes to the line (two shots) and
    the trailer gets the ball back and hunts threes. */
-function foulTrip(rng,st){ st.fta+=2; return ftTrip(rng,2,st) }
+function foulTrip(rng,st){ if(st.bon9&&bb69V())return bbBonusTrip(rng,st,bbBonus(st)); st.fta+=2; return ftTrip(rng,2,st) }
 /* a trip to the line. Who shot it, like every shot from the floor, is named after (10_players bbNameStretch): from engine 60 his own shooting
    decides who made it and who missed. Drawing the man first and rolling his odds comes to exactly the same odds, but then the score hung on the
    roster, and a finished game could not be played again once it had changed (27 December 2026: 11 of 313 in the college game) */
@@ -476,6 +488,8 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     const fl9=typeof bbFinV==="function"&&bbFinV()&&s>=P0&&st.flip;
     const pl=st.plog||(typeof bbV43==="function"&&bbV43())?[]:null, snapL=L=>[L.to,L.fta,L.ftm,L.tpa,L.tpm,L.fga2,L.fgm2,L.oreb];
     const plRec=(sd,L,b,f)=>{ const a=snapL(L); pl.push([sd].concat(a.map((v,i)=>v-b[i]),[f?1:0])) };
+    if(pl&&bb69V()){ const F9=st.f9&&(s>=SEGS||st.f9.p===Math.floor(s/4))?st.f9:null; /* overtime carries on from the second half. Kept on the side's own line, out of the record, since other matches are played while a call waits */
+      [st.lines.h,st.lines.a].forEach((L,i)=>Object.defineProperty(L,"bon9",{value:{i,pl,f:F9?F9[i?"home":"away"]:0},configurable:true,enumerable:false})) }
     const cnt9=FIN&&s>=SEGS&&BB.quarters?Math.max(1,Math.round(nn*300/360)):Math.max(nn,nA), dealt=FIN?Math.max(0,Math.min(cnt9-1,Math.floor(cnt9*(1-BBF.W/span)))):Math.max(nn,nA);
     for(let i=0;i<dealt;i++){
       let b0=pl?snapL(st.lines.h):null;
@@ -546,7 +560,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     if(R9){ if(R9.r.length)d.tp={k:R9.k0,sec:Math.round(R9.sec0*10),r:R9.r}; if(R9.last)d.last=R9.last }
     if(pl&&NM43&&typeof bbNameStretch==="function")bbNameStretch(d,NM43,ctx.seed||0); if(R9&&d.nm&&st.lpNm&&st.lpNm.s===s)st.lpNm.nm.forEach((n,i)=>{ d.nm[i]=n });   /* the trips shown before a call are by the men who were shown (a star fouling out after it moved them) */   // engine 43: every possession named (10_players)
     /* 60.5: a foul once the bonus is on is a trip to the line or a foul by the man with the ball, never a throw-in, so what is counted is what can be seen */
-    if(pl&&typeof bbFinV==="function"&&bbFinV()){ const pr=s>=SEGS?"o"+s:Math.floor(s/(BB.quarters?2:4)), mx=BB.quarters?4:6, F9=st.f9&&st.f9.p===pr?st.f9:(st.f9={p:pr,home:0,away:0}), k9=d.tp?d.tp.k:1e9;
+    if(pl&&typeof bbFinV==="function"&&bbFinV()){ const pr=s>=SEGS&&!bb69V()?"o"+s:Math.min(bb69V()?1:99,Math.floor(s/(BB.quarters?2:4))), mx=BB.quarters?4:6, F9=st.f9&&st.f9.p===pr?st.f9:(st.f9={p:pr,home:0,away:0}), k9=d.tp?d.tp.k:1e9;
       ["home","away"].forEach((sd,i)=>{ const t0=st.lastSeg[sd]+(BB.quarters?0:strHash((ctx.seed||0)+"|nf|"+s+"|"+i)%100<40?1:0), L=pl.filter(q=>q[0]!==i&&q[2]>0).length, ex=Math.max(0,t0-L), room=Math.min(ex,Math.max(0,mx-F9[sd]-Math.floor(L/3))), ch=(i?"h":"a")+"s", off=Math.min(2,pl.filter((q,x)=>q[0]===i&&q[1]>0&&x<k9&&!(d.nm&&String(d.nm[x]).split(" ").some(t=>t.indexOf(ch)===0))).length), t1=L+room+Math.min(ex-room,off);
         st.fouls[sd]+=t1-st.lastSeg[sd]; st.lastSeg[sd]=t1; F9[sd]+=t1 }); d.fouls=Object.assign({},st.fouls) }
     st.drives.push(d); return d;

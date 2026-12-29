@@ -200,7 +200,7 @@ const HL_SPORT=(function(){
     if(to&&!tpa&&!fga2&&!fta){ A.push({t:"to",who:pickBy(WTO,u("t")),st:pickBy(WST,u("st"))}); return A }
     for(let j=0;j<ob;j++)miss(true);
     if(tpm||fgm2){ const three=!!tpm; A.push({t:"make",three:three,who:pickBy(three?W3:W2,u("s"+k)),pts:three?3:2,and1:!three&&fta===1,ftm:ftm}); return A }
-    if(fta>=2){ A.push({t:"ft",n:fta,m:ftm,late:!!late,who:late?pickBy(WTO,u("f")):pickBy(fta===3?W3:W2,u("f"))}); return A }
+    if(fta>=2||fta===1&&!fgm2){ /* one try and no basket: the front end of a one-and-one, missed */ A.push({t:"ft",n:fta,m:ftm,late:!!late,who:late?pickBy(WTO,u("f")):pickBy(fta===3?W3:W2,u("f"))}); return A }
     if(x3>0||x2>0)miss(false);
     if(to)A.push({t:"to",who:pickBy(WTO,u("t")),st:pickBy(WST,u("st"))});
     return A }
@@ -368,7 +368,7 @@ const HL_SPORT=(function(){
     if(gone){ const L=P[P.length-1]; return over([L[1],L[2],L[3]],t,0,Tr) } return board(t,Tr,P[P.length-1],Q,got) }
   /* the fouls that send nobody to the line (Ian, 23 December 2026: "I don't think that all the fouls are shown even though I'm watching a full game"). The engine counts each side's fouls by the stretch
      (d.fouls); those not seen as a trip to the line are whistled in the trips where the other side had the ball, one a trip, while it is being worked round. plan.cf[trip]={s: who fouled, u: when, n: his side's how manyth} */
-  function pbCommon(d,plan){ if(plan.cf)return plan.cf; const cf={}; plan.cf=cf; if(!d.fouls||typeof live==="undefined"||!live)return cf; const D=live.drives||[], per=z=>z.seg>=8?"o"+z.seg:Math.floor(z.seg/(BB.quarters?2:4)), prev=D.filter(z=>z.seg<d.seg&&z.fouls), last=prev[prev.length-1], old=prev.filter(z=>per(z)!==per(d)).pop();
+  function pbCommon(d,plan){ if(plan.cf)return plan.cf; const cf={}; plan.cf=cf; if(!d.fouls||typeof live==="undefined"||!live)return cf; const D=live.drives||[], per=z=>z.seg>=8?bb69V()?1:"o"+z.seg:Math.floor(z.seg/(BB.quarters?2:4)), prev=D.filter(z=>z.seg<d.seg&&z.fouls), last=prev[prev.length-1], old=prev.filter(z=>per(z)!==per(d)).pop();
     [0,1].forEach(s=>{ const k=s?"away":"home", a=last?last.fouls[k]||0:0, b=old?old.fouls[k]||0:0, tot=(d.fouls[k]||0)-a, line=(p,upto)=>p.side===s?0:p.acts.reduce((n,x,i)=>n+(x.t==="ft"&&i<upto?1:0),0), all=plan.P.reduce((n,p)=>n+line(p,99),0); let need=tot-all; if(!(need>0))return;
       const mx=BB.quarters?4:6, K9=d.tp?d.tp.k:1e9, C=plan.P.map((p,i)=>({p,i})).filter(x=>x.p.side!==s&&!x.p.trans&&x.p.acts[0].t!=="ft"&&!cf[x.i]&&x.i<K9&&(x.i>0||d.seg>0)).sort((x,y)=>pbSeed(d,x.i,"cf")-pbSeed(d,y.i,"cf"));
       /* once the bonus is on, a foul like these is two shots and not a throw-in: they come while it is still off, and the rest are fouls by the man with the ball, which send nobody to the line. The trips on the clock (53_finish) have their own */
@@ -383,7 +383,7 @@ const HL_SPORT=(function(){
      moment of the picture and never ahead of it. Fouls: what the stretches before came to, and in this one the ones seen (a trip to the line,
      a basket and one) with the common fouls spread over it */
   function pbBugOf(d,plan,pi,u,f,acts,G,tw,PT){
-    const D=live.drives||[], per=z=>z.seg>=8?"o"+z.seg:Math.floor(z.seg/(BB.quarters?2:4)), P0=per(d), prev=D.filter(z=>z.seg<d.seg&&z.fouls), last=prev[prev.length-1], old=prev.filter(z=>per(z)!==P0).pop(), z0={home:0,away:0};
+    const D=live.drives||[], per=z=>z.seg>=8?bb69V()?1:"o"+z.seg:Math.floor(z.seg/(BB.quarters?2:4)), P0=per(d), prev=D.filter(z=>z.seg<d.seg&&z.fouls), last=prev[prev.length-1], old=prev.filter(z=>per(z)!==P0).pop(), z0={home:0,away:0};
     const FT=(p,side,upto)=>p.acts.reduce((n,a,k)=>n+(a.t==="ft"&&p.side!==side&&k<upto?1:0),0), na=acts.length, seenK=u<tw?0:Math.min(na,Math.floor(pbV(acts,u,tw))+1);
     const fl=["home","away"].map((s,i)=>{ const a=(last?last.fouls:z0)[s]||0, b=(old?old.fouls:z0)[s]||0; if(!d.fouls){ if(!d.partial)return 0; let n=a-b; for(let j=0;j<=pi;j++)n+=FT(plan.P[j],i,j<pi?99:seenK); return n } const all=plan.P.reduce((n,p)=>n+FT(p,i,99),0); let see=0; for(let j=0;j<=pi;j++)see+=FT(plan.P[j],i,j<pi?99:seenK); const CF=pbCommon(d,plan); let w=0, nc=0; Object.keys(CF).forEach(j=>{ const x=CF[j]; if(x.s!==i)return; nc++; if(+j<pi||+j===pi&&PT&&u>=(x.of?tw+(1-tw)*pbU(acts,na-0.62):PT.tb+(tw-PT.tb)*x.r))w++ });
       return Math.max(0,a-b+Math.min((d.fouls[s]||0)-a,see+w+Math.floor(Math.max(0,(d.fouls[s]||0)-a-all-nc)*f))) });
@@ -393,7 +393,7 @@ const HL_SPORT=(function(){
       for(let k=0;k<=ks;k++)if(acts[k].t==="miss"&&acts[k].reb==="off"&&(k<ks||ph>=0.8)){ from=tw+(1-tw)*pbU(acts,k+0.8); n=again }
       const over=a&&ks===na-1&&ph>=(a.t==="to"?0.45:0.78); sc=a&&a.t==="ft"?null:over?full:Math.max(1,Math.ceil(n-(u-from)*G));
       const L=clockAt(d.seg,f), q=/(\d+):(\d+)/.exec(L); if(q&&sc!=null&&+q[1]*60+ +q[2]<sc)sc=null }
-    const lim=BB.quarters?5:7; return {sc,fl,bon:fl.map((n,i)=>fl[1-i]>=lim),to,max:BB_GD.timeouts} }
+    const c9=bb69V(), lim=BB.quarters?5:c9?6:7; return {sc,fl,bon:fl.map((n,i)=>fl[1-i]>=lim&&(c9?fl[1-i]>=9?"BONUS":"1 & 1":true)),to,max:BB_GD.timeouts} }
   /* which trip each timeout of this stretch comes before (its own moment, moved on to the next dead ball: never into a break), one at most to a trip */
   const pbTmo=(d,plan)=>{ if(d._tmo&&d._tmo.n===(d.ev||[]).length&&d._tmo.p===plan.P.length)return d._tmo.L; const L={}; (d.ev||[]).forEach(e=>{ if(e.k!=="to")return; if(e.late&&e.pi!=null){ if(plan.P[e.pi])L[e.pi]=e; return } const f=((e.u||0)%100)/100; let i=-1; { let bd=0.4; Object.keys(d._wh||{}).forEach(z=>{ const j=+z, m=Math.abs(plan.P[j].at/plan.tot-f); if(!L[j]&&m<bd&&!(j===0&&(d.seg===0||d.seg>=8))){ bd=m; i=j } }) } if(i<0)i=plan.P.findIndex((q,j)=>q.at/plan.tot>=f&&!q.trans&&!L[j]&&!(j===0&&(d.seg===0||d.seg>=8))); if(i<0)for(let j=plan.P.length-1;j>0;j--)if(!plan.P[j].trans&&!L[j]){ i=j; break } if(i>=0)L[i]=e }); d._tmo={n:(d.ev||[]).length,p:plan.P.length,L}; return L };
   /* what it is about: the other side's run, when there is one (counted off this stretch's own trips) */

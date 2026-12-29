@@ -34,6 +34,7 @@ function bsEventText(g,e){
   if(e.k==="cs")return {team:tm,tag:"CS",text:`${who} is thrown out stealing${e.to===3?" third":""}`};
   if(e.k==="po")return {team:tm,tag:"OUT",text:`${who} picks ${e.r1||"the runner"} off first`};
   if(e.k==="wp"||e.k==="pb"){ const w=e.k==="wp"?`a wild pitch from ${who}`:`a passed ball gets by ${who}`; return {team:tm,tag:e.n?"RUN":"",text:e.n?`${e.r1} scores on ${e.k==="wp"?w:"a passed ball: it gets by "+who}`:e.k==="wp"?"move up on "+w:"move up: "+w} }
+  if(e.k==="err"){ const at=["","","first","second","short","third"][e.ef]||"short"; return {team:tm,tag:e.n?"RUN":"",text:e.n?`${e.r1||"A run"} scores on an error at ${at}`:`${who} is safe on an error at ${at}`} }
   if(e.k==="ph")return {team:tm,tag:"",text:e.nm?`${e.nm} pinch-hits${e.was?" for "+e.was:""}`:`send up a pinch hitter`};
   // engine 26: the pitching change and the intentional walk
   if(e.k==="pc")return {team:tm,tag:"",text:`Pitching change: ${e.nm} (${BS26_ROLE[e.role]||"relief"}, ${e.th==="L"?"left":"right"}-handed)${e.was?" replaces "+e.was:""}`};
@@ -49,7 +50,7 @@ function rowsOf(g,drives){
     let sh=d.sh-(d.h||0), sa=d.sa-(d.a||0);
     const lab=segLabel(d);
     (d.ev||[]).forEach(e=>{ const t=bsEventText(g,e); if(!t.text)return;
-      if(e.k==="hr"||e.k==="rbi"||((e.k==="wp"||e.k==="pb")&&e.n)){ if(e.side==="home")sh+=e.n||1; else sa+=e.n||1 }
+      if(e.k==="hr"||e.k==="rbi"||((e.k==="wp"||e.k==="pb"||e.k==="err")&&e.n)){ if(e.side==="home")sh+=e.n||1; else sa+=e.n||1 }
       rows.push({m:lab,team:t.team,tag:t.tag,text:t.text,h:Math.min(sh,d.sh),a:Math.min(sa,d.sa),goal:e.k==="hr"}) });
     // a quiet inning says so now and then
     if(!(d.ev||[]).length&&(d.seg%3===1))rows.push({m:lab,team:"",tag:"",text:QUIET_LINE[(strHash((g.home||"")+(g.away||""))+d.seg)%QUIET_LINE.length],h:d.sh,a:d.sa,cue:true});
@@ -97,14 +98,14 @@ function bsShownHits(){ if(typeof live==="undefined"||!live||live.done)return nu
   if(live.pb){ if(live.pb.hits)return keep(live.pb.hits); return live.hitsShown&&live.hitsShown.n===live.drives.length?live.hitsShown.hh:null }   // a playback that hasn't drawn yet: what was shown before it
   const S0=live.pbSeen; if(S0&&live.eng&&typeof live.eng.partial==="function"){ let D=null; try{ D=live.eng.partial() }catch(e){}
     if(D&&Array.isArray(D.pl)&&D.seg===S0.seg){ const pd=live.drives[live.drives.length-1], hh=pd&&pd.hits?pd.hits.slice():[0,0], HIT={s1:1,s2:1,s3:1,hr:1};
-      for(let i=0;i<Math.min(S0.n,D.pl.length);i++){ const q=D.pl[i]; if(q&&q.t==="pa"&&HIT[q.o])hh[q.s]++ } return keep(hh) } }
+      for(let i=0;i<Math.min(S0.n,D.pl.length);i++){ const q=D.pl[i]; if(q&&q.t==="pa"&&HIT[q.o])hh[q.s]++; if(q&&q.o==="e1"){ while(hh.length<4)hh.push(0); hh[3-q.s]++ } } return keep(hh) } }
   return live.hitsShown&&live.hitsShown.n===live.drives.length?live.hitsShown.hh:null }   // just after a call: what was shown, until the inning plays on
 function lineScore(g,drives,now){
   const ls=drives.length?drives[drives.length-1]:null, done={h:ls?ls.sh:0,a:ls?ls.sa:0};
   const part=now&&(now.h>done.h||now.a>done.a)?{h:now.h-done.h,a:now.a-done.a}:null;
   const n=Math.max(SEGS,drives.length+(part?1:0)), cell=(v,b)=>`<td${b?' class="b"':''}>${v===null||v===undefined?"":v}</td>`;
-  const row=(side,tm)=>`<tr><th>${esc(tm.length>11?tm.slice(0,10)+"\u2026":tm)}</th>${Array.from({length:n},(_,i)=>{ const d=drives[i]; if(!d&&part&&i===drives.length)return cell(part[side]||0); return cell(d?(side==="h"&&d.seg>=SEGS-1&&d.h===0&&d.sh>d.sa&&!(d.ev||[]).some(e=>e.side==="home"&&e.k!=="pc"&&e.k!=="ibb")&&i===drives.length-1&&live&&live.done?"x":d[side]):null) }).join("")}${cell(now?now[side]:done[side],true)}${cell((()=>{ const hh=bsShownHits(); return hh?hh[side==="h"?0:1]:null })()!=null?bsShownHits()[side==="h"?0:1]:drives.length?drives[drives.length-1].hits?drives[drives.length-1].hits[side==="h"?0:1]:"":"")}</tr>`;   /* round 105: in the full match, the hits as shown (held through a call inside an inning) */
-  return `<div class="linescore"><table><tr><th></th>${Array.from({length:n},(_,i)=>`<td>${i+1}</td>`).join("")}<td class="b">R</td><td>H</td></tr>${row("a",g.away)}${row("h",g.home)}</table></div>`;
+  const row=(side,tm)=>`<tr><th>${esc(tm.length>11?tm.slice(0,10)+"\u2026":tm)}</th>${Array.from({length:n},(_,i)=>{ const d=drives[i]; if(!d&&part&&i===drives.length)return cell(part[side]||0); return cell(d?(side==="h"&&d.seg>=SEGS-1&&d.h===0&&d.sh>d.sa&&!(d.ev||[]).some(e=>e.side==="home"&&e.k!=="pc"&&e.k!=="ibb")&&i===drives.length-1&&live&&live.done?"x":d[side]):null) }).join("")}${cell(now?now[side]:done[side],true)}${cell((()=>{ const hh=bsShownHits(); return hh?hh[side==="h"?0:1]:null })()!=null?bsShownHits()[side==="h"?0:1]:drives.length?drives[drives.length-1].hits?drives[drives.length-1].hits[side==="h"?0:1]:"":"")}${typeof bsErrV==="function"&&bsErrV()?cell((bsShownHits()||(drives.length&&drives[drives.length-1].hits)||[])[side==="h"?2:3]||0):""}</tr>`;   /* round 105: in the full match, the hits as shown (held through a call inside an inning) */
+  return `<div class="linescore"><table><tr><th></th>${Array.from({length:n},(_,i)=>`<td>${i+1}</td>`).join("")}<td class="b">R</td><td>H</td>${typeof bsErrV==="function"&&bsErrV()?"<td>E</td>":""}</tr>${row("a",g.away)}${row("h",g.home)}</table></div>`;
 }
 function liveScoreboard(){
   const g=live.g, my=S.myTeam, H=liveH(), A=liveA();

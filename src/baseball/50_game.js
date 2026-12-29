@@ -439,7 +439,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
       if(a&&r!=null&&a.stf!=null){ const sx=(a.stf-r)*BS10.stf, cx=(a.ctl-r)*BS10.ctl, vs=bsHalfVar(BS10.stf), vc=bsHalfVar(BS10.ctl);
         p.k*=Math.exp(sx-vs); p.s1*=Math.exp(-0.5*sx-0.25*vs); p.s2*=Math.exp(-0.6*sx-0.36*vs); p.bb*=Math.exp(-cx-vc); p.hr*=Math.exp(-0.6*sx-0.3*cx-0.36*vs-0.09*vc) }
       p.s1*=Math.exp(-BS10.fld*(fldDev[fs]||0));
-      if(bsV44())lean44p(p,bat,fs) }
+      if(bsV44())lean44p(p,bat,fs); if(bsErrV())p.s1*=BSE.s1 }
     let u=rng.r(), o="out"; for(const k of ["k","bb","hbp","s1","s2","s3","hr"]){ if(u<p[k]){ o=k; break } u-=p[k] }
     // the evidence their approach leaves (for your read): pitches seen, pulled balls in play, strikeouts
     const T=st.S[bat].tell, tl=BS_TELL[st.S[bat].app]; T.pa++; T.pit+=Math.max(1,Math.round(rng.gauss(tl[1],BS_TELL_SD.pit)));
@@ -589,8 +589,10 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     const nm=who(bat,slot), pre=H.bn.slice(), preB=H.b.slice(), ev0=H.ev.length, out0=H.outs;
     const run0=bat==="home"?st.h:st.a;   // round 74: the box score, counted
     paNm=nm; if(ibb){ if(!st.S[fs].pen)st.S[fs].sp.bf++; H.ev.push({k:"ibb",side:fs,u:(slot*29+st.seg*13)%100,inn:inn(),slot:slot,nm:nm}) }
-    const o=ibb?"bb":bsV5()?pa(bat,fs,extra,hitEdge(bat,nm)):pa(bat,fs,extra-(slot>=6?0.02:slot<=3?-0.02:0)), L=st.lines[bat==="home"?"h":"a"];
+    let o=ibb?"bb":bsV5()?pa(bat,fs,extra,hitEdge(bat,nm)):pa(bat,fs,extra-(slot>=6?0.02:slot<=3?-0.02:0)), L=st.lines[bat==="home"?"h":"a"];
     const b=H.b;
+    let ef=0; if(o==="out"&&bsErrV()&&rng.r()<BSE.p*Math.exp(-BSE.hands*(fldDev[fs]||0))){ o="e1"; const u=rng.r(); ef=BSE.who.find(x=>u<=x[1])[0]; st.errs=st.errs||{home:0,away:0}; st.errs[fs]++; H.errs=(H.errs||0)+1 }
+    st.unearned=!!H.errs&&out0+H.errs>=3;
     // the strikeout that strands a rally: once a half-inning (round 56: four times in one inning, Muse)
     if(o==="k"){ H.outs++; L.k++; if(b[0]+b[1]+b[2]>=2&&rng.r()<0.6){ const u=rng.int(100); if(!H.kkSaid){ H.kkSaid=true; H.ev.push({k:"kk",side:fs,u:u,inn:inn(),on:b[0]+b[1]+b[2]}) } } }   // the same draws as before
     else if(o==="bb"||o==="hbp"){ L.bb++; if(b[0]){ if(b[1]){ if(b[2]){ score(1); H.ev.push({k:"rbi",side:bat,n:1,hit:o==="hbp"?-2:-1,u:(st.h*7+st.a*13+slot*3)%100,inn:inn(),slot:slot,nm:nm}) } b[2]=1 } b[1]=1 } b[0]=1; onFirst[bat]=nm }
@@ -600,6 +602,8 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
       if(n){ score(n); H.ev.push({k:"rbi",side:bat,n:n,hit:2,u:rng.int(100),inn:inn(),slot:slot,nm:nm}) } }
     else if(o==="s3"){ L.h++; H.hits++; const n=b[0]+b[1]+b[2]; b[0]=b[1]=0; b[2]=1; if(n){ score(n); H.ev.push({k:"rbi",side:bat,n:n,hit:3,u:rng.int(100),inn:inn(),slot:slot,nm:nm}) } }
     else if(o==="hr"){ L.h++; L.hr++; H.hits++; const n=1+b[0]+b[1]+b[2]; b[0]=b[1]=b[2]=0; score(n); H.ev.push({k:"hr",side:bat,n:n,u:rng.int(100),inn:inn(),slot:slot,nm:nm}) }
+    else if(o==="e1"){ let n=0; if(b[2]&&(b[0]&&b[1]||rng.r()<BSE.home+0.3*(H.outs===2?1:0))){ n=1; b[2]=0 } if(b[1]&&!b[2]){ b[2]=1; b[1]=0 } if(b[0]&&!b[1]){ b[1]=1; b[0]=0 } b[0]=1; onFirst[bat]=nm; const r1=n?pre[2]:null; if(n)score(n);
+      H.ev.push({k:"err",side:bat,n:n,ef:ef,r1:r1,u:rng.int(100),inn:inn(),slot:slot,nm:nm}) }
     else{ // an out in play
       if(b[0]&&H.outs<2&&rng.r()<dp44(fs)){ H.outs+=2; b[0]=0; if(H.outs<3&&b[2]&&rng.r()<0.4){ score(1); b[2]=0 } H.ev.push({k:"dp",side:fs,u:rng.int(100),inn:inn()}) }
       else if(b[2]&&H.outs<2&&rng.r()<BS.sf){ H.outs++; b[2]=0; score(1); H.ev.push({k:"rbi",side:bat,n:1,hit:0,u:rng.int(100),inn:inn(),slot:slot,nm:nm}) }
@@ -608,7 +612,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     // round 70, for the highlights only (no draws, nothing the game reads): who was on, who pitched, the game's last out
     const dp=H.ev.slice(ev0).some(e=>e.k==="dp"), q=[2,1,0].filter(i=>preB[i]).map(i=>pre[i]);
     if(dp){ const j=q.lastIndexOf(pre[0]); if(preB[0]&&j>=0)q.splice(j,1) }
-    if(o==="bb"||o==="hbp"||o==="s1"||o==="s2"||o==="s3")q.push(nm);
+    if(o==="bb"||o==="hbp"||o==="s1"||o==="s2"||o==="s3"||o==="e1")q.push(nm);
     const occ=[2,1,0].filter(i=>b[i]); while(q.length>occ.length)q.shift(); H.bn=[null,null,null]; occ.forEach((i,k)=>{ H.bn[i]=q[k]||null });
     const Xf=st.S[fs], pn=Xf.v26?(Xf.cur?Xf.cur.n:Xf.sp.n):Xf.closer?"closer":Xf.pen?(bsV6()?relief(fs).n:"bullpen"):Xf.sp.n;
     H.ev.slice(ev0).forEach(e=>{ if(e.k!=="ph"){ e.r=[preB[0]?pre[0]:null,preB[1]?pre[1]:null,preB[2]?pre[2]:null]; e.p=pn } });
@@ -621,7 +625,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     if(D&&D.pl){ const E=H.ev.slice(ev0), ph=E.find(e=>e.k==="ph");
       D.pl.push({t:"pa",s:bat==="home"?0:1,nm:nm,slot:slot,o:o,dp:dp,sf:E.some(e=>e.k==="rbi"&&e.hit===0),out0:out0,outs:H.outs,
         pre:[preB[0]?pre[0]:null,preB[1]?pre[1]:null,preB[2]?pre[2]:null],post:[b[0]?H.bn[0]:null,b[1]?H.bn[1]:null,b[2]?H.bn[2]:null],
-        runs:(bat==="home"?st.h:st.a)-run0,p:pn,ph:ph?ph.was:null,h:st.h,a:st.a,ibb:ibb?1:undefined}) }
+        runs:(bat==="home"?st.h:st.a)-run0,p:pn,ph:ph?ph.was:null,h:st.h,a:st.a,ibb:ibb?1:undefined,ef:ef||undefined}) }
     if(H.outs>out0&&st.seg>=SEGS-1)st.lastOut={k:"end",side:fs,bat:bat,nm:nm,slot:slot,how:o==="k"?"k":dp?"dp":(slot+st.seg)%2?"fly":"gb",r:[preB[0]?pre[0]:null,preB[1]?pre[1]:null,preB[2]?pre[2]:null],p:pn,outs:out0,u:(slot*37+st.seg*11)%100,inn:inn()};
   };
   const steal=(side)=>{ const ok=rng.r()<bsStealP(onFirst[side],catcherOf(other(side)),atOf(side,onFirst[side]),atOf(other(side),catcherOf(other(side))),atOf(other(side),pitN(other(side)))); const b=H.b; b[0]=0; if(ok){ b[1]=1; H.bn[1]=H.bn[0] } H.bn[0]=null; if(!ok){ H.outs++; st.lastOut=null } H.ev.push({k:ok?"sb":"cs",side:side,u:rng.int(100),inn:inn(),nm:onFirst[side]});
@@ -645,7 +649,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     const kind=u<wp?"wp":"pb", third=b[2]?H.bn[2]:null, go=!third||rng.r()<BSL.home; let sc=null;
     if(third&&go){ b[2]=0; H.bn[2]=null; sc=third } if(!b[2]&&b[1]){ b[2]=1; H.bn[2]=H.bn[1]; b[1]=0; H.bn[1]=null } if(!b[1]&&b[0]){ b[1]=1; H.bn[1]=H.bn[0]; b[0]=0; H.bn[0]=null }
     if(JSON.stringify(on())===JSON.stringify(pre))return;   /* nobody could move: it is only a ball in the dirt */
-    if(sc){ score(1); bsCountLoose(st,bat,fs,sc,pn,kind==="wp",inn()+bat) }
+    if(sc){ score(1); bsCountLoose(st,bat,fs,sc,pn,kind==="wp"&&!(H.errs&&H.outs+H.errs>=3),inn()+bat) }
     H.ev.push({k:kind,side:bat,u:rng.int(100),inn:inn(),nm:kind==="wp"?pn:cn,n:sc?1:0,r1:sc}); log({t:kind,nm:sc||pre[1]||pre[0]}) };
   st.log=[];
   const apply=(side,dp,v)=>{
@@ -761,7 +765,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
           startHalf("home"); H.ev=evs; continue }
         break }
     }
-    D.sh=st.h; D.sa=st.a; D.ev=H.ev; D.hits=[st.lines.h.h,st.lines.a.h];
+    D.sh=st.h; D.sa=st.a; D.ev=H.ev; D.hits=[st.lines.h.h,st.lines.a.h]; if(bsErrV()){ const E9=st.errs||{home:0,away:0}; D.hits.push(E9.home,E9.away) } /* and each side's errors */
     const walked=H.bat==="home"&&H.outs<3&&walkoff(), lo=st.lastOut; st.lastOut=null;
     st.drives.push(D); const out=D; D=null; H=null; st.seg++;
     if(st.seg>=SEGS&&st.h!==st.a){ st.done=true; if(lo&&!walked)out.last=lo }   // the out that ended it (round 70: the highlights' last moment)
@@ -928,7 +932,7 @@ function bsCount(st,bat,fs,nm,o,run0,pre,preB,outs,pn,evs,half){
   // extra-inning runner on second is nobody's, so his run is unearned
   if(runs>0){ const lead=[2,1,0].filter(i=>preB[i]).map(i=>pre[i]); const sc=o==="hr"?lead.slice(0,runs-1).concat([nm]):lead.slice(0,runs);
     sc.forEach(r=>{ if(!r)return; const x=B.bat[r]=B.bat[r]||{ab:0,h:0,hr:0,rbi:0,r:0,bb:0,sb:0,k:0}; x.r++;
-      const who=r===nm&&o==="hr"?pn:resp[r]; if(who){ const Q=F.pit[who]=F.pit[who]||{outs:0,er:0,k:0,bb:0}; Q.er++ } delete resp[r] }) }
+      const who=r===nm&&o==="hr"?pn:resp[r]; if(who&&!st.unearned){ const Q=F.pit[who]=F.pit[who]||{outs:0,er:0,k:0,bb:0}; Q.er++ } delete resp[r] }) }
   if(nm&&(o==="bb"||o==="hbp"||o==="s1"||o==="s2"||o==="s3"))resp[nm]=pn;
   P.outs+=outs;
   P.k+=o==="k"?1:0; P.bb+=o==="bb"||o==="hbp"?1:0;
@@ -942,6 +946,11 @@ function bsCount(st,bat,fs,nm,o,run0,pre,preB,outs,pn,evs,half){
 function bsCountLoose(st,bat,fs,nm,pn,earned,half){ const B=bsBoxSide(st,bat), F=bsBoxSide(st,fs), x=B.bat[nm]=B.bat[nm]||{ab:0,h:0,hr:0,rbi:0,r:0,bb:0,sb:0,k:0}; x.r++;
   if(F.respK!==half){ F.resp={}; F.respK=half } const who=(F.resp||{})[nm]; if(who){ if(earned){ const Q=F.pit[who]=F.pit[who]||{outs:0,er:0,k:0,bb:0}; Q.er++ } delete F.resp[nm] }
   F.pit[pn]=F.pit[pn]||{outs:0,er:0,k:0,bb:0}; const after=fs==="home"?st.h-st.a:st.a-st.h, before=after+1; F.seq.push([pn,before,after]); if(before>=0&&after<0){ const own=B.seq[B.seq.length-1]; B.aheadP=own?own[0]:null; F.behind=pn } }
+/* engine 60.95: errors (29 December 2026, Muse: "errors column"). Nobody ever missed one: a ball in play was a hit or an out. Now a ground ball an infielder should have had gets by him, the batter is on first
+   and the men move up; no hit, nobody's RBI, and what scores because of it is not charged to the pitcher (his own run, and everything after the third out there should have been). The surer the nine's hands,
+   the fewer. The majors make about half an error a side a game. ef: where he plays (2 first, 3 second, 4 short, 5 third) */
+const BSE={p:0.0275,hands:0.045,who:[[4,0.36],[5,0.66],[3,0.88],[2,1]],home:0.35,s1:0.95};
+function bsErrV(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=60.95 }
 /* the rates, a chance with men on (engine 59.5): the majors' about 0.35 wild pitches, 0.05 passed balls and 0.07 pickoffs a side a game */
 const BSL={wp:0.0196,pb:0.0034,home:0.62,po:0.0095,s3:0.11,hit:0.985,burn:0.16,fast:0.27,avg:0.25};
 function bsCountOuts(st,fs,pn,n){ if(n>0){ const F=bsBoxSide(st,fs), P=F.pit[pn]=F.pit[pn]||{outs:0,er:0,k:0,bb:0}; P.outs+=n } }
