@@ -9403,7 +9403,7 @@ Checks: `free-look` MATCH in all seven, 4 of 14 fail on the published hockey pag
 
 **The release** (engine 60, unchanged: nothing here moves a result). Pages from `72db92d8`, the same bytes the tests ran. Stamps match in all seven, `confirm-taps` 195, 28 phone screens read, the 87 reported cases in 561 s with `test/regressions-parts.js`: 5 of 11,313 fail, the known five (cases 9, 37, 48, 56, 66). No full tier: the engine did not change. Not checked: a real phone, a real trackpad, the free-throw and field-goal cameras.
 
-## Round 183 (27 December 2026, in progress): names that open, a goal that is solid, and two summer plans on engine 61
+## Round 183 (28 December 2026): names that open, a goal that is solid, and two summer plans on engine 61
 
 - **Names** (all seven): a name in the news, on signing day, in a farewell, a talk, at the deadline, on draft night or in a "behind X" line opens his page. Names on signing day looked like links and did nothing. A name two men
   share is linked only when the sentence says which club. `test/names-open.js` (real clicks), `tools/measure/plainnames.js` (what is still text). Left as text: football's kicker and punter, who have no page.

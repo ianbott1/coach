@@ -14,7 +14,7 @@ DONE 28 December, morning: steps 0 to 7 of that plan except the linemen, and the
 
 The trailer's fifth cut answers all of Ian's notes of 28 December and he approved it for Round 183; it is in `media/` on this branch.
 
-Next action: the checks listed in `docs/HANDOFF.md` under In progress, then challenges, part two (note 44): a catch at the sideline, in or out of bounds, engine 60.9, off. Branch `after-183`. Order: (1) DONE, the picture (584d4042); (2) the calls: ruled out on third down (the side with the ball may challenge) and ruled good (the other side may), dice drawn after the ones 60.8 draws, 60.8's results unchanged; (3) every place that assumes two kinds of call (`fbcSide`, `fbcOver`, `fbcSay`, `fbcAsk`, `m3RvDraw`, `m3RvKeep`, `rvLag`, `75_screens.js:107`, `50_drives.js:1150`); (4) replays counted against flags, and points and punts over 1,000 games.
+Next action: challenges, part two (note 44), a catch at the sideline: engine 60.9, off. The picture is done; the design of the call, the flag and the replay is in `docs/HANDOFF.md` under In progress. Cut a new branch from `after-183`.
 Done on 28 December: the game preview (15) and the trailer's second cut (`dist/clips/coach-v7.mp4`, with Ian to watch). After the challenges: the open notes in `docs/FEEDBACK-2026-12-27-ian.md`, biggest first (soccer camera and set pieces, basketball spacing, ice marks, hurdles, bench swaps with pictures).
 The linemen (M4) are BUILT on branch `linemen`, engine 60.7, off: `ARCHITECTURE.md`, "After round 183". Round 183 itself is on `after-182` (a82a409d), ready to be released when Ian asks; `linemen` is cut from it.
 
@@ -22,7 +22,7 @@ The linemen (M4) are BUILT on branch `linemen`, engine 60.7, off: `ARCHITECTURE.
 
 The plan is `docs/PLAN-2026-12-26-night.md`. Branch `after-179`, worktree `.claude/worktrees/match-3d`. Push the branch as each piece is done; never main.
 
-**Round 182 is LIVE** (27 December 2026; `origin/main` = `23bec5cc`). Work goes on branch `after-182` in the same worktree.
+**Round 183 is prepared** (28 December 2026, branch `after-183`), live when Ian pushes `main`. Round 182 was `23bec5cc`. Work goes on branch `after-182` in the same worktree.
 
 (Round 183 so far is on `after-182`; the 91 notes are in docs/FEEDBACK-2026-12-27-ian.md.)
 
