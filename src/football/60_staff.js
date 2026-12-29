@@ -232,6 +232,12 @@ function staffTake(dp, ctx){
       : `They're ${SCHEMES[eyes].l}, and the numbers agree! ${FB_ANSWERS[SCHEMES[eyes].counter].l}!`,seed)});
     R.push({who:"capy", pick:"run", line:`It seems to me running the ball rarely hurts. I haven't, I confess, looked at the numbers.`});
   }
+  else if(dp.k==="snap"){
+    const w=dp.look, i=Math.abs(seed+(dp.sec||0))%2;
+    R.push({who:"bears", pick:"deep", line:["THROW IT AS FAR AS IT GOES.","END ZONE. NOW. WHY ARE WE STILL TALKING."][i]});
+    R.push({who:"pearl", pick:FBL_GOOD[w][i], line:pearlSay({rush:[`Look how many are coming! Get rid of it before they arrive!`,`They're all up at the line! There's nobody behind them!`],edge:[`They want us in the middle! Is that a trap, or a gift?`,`The sidelines are taken! The clock will run, though!`],man:[`One on one everywhere! Our man can beat theirs!`,`Nobody's helping those corners! Trust your receivers!`]}[w][i],seed)});
+    R.push({who:"capy", pick:"out", line:["They've been known to show one thing and play another. I'd keep the clock in mind.","A few yards and out of bounds. One isn't greedy."][i]});
+  }
   else if(dp.k==="review"){   /* what it is worth, never which it was */
     R.push({who:"bears", pick:"chal", line:`THROW THE FLAG. THROW TWO.`});
     R.push({who:"pearl", pick:"normal", line:pearlSay(`I was watching the ball, not his knee! Look at it again before you decide.`,seed)});

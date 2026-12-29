@@ -104,7 +104,7 @@ function driveScript(g,drives,rosters){
     if(d.kind==="TD"){
       // round 101 (engine 19): never longer than the field the drive had (a 64-yard touchdown from their 30 read in the full match
       // as a play that began behind where the drive did); the same draw
-      const yr=Math.round(rng.range(2,64)), v19=typeof ENGINE_V!=="undefined"&&ENGINE_V>=19, y0=v19&&d.start!=null&&d.start<100?Math.max(1,Math.min(yr,100-d.start)):yr, cap=Math.min(d.rv&&d.rv.at&&!fbcOver(d.rv)?100-d.rv.at:99,d.cv&&(d.cv[2]||d.rv&&fbcSl(d.rv))?100-Math.min(90,d.cv[0]+Math.max(2,d.cv[1])):99), y=tl?tl[2]:d.rv&&fbcSl(d.rv)&&fbcOver(d.rv)&&!d.cv?100-d.rv.los:Math.min(y0,cap);   /* (60.9: the kick passed up on fourth down, and scored from there) */   /* a fourth down made at their 14 and then a 64-yard touchdown: the full match had to lose 53 yards on a sack to get back there */
+      const yr=Math.round(rng.range(2,64)), v19=typeof ENGINE_V!=="undefined"&&ENGINE_V>=19, y0=v19&&d.start!=null&&d.start<100?Math.max(1,Math.min(yr,100-d.start)):yr, cap=Math.min(d.rv&&d.rv.at&&!fbcOver(d.rv)?100-d.rv.at:99,d.cv&&(d.cv[2]||d.rv&&fbcSl(d.rv))?100-Math.min(90,d.cv[0]+Math.max(2,d.cv[1])):99,Array.isArray(d.pf)?Math.max(1,(d.cv&&d.pfn!=null?100-Math.min(90,d.cv[0]+Math.max(2,d.cv[1])):100-(d.start||0))-fbpAutos(d.cv&&d.pfn!=null?d.pf.slice(d.pfn):d.pf)):99), y=tl?tl[2]:d.rv&&fbcSl(d.rv)&&fbcOver(d.rv)&&!d.cv?100-d.rv.los:Math.min(y0,cap);   /* (60.9: the kick passed up on fourth down, and scored from there) */   /* a fourth down made at their 14 and then a 64-yard touchdown: the full match had to lose 53 yards on a sack to get back there */
       // round 91 (engine 14): who scores leans with the attributes (Arm against the back's Speed and Strength for pass or
       // run; a receiver's Hands and Speed for which one), the same draws as before
       const v14=typeof ENGINE_V!=="undefined"&&ENGINE_V>=14, pl=i=>v14?pOf(off,d,i):null;
@@ -393,6 +393,7 @@ function gapWord(d){ const a=Math.abs(d); return a<=GAP_SAME?"same":a<=GAP_CLEAR
 function readPickLabel(e){ if(e.waited)return "Wait and see"; return e.k==="call"||e.k==="rest"?"":(FB_ANSWERS[e.pick]?FB_ANSWERS[e.pick].l:"") }
 function readText(e){
   if(e.k==="rest")return e.pick==="rest"?"You rested your starters: the backups ran the clock out, and the snaps they sat can't hurt them (half the chance of a knock this week).":"You kept your starters in until it was safe.";
+  if(e.k==="snap")return fblRead(e);
   if(e.waited){ const t=SCHEMES[e.truth];
     return e.unclear?`You waited and saw: the report was split, so there was nothing to set up for. They were ${t.l}.`
       :e.right?`You waited, and it paid: the report pointed to ${SCHEMES[e.fav].l}, and they were ${t.l}.`:`You waited, and it cost you: the report was right, they were ${t.l}.` }

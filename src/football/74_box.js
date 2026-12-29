@@ -9,7 +9,7 @@ function sportBox(g){
   const rows=[["Points",pf(false),pf(true)],
     ["Drives",side(false).filter(d=>d.kind!=="ONSIDE").length,side(true).filter(d=>d.kind!=="ONSIDE").length],
     ["Touchdowns",cnt(false,["TD"]),cnt(true,["TD"])],["Field goals",`${cnt(false,["FG"])} of ${cnt(false,["FG","MISS"])}`,`${cnt(true,["FG"])} of ${cnt(true,["FG","MISS"])}`],
-    ["Turnovers",cnt(false,["INT","FUM"]),cnt(true,["INT","FUM"])],["Punts",cnt(false,["PUNT"]),cnt(true,["PUNT"])],["Stopped on downs",cnt(false,["DOWNS"]),cnt(true,["DOWNS"])]];
+    ["Turnovers",cnt(false,["INT","FUM"]),cnt(true,["INT","FUM"])],["Punts",cnt(false,["PUNT"]),cnt(true,["PUNT"])],["Stopped on downs",cnt(false,["DOWNS"]),cnt(true,["DOWNS"])]].concat((T=>T?[["Penalties",T[0].join("&ndash;"),T[1].join("&ndash;")]]:[])(fbpTally(D)));
   /* round 154: the overtime's own scores. A safety is credited to the side that scored it, not the side that was
      tackled; a two-point try alone (college, from the third overtime) says what it was. */
   const word=d=>d.kind==="SAF"?"safety":d.kind==="TWO"?"two-point conversion":d.kind==="FG"?"field goal":"touchdown";

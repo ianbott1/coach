@@ -28,6 +28,9 @@ function m3Sig(g,A,arm,T){ const t=g.t, k=g.k, on=m3Bump(t,g.t0||0,(g.t0||0)+0.2
   else if(k==="contact"){ arm("R",[0.62,0.08,1.38],on); arm("L",[-0.02,-0.27,0.98],on*0.8) }                  // one open hand straight out
   else if(k==="pi"){ const c=0.5+0.5*Math.sin(Math.min(t,1.9)*6.5); arm("L",[0.3+0.3*c,-0.16,1.42],on); arm("R",[0.3+0.3*c,0.16,1.42],on) }   // pushes with both hands
   else if(k==="fstart"){ const a=t*9; arm("L",[0.27+0.075*Math.cos(a),-0.1,1.3+0.075*Math.sin(a)],on); arm("R",[0.27-0.075*Math.cos(a),0.1,1.3-0.075*Math.sin(a)],on) }   // rolls one forearm over the other
+  else if(k==="delay"){ arm("L",[0.24,0.12,1.34],on); arm("R",[0.28,-0.12,1.4],on) }   // forearms folded in front of him
+  else if(k==="mask"){ const c=0.05*Math.sin(Math.min(t,2)*10); arm("R",[0.3,0.06,1.66+c],on); arm("L",[0.02,-0.24,0.95],on*0.6) }   // grasps at the mask
+  else if(k==="cap"){ arm("R",[0.05,0.1,2.02],on) }                                     // the open hand on top of his cap
   else if(k==="offside"){ arm("L",[0.03,-0.21,1.0],on); arm("R",[0.03,0.21,1.0],on) }   // both hands on his hips
   else if(k==="inc"){ const c=Math.sin(t*7.5); arm("L",[0.42,-0.36*c,1.12],on); arm("R",[0.42,0.36*c,1.06],on) }   // sweeps both arms across
   else if(k==="fd"){ const c=m3ck((t-0.05)/0.22,0,1); A.tw=(g.d||1)*0.22*on; const h=[0.16+0.22*c,(g.d||1)*(0.2+0.5*c),1.2+0.24*c]; arm((g.d||1)>0?"R":"L",h,on) }   // first down: the arm out, that way

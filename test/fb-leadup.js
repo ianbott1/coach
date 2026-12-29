@@ -35,11 +35,11 @@ for(const [f,team] of [['football-coach.html','Alabama'],['football-coach-pro.ht
       const P=key.plays, end=key.end;
       ok(end===Math.max(1,Math.min(99,pend.stall))||Math.abs(end-pend.stall)<=0,`${f} seed ${s}: lead-up ends at ${end}, the call at ${pend.stall}`);
       // the fourth and N the plays left, against the call's
-      { let spot=key.start, mark=Math.min(100,spot+10); P.forEach(p=>{ spot+=p.g; if(spot>=mark||p.t==='pen')mark=Math.min(100,spot+10) }); const left=mark-spot, goal=pend.stall+pend.togo>=100; if(!(goal?mark===100:left===pend.togo))n.distOff++ }
+      { let spot=key.start, mark=Math.min(100,spot+10); P.forEach(p=>{ spot+=p.g; if(spot>=mark||p.t==='pen'&&p.fd)mark=Math.min(100,spot+10) }); const left=mark-spot, goal=pend.stall+pend.togo>=100; if(!(goal?mark===100:left===pend.togo))n.distOff++ }
       const dc=cs.find(c=>c.kind==='drive');
       /* engine 60.5: a possession in the last minutes is recorded play by play, so what is shown after the call is what is recorded after it, from the fourth down on, each play once */
       if(d.tp){ const rest=d.tp.slice(P.length), pl=dc?dc.plays:[], own=cs.some(c=>["td","int","fum","fg","miss","downs"].includes(c.kind)&&!c.xp), left=rest.length-pl.length; n.rec=(n.rec||0)+1; if(d.cv)n.conv++;
-        ok(d.kind==="PUNT"&&!d.cv?rest.length===0:rest.length>0&&rest[0][3]===4&&rest[0][5]===end,`${f} seed ${s}: the first recorded play after the call is ${rest[0]}, not the fourth down at ${end}`);
+        ok(d.kind==="PUNT"&&!d.cv?rest.every(q=>q[0]==="pen")/* flagged as he went for it, and punted after all (60.95) */:rest.length>0&&rest[0][3]===4&&rest[0][5]===end,`${f} seed ${s}: the first recorded play after the call is ${rest[0]}, not the fourth down at ${end}`);
         ok(left===0||left===1&&own,`${f} seed ${s}: ${rest.length} plays recorded after the call, ${pl.length} shown (${cs.map(c=>c.kind)})`);
         ok(pl.every((p,i)=>p.from===rest[i][5]&&p.down===rest[i][3]&&p.g===rest[i][2]),`${f} seed ${s}: the plays shown after the call aren't the ones recorded`); continue }
       if(d.cv){ n.conv++; ok(dc&&dc.plays.length&&dc.plays[0].from===end&&dc.plays[0].down===4,`${f} seed ${s}: the made fourth down doesn't pick up where the lead-up ended (${dc&&dc.plays[0]&&dc.plays[0].from} vs ${end})`);

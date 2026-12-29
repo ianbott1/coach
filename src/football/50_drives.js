@@ -260,8 +260,12 @@ function fbTogo(t,start,stall){ const G=stall-start;
   if(start+10>=100)return Math.max(1,100-stall);
   if(G<10)t=t>=20-G?t:10-G; else if(G<19)t=Math.max(t,20-G);
   return Math.max(1,Math.min(t,100-stall)) }
-function rollDrive(rng, offElo, defElo, startYd, aggr, dmode, sm){
-  const o = driveOdds(offElo, defElo, startYd, aggr, dmode, sm);
+/* 60.95: its flags first (55_penalties.js), then the drive they leave */
+function rollDrive(rng, offElo, defElo, startYd, aggr, dmode, sm){ if(!fbpOn())return rollDrive0(rng,offElo,defElo,startYd,aggr,dmode,sm);
+  FBP_NOW=fbpRoll(rng,startYd); const r=rollDrive0(rng,offElo,defElo,startYd,aggr,dmode,sm), F=FBP_NOW; FBP_NOW=null; const p0=fbpAutos(F); r.pf=fbpFit(F,startYd,r.kind==="TD"?98:r.stall); if(r.togo&&r.stall!=null&&(p0||fbpAutos(r.pf)))r.togo=fbTogo(r.togo,Math.min(startYd+fbpAutos(r.pf),r.stall),r.stall); return r }
+function rollDrive0(rng, offElo, defElo, startYd, aggr, dmode, sm){
+  const o = driveOdds(offElo, defElo, startYd, aggr, dmode, sm), PF=FBP_NOW&&FBP_NOW.length?FBP_NOW:null, PA=PF?fbpAutos(PF):0;
+  if(FBP_NOW){ const v=fbpOdds(FBP_NOW); o.td=Math.min(0.75,o.td*v); o.fg=Math.min(0.32,o.fg*(1+FBX.fg*(v-1))) }
   /* engine 61: the drive is PLAYED, down by down, by named men (football/51_plays.js). It reproduces this very
      o.td for a flat roster by construction (c = o.td^(1/N) per set of downs, and fbPlayP preserves a pair's mean
      exactly), so the gate below 61 and a flat roster above it both land on the old numbers. A null means no men
@@ -287,7 +291,7 @@ function rollDrive(rng, offElo, defElo, startYd, aggr, dmode, sm){
        same spread: only the clamp moves, so the 0.6% that used to pile up on 60 now spread out behind it. */
     const dist=Math.round(Math.max(19,Math.min(ENGINE_V>=54?68:60,rng.gauss(38,9)))), stall=117-dist;
     // engine 20: the fourth and N a kick is asked at follows the drive too (it read "fourth and 3" whatever the drive; no draw)
-    const kt=ENGINE_V>=20?fbTogo(3,startYd,stall):undefined;
+    const kt=ENGINE_V>=20?fbTogo(3,PA?Math.min(startYd+PA,stall):startYd,stall):undefined;
     /* engine 61: every return carries the plays when the play engine ran. The first cut attached them only to the
        touchdown and the stalled-drive return, so drives ending in a kick or a turnover dropped theirs - and those
        are precisely the drives where a SERIES FAILED. The per-man tally therefore saw failures only from punts
@@ -299,12 +303,12 @@ function rollDrive(rng, offElo, defElo, startYd, aggr, dmode, sm){
     return _fgR }
   if (r < o.td + o.fg + o.to) {
     const _toR={pts:0, kind: rng.r()<0.55 ? "INT" : "FUM",
-            stall:Math.min(96,startYd+Math.round(rng.range(0,42)))};
+            stall:Math.min(96,startYd+Math.max(PA,Math.round(rng.range(0,42)))) };
     if(_fbPlays)_toR.plays=_fbPlays;
     return _toR;
   }
   // the drive stalled: where it died, and how far short, decide the options
-  const gain = Math.round(rng.gauss(22,17)+(sm?sm.gain:0));
+  let gain = Math.round(rng.gauss(22,17)+(sm?sm.gain:0)+(FBP_NOW?fbpGain(FBP_NOW):0)); if(PA)gain=Math.max(gain,PA);
   /* engine 61: where the drive died is where the chains actually stopped, not a draw */
   /* THE STALL YARD COMES FROM THE CALIBRATED GAIN MODEL, NOT FROM THE PLAY ENGINE. Round 61 first took it from
      where the chains actually stopped, which is the truer mechanism but was never calibrated: measured over
@@ -321,7 +325,7 @@ function rollDrive(rng, offElo, defElo, startYd, aggr, dmode, sm){
   // engine 20 (round 106): the fourth and N follows how far the drive got. From a fresh first down a drive that gained
   // G < 10 yards is at least 10 - G short; goal to go, it's the distance to the goal line. Same draws (about 8% of
   // drives ended on an impossible state: fourth and 1 after 2 yards from a fresh first down)
-  if(ENGINE_V>=20)togo=fbTogo(togo,startYd,stall);
+  if(ENGINE_V>=20)togo=fbTogo(togo,PA?Math.min(startYd+PA,stall):startYd,stall);
   return fbStall(rng,startYd,stall,togo,_fbPlays) }
 /* a drive that has stalled, on fourth and togo: kick, punt or go for it. Its own function since engine 60.9, whose challenge can leave a side on fourth down (54_challenge.js); the same draws in the same order */
 function fbStall(rng,startYd,stall,togo,_fbPlays){
@@ -375,6 +379,7 @@ function fbSpecSet(ctx,home){ const K=ctx&&ctx.kp, o=K&&K[home?"home":"away"], d
   /* engine 61: the play engine's pools ride the SAME setter, so the two can never drift out of step and the
      eight existing fbSpecSet sites need no edit. Guarded, because 51_plays.js may not be in a given build. */
   if(typeof fbPlaySet==="function")fbPlaySet(ctx,home);
+  fbpSet(ctx,home);
   FB_KS=o?o[0]:0; FB_PS=d?d[1]:0 }
 function fgDistance(stall){ return (100-stall)+17; }
 
@@ -390,7 +395,8 @@ function goOdds(togo, offElo, defElo){
    of the time and punted more often still, and nobody went for two (Ian, round 39: 0 of ~220,000 touchdowns).
    d: the offense's margin before the drive; left: possessions to go, this one included (1: the last). */
 const FB_END=true;
-function endgameDrive(rng,res,d,left,offE,defE,sm){
+function endgameDrive(rng,res,d,left,offE,defE,sm){ return fbpJoin(res,endgameDrive0(rng,res,d,left,offE,defE,sm)) }
+function endgameDrive0(rng,res,d,left,offE,defE,sm){
   if(!FB_END||left>2||d>=0)return res;
   const goFor=tg=>{                                     // fourth down, and it has to be a touchdown or at least points that matter
     if(rng.r()>=goOdds(tg,offE,defE))return {pts:0,kind:"DOWNS",stall:res.stall,togo:tg,converted:false,
@@ -509,7 +515,7 @@ function fbOTPlay(n,rng,eloH,eloA,mods,total,prev,at,post){
     return Object.assign(d,{kind:"TWO",pts:good?2:0,start:97,two:good,stall:97}) }
   const start=pro?(n===1?nextStart(rng,"TD"):nextStart(rng,prev,at)):75;
   d.start=start; if(pro&&n===1)d.ko=true;                 // the kickoff that starts a pro overtime
-  const r=rollDrive(rng,offE,defE,start,"urgent",null,sm);
+  const r=rollDrive0(rng,offE,defE,start,"urgent",null,sm);
   if(pro&&r.pts===0&&start<=FB_OT_SAF_AT&&rng.r()<FB_OT_SAF_P)
     return Object.assign(d,{kind:"SAF",pts:0,saf:2,stall:r.stall,togo:r.togo||null});
   if(!pro&&rnd>=2&&r.kind==="TD"){                        // the mandatory try, from the second overtime
@@ -700,7 +706,7 @@ function gameCtx(h,a,year,step,sea){ const _S=(typeof sea!=="undefined"&&sea)||(
   gp:{home:(typeof gamesPlayedBy==="function")?gamesPlayedBy(_S,h):null, away:(typeof gamesPlayedBy==="function")?gamesPlayedBy(_S,a):null},
   post:(typeof ENGINE_V!=="undefined"&&ENGINE_V>=54&&sea&&sea.phase&&sea.phase!=="week")?true:undefined,
   sh:fbV14()?{home:fbShapeT(h),away:fbShapeT(a)}:undefined, fbn:ENGINE_V>=15&&typeof SEA!=="undefined"&&SEA&&SEA._styles?SEA._styles.norm:undefined,
-  kp:typeof fbKickCtx==="function"?fbKickCtx(h,a):undefined,
+  kp:typeof fbKickCtx==="function"?fbKickCtx(h,a):undefined, pd:fbpCtx(h,a),
   /* engine 61: the men, for the play engine (football/51_plays.js). Same shape and same guard as kp, and
      undefined below 61, so a career under the gate carries no pl at all and plays exactly as it did. */
   pl:typeof fbPlayCtx==="function"?fbPlayCtx(h,a):undefined} }
@@ -840,7 +846,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
                  togo:res.togo||null};
     if(F){ drive.secs=_cs; drive.left=fbfLeft(F); drive.clocked=true; drive.toH=F.toH; drive.toA=F.toA; if(res.tp)drive.tp=res.tp; if(res.los!=null)drive.los=res.los; if(res.notry)drive.notry=1; st.t0=null }
     else if(_cs!=null){ drive.secs=_cs; drive.left=Math.max(0,Math.round(st.sec)); drive.toH=st.toH; drive.toA=st.toA }
-    { const v=res.rv||st.rvK; st.rvK=null; if(v)drive.rv=v; }   /* 60.8: a call that was looked at, whatever the end of the drive was made of after it */
+    { const v=res.rv||st.rvK; st.rvK=null; if(v)drive.rv=v; } fbpKeep(drive,res);   /* 60.8: a call that was looked at, whatever the end of the drive was made of after it */
     if(res.kind==="FG"||res.kind==="MISS")drive.stall=res.stall;   // where the kick was from: the box score says how long
     // round 101: where a turnover on downs happened and where a fourth down was made, for the full match's plays
     if(res.kind==="DOWNS"&&res.stall!=null)drive.stall=res.stall; if(res.cv)drive.cv=res.cv;
@@ -858,7 +864,8 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
   /* 60.5: the last possessions of a half, a snap at a time (53_finish.js). Your fourth down is asked where it comes, with the seconds left on it */
   function drill(D,home,q,start,aggr,do4,his){ const F=st.F, isUser=home?humans.home:humans.away, used=home?st.usedH:st.usedA, calls=home?st.callsH:st.callsA; if(do4)D.do4=do4;
     const mine=home?st.h:st.a, theirs=home?st.a:st.h, offE=home?eloH:eloA, defE=home?eloA:eloH; let dp=null;
-    const res=fbfRun(D,rng,isUser&&calls<MAX_CALLS?(d,rolled)=>{ if((used.fourth||0)>=4||!callMatters(q,mine-theirs))return false; const z=fourthDownCall(d.yd,d.togo,offE,defE); if(!z||!z.opts.some(o=>o[0]===rolled))return false; z.rolled=rolled; z.sec=d.sec+(d.half===1?1800:0); z.b+=` ${fbSecSay(d.sec)} left in the ${d.half===1?"half":"game"}.`; dp=z; return true }:null);
+    const res=fbfRun(D,rng,isUser&&calls<MAX_CALLS?(d,rolled)=>{ if((used.fourth||0)>=4||!callMatters(q,mine-theirs))return false; const z=fourthDownCall(d.yd,d.togo,offE,defE); if(!z||!z.opts.some(o=>o[0]===rolled))return false; z.rolled=rolled; z.sec=d.sec+(d.half===1?1800:0); z.b+=` ${fbSecSay(d.sec)} left in the ${d.half===1?"half":"game"}.`; dp=z; return true }:null,isUser);
+    if(res.askS){ st.stage="snap"; st.pend={q,start,aggr,home,D}; st.startHold=undefined; return {ask:fblCard(D),mine,theirs,q,side:home?"home":"away"} }
     if(res.ask4){ used.fourth=(used.fourth||0)+1; if(home)st.callsH++; else st.callsA++; st.stage="fourth"; st.pend={q,start,aggr,home,D,rolled:res.rolled}; st.startHold=undefined;
       return {ask:dp,mine,theirs,q,side:home?"home":"away"} }
     fbfClose(F,D,home); res.tp=D.plays; const cv=D.cv; if(cv&&res.kind!=="DOWNS"){ res.cv=[cv[0],cv[1],1]; res.converted=true }
@@ -967,6 +974,8 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
       } else if(stage==="review"){
         st.stage=null; const flag=choice==="chal"||choice!=="let"&&P.R.eye;
         return endDrive(fbcSettle(st,home,P.res,P.R,flag&&fbcCan(st,fbcSide(P.R,home)),fbcOn(P.aggr)),P.aggr,P.start);
+      } else if(stage==="snap"){ st.stage=null; { const e=fblLog(P.D,choice); if(e)st.log.push(Object.assign({side:P.home?"home":"away"},e)) } fblAnswer(P.D,choice);
+        return drill(P.D,P.home,P.q,P.start,P.aggr,null);
       } else if(stage==="fourth"&&P.D){
         return drill(P.D,P.home,P.q,P.start,P.aggr,choice==="go"||choice==="kick"||choice==="punt"?choice:P.rolled,choice==="go"||choice==="kick"||choice==="punt");
       } else if(stage==="fourth"){
@@ -997,7 +1006,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
             : {pts:0,kind:"MISS",stall:P.res.stall,note:"missed a "+fgDistance(P.res.stall)+"-yard field goal"};
         } else res={pts:0,kind:"PUNT",stall:P.res.stall,note:"punted it away"};
         if(res.togo==null&&!res.cv&&res.kind!=="TD")res.togo=P.res.togo||3;   // round 101: the fourth and N it was asked at (the full match's plays end on it; no draw)
-        return {drive:push(home,P.q,P.start,res,P.aggr),h:st.h,a:st.a};
+        return {drive:push(home,P.q,P.start,fbpJoin(P.res,res),P.aggr),h:st.h,a:st.a};
       } else if(stage==="fbread"){
         st.stage=null; const side=P.side||sideNow, D=st.D[side], dp=P.dp;   // round 113: the scouting report can come before their first drive
         const pick=choice==="keep"?st.ans[side]:FB_ANSWERS[choice]?choice:null;
@@ -1044,6 +1053,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
         }
         if(home)st.h-=6; else st.a-=6;            // put on the board at the question; push adds the whole score
         if(P.res&&P.res.tp){ res.tp=P.res.tp; res.los=P.res.los; if(P.res.note)res.note=res.note?P.res.note+"; "+res.note.replace(/^scored, (and|but) /,""):P.res.note; if(P.res.cv){ res.cv=P.res.cv; res.converted=true } }
+        if(P.res&&P.res.pf){ res.pf=P.res.pf; if(P.res.pfn!=null)res.pfn=P.res.pfn }
         return {drive:push(home,P.q,P.start,res,P.aggr),h:st.h,a:st.a};
       }
     }
