@@ -50,7 +50,7 @@ function lateFloorDue(L,any){
    same world. Only one is "active" at a time: their state is swapped onto S so
    the rest of the game needs no changes at all. */
 const COACH_FIELDS=["myTeam","keepStaff","career","plans","calls","promos","fires","featured","featuredLast","callLedger","deploy","planDef","tac","chLog",
-                    "history","expNow","readTally","film","lifeCalls","storyYr","rivals","callCareer","train","saga","mem","dl","reel"];   // round 111: the people's stories   // round 87: training focus   // round 41: the season story
+                    "history","expNow","readTally","film","lifeCalls","storyYr","rivals","callCareer","train","saga","mem","dl","reel","hof"];   // round 111: the people's stories   // round 87: training focus   // round 41: the season story
 
 function coachCount(){ return (S.coaches&&S.coaches.length)||1 }
 function isHotSeat(){ return coachCount()>1 }
@@ -1953,6 +1953,7 @@ function endSeason(rng,choices,act,seasonTeam){
   try{ h2hBank(my) }catch(e){}
   const known=new Set(); NAMES.forEach(t=>(U.roster[t]||[]).forEach(p=>{ if(p)known.add(p) }));   // who was on a roster before the summer
   if(typeof peopleBank==="function"&&!isHotSeat())peopleBank(entry,my);   // round 111: the room's stories (core 93_morale)
+  const hofJ=typeof hofPre==="function"?hofPre(my):[];   // the club's book: everybody who played this season (core 91_hall)
   const before=!isHotSeat()&&U.roster&&U.roster[my]?U.roster[my].filter(Boolean).map(p=>({n:p.n,r:p.r})):null;
   const B=LEAGUE.offseason.run(U,rng,SEA.healthy(),SEA.elo,SEA.rec,choices);
   if(eng26())U.rc26=recentre26(U);   // engine 26: the league held to its opening level and spread (core 20_engine)
@@ -1990,6 +1991,7 @@ function endSeason(rng,choices,act,seasonTeam){
         coachNow:(U.coach&&U.coach[t])?{n:U.coach[t].n,q:U.coach[t].q,t:U.coach[t].t}:null},
       league:LEAGUE.historyExtras(SEA,off,t)});
   });
+  if(typeof hofPost==="function")hofPost(hofJ,off);
   distinctLeague(U); distinctNewcomers(U,known);   // college: the summer's unmet newcomers take names free on their roster
   U.schedV=4;                                            // (schedOrder; 3: round 71; 4: round 79)
   U.engV=ENGINE_NOW;                                     // a new season on the current engine (round 71)
@@ -4520,7 +4522,7 @@ function dynastyView(){
   const my=S.myTeam;
   let h=`<div class="dateline"><h2>Dynasty</h2>
     <span>${(()=>{ const n=historyNow().length; return n+" season"+(n===1?"":"s")+" done" })()}${SEA&&SEA.phase!=="done"&&!S.history.some(h=>h.year===SEA.year)&&(SEA.rec[S.myTeam][0]+SEA.rec[S.myTeam][1])>0?" &middot; "+SEA.year+" under way":""}</span></div>`;
-  h+=`<div class="subtabs">${[["program","You"],["coaches","Coaches"],["teams","Teams"],
+  h+=`<div class="subtabs">${[["program","You"],["hall","Legacy"],["coaches","Coaches"],["teams","Teams"],
     ["league","History"],["shared","Online"]].map(([k,l])=>
     `<button class="subtab" data-d="${k}" aria-pressed="${dynTab===k}">${l}</button>`).join("")}</div>`;
 
@@ -4584,6 +4586,7 @@ function dynastyView(){
     return h;
   }
 
+  if(dynTab==="hall")return h+hofView();
   if(dynTab==="coaches")return h+coachesView();
   if(dynTab==="shared")return h+leagueView();
 
@@ -5017,7 +5020,7 @@ function miniBarShow(){ try{ const m=document.getElementById("minibar"), top=doc
   m.classList.toggle("on",on) }catch(e){} }   /* round 140: once the score it copies is actually gone, not when 60% of it is. The old threshold (sb+60% of the row) left up to 40% of the real scoreboard showing UNDER an opaque fixed bar, which sliced the team names and clock through the middle: that is the "mini scoreboard cut by the panel's top edge" of round 138's phone read, measured at 390px with the bar 128px over a 151px scoreboard. With no sticky header above it (sb=0, which is the live screen) the strip now simply scrolls away as any row does. */
 function finalIntoView(){ try{ if(typeof live==="undefined"||!live||!live.done||live._seen)return; live._seen=true;
   const t=document.querySelector(".wtop"); if(t&&t.getBoundingClientRect().top<0)t.scrollIntoView({block:"start",behavior:"auto"}) }catch(e){} }
-function render(){ SHEETS={}; WATCHG={}; if(typeof M3!=="undefined")M3.endk=null; try{ return render0() }finally{ bindSheets(); bindWatchG(); fitBar(); miniBar(); try{ lgMount() }catch(e){} try{ wchMount(); wchBar() }catch(e){} try{ pvMount() }catch(e){ PVW.err=String(e&&e.stack||e) } try{ if(typeof bsDugMount==="function")bsDugMount() }catch(e){} try{ if(typeof iceMount==="function")iceMount() }catch(e){ hkIceTally.err=String(e&&e.stack||e) } try{ bkMount() }catch(e){ if(typeof BKP!=="undefined")BKP.err=String(e&&e.stack||e) } try{ stfMount() }catch(e){ if(typeof YOU_P!=="undefined")YOU_P.err=String(e&&e.stack||e) } try{ youMount() }catch(e){ if(typeof YOU_P!=="undefined")YOU_P.err=String(e&&e.stack||e) } finalIntoView(); if(typeof facePhotos==="function")facePhotos(); if(typeof m3EndMount==="function")try{ m3EndMount(); m3OneMount(); m3TitleMount() }catch(e){} } }
+function render(){ SHEETS={}; WATCHG={}; if(typeof M3!=="undefined")M3.endk=null; try{ return render0() }finally{ bindSheets(); bindWatchG(); fitBar(); miniBar(); try{ lgMount() }catch(e){} try{ hofBind() }catch(e){} try{ wchMount(); wchBar() }catch(e){} try{ pvMount() }catch(e){ PVW.err=String(e&&e.stack||e) } try{ if(typeof bsDugMount==="function")bsDugMount() }catch(e){} try{ if(typeof iceMount==="function")iceMount() }catch(e){ hkIceTally.err=String(e&&e.stack||e) } try{ bkMount() }catch(e){ if(typeof BKP!=="undefined")BKP.err=String(e&&e.stack||e) } try{ stfMount() }catch(e){ if(typeof YOU_P!=="undefined")YOU_P.err=String(e&&e.stack||e) } try{ youMount() }catch(e){ if(typeof YOU_P!=="undefined")YOU_P.err=String(e&&e.stack||e) } finalIntoView(); if(typeof facePhotos==="function")facePhotos(); if(typeof m3EndMount==="function")try{ m3EndMount(); m3OneMount(); m3TitleMount() }catch(e){} } }
 function bindWatchG(){ try{ document.querySelectorAll("[data-watchg]").forEach(b=>b.onclick=(ev)=>{ if(ev&&ev.stopPropagation)ev.stopPropagation(); const x=WATCHG[b.dataset.watchg]; if(!x)return;
   const g=x[2]?x[0]:replayGame(x[0],x[1]); if(!g){ b.textContent="Can't replay this one"; b.disabled=true; return } startWatch(g); if(watch){ watch.step=x[1];
     /* round 137 (Ian: "a replay of another game should open on the key moments by default"). The game page's own
@@ -5248,6 +5251,7 @@ function render0(){
         <span class="stopteam">${esc(s.team)}</span>
         <span class="stopyr">${s.from}\u2013${s.to||s.from}</span>
         <span class="stoprec">${careerRec(s,s.team,s.from,s.to||s.from)}</span></div>`).join("")}
+      ${hofYou(1)}${hofShelf()}${hofTree()}
       <div class="actionbar"><button class="advance gold" id="reset2">New career</button></div>`;
     const r=el("reset2"); if(r)r.onclick=async()=>{
       try{await store.delete(KEYFOR(slot))}catch(e){} await bumpRev(slot); saveRev=null;
@@ -5280,7 +5284,7 @@ function render0(){
       <div class="sidebtn"><button class="advance ${done?'gold':''}" id="adv2">${
         advLabel()}${advPlanTag()}</button>${simGameButton("simone2")}${simTargets().length>1?`<button class="skip" id="skip2">Sim ahead&hellip;</button>`:""}
       </div></aside>`:""}
-    <main id="view">${liveAwayBar()}${staleTabHTML()}${!inOff&&typeof dlCard==="function"?dlCard():""}${typeof reelCard==="function"&&!playerSel?reelCard():""}${(checkAchievements(),achToastHTML())}${inOff?(playerSel?playerView():backupNagHTML()+guideNote("offseason",GUIDE_OFF)+mtRecapHTML()+offNav((typeof attrTrainHTML==="function"?attrTrainHTML():"")+LEAGUE.ui.offseasonScreen())):
+    <main id="view">${liveAwayBar()}${staleTabHTML()}${!inOff&&typeof dlCard==="function"?dlCard():""}${typeof hofCard==="function"?hofCard():""}${typeof reelCard==="function"&&!playerSel?reelCard():""}${(checkAchievements(),achToastHTML())}${inOff?(playerSel?playerView():backupNagHTML()+guideNote("offseason",GUIDE_OFF)+mtRecapHTML()+offNav((typeof attrTrainHTML==="function"?attrTrainHTML():"")+LEAGUE.ui.offseasonScreen())):
       (flash&&flash.type==="offseason"?LEAGUE.ui.offseasonBanner():
        flash&&flash.type==="digest"?digestBlock():"")+
       /* round 137: a name is a link on the offseason screens too, so the player's page has to win there as well.
@@ -5325,7 +5329,7 @@ function render0(){
   document.querySelectorAll("[data-ssort]").forEach(x=>x.onclick=()=>{ const k=x.dataset.ssort; standSort=k==="pos"?null:standSort&&standSort.k===k?{k:k,dir:-standSort.dir}:{k:k,dir:1}; render() });
   document.querySelectorAll("[data-lead]").forEach(x=>x.onclick=()=>{ leadCat=+x.dataset.lead; render() });
   document.querySelectorAll(".subtab").forEach(b=>b.onclick=()=>{
-    if(b.dataset.d){dynTab=b.dataset.d; dynTeam=null; dynCoach=null}
+    if(b.dataset.d){dynTab=b.dataset.d; dynTeam=null; dynCoach=null; HOFV={m:null,vote:0,fresh:0}}
     else if(b.dataset.grp){grpTab=b.dataset.grp}
     else if(b.dataset.m){teamTab=b.dataset.m}
     else if(b.dataset.sttab){standTab=b.dataset.sttab}   // round 69

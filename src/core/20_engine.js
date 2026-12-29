@@ -791,6 +791,16 @@ function offseasonCoaching(u,rng,rec,elo,users){
     });
   });
 
+  // engine 64: a winning coach's assistants get hired. The pool above only reaches clubs of about the job's own size,
+  // so a good club never lost a man to a job of his own (measured: 0 in 200 summers in all seven games) and the coaching
+  // tree stayed bare. Now an assistant who is leaving you anyway may turn out to be one of this summer's new head coaches
+  if(ENGINE_V>=64)Object.keys(users).forEach(t=>["oc","dc"].forEach(side=>{
+    const st=(side==="oc"?u.oc:u.dc)[t]; if(!st||!staffOpenBy[t][side]||coordMoves.some(m=>m.from===t&&m.side===side))return;
+    const W=rec[t]||[0,1], wp=W[0]/Math.max(1,W[0]+W[1]), h=hash01("tree|"+(u.seed||0)+"|"+t+"|"+u.year+"|"+side);
+    if(h>(wp>=0.6?0.8:wp>=0.5?0.5:0.12))return;
+    const L=hires.filter(x=>!isUser(x.team)&&u.coach[x.team]&&u.coach[x.team].n===x.name&&!coordMoves.some(m=>m.to===x.team)).sort((a,b)=>Math.abs(u.program[a.team]-u.program[t])-Math.abs(u.program[b.team]-u.program[t]));
+    if(!L.length)return; const job=L[0]; u.coach[job.team].n=st.n; job.name=st.n; coordMoves.unshift({name:st.n,from:t,to:job.team,side:side}) }));
+
   NAMES.forEach(t=>distinctStaff(u,t));
   return {fired:fired,hires:hires,poached:poached,retired:retired,openJobs:openJobs,coordMoves:coordMoves,
           userOpenBy:userOpenBy,staffOpenBy:staffOpenBy,candidatesBy:candidatesBy,
