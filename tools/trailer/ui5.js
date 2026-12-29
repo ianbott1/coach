@@ -1,0 +1,7 @@
+const {chromium}=require('playwright'),path=require('path'); const O=process.env.OV+'/ui/w_';
+(async()=>{ const b=await chromium.launch({args:['--use-angle=metal']}); const go=async(g,t,s,name,fn,wait)=>{ const p=await b.newPage({viewport:{width:1280,height:760},deviceScaleFactor:3}); await p.addInitScript(()=>{ try{localStorage.setItem('coach_view','3d')}catch(e){} }); await p.goto('file://'+path.resolve(process.argv[2],g+'.html')); await p.evaluate(([t,s])=>{ newDynasty(t,+s,'T'); S.title=false; S.guide=false; render(); scrollTo(0,0) },[t,s]); const c=await p.evaluate(fn); await p.waitForTimeout(wait||4500); await p.screenshot({path:O+name+'.png',clip:c||{x:391,y:101,width:889,height:500}}); await p.close() };
+await go('basketball-coach-pro','Boston',7,'prev',()=>{ document.querySelector('.pvh').click(); document.activeElement.blur(); scrollTo(0,60) });
+await go('basketball-coach-pro','Boston',7,'player',()=>{ const R=SEA.roster[S.myTeam], p=R.slice(0,5).sort((a,b)=>b.r-a.r)[1]; openPlayer(S.myTeam,p.n); scrollTo(0,46) });
+await go('football-coach-pro','Dallas',5,'team',()=>{ tacticsOpen=true; render(); const r=document.querySelector('.tppitch').getBoundingClientRect(); scrollTo(0,r.top-101); return null });
+await go('soccer-coach','Arsenal',3,'tac',()=>{ tacticsOpen=true; render(); const r=document.querySelector('main svg,main .tacpitch,main .tppitch').closest('div').getBoundingClientRect(); scrollTo(0,150); return null });
+await b.close() })()

@@ -1,0 +1,11 @@
+/* film.js <shots.json> <name,name|all> <outdir> <W> <fps> : clean cinema frames straight from the 3D canvas */
+const {chromium}=require('playwright'),path=require('path'),fs=require('fs'),cp=require('child_process');
+const [,,sj,names,od,W0,F0]=process.argv, W=+W0||1920, FPS=+F0||60, H=Math.round(W*9/16);
+const all=eval('('+fs.readFileSync(sj,'utf8')+')'), want=names==='all'?Object.keys(all):names.split(',');
+(async()=>{ const src=fs.readFileSync('tools/measure/pair.js','utf8'), init=/addInitScript\(\(\)=>\{([\s\S]*?)localStorage\.setItem\('coach_view','3d'\)\}\);/.exec(src)[1];
+for(const nm of want){ const q=all[nm], t0=Date.now(); const b=await chromium.launch({args:['--use-angle=metal']}), p=await b.newPage({viewport:{width:960,height:540},deviceScaleFactor:Math.min(4,W/960*(q.ss||1.5))}); p.on('pageerror',e=>console.log(nm,'ERR',e.message.slice(0,200)));
+ await p.addInitScript(new Function(init+"localStorage.setItem('coach_view','3d')")); await p.goto('file://'+path.resolve('dist/try16',q.g+'.html'));
+ await p.evaluate(([t,s,m])=>{ for(let i=0;i<12;i++)__step(33); newDynasty(t,+s,'T'); S.title=false; S.guide=false; S.watchMode='always'; S.highlights=m; S.watchSpeed='normal'; for(let i=0;i<8&&!live;i++)doAdvance(); render() },[q.t,q.s,q.m||'key']);
+ await p.addStyleTag({content:'#hlpitch{position:fixed!important;transform:none!important;left:0!important;top:0!important;width:960px!important;height:540px!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important;z-index:2147483000!important;background:#000;overflow:hidden!important}#hlpitch canvas{width:960px!important;height:540px!important}body{overflow:hidden!important}'});
+ await p.evaluate(()=>{ try{ HL_SPORT.aspect=0.5625 }catch(e){} render() });
+ const D=q.d||100; const r=await p.evaluate(D=>{ const L=[],seen=new Set(); for(let i=0;i<D*30;i++){ __step(1000/30); if(live&&live.ask)answerLive(live.ask.dp.opts[0][0]); for(const e of M3.evs){ const k=e.kind+e.id+Math.round(e.t*10); if(seen.has(k))continue; seen.add(k); if(e.kind==='oop'||e.kind==='rel'&&(e.dunk||e.shot)||e.kind==='blk')L.push((i/30).toFixed(1)+(e.dunk?' DUNK ':' '+e.kind+' ')+e.id+(e.made!=null?' '+e.made:'')) } } return L },D); console.log(nm,q.t,q.s,r.join(' | ')); await b.close() } })()

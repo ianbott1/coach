@@ -9522,4 +9522,4 @@ Checks: `free-look` MATCH in all seven, 4 of 14 fail on the published hockey pag
 - 3,000 games each, played by the computer / by the assistant / always challenge / never: pro wins 50.4, 51.5, 51.5, 50.8; college 51.2, 49.9, 50.4, 48.4. Pro cards 0.29 a game, college 0.63. Fumbles lost in the assistant's games: pro 1.150, college 1.470.
 - Results on 60.5 are byte for byte as before in both games. `test/fb-challenge.js` (close calls made common): 1,857 plays pro and 3,319 college join up through the call; it fails on round 183's build.
 - Filmed twice at Denver: down first, the ball comes out 0.53 s after he lands; out first, 0.10 s before. That second margin is small on purpose, and the slow look shows it.
-- Found on the way, and changed in every fumble: the runner went on for five metres after the ball was knocked out. He now goes on about one.
+- Found on the way, and changed in every fumble: the runner went on for five metres after the ball was knocked out. He now goes on about one on a challenged play and 2.5 m on an ordinary one (5.7 before, the same fumble filmed on round 183's build).
