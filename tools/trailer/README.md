@@ -7,6 +7,7 @@ and `three/package` (three.js 0.170.0 from npm). On this Mac both are kept in `~
 
 1. `DIST=<built pages> node $OV/film.js $OV/shots.js <shot,shot> $OV/hdN 1920 60` films each shot in `shots.js` straight from the 3D canvas, one folder of pictures a shot. The folder must not exist yet.
 2. `cuts.json` says which shots each sport uses and when (seconds from the sport's start: `fly_<sport>` runs 0 to 2, then the cuts, 6 in all).
+   `checkcuts.py hdN` says whether every cut has enough film, and `jumps.py hdN` finds a change of camera inside a cut. Run both before drawing.
 3. `node $OV/comp_run.js $OV/rN <from,to,step> hdN` draws the owl (`owl.js`), the titles and the shots together (`comp.js`). Split 0 to 65 into four pieces to run side by side.
 4. Set `FFMPEG` to an ffmpeg program (on this Mac `~/.cache/coach-voice/ffmpeg`), or install `imageio_ffmpeg`. `python aud.py` makes `mix.wav` from `music/ncaab-2.mp3`; `python enc.py rN <name>` writes the 1080p and 720p films into `dist/clips/`.
 
