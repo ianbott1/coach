@@ -49,6 +49,7 @@ function signingCapture(before){
          k:{sal:0.9,yrs:2} and joined:2027. A pick names itself, so the pick is what we drop: draft night already
          has its own room, and this one is for men the club went out and signed. */
       if(kind==="free"&&p.draft)return;
+      if(kind==="class"&&PNT_SEEN&&p.xfY!=null&&PNT_SEEN.indexOf(p.n)>=0)return;   /* you watched him choose on portal night */
       men.push({n:p.n,p:p.p||"",r:p.r||0,i:i,out:false}) });
     if(kind==="market"){
       const now={}; R.forEach(p=>{ if(p&&p.n)now[p.n]=(now[p.n]||0)+1 });

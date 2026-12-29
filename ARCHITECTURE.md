@@ -9545,7 +9545,7 @@ Checks: `free-look` MATCH in all seven, 4 of 14 fail on the published hockey pag
 - The trailer's third cut: each sport is one play from start to finish, the ball leaves the bat the way the next shot shows it going, and the music never stops (the band's own tune is out). `tools/trailer/shots.js`, the `N8_` shots.
 
 ## Round 184, on branch `after-184` (28 to 29 December 2026, a cloud thread; engine 60.5 live, everything that moves a result is off)
-**What a new career plays is unchanged.** Fingerprints at 60.5 against the published build: only `screens` differs in both footballs, both basketballs and hockey; soccer and baseball were still being compared when this was written.
+**What a new career plays is unchanged.** Fingerprints at 60.5 against the published build: only `screens` differs in both footballs, both basketballs and hockey; the same in soccer and baseball.
 
 **Switched off, by engine** (each stays off until Ian says yes; an engine turns on everything numbered below it, so 60.95 brings the football linemen and challenges with it and nothing of 61 to 63):
 - 60.9 **Challenges, part two**: the catch at the sideline (note 44). `out` and `in`, third down only, rolled after 60.8's dice so 60.8 does not move.
@@ -9559,6 +9559,7 @@ Checks: `free-look` MATCH in all seven, 4 of 14 fail on the published hockey pag
 - **Cheerleaders** (core `97_cheer`) in both footballs and both basketballs: sideline and baselines, after a pro touchdown, every other basketball timeout, a routine at a pro half-time.
 - **Hall of Fame, trophy room, coaching tree** (core `91_hall`, Dynasty, Legacy). Reads only: two seasons with the book open and shut are the same season in all seven. `test/hall.js`.
 - **Bench swaps** (note 16): tap a man in Make changes and the men who could come in are above the field, with picture, rating, better or behind, and form. **Live marks** (note 25; core `97_marks`): out of ten beside every man in the match panel, and Show more lists everybody who started. Medians 6.2 to 6.8. `test/marks.js`.
+- **Portal night** (I22; core `92_portalnight`), both college games. The button that began the season opens the transfer window first, and the men you offered for choose one at a time, dearest first, which is the order the market has always settled them in. Stand by your offer, go up, or walk away; then he picks a hat. A few agents whose man would start for you ring you. Every answer is a change to `P.offers`, the list the summer page writes, so no rule moved and there is no engine gate: a man's choice depends on nothing decided after him, and the preview and the window are one run. Left as they stand, watched, skipped or left to the staff, the offers end in the same season. What a man would do is never looked at before he does it: the screen says likely, a battle or a long shot, as the summer page does. It can be turned off beside your offers. None in a shared seat. `test/portal-night.js`.
 - **Play bar** on a phone held sideways: 29% of a 427x300 screen before, 15 to 20% of every size now; `confirm-taps` MATCHes.
 - Pearl and the Bears 8% smaller (note 19).
 

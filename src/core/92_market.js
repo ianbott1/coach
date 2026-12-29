@@ -437,6 +437,7 @@ function pxScreenHTML(num){
       ${nxt?`<button class="skip small" data-pxoff="${esc(e.key)}" data-lv="${nxt[0]}">${on?"Raise to":esc(nxt[1])} ${pxMoney(e.V*nxt[0])}</button>`:""}${on?`<button class="skip small" data-pxoff="${esc(e.key)}" data-lv="0">Withdraw</button>`:""}</div>` };
   const mine=(P.offers||[]).map(o=>[L.ents[o[0]],o[1]]).filter(x=>x[0]&&x[0].from!==t);
   h+=`<div class="divhead">Your offers</div>`+(mine.length?mine.map(x=>erow(x[0],x[1])).join(""):`<div class="note">None yet: the staff sign nobody unless you do.</div>`);
+  h+=pntNoteHTML();
   const leaving=(rep.out[t]||[]);
   if(leaving.length)h+=`<div class="note">Leaving you: ${leaving.map(o=>`${plSafe(t,o.n)} (${esc(o.p)}, ${o.r}), ${esc(o.why)}`).join("; ")}.</div>`;
   const rest=ents.filter(e=>!mineK.has(e.key)), reach=rest.filter(e=>pxChance(t,e,1,P)>=0.35&&e.r>=pxTyp(pxU(),t)-10).slice(0,30), far=rest.filter(e=>reach.indexOf(e)<0&&pxChance(t,e,1,P)>0).slice(0,12);
@@ -447,6 +448,7 @@ function pxScreenHTML(num){
   return h;
 }
 function pxBind(){
+  pntNoteBind();
   const P=()=>S.off.picks;
   document.querySelectorAll("[data-pxkeep]").forEach(b=>b.onclick=()=>{ const p=P(); p.keep=Object.assign({},p.keep||{},{[b.dataset.pxkeep]:+b.dataset.v}); save(); render() });
   document.querySelectorAll("[data-pxoff]").forEach(b=>b.onclick=()=>{ const p=P(), k=b.dataset.pxoff, lv=+b.dataset.lv;

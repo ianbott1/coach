@@ -5096,6 +5096,11 @@ function render0(){
     let h=null; try{ h=mtHTML() }catch(e){ S.off.meet.done=1; S.off.meet.err=String(e&&e.message||e) }
     if(h){ el("app").innerHTML=h; mtBind(); return }
   }
+  /* portal night in the college games (core 92_portalnight): the window, a man at a time. Nothing in a summer that is committed over it is lost: his offers stand */
+  if(typeof pntOn==="function"&&S.off&&S.off.pnt&&pntOn()&&!mtOn()&&!playerSel&&!simSheet){
+    let h=null; try{ h=pntHTML() }catch(e){ S.off.pntErr=String(e&&e.message||e); delete S.off.pnt; S.pntOff=1 }
+    if(h){ el("app").innerHTML=h; pntBind(); return }
+  }
   /* deadline day, once you pick up the phone (core 94_deadline): it lies over the page the same way, and a day played over it is a day of calls let go */
   if(typeof dlOn==="function"&&dlOn()&&!playerSel&&!simSheet){
     let h=""; try{ h=dlHTML() }catch(e){ DL_UP=""; DL_MEMO.err=String(e&&e.message||e) }
@@ -5306,7 +5311,7 @@ function render0(){
         return ug?`<button class="skip" id="simone">Sim game</button>`:""})()}
       <button class="advance ${done||inOff?'gold':''}" id="adv" ${
         inOff&&!(S.off.dn&&dnOn())&&!mtOn()&&((S.off.act.userOpen&&S.off.move===null)||LEAGUE.ui.offseasonBlock()!==null)?'disabled':''}>${
-        inOff&&S.off.dn&&dnOn()?"Back to the offseason":inOff&&mtOn()?"Back to your meeting":inOff?(S.off.act.userOpen&&S.off.move===null?"Pick your next job above"
+        inOff&&S.off.dn&&dnOn()?"Back to the offseason":inOff&&mtOn()?"Back to your meeting":inOff&&pntOn()?"Back to portal night":inOff&&pntWanted()?"Open the transfer window":inOff?(S.off.act.userOpen&&S.off.move===null?"Pick your next job above"
               :LEAGUE.ui.offseasonBlock()!==null?LEAGUE.ui.offseasonBlock():
               S.off.move==="retire"?"Retire"
               :S.off.move&&S.off.move!==S.myTeam?"Take the "+S.off.move+" job"
@@ -5408,6 +5413,8 @@ function render0(){
   const advance=()=>{
     if(S.off&&S.off.dn&&dnOn()){S.off.dn=false;save();render();window.scrollTo({top:0});return}
     if(S.off&&typeof mtOn==="function"&&mtOn()){playerSel=null;render();window.scrollTo({top:0});return}
+    if(S.off&&typeof pntOn==="function"&&pntOn()){playerSel=null;render();window.scrollTo({top:0});return}
+    if(S.off&&typeof pntWanted==="function"&&pntWanted()){pntOpen();save();render();window.scrollTo({top:0});return}
     if(S.off){commitOffseason();window.scrollTo({top:0});return}
     if(SEA.phase!=="week"&&view==="team"&&!wide)view="scores";
     doAdvance();
@@ -5436,6 +5443,8 @@ function render0(){
     if(liveAway&&live&&!live.done){ backToLive(); return }
     if(S.off&&S.off.dn&&dnOn()){S.off.dn=false;save();render();window.scrollTo({top:0});return}
     if(S.off&&typeof mtOn==="function"&&mtOn()){playerSel=null;render();window.scrollTo({top:0});return}
+    if(S.off&&typeof pntOn==="function"&&pntOn()){playerSel=null;render();window.scrollTo({top:0});return}
+    if(S.off&&typeof pntWanted==="function"&&pntWanted()){pntOpen();save();render();window.scrollTo({top:0});return}
     if(S.off){commitOffseason();window.scrollTo({top:0});return}
     planConfirm((e&&e.currentTarget)||el("adv"),()=>{ if(SEA.phase!=="week"&&view==="team")view="scores";
     doAdvance();

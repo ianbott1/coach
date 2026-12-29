@@ -46,7 +46,7 @@ Still open from before: `bs-full` (slow, never finished), the dive in the flat 2
 
 ## Next, in order
 1. On the Mac: the list above, then the biggest open notes, which all need real 3D: soccer camera and set pieces, basketball spacing, hockey marks on the ice, hurdles (41), flips (26), running backs who walk to the line (42).
-2. Fine in the cloud: a transfer portal night for college (I22), the bigger ideas in I23, general managers who sound different (I5). The World Cup is ON HOLD (Ian, 29 December).
+2. Fine in the cloud: the bigger ideas in I23, general managers who sound different (I5). The World Cup is ON HOLD (Ian, 29 December).
 3. Then film a whole game, find what breaks the illusion, and build that.
 
 Faults seen while filming, not fixed: a hockey man joining a celebration goes from a crouch to arm up in one frame; a football lineman changes stance in one frame after a batted pass; the soccer celebration camera jolts sideways; the college basketball camera whips round at the release until a head fills the picture, and steps about 1.8 s into a celebration; a football runner's closing burst is sometimes over 24 mph (one game in eleven); hockey goalies never play the puck behind the net.

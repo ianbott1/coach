@@ -53,7 +53,7 @@ Your own ratings as a manager (32). Swaps with the bench (16). Challenges (44), 
 - [x] I19. Season reel: say so when there is nothing to show **DONE: a line at the end of the season when there is nothing to show.**
 - [x] I20. The crowd: one still figure repeated (31, 58, 59, 67, 76, 86). DONE: see 31
 - [ ] I21. Faces look like one head recolored
-- [ ] I22. College has no deadline-day drama: a transfer portal night
+- [x] I22. College has no deadline-day drama: a transfer portal night **DONE on `after-184`, both college games: your targets choose one at a time, hats and all; go up, stand by it or walk away. `test/portal-night.js`.**
 - [ ] I23. Bigger ideas: rivalry week, signing day live, two-minute drill (28, 49), Selection Sunday, senior night, goal horn, playoff grudges, derby day, final-day table, walk-offs, mound visits; a legacy page across sports; a Sunday wrap; send a clip
 
 ## Overall
