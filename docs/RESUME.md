@@ -1,5 +1,7 @@
 # Resume
 
+Starting fresh? Read `docs/HANDOFF.md` first (28 December 2026).
+
 ## THE PLAN FOR THE NIGHT OF 27 DECEMBER 2026, 23:30 on: A CROWD THAT LIVES, MOMENTS THAT LAND, A SHOW AROUND THE MATCH
 
 Ian is asleep. The plan is `docs/PLAN-2026-12-27-night.md`. Branch `after-182`, worktree `.claude/worktrees/match-3d`. Push the branch as each piece is done; never main.

@@ -1,0 +1,2 @@
+# builds the named sports (default cfb ncaab) from src/ into $S/b7 and parse-checks them
+: "${S:?set S to a working folder}"; mkdir -p "$S/wbb" "$S/b7"; cp build.py "$S/wbb/"; rsync -a src/ $S/wbb/src/; mkdir -p $S/wbb/dist; rm -f $S/wbb/dist/*.html; (cd $S/wbb && printf '%s\n' ${@:-cfb ncaab} | xargs -P 2 -I{} python3 build.py {} >/dev/null); cp $S/wbb/dist/*-coach*.html $S/b7/; tools/parse-check.sh $S/b7 | cut -c1-120

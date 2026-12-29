@@ -89,4 +89,36 @@ add('BAND1_cfb','cfb',{at:123.5,d:2,m:'full'});
 add('BAND2_cfb','cfb',{at:125.5,d:2.6,m:'full'});
 add('BANDC_cfb','cfb',{at:126.9,d:2.2,m:'full'});
 add('BOSS_epl','epl',{at:204.6,d:2.6,m:'full'});
+/* c: [which clip, ms into it] instead of at: see scout3.js. Z_ shots are rough looks at a whole moment */
+{ const SN={g:'football-coach-pro',t:'Chicago',s:1,wk:15}, FR=(f,x,y,z)=>H+`const d=st.d||(st.d=(M3.show&&M3.show.dir)||-1); return {eye:[P[0]+d*${x},${y},P[2]+${z}],at:[P[0],1.05,P[2]],fov:${f},k:'cu'}`;
+S.Z_run=Object.assign({},SN,{c:[3,3500],d:9}); S.Z_bat=Object.assign({},SN,{m:'full',c:[4,13500],d:5});
+S.RUN_snow=Object.assign({},SN,{c:[3,6200],d:4,cam:FR(19,10,1.0,3)}); 
+dk('Z_dunk','Dallas',2,0,'return null',5); S.Z_dunk.c=[1,300]; dk('Z_dunk2','Boston',5,0,'return null',4); S.Z_dunk2.c=[2,300];
+add('Z_epl','epl',{c:[1,100],d:16}); add('Z_epl3','epl',{c:[3,100],d:12}); add('Z_nhl','nhl',{c:[2,300],d:10}); add('Z_mlb','mlb',{c:[1,100],d:14}); add('Z_ncaab','ncaab',{c:[1,600],d:6}); }
+{ const EV="window.__sw=[]; { const seen=new Set(); let bp=null; const f=m3Cam; m3Cam=function(w,T,dt,men,bl){ if(window.__u>=0){ for(const e of M3.evs||[]){ const k=e.kind+(e.id||'')+Math.round(e.t*100); if(!seen.has(k)){ seen.add(k); __sw.push('u='+__u.toFixed(2)+' T='+T.toFixed(2)+' '+e.kind+' t='+(+e.t).toFixed(2)+' '+(e.id||'')+(e.shot?' shot':'')) } } if(bl&&Math.round(__u*60)%6===0)__sw.push('  ball u='+__u.toFixed(2)+' '+bl.map(v=>v.toFixed(1)).join(',')) } return f.apply(this,arguments) } }";
+for(const k of ['Z_bat','Z_epl','Z_epl3','Z_nhl','Z_mlb','Z_ncaab','Z_dunk'])S['E'+k]=Object.assign({},S[k],{pre:EV}); }
+/* ---- the second cut's own shots (N5_): each from the play itself ---- */
+{ const SN={g:'football-coach-pro',t:'Chicago',s:1,wk:15}, was=(n,o)=>Object.assign({},S[n],{at:undefined},o), EZ="return {eye:L.ease(st,'e',c.eye,dt||1/60,5),at:L.ease(st,'a',c.at,dt||1/60,5),fov:L.ease(st,'f',[c.fov],dt||1/60,5)[0],k:c.k}";
+S.N5_fly_nfl=Object.assign({},S.fly_nfl,SN);
+S.N5_batS=Object.assign({},SN,{m:'full',c:[4,15400],d:2.2,cam:"return {eye:[-29.5,1.5,14],at:[-31.6,1.75,1.4],fov:19,k:'cu'}"});
+S.N5_batF=Object.assign({},SN,{m:'full',c:[4,15400],d:2.2,cam:"return {eye:[-20.5,1.7,5.5],at:[-32,1.75,1.0],fov:21,k:'cu'}"});
+S.N5_run=was('RUN_snow',{c:[3,6900],d:2.4}); S.N5_spike=Object.assign({},SN,{c:[3,8000],sk:1.95,d:2.2,cam:EZ});
+S.N5_dunk=was('P1_nba',{c:[1,1300],d:2.6}); S.N5_hang=was('B2_nba',{c:[1,300],sk:3.2,d:1.8,rate:.9});
+S.N5_kick=was('KICK_epl',{c:[1,10650],d:1.2}); add('N5_net','epl',{c:[1,11250],d:1.5,cam:"return {eye:[57.5,1.7,6.6],at:L.ease(st,'a',bl?[Math.min(52,bl[0])*.35+34,1.1,bl[2]*.6]:[46,1,0],dt,6),fov:36}"});
+add('N5_joy','epl',{c:[1,11000],sk:1.55,d:2.6});
+add('N5_wrist','nhl',{c:[2,2500],d:1.4,cam:H+"return {eye:[P[0]+5.2,1.0,P[2]+2.6],at:[P[0],.95,P[2]],fov:33,k:'cu'}"});
+add('N5_hnet','nhl',{c:[2,2900],d:1.5,cam:"return {eye:[29.6,1.75,2.6],at:L.ease(st,'a',bl?[Math.min(26,bl[0])*.4+13,.6,bl[2]*.5]:[22,.6,0],dt,6),fov:46}"});
+add('N5_hjoy','nhl',{c:[2,3000],sk:1.6,d:2.6});
+S.N5_swing=was('A8_mlb',{c:[1,60],d:1.7,rate:[[0,.55],[.55,.4],[1.3,.8]]}); add('N5_hr','mlb',{c:[1,1300],d:1.8}); add('N5_trot','mlb',{c:[1,2500],sk:7.2,d:2.2});
+S.N5_crun=was('RUNLOW_cfb',{c:[3,4300],d:2.6}); add('N5_band','cfb',{c:[4,1150],m:'full',d:2.2});
+S.N5_three=was('SHOOT_ncaab',{c:[1,1750],d:1.6}); S.N5_rim=was('RIM2_ncaab',{c:[1,2700],d:1.6}); add('N5_cel','ncaab',{c:[1,3000],sk:1.25,d:2}); }
+{ const was=(n,o)=>Object.assign({},S[n],{at:undefined},o), BN="M3.show&&M3.show.hint&&M3.show.hint.bnd&&M3.show.hint.bnd.k";
+S.N6_bat=was('N5_batF',{c:[4,15900],d:1.7,rate:[[0,1],[.55,.6],[1.2,1]],cam:"return {eye:[-20.5,1.6,5.2],at:[-32,2.0,2.3],fov:15,k:'cu'}"});
+add('N6_band','cfb',{c:[3,6400],m:'full',w:BN+"==='close'",d:2.2}); add('N6_bandw','cfb',{c:[3,6400],m:'full',w:BN+"==='wide'",d:1.6});
+const DD=(e,f)=>`const g=st.g||(st.g=Math.sign(bl?bl[0]:1)||1); const b=bl||[g*11,2,0]; return {eye:[g*(${e[0]}),${e[1]},${e[2]}],at:L.ease(st,'a',[g*11.4*.6+b[0]*.4,1.7+Math.min(1.5,b[1]*.4),b[2]*.4],dt,8),fov:${f}}`;
+[[14.4,.9,-4.5,38],[8.4,.9,-4.6,40],[8.0,1.1,3.6,42],[14.9,2.2,-1.6,50]].forEach((v,k)=>{ dk('N6_dk'+k,'Dallas',2,0,DD(v,v[3]),1.7); Object.assign(S['N6_dk'+k],{c:[1,2150],rate:[[0,1],[.55,.65]]}); dk('N6_dq'+k,'Boston',5,0,DD(v,v[3]),1.7); Object.assign(S['N6_dq'+k],{c:[3,2150],rate:[[0,1],[.55,.65]]}) });
+S.N6_rim=was('RIM2_ncaab',{c:[1,3000],sk:.4,d:1.1});
+add('N6_wr1','nhl',{c:[2,2500],d:1.4,cam:H+"return {eye:[P[0]+4.6,1.5,P[2]-3.4],at:[P[0],.9,P[2]],fov:36,k:'cu'}"}); add('N6_wr2','nhl',{c:[2,2500],d:1.4,cam:H+"return {eye:[P[0]-4.6,1.3,P[2]+3.0],at:[P[0]+1.2,.9,P[2]],fov:38,k:'cu'}"});
+add('N6_hn1','nhl',{c:[2,3000],d:1.5,cam:"return {eye:[29.4,3.1,1.0],at:[22.5,.4,0],fov:44}"}); add('N6_hn2','nhl',{c:[2,3000],d:1.5,cam:"return {eye:[23.2,.7,-4.6],at:[26.6,.6,0],fov:46}"});
+S.N6_swing=was('A8_mlb',{c:[1,330],d:1.6,rate:[[0,.7],[.45,.45],[1.0,.8]]}); }
 return S; })()
