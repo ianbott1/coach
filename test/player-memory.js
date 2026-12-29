@@ -88,7 +88,7 @@ function check(A,B,when){ const M=A.S.mem; if(!M)return; const y=A.SEA.year, n=A
       else if(e.k==='traded'&&e.s!=null)ok=B.trades.some(q=>q.y===e.y&&q.s===e.s&&q.t===e.o&&q.gave.includes(m.n));
       else if(e.k==='came'&&e.w==='trade')ok=B.trades.some(q=>q.y===e.y&&q.s===e.s&&q.t===e.o&&q.got.includes(m.n));
       else if(!D)ok=false;
-      else if(e.k==='pass')ok=B.left===m.n&&j<0&&(D.at[m.n]||[]).includes(e.o)&&now.length>0&&!now.includes(D.team);
+      else if(e.k==='pass')ok=(B.left===m.n||(B.lefts||[]).includes(m.n))&&j<0&&(D.at[m.n]||[]).includes(e.o)&&now.length>0&&!now.includes(D.team);
       else if(e.k==='came')ok=j<0&&now.includes(D.team)&&(!e.o||(D.at[m.n]||[]).includes(e.o));
       else if(e.k==='gone')ok=j>=0&&now.includes(D.team)&&D.to===e.o&&D.to!==D.team;
       else if(e.k==='deal')ok=j>=0&&now.includes(D.team)&&(e.w==='pay'||(D.P.asks[j]!==undefined&&!!D.P.resign[j]&&D.P.tag!==j));
@@ -114,7 +114,7 @@ async function career(file,off){ const A=open(file), B={seen:{},moves:[],words:[
   if(has){ check(A,B,'season'); pages(A); const b=JSON.stringify(A.S.mem); A.render(); pages(A); if(JSON.stringify(A.S.mem)!==b)fail('drawing a page wrote to the memory');
     const f=B.moves[0]; if(f&&!A.S.mem.men.some(m=>m.ev.some(e=>e.k==='bench')))fail('a man was benched and nobody remembers it') }
   /* the summer: the first choice at one meeting, the second at the next */
-  if(A.signingOn())A.signingClose(); let k=0; while(A.mtOn()&&k++<5){ const X=A.S.off.meet, K=A.mtKeys(X)[X.at], O=A.mtChoices(K,X.cast[K]); if(has&&/class="memq"/.test(A.mtHTML()))hit('meeting'); A.mtAnswer(O[k%2].id) }
+  if(A.signingOn())A.signingClose(); let k=0; while(A.mtOn()&&k++<5){ const X=A.S.off.meet, K=A.mtKeys(X)[X.at], O=A.mtChoices(K,X.cast[K]); if(has&&/class="memq"/.test(A.mtHTML()))hit('meeting'); const an=O[k%2].id, dc=X.cast[K]; if(dc.duo)['a','b'].forEach(q=>{ if(q!==an&&/^(fa|bid|portal)$/.test(dc[q].k))(B.lefts=B.lefts||[]).push(dc[q].n) }); A.mtAnswer(an) }
   const J=JSON.stringify(A.S), y=A.SEA.year; const close=to=>{ const my=A.S.myTeam, o=A.S.off; if(o.act.userOpen&&!to&&o.move===null)to=o.jobs[0]&&o.jobs[0].team; if(to)o.move=to; B.sum[y]={team:my,to:to||my,P:JSON.parse(JSON.stringify(o.picks)),names:A.U.roster[my].map(p=>p?p.n:''),at:where(A)}; A.commitOffseason(); if(A.signingOn())A.signingClose(); if(A.SEA.year!==y+1)fail('the next season did not begin'); B.after[y]=where(A) };
   close(); out.push(state(A)); if(has){ check(A,B,'summer'); if(A.S.mem.sum)fail('the summer was never settled') }
   const half=Math.floor(A.LEAGUE.weeks*0.45); g=0; while(!A.S.off&&A.SEA.step<half&&g++<400){ step(A,B); if(has)line(A,B) } if(has){ check(A,B,'season'); pages(A) } out.push(state(A));

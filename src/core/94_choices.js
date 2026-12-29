@@ -229,7 +229,7 @@ function hcBriefHTML(){ const A=S.off.act, M=S.off.meet, long=LEAGUE.ui.offseaso
     ${out?"":`<div class="grouphead">Your staff do the rest</div><div class="hcrows">${hcQuiet().map(row).join("")}</div>`}
     <button class="skip hcall" data-hcfull="1">Every detail of the summer</button></div>` }
 function hcBackHTML(){ return S.off&&S.off.brief&&S.off.full?`<button class="skip small hcback" data-hcbrief="1">&larr; Back to the short page</button>`:"" }
-function hcBind(){ document.querySelectorAll("[data-hcfull]").forEach(b=>b.onclick=e=>{ if(e&&e.stopPropagation)e.stopPropagation(); S.off.full=1; save(); render(); const w=b.dataset.hcfull;
+function hcBind(){ document.querySelectorAll("[data-hcfull]").forEach(b=>b.onclick=e=>{ if(e&&e.stopPropagation)e.stopPropagation(); if(mtStray(e))return; S.off.full=1; save(); render(); const w=b.dataset.hcfull;
     try{ const h=w==="1"?null:[...document.querySelectorAll("#view .grouphead")].find(x=>offLabel(x.innerHTML).indexOf(w)===0); if(h)h.scrollIntoView({block:"start",behavior:"auto"}); else window.scrollTo({top:0}) }catch(x){} });
   document.querySelectorAll("[data-hcbrief]").forEach(b=>b.onclick=()=>{ delete S.off.full; save(); render(); try{ window.scrollTo({top:0}) }catch(x){} });
-  document.querySelectorAll("[data-mtredo]").forEach(b=>b.onclick=()=>{ if(mtRedo(b.dataset.mtredo)){ save(); render(); try{ window.scrollTo({top:0}) }catch(x){} } }) }
+  document.querySelectorAll("[data-mtredo]").forEach(b=>b.onclick=e=>{ if(!mtStray(e)&&mtRedo(b.dataset.mtredo)){ save(); render(); try{ window.scrollTo({top:0}) }catch(x){} } }) }

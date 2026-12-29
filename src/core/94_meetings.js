@@ -19,6 +19,7 @@ const MT_ONE={stay:"lose",swap:"sign",argue:"argue"};
 function mtKind(k,c){ return c&&c.f||MT_ONE[k]||k }
 function mtHead(k,c){ k=mtKind(k,c); return MT_H[k] }
 const MT_H={lose:"The man you might lose",sign:"The man you might sign",argue:"The man your assistant disagrees about"};
+const mtStray=e=>!!(e&&e.detail>0&&Date.now()-MT_AT<350);   /* a finger on whatever the next screen drew under it: a name, a row, the button that begins the season */
 let MT_AT=0;                                             /* when this screen came up: the second half of a double tap is not an answer */
 
 function mtCollege(){ return typeof pxOn==="function"&&pxOn() }
@@ -233,5 +234,5 @@ function mtRecapHTML(){ try{ const M=S.off&&S.off.meet; if(!M||M.team!==S.myTeam
 function mtBind(){ const go=f=>e=>{ if(strayTap(e)||Date.now()-MT_AT<350)return; if(!f())return; save(); render(); try{ window.scrollTo({top:0}) }catch(x){} };
   document.querySelectorAll("[data-mt]").forEach(b=>b.onclick=go(()=>mtAnswer(b.dataset.mt)));
   document.querySelectorAll("[data-mtskip]").forEach(b=>b.onclick=go(()=>mtSkip(b.dataset.mtskip==="all")));
-  document.querySelectorAll(".mtg [data-player]").forEach(x=>x.onclick=e=>{ e.stopPropagation(); const k=x.dataset.player.split("|"); openPlayer(k[0],k.slice(1).join("|")) });
+  document.querySelectorAll(".mtg [data-player]").forEach(x=>x.onclick=e=>{ e.stopPropagation(); if(mtStray(e))return; const k=x.dataset.player.split("|"); openPlayer(k[0],k.slice(1).join("|")) });
   document.querySelectorAll("[data-mtaide]").forEach(x=>{ const s=x.dataset.mtaide, c=stfOf(S.myTeam,s); if(c)stfPut(x,c,S.myTeam,56,0) }) }

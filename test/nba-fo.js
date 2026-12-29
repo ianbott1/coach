@@ -72,7 +72,7 @@ console.log('draft night: picks held',held,'| picks made',dn);
 ok(/p/.test(held)||held===dn,'draft night gives you the picks you hold');
 const d=g.ev(`(()=>{ const pre=nflFreeAgentPreview(U,S.myTeam), P=S.off.picks; P.targets=pre.slice(0,3).map(x=>x.key);
   P.bids={}; if(pre[2])P.bids[pre[2].key]={sal:nbaMin(pre[2].age),yrs:1};
-  view='team'; flash=null; if(S.off&&S.off.meet)S.off.meet.done=1,S.off.full=1; render(); const h=document.getElementById('app').innerHTML.replace(/<[^>]+>/g,' ').replace(/\\s+/g,' '); return {offersShown:/Your offer:/.test(h),sheet:/owner's limit/.test(h),targets:P.targets.length} })()`);
+  view='team'; flash=null; if(typeof signingOn==='function'&&signingOn())signingClose(); if(S.off&&S.off.meet)S.off.meet.done=1,S.off.full=1; render(); const h=document.getElementById('app').innerHTML.replace(/<[^>]+>/g,' ').replace(/\\s+/g,' '); return {offersShown:/Your offer:/.test(h),sheet:/owner's limit/.test(h),targets:P.targets.length} })()`);
 console.log('summer screen:',JSON.stringify(d));
 ok(d.offersShown,'your offers on the summer screen'); ok(d.sheet,'the cap sheet and the owner\'s limit on the summer screen');
 g.ev(SUMMER);

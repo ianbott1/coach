@@ -21,6 +21,7 @@ const G={nfl:['football-coach-pro.html','Kansas City'],cfb:['football-coach.html
       /* a real tap on the choice that is not standing; a second tap at once must not answer the next meeting */
       const at0=await p.evaluate(()=>S.off.meet.at), box=await p.evaluate(()=>{ const x=[...document.querySelectorAll('.mtopt')].find(q=>!q.querySelector('i')); x.scrollIntoView({block:'center'}); const r=x.getBoundingClientRect(); return [r.x+r.width/2,r.y+r.height/2] });
       await p.touchscreen.tap(...box); await p.touchscreen.tap(...box); const at1=await p.evaluate(()=>[S.off.meet.at,S.off.meet.done||0,Object.keys(S.off.meet.ans).length]);
+      if(await p.evaluate(()=>mtOn()?!document.querySelector('.mtg'):!document.querySelector('.hcbrief'))){ console.log(`  ${lg}: a double tap went through to something on the next screen`); bad++; break }
       if(at1[2]!==i+1){ console.log(`  ${lg}: a double tap left ${at1[2]} answers after ${i+1} meetings (from ${at0} to ${at1[0]})`); bad++ } }
     await p.waitForTimeout(1200); await p.screenshot({path:path.join(OUT,`${lg}-page.png`),fullPage:true}); n++;
     /* the short page: a real tap opens every detail, and another comes back */

@@ -5450,7 +5450,7 @@ function render0(){
     if(SEA.phase!=="week"&&view==="team")view="scores";
     simAdvance(); window.scrollTo({top:0,behavior:"auto"});
   };
-  el("adv").onclick=e=>{ if(settling()||strayTap(e))return;
+  el("adv").onclick=e=>{ if(settling()||strayTap(e)||S.off&&mtStray(e))return;
     if(liveAway&&live&&!live.done){ backToLive(); return }
     if(S.off&&S.off.dn&&dnOn()){S.off.dn=false;save();render();window.scrollTo({top:0});return}
     if(S.off&&typeof mtOn==="function"&&mtOn()){playerSel=null;render();window.scrollTo({top:0});return}
