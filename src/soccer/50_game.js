@@ -939,6 +939,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knockout, ctx){
     if(R[0]==="d"){ const f=pk([5,4].flatMap(u=>on(XO,XI[o],u))); if(f){ ch.push({sd:o,m,st:"won",a:[[f.u,f.j,"s",f.n]],o:"g"}); ev.push({m,side:o,k:"goal",u:50+Math.floor(r()*50),nm:f.n,un:POS[f.u].p,lc:"d",eg:C.gk?1:0}) } }
     const g={home:0,away:0}; ch.forEach(c=>{ const X=st.S[c.sd]; X.sh++; if(c.o!=="x"){ X.sot++; st.lines[c.sd==="home"?"h":"a"].sog++ } if(c.o==="g")g[c.sd]++ }); st.h+=g.home; st.a+=g.away;
     const pv=st.drives[st.drives.length-1], d=Object.assign({},pv,{seg:SEGS,h:g.home,a:g.away,sh:st.h,sa:st.a,mom:a==="home"?0.8:0.2,ev,add:st.addT,st:{home:[st.S.home.sh,st.S.home.sot],away:[st.S.away.sh,st.S.away.sot]},lc:[a==="home"?0:1,C.gk?1:0,C.go]}); delete d.sub; delete d.sb; delete d._ev; delete d._sp;
+    ["home","away"].forEach(sd=>{ const L=st.S[sd].slog.filter(x=>x[0]>SEGS&&!x.lc); if(L.length){ d.sb=d.sb||{home:[],away:[]}; d.sb[sd]=L.map(x=>{ x.lc=1; return x.slice(1) }) } });   /* a change made as it was about to be taken */
     Object.defineProperty(d,"ch",{value:ch,enumerable:false,writable:true}); d.cz=sc42Pack(ch); st.drives.push(d);
     if(R[2]&&!R[0]){ C.n++; sclLook(C,lead(a),hA,hD) } else st.lcX=true;
     return {drive:d,h:st.h,a:st.a} };

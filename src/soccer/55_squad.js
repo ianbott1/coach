@@ -271,7 +271,7 @@ function scMinutes30(d0,drives,sd,len){ const on0=d0.xi0[sd], M={}, sg={};
   drives.forEach(d=>{ const L=d&&d.sb&&d.sb[sd]; if(L)L.forEach(x=>{ if(Array.isArray(x)){ sg[x[1]]=d.seg; (sg["+"+x[2]]=d.seg) } }) });
   on0.forEach((J,u)=>J.forEach(j=>{ const out=sg[j]; M[j]={u:u,from:0,to:out!=null?Math.min(len,out*5):len,start:1} }));
   Object.keys(sg).filter(k=>k[0]==="+").forEach(k=>{ const j=+k.slice(1), s=sg[k]; if(M[j])return; const u=j%POS.length, o=sg[j];
-    M[j]={u:u,from:Math.min(len,s*5),to:o!=null&&o>=s?Math.min(len,o*5):len,start:0} });
+    M[j]={u:u,from:Math.min(ENGINE_V>=60.95?len-1:len,s*5),to:o!=null&&o>=s?Math.min(len,o*5):len,start:0} });
   // engine 44 (round 136): a man sent off plays to his card, not the whistle
   if(typeof scV44==="function"&&scV44())drives.forEach(d=>((d&&d.ev)||[]).forEach(e=>{ const x=e.k==="red"&&e.side===sd&&e.j!=null?M[e.j]:null; if(x)x.to=Math.max(x.from,Math.min(x.to,e.m)) }));
   return M }
