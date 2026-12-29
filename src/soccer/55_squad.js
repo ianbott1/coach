@@ -106,9 +106,12 @@ function scRedSuspend(sea,a,b,drives){ if(typeof ENGINE_V==="undefined"||ENGINE_
        reading like an injury. The reason is carried by susp, which injuryHTML now reads. */
     I.push({m:m,w:2,k:(R[idx]&&R[idx].p)||"SUSP",idx:idx,who:n,rating:R[idx].r,susp:true});   // engine 30: any man on (a starter in a unit of two or three)
     (sea.talent.log[t]=sea.talent.log[t]||[]).push({wk:sea.step||0,kind:"suspension",what:"red card",who:n,mag:Math.round(m),weeks:1}) })) }
+/* a stretch of extra time. Added time is a stretch past the ninetieth minute too, and it was counted as thirty minutes: every man on at the end of a league match
+   had 120 minutes in the box and a third too much tiredness. Put right at 60.95, because it moves condition */
+function scPastFT(d){ return !!d&&d.seg>=SEGS&&(ENGINE_V<60.95||!!d.ot||!!d.so) }
 function sportAfterGame(sea,a,b,drives){ if(Array.isArray(drives))scRedSuspend(sea,a,b,drives); if(!scV26()||!sea||!Array.isArray(drives)||!drives.length)return;
   const d0=drives.find(d=>d&&d.xi0); if(!d0)return;
-  const w=scWhen(sea), day=scDayOf(w.step,w.half), et=drives.some(d=>d&&d.seg>=SEGS), C=scCndOf(sea);
+  const w=scWhen(sea), day=scDayOf(w.step,w.half), et=drives.some(scPastFT), C=scCndOf(sea);
   if(d0.xi0.v===30){ [[a,"home"],[b,"away"]].forEach(([t,sd])=>{ const R=sea.roster&&sea.roster[t]; if(!R||!d0.xi0[sd])return;   // engine 30: man by man
       const len=90+(et?30:0), M=scMinutes30(d0,drives,sd,len), K=C[t]=C[t]||{c:{},k:null}; let kv=0, kw=0;
       Object.keys(M).forEach(k=>{ const j=+k, x=M[j], p=R[j], m=x.to-x.from; if(!p||!(m>0))return; const c0=scCond(sea,t,p,day), u=x.u;

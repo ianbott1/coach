@@ -36,7 +36,7 @@ Built in the cloud and seen only drawn in software, or not at all. Nothing here 
 - Cheerleaders: sideline and baselines, the look at them after a pro touchdown, basketball timeouts, and the pro half-time routine.
 - A missed tackle at 60.95: the man who dives is the man blamed.
 - Soccer's lower camera, corners and dugouts; basketball's lanes up the floor; the marks on hockey's ice.
-- The referee's three new signals (delay, face mask, throwing the cap for a man out of bounds), the goalkeeper up at the last corner (60.95), hockey's last minute (60.95).
+- The referee's three new signals (delay of game, face mask, ineligible man downfield), the goalkeeper up at the last corner (60.95), hockey's last minute (60.95).
 - The 3D faces on press cards, bench cards and the Hall's pages.
 - Pearl and the Bears, 8% smaller.
 - Tests that need the chip: `test/show.js`, `test/fb-dive.js`, `test/three-d-cast.js`.

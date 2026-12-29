@@ -102,7 +102,7 @@ function scManOf(c,d0,i){
   return null }
 function scLines26(rng,c,d0){
   const o=c.side==="home"?"away":"home", tm=c.tm, xs=d0.xi0[c.side], star=p=>Math.max(0.5,1+(p.r-60)/20*0.45);
-  const len=90+(c.drives.some(d=>d&&d.seg>=SEGS)?30:0), sg={};
+  const len=90+(c.drives.some(scPastFT)?30:0), sg={};
   c.drives.forEach(d=>{ const L=d&&d.sb&&d.sb[c.side]; if(L)L.forEach(u=>{ if(!Array.isArray(u)&&sg[u]==null)sg[u]=d.seg }) });
   const men=[];
   if(d0.xi0.v===30){ const M=scMinutes30(d0,c.drives,c.side,len);   // engine 30 (round 117): every man on, by his minutes
