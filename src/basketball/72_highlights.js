@@ -509,13 +509,14 @@ const HL_SPORT=(function(){
         def=defOf(A1,0); if(!cur.trans||RL)def=def.map((p,i)=>lp(S0[i],p,pbRun(up(0.1*i,TB*0.93),0.18,0.3)));
         if(!cur.trans&&styD.def==="press"&&TB>3&&Z.k!=="side"){ /* picked up the length of the floor: each goes to his man where he is, stays in front of him to half court, and the ball has company */
           const w0=hlEase(Math.max(0,Math.min(1,sec/1.5))), w1=1-hlEase(Math.max(0,Math.min(1,(sec-TB*0.62)/(TB*0.38)))), wp=w0*w1; if(wp>0)def=def.map((p,i)=>{ const m=att[i], g=(i===c?1.3:2.2)/28.65, q=[Math.max(0.02,m[0])+g,m[1]+(0.5-m[1])*0.08]; return lp(p,q,wp) }) }
+        if(!pbDraw.oldLn&&!tip){ const L=bbLanes(att,def,A0,S0,A1,defOf(A1,0),c,src!==c?src:-1,TB); att=L.att; def=L.def }
         in3={k:Z.k,IB,fl,src,c,sec,spot,v:Z.v,la:Z.la,pG:Z.v?Z.v.q.w/Z.v.plan.tot*spanOf(Z.v.d)*60:0};
         if(sec>=IB||src===c){ holder=c; ball=[att[c][0]-0.012,att[c][1]] } else if(sec<IB-fl){ holder=src; if(Z.k!=="live"&&sec<IB*0.36){ held=false; holder=-1; ball=lp(Z.k==="base"?[1-RIM[0],RIM[1]]:spot,att[src],hlEase(sec/(IB*0.36))) } else ball=[att[src][0]-0.012,att[src][1]] }
         else { held=false; holder=-1; ball=lp(att[src],att[c],(sec-IB+fl)/fl) } }
       top=cur.trans?`${clk} · ${aT} on the break`:`${clk} · ${aT} bring it up`;
       // the opening tip: the two centres in the circle, the rest round it, the ball thrown up and won by the side the
       // engine gave the first trip to; then they run up the floor from there
-      if(R34&&(d.seg===0||d.seg>=8)&&pi===0){ const tp=u/(tb*0.55), TA=[[0.39,0.5],[0.452,0.27],[0.468,0.76],[0.578,0.36],[0.4865,0.5]], TD=[[0.61,0.52],[0.53,0.235],[0.552,0.73],[0.424,0.655],[0.5135,0.5]], M=0.0328*W; if(!home)[TA,TD].forEach(A=>A.forEach(p=>{ p[1]=1-p[1] }));
+      if(R34&&(d.seg===0||d.seg>=8)&&pi===0){ const tp=u/(tb*0.55), TA=[[0.37,0.47],[0.44,0.2],[0.462,0.82],[0.592,0.31],[0.4865,0.5]], TD=[[0.64,0.54],[0.542,0.15],[0.56,0.79],[0.4,0.69],[0.5135,0.5]] /* 29 December 2026: a little more room round the circle, a man of each side well back */, M=0.0328*W; if(!home)[TA,TD].forEach(A=>A.forEach(p=>{ p[1]=1-p[1] }));
         if(tp<1){ tip=tp<0.34?1:tp<0.6?2:3; att=TA.map(p=>p.slice()); def=TD.map(p=>p.slice()); held=false; holder=-1; top=`${clk} · The tip`;
           if(tp<0.34){ ball=[0.5,0.478]; lift=1.15*M } else if(tp<0.6){ const q=(tp-0.34)/0.26; ball=[0.5,hlLerp(0.478,0.5,Math.min(1,q*2))]; lift=(1.15+2.05*Math.sin(Math.min(1,q)*Math.PI*0.62))*M } else { const q=(tp-0.6)/0.4; ball=[hlLerp(0.5,0.392,q),0.5]; lift=hlLerp(3.1,1.2,q*q)*M; if(q>0.9)top=`${clk} · ${aT} win the tip` } }
         else { const z=hlEase((tp-1)/0.82), z1=SET; att=TA.map((p,i)=>[hlLerp(p[0],z1[i][0],z),hlLerp(p[1],z1[i][1],z)]); const D1=defOf(z1,0); def=TD.map((p,i)=>[hlLerp(p[0],D1[i][0],z),hlLerp(p[1],D1[i][1],z)]); ball=[att[0][0]-0.015,att[0][1]] } }
@@ -597,6 +598,7 @@ const HL_SPORT=(function(){
       if(PLAY.post&&sR>PLAY.tC-0.3&&sR<PLAY.dl+0.5){ const w=hlEase(Math.min(1,(sR-PLAY.tC+0.3)/0.6))*(1-hlEase(Math.max(0,(sR-PLAY.dl)/0.5))), g=sR<PLAY.tE?0.6:0.6+0.45*hlEase(Math.min(1,(sR-PLAY.tE)/0.5)); def[fW]=[hlLerp(def[fW][0],me[0]-n[0]*g/28.65,w),hlLerp(def[fW][1],me[1]-n[1]*sy*g/15.24,w)] }
       else if(PLAY.sty==="step"){ const t=sR-PLAY.dl, w=t<-0.62||t>0.5?0:Math.sin(Math.PI*Math.min(1,(t+0.62)/1.12)); def[fW]=[def[fW][0]-n[0]*0.75*w/28.65,def[fW][1]-n[1]*sy*0.75*w/15.24] } }
     if(cur.trans&&ST&&!tip&&!RL){ const t=u*G; def=def.map((p,i)=>{ const q=pbRun(t/(tb*G+ST.late[i]),0.18,0.1); return q>=1?p:[hlLerp(ST.S0[i][0],p[0],q),hlLerp(ST.S0[i][1],p[1],q)] }) }
+    if(R34&&!pbDraw.oldLn&&!tip&&!SO&&acts[0]){ const L=bbRoom(att,def,holder); att=L.att; def=L.def }
     // round 108 (engine 22): nobody outruns his legs. Each man (by side and slot, in the court's own frame) covers at most
     // BB_VMAX courts a unit of the playback's clock (whatever the speed) from the last frame; the set for free throws, a new possession, a turnover used
     // to put men there in one frame. The ball stays in the hands of the man who has it.

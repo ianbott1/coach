@@ -276,7 +276,7 @@ const HL_SPORT=(function(){
     if(s.who>=0){ qy+=Math.sin(now/110)*r*0.45 }   // stickhandling: the puck moves on his blade
     hlBall(x,qx,qy,r*0.5,0,null,{kind:"puck"});
     const Hd=hlHeld(), hs=Hd?Hd.h:live.eng.h, as=Hd?Hd.a:live.eng.a, m=Math.min(60,live.drives.length*5);
-    hlBug(x,W,H,{home:g.home,away:g.away,hs:hs,as:as,hk:kits[0],ak:kits[1],clock:(Hd&&Hd.clock)||hkClk(m)});   // round 100: the header's clock when it holds one (it read 6', the rink 10')
+    m3Hint({ice:m}); hlBug(x,W,H,{home:g.home,away:g.away,hs:hs,as:as,hk:kits[0],ak:kits[1],clock:(Hd&&Hd.clock)||hkClk(m)});   // round 100: the header's clock when it holds one (it read 6', the rink 10')
   }
   function idle(x,W,H){ if(typeof live!=="undefined"&&live&&live.pb&&live.pb.d&&!live.done&&typeof hlEvDraw==="function"){ hlEvDraw(x,W,H); return }
     if(typeof hlAmbOn==="function"?hlAmbOn():typeof hlMode==="function"&&hlMode()==="full")ambient(x,W,H) }   // round 67: nothing until something happens, unless you asked for the full match
@@ -699,7 +699,7 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
     ext.forEach(([si,i,p,an])=>{ const [px,py]=toS(p[0],p[1]); hlDot(x,px,py,r,inks[si],"rgba(0,0,0,.6)","",{num:an[0],sub:an[1],stick:[qx,qy],hand:(i%2?-0.45:0.45)}) });
     hlBall(x,qx,qy,r*0.5,0,null,{kind:"puck"});
     const Hd=hlHeld(), hs=Hd?Hd.h:live.eng.h, as=Hd?Hd.a:live.eng.a;
-    hlBug(x,W,H,{home:g.home,away:g.away,hs:hs,as:as,hk:kits[0],ak:kits[1],clock:(Hd&&Hd.clock)||evPB.clock(d,f),bk:M3.rec&&!hlBug.old&&d.seg<SEGS?hpBugOf(d,f):null});
+    m3Hint({ice:(d.seg+f)*5}); hlBug(x,W,H,{home:g.home,away:g.away,hs:hs,as:as,hk:kits[0],ak:kits[1],clock:(Hd&&Hd.clock)||evPB.clock(d,f),bk:M3.rec&&!hlBug.old&&d.seg<SEGS?hpBugOf(d,f):null});
     let txt=CV>=0&&hpDraw.cvo?"Over the glass and out of play":CV>=0?"Whistle"+(hpDraw.cvn?": "+hpDraw.cvn+" holds on":""):k===0&&a.k==="faceoff"&&f<T[0].f+0.0015?"Faceoff":hpText(P,mv,b.hit!=null&&tr>0.9&&rt&&!hpDraw.old?k+1:k===T.length-2&&u>0.6&&mv.end!=="hold"?T.length-1:k);
     /* in 3D the hit is said when it lands, and not at all when the two never meet: the words were a third of a second ahead of the bodies (27 December 2026) */
     if(typeof M3!=="undefined"&&M3.rec&&rt&&/^Big hit/.test(txt)){ const hk=b.hit!=null&&tr>0.9?k+1:k, ck=hpDraw.ck; if(!ck||ck[0]!==d.seg+"|"+P.moves.indexOf(mv)+"|"+hk||HLK.now-ck[1]<120)txt=hk>k&&a.hit==null?hpText(P,mv,k):hpWho(mv.six,T[k].s)+" has it" } const sh0=P.shortAt(0,f), sh1=P.shortAt(1,f);
