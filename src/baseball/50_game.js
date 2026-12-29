@@ -450,7 +450,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
   }
   // the half-inning in progress
   let H=null;   // {bat, fs, outs, b:[r1,r2,r3], runs, ev}
-  const startHalf=(bat)=>{ if(st.box&&st.box[other(bat)])st.box[other(bat)].resp={};   // round 74: runners left on are gone
+  const startHalf=(bat)=>{ st.n9=null; if(st.box&&st.box[other(bat)])st.box[other(bat)].resp={};   // round 74: runners left on are gone
     H={bat:bat, fs:other(bat), outs:0, b:[0,0,0], bn:[null,null,null], runs:0, ev:H&&H.bat==="away"?H.ev:[], hits:0, n:0};
     if(st.seg>=SEGS&&!st.playoff){ H.b[1]=1; H.bn[1]=who(bat,(st.S[bat].bat+8)%9) }   // extra innings: a runner on second (the last man up)
   };
@@ -580,8 +580,8 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
   const doAB=()=>{
     const bat=H.bat, fs=H.fs, X=st.S[bat];
     const slot=X.bat%9; X.bat++;
-    let extra=0; if(st.late[bat+"pinch"]){ st.late[bat+"pinch"]=false; const was=who(bat,slot), ph=ctx&&ctx.bench&&ctx.bench[bat];
-      extra=bsV5()?0:bsPinchEdge(rateOf(bat,was),rateOf(bat,ph));   // (engine 5: his own rating, below)
+    let extra=st.n9?bs9Edge(st.n9):0; if(st.late[bat+"pinch"]){ st.late[bat+"pinch"]=false; const was=who(bat,slot), ph=ctx&&ctx.bench&&ctx.bench[bat];
+      extra=bsV5()?extra:bsPinchEdge(rateOf(bat,was),rateOf(bat,ph));   // (engine 5: his own rating, below)
       if(ph)sub[bat][slot]=ph; H.ev.push({k:"ph",side:bat,u:rng.int(100),inn:inn(),slot:slot,nm:ph||null,was:was}) }
     if(st.late[bat+"ph"]){ const ph=st.late[bat+"ph"], was=who(bat,slot); st.late[bat+"ph"]=null;   // engine 26: the man you chose
       sub[bat][slot]=ph; H.ev.push({k:"ph",side:bat,u:rng.int(100),inn:inn(),slot:slot,nm:ph,was:was}) }
@@ -590,6 +590,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     const run0=bat==="home"?st.h:st.a;   // round 74: the box score, counted
     paNm=nm; if(ibb){ if(!st.S[fs].pen)st.S[fs].sp.bf++; H.ev.push({k:"ibb",side:fs,u:(slot*29+st.seg*13)%100,inn:inn(),slot:slot,nm:nm}) }
     let o=ibb?"bb":bsV5()?pa(bat,fs,extra,hitEdge(bat,nm)):pa(bat,fs,extra-(slot>=6?0.02:slot<=3?-0.02:0)), L=st.lines[bat==="home"?"h":"a"];
+    st.n9=null;
     const b=H.b;
     let ef=0; if(o==="out"&&bsErrV()&&rng.r()<BSE.p*Math.exp(-BSE.hands*(fldDev[fs]||0))){ o="e1"; const u=rng.r(); ef=BSE.who.find(x=>u<=x[1])[0]; st.errs=st.errs||{home:0,away:0}; st.errs[fs]++; H.errs=(H.errs||0)+1 }
     st.unearned=!!H.errs&&out0+H.errs>=3;
@@ -666,6 +667,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
       if(c){ bringIn(side,c); if(dp.k==="penu")X.want=false; return }
       if(v==="stay"||v==="keep"){ stay26(X); X.want=false; return }
       const w=penPlan26(side); if(w)bringIn(side,w); st.autoDid=w?`brought in ${w.n}`:X.cur?`left ${X.cur.n} in`:"left him in, by the computer's rule"; return }
+    if(dp.k==="atbat"||dp.k==="pitchto"){ const e=bs9Log(st.n9,dp,v); if(st.n9)st.n9.v=e?v:null; if(e)st.log.push(Object.assign({side},e)); else st.autoDid=dp.k==="atbat"?"let him hit his own way":"left it to the catcher"; return }
     if(dp.k==="ibb"){ const go=v==="walk"||(v==="normal"&&ibbWorth(side)); if(go)st.late[side+"ibb"]=true; if(v==="normal")st.autoDid=go?"put him on":"pitched to him"; return }
     if(dp.k==="pinch"&&st.S[side].v26&&ctx.bench26){ const ph=typeof v==="string"&&v.indexOf("ph:")===0?v.slice(3):v==="pinch"?(dp.best||null):v==="normal"?dp.pick:null;
       if(ph&&bench26(side).indexOf(ph)>=0)st.late[side+"ph"]=ph; if(v==="normal")st.autoDid=ph?`sent up ${ph}`:"let him hit"; return }
@@ -716,6 +718,10 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
         const rn=onFirst[bat], cn=catcherOf(other(bat)), dp=stealCall(inn(),lead(bat),rn,H.outs);
         dp.p=bsStealP(rn,cn,atOf(bat,rn),atOf(other(bat),cn),atOf(other(bat),pitN(other(bat)))); dp.runner=rn; dp.catcher=cn; dp.speed=bsSpeed(rn,atOf(bat,rn))[0]; dp.arm=bsArm(cn,atOf(other(bat),cn))[0]; dp.team=ctx.team&&ctx.team[bat];
         if(queueCall(bat,dp))return true } }
+    /* 60.95: the hitter, or how to pitch to him (56_ninth.js) */
+    if(bs9On()&&st.S[bat].v26&&inn()>=9&&H.outs<3&&!walkoff()&&(humans[bat]||humans[fs])&&!st.late[fs+"ibb"]&&st.n9k!==st.seg+bat+H.n){ st.n9k=st.seg+bat+H.n; const L=lead(bat), n=H.b.filter(Boolean).length, w=humans[bat]?bat:fs, hk=st.seg+bat, N=st.n9n=st.n9n||{all:0};
+      if(L<=0&&L>=-1-n&&(L<0||H.b[1]||H.b[2]||H.outs===2)&&(H.b[1]||H.b[2]||H.outs===2||L<0&&-L===1+n)&&(N[hk]||0)<BS9.half&&N.all<BS9.game){ cpu26(fs); if(!humans[fs]&&ibbWorth(fs))return false; N[hk]=(N[hk]||0)+1; N.all++; cpuPinch(bat); const C=bs9Look(ctx&&ctx.seed,[st.seg,bat,H.n,st.h,st.a].join(),w===bat), lw=lead(w); st.n9=C;
+        if(queueCall(w,bs9Card(C,{inn:inn(),lead:lw,score:bsScoreH(inn(),lw),up:st.late[bat+"ph"]||who(bat,st.S[bat].bat%9),pn:pitN(fs),on:onDesc()+(H.outs===2?", two out":H.outs===1?", one out":", nobody out"),walk:bat==="home"})))return true; st.n9=null } }
     return false;
   }
   function cpuTurn(){
@@ -729,7 +735,10 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     // the computer's steal: a chance like any other, taken only when the runner should make it (round 58)
     // (yours too, wherever you weren't asked: your assistant plays the computer's rule)
     if((!humans[bat]||!st.asked["steal"+inn()+bat])&&H.b[0]&&!H.b[1]&&H.outs<2&&(bsV6()?rng.r()<bsTryRate(onFirst[bat],atOf(bat,onFirst[bat]))*bsTacG(bat)&&bsStealP(onFirst[bat],catcherOf(fs),atOf(bat,onFirst[bat]),atOf(fs,catcherOf(fs)),false)>=BS6.send:rng.r()<bsTacG(bat)*BS.stealTry&&bsStealP(onFirst[bat],catcherOf(fs))>=BS_SEND))steal(bat);
-    // and its pinch hitter, in the spots you're asked about (round 58: it never pinch-hit, while your assistant did)
+    cpuPinch(bat);
+  }
+  // and its pinch hitter, in the spots you're asked about (round 58: it never pinch-hit, while your assistant did)
+  function cpuPinch(bat){
     if(inn()>=7&&Math.abs(lead(bat))<=2&&(H.b[1]||H.b[2])&&(st.S[bat].bat%9)>=(st.S[bat].v26?5:6)&&!st.asked["pinch"+inn()+bat]){ st.asked["pinch"+inn()+bat]=true;
       if(st.S[bat].v26&&ctx.bench26){ const p=phPick(bat,st.S[bat].bat%9); if(p)st.late[bat+"ph"]=p }   // engine 26: the best bat on the bench against this pitcher
       else if(pinchWorth(bat,st.S[bat].bat%9))st.late[bat+"pinch"]=true }

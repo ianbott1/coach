@@ -169,6 +169,17 @@ function staffTake(dp, ctx){
     R.push({who:"pearl", pick:diff<=0?"pinch":"let", line:pearlSay(diff<=0?`This is the at-bat! Get our best bat up there!`:`We're ahead! Let him hit, he's been fine.`,seed)});
     R.push({who:"capy", pick:"let", line:`Burning the bench this early, it seems to me, leaves very little for later.`});
   }
+  /* 60.95: the ninth, hitter by hitter (56_ninth.js) */
+  else if(dp.k==="atbat"){
+    R.push({who:"bears", pick:"heat", line:["FASTBALL. HIT IT. HIT IT VERY FAR.","SWING HARD. SWING HARDER THAN THAT."][Math.abs(seed)%2]});
+    R.push({who:"pearl", pick:BS9_BEST[dp.look], line:pearlSay({fast:"It's going to be another fastball! Be ready for it!",break:"He can't stop throwing that curvy one! Wait for it!",edge:"He doesn't want to throw a strike! So don't swing at the bad ones!"}[dp.look],seed)});
+    R.push({who:"capy", pick:"take", line:"I find that if one waits, somebody else usually makes the mistake."});
+  }
+  else if(dp.k==="pitchto"){
+    R.push({who:"bears", pick:"fast", line:"THROW IT PAST HIM. THEN THROW IT PAST HIM AGAIN."});
+    R.push({who:"pearl", pick:BS9_STOP[dp.look], line:pearlSay({heat:"He wants a fastball so badly! Give him the curvy one!",bend:"He's waiting for something soft! Stay on the edges and make him reach!",take:"He's not even going to swing! Throw it right down the middle!"}[dp.look],seed)});
+    R.push({who:"capy", pick:"edge", line:"Nothing over the middle, I should think. Bad things happen over the middle."});
+  }
   else if(dp.k==="steal"){
     R.push({who:"bears", pick:"send", line:bearYell("steal",seed)});
     R.push({who:"pearl", pick:diff<0?"send":"hold", line:pearlSay(diff<0?`We need a run! Get him into scoring position!`:`Let's not run ourselves out of it! Hold him.`,seed)});

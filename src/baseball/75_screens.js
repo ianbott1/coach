@@ -321,6 +321,7 @@ function readText(e){ return readTextBase(e)+readNote(e) }
 function readTextBase(e){
   const A=k=>APPROACH[k]?APPROACH[k].l.toLowerCase():k;
   if(e.waited)return e.unclear?`You waited and saw: the report was split. Their hitters were ${A(e.truth)}.`:e.right?`You waited, and it paid: the report pointed to ${A(e.fav)}, and they weren't.`:`The report was right: they were ${A(e.truth)}. Setting up for it would have helped from the first pitch.`;
+  if(e.k==="atbat"||e.k==="pitchto")return bs9Read(e);
   if(e.k==="read")return e.right?`Your read was right: their hitters were ${A(e.truth)}.`
     :`Their hitters were ${A(e.truth)}: the plan was "${ANSWERS[APPROACH[e.truth].counter].l}".`;
   if(e.k==="prep")return e.right?`Your plan was right: they came out ${A(e.truth)}.`
