@@ -124,4 +124,23 @@ S.N6_swing=was('A8_mlb',{c:[1,330],d:1.6,rate:[[0,.7],[.45,.45],[1.0,.8]]}); }
 /* the second cut as filmed at full size (cuts.json); fly_nfl is now the snow game's own ground */
 S.fly_nfl=S.N5_fly_nfl; Object.assign(S.N6_dk0,{d:2.1}); Object.assign(S.N5_hang,{d:2.4}); Object.assign(S.N6_hn1,{c:[2,3600],d:1.7}); Object.assign(S.N5_hjoy,{d:2.9}); Object.assign(S.N6_swing,{c:[1,470],d:1.7});
 S.N7_net=Object.assign({},S.N5_net,{d:2.2}); S.N7_rim=Object.assign({},S.N5_rim,{c:[1,2500],d:5}); /* slow motion: the ball is at the ring 3.5 s in */
+/* the third cut, 28 December 2026, from Ian's notes on the second: each sport is one play told from start to finish. N8_ */
+{ const was=(n,o)=>Object.assign({},S[n],{at:undefined},o), EZ="return {eye:L.ease(st,'e',c.eye,dt||1/60,5),at:L.ease(st,'a',c.at,dt||1/60,5),fov:L.ease(st,'f',[c.fov],dt||1/60,5)[0],k:c.k}";
+const MOB="const h=men.find(q=>M3.mob&&q.id===M3.mob.id&&q.w); if(!h)return null; const P=L.ease(st,'p',[h.w[0],0,h.w[1]],dt||1/60,8), g=st.g||(st.g=Math.sign(P[0])||1); ", STAR="const q=men.find(z=>z.star&&z.w); if(!q)return null; const P=L.ease(st,'p',[q.w[0],0,q.w[1]],dt||1/60,9); ";
+/* football: he scores, spikes it, and his team-mates get to him */
+S.N8_mob=was('N5_spike',{sk:1.6,d:3.9,rate:1.2,cam:MOB+"return {eye:[P[0]+5.6,1.5,P[2]+2.6],at:[P[0],1.2,P[2]],fov:36,k:'party'}"});
+/* the man who dunked it */
+S.N8_dj=was('N5_hang',{c:[1,4400],sk:0,d:2.6,rate:1,cam:MOB+"return {eye:[P[0]-g*3.0,1.35,P[2]-3.6],at:[P[0]-g*.25,1.35,P[2]],fov:36,k:'party'}"});
+/* baseball: the bat from the third-base side, so the ball leaves the way the next shot shows it going; then first base, and his coach's hand */
+S.N8_swing=was('N6_swing',{d:1.7,rate:[[0,.7],[.45,.45],[.88,.16],[1.3,.5]],cam:"return {eye:[-4.8,1.05,-1.6],at:[.6,1.3,-.1],fov:27}"});
+const FLY=(e,k,f)=>`const b=bl||st.b||[0,1,0]; st.b=b; const n=Math.hypot(b[0]-(${e[0]}),b[2]-(${e[2]})); return {eye:[${e}],at:L.ease(st,'a',[b[0]+n*.05,Math.max(1.2,b[1]-n*${k}),b[2]],dt||1/60,14),fov:${f}}`;
+S.N8_fly=was('N5_hr',{c:[1,1060],d:1.4,rate:1,cam:FLY([2.2,1.7,6.5],.3,48)});
+S.N8_first=was('N5_hr',{c:[1,3200],sk:.6,d:2.7,rate:1,cam:STAR+"return {eye:[25.6,1.8,-25.2],at:[P[0]+.3,1.1,P[2]],fov:23}"});
+/* college football: a man dives and misses, he cuts past another, and the band is behind him when he has scored */
+const OR={g:'football-coach',t:'Oregon',s:5,m:'full'}, RUN="let m=st.lk&&men.find(q=>q.id===st.lk&&q.w); if(!m){ m=L.sub(men,bl,{}); if(m)st.lk=m.id } if(!m)return null; const P=L.ease(st,'p',[m.w[0],0,m.w[1]],dt,10), d=st.d||(st.d=(M3.show&&M3.show.dir)||-1); ";
+S.N8_crun=was('N5_crun',Object.assign({},OR,{c:[3,3600],d:3.2,rate:[[0,.8],[1.75,1]],cam:RUN+"return {eye:[P[0]+d*1.6,2.0,P[2]+7],at:[P[0]+d*.5,0.85,P[2]],fov:34,k:'cu'}"}));
+S.N8_cparty=was('N5_crun',Object.assign({},OR,{c:[3,6700],sk:2,d:3.1,rate:1,cam:EZ}));
+/* the college three from the catch to the net, one camera that stays still */
+S.N8_three=was('N5_three',{c:[1,2100],d:2.7,rate:1,cam:"const z=L.sm((u-1.0)/1.0); return {eye:[-15.4,1.6,11.0],at:[-12.3-.5*z,2.7,3.8-2.5*z],fov:45-15*z}"});
+S.N8_cel=was('N5_cel',{c:[1,4550],sk:0,d:1.9,rate:1.15,cam:"return {eye:[-13.1+.2*u,2.1,1.0],at:[-11.7,1.35,7.1],fov:32-1.2*u,k:'party'}"}); }
 return S; })()

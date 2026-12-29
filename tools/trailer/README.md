@@ -11,6 +11,6 @@ and `three/package` (three.js 0.170.0 from npm). On this Mac both are kept in `~
 3. `node $OV/comp_run.js $OV/rN <from,to,step> hdN` draws the owl (`owl.js`), the titles and the shots together (`comp.js`). Split 0 to 65 into four pieces to run side by side.
 4. Set `FFMPEG` to an ffmpeg program (on this Mac `~/.cache/coach-voice/ffmpeg`), or install `imageio_ffmpeg`. `python aud.py` makes `mix.wav` from `music/ncaab-2.mp3`; `python enc.py rN <name>` writes the 1080p and 720p films into `dist/clips/`.
 
-The second cut (28 December) puts the college band's own tune under the band's shot: `SONG` and `SONGAT` in `aud.py`. Take contact sheets from a shot by its place in the play (`c:[clip,ms]`), and look at the ball in every one.
+The second cut put the college band's own tune under a shot of the band; Ian found the cut and the break in the music abrupt. The third cut (28 December, the `N8_` shots) keeps one song all through and tells each sport as one play. Take contact sheets from a shot by its place in the play (`c:[clip,ms]`), and look at the ball in every one.
 
 `scout.js` lists when shots, dunks and blocks happen in a game, to find a moment to film.

@@ -162,6 +162,12 @@ const HL_SPORT=(function(){
     const at=t=>{ if(t>A){ const w=vE*(1-Math.exp(-(t-A)*cr))/cr; return [P[n-1][0]+ex/el*w,P[n-1][1]+ey/el*w] } const d=Math.min(L,gone(Math.min(t,A))); let i=0; while(i<l.length-1&&d>l[i])i++; const d0=i?l[i-1]:0, u=(d-d0)/Math.max(0.01,l[i]-d0); return [P[i][0]+(P[i+1][0]-P[i][0])*u,P[i][1]+(P[i+1][1]-P[i][1])*u] };
     let tG=0; if(!k)while(tG<A*0.5&&gone(tG)<l[mI]-0.35)tG+=0.02; return {at,tG,toss:CN.toss?[Math.max(0.12,tG-0.42),tG]:null,yL:tH?-sd*1.1:snk?0:yL,v,tH} }
   /* the passer who takes off: he drops, sees nothing, and goes round the end */
+  /* A man misses him (28 December 2026, Ian: "going around players instead of just running straight for a touchdown? Maybe someone dives for him but misses?"). The play names the man who missed; here is where and when. The meeting is
+     put where that man can get to at a run, level with the runner and a yard to one side, and the runner's way round is a real cut, five feet and more, and back on to his line after it. Which side is where the man comes from.
+     car, man: where each is by time, [yards up the field, TRUE yards across]; a, b: the seconds it may happen between. The gain, the clock and the man are the record's; only the picture moves */
+  const FB_MW=1.5;
+  function fbMeet(car,man,a,b){ if(!(b>a+0.15))return null; let r=null; for(let t=a;t<=b;t+=0.08){ const p=car(t), q=man(Math.max(0,t-FB_MW)), v=Math.hypot(p[0]-q[0],p[1]-q[1])/FB_MW, z=Math.max(0,v-5.5)+Math.abs(t-a-(b-a)*0.55)*0.4+Math.max(0,9-p[0])*0.45; /* out in the open if he can get there */ if(!r||z<r.z){ const m=man(Math.max(0,t-0.5)); r={z,v,t,p,sd:(m[1]>=p[1]?1:-1)} } } if(!r||r.v>9.6)return null; r.to=[r.p[0]+0.9,r.p[1]+r.sd*0.75]; return r }
+  const fbMeetW=(m,t)=>t>=m.t?1-hlEase(Math.max(0,Math.min(1,(t-m.t-0.6)/2.2))):hlEase(Math.max(0,(t-m.t+FB_MW)/FB_MW)), fbCutW=(m,t)=>{ const u=t-m.t+0.3; return u<=0?0:u<0.55?hlEase(u/0.55):Math.max(0,1-hlEase(Math.min(1,(u-0.55)/1.5))) }, FB_CUT=1.75;
   function fbScr3(z){ const A=z.A, g=z.g, tS=A*0.46, p0=z.q(tS), sd=z.lane<0.5?-1:1, P=[p0,[Math.min(-2.2,g-1),sd*5.4],[Math.max(0.2,Math.min(g,1)),sd*7]]; if(g<=0.2)P.splice(1,2,[g,sd*(4+g*0.2)]); else if(g>1.2)P.push([g,sd*Math.min(17,7.4+g*0.2)]);
     const l=[]; let L=0; for(let i=1;i<P.length;i++){ L+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]); l.push(L) } const TAU=0.35, run=t=>t<=0?0:t-TAU*(1-Math.exp(-t/TAU)), v=L/Math.max(0.3,run(A-tS)), n=P.length, ex=P[n-1][0]-P[n-2][0], ey=P[n-1][1]-P[n-2][1], el=Math.hypot(ex,ey)||1, cr=z.td?1.4:5.5;
     return {tS,v,at:t=>{ if(t<=tS)return z.q(t); if(t>A){ const w=v*(1-Math.exp(-(t-A)*cr))/cr; return [P[n-1][0]+ex/el*w,P[n-1][1]+ey/el*w] } const d=Math.min(L,v*run(t-tS)); let i=0; while(i<l.length-1&&d>l[i])i++; const d0=i?l[i-1]:0, u=(d-d0)/Math.max(0.01,l[i]-d0); return [P[i][0]+(P[i+1][0]-P[i][0])*u,P[i][1]+(P[i+1][1]-P[i][1])*u] }} }
@@ -1188,7 +1194,10 @@ const HL_SPORT=(function(){
        only: the gain is the engine's. */
     let missK=-1; c._m3k=c._m3k||"d"+(driveFrame._n=(driveFrame._n||0)+1);
     const tk=los+gain>=100?-1:pl.t==="sack"?(pl.by||0):pl.t==="pass"?(R3?k3:carrier[1]<0.5?7:8):pl.t==="run"?(pl._l3&&pl._l3.tk>=0?pl._l3.tk:5):pl.t==="scr"?(pl._sk?pl._sk.tk:5):-1;   // who brings him down (nobody, in the end zone)
-    if(u>=snap&&pl._mk>=0){ const bk=pl._mk, mT=pl.t==="run"?0.45:R3&&thr?hlLerp(sC,1,0.45):0.76, kk=pl.t==="run"?1.5:1.3,
+    let mt3=null; if(u>=snap&&pl._mk>=0&&L3&&!driveFrame.oldMk&&off[j]&&(pl.t==="run"||pl.t==="scr"||pl.t==="pass"&&R3)){ const dk=pl._mk;
+      if(pl._mt===undefined){ const car=pl.t==="pass"?q=>{ const p=R3.offAt(j,q); return [p[0],fbTrue(p[1]/FB_W)] }:q=>pl._run.at(q), man=q=>{ if(R3&&dk>=4){ const p=R3.defAt(dk,q); return [p[0],fbTrue(p[1]/FB_W)] } const p=L3.at("d"+dk,q); return [p[0],fbTrue(p[1])] }; Object.defineProperty(pl,"_mt",{value:fbMeet(car,man,pl.t==="pass"?R3.tC+0.5:pl.t==="scr"?pl._run.tS+0.8:1.4,A3-1),writable:true,configurable:true,enumerable:false}) }
+      mt3=pl._mt; if(mt3){ const q=t3-mt3.t, w=fbMeetW(mt3,t3), y=[los+mt3.to[0],fbFlat(mt3.to[1])], cw=fbCutW(mt3,t3); def[dk]=[hlLerp(def[dk][0],y[0],w),hlLerp(def[dk][1],y[1],w)]; if(cw>0&&u<done+0.02){ const y0=off[j][1], y1=fbFlat(fbTrue(y0)-mt3.sd*FB_CUT*cw); off[j]=[off[j][0],y1]; if(pl.t!=="pass"||t3>=R3.tC)by+=y1-y0 } if(q>-0.45&&q<1.2)missK=dk } }
+    if(u>=snap&&pl._mk>=0&&!mt3){ const bk=pl._mk, mT=pl.t==="run"?0.45:R3&&thr?hlLerp(sC,1,0.45):0.76, kk=pl.t==="run"?1.5:1.3,
         mp=R3&&thr?fbUn(los,R3.offAt(j,mT*R3.A)):L3&&pl._run?un3(pl._run.at(mT*A3)):[hlLerp(los+st[0],tgt,hlEase(mT)),hlLerp(st[1],lane,Math.min(1,hlEase(mT)*kk))], side=mp[1]<0.5?1:-1;
       if(s<mT){ const w=hlEase(Math.max(0,Math.min(1,(s-(pl.t==="run"?0.08:0.55))/(mT-(pl.t==="run"?0.08:0.55))))); def[bk]=[hlLerp(def[bk][0],mp[0]+0.5,w),hlLerp(def[bk][1],mp[1]-side*0.012,w)] }
       else { const w=hlEase(Math.min(1,(s-mT)/0.1)); def[bk]=[hlLerp(mp[0]+0.5,mp[0]-0.5,w),mp[1]-side*0.02]; if(s<mT+0.3)missK=bk }
@@ -1332,6 +1341,10 @@ const HL_SPORT=(function(){
           if(c.retEnd>0&&c.retEnd<100){ const endY=tg[0]+0.8-run, dN=i=>Math.hypot(off[i][0]-endY,(off[i][1]-0.5)*53.3), ti=run>12?0:run<4?(c._tn!=null?c._tn:(c._tn=[c.rcv,1,2,3,4,5].reduce((a,b)=>dN(b)<dN(a)-2?b:a))):c.rcv /* a pick that goes nowhere: whoever is nearest, or he covered eight yards in a step */, meet=0.82, from=off[ti], v=Math.min(1,u/meet);
             off[ti]=u<meet?(g=>[hlLerp(from[0],endY-0.9,g),hlLerp(from[1],cyl,g)])(fbFlat2()?v:hlEase(v)):[cy-0.55,cyl+0.01];
             c._tk=u>=meet?ti:-1 } } } }
+    /* the scoring play's missed tackle: he comes across, goes for his legs and gets nothing (fbMeet) */
+    let mk3=null; if(c.kind==="td"&&c.mk>=0&&fbMv()&&!frame.oldMk&&(R3||L3&&c._r)&&t>snap){ const cj=c.pass?c.rcv:j3, A=R3?R3.A:L3.A, now=R3?ts:t3, dk=c.mk;
+      if(c._mt===undefined){ const car=R3?u=>{ const p=R3.offAt(cj,u); return [p[0],fbTrue(p[1]/FB_W)] }:u=>c._r.at(u), man=u=>{ if(R3&&dk>=4){ const p=R3.defAt(dk,u); return [p[0],fbTrue(p[1]/FB_W)] } const p=c._l3.at("d"+dk,u); return [p[0],fbTrue(p[1])] }; Object.defineProperty(c,"_mt",{value:fbMeet(car,man,R3?R3.tC+0.55:1.5,A-1.1),writable:true,configurable:true,enumerable:false}) }
+      if(c._mt){ mk3={m:c._mt,s:now-c._mt.t}; { const w=fbMeetW(c._mt,now), y=[c.los+c._mt.to[0],fbFlat(c._mt.to[1])]; def[dk]=[hlLerp(def[dk][0],y[0],w),hlLerp(def[dk][1],y[1],w)] } const cw=fbCutW(c._mt,now); if(cw>0){ const y0=off[cj][1], y1=fbFlat(fbTrue(y0)-c._mt.sd*FB_CUT*cw); off[cj]=[off[cj][0],y1]; if(!R3||ts>=R3.tC)by+=y1-y0 } } }
     /* round 114 (Ian: celebrations): after a touchdown the scorer runs on to the back of the end zone and the nearest
        of his team-mates get to him; the ball goes with him. Drawing only (the clip's last seventh). */
     let cheer=-1, cu=0;
@@ -1349,7 +1362,7 @@ const HL_SPORT=(function(){
        after the catch or the handoff and before he reaches the end zone. */
     c._k3=c._k3||"t"+(frame._n=(frame._n||0)+1);
     const own3=t<=snap?CTR:c.kind==="int"&&t>tEnd?100+(c.rcv===2?7:8):c.kind==="fum"&&t>c.reveal-0.12?(F3&&F3.u>=1?100+F3.j:-1):cheer>=0?cheer:c.pass?(R3?ts<R3.tT?0:R3.how==="catch"&&ts>=R3.tC?c.rcv:-1:t<throwT?0:t>tEnd-0.08?(c.kind==="int"?-1:c.rcv):-1):c.qbRun||give3?0:1;
-    const mkOn=c.mk!=null&&c.mk>=0&&t>(c.pass?throwT:snap)+0.08&&t<tEnd;
+    const mkOn=mk3?mk3.s>-0.45&&t<tEnd:c.mk!=null&&c.mk>=0&&t>(c.pass?throwT:snap)+0.08&&t<tEnd;
     const dtag=i=>mkOn&&i===c.mk?"MISSED TACKLE":(c.kind==="int"&&t>tEnd&&i===(c.rcv===2?7:8)?"INT":"");   // round 80: the man running it back
     const tl3=sl3&&R3?ts-R3.tC:-9;
     def.forEach((p,i)=>{ const [px,py]=P(W,H,c,p[0],p[1]); hlDot(x,px,py,r,dink,"rgba(0,0,0,.6)",dtag(i),c.defN?{num:c.defN[i]}:null); if(L3&&cheer<0&&!(c.kind==="int"&&t>tEnd))pose3L(L3,c,0,i,t3); else pose3(c,0,i,t<=snap,t<tEnd); if(R3&&(i===R3.hk||R3.lp&&R3.lp.includes(i))&&t>snap&&cheer<0)m3Part("d"); if(own3===100+i)m3Own(); if(mkOn&&i===c.mk&&c._k3)m3Ev("tackle",c._k3+"|m"); if(F3&&F3.s>-0.03-fumL){ if(i===F3.h){ m3Ev("punch",c._k3+"|pn"); m3Ev("tackle",c._k3+"|ft") } if(i===F3.j&&F3.u>0.72)m3Ev("smother",c._k3+"|sm"); if(F3.s>0.75&&F3.pile&&F3.pile.some(z=>!z[0]&&z[1]===i&&!z[2]))m3Ev("smother",c._k3+"|s"+i) } });

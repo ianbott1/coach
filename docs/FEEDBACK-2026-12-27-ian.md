@@ -182,3 +182,14 @@ Your own ratings as a manager (32). Swaps with the bench (16). Challenges (44), 
 - [ ] Football: a lineman changes stance in one frame about 0.2 s after a pass is batted down.
 - [ ] Soccer: the celebration camera jolts sideways as the team-mates arrive.
 - [ ] College basketball: the shooter camera whips round at the release and a head fills the picture.
+
+## Ian on the trailer's second cut, 28 December ("mostly good", ten flaws)
+- [x] Baseball: the ball seemed to go right off the bat, then went left. Filmed from the third-base side: left in both.
+- [x] Baseball: celebrating between third and home was unclear. He starts before first base, and that is what is filmed.
+- [x] Baseball: he ran into a coach. The coach stands clear and gives him his hand.
+- [x] Pro football: 26 alone in the end zone. His team-mates get to him (and the game now remembers who scored).
+- [x] College basketball: the shot could not be seen going off. A fault in the game: see ARCHITECTURE.md.
+- [x] The band: an abrupt cut, the music broken off. The band is behind the touchdown, in the game too, and the music runs through.
+- [x] Pro football: bat-down to touchdown disjointed. The bat-down is out; it is one play.
+- [x] Basketball: no celebration to see. Longer in the game, and filmed.
+- [x] College football: he only ran straight. A man dives and misses, he cuts past another, in the games too.

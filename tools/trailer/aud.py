@@ -29,16 +29,12 @@ whoosh(5.98,.30,1); boom(.42,2.0); boom(.55,6.0)
 for i in range(7):
     c=6+i*6; s=-1 if i%2 else 1
     if i: whoosh(c,.30,s); boom(.26,c,.6)
-    crowd(c+.1,c+6.1,.085,{0:c+4.9,1:c+3.95,2:c+3.7,3:c+4.3,4:c+3.4,5:c+4.2,6:c+4.4}[i])
+    crowd(c+.1,c+6.1,.085,{0:c+3.3,1:c+3.5,2:c+3.7,3:c+4.3,4:c+3.2,5:c+4.5,6:c+4.15}[i])
 whoosh(48,.28,-1); boom(.42,48)
 for c in (50,52): whoosh(c+.02,.13,1)
 whoosh(54,.26,1); boom(.5,54)
 for i in range(7): whoosh(54.5+i*.25+.18,.075,-1 if i<3 else 1)
 boom(.5,62)
-# the college band after its touchdown: the music steps back and the school's song comes through (36 + 4.4 s, till the next game)
-bd=np.frombuffer(sp.run([FF,'-loglevel','error','-i',os.path.abspath('band')+'/'+os.environ.get('SONG','fight5')+'.mp3','-ac','2','-ar',str(sr),'-f','f32le','-'],capture_output=True).stdout,np.float32).reshape(-1,2).astype(np.float64)
-b0,b1=40.32,42.05; n=int((b1-b0)*sr); k0=int(float(os.environ.get('SONGAT','.4'))*sr); bs=bd[k0:k0+n].copy(); bs*=np.sqrt(np.mean(out**2))/np.sqrt(np.mean(bs**2))*1.35; T=np.arange(len(bs))/sr; bs*=np.interp(T,[0,.05,b1-b0-.12,b1-b0],[0,1,1,0])[:,None]
-out*=np.interp(t,[b0-.12,b0+.05,b1-.12,b1],[1,.05,.05,1])[:,None]; out[int(b0*sr):int(b0*sr)+len(bs)]+=bs
 ms=np.sqrt(np.mean(out**2)); print('music rms',ms,'fx rms',np.sqrt(np.mean(fx**2)))
 mix=out*.8+fx*(ms/.13); e=np.interp(t,[0,63.6,64.95,65],[1,1,0,0]); mix*=e[:,None]; mix=np.tanh(mix*.95/ max(.9,np.abs(mix).max())*1.15); wavfile.write(O+'mix.wav',sr,(mix/np.abs(mix).max()*.95*32767).astype(np.int16))
 print(sp.run([FF,'-hide_banner','-i',O+'mix.wav','-af','loudnorm=I=-14:TP=-1.2:print_format=summary','-f','null','-'],capture_output=True,text=True).stderr[-700:])

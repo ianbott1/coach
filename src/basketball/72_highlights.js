@@ -678,7 +678,7 @@ const HL_SPORT=(function(){
   function idle(x,W,H){ if(typeof live!=="undefined"&&live&&live.pb&&live.pb.d&&!live.done){ pbDraw(x,W,H); return } if(typeof hlAmbOn==="function"?hlAmbOn():typeof hlMode==="function"&&hlMode()==="full")ambient(x,W,H) }   // round 67: nothing until something happens, unless you asked for the full match
   /* round 114 (Ian: celebrations): a basket's clip runs a second longer; the play keeps its old timing (t), and in the rest
      (cu) the shooter's team-mates get to him. */
-  const BB_CEL=1000;
+  const BB_CEL=1800; /* it was one second, and the man who dunked it had landed and got one arm up when the picture went to the next play (Ian, 28 December 2026: "you don't really get to see any celebration from the player") */
   /* the shot of a highlight in the 3D view, and how much of its true time in the air the clip has room for */
   function bbArc(c){ const w=c.W[c.W.length-1], h=q=>((strHash("k3|"+(c.nm||"")+"|"+c.base+"|"+(c.m||"")+"|"+q)>>>0)%1000)/1000, z=m3Shot([(w[0]-RIM[0])*28.65,(w[1]-0.5)*15.24],!!c.made,[h(1),h(2),h(3),h(4)]); return {z,h,f:Math.min(1,0.22*(c.base-(c.made?BB_CEL:0))/1000/-z.t0)} }
   /* and the time it is given: the clip slows for the flight, so the ball is up as long as a real one (25 December 2026: a three had four tenths of a second to get there) */
@@ -693,7 +693,8 @@ const HL_SPORT=(function(){
     const own3=(()=>{ if(t>=tb)return -1; const f=t/tb*(n-1), k=Math.min(n-2,Math.floor(f)), s=f-k; return c.rec[k]===c.rec[k+1]||s<0.22?c.rec[k]:s>0.86?c.rec[k+1]:-1 })();
     const att=ATT.map((p,i)=>{ let a=p[0],y=p[1]; /* round 79: a man who takes the puck twice goes to each spot in turn (it found his first only, and the pass went to
          empty ice: Ian, "invisible passers") */ let j=-1, nr=0; c.rec.forEach((ri,q)=>{ if(ri!==i)return; const v=t<tb?Math.max(0,1-Math.abs(t/tb*(n-1)-q)):q===n-1?1:0; if(j<0||v>nr){ j=q; nr=v } }); if(j>=0){ const w=c.W[j]; a=hlLerp(a,w[0],hlEase(Math.min(1,nr*1.4))); y=hlLerp(y,w[1],hlEase(Math.min(1,nr*1.4))) }
-      if(i===c.rec[n-1]&&t>=tb){ a=c.W[n-1][0]; y=c.W[n-1][1] } return [a,y] });
+      /* the man who shoots is on his way to his spot from the start of the play and there before the ball is: he set off when it was passed to him, six metres short of the corner, and the shot went up from the corner without him (Ian, 28 December 2026: "you can't currently see the shot go off") */
+      if(i===c.rec[n-1]){ if(t>=tb){ a=c.W[n-1][0]; y=c.W[n-1][1] } else if(!c.rec.slice(0,n-1).includes(i)){ const e=0.72+0.28*hlEase(Math.min(1,t/(tb*0.6))); a=hlLerp(p[0],c.W[n-1][0],e); y=hlLerp(p[1],c.W[n-1][1],e) } } return [a,y] });
     // man to man: each defender between his man and the rim, closer on the ball
     const def=att.map(([a,y])=>{ const d=Math.hypot(a-bx,y-by)<0.04?0.35:0.25; return [hlLerp(a,RIM[0],d),hlLerp(y,RIM[1],d)] });
     let cheer=-1; if(cu>0){ cheer=c.rec[n-1]; const sp=att[cheer], e=hlEase(cu);

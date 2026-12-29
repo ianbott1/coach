@@ -9528,3 +9528,12 @@ Checks: `free-look` MATCH in all seven, 4 of 14 fail on the published hockey pag
 - Results on 60.5 are byte for byte as before in both games. `test/fb-challenge.js` (close calls made common): 1,857 plays pro and 3,319 college join up through the call; it fails on round 183's build.
 - Filmed twice at Denver: down first, the ball comes out 0.53 s after he lands; out first, 0.10 s before. That second margin is small on purpose, and the slow look shows it.
 - Found on the way, and changed in every fumble: the runner went on for five metres after the ball was knocked out. He now goes on about one on a challenged play and 2.5 m on an ordinary one (5.7 before, the same fumble filmed on round 183's build).
+
+## After round 183: what Ian's notes on the second trailer found in the games (28 December 2026, branch `after-183`, pictures only, every result as it was)
+- **Basketball, the shot that went off without the shooter.** In a highlight he set off for his spot when the ball was passed to him, was metres short when the shot was due, and the ball left from the corner alone: 14 of 48 baskets, up to 9.8 m. He is on his way from the start of the play now: 0 of 48, furthest 0.46 m. `test/bb-release.js` (fails on round 182: 6 of 24).
+- Basketball, the celebration of a made shot in a highlight runs 1.8 s, not 1.0: the clip ended as he raised his arm. The men he beat clear the front of him, and two team-mates come.
+- **Football, the missed tackle.** The man the record names as missing it meets the runner in the open field, dives full length and slides past; the runner cuts away from him, and he gets up and gives chase (`fbMeet`, `fbCutW`, `m3Miss`). It was an arm put out in passing. `test/fb-dive.js`.
+- **College football, the band** and the students sit behind the end zone the home side scores in (`bndSd`), a hundred yards closer to every home touchdown, and the celebration's camera looks for them. A gym's stay where they were.
+- A touchdown belongs to the man who scored it: after 2.5 s the camera and the crowd round him went over to whichever team-mate stood nearest the spot.
+- **Baseball**: base coaches at first and third (helmet, a number no player has) who wave, hold, clap and slap hands with a home-run hitter without standing in his way; six ways of trotting; men waiting at the plate take turns.
+- The trailer's third cut: each sport is one play from start to finish, the ball leaves the bat the way the next shot shows it going, and the music never stops (the band's own tune is out). `tools/trailer/shots.js`, the `N8_` shots.
