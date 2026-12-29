@@ -26,7 +26,7 @@ for(let s=1;s<=30;s++){
     P.moves.forEach((m,j)=>{ tot.touches+=m.T.length; if(m.f1-m.f0<0.012)tot.short++;
       const S=m.six; m.T.forEach(t=>{ if(S&&S.an&&S.an[t.s])tot.named++; if(S&&S.idx)ok(!H[m.side].has(S.idx[t.s]),`${tag}: a hurt man on the puck`); const lastOfClip=m.end==='clip'&&t===m.T[m.T.length-1]; if(t.s===5&&(lastOfClip?m.m.c.shortA:P.shortAt(m.side,t.f)))ok(false,`${tag}: a side short a man plays its sixth (move ${j} ${m.end}, touch ${m.T.indexOf(t)} of ${m.T.length} ${t.k}, f ${t.f.toFixed(3)})`) });
       for(let q=1;q<m.T.length;q++)ok(m.T[q].f>=m.T[q-1].f,`${tag} move ${j}: touches out of order`);
-      if(j===0){ if(d.seg%4===0)ok(m.T[0].k==='faceoff'&&m.T[0].x===0.5&&m.T[0].y===0.5,`${tag}: the period doesn't open with a faceoff at centre`); else if(prevLast)ok(Math.abs(m.T[0].x-prevLast.x)<1e-9&&Math.abs(m.T[0].y-prevLast.y)<1e-9,`${tag}: doesn't pick up where the last stretch ended`); return }
+      if(j===0){ if(d.lm)ok(m.T[0].k==='faceoff',`${tag}: the last minute doesn't open with its faceoff`); else if(d.seg%4===0)ok(m.T[0].k==='faceoff'&&m.T[0].x===0.5&&m.T[0].y===0.5,`${tag}: the period doesn't open with a faceoff at centre`); else if(prevLast)ok(Math.abs(m.T[0].x-prevLast.x)<1e-9&&Math.abs(m.T[0].y-prevLast.y)<1e-9,`${tag}: doesn't pick up where the last stretch ended`); return }
       const a=P.moves[j-1], z=a.T[a.T.length-1], b=m.T[0];
       if(b.k==='faceoff'){ /* round 111: the neutral-zone dots where the rink paints them (0.39, 0.61; the draw was at 0.4, 0.6) */ const dots=[[0.5,0.5]].concat([0.19,0.81,0.39,0.61].flatMap(x=>[[x,0.24],[x,0.76]])); ok(dots.some(([x,y])=>Math.abs(b.x-x)<1e-9&&Math.abs(b.y-y)<1e-9),`${tag} move ${j}: faceoff off the dots (${b.x.toFixed(3)},${b.y.toFixed(3)})`) }
       else if(a.end==='clip')ok(true,'');   // a rebound cleared: from in front of the net
@@ -45,10 +45,10 @@ for(let s=1;s<=30;s++){
       // the dot that shoots wears the shooter's name
       const n=cl.rec.length, sh=cl.an&&cl.an[cl.rec[n-1]]; if(sh&&cl.who&&!cl.en)ok(String(cl.who).split(' ').slice(-1)[0]===sh[1],`${tag}: the shooting dot is ${sh[1]}, the shot is ${cl.who}'s`) });
     // the man in the box isn't on the ice
-    P.moves.forEach(m=>{ if(m.end==='clip'||!m.six.idx)return; const e=A.HL_SPORT.hkShort(L,m.side?'away':'home',Math.floor(d.seg*5+m.f0*5+1e-6)); if(!e)return; tot.pkMoves=(tot.pkMoves||0)+1;
+    P.moves.forEach(m=>{ if(m.end==='clip'||!m.six.idx)return; const e=A.HL_SPORT.hkShort(L,m.side?'away':'home',Math.floor((d.t0!=null?d.t0:d.seg*5)+m.f0*(d.sp||5)+1e-6)); if(!e)return; tot.pkMoves=(tot.pkMoves||0)+1;
       const i=A.HL_SPORT.hkOffender(m.side?g.away:g.home,e); if(i>=0&&m.six.idx.slice(1,5).indexOf(i)>=0)tot.boxOn=(tot.boxOn||0)+1 });
     /* round 173: a chance is played at the time the scoring list gives it (it was 45 seconds early, and the board ran on to it and back) */
-    A.hlEvPlan(L,d).clips.forEach(c=>{ if(c.so||!c.e||c.e.m==null)return; let t=c.e.m+((c.e.u!=null?c.e.u:50)%60)/60; if(c.ppAt!=null&&t<c.ppAt+1/60)t=c.ppAt+1/60; const o=Math.abs(d.seg*5+c.f*5-t)*60; tot.at=(tot.at||0)+1; tot.off=Math.max(tot.off||0,o); if(o>15)tot.far=(tot.far||0)+1 });
+    A.hlEvPlan(L,d).clips.forEach(c=>{ if(c.so||!c.e||c.e.m==null)return; let t=c.e.m+((c.e.u!=null?c.e.u:50)%60)/60; if(c.ppAt!=null&&t<c.ppAt+1/60)t=c.ppAt+1/60; const o=Math.abs((d.t0!=null?d.t0:d.seg*5)+c.f*(d.sp||5)-t)*60; tot.at=(tot.at||0)+1; tot.off=Math.max(tot.off||0,o); if(o>15)tot.far=(tot.far||0)+1 });
     const sig=JSON.stringify(P.moves.map(m=>m.T.map(t=>[t.x,t.y,t.f,t.s,t.k])));
     Object.defineProperty(d,"_hp",{value:null,writable:true,configurable:true,enumerable:false}); const P2=A.HL_SPORT.hpPlan(L,d);
     ok(JSON.stringify(P2.moves.map(m=>m.T.map(t=>[t.x,t.y,t.f,t.s,t.k])))===sig,`${tag}: built twice, two different stretches`);

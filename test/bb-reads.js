@@ -20,7 +20,7 @@ const bbLit=nbaSrc.slice(nbaSrc.indexOf('bb:{')+3); let depth=0,k=0; for(;k<bbLi
 const proBB=new Function('process','return '+bbLit.slice(0,k+1))({env:{}});
 const TRY=JSON.parse(process.env.BB_TRY||'{}');
 const tunOld=PRO?{bb:Object.assign({},proBB)}:{bb:{}}, tunNew=PRO?{bb:Object.assign({},proBB,TRY)}:{bb:Object.assign({},TRY)};
-function engine(file,tun){ const eng=fs.readFileSync(file,'utf8');
+function engine(file,tun){ const eng=(fs.readFileSync(file,'utf8')+'\n'+(file.includes('/src/')?fs.readFileSync(path.join(path.dirname(file),'54_lastshot.js'),'utf8'):''));
   return new Function('TUN',rngSrc+'const LEAGUE={tuning:TUN};\n'+eng+';return {RNG,playGame,makeLiveGame,STYLE:typeof STYLE!=="undefined"?STYLE:null,BB,KEYS:typeof STYLE_KEYS!=="undefined"?STYLE_KEYS:null};')(tun); }
 const G=engine(process.env.BB_FILE||path.join(__dirname,'..','src','basketball','50_game.js'),tunNew);
 const oldFile=process.argv.slice(2).find(a=>/\.js$/.test(a));

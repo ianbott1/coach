@@ -10,7 +10,7 @@ const fs=require('fs'),path=require('path');
 const core=fs.readFileSync(path.join(__dirname,'..','src','core','20_engine.js'),'utf8');
 const rngSrc=core.slice(core.indexOf('function mulberry32'),core.indexOf('\n}\n',core.indexOf('class RNG'))+3);
 const N=+(process.argv.find(a=>/^\d+$/.test(a))||20000);
-function engine(file){ const eng=fs.readFileSync(file,'utf8');
+function engine(file){ const eng=(fs.readFileSync(file,'utf8')+'\n'+(file.includes('/src/')?fs.readFileSync(path.join(path.dirname(file),'56_lastcorner.js'),'utf8'):''));
   return new Function(rngSrc+'function blankTeamLine(){return {sog:0,pp:0,ppg:0,pim:0}}\nconst LEAGUE={tuning:{}};const SC_TRY='+(process.env.SC_TRY||'{}')+';\n'+eng+';return {RNG,playGame,makeLiveGame,APPROACH,APPROACH_KEYS:typeof APPROACH_KEYS!=="undefined"?APPROACH_KEYS:null};')(); }
 const G=engine(process.env.SC_FILE||path.join(__dirname,'..','src','soccer','50_game.js'));
 const oldFile=process.argv.slice(2).find(a=>/\.js$/.test(a));

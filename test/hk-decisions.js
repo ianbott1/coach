@@ -14,7 +14,7 @@ function _lift(rel,re,what){
   const m=src.match(re);
   if(!m)throw new Error('cannot find '+what+' in src/'+rel+': this tool\'s sandbox needs it, so fix the pattern');
   return m[0] }
-const _EV=+((core.match(/ENGINE_NOW\)\|\|(\d+)\)/)||[0,0])[1]);
+const _EV=+((core.match(/ENGINE_NOW\)\|\|([\d.]+)\)/)||[0,0])[1]);
 if(!_EV)throw new Error('cannot read ENGINE_NOW from src/core/20_engine.js');
 const PRELUDE='ENGINE_V='+_EV+';\n'
   +_lift('hockey/10_players.js',/^const R_SLOPE=.*$/m,'R_SLOPE')+'\n'
