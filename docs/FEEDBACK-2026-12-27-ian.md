@@ -72,7 +72,7 @@ Your own ratings as a manager (32). Swaps with the bench (16). Challenges (44), 
 - [x] 12. In the season preview I see things like "undefined" pancakes, "undefined" sacks allowed. Just take out last season if it's a rookie
 - [x] 13. In the parts below this where it's like "How the AFC is pick or "Circle these" and "the Favorites" you should be able to click on all the team names". Same thing with Your Side you should be able to click the players
 - [x] 14. Take out "Each one met is worth reputation: the next job, and the board's patience." that's AI slop
-- [ ] 15. In schedule if I click on a matchup date I'd like to go to a game preview that shows teams head-vs-head team and player stats, chances of winning, match preview etc
+- [x] 15. In schedule if I click on a matchup date I'd like to go to a game preview that shows teams head-vs-head team and player stats, chances of winning, match preview etc. DONE 28 December on `after-183`: `95_gamepreview.js`, opened from the date in any schedule and from an unplayed card in Scores; 2,625 checks in seven sports
 - [ ] 16. Tapping a man to make changes and swap is good, but right now I only see how to swap with other starters. How to swap with suggested bench players? Like if you click on them suggested bench players could come up with their pictures and ratings
 - [x] 17. How can I change to full game before the first game starts? Right now I have to wait for the game to get started **DONE: what you will watch is written beside the Play button in every game, and Change opens the choices there.**
 - [x] 18. Should we update the 2D photos from the Staff Room of the Bears, Pearl and the Capybara to 3D now that we have those? **DONE: the staff room shows the four of them in 3D, photographed out of the match.**

@@ -9515,6 +9515,11 @@ Checks: `free-look` MATCH in all seven, 4 of 14 fail on the published hockey pag
   0.25 and 0.27 m from his hand. The short clips and the flat view draw it too. Results on 60.5 are round 183's in both games.
 - A pass in the 3D view rose about a metre in the one picture in which it left the hand: the record's height starts at the ground, and that was added to where the hand held it. Now 1 to 5 cm over eight passes.
 
+### The game preview (28 December 2026, branch `after-183`, all seven; display only)
+- The date in any club's schedule, and an unplayed card in Scores, opens a page for that fixture: the chance of winning (the hub card's own number, three-way in soccer), a short written preview, team stats with ranks, where the ratings favour each side, key players, last five, earlier meetings, who is out. `95_gamepreview.js`, on the game page's own selection; it reads only.
+- Before a game has been played it says so and works from the ratings. A club's next playoff game is now the last row of its schedule, and a soccer cup tie still to come half way through a cup week is listed.
+- `test/game-preview.js` on the merged build: 2,625 checks, MATCH in all seven, among them that a season played with previews opened all through it is the season played without. By real clicks at 390 and 1280 px in four sports: nothing runs off the side, and Back returns to the same scroll position.
+
 ### The coach's challenge (28 December 2026, branch `after-183`, both footballs, engine 60.8, OFF; it needs the linemen, 60.7)
 - `54_challenge.js`. What the drive rolled is what happened; the ruling on the field is laid over it from separate dice, right or wrong. Pro: only "ruled down by contact" (rule 15-1: turnovers are the booth's). College: that, and a
   fumble called. Two a game, a third if one is won, a timeout in hand, a lost one costs it. The computer's coach throws it on 62 in 100 wrong calls and 28 in 100 right ones; "leave it to your assistant" does the same.
