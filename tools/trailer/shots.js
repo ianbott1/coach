@@ -132,15 +132,19 @@ S.N8_mob=was('N5_spike',{sk:1.6,d:3.9,rate:1.2,cam:MOB+"return {eye:[P[0]+5.6,1.
 /* the man who dunked it */
 S.N8_dj=was('N5_hang',{c:[1,4400],sk:0,d:2.6,rate:1,cam:MOB+"return {eye:[P[0]-g*3.0,1.35,P[2]-3.6],at:[P[0]-g*.25,1.35,P[2]],fov:36,k:'party'}"});
 /* baseball: the bat from the third-base side, so the ball leaves the way the next shot shows it going; then first base, and his coach's hand */
-S.N8_swing=was('N6_swing',{d:1.7,rate:[[0,.7],[.45,.45],[.88,.16],[1.3,.5]],cam:"return {eye:[-4.8,1.05,-1.6],at:[.6,1.3,-.1],fov:27}"});
+S.N8_swing=was('N6_swing',{d:1.95,rs:1,rate:[[0,.85],[.35,.6],[.65,.27],[.9,.27],[1.5,.75]],cam:"return {eye:[3.9,.85,1.3],at:[-.4,1.28,-.35],fov:26}"}); /* from the open side, so the bat is seen to meet the ball */
 const FLY=(e,k,f)=>`const b=bl||st.b||[0,1,0]; st.b=b; const n=Math.hypot(b[0]-(${e[0]}),b[2]-(${e[2]})); return {eye:[${e}],at:L.ease(st,'a',[b[0]+n*.05,Math.max(1.2,b[1]-n*${k}),b[2]],dt||1/60,14),fov:${f}}`;
 S.N8_fly=was('N5_hr',{c:[1,1060],d:1.4,rate:1,cam:FLY([2.2,1.7,6.5],.3,48)});
 S.N8_first=was('N5_hr',{c:[1,3200],sk:.6,d:2.7,rate:1,cam:STAR+"return {eye:[25.6,1.8,-25.2],at:[P[0]+.3,1.1,P[2]],fov:23}"});
 /* college football: a man dives and misses, he cuts past another, and the band is behind him when he has scored */
 const OR={g:'football-coach',t:'Oregon',s:5,m:'full'}, RUN="let m=st.lk&&men.find(q=>q.id===st.lk&&q.w); if(!m){ m=L.sub(men,bl,{}); if(m)st.lk=m.id } if(!m)return null; const P=L.ease(st,'p',[m.w[0],0,m.w[1]],dt,10), d=st.d||(st.d=(M3.show&&M3.show.dir)||-1); ";
 S.N8_crun=was('N5_crun',Object.assign({},OR,{c:[3,3600],d:3.2,rate:[[0,.8],[1.75,1]],cam:RUN+"return {eye:[P[0]+d*1.6,2.0,P[2]+7],at:[P[0]+d*.5,0.85,P[2]],fov:34,k:'cu'}"}));
+/* football: the diving tackle that is broken, from the far side */
+S.N10_crun=Object.assign({},S.N8_crun,{c:[3,2900],d:3.5,rs:1,rate:[[0,.85],[1.0,.8],[1.35,.45],[1.75,.5],[2.2,.95]],cam:"let m=st.lk&&men.find(q=>q.id===st.lk&&q.w); if(!m){ m=L.sub(men,bl,{}); if(m)st.lk=m.id } if(!m)return null; const P=L.ease(st,'p',[m.w[0],0,m.w[1]],dt,10), d=st.d||(st.d=(M3.show&&M3.show.dir)||-1); return {eye:[P[0]+d*2.4,1.5,P[2]-6],at:[P[0]+d*.45,0.85,P[2]],fov:36,k:'cu'}"});
 S.N8_cparty=was('N5_crun',Object.assign({},OR,{c:[3,6700],sk:2,d:3.1,rate:1,cam:EZ}));
 /* the college three from the catch to the net, one camera that stays still */
-S.N8_three=was('N5_three',{c:[1,2100],d:2.7,rate:1,cam:"const z=L.sm((u-1.0)/1.0); return {eye:[-15.4,1.6,11.0],at:[-12.3-.5*z,2.7,3.8-2.5*z],fov:45-15*z}"});
-S.N8_cel=was('N5_cel',{c:[1,4550],sk:0,d:1.9,rate:1.15,cam:"return {eye:[-13.1+.2*u,2.1,1.0],at:[-11.7,1.35,7.1],fov:32-1.2*u,k:'party'}"}); }
+S.N8_three=was('N5_three',{c:[1,1880],d:2.95,rate:1,cam:"const z=L.sm((u-1.22)/1.0); return {eye:[-15.4,1.6,11.0],at:[-12.3-.5*z,2.7,3.8-2.5*z],fov:45-15*z}"});
+S.N8_cel=was('N5_cel',{c:[1,4550],sk:0,d:1.9,rate:1.15,cam:"return {eye:[-13.1+.2*u,2.1,1.0],at:[-11.7,1.35,7.1],fov:32-1.2*u,k:'party'}"});
+/* the goalie who let it in: on his knees, his head down, the men who scored going off to celebrate behind him */
+S.N9_glum=was('N5_hjoy',{c:[2,3000],sk:2.6,d:1.5,cam:"return {eye:[21.6+.1*u,.95,3.0-.1*u],at:[23.6,.72,-1.2],fov:40-1.2*u,k:'cu'}"}); }
 return S; })()

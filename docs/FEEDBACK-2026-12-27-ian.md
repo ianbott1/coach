@@ -192,4 +192,11 @@ Your own ratings as a manager (32). Swaps with the bench (16). Challenges (44), 
 - [x] The band: an abrupt cut, the music broken off. The band is behind the touchdown, in the game too, and the music runs through.
 - [x] Pro football: bat-down to touchdown disjointed. The bat-down is out; it is one play.
 - [x] Basketball: no celebration to see. Longer in the game, and filmed.
+- [x] (his note while it was being made) Pro football: Green Bay is GB on the stadium's scoreboard, not GRE. Fixed for every club in all seven games.
 - [x] College football: he only ran straight. A man dives and misses, he cuts past another, in the games too.
+
+## Ian on the third and fourth cuts, 28 December
+- [x] Basketball: a more usual name for the new player, and 24 rather than 19.
+- [x] Hockey: the side that conceded looks dejected, the goalie too. In the game.
+- [x] Football: the missed tackle dived in front of the runner. He comes from the side, gets hands on the leg, and it is broken. In the game.
+- [x] Baseball: the swing stuttered at contact. One motion through the ball, in the game; filmed from the open side.
