@@ -3,7 +3,7 @@
 For the Coach project. `CLAUDE.md` has the working rules, `ARCHITECTURE.md` the reference, `docs/RESUME.md` the next action. This page says where things stand.
 
 ## Where the work is
-- Round 183 is prepared on `after-183` and is live once Ian pushes it to `main`. Check with `git fetch && git log -1 origin/main`: "Round 183 release" means it is out, `23bec5cc` means Round 182 is still the live one. Ian merges, pushes `main` and publishes. Nobody else does.
+- **Round 183 is LIVE** (28 December 2026, `main` at `2307c776`; the site's `version.json` was checked). Ian merges, pushes `main` and publishes. Nobody else does.
 - **Cut the next branch from `after-183`** (call it `after-184`) and push it. Never commit to `main`.
 - On this Mac the checkout is `.claude/worktrees/match-3d`. `dist/site` is Round 183; the other pages in `dist/` are old: build your own (`bash tools/session/ba.sh <new folder> nfl cfb nba ncaab nhl epl mlb`, which reads `S` for the folder it builds into).
 - Leave `after-182` (`a82a409d`) and `linemen` (`c3b6782a`) alone. Everything in them is in `after-183`.
@@ -52,10 +52,14 @@ Faults seen while filming, not fixed: a hockey man joining a celebration goes fr
 
 Not looked at yet: challenge clips in 2D, at the fast speeds and at phone width; bands at phone width and without a graphics chip; football 2D thirteen wide; the 390 px conversation card. Nobody but Ian has heard the music or the trailer's sound.
 
-## What a cloud thread cannot do
-Filming, 3D browser checks and voice recording use this Mac: its graphics chip, `node_modules` in the main folder, and the voice tools in `~/.cache/coach-voice`. Run those threads locally. Node tests, docs and most code changes work anywhere.
+## Working in the cloud (Ian, 28 December: he wants to)
+Fine there: engine and rules work, node tests, fingerprints, builds (`python3 build.py`), wording, screens, docs. `node_modules` is not in git: install Playwright for the browser tests.
+Not proven there: the 3D picture. It wants a graphics chip; without one it draws in software (`?3d=soft`), slowly and plainer, so a cloud thread must say that it has not seen a 3D change on a real screen, and list it here for a check on the Mac.
+Only on the Mac: filming the trailer, recording voices (`~/.cache/coach-voice`), everything in `dist/` (the 1080p trailer, `dist/scratch-after-183`).
+Good first pieces for the cloud: the sideline catch's call and flag; the record blaming a tackler who was near; bench swaps with ratings. Leave cameras, basketball spacing and marks on the ice for the Mac.
+Push the branch after every piece: a cloud thread's folder is not kept.
 
 Keep the Mac usable: run `tools/session/room.sh` before a batch, use `nice`, and never go over six jobs or four browsers across all threads together. Two threads must never edit the same files.
 
 ## Known failures that are not new
-`fb-full` on Clemson; `boxscores` in pro basketball, 1 of 17; `call-impact`, 1 of 497; `sc-shot3d`, 1; `match-speed` in pro basketball; the punts in `fb-turns`. `proof-call` in soccer needs ten minutes. `bs-legs`, 2; `fb-dive`, its `seen` count in pro football (above); `confirm-taps` at 427x300, where the live bar takes 29% of a very short screen. Compare anything else with a build of `a82a409d` before calling it new.
+`fb-full` on Clemson; `boxscores` in pro basketball, 1 of 17; `call-impact`, 1 of 497; `sc-shot3d`, 1; `match-speed` in pro basketball; the punts in `fb-turns`. `proof-call` in soccer needs ten minutes. `bs-legs`, 2; `fb-dive`, its `seen` count in pro football (above); `confirm-taps` at 427x300 (NEW in Round 183: the Play bar takes 29% of a very short sideways screen, limit 20%; Round 182 passes. Small, and worth fixing). Compare anything else with a build of `a82a409d` before calling it new.

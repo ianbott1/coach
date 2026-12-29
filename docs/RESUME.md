@@ -22,7 +22,7 @@ The linemen (M4) are BUILT on branch `linemen`, engine 60.7, off: `ARCHITECTURE.
 
 The plan is `docs/PLAN-2026-12-26-night.md`. Branch `after-179`, worktree `.claude/worktrees/match-3d`. Push the branch as each piece is done; never main.
 
-**Round 183 is prepared** (28 December 2026, branch `after-183`), live when Ian pushes `main`. Round 182 was `23bec5cc`. Work goes on branch `after-182` in the same worktree.
+**Round 183 is LIVE** (28 December 2026, `main` at `2307c776`). Round 182 was `23bec5cc`. Work goes on branch `after-182` in the same worktree.
 
 (Round 183 so far is on `after-182`; the 91 notes are in docs/FEEDBACK-2026-12-27-ian.md.)
 
