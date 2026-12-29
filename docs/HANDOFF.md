@@ -47,7 +47,7 @@ Whenever `ENGINE_NOW` or the players change: run `tools/moments.js` again, becau
 Still open from before: `bs-full` (slow, never finished), the dive in the flat 2D view, `bb-moments` alone.
 
 ## Next, in order
-1. On the Mac: the list above, then the open notes that need real 3D: close-up bodies and celebrations in soccer and pro basketball (both reviews of 29 December), name tags, hurdles (41), flips (26), running backs who walk to the line (42).
+1. On the Mac: the list above, then the open notes that need real 3D: more life in a soccer scorer's own celebration (he runs through it), hurdles (41), flips (26), running backs who walk to the line (42).
 2. Fine in the cloud: the bigger ideas in I23, general managers who sound different (I5). The World Cup is ON HOLD (Ian, 29 December).
 3. Then film a whole game, find what breaks the illusion, and build that.
 
