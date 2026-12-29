@@ -121,4 +121,7 @@ S.N6_rim=was('RIM2_ncaab',{c:[1,3000],sk:.4,d:1.1});
 add('N6_wr1','nhl',{c:[2,2500],d:1.4,cam:H+"return {eye:[P[0]+4.6,1.5,P[2]-3.4],at:[P[0],.9,P[2]],fov:36,k:'cu'}"}); add('N6_wr2','nhl',{c:[2,2500],d:1.4,cam:H+"return {eye:[P[0]-4.6,1.3,P[2]+3.0],at:[P[0]+1.2,.9,P[2]],fov:38,k:'cu'}"});
 add('N6_hn1','nhl',{c:[2,3000],d:1.5,cam:"return {eye:[29.4,3.1,1.0],at:[22.5,.4,0],fov:44}"}); add('N6_hn2','nhl',{c:[2,3000],d:1.5,cam:"return {eye:[23.2,.7,-4.6],at:[26.6,.6,0],fov:46}"});
 S.N6_swing=was('A8_mlb',{c:[1,330],d:1.6,rate:[[0,.7],[.45,.45],[1.0,.8]]}); }
+/* the second cut as filmed at full size (cuts.json); fly_nfl is now the snow game's own ground */
+S.fly_nfl=S.N5_fly_nfl; Object.assign(S.N6_dk0,{d:2.1}); Object.assign(S.N5_hang,{d:2.4}); Object.assign(S.N6_hn1,{c:[2,3600],d:1.7}); Object.assign(S.N5_hjoy,{d:2.9}); Object.assign(S.N6_swing,{c:[1,470],d:1.7});
+S.N7_rim=Object.assign({},S.N5_rim,{c:[1,2500],d:5}); /* slow motion: the ball is at the ring 3.5 s in */
 return S; })()
