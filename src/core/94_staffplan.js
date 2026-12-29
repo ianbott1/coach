@@ -478,7 +478,7 @@ function liveWPHTML(onCall){
   // round 113: the prior moves from the card's figure (before any plan) at kickoff to your plan's as the game is played,
   // so the bar's first reading doesn't give the plan's worth away either; late on, where the prior counts, it's the plan's
   const A0=live.pre0||live.pre, wq=Math.max(0,Math.min(1,tau)), prior=live.pre.map((x,i)=>wq*(A0[i]!=null?A0[i]:x)+(1-wq)*x);
-  const sig=LIVE_SIG[LEAGUE.id]||10, [w,dr,l]=liveChance(m,tau,prior,sig,poss), P=x=>Math.max(1,Math.min(99,Math.round(x*100)));
+  const sig=LIVE_SIG[LEAGUE.id]||10, [w,dr,l]=(q=>MOM?[q[0]+q[1]/2,0,q[2]+q[1]/2]:q)(liveChance(m,tau,prior,sig,poss)), P=x=>Math.max(1,Math.min(99,Math.round(x*100)));
   const early=tau>0.5, PR0=live.pre0||live.pre, pw0=P(PR0[0]+(LEAGUE.draws?0:PR0[1]/2)), pre=early?`<span class="lwpre">${LEAGUE.draws?"W "+pw0+"%":pw0+"%"} before the game</span>`:"";
   // the three add to 100 (round 50: soccer's line read 101 twice: Muse): each rounded down, the leftover points to the largest remainders
   if(LEAGUE.draws&&dr>0.005){ const v=[w,dr,l].map(x=>x*100), f=v.map(Math.floor); let r=100-f.reduce((a,b)=>a+b,0);
