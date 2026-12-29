@@ -20,7 +20,7 @@ function bthDesk(L,ti,story){ const S=bthRow(L,650); return {k:"desk",ms:Math.ma
 const bthQuick=()=>typeof speedMult==="function"&&speedMult()>1.01;
 function bthSet(O,P){ O.bms=O.ms; O.P=P.filter(p=>p&&p.ms>0); O.ms=O.P.reduce((a,p)=>a+p.ms,0); O.P.forEach(p=>(p.say||[]).forEach(q=>{ if(q.key&&typeof audio==="function"&&!VOX.log&&voxOn())try{ const ac=audio(); if(ac)voxBuf(ac,q.key) }catch(e){} })) }
 /* the analyst on the fact that is about to be written; if there is none, what he would have said */
-function bthOn(story,k,no){ return story&&BTH.tk&&bthPick("A",BTH.tk)||bthPick("A",k,no) }
+function bthOn(story,k,no){ return story&&BTH.tk&&bthPick("A",BTH.tk,BTH.tno)||bthPick("A",k,no) }
 const bthBase=(a,b,say)=>({k:"base",from:a,ms:b-a,say:say||[]});
 /* which part of the programme it is, and how long it has been on */
 function bthAt(O,e){ let t=0; for(let i=0;i<O.P.length;i++){ const p=O.P[i]; if(e<t+p.ms||i===O.P.length-1){ const le=Math.max(0,Math.min(p.ms,e-t)); return {i,p,k:p.k,le,e:(p.from||0)+le} } t+=p.ms } }
