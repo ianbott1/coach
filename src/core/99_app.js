@@ -2208,7 +2208,8 @@ function gpRecap(g,w){ let h=""; try{
       :["away","home"].map(sd=>top(sd).map(x=>row(sd,x)).join("")).join("");
     if(T)h+=`<div class="grouphead">Top performers</div>${T}` }
   }catch(e){} return h }
-function gamePageView(){ const G=gamePageGame(); if(!G)return `<button class="skip small" data-gameback>&larr; Back</button><p>That game isn't in this season's record.</p>`;
+function gamePageView(){ const PV=gpvFind(gameSel); if(PV)return gpvHTML(PV);   /* a fixture not played yet: its preview (95_gamepreview) */
+  const G=gamePageGame(); if(!G)return `<button class="skip small" data-gameback>&larr; Back</button><p>That game isn't in this season's record.</p>`;
   const g0=G.g, g=g0.drives?g0:(replayGame(g0,G.w)||g0), when=LEAGUE.dates&&LEAGUE.dates[G.w]||"";
   const tail=g0.pens?" (pens)":g0.ot?(g0.so?" (SO)":" (OT)"):"";
   let box=""; GP_NM=1; try{ box=boxHTML(g,true,G.w).replace('<details class="boxscore" open><summary>Box score</summary>','<div class="boxscore gpbox">').replace(/<\/details>$/,"</div>") }catch(e){} GP_NM=0;
@@ -3624,7 +3625,8 @@ function scheduleHTML(team,compact){
     const W=SEA.weeks[w];
     const played=!!W;
     // every game of yours that week: the league game first, then a cup tie
-    const all=(played?W.games:SEA.sched.filter(x=>x.week===w)).filter(x=>x.home===team||x.away===team)
+    /* half way through a split cup week the league round is in the books and the tie is still to come: it is on the list too */
+    const all=(played?W.games.concat(SEA.half&&w===SEA.step?SEA.sched.filter(x=>x.week===w&&x.cup&&!gpvPlayed(x,w)):[]):SEA.sched.filter(x=>x.week===w)).filter(x=>x.home===team||x.away===team)
       .sort((x,y)=>(x.cup?1:0)-(y.cup?1:0));
     const label=`Wk ${w+1}`;
     /* round 137 (Muse, baseball: "the schedule silently skips dates (Apr 11, Jul 6-11, Sep 5-6) with no off-day or
@@ -3655,7 +3657,7 @@ function scheduleHTML(team,compact){
     const opp=g.home===team?g.away:g.home;
     const rk=SEA.poll.rankMap()[opp];
     const riv=LEAGUE.rivals.name(team,opp);
-    if(played){
+    if(played&&g.hp!==undefined){
       const won=g.winner===team;
       const ms=g.home===team?g.hp:g.ap, os=g.home===team?g.ap:g.hp;
       const otl=!won&&g.ot, drew=!!g.draw;             // hockey: a point for losing in overtime; soccer: a draw
@@ -3667,7 +3669,7 @@ function scheduleHTML(team,compact){
       rows.push(`<div class="srow up"><span class="spos">${LEAGUE.skipIdle?"":label.replace("Wk ","")}</span>
         <span class="steam">${haWord(g,team)} ${rkTag(rk)}${TL(opp)}${ranksMean()||!SEA.rec[opp]?"":` <span class="srec" style="font-family:var(--mono);font-size:10px;color:var(--muted);margin-left:4px">${recStr(opp)}</span>`}${
           g.cup?` <em class="rivmark sod">${esc(g.title.replace(/^(FA|NBA) Cup /,"Cup "))}</em>`:riv?` <em class="rivmark">${esc(riv)}</em>`:""}</span>
-        <span class="sall">${esc(g.cup&&LEAGUE.cup?LEAGUE.cup.date(w):LEAGUE.dates[w]||"")}</span></div>`);
+        ${gpvDate(g,w,g.cup&&LEAGUE.cup?LEAGUE.cup.date(w):LEAGUE.dates[w]||"")}</div>`);
     }
     });
   }
@@ -3680,6 +3682,7 @@ function scheduleHTML(team,compact){
       <span class="steam">${haWord(g,team)} ${esc(opp)} <em class="rivmark sod">${esc(n)}</em></span>
       <span class="sconf">${ms}-${os}</span></div>`);
   });
+  rows.push(gpvPostRow(team));
   return rows.join("");
 }
 
@@ -3954,7 +3957,7 @@ function fixtureLine(g,mine){
   const t=(x)=>`<div class="side"><span class="nm">${sd(x)?`<span class="rk">${sd(x)}</span>`:rkTag(rk[x])}${TL(x)} <span class="frec">${esc(recStr(x))}</span></span><span class="sc"></span></div>`;
   const chips=[]; if(g.title)chips.push(`<span class="chip ttl">${esc(g.title)}</span>`); if(g.site)chips.push(`<span class="chip ttl">${esc(g.site)}</span>`);
   const rv=LEAGUE.rivals.name(g.home,g.away); if(rv)chips.push(`<span class="chip riv">${esc(rv)}</span>`);
-  return `<article class="game fixture${mine?" mine":""}"><div class="edge"></div><div class="gbody">
+  return `<article class="game fixture${mine?" mine":""}"${gpvPlayed(g,g.week)?"":` data-preview="${gpvKey(g,g.week)}" role="button" tabindex="0" title="Game preview" style="cursor:pointer"`}><div class="edge"></div><div class="gbody">
     ${LEAGUE.homeFirst?t(g.home)+t(g.away):t(g.away)+t(g.home)}${chips.length?`<div class="meta">${chips.join("")}</div>`:""}</div></article>`;
 }
 function fixturesView(w,last,maxW){
@@ -5294,12 +5297,14 @@ function render0(){
   document.querySelectorAll("[data-offjump]").forEach(x=>x.onclick=()=>{ const t=document.getElementById(x.dataset.offjump);
     if(t&&t.scrollIntoView)t.scrollIntoView({block:"start",behavior:"auto"}) });   /* round 137: the offseason's jump bar */
   document.querySelectorAll("[data-plback]").forEach(x=>x.onclick=()=>{ const F=playerSel&&playerSel.from||{}; playerSel=null; if(F.g)gameSel=F.g; if(F.a!=null)archSel=F.a; if(F.tac)tacticsOpen=true; render(); backTo(F.y) });
-  document.querySelectorAll("[data-gamepage]").forEach(x=>x.onclick=(ev)=>{ ev.stopPropagation(); const [w,h,a,c,ser,no]=x.dataset.gamepage.split("|"); gameSel={y0:pageY(),w:+w,home:h,away:a,cup:c==="1",series:ser==null?null:ser,no:no==null?null:+no,
+  document.querySelectorAll("[data-gamepage]").forEach(x=>x.onclick=(ev)=>{ ev.stopPropagation(); const [w,h,a,c,ser,no]=x.dataset.gamepage.split("|"); gameSel={from:gameSel&&gameSel.pre?gameSel:null,y0:pageY(),w:+w,home:h,away:a,cup:c==="1",series:ser==null?null:ser,no:no==null?null:+no,
           /* round 172: an archived game carries its season in its own attribute, not in the key, because the key is
              parsed by position and its series and gameNo fields are optional. A link without it means this season. */
           y:(x.dataset.gpyear!==undefined&&x.dataset.gpyear!=="")?+x.dataset.gpyear:null}; window.scrollTo({top:0}); render() });
   document.querySelectorAll("article[data-gamepage]").forEach(x=>x.onkeydown=(ev)=>{ if(ev.target===x&&(ev.key==="Enter"||ev.key===" ")){ ev.preventDefault(); x.onclick(ev) } });   // round 136: the card is the button
-  document.querySelectorAll("[data-gameback]").forEach(x=>x.onclick=()=>{ const y=gameSel&&gameSel.y0; gameSel=null; render(); backTo(y) });
+  document.querySelectorAll("[data-gameback]").forEach(x=>x.onclick=gpvBack);
+  document.querySelectorAll("[data-preview]").forEach(x=>{ x.onclick=ev=>{ if(ev&&ev.stopPropagation)ev.stopPropagation(); gpvOpen(x.dataset.preview) };
+    if(x.tagName==="ARTICLE")x.onkeydown=ev=>{ if(ev.target===x&&(ev.key==="Enter"||ev.key===" ")){ ev.preventDefault(); gpvOpen(x.dataset.preview) } } });
   /* round 172: a past season's games, and back out of them. Leaving a game page while archSel is still set returns
      to the archived season rather than nowhere, which is what stops the dead BACK Grokbot tests for. */
   document.querySelectorAll("[data-archyear]").forEach(x=>x.onclick=(ev)=>{ ev.stopPropagation();
