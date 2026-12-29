@@ -77,3 +77,28 @@
   cs:["What a throw! Right on the bag!","He got a bad jump, and it cost him."],
   err:["You have to make that play. You just have to.","That is an extra out, and good teams make you pay for those."] } };
   for(const s in M)for(const k in M[s]){ const G=SHOWL.A[s]; G[k]=(G[k]||[]).concat(M[s][k]) } }
+/* The analyst on the fact written under him (97_bthstory.js), 29 December 2026. The caption has tonight's names and numbers, which no recording can; what he says has to be true of any fact of its kind. */
+{ const M={
+  us:{
+   tMet:["These two have seen each other already this season, and nobody has forgotten it.","They have played once. Now everybody has had time to adjust.","You learn a lot about a team the second time around."],
+   tWin:["Winning gets to be a habit, and one of these teams has it right now.","You do not win that many in a row by accident.","When you are on a run like that, you cannot wait for the next game."],
+   tLose:["A losing streak gets heavy. You just want one to go your way.","One of these teams needs a win in the worst way.","Nobody panics out loud, but everybody in that room can count."],
+   tMen:["Those are the two names I have circled.","When it gets tight, look for those two.","Stars decide games like this one."],
+   tBack:["They were in a real hole, and they climbed all the way out of it.","A lot of teams would have packed it in. Not this one.","That is a comeback they will be talking about for a while."],
+   tUp:["They were behind, and look at them now.","That is how you answer when you get hit first."],
+   tTurn:["Back and forth, back and forth. Nobody could hold on to the lead.","Every time you thought one of them had it, the other one answered."],
+   tFront:["One team has been chasing this game, and it has never got its nose in front.","They got in front, and nobody has gone past them."],
+   tStat:["Look at that number. That is the game right there.","You do not need me for this one. The numbers tell you.","If you want to know the difference, there it is."],
+   tMan:["Take a look at that line.","He has had himself a game.","That is a good night's work."] },
+  uk:{
+   tMet:["These two have met already this season, and nobody has forgotten it.","They know each other well enough by now. There are no secrets.","The second meeting is always a different sort of match."],
+   tWin:["Winning becomes a habit, and one of these sides has it at the moment.","You do not win that many on the bounce by accident.","When you are on a run like that, you cannot wait for the next match."],
+   tLose:["A run of defeats gets heavy. You just want one to go your way.","One of these sides needs a result, and needs it badly.","Nobody will say it out loud, but the pressure is on."],
+   tMen:["Those are the two I will be watching.","If it stays tight, look for those two.","Big players decide matches like this one."],
+   tBack:["They were behind, and they never stopped believing.","A lot of sides would have let their heads drop. Not this one.","That takes real character, to come from behind and win it."],
+   tUp:["They were behind, and look at them now.","That is how you respond to going behind."],
+   tTurn:["It has gone one way, then the other. What a match to watch.","Every time you thought one side had it, the other one answered."],
+   tFront:["One side has been chasing this, and it has never got its nose in front.","They got in front, and nobody has gone past them."],
+   tStat:["Look at that number. That is your match right there.","You do not need me for this one. The numbers tell you.","If you want to know the difference, there it is."],
+   tMan:["That is a fine day's work.","He has been outstanding.","Every manager wants a player like that."] } };
+  for(const s in M)Object.assign(SHOWL.A[s]=SHOWL.A[s]||{},M[s]) }
