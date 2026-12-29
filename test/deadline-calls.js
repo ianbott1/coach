@@ -49,7 +49,7 @@ function check(A){ const X=A.dlRead(), c=X.cur, my=A.S.myTeam, R=A.SEA.roster[my
   ok(a>=0&&b.every(j=>j>=0),who+': a man in it is not where the call says'); const nt=!!(A.LEAGUE.trade.on&&A.LEAGUE.trade.on()), d=nt?A.ntDeal(my,c.t,[a],b,c.pa||[],c.pb||[]):A.tdDeal(c.t,a,b[0],null,null,c.pk||null);
   ok(d&&d.yes,who+": the game's own trade rules say no to it"); ok((nt?A.ntState():A.tdState()).open,who+': the window is shut'); ok(A.tdClubs().includes(c.t)&&!A.tdRecent(c.t),who+': not a club you may trade with'); ok(!A.tdHurt(my,a)&&!b.some(j=>A.tdHurt(c.t,j)),who+': a hurt man in it');
   if(!nt)ok(d.fair&&!d.over,who+': over the cap, or you come out ahead both ways');
-  const H=A.dlHTML(), t=plain(H), q=(t.match(/"([^"]*)"/)||[])[1]||''; ok(q.length>8,who+': he says nothing'); hit(c.k); hit('calls');
+  const H=A.dlHTML(), t=plain(H); let q=(t.match(/"([^"]*)"/)||[])[1]||''; q=q.replace(/\s+/g,' ').replace(/ ([.,])/g,'$1'); ok(q.length>8,who+': he says nothing'); hit(c.k); hit('calls');
   if(!X.ask){ const rec=q.match(/We're (\d+(?:-\d+)+)/); if(rec)ok(rec[1]===A.recStr(c.t),`${who}: says ${rec[1]}, the table says ${A.recStr(c.t)}`); if(!/^(rival|again)$/.test(c.k))ok(rec,who+': no record in it'); 
     const hu=q.match(/, and (.+?) is hurt\./); if(hu){ hit('hurt'); const i=T.findIndex(p=>p&&p.n===hu[1]); ok(i>=0&&i<n&&A.tdHurt(c.t,i),`${who}: ${hu[1]} is not a hurt starter`) }
     for(const m of q.matchAll(/([A-Z][^.,"]*?) is (\d\d)\b/g)){ const p=[...R,...T].filter(x=>x&&m[1].endsWith(x.n)); if(p.length)ok(p.some(x=>x.age===+m[2]),`${who}: ${m[1]} is not ${m[2]}`); hit('ages') }

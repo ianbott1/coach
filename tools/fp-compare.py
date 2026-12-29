@@ -6,7 +6,7 @@ def rd(p):
     t=open(p).read(); i=t.find('{'); j=t.rfind('}')
     return json.loads(t[i:j+1]) if i>=0 else None
 for f in sorted(os.listdir(b)):
-    m=re.match(r'(.*)-(\d+)\.json',f)
+    m=re.match(r'(.*)-([\d.]+)\.json',f)
     if not m or m.group(2) not in E: continue
     x,y=rd(os.path.join(a,f)),rd(os.path.join(b,f))
     if x is None or y is None: print(f,'MISSING/ERROR'); continue
