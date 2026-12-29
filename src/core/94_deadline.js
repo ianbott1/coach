@@ -90,9 +90,9 @@ function dlMore(d){ const L=dlDeals(d.t,[].concat(d.a)[0],true).filter(x=>dlUp(d
 function dlAnswer(id){ if(!dlOn())return false; const X=dlRead(); if(X.done)return false; const c=X.cur, d=dlMake(c), end=a=>{ X.log.push({t:c.t,n:c.gn,q:c.qn.slice(),pk:c.pk||(c.pb&&c.pb.length?"theirs":c.pa&&c.pa.length?"mine":undefined),a:a}); X.u++; X.cur=null };
   if(id==="stop"){ if(c)end("left"); X.cur=null; X.done=1; X.why="stop"; DL_SAID=""; return true }
   if(!d){ DL_SAID="The deal had gone by the time you answered."; dlNext(X); return true }
-  if(id==="no"){ end("no"); DL_SAID=`You said no to ${esc(c.t)}.`; if(typeof memNo==="function")memNo(c.t,c.gn); dlNext(X); return true }
+  if(id==="no"){ end("no"); DL_SAID=`You said no to ${esc(c.t)}.`; if(typeof memNo==="function")memNo(c.t,c.gn); if(typeof memPass==="function")memPass(c.t,c.qn,c.gn); dlNext(X); return true }
   if(id==="more"){ if(X.ask)return false; const m=dlMore(d), h=dlHash("up"+c.t+c.gn);
-    if(h%(m?5:3)===0){ end("up"); DL_SAID=`You asked ${esc(c.t)} for more. He hung up.`; dlNext(X); return true }
+    if(h%(m?5:3)===0){ end("up"); if(typeof memPass==="function")memPass(c.t,c.qn,c.gn,"up"); DL_SAID=`You asked ${esc(c.t)} for more. He hung up.`; dlNext(X); return true }
     DL_SAID=""; DL_AT=Date.now(); if(m){ X.was=c.qn.slice(); X.cur=Object.assign(dlTerms(c.k,m),c.by?{by:c.by}:{},c.s!=null?{s:c.s}:{},c.no?{no:1}:{}); X.ask=1 } else X.ask=2; return true }
   if(id==="take"){ const k=SEA.step, n0=((S.promos||{})[k]||[]).length; end("take"); (dlNt()?ntDo:tdDo)(d); const ok=((S.promos||{})[k]||[]).length>n0; if(!ok)X.log[X.log.length-1].a="gone";
     DL_SAID=ok?`Done. ${esc(c.gn)} goes to ${esc(c.t)}.`:"The deal fell through."; dlNext(X); return true }

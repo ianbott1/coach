@@ -200,6 +200,7 @@ function startLive(g,step,slot){
         drives:[], ask:null, done:false,
         paused:(S.watchStep===true), userIsHome:userIsHome,
         h2h:h2h?{coach:oj,team:opponentOf(g)}:null};
+  live.rt=MOM||h2h||typeof rtMake!=="function"?null:rtMake(g);   /* a decision of yours that is out there today (94_return) */
   if(live.eng)live.eng.plog=true;   // round 101: the game on screen keeps its possession log for the full match (no replay does)
   // replay any answers already recorded for this week
   live.replay=((S.calls&&S.calls[live.ckey])||[]).slice();

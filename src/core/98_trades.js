@@ -181,7 +181,7 @@ function tdCarry(u){
 function tdTrades(){ const L=tdLog(); return [].concat(...Object.keys(L).sort((a,b)=>a-b).map(k=>L[k])).filter(x=>x.y===undefined||x.y===SEA.year) }
 
 /* the Trades tab */
-let TD_UI={};
+let TD_UI={}, TD_CUR=null;   /* TD_CUR: the offer on the page, for what is remembered if you say not now (core 94_memory) */
 function tdLine(d,mine){ const sg=v=>(v>=0?"+":"")+v.toFixed(1);
   return `<span style="color:${d.now>=0?"var(--good,#7fd17f)":"var(--bad,#e88)"}">${sg(d.now)} now</span>, <span style="color:var(--muted)">${tdGuess(d.fut)} in two years, a guess</span>` }
 /* round 113 (Ian): two years ahead is a projection, not knowledge: how a man develops isn't known. Shown as a range a
@@ -232,7 +232,7 @@ function bindTrades(){
   if(LEAGUE.trade&&LEAGUE.trade.on&&LEAGUE.trade.on()){ LEAGUE.trade.bind(); return }
   document.querySelectorAll("[data-tdshop]").forEach(b=>b.onclick=()=>{ const i=+b.dataset.tdshop; TD_UI={shop:i<0?null:i,club:TD_UI.club}; render() });
   document.querySelectorAll("[data-tdask]").forEach(b=>b.onclick=()=>{ const i=+b.dataset.tdask; TD_UI={club:TD_UI.club,ask:i<0?null:i}; render() });
-  document.querySelectorAll("[data-tdno]").forEach(b=>b.onclick=()=>{ const o=S.tdShown&&S.tdShown.y===SEA.year&&S.tdShown.s[SEA.step]; if(o&&typeof memNo==="function"){ const j=o.indexOf("|"); memNo(o.slice(0,j),o.slice(j+1)) } TD_UI={no:b.dataset.tdno}; render() });
+  document.querySelectorAll("[data-tdno]").forEach(b=>b.onclick=()=>{ const o=S.tdShown&&S.tdShown.y===SEA.year&&S.tdShown.s[SEA.step]; if(o&&typeof memNo==="function"){ const j=o.indexOf("|"); memNo(o.slice(0,j),o.slice(j+1)); if(TD_CUR&&TD_CUR.k===b.dataset.tdno&&TD_CUR.t===o.slice(0,j)&&typeof memPass==="function")memPass(TD_CUR.t,[TD_CUR.q],TD_CUR.g) } TD_UI={no:b.dataset.tdno}; render() });
   document.querySelectorAll("[data-tdclub]").forEach(s=>s.onchange=()=>{ TD_UI={club:s.value||null}; render() });
   document.querySelectorAll("[data-tdgo]").forEach(b=>b.onclick=()=>{ const [t,a,c,a2,c2,pk]=b.dataset.tdgo.split("|"), d=a2!==undefined&&a2!==""?tdDeal(t,+a,+c,+a2,+c2,pk||null):tdDeal(t,+a,+c,null,null,pk||null);
     if(!d||!d.yes||!tdState().open)return; tapTwice(b,"Confirm",()=>tdDo(d)) });
@@ -285,7 +285,7 @@ function tdOfferCard(){
   if(sh&&sh.s[SEA.step]!==undefined){ const [t,gn]=String(sh.s[SEA.step]).split("|"), R=SEA.roster[S.myTeam], a=R.findIndex(p=>p&&p.n===gn);
     if(a>=0&&t){ let best=null; SEA.roster[t].forEach((q,b)=>{ if(!q||tdGrp(b)!==tdGrp(a)||tdHurt(t,b))return; const x=tdDeal(t,a,b); if(x&&x.yes&&(x.now>0||x.fut>0)&&(!best||x.now+x.fut>best.now+best.fut))best=x }); d=best } }
   else { d=tdIncoming(); if(d)tdMark(d) }
-  if(!d)return ""; const my=S.myTeam;
+  if(!d)return ""; const my=S.myTeam; TD_CUR={k:k,t:d.t,q:d.get.n,g:d.give.n};
   return `<div class="card" style="padding:10px 12px;margin:8px 0"><div class="olab">A trade offer &middot; ${esc(tdState().why)}</div>
     <div style="margin:6px 0">${esc(d.t)} want ${tdPl(my,d.give,d.a)}. They'd give ${tdPl(d.t,d.get,d.b)}.</div>
     <div class="psub" style="margin-bottom:6px">Your team: ${tdLine(d)}</div>

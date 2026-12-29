@@ -73,6 +73,7 @@ W:{
   first:["It is opening day. Everybody starts level."],
     play:["This is the time of year they all work for."],
   even:["There is very little between these two."],
+  hist:["There is a little history in this one.","One man out there has something to prove today."],
   fav:["One of these teams comes in with the better record. The other one would love to do something about that."],
   good:["Both of these teams come in with winning records, so something has to give."],
   men:["Let us look at two players who could decide it.","Here are the two I will be watching."],

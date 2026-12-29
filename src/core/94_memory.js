@@ -10,7 +10,9 @@
    settled, line: this week's line, last: when the last one was said, said: this season's}. A man is his name and the
    year he was born (his name and position in college, where nobody has an age); where he plays now is looked up, never
    kept. An entry: k what, y season, s step (none: the offseason), o a club, by a man, w which kind, t r his game. */
-const MEM_MEN=5, MEM_EV=6, MEM_W={broke:6,let:6,traded:6,sold:6,bench:5,back:5,nopay:5,word:4,kept:4,tag:4,no:3,deal:3,came:3,left:3,gone:3,vs:2,big:1,bad:1};
+/* 29 December 2026: and so do the men you could have had (club "~", five of them): the one a club offered you and you said no, the free agent you left to the others, the one you walked away from on portal night. They are other
+   clubs' men, so they ask nothing of you; you hear from one when he is on the other side. What was said before a match is the match's story (94_return): if he then has a big one, he has the last word after it. */
+const MEM_OUT="~", MEM_MEN=5, MEM_EV=6, MEM_W={pass:5,broke:6,let:6,traded:6,sold:6,bench:5,back:5,nopay:5,word:4,kept:4,tag:4,no:3,deal:3,came:3,left:3,gone:3,vs:2,big:1,bad:1};
 const MEM_MO={Jan:"January",Feb:"February",Mar:"March",Apr:"April",May:"May",Jun:"June",Jul:"July",Aug:"August",Sep:"September",Oct:"October",Nov:"November",Dec:"December"};
 function memRead(){ return typeof S!=="undefined"&&S&&S.mem&&Array.isArray(S.mem.men)?S.mem:null }
 function memWho(p,i){ return {n:p.n,p:p.p||(i>=0?POS[i%POS.length].p:""),b:p.age!=null?SEA.year-p.age:null} }
@@ -23,10 +25,12 @@ function memWorth(m){ return Math.max.apply(null,m.ev.map(e=>(MEM_W[e.k]||0)-0.5
 function memAdd(w,e,club){ const M=S.mem; club=club||S.myTeam; let m=M.men.find(x=>memSame(x,w));
   if(m&&m.ev.some(x=>x.k===e.k&&x.y===e.y&&x.s===e.s&&x.o===e.o))return m;
   if(!m||m.club!==club){ const L=M.men.filter(x=>x.club===club&&x!==m);
-    if(L.length>=MEM_MEN){ const low=L.map(x=>[memWorth(x),x]).sort((a,b)=>a[0]-b[0])[0]; if(memWorth({ev:[e]})<=low[0])return null; M.men.splice(M.men.indexOf(low[1]),1) }
+    if(L.length>=MEM_MEN){ const low=L.map(x=>[memWorth(x),x]).sort((a,b)=>a[0]-b[0])[0]; if(memWorth({ev:[e]})+(e.k==="pass"&&e.s==null?0.2:0)<=low[0])return null; /* the summer is nearer than the season before it */ M.men.splice(M.men.indexOf(low[1]),1) }
     if(!m){ m={n:w.n,p:w.p,b:w.b,ev:[]}; M.men.push(m) } m.club=club }
   /* one big game and one bad one at a time: a long season would push everything else out of his six */
   if(e.k==="big"||e.k==="bad"||e.k==="vs"){ const j=m.ev.findIndex(x=>x.k===e.k); if(j>=0){ const x=m.ev[j]; if(x.y===e.y&&(e.k==="bad"?x.q<=e.q:x.q>=e.q))return m; m.ev.splice(j,1) } }
+  /* a club that keeps ringing is one thing to remember: the last time you said no */
+  if(e.k==="pass")m.ev=m.ev.filter(x=>!(x.k==="pass"&&x.o===e.o&&x.y===e.y));
   m.ev.push(e); const at=x=>x.y*1e4+(x.s==null?9999:x.s); m.ev=m.ev.map((x,i)=>[at(x),i,x]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(x=>x[2]).slice(-MEM_EV); return m }
 
 /* ---- at a click ---- */
@@ -34,13 +38,20 @@ function memReady(){ memSync(); return !!(memRead()&&S.mem.y===SEA.year&&S.mem.c
 /* before a move in the depth chart: who was starting. It is a benching once he has sat out the next game */
 function memBench(){ try{ if(!memReady())return; const M=S.mem, my=S.myTeam, R=SEA.roster[my]; if(M.pend)return;
   const hurt=new Set(SEA.talent.active(my).map(e=>e.idx)); M.pend={s:SEA.step,st:R.slice(0,POS.length).map((p,i)=>p&&!hurt.has(i)?p.n:"")} }catch(e){} }
-function memTalk(T,a){ try{ if(a!=="promise"||!T.n||!/^(trade|minutes|contract)$/.test(T.k)||!memReady())return; const R=SEA.roster[S.myTeam], i=R.findIndex(p=>p&&p.n===T.n);
+function memTalk(T,a){ try{ const q=memTalkE(T); if(q&&memReady())S.mem.said=S.mem.said.concat([q.id]).slice(-30); if(a!=="promise"||!T.n||!/^(trade|minutes|contract)$/.test(T.k)||!memReady())return; const R=SEA.roster[S.myTeam], i=R.findIndex(p=>p&&p.n===T.n);
   if(i>=0&&memOn(S.myTeam,memWho(R[i],i))>=0)memAdd(memWho(R[i],i),{k:"word",w:T.k,y:SEA.year,s:SEA.step}) }catch(e){} }
 /* after a trade: the men you sent and the men you got, as they stand on the two lists now */
 function memTrade(to,gave,got){ try{ if(!memReady())return; const my=S.myTeam, one=(t,p,e)=>{ const w=p&&memWho(p,-1), i=w?memOn(t,w):-1; if(i>=0)memAdd(memWho(SEA.roster[t][i],i),Object.assign({y:SEA.year,s:SEA.step,o:to},e)) };
   gave.filter(Boolean).forEach(p=>one(to,p,{k:"traded"})); got.filter(Boolean).forEach(p=>one(my,p,{k:"came",w:"trade"})) }catch(e){} }
 function memNo(club,n){ try{ if(!club||!n||!memReady())return; const R=SEA.roster[S.myTeam], i=R.findIndex(p=>p&&p.n===n); if(i<0||memOn(S.myTeam,memWho(R[i],i))<0)return;
   memAdd(memWho(R[i],i),{k:"no",y:SEA.year,s:SEA.step,o:club}); save() }catch(e){} }
+
+/* he will be out there: a starter, and fit. A pitcher's day is not known before it */
+function memUp(team,m){ const i=memOn(team,m), R=SEA.roster[team]; if(i<0||!(LEAGUE.id==="epl"&&typeof scIsStarter==="function"?scIsStarter(R,i):i<POS.length)||SPORT.id==="baseball"&&isPitcher(POS[i%POS.length].p))return false; try{ return !SEA.talent.active(team).some(e=>e.idx===i) }catch(e){ return true } }
+const memFaces=(t,m)=>m.club===MEM_OUT?memUp(t,m):memOn(t,m)>=0;
+/* you could have had one of theirs, and said no: the best man in the deal, if he starts for them. by: the man of yours they wanted; w: up when you asked for more and they hung up */
+function memPass(club,L,by,w){ try{ if(!club||!L||!memReady())return; const R=SEA.roster[club]||[], I=L.map(n=>R.findIndex(p=>p&&p.n===n)).filter(i=>i>=0&&i<POS.length&&memOn(club,memWho(R[i],i))>=0).sort((a,b)=>R[b].r-R[a].r); if(!I.length)return;
+  const q=memWho(R[I[0]],I[0]), m=S.mem.men.find(x=>memSame(x,q)); memAdd(q,Object.assign({k:"pass",y:SEA.year,s:SEA.step,o:club,by:by||""},w?{w:w}:{}),m?m.club:MEM_OUT); save() }catch(e){ memPass.err=String(e&&e.stack||e) } }
 
 /* ---- the summer: what you decided, kept until the new season shows how it ended ---- */
 function memSummer(){ try{ if(!memReady())return; const M=S.mem, o=S.off, P=o.picks, my=S.myTeam, R=U.roster[my]||[], out=[], met={}, X=o.meet&&o.meet.team===my?o.meet:null, moved=!!(o.move&&o.move!==my);
@@ -57,11 +68,21 @@ function memSummer(){ try{ if(!memReady())return; const M=S.mem, o=S.off, P=o.pi
       out.push(Object.assign(i>=0?memWho(F[i],i):{n:n,p:"",b:null},{how:"came",w:w,o:from[0]||""})) };
     if(c&&X.ans.sign&&X.ans.sign!=="no")came(c.n,c.m==="bid"?"bid":c.m==="recruit"?"board":"");
     if((P.bids||[]).length&&typeof tMarket==="function"){ const K=tMarket(U,my,nflHumans()); P.bids.forEach(k=>{ const x=K.find(q=>q.key===k); if(x&&!(c&&c.n===x.n))came(x.n,"bid") }) } }
+  /* the man you might have signed and left alone, in your meetings or on portal night, if you did not change your mind before the end */
+  if(!moved){ const pass=(n,from,w)=>{ const R9=SEA.roster[from], j=R9?R9.findIndex(p=>p&&p.n===n):-1; if(from===my||j<0||memOn(from,memWho(R9[j],j))<0||out.some(q=>q.n===n))return; out.push(Object.assign(memWho(R9[j],j),{how:"pass",w:w,o:from})) };
+    try{ const c=X&&X.ans.sign==="no"&&X.cast.sign;
+      if(c&&c.m==="fa"&&(P.targets||[]).indexOf(c.key)<0){ const f=nflFreeAgentPreview(U,my).find(x=>x.key===c.key); if(f)pass(c.n,f.team,"fa") }
+      if(c&&c.m==="bid"&&(P.bids||[]).indexOf(c.key)<0){ const f=tMarket(U,my,nflHumans()).find(x=>x.key===c.key); if(f)pass(c.n,f.team,"bid") }
+      if(c&&c.m==="portal"&&!mtOffer(P,c.key)){ const f=mtMinds(P).ents[c.key]; if(f)pass(c.n,f.from,"portal") }
+      if(o.pnt&&o.pnt.log)o.pnt.log.filter(r=>r.no&&!r.call).sort((a,b)=>b.r-a.r).slice(0,1).forEach(r=>pass(r.n,r.from,"walk")) }catch(e){ memSummer.err=String(e&&e.stack||e) } }
   M.men.forEach(m=>{ if(m.club===my&&memOn(my,m)>=0&&!out.some(q=>memSame(q,m)))out.push({n:m.n,p:m.p,b:m.b,how:"stay"}) });
   M.sum={y:SEA.year,club:my,men:out} }catch(e){} }
+/* a free agent who changes clubs is not a year older in the new season (the summer's own habit, in the pro games), so the year he was born, as we read it, has moved by one: follow him there, by name and position */
+function memBorn(L){ L.forEach(m=>{ if(m.b==null||NAMES.some(t=>memOn(t,m)>=0))return; const q={n:m.n,p:m.p,b:m.b+1}, t=memAt(q); if(!t)return; const i=memOn(t,q); if(memWho(SEA.roster[t][i],i).p===m.p)m.b++ }) }
 function memSettle(M){ const X=M.sum, y=X.y, was=X.club, now=S.myTeam; delete M.sum;
   if(X.y!==SEA.year-1)return;
   X.men.forEach(q=>{ if(q.how==="came"){ const R=SEA.roster[was]||[], i=R.findIndex(p=>p&&p.n===q.n); if(i>=0&&now===was&&(q.b==null||SEA.year-R[i].age===q.b)&&memOn(was,memWho(R[i],i))>=0)memAdd(memWho(R[i],i),{k:"came",y:y,o:q.o,w:q.w},was); return }
+    if(q.how==="pass"){ const t=memAt(q); if(t&&t!==now&&now===was&&memOn(t,q)<POS.length){ const m=M.men.find(x=>memSame(x,q)); memAdd(q,{k:"pass",w:q.w,y:y,o:q.o},m?m.club:MEM_OUT) } return }
     const here=memOn(was,q)>=0, at=here?was:memAt(q), e={y:y}; if(!at)return;
     const pr=Object.values(prBook()).some(r=>r&&r.team===was&&r.who===q.n&&r.endY===y&&r.status==="kept");
     if(here){ if(q.how==="deal"&&!pr)e.k="deal"; else if(q.how==="tag")e.k="tag"; else if(q.how==="paid"&&q.met)Object.assign(e,{k:"deal",w:"pay"}); else if(q.how==="unpaid"&&q.met)e.k="nopay"; else if(q.how==="stay"&&now!==was)Object.assign(e,{k:"gone",o:now}); if(e.k==="gone"&&Object.values(prBook()).some(r=>r&&r.team===was&&r.who===q.n&&r.endY===y&&r.status==="left"))e.w="word" }
@@ -85,8 +106,9 @@ function memSync(){ try{ if(typeof S==="undefined"||!S||!S.myTeam||!SEA||!SEA.ro
   if(M&&M.y===SEA.year&&M.club===my&&M.u===to)return;
   const old=!M; if(old)M=S.mem={men:[]};
   if(M.y!==SEA.year||M.club!==my){
+    memBorn(M.men); if(M.sum)memBorn(M.sum.men);
     if(M.sum&&M.sum.y<SEA.year)memSettle(M);
-    M.men=M.men.filter(m=>NAMES.some(t=>memOn(t,m)>=0)); M.y=SEA.year; M.club=my; M.u=0; M.said=[]; delete M.pend; delete M.line;
+    M.men=M.men.filter(m=>NAMES.some(t=>memOn(t,m)>=0)&&(m.club!==MEM_OUT||M.club===my&&m.ev.some(e=>e.k==="pass"&&e.y>=SEA.year-1))); delete M.tale; M.y=SEA.year; M.club=my; M.u=0; M.said=[]; delete M.pend; delete M.line;
     /* your word about a contract, as the summer settled it; and in a career from before this, the men who have left you */
     const B=(S.saga&&S.saga.prom)||{}; Object.keys(B).forEach(k=>{ const r=B[k]; if(!r||!/^(kept|broke)$/.test(r.status)||r.team!==my||(!old&&r.endY!==SEA.year-1))return; const R=SEA.roster[my], i=R.findIndex(p=>p&&p.n===r.who); if(i>=0&&memOn(my,memWho(R[i],i))>=0)memAdd(memWho(R[i],i),{k:r.status,y:r.endY,w:"contract"}) });
     if(old){ const G=(S.saga&&S.saga.gone)||{}; Object.keys(G).forEach(n=>{ const at=NAMES.filter(t=>(SEA.roster[t]||[]).some(p=>p&&p.n===n)); if(at.length!==1||at[0]===G[n].from)return; const i=SEA.roster[at[0]].findIndex(p=>p&&p.n===n); memAdd(memWho(SEA.roster[at[0]][i],i),{k:"left",y:G[n].y},G[n].from) }) } }
@@ -102,23 +124,28 @@ function memSync(){ try{ if(typeof S==="undefined"||!S||!S.myTeam||!SEA||!SEA.ro
       if(told&&(x.q>=9.2&&x.q===best||m&&x.q>=8.6))memAdd(w,Object.assign({k:"big",t:t,q:+x.q.toFixed(2)},at)); else if(m&&lost&&x.q<=4.6)memAdd(w,Object.assign({k:"bad",q:+x.q.toFixed(2)},at)) });
     /* a man you once had, on the other side */
     const O=M.men.filter(m=>memOn(g.o,m)>=0&&m.ev.some(e=>MEM_PRE[e.k])); if(O.length)memRows(g.o,g.k*2,g.k*2+2).forEach(h=>{ if(h.o!==my||h.f!==g.a||h.a!==g.f)return; h.men.forEach(x=>{ const m=O.find(z=>memSame(z,memWho(x.p,x.i))), t=m&&x.q>=8?memGame(x.x):""; if(!t)return;
-      if(end)tonight.push({m:m,t:t,q:x.q+1,ev:m.ev.slice(),team:g.o,g:g}); memAdd(memWho(x.p,x.i),Object.assign({k:"vs",t:t,q:+x.q.toFixed(2)},at),m.club) }) }) });
+      if(end)tonight.push({m:m,t:t,q:x.q+1,ev:m.ev.slice(),team:g.o,g:g}); memAdd(memWho(x.p,x.i),Object.assign({k:"vs",t:t,q:+x.q.toFixed(2)},m.club===MEM_OUT?{w:"pass"}:{},at),m.club) }) }) });
   M.u=to; memPick(M,tonight) }catch(e){ memSync.err=String(e&&e.stack||e) } }
 
 /* ---- this week's line: chosen here, once a step, and only printed on the page ----
    At most one a week, none said twice in a season, and never the last one again. */
 function memPick(M,tonight){ delete M.line; const day=LEAGUE.daily||LEAGUE.skipIdle, my=S.myTeam, u=memAtNow(); if(SEA.phase==="done"&&!tonight.length)return;
-  if(M.last&&M.last.y===SEA.year&&memGap(M.last.s,SEA.step)<7)return;
+  /* the man this match was about has had a big one: he may answer his own line, whatever day it is */
+  const Z=M.tale, paid=Z&&Z.y===SEA.year?tonight.filter(z=>z.m.n===Z.n&&z.team===Z.team&&z.g.o===Z.o&&z.g.k>=Z.s):[]; if(tonight.length||SEA.step>(Z?Z.s+7:0))delete M.tale;
+  if(M.last&&M.last.y===SEA.year&&memGap(M.last.s,SEA.step)<7&&!paid.length)return; if(paid.length)tonight=paid;
   const C=[], add=(w,m,L,kinds,x)=>{ const E=L.filter((e,i)=>kinds[e.k]&&!(e.y===x.y&&e.s===x.s)&&!(e.k==="word"&&L.slice(i+1).some(z=>z.k==="kept"||z.k==="broke"||z.k==="gone"))).sort((a,b)=>(MEM_W[a.k]>1?0:1)-(MEM_W[b.k]>1?0:1)||(b.y-a.y)||((b.s==null?9999:b.s)-(a.s==null?9999:a.s))); E.forEach(e=>C.push(Object.assign({w:w,n:m.n,m:m,e:e,id:[w,m.n,e.k,e.y,e.s].join("|")},x))) };
   tonight.sort((a,b)=>b.q-a.q).forEach(z=>add("post",z.m,z.ev,z.team===my?MEM_POST:MEM_VS,{vs:z.team===my?0:1,team:z.team,o:z.g.o,t:z.t,y:SEA.year,s:z.g.k}));
   let g=null; if(SEA.phase==="week"){ g=cardGame(my); if(g&&!day&&g.week!=null&&g.week!==SEA.step)g=null } const opp=g?(g.home===my?g.away:g.home):SEA.phase!=="week"&&SEA.phase!=="done"&&SEA.postNext?(SEA.postNext(my)||{}).opp:null;
   const P=opp&&SEA.ppl&&SEA.userTeam===my?SEA.ppl.prom:{}; M.men.forEach(m=>{ const d=P[m.n]; if(!d||d.t!==my||d.by-SEA.step>(day?7:1)||memOn(my,m)<POS.length)return; add("due",m,m.ev.filter(e=>e.w!=="contract"),{word:1},{team:my,o:opp}) });
-  if(opp)M.men.filter(m=>memOn(opp,m)>=0).sort((a,b)=>memWorth(b)-memWorth(a)).forEach(m=>add("pre",m,m.ev,MEM_PRE,{team:opp,o:opp}));
+  /* your own man, against the club that asked for him or the one you got him from */
+  if(opp&&!paid.length)M.men.filter(m=>m.club===my&&m.ev.some(e=>MEM_OWN[e.k]&&e.o===opp)&&memUp(my,m)).forEach(m=>add("own",m,m.ev.filter(e=>e.o===opp&&(e.k==="no"||e.k==="came"&&/^(trade|bid)$/.test(e.w))&&e.y>=SEA.year-1),MEM_OWN,{team:my,o:opp}));
+  if(opp&&!paid.length)M.men.filter(m=>memFaces(opp,m)).sort((a,b)=>memWorth(b)-memWorth(a)).forEach(m=>add("pre",m,m.ev.filter(e=>e.k!=="pass"||e.y>=SEA.year-1),MEM_PRE,{team:opp,o:opp}));
   /* facing a man you let go is the rare one: it goes first, and an ordinary line is kept back in the week before it */
-  const R={pre:0,due:1,post:2}, L=C.filter(x=>M.said.indexOf(x.id)<0).sort((a,b)=>R[a.w]-R[b.w]), c=L[0]; if(!c)return;
-  if(c.w!=="pre"&&M.men.some(m=>m.ev.some(e=>MEM_PRE[e.k]&&M.said.indexOf(["pre",m.n,e.k,e.y,e.s].join("|"))<0)&&(SEA.sched||[]).some(q=>q.week>SEA.step&&(q.home===my||q.away===my)&&memGap(SEA.step,q.week)<7&&memOn(q.home===my?q.away:q.home,m)>=0)))return; const q=memSay(c.vs?"vs":c.w,c.m,c.e,M.said.length); if(!q||q===M.prev)return;
+  const R={pre:0,own:0.5,due:1,post:2}, L=C.filter(x=>M.said.indexOf(x.id)<0).sort((a,b)=>R[a.w]-R[b.w]), c=L[0]; if(!c)return;
+  if(c.w!=="pre"&&c.w!=="own"&&!paid.length&&M.men.some(m=>m.ev.some(e=>MEM_PRE[e.k]&&M.said.indexOf(["pre",m.n,e.k,e.y,e.s].join("|"))<0)&&(SEA.sched||[]).some(q=>q.week>SEA.step&&(q.home===my||q.away===my)&&memGap(SEA.step,q.week)<7&&memFaces(q.home===my?q.away:q.home,m))))return; const q=memSay(c.vs?"vs":c.w,c.m,c.e,M.said.length); if(!q||q===M.prev)return;
   M.said=M.said.concat([c.id]).slice(-30); M.prev=q; M.last={y:SEA.year,s:SEA.step}; M.line={y:SEA.year,u:u,w:c.w,n:c.n,p:c.m.p,b:c.m.b,team:c.team,o:c.o,q:q,k:c.e.k,e:[c.e.y,c.e.s==null?null:c.e.s]};
-  if(c.t)M.line.t=c.t; if(c.w==="due")M.line.d=memWhen(c.e)+"|"+c.e.w }
+  if(c.w==="pre"||c.w==="own")M.tale={y:SEA.year,s:SEA.step,n:c.n,team:c.team,o:c.o};
+  if(c.t)M.line.t=c.t; if(c.e.w)M.line.ew=c.e.w; if(c.w==="due")M.line.d=memWhen(c.e)+"|"+c.e.w }
 
 /* ---- the words ---- */
 function memWeekly(){ return SPORT.id==="football" }
@@ -140,7 +167,8 @@ function memFact(e){ const o=esc(e.o||""), by=esc(e.by||""), pay=e.w==="pay";
     case "kept": return e.w==="contract"?"You had promised him talks, and he got his new deal.":"He got the start you had promised him.";
     case "broke": return e.w==="contract"?"You had promised him talks. No new deal came.":"The chance you promised him never came.";
     case "big": return `A big game: he ${esc(e.t)} against ${o}, ${memScore(e.r)}.`;
-    case "vs": return `He came back to face you with ${o}, and ${esc(e.t)}. For you it was ${memScore(e.r)}.`;
+    case "pass": return e.w==="fa"?`His contract was up and he was free to talk. You left him to the others.`:e.w==="bid"?`${o} would have sold him. You left him where he was.`:e.w==="portal"?"He was in the transfer portal. You didn't bid.":e.w==="walk"?"You had an offer in to him on portal night, and walked away.":`${o} offered him to you${by?` for ${by}`:""}. ${e.w==="up"?"You asked for more, and they hung up.":"You said no."}`;
+    case "vs": return `${e.w==="pass"?`He played against you for ${o}`:`He came back to face you with ${o}`}, and ${esc(e.t)}. For you it was ${memScore(e.r)}.`;
     case "bad": return `A game to forget against ${o}, ${memScore(e.r)}.`;
     case "no": return `${o} asked for him. You said not now.`;
     case "traded": return `You traded him to ${o}.`;
@@ -168,12 +196,18 @@ const MEM_POST={
   came:(w,e)=>e.w==="board"?[`You had me on top of your board. I wanted to look like it.`]:[`You came for me ${w}. I wanted to show you why.`] };
 /* the same men after a good game against you */
 const MEM_VS={
+  pass:(w,e)=>/^(fa|bid|portal)$/.test(e.w||"")?[`You could have had me ${w}. I thought I'd show you what you passed on.`,`You looked at me ${w} and went another way. That's all right. I found somewhere to play.`]:e.w==="walk"?[`You had an offer in to me ${w} and you took it back. I haven't.`]:e.w==="up"?[`You nearly had me ${w}. Then you asked for a little more. Was it worth it?`,`They were ready to send me to you ${w}, and you wanted something extra on top. I hope you still have it.`]:[`You could have had me ${w}. That's all I'll say about it.`,`They offered me to you ${w}, and you said no. I'm glad somebody wrote it down.`,`They'd have given me to you ${w}. You wanted to keep ${e.by||"your own man"}. How did that look from over there?`,`You said no to me ${w}. Say it again now.`],
   let:(w,e)=>e.w==="pay"?[`You wouldn't pay me what I asked ${w}. I think they got a fair price.`]:[`I'd have stayed, you know. You let my contract run out ${w}. I thought about that today.`,`You let me go ${w}. It's just business, until you're on the other side of it.`,`You let me walk ${w}. That's what walked.`],
   traded:w=>[`You traded me ${w}. No hard words. I just wanted you to see that.`,`You sent me here ${w}. I hope you had a good view.`],
   sold:w=>[`You sold me ${w}. I hope you spent it well.`,`You took the money for me ${w}. Ask yourself today if it was enough.`],
   left:w=>[`I know that bench of yours. It was strange to look over and see you there.`],
   gone:(w,e)=>[`You went off to ${e.o} ${w}. We're all right here, as you can see.`,`You used to stand on our side. I wanted you to remember what that looked like.`] };
+/* your own man, before he meets the club that wanted him, or the one he came from */
+const MEM_OWN={
+  no:(w,e)=>[`${e.o} asked for me ${w} and you said no. I'd like them to see why they asked.`,`I could have been in the other dressing room for this one. You kept me ${w}. Let me show you both something.`],
+  came:(w,e)=>[`${e.o} let you have me ${w}. I've been looking at this date ever since.`,`I know every one of them over there. They sent me to you ${w}. I haven't forgotten how it felt.`] };
 const MEM_PRE={
+  pass:(w,e)=>/^(fa|bid|portal)$/.test(e.w||"")?[`You could have had me ${w}. You'll get a good look at me now.`,`You passed on me ${w}. I notice things like that.`]:e.w==="walk"?[`You had an offer in to me ${w}, and then you didn't. I'll see you out there.`]:e.w==="up"?[`You nearly had me ${w}. Then you asked for a little more. I'll show you what that cost.`,`I had half a bag packed ${w}, and then you wanted something extra on top. See you out there.`]:[`They'd have sent me to you ${w}, and you said no. No hard feelings. Well, a few.`,`I could have been on your side for this. You said no ${w}.`,`You didn't want me ${w}. Remember that when you see me coming.`,`You kept ${e.by||"your man"} and left me here ${w}. Let's see who got that right.`],
   let:(w,e)=>e.w==="pay"?[`You wouldn't pay me what I asked ${w}. They were happy to have me. I'll see you out there.`]:[`You let me go ${w}. I've had this one marked since the schedule came out.`,`I'd have stayed, you know. You let my contract run out ${w}. Now I'm on the other side.`,`You let me walk ${w}. Come and see what you let walk.`],
   traded:w=>[`You traded me ${w}. No hard words. I just want to beat you.`,`I found out ${w} what I was worth to you. Now it's your turn to find out.`,`You sent me here ${w}. I haven't forgotten the phone call.`],
   sold:w=>[`You sold me ${w}. I hope you spent it well.`,`You took the money for me ${w}. Now I get to play against it.`],
@@ -193,8 +227,8 @@ const MEM_MEET={
   nopay:w=>[`You wouldn't pay what I asked ${w}, and I stayed. I'm asking again.`],
   tag:w=>[`You used the tag on me ${w}. I'd like to know what this one is going to be.`],
   came:(w,e)=>e.w==="trade"&&e.o?[`You came for me at ${e.o} ${w}. I'd like it to be for more than that.`]:[`You came for me ${w}. I'd like to know what for.`] };
-function memSay(w,m,e,nth){ const T=w==="post"?MEM_POST[e.k]:w==="vs"?MEM_VS[e.k]:w==="pre"?MEM_PRE[e.k]:w==="due"?MEM_DUE[e.k]:MEM_MEET[e.k]; if(!T)return ""; const L=T(memWhen(e),e), t=traitsOf({n:m.n}), hot=t.te<=8||t.am>=15;
-  const A=L.length>2?(hot?L.slice(2):L.slice(0,2)):L; return A[(strHash([m.n,w,e.k,e.y,e.s].join("|"))+(nth||0))%A.length] }
+function memSay(w,m,e,nth){ const T=w==="post"?MEM_POST[e.k]:w==="vs"?MEM_VS[e.k]:w==="pre"?MEM_PRE[e.k]:w==="own"?MEM_OWN[e.k]:w==="due"?MEM_DUE[e.k]:MEM_MEET[e.k]; if(!T)return ""; const L=T(memWhen(e),e), t=traitsOf({n:m.n}), hot=t.te<=8||t.am>=15;
+  const A=e.k==="pass"?L:L.length>2?(hot?L.slice(2):L.slice(0,2)):L; return A[(strHash([m.n,w,e.k,e.y,e.s].join("|"))+(nth||0))%A.length] }
 
 /* ---- on the page (reads only) ---- */
 function memHTML(p,team){ try{ const M=memRead(); if(!M||!p)return ""; const i=(SEA.roster[team]||[]).indexOf(p), m=i>=0&&M.men.find(x=>memSame(x,memWho(p,i))); if(!m||memOn(team,m)<0)return "";
@@ -202,7 +236,7 @@ function memHTML(p,team){ try{ const M=memRead(); if(!M||!p)return ""; const i=(
 function memNow(w,opp){ const M=memRead(), L=M&&M.line; return L&&L.y===SEA.year&&L.u===memAtNow()&&w.indexOf(L.w)>=0&&L.o===opp&&memOn(L.team,L)>=0?L:null }
 function memBox(L,lead){ return `<div class="memsay">${lead}<div class="memq">&ldquo;${esc(L.q)}&rdquo;</div></div>` }
 /* on the next game's card: a man you once had, or one still waiting on your word */
-function memNext(opp){ try{ const L=memNow(["pre","due"],opp); if(!L)return ""; const n=plSafe(L.team,L.n); if(L.w==="pre")return memBox(L,`${n} is with ${esc(opp)} now.`);
+function memNext(opp){ try{ const L=memNow(["pre","own","due"],opp); if(!L)return ""; const n=plSafe(L.team,L.n); if(L.w==="own")return memBox(L,L.k==="no"?`${esc(opp)} asked for ${n}, and he is still yours.`:`${n} came to you from ${esc(opp)}.`); if(L.w==="pre")return memBox(L,L.k==="pass"?`${n} could have been yours.`:`${n} is with ${esc(opp)} now.`);
   if(memOn(L.team,L)<POS.length)return ""; const d=L.d.split("|"); return memBox(L,`You promised ${n} ${d[1]==="trade"?"a bigger role":"his chance"} ${esc(d[0])}. He isn't starting yet.`) }catch(e){ return "" } }
 function memNextMan(opp){ try{ const L=memNow(["pre"],opp); return L?L.n:"" }catch(e){ return "" } }
 /* under the result: after the game he has just had */
@@ -211,3 +245,15 @@ function memPost(opp){ try{ const L=memNow(["post"],opp); return L?memBox(L,`${p
 function memMeet(k,p,i){ try{ const M=memRead(), X=S.off&&S.off.meet; if(!M||!X)return ""; const f=n=>M.men.find(m=>m.n===n&&m.club===S.myTeam&&memOn(S.myTeam,m)>=0&&m.ev.some(e=>MEM_MEET[e.k]));
   const first=MT_K.find(q=>X.cast[q]&&q!=="sign"&&X.cast[q].m!=="bid"&&X.cast[q].m!=="recruit"&&f(X.cast[q].n)); if(first!==k)return ""; const m=f(p.n); if(!m)return "";
   const own=m.ev.filter(e=>e.k==="word"&&e.w==="contract"&&e.y===SEA.year)[0], e=own||m.ev.filter(x=>MEM_MEET[x.k]).sort((a,b)=>(MEM_W[b.k]-0.5*(SEA.year-b.y))-(MEM_W[a.k]-0.5*(SEA.year-a.y)))[0]; return `<span class="memq">&ldquo;${esc(memSay("meet",m,e))}&rdquo;</span>` }catch(e){ return "" } }
+/* a man who comes to you with something on his mind may have something else on it: the promise that came to nothing, the club you would not let him go to. The first of these he has not brought up already */
+const MEM_TALK={
+  broke:(w,e)=>[`You gave me your word once already, and nothing came of it. Why would this be any different?`,`I waited on a promise from you ${e.y===SEA.year?"this season":w}. I'm not doing that twice.`],
+  no:(w,e)=>[`${e.o} wanted me ${w} and you wouldn't let me go. I thought that meant something.`,`You told ${e.o} no ${w}. So what did you keep me for?`],
+  bench:(w,e)=>[`You put ${e.by} in ahead of me ${w}. I never did hear why.`],
+  kept:w=>[`You kept your word to me ${w}. That's why I'm asking you.`],
+  nopay:w=>[`You wouldn't pay me what I asked ${w}, and I stayed anyway. I've not forgotten it.`],
+  tag:w=>[`You put the tag on me ${w} instead of a proper deal. I'd like that settled.`] };
+const MEM_TALKS={trade:["broke","no","bench","nopay"],minutes:["broke","no","bench"],role:["broke","no"],bench:["broke","no"],contract:["broke","no","tag","nopay","kept"]};
+function memTalkE(T){ const M=memRead(), K=T&&T.n&&MEM_TALKS[T.k]; if(!M||!K||M.club!==S.myTeam)return null; const m=M.men.find(x=>x.n===T.n&&x.club===S.myTeam&&memOn(S.myTeam,x)>=0); if(!m)return null;
+  for(const k of K){ const e=m.ev.filter(x=>x.k===k&&x.y>=SEA.year-1&&(k!=="bench"||x.y===SEA.year)).pop(), id=e&&["talk",m.n,e.k,e.y,e.s].join("|"); if(e&&(M.said||[]).indexOf(id)<0)return {m:m,e:e,id:id} } return null }
+function memTalkQ(T){ try{ const q=memTalkE(T); if(!q)return ""; const L=MEM_TALK[q.e.k](memWhen(q.e),q.e); return `<div class="memsay"><div class="memq">&ldquo;${esc(L[strHash(q.id)%L.length])}&rdquo;</div></div>` }catch(e){ return "" } }

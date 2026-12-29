@@ -500,7 +500,7 @@ function talkHTML(my){
   if(T&&!T.done&&T.qs)return pcHTML(T);
   if(T&&!T.done){ const x=talkText(T); if(!x.h)return "";
     const pic=[T.n,T.n2].map(n=>{ const A=n?talkWho(n):null; return A&&A.p&&typeof faceSVG==="function"?faceSVG(A.p.n,teamColor(my),46,A.p.age||A.p.c):"" }).join("");   /* the men it is about, in pictures (Ian, 29) */
-    return `<div class="attn talk">${pic?`<div class="talkpics">${pic}</div>`:""}<div class="attnmain"><div class="fname">${x.h}</div><div class="cdesc">${x.b}</div></div>
+    return `<div class="attn talk">${pic?`<div class="talkpics">${pic}</div>`:""}<div class="attnmain"><div class="fname">${x.h}</div><div class="cdesc">${x.b}</div>${typeof memTalkQ==="function"?memTalkQ(T):""}</div>
       <div class="attnbtns">${talkOpts(T).map(([a,l])=>`<button class="attnbtn" data-talk="${a}">${esc(l)}</button>`).join("")}</div></div>
       <div class="fnote talknote">Play on and your assistant has a quiet word instead.</div>`+talkStaff(T) }
   if(said&&said.st===SEA.step&&T&&T.qs&&T.hd)return pcPaper(T,said);
