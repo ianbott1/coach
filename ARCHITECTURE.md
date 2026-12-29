@@ -9552,7 +9552,7 @@ Checks: `free-look` MATCH in all seven, 4 of 14 fail on the published hockey pag
 - Shorts: straight sides, an even hem, hanging folds (`s4` in the limb shader; loose over .032 means shorts).
 - Name tags (`m3Tags`, `m3FbTag`): plates, a row up or none when two would collide. Football: all the eligible men before the snap, then only the man with the ball, then who brought him down. The names come off shirt numbers.
 - Soccer's ball: 1.5 times the size from far off, white there, clearer trail.
-- Found on the way: a backup's touchdown was drawn on the starter's body and number (Downs, 16, danced in King's 14; four scorers in one game). `fbTdNums` gives him his own.
+- Found on the way: a backup's touchdown was drawn on the starter's body and number (Downs, 16, danced in King's 14; four scorers in one game). `fbTdNums` gives him his own. And when a quarterback ran it in, his name was over the back beside him. Names against numbers after both: 855 of 855 pictures agree in three games.
 - `tools/measure/look3d.js` takes the same moments before and after. `sc-shot3d` fails one check of 22 ("a goal is past his hands") on the build before too.
 
 **Switched off, by engine** (each stays off until Ian says yes; an engine turns on everything numbered below it, so 60.95 brings the football linemen and challenges with it and nothing of 61 to 63):
@@ -9578,6 +9578,7 @@ Checks: `free-look` MATCH in all seven, 4 of 14 fail on the published hockey pag
 
 **On, and changing no result:**
 - **The Moment** (core `98_moment`, the hub, `tools/moments.js`): the end of a tight match, one a day and a set of twenty, outside any career. The seeds are FOUND, not made up: each is lost if left alone and can be won. **Run `tools/moments.js` again whenever the engine a new career gets, or the players, change.** `test/moment.js`.
+- **The analyst talks about the caption** (29 December): the fact written under him has tonight's names and scores, which no recording can say, so he used to say something general over it. 54 new lines (27 American, 27 British; keys `tMet` to `tMan`) go with the ten kinds of fact, chosen by `BTH.tk`, and are true of any fact of their kind. Recorded with the referee's eleven phrases; all checked by transcribing. `test/show.js` holds the line against the caption's words (21 captions in seven games, 0 wrong), and `test/show-truth.js` holds it against the season and the score: the first draft said "they have played once" at a third meeting, and "that is the difference" of a number the side behind led.
 - **Shows**: a desk before, at the break and after for people who watch highlights, a form board before a full match, the half's best plays again. `test/show.js` (needs the Mac).
 - **Cheerleaders** (core `97_cheer`) in both footballs and both basketballs: sideline and baselines, after a pro touchdown, every other basketball timeout, a routine at a pro half-time.
 - **Hall of Fame, trophy room, coaching tree** (core `91_hall`, Dynasty, Legacy). Reads only: two seasons with the book open and shut are the same season in all seven. `test/hall.js`.

@@ -40,7 +40,9 @@ Built in the cloud and seen only drawn in software, or not at all. Nothing here 
 - The 3D faces on press cards, bench cards and the Hall's pages.
 - Pearl and the Bears, 8% smaller.
 - Tests that need the chip: `test/show.js`, `test/fb-dive.js`, `test/three-d-cast.js`.
-- Voices for the shows' new lines (`~/.cache/coach-voice`): written, not recorded. Two more from the host since then (`hist` in `SHOWL.W`, for a match with a decision of yours in it), and Ian's look at that match in 3D: the desk's words before it, the man to watch, and his card's last line ("Boston could have had him in December."). The referee's ten new phrases for penalties too.
+- Voices: every line of the desk's and every phrase of the referee's has a recording (29 December). Not recorded in the British caller's voice: the numbers from eleven up that `phrases.js` lists under "all"; whether soccer ever asks for one was not checked. Nobody has listened to the new ones. Not recorded since: two for the host (`hist` in `SHOWL.W`, `97_showdata.js`), for a match with a decision of yours in it.
+- That match in 3D: the desk's words before it, the man to watch, and the last line of his card ("Boston could have had him in December."). The cloud has seen the desk and the card, drawn in software.
+- Adding voices: To add lines: write them in `97_showdata2.js`, `node tools/session/syncph.js`, `record.py`, `check2.py`, `pack2.py` (Mac only).
 
 Whenever `ENGINE_NOW` or the players change: run `tools/moments.js` again, because each Moment is a real match from a fixed seed. The rows for 60.95 are made: `tools/moments-60.95/<lg>.js` go in as `src/leagues/<lg>/98_mdata.js` on the day it is switched on (all seven MATCH; two to nine minutes a sport to make again). `test/moment.js` says so if they have gone stale.
 
