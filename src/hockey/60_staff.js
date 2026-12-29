@@ -189,6 +189,17 @@ function staffTake(dp, ctx){
       : [`We've got them rattled! Let's win it now!`,`Five minutes to win it! Let's go!`,(dp.ko?`Don't give them a chance! Sudden death's fine by me.`:`A point's a point. Let's not throw it away.`)][Math.abs(seed)%3],seed)});
     R.push({who:"capy", pick:"sit", line:up?`I would suggest the trap. Five minutes is, I find, a long time to be adventurous.`:(dp.ko?`Overtime, it seems to me, is better than a goal against now.`:`One point in the hand, it seems to me, is worth considering.`)});
   }
+  /* 60.95: the last minute (56_lastminute.js) */
+  else if(dp.k==="draw"){
+    R.push({who:"bears", pick:"net", line:["PUT IT ON NET. EVERYBODY GO TO THE NET.","THROW IT IN THERE AND FALL ON IT."][Math.abs(seed)%2]});
+    R.push({who:"pearl", pick:HKL_BEST[dp.look], line:pearlSay({tight:"They're all squished in front! Nobody is on our big shot at the blue line!",press:"If they run out at our points, somebody's all alone behind them!",lanes:"They're guarding passes, not people! Get in front of that goalie!"}[dp.look],seed)});
+    R.push({who:"capy", pick:"normal", line:"Six of them have practiced this. I'd let them play it as they see it."});
+  }
+  else if(dp.k==="drawd"){
+    R.push({who:"bears", pick:"press", line:"GO AND GET THEM. THE NET IS EMPTY. THE NET IS EMPTY."});
+    R.push({who:"pearl", pick:HKL_W[dp.look], line:pearlSay({point:"It's going back to that big shot! Get out there and get in the way!",seam:"Watch the back door! Sticks down, close that lane!",net:"They're all coming to our crease! Everybody help the goalie!"}[dp.look],seed)});
+    R.push({who:"capy", pick:"tight", line:"Most goals, I notice, are scored from near the goal. I would stand there."});
+  }
   else if(dp.k==="ot"){
     R.push({who:"bears", pick:"attack", line:`THREE ON THREE. NO FEAR. SEND EVERYONE.`});
     R.push({who:"pearl", pick:diff>=0&&Math.abs(seed)%2?"attack":"hold", line:pearlSay(Math.abs(seed)%2

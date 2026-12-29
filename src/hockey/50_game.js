@@ -397,11 +397,11 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
      goalie, his night counting as ever) while the other side shoots at the empty net (HK_GD.ag a minute: a shot at
      an empty net is a goal). The edge counts as on any shot. A goalie comes out when his bench wants (wantsOut) and
      goes back in when it's level, or out of reach. */
-  const tailPlay=(s,t0,span,ev,sv,b,k,e,shoot)=>{ const dt=HK_GD.slice, out={en:null,sh:{home:0,away:0}};
-    const n=Math.max(1,Math.round((5-span)/dt));
+  const tailPlay=(s,t0,span,ev,sv,b,k,e,shoot,upto,lm)=>{ const dt=HK_GD.slice, out={en:null,sh:{home:0,away:0}};   /* upto: the last minute is played on its own (60.95) */
+    const n=Math.max(1,Math.round(((upto||5)-span)/dt));
     for(let i=0;i<n;i++){ const t=t0+span+i*dt, left=60-t;
       ["home","away"].forEach(sd=>{ const w=wantsOut(sd,left);
-        if(w&&!st.out[sd]){ st.out[sd]=true; const cont=i===0&&span===0&&s>0&&st.wasOut&&st.wasOut[sd]; ev.push({m:t,side:sd,k:"pull",cont:cont});
+        if(w&&!st.out[sd]){ st.out[sd]=true; const cont=i===0&&(span===0||lm)&&s>0&&st.wasOut&&st.wasOut[sd]; ev.push({m:t,side:sd,k:"pull",cont:cont});
           // the timeout as he comes out: a set play for the six (yours too, if you've kept it: your assistant calls it)
           if(!cont&&(st.TO[sd]>0||st.toSet[sd]===s)){ if(st.toSet[sd]!==s){ st.TO[sd]--; useRest(sd); ev.push({m:t,side:sd,k:"to"}) } st.toAt[sd]=t } }
         else if(!w&&st.out[sd]){ st.out[sd]=false; ev.push({m:t,side:sd,k:"gback"}) } });
@@ -421,7 +421,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     // engine 26: the minutes of this stretch played the usual way (span); the rest ten seconds at a time (tailPlay):
     // the last stretch's last three minutes always (a goal there can bring a pull), longer when a bench pulls earlier,
     // and the whole stretch when a side's goalie is already out (the live bar's pull)
-    let span=5;
+    let span=5; const L6=hklOn()&&GD&&s===SEGS-1&&(humans.home||humans.away);
     if(GD){ ["home","away"].forEach(sd=>{ const d=-lead(sd); if(st.pullOn[sd]&&(d<1||d>3)){ st.pullOn[sd]=false } });
       if(st.pullOn.home||st.pullOn.away)span=0;
       else if(s===SEGS-1)span=5-Math.max(HK_GD.tail,pullT("home",-lead("home")),pullT("away",-lead("away"))) }
@@ -443,9 +443,9 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     const kH=finSk("home",mH,mA), kA=finSk("away",mA,mH);
     const pH=HK.sh*(1+e*HK.finishEdge)*(kH+finG("home"))+st.S.away.form, pA=HK.sh*(1-e*HK.finishEdge)*(kA+finG("away"))+st.S.home.form;
     const t0=s*5, minute=()=>t0+rng.r()*span;
-    const sv=[];   // round 70: every shot stopped, for the highlights (Ian: "more saves"); placed by count, no draws
+    let sv=[];   // round 70: every shot stopped, for the highlights (Ian: "more saves"); placed by count, no draws
     let taken=0;   // engine 27: the shots a power play took before its goal ended it
-    const shoot=(side,n,p,pp,xk,tm,tag)=>{ const G=st.S[other(side)]; let g=0; taken=0;
+    let EV=ev; const shoot=(side,n,p,pp,xk,tm,tag)=>{ const G=st.S[other(side)]; let g=0; taken=0;
       for(let i=0;i<n;i++){ G.sa++; taken++; G.xga+=(pp?HK.ppSh:HK.sh)*(xk||1);
         // engine 20 (round 106): a power play's shots inside its two minutes (they were spread over the five, so the full
         // match drew a side short for up to five); no draw
@@ -455,7 +455,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
           // was it soft? A goalie on a bad night lets in more that he should stop
           const bad=G.form>HK.offBy/2, zg=glOf(other(side),G.backupIn), soft=rng.r()<(bad?HK.softBad:HK.softOk)*(zg?Math.exp(-HK44.cm*zg.cm):1);
           if(soft){G.soft++; G.lastSoft=true} else G.lastSoft=false;
-          const gm=tm!=null?tm:minute(); ev.push(Object.assign({m:pm!=null?Math.min(t0+span-0.01,pm+(gm-t0)/span*2):gm,side:side,k:"goal",pp:!!pp,soft:soft,u:rng.int(100)},tag||{}));
+          const gm=tm!=null?tm:minute(); EV.push(Object.assign({m:pm!=null?Math.min(t0+span-0.01,pm+(gm-t0)/span*2):gm,side:side,k:"goal",pp:!!pp,soft:soft,u:rng.int(100)},tag||{}));
           // engine 27 (round 113; Muse: "Anaheim scored twice on a single holding minor"): a minor ends on the first
           // power-play goal, and the shots it would have had after it aren't taken
           if(pp&&ENGINE_V>=27)break } }
@@ -480,7 +480,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
         ev.push({m:minute(),side:sd,k:"cue",cue:k,u:u}); if(u%3===0)X.lastCue=k } });
     // the last spell: trailing by one or two, the goalie comes out
     let en=null, tSh={home:0,away:0};
-    if(GD&&span<5){ const T=tailPlay(s,t0,span,ev,sv,{home:bH,away:bA},{home:kH,away:kA},e,shoot); en=T.en; tSh=T.sh }
+    if(GD&&span<5){ const T=tailPlay(s,t0,span,ev,sv,{home:bH,away:bA},{home:kH,away:kA},e,shoot,L6?4:0); en=T.en; tSh=T.sh; if(L6)st.lmF={ev:null,play:(ev2)=>{ sv=[]; EV=ev2; const z=tailPlay(s,t0,4,ev2,sv,{home:bH,away:bA},{home:kH,away:kA},e,shoot,5,1); return {T:z,sv} },draw:(ev2,C,tr)=>{ sv=[]; EV=ev2; const k=tr==="home"?kH:kA, ed=tr==="home"?e:-e, o=other(tr), [p,q]=hklOdds(C), sh={home:0,away:0}; ev2.push({m:59,side:tr,k:"pull",cont:true}); sh[tr]=1+(C.r()<0.45?1:0); let g=0; for(let i=0;i<sh[tr]&&!g;i++)g=shoot(tr,1,i?0.01:p*(1+ed*HK.finishEdge),false,k,59.2,{extra:true}); const u=12+Math.floor(C.r()*24); ev2.filter(x=>x.k==="goal").forEach(x=>{ x.u=u }); sv.forEach((x,i)=>{ x.u=u+i*3 }); sh[tr]=sv.length+(g?1:0); let en2=g?{side:tr,kind:"extra"}:null; if(!g&&C.r()<q){ ev2.push({m:59.7,side:o,k:"goal",en:true,u:41+Math.floor(C.r()*17)}); sh[o]++; en2={side:o,kind:"empty"}; if(o==="home")st.h++; else st.a++ } if(g){ if(tr==="home")st.h++; else st.a++ } st.lines.h.sog+=sh.home; st.lines.a.sog+=sh.away; st.wasOut=null; return {T:{en:en2,sh},sv} }} }
     if(!GD&&s===SEGS-1){
       const tr=st.h<st.a?"home":st.a<st.h?"away":null;
       if(tr&&Math.abs(st.h-st.a)<=2){
@@ -524,11 +524,18 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     if(!st.drives.length&&(st.S.home.startedBk||st.S.away.startedBk))d.bk={home:!!st.S.home.startedBk,away:!!st.S.away.startedBk};
     // who is in net now, for the highlights' rink (round 71, Muse: the rink showed the starter in all four games the backup played)
     if(st.S.home.backupIn||st.S.away.backupIn)d.gIn={home:!!st.S.home.backupIn,away:!!st.S.away.backupIn};
+    if(L6)d.sp=4;
     if(ENGINE_V>=22)d.md={home:mH,away:mA};   // round 108: the mode each side played the stretch in, for the rink (no draws)
     if(GD){ ["home","away"].forEach(sd=>{ st.lnX[sd]=HK_GD.decay*st.lnX[sd]+lnD(sd).a }); d.ln={home:st.ln.home,away:st.ln.away} }
     Object.defineProperty(d,"_sys",{value:[st.S.home.sys,st.S.away.sys],enumerable:false});   /* for the picture alone: never saved, no draws */
     st.drives.push(d); return d;
   };
+  /* 60.95: the last minute on its own, when a person is in the game (56_lastminute.js): a goal in it and the net empty, the faceoff is theirs to set up; otherwise it is played as it always was */
+  const lastMinute=()=>{ const F=st.lmF, L=lead("home"), tr=L===-1?"home":L===1?"away":null;
+    if(tr&&!st.lmC){ const w=humans[tr]?tr:other(tr); st.lmC=hklLook(ctx&&ctx.seed,st.h,st.a,w===tr); queueCall(w,hklCard(st.lmC)); if(st.queue.length)return null }
+    const ev=[], b={h:st.h,a:st.a}, Z=tr&&st.lmC?F.draw(ev,st.lmC,tr):F.play(ev), pv=st.drives[st.drives.length-1], f=x=>{ x.m=Math.min(59,Math.floor(x.m)) }; st.lmF=null; ev.forEach(f); Z.sv.forEach(f);
+    const d=Object.assign({},pv,{h:st.h-b.h,a:st.a-b.a,sh:st.h,sa:st.a,shots:[Z.T.sh.home,Z.T.sh.away],pp:[false,false],en:Z.T.en,ev,sv:Z.sv,mom:tr==="home"?0.75:tr==="away"?0.25:pv.mom,sog:[st.lines.h.sog,st.lines.a.sog],t0:59,sp:1}); if(tr)d.lm={w:tr==="home"?0:1,d:tr==="home"?1:0}; else d.lm={w:st.h%2,d:st.a%2}; delete d._ev; delete d._hp;
+    Object.defineProperty(d,"_sys",{value:[st.S.home.sys,st.S.away.sys],enumerable:false}); st.drives.push(d); return d };
   const overtime=()=>{
     const e=gap+lnAdj("home")-lnAdj("away"), pH=0.5+e*HK.finishEdge*2.2, ev=[];
     if(st.playoff){                                          // sudden death: 20-minute periods until a goal
@@ -572,6 +579,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     // right, then "Cooper Vann comes in for K. Igwe" at the next intermission with no call put to you)
     if(dp.k==="goalie"){ if(v==="keep")X.kept=true; if(v==="swap")swapGoalie(side); else if(v==="normal"){ if(!(ENGINE_V>=2&&X.kept))cpuGoalie(side); st.autoDid=ENGINE_V>=2&&X.kept?"kept him in, as you had":"made the computer's goalie call" } return }
     if(dp.k==="push"||dp.k==="lock"){ st.late[side]=v==="push"?"push":v==="sit"?"sit":v==="keep"?st.mode[side]:"auto"; if(st.late[side]==="auto")st.autoDid="managed it by the score, as every computer coach does"; return }
+    if(dp.k==="draw"||dp.k==="drawd"){ const e=hklLog(st.lmC,dp,v); st.lmC.v=e?v:null; if(e)st.log.push(Object.assign({side},e)); else st.autoDid=dp.k==="draw"?"let the six play it as they saw it":"left the five to it"; return }
     if(dp.k==="pull"){ st.late[side+"pull"]=v==="early"?"early":"normal"; if(GD)st.late[side+"pullT"]=PULL_AT[v]||0 }
     if(dp.k==="ot"){ st.late[side+"ot"]=v==="attack"||v==="hold"?v:null; return }
     if(dp.k==="gstart"){ startGoalie(side,v==="starter"?"starter":"backup"); return }
@@ -638,6 +646,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
       if(st.queue.length)return st.next()}
     if(s===11&&!st.pl){st.pl=true; ["home","away"].forEach(sd=>{ const L=lead(sd); if(HK_FINAL&&(L===1||L===0))queueCall(sd,finalCall(L,st.playoff)); if(GD?(L===-1||L===-2)&&!st.pullOn[sd]:L===-1){   /* down two, early or normal moved nothing (0.0 points: test/call-weight.js); engine 26: down two is asked again, the choice now reaching five minutes */ const p=st.penAt&&st.penAt[sd]; const X=st.S[sd]; queueCall(sd,Object.assign(pullCall(L,p!==undefined&&p+2>s*5?p+2:0),{gn:{ga:X.ga,sa:X.sa,xga:X.xga,bk:!!X.backupIn}})) }   /* his night, on the card (round 47, Muse: the pull is a coin flip about a stranger) */ });
       if(st.queue.length)return st.next()}
+    if(st.lmF){ const d=lastMinute(); if(!d)return st.next(); return {drive:d,h:st.h,a:st.a} }
     if(s>=SEGS&&HK_OTQ&&st.h===st.a&&!st.playoff&&!st.otq){ st.otq=true; ["home","away"].forEach(sd=>queueCall(sd,otCall())); if(st.queue.length)return st.next() }
     if(s>=SEGS){ if(st.h===st.a)overtime(); st.done=true; return fin() }
     const d=segment(s); st.seg++;

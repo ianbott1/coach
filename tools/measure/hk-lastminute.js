@@ -1,0 +1,5 @@
+/* The last minute, six against five (hockey/56_lastminute.js), called every way there is: how often the six score, how often it goes into the empty net, and points for whoever calls it (a tie: 1.5 of 2).   DIST=<dir> node tools/measure/hk-lastminute.js [games] */
+const path=require('path'),{load}=require('../../test/harness'); const N=+(process.argv[2]||200000);
+const A=load({file:path.join(path.resolve(process.env.DIST||'dist'),'hockey-coach-pro.html'),expose:['hklLook','hklOdds','HKL_BEST','HKL_W','HKL_D','HKL_P']});
+const run=(att,pol)=>{ let g=0,e=0; for(let i=0;i<N;i++){ const C=A.hklLook(i*31+7,2,3,att); C.v=pol(C,i); const [p,q]=A.hklOdds(C); g+=p; e+=(1-p)*q } return [g/N,e/N] };
+for(const [att,K,B] of [[true,A.HKL_P,A.HKL_BEST],[false,A.HKL_D,A.HKL_W]]){ console.log(att?'a goal down, your six:':'a goal up, your five:'); const P={assistant:()=>null}; K.forEach(k=>P[k]=()=>k); P.coin=(C,i)=>K[i%3]; P.reads=C=>B[C.sh]; for(const k in P){ const z=run(att,P[k]); console.log('  '+k.padEnd(10),'the six score '+(100*z[0]).toFixed(1)+'%','empty net '+(100*z[1]).toFixed(1)+'%','points',(att?z[0]*1.5:2-0.5*z[0]).toFixed(3)) } }
