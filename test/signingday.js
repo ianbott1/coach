@@ -13,7 +13,7 @@ const CASES=[['football-coach.html','Alabama','cfb'],['basketball-coach.html','D
              ['soccer-coach.html','Arsenal','epl']];
 let G={fires:0,named:0,paced:0,rationed:0,plural:0,identical:0,market:0}, bad=[];
 const say=(...a)=>console.log(...a);
-for(const [file,team,lg] of CASES){
+for(const [file,team,lg] of CASES.filter(c=>!process.argv[2]||process.argv.slice(2).includes(c[2]))){   /* node test/signingday.js nfl ... : one league at a time, side by side */
   let A;
   try{ A=load({file:path.resolve(DIST,file),
     expose:['S','SEA','U','newDynasty','doAdvance','live','liveTick','answerLive','LEAGUE','commitOffseason','signingOn','signingHTML','signingAdvance','signingCapture']}) }
