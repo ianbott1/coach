@@ -281,7 +281,7 @@ function callImpact(args,seed,answers,meHome,runs){
       if(r.ask){ asks.push({dp:r.ask}); e.reply(answers[i]!==undefined?answers[i]:impactDefault(r.ask)); i++ } } return asks });
   const out=[], score=x=>x.v;
   asks.forEach((A,j)=>{
-    if(A.dp.k==="snap")return;   /* the last drive's plays are read against the defense, one by one, not replayed (56_lastdrive.js) */
+    if(A.dp.k==="snap"||A.dp.k==="last2"||A.dp.k==="guard"||A.dp.k==="corner"||A.dp.k==="cornerd")return;   /* the last drive's plays are read against the defense, one by one, not replayed (56_lastdrive.js) */
     const pick=answers[j], def=impactDefault(A.dp);
     if(pick===undefined||pick===def||!A.dp.opts.some(o=>o[0]===def))return;      // left to him: nothing to compare
     const cf=play(j,def);                    // the same dice, his call

@@ -225,6 +225,17 @@ function staffTake(dp, ctx){
     R.push({who:"pearl", pick:cold?"foul":"defend", line:pearlSay(cold?`They've missed ${F.a-F.m} free throws tonight! Send them to the line!`:`They've been good at the line tonight. Let's just get a stop!`,seed)});
     R.push({who:"capy", pick:"defend", line:`Fouling, it seems to me, is mostly a way of giving away points on purpose. I'd rather play it out.`});
   }
+  /* 60.95: the last shot (54_lastshot.js). The bear shoots threes; Pearl goes by what they are showing; the capybara keeps it simple */
+  else if(dp.k==="last2"){ const d3=dp.down===3, her=d3?{paint:"shoot",switch:"iso",deny:"kick"}:{paint:"shoot",switch:"iso",deny:"roll"};
+    R.push({who:"bears", pick:"shoot", line:["SHOOT THE THREE. ALWAYS SHOOT THE THREE.","BEHIND THE LINE. LET IT FLY."][Math.abs(seed)%2]});
+    R.push({who:"pearl", pick:her[dp.look], line:pearlSay({paint:"They're all in the paint! Somebody's going to be open outside!",switch:"If they switch, our star gets a big man all alone out there!",deny:d3?"Every one of them is out on the line! Drive it, and somebody will have to leave a shooter!":"They're so worried about the shooters. Go to the rim!"}[dp.look],seed)});
+    R.push({who:"capy", pick:d3?(dp.opts.some(o=>o[0]==="quick")?"quick":"iso"):dp.down===2?"roll":"kick", line:d3?(dp.opts.some(o=>o[0]==="quick")?"There is time for two shots, by my count. I'd take an easy one first.":"I'd give it to the one who usually has it. It saves explaining."):dp.down===2?"Overtime is, at least, not losing. I'd go to the rim.":"It seems to me the open man is the right man, whoever that turns out to be."});
+  }
+  else if(dp.k==="guard"){
+    R.push({who:"bears", pick:dp.opts.some(o=>o[0]==="foul3")?"foul3":"paint", line:dp.opts.some(o=>o[0]==="foul3")?"FOUL HIM. HE CAN'T TIE IT FROM THE LINE.":"NOBODY GETS TO THE RIM. NOBODY."});
+    R.push({who:"pearl", pick:{iso:"paint",roll:"switch",kick:"switch",shoot:"deny"}[dp.look], line:pearlSay({iso:"It's going to their star, I just know it! Put a crowd in front of him!",roll:"Here comes that screen again! Switch it, and there is nothing there!",kick:"They drive and throw it out, every time! Switch, and nobody's open!",shoot:"It's a three, I can feel it! Don't leave the shooters!"}[dp.look],seed)});
+    R.push({who:"capy", pick:"normal", line:"I'd leave them to it. They have guarded people before, and they may still make it. People do."});
+  }
   else if(dp.k==="last"){
     R.push({who:"bears", pick:"three", line:bearYell("last",seed)});
     R.push({who:"pearl", pick:"three", line:pearlSay(`A three wins it! Overtime is a whole other game, and they're tired too.`,seed)});

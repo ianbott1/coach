@@ -1,0 +1,6 @@
+/* The last corner (soccer/56_lastcorner.js), called every way there is, with the same dice: points a game from it.   DIST=<dir> node tools/measure/sc-lastcorner.js [games] */
+const path=require('path'),{load}=require('../../test/harness'); const N=+(process.argv[2]||200000);
+const A=load({file:path.join(path.resolve(process.env.DIST||'dist'),'soccer-coach.html'),expose:['sclLook','sclPlay','mulberry32','SCL_BEST','SCL_W','SCL_D']});
+const pts=d=>d>0?3:d===0?1:0, run=(at,L,pol)=>{ let P=0,g=0,b=0; for(let i=0;i<N;i++){ const C={r:A.mulberry32(i*7919+5),n:0}; let l=L; for(;;){ A.sclLook(C,l,at,!at); C.v=pol(C,i+C.n); const R=A.sclPlay(C,at,!at,l); if(R[0]==='a'){ l++; g++ } if(R[0]==='d'){ l--; b++ } if(R[2]&&!R[0]){ C.n++; continue } break } P+=pts(at?l:-l) } return [P/N,100*g/N,100*b/N] };
+const o={assistant:()=>null,up:()=>'up',far:()=>'far',short:()=>'short',coin:(C,i)=>['up','far','short'][i%3],reads:C=>A.SCL_BEST[C.sh]}, d={assistant:()=>null,pack:()=>'pack',man:()=>'man',out:()=>'out',coin:(C,i)=>A.SCL_D[i%3],reads:C=>A.SCL_W[C.sh]};
+for(const [at,P] of [[true,o],[false,d]])for(const L of [-1,0]){ console.log((at?'your corner, ':'their corner, ')+(L?(at?'one down':'one up'):'level')); for(const k in P){ const z=run(at,L,P[k]); console.log('  '+k.padEnd(10),z[0].toFixed(3),'points','scored '+z[1].toFixed(1)+'%','the break '+z[2].toFixed(1)+'%') } }

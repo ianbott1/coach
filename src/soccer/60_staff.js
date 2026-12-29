@@ -161,6 +161,17 @@ function staffTake(dp, ctx){
     R.push({who:"capy", pick:"normal", line:"I'd rather see them first, myself. Twenty-five minutes of watching never hurt anybody. Well. Rarely."});
     return R;
   }
+  /* 60.95: the last corner (56_lastcorner.js) */
+  if(dp.k==="corner"){ const dn=dp.lead<0;
+    R.push({who:"bears", pick:"up", line:["EVERYBODY IN THE BOX. YES, YOU TOO, WITH THE GLOVES.","SEND THE GOALIE. SEND THE PHYSIO. SEND ME."][Math.abs(seed)%2]});
+    R.push({who:"pearl", pick:SCL_BEST[dp.look], line:pearlSay({pack:"They're all standing on their own line! Take it short and find somebody on the edge!",man:"They've each got a man, so who's got our goalkeeper? Nobody!",out:"There's hardly anyone at the back post! Put it there!"}[dp.look],seed)});
+    R.push({who:"capy", pick:"short", line:dn?"If he stays at home, we may get to do this twice. I find second chances are underrated.":"We have a point already. I would not leave the door open on the way out."});
+    return R }
+  if(dp.k==="cornerd"){
+    R.push({who:"bears", pick:"out", line:dp.up?"THEIR GOAL IS EMPTY. LEAVE TWO UP AND GO AND GET IT.":"GET OUT TO THE FLAG. DON'T LET THEM TAKE IT."});
+    R.push({who:"pearl", pick:SCL_W[dp.look], line:pearlSay({up:"It's coming right on top of our goalkeeper! Fill the six-yard box!",far:"Those big men are the danger! Everybody grab one!",short:"They're going to play it short, I can see it! Send somebody out!"}[dp.look],seed)});
+    R.push({who:"capy", pick:"pack", line:"Eleven people in front of a goal is, I believe, about as many as one can have."});
+    return R }
   if(dp.k==="flank"){
     const p=dp.pearl==="left"||dp.pearl==="right"?dp.pearl:"normal";
     R.push({who:"bears", pick:"left", line:bearYell("flank",seed)});

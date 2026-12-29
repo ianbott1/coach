@@ -557,7 +557,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     if(bn)d.bn=bn;
     if(GD&&ENGINE_V>=34&&(st.rot.home!=="normal"||st.rot.away!=="normal"))d.rot={home:st.rot.home,away:st.rot.away};   // round 120: the rotation each stretch was played on (no draws), for the box's minutes
     if(pl)d.pl=pl;
-    if(R9){ if(R9.r.length)d.tp={k:R9.k0,sec:Math.round(R9.sec0*10),r:R9.r}; if(R9.last)d.last=R9.last }
+    if(R9){ if(R9.r.length)d.tp={k:R9.k0,sec:Math.round(R9.sec0*10),r:R9.r}; if(R9.last)d.last=R9.last; if(R9.wh)d.wh=R9.wh }
     if(pl&&NM43&&typeof bbNameStretch==="function")bbNameStretch(d,NM43,ctx.seed||0); if(R9&&d.nm&&st.lpNm&&st.lpNm.s===s)st.lpNm.nm.forEach((n,i)=>{ d.nm[i]=n });   /* the trips shown before a call are by the men who were shown (a star fouling out after it moved them) */   // engine 43: every possession named (10_players)
     /* 60.5: a foul once the bonus is on is a trip to the line or a foul by the man with the ball, never a throw-in, so what is counted is what can be seen */
     if(pl&&typeof bbFinV==="function"&&bbFinV()){ const pr=s>=SEGS&&!bb69V()?"o"+s:Math.min(bb69V()?1:99,Math.floor(s/(BB.quarters?2:4))), mx=BB.quarters?4:6, F9=st.f9&&st.f9.p===pr?st.f9:(st.f9={p:pr,home:0,away:0}), k9=d.tp?d.tp.k:1e9;
@@ -570,8 +570,8 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
       const g9=Math.min(s,SEGS-1)>=5&&s<SEGS&&Math.abs(st.h-st.a)>=BB.garbage; if(g9||st.rest&&(st.rest.home||st.rest.away))q.bn={home:!!(g9||st.rest&&st.rest.home),away:!!(g9||st.rest&&st.rest.away)}; if(GD&&ENGINE_V>=34&&(st.rot.home!=="normal"||st.rot.away!=="normal"))q.rot={home:st.rot.home,away:st.rot.away};
       if(pl&&NM43&&typeof bbNameStretch==="function")bbNameStretch(q,NM43,ctx.seed||0); if(q.nm){ if(st.lpNm&&st.lpNm.s===s)st.lpNm.nm.forEach((n,i)=>{ q.nm[i]=n }); st.lpNm={s,nm:q.nm.slice()} } return q };
     /* on the clock: on to the horn, or to a call of yours, and on from it */
-    if(R9){ const go=()=>{ const c=R9.run(); if(c){ st.lpD=soFar(st.h+dh+R9.h,st.a+da+R9.a,{tp:{k:R9.k0,sec:Math.round(R9.sec0*10),r:R9.r.slice()}}); st.lpFinish=go;
-          const q=c.k==="defend"?defendCall(-c.down,c.ftm,c.fta):lastCall(c.left); q.sec=Math.round(R9.sec); if(c.k==="defend"){ q.h=`Down ${c.down}, ${q.sec} seconds left`; q.b="Foul now, stop the clock and send them to the line, or let them use it and get a stop?" } else q.h=`Down 2, ${q.sec} seconds left`; queueCall(c.side,q); return null }
+    if(R9){ const go=()=>{ const c=R9.run(); if(c){ st.lpD=soFar(st.h+dh+R9.h,st.a+da+R9.a,{tp:{k:R9.k0,sec:Math.round(R9.sec0*10),r:R9.r.slice()},wh:R9.wh?R9.wh.slice():undefined}); st.lpFinish=go;
+          const q=c.k==="last2"||c.k==="guard"?bblCard(c,c.left,c.adv&&c.k==="last2",R9.bl.nm=ctx.tm?(z=>bblMen(ctx.tm[z==="home"?0:1],st.S[z].out))(c.k==="last2"?c.side:other(c.side)):null):c.k==="defend"?defendCall(-c.down,c.ftm,c.fta):lastCall(c.left); q.sec=Math.round(R9.sec); if(c.k==="last2"||c.k==="guard")st.F9=R9; else if(c.k==="defend"){ q.h=`Down ${c.down}, ${q.sec} seconds left`; q.b="Foul now, stop the clock and send them to the line, or let them use it and get a stop?" } else q.h=`Down 2, ${q.sec} seconds left`; queueCall(c.side,q); return null }
         dh+=R9.h; da+=R9.a; return tail() }; return go() }
     const lh=GD&&lastSeg&&!st.lpAsked?(trail<0&&trail>=-8&&humans.home?"home":trail>0&&trail<=8&&humans.away?"away":null):null;
     if(lh){ st.lpAsked=true; const o=other(lh), Lo=st.lines[o==="home"?"h":"a"];
@@ -641,6 +641,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
       if(pick&&DEFENSES[pick]){ st.log.push({side:side,h:dp.h,k:"close",pick:pick,truth:t,right:DEFENSES[pick].beats===t}); if(pick!==X.def)X.prepd=false; X.def=pick }
       else { const was=X.def; readIt(side,0.45); st.autoDid=X.def!==was&&DEFENSES[X.def]?"read their finish himself and switched to "+DEFENSES[X.def].l.split(":")[0].toLowerCase():"read their finish himself and kept the defense as it was" }
       return }
+    if(dp.k==="last2"||dp.k==="guard"){ const e=bblLog(st.F9,dp,v); if(e)st.log.push(Object.assign({side},e)); st.lsPick=v; if(v!=="foul3"&&!BBL_P[v]&&BBL_D.indexOf(v)<0)st.autoDid=dp.k==="guard"?"left the defense as it was":"drew one up for the best look they could get"; return }
     if(dp.k==="last"&&typeof bbFinV==="function"&&bbFinV()){ st.lastPick=v==="three"||v==="two"?v:null; if(!st.lastPick)st.autoDid="drew one up for the best look they could get"; return }
     if(dp.k==="last"){ lastShot(side,v==="three"?"three":"two"); st.lastDone=true }
     if(dp.k==="defend"){ if(typeof bbFinV==="function"&&bbFinV()&&v!=="foul"&&v!=="defend"){ st.autoDid="fouled when the clock said to, as every computer coach does"; return } (st.lf=st.lf||{})[side]=v==="defend"?"defend":"foul"; if(v!=="foul"&&v!=="defend")st.autoDid="fouled to stop the clock, as every computer coach does"; return }

@@ -333,7 +333,8 @@ function bbNameStretch(d,NM,seed){ if(!NM||!Array.isArray(d.pl))return; const rn
       /* a trip to the line, n tried and m made: whose is it; and of a basket and the foul, whose with that free throw */
       ftw:V?(m,n,one)=>V.f.a.map((v,j)=>(one?w2[j]:v)*Math.pow(V.f.p[j],m)*Math.pow(1-V.f.p[j],n-m)):null,wr:w("reb"),wo:bbV43()?w("orb"):w("reb"),wa:w("ast"),ws:w("stl"),wb:w("blk"),
       wt:M.P.map((x,j)=>on[j]*(0.55*x.R.ast+0.45*x.R.pts)*x.st/(x.la||Math.sqrt(bbLean(x.pl,"ast"))))} });
-  d.nm=d.pl.map((q,qi)=>{ const o=q[0], df=1-o, A=W[o], D=W[df], tk=[]; if(!A)return ""; const [, to, fta, ftm, tpa, tpm, fga2, fgm2, ob]=q;
+  d.nm=d.pl.map((q,qi)=>{ const o=q[0], df=1-o, D=W[df], tk=[]; let A=W[o]; if(!A)return ""; const [, to, fta, ftm, tpa, tpm, fga2, fgm2, ob]=q;
+    /* 60.95: the shot was drawn up for one man (54_lastshot.js) */ const wh=d.wh&&d.wh.find(z=>z[0]===qi&&z[1]===o), lean=wh?(v=>{ const b=A.M.P.findIndex(x=>x.pl.n===wh[2]), T=v.reduce((x,y)=>x+y,0); return b<0?v:v.map((x,j)=>j===b?x+T*9:x) }):v=>v; if(wh)A=Object.assign({},A,{w2:lean(A.w2),w3:lean(A.w3),m2:lean(A.m2),m3:lean(A.m3)});
     const put=(si,k,X,j)=>{ if(j>=0)tk.push(ch[si]+k+X.M.P[j].j); return j };
     const ast=j=>{ if(rng.r()<BB_AST43)put(o,"a",A,pick(A.wa,j)) };
     for(let i=0;i<tpm;i++)ast(put(o,"3",A,pick(A.w3)));

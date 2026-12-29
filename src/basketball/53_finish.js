@@ -73,10 +73,14 @@ function bbFinish(o){
       /* well ahead with little more than a shot clock: it is held till it runs out */
       if(D>=7&&z<=34&&rng.r()<(D>=10?0.78:0.6)){ const b0=snap(LN(i)); LN(i).to++; F.dead=true; end(i,b0,0,SC,0,"held"); return null } }
     /* three up without it, and seconds to go */
-    if(D===-3&&s>1.5&&!F.no){ F.no=true; if(rng.r()<BBT.up3[K]*o.lean[1-i]/BBF.up3){ line(i,Math.min(s-0.3,LG(2.6,0.5)),"up3"); return null } }
+    const L9=bblOn(); if(L9&&F.bl&&F.bl.p!==undefined&&st.lsPick==="foul3"){ F.bl=null; st.lsPick=null; F.no=true; line(i,Math.min(s-0.3,LG(2.6,0.5)),"up3"); return null }
+    if(D===-3&&s>1.5&&!F.no&&!(L9&&hum[opp]&&(F.bl?BBL_D.indexOf(st.lsPick)>=0:s<=SC&&((st.lsN||{}).g||0)<BBL.most))){ F.no=true; if(rng.r()<BBT.up3[K]*o.lean[1-i]/BBF.up3){ if(L9){ F.bl=null; st.lsPick=null } line(i,Math.min(s-0.3,LG(2.6,0.5)),"up3"); return null } }
     /* level or behind: time to draw one up? */
     if(D<=0&&!F.adv&&!F.toNo&&s>0.7){ F.toNo=true; const T=BBT.to[D===0?"lv":D>=-3?"m1":D>=-6?"m4":"m7"][K]*(D<=-11?0.1:1.25); if(rng.r()<T)tmo(i) }
-    if(hum[me]&&!o.ot&&!st.lastDone&&D===-2&&s<=SC&&s>1){ st.lastDone=true; F.pickOf=me; return {side:me,k:"last",left:st.TO?st.TO[me]:undefined} }
+    /* 60.95: the last shot, drawn up or defended (54_lastshot.js) */
+    if(L9&&!F.bl){ const q=bblAsk(rng,F,me,opp,hum,D,s,SC,st.lsN=st.lsN||{},s>(F.adv&&BB.quarters?0.8:F.dead?(F.adv?2.4:3):1.4)+0.9); if(q){ q.adv=!!F.adv; q.left=st.TO?st.TO[q.side]:undefined; return q } }
+    if(!L9&&hum[me]&&!o.ot&&!st.lastDone&&D===-2&&s<=SC&&s>1){ st.lastDone=true; F.pickOf=me; return {side:me,k:"last",left:st.TO?st.TO[me]:undefined} }
+    const M9=L9&&F.bl?bblMeet(F,st.lsPick):null; st.lsPick=null;
     F.toNo=false; const pick=F.pickOf===me?(F.pickOf=null,st.lastPick):null, minT=F.adv&&BB.quarters?0.8:F.dead?(F.adv?2.4:3):1.4, noTO=!F.adv&&F.dead&&s<9?BB_GD.noTO:1;
     if(s<=minT+0.4){ /* off a rebound or a basket the whole floor is still to cover: under two seconds that is a heave, unless a timeout has moved the ball up (the pros only) */ if(s>=0.4&&(F.adv&&BB.quarters||s>=2.1))shot(i,s*0.75,pick==="two"?0:pick==="three"||D<=-3?1:0.55,(D<=-4?0.42:D===-3?0.38:0.34)*(s<1?0.6:1),(s<1?0.24:0.42),"last"); else shot(i,Math.max(0.1,s-0.1),1,BBF.heave/BB.three,1,"heave"); return null }
     const sh=(i?o.modA:o.modH).share||0, late=s<SC+1; let w=ck(BBT.w[row][K]+sh*0.6+(BB.quarters?0:0.0),0.03,1), q3=1, q2=1, m=BBT.sec[row][K]*(D>=0&&K<7?SC/24:1), kind="";
@@ -84,7 +88,7 @@ function bbFinish(o){
     else if(D===0){ if(late){ q3=0.74; q2=0.78; kind="last" } }
     else if(D>=-3){ kind=late?"last":s<SC+19?"quick":""; q3=q2=1.04; if(late){ q2=s<7?0.72:s<10?0.8:0.95; q3=D===-3?(s<14?0.6:0.72):q2 } }
     else { kind="quick"; q3=q2=s>SC?1.07:s>14?1:s>7?0.95:0.8; if(s<14)q3=0.86*(s<7?0.85:1) }
-    if(pick)w=pick==="three"?1:0;
+    if(pick)w=pick==="three"?1:0; if(M9){ w=M9.w; q3*=M9.m; q2*=M9.m; if(M9.quick){ m=Math.min(m,4.5); q2*=1.12 } if(M9.who&&o.pl)(F.wh=F.wh||[]).push([o.pl.length,i,M9.who]) }
     let t=D===0&&late&&s>4?s-Math.abs(G(0,1.6))-0.4:D===0&&z<34?G(m-0.8,m*0.16):D>=0?G(m-1.2,m*0.28):LG(m*0.9,0.36);
     t=ck(t,minT,Math.min(SC-0.3,s-0.2)); shot(i,t,w,q3*noTO,q2*noTO,kind,o.press[1-i]); return null };
   F.run=()=>{ let g=0; while(F.sec>0&&g++<120){ const c=step(); if(c)return c } return null };

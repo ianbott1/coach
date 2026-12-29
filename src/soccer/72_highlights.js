@@ -53,7 +53,7 @@ const HL_SPORT=(function(){
     // the move follows the commentary's words where they say how ("heads in at the near post", "from the penalty spot",
     // "blazes over"), else the event's draw
     const T=text.toLowerCase();
-    let plan=red?"through":/penalty/.test(T)?"pen":kind==="goal"&&e.og?(/cross|across/.test(T)?"wing":"distance"):/corner|set piece/.test(T)?"corner":/distance|deflected/.test(T)?"distance":/head|back post|tip/.test(T)?"wing"
+    let plan=red?"through":e.lc==="d"?"through":e.lc?"corner":/penalty/.test(T)?"pen":kind==="goal"&&e.og?(/cross|across/.test(T)?"wing":"distance"):/corner|set piece/.test(T)?"corner":/distance|deflected/.test(T)?"distance":/head|back post|tip/.test(T)?"wing"
       :/rounds|first time|slots|cuts inside|drills|overlaps/.test(T)?"through":["wing","through","distance"][Math.floor(r()*3)];
     const how=kind==="miss"?(/post/.test(T)?"post":/over/.test(T)?"over":/line/.test(T)?"blocked":"wide"):kind;
     const side=r()<0.5?0:1;   // which flank
@@ -929,7 +929,7 @@ const HL_SPORT=(function(){
       pos[wg]=[pos[wg][0],hlLerp(pos[wg][1],wingSide?0.78:0.22,hlEase(o))] }
     // the box: forwards and a late midfielder attack it as the final ball comes
     if(c.plan==="corner"){ [2,3].forEach((i,q)=>{ pos[i]=[0.52,0.38+q*0.24] }); [1,4].forEach((i,q)=>{ pos[i]=[0.7,0.2+q*0.6] });
-      if(SP34()&&!spDraw.old){ const lo=c.W[0][1]<0.5?-1:1; [1,4].forEach((i,q)=>{ pos[i]=[0.54-q*0.04,0.42+q*0.16] }); [9,2,3,10,6,7,8,5].filter(i=>i!==c.rec[0]).forEach((i,q)=>{ const z=[[6,3.6],[8.8,0.6],[7.6,-3.8],[11,-6.4],[12.4,4.4],[18.5,1.5],[20.5,-9]][q]; if(z)pos[i]=[1-z[0]/105,0.5+lo*z[1]/68] }) } }
+      if(SP34()&&!spDraw.old){ const lo=c.W[0][1]<0.5?-1:1; [1,4].forEach((i,q)=>{ pos[i]=[0.54-q*0.04,0.42+q*0.16] }); [9,2,3,10,6,7,8,5].filter(i=>i!==c.rec[0]).forEach((i,q)=>{ const z=[[6,3.6],[8.8,0.6],[7.6,-3.8],[11,-6.4],[12.4,4.4],[18.5,1.5],[20.5,-9]][q]; if(z)pos[i]=[1-z[0]/105,0.5+lo*z[1]/68] }); if(c.e&&c.e.kp&&c.rec[1])pos[0]=[1-9.6/105,0.5-lo*1.6/68] /* the last corner: he has come up for it (56_lastcorner.js) */ } }
     if(c.plan==="corner"&&SP34()&&!spDraw.old){} else if(c.plan!=="pen"){ const crash=[9,10,6,7,c.plan==="wing"?(wingSide?5:8):5].filter(i=>i!==c.rec[n-1]);
       crash.forEach((i,q)=>{ const tg=BOX[q%BOX.length]; const y=c.plan==="wing"&&wingSide===0?1-tg[1]:tg[1]; pos[i]=[hlLerp(pos[i][0],tg[0],hlEase(fin)*(q<3?1:0.7)),hlLerp(pos[i][1],y,hlEase(fin)*(q<3?1:0.7))] }) }
     else pos.forEach((p,i)=>{ if(i&&i!==c.rec[n-1])pos[i]=i<5?[0.55+((i*7)%3)*0.03,0.25+((i*3)%4)*0.17]:[0.79-((i*7)%3)*0.012,0.2+((i*7)%10)*0.064] });   // a penalty: everyone back outside the box

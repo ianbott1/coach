@@ -863,6 +863,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knockout, ctx){
       st.log.push({side:side,h:dp.h,k:"flank",pick:v,truth:t,right:v===t,unclear:near}) }
     if(dp.k==="flank"){ if(v==="left"||v==="right")X.aim=v; else aimIt(side); return }
     if(dp.k==="read"){ if(v&&COUNTERS[v]){ if(v!==X.ctr)X.prepd=false; X.ctr=v; X.ctrMine=true } else { const was=X.ctr; assistantRead(side,dp.stage); st.autoDid=X.ctr!==was&&COUNTERS[X.ctr]?"read them himself and switched to "+COUNTERS[X.ctr].l.split(":")[0].toLowerCase():"read them himself and left the setup as it was" } return }
+    if(dp.k==="corner"||dp.k==="cornerd"){ const C=st.lc, e=sclLog(C,dp,v); C.v=e?v:null; if(e)st.log.push(Object.assign({side},e)); else st.autoDid=dp.k==="cornerd"?"left the marking as it was":C.kp?"sent the goalkeeper up, with nothing left to lose":"kept the goalkeeper at home"; return }
     if(dp.k==="subs"){
       if(v==="wait"){ st.waitSub=st.waitSub||{}; st.waitSub[side]=true; return }
       if(v==="normal"){ assistantSub(side); if(dp.stage===2)assistantSub(side); st.autoDid="changed the most tired unit"; return }
@@ -920,11 +921,27 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knockout, ctx){
     if(s>=SEGS&&scV54()&&!st.addT&&!st.playoffET){
       const n=scAddedMins(st,ctx&&ctx.seed);
       st.addT=n;
-      if(n>0){ const d=segment(s,n/5); if(d)d.add=n; st.seg++; return {drive:d,h:st.h,a:st.a} } }
+      if(n>0){ const d=segment(s,n/5*(sclOn()?SCL.quiet:1)); if(d)d.add=n; st.seg++; return {drive:d,h:st.h,a:st.a} } }
+    /* 60.95: the last corner (56_lastcorner.js), once added time is up */
+    if(s>=SEGS&&sclOn()&&XI&&D30&&st.addT&&!st.lcX&&!st.playoffET){ const z=lastCorner(); if(z)return z }
     if(s>=SEGS){ if(st.h===st.a){ if(st.playoff&&!(ctx&&ctx.leg))extraTime(); else st.draw=true } st.done=true; return fin() }
     const d=segment(s); st.seg++;
     return {drive:d,h:st.h,a:st.a};
   };
+  const lastCorner=()=>{ if(!st.lc){ const C=sclStart(st,ctx&&ctx.seed,lead); if(!C){ st.lcX=true; return null } st.lc=C; sclLook(C,lead(C.sd),!!humans[C.sd],!!humans[other(C.sd)]) }
+    const C=st.lc, a=C.sd, o=other(a), hA=!!humans[a], hD=!!humans[o], on=(X,q,u)=>(X.on[u]||[]).map(j=>{ const m=q.u[u].m.find(x=>x.j===j); return m?{u,j,n:m.n,L:sc43L(q,u,j)||{}}:null }).filter(Boolean);
+    const XA=st.S[a], XO=st.S[o], big=[1,5,3].flatMap(u=>on(XA,XI[a],u)).sort((x,y)=>(y.L.hed||0)-(x.L.hed||0));
+    if((hA||hD)&&!C.asked){ C.asked=1; const w=hA?a:o; queueCall(w,sclCard({k:hA?"corner":"cornerd",n:C.n,sh:C.sh,i:C.i,lead:lead(w),add:st.addT,kp:hA?0:C.kp},big[0]&&String(big[0].n).split(" ").slice(-1)[0])); return st.next() }
+    const R=sclPlay(C,hA,hD,lead(a)), r=C.r, m=90+Math.max(5,Math.min(8,st.addT)), ev=[], ch=[], G=(X,q)=>on(X,q,0)[0], gkA=G(XA,XI[a]), gkO=G(XO,XI[o]), pk=L=>L[Math.floor(r()*L.length)];
+    const men=C.go==="far"?big.slice(0,1):C.gk&&gkA&&r()<SCL.own?[gkA]:big.concat(on(XA,XI[a],4)), sh=pk(men.length?men:[gkA]), as=pk([3,4,2].flatMap(u=>on(XA,XI[a],u)).filter(x=>x.j!==sh.j).concat([])), go=R[0]==="a"?"g":R[1]?"v":"x";
+    const T=[]; if(as)T.push([as.u,as.j,"a",as.n]); T.push([sh.u,sh.j,"s",sh.n]); if(go==="v"&&gkO)T.push([0,gkO.j,"v",gkO.n]); ch.push({sd:a,m,st:"corner",a:T,o:go});
+    ev.push({m,side:a,k:go==="g"?"goal":go==="v"?"save":"miss",u:Math.floor(r()*50),nm:sh.n,un:POS[sh.u].p,as:go==="g"&&as?as.n:undefined,gk:go==="v"&&gkO?gkO.n:undefined,lc:"a",kp:C.gk?1:0});
+    if(R[0]==="d"){ const f=pk([5,4].flatMap(u=>on(XO,XI[o],u))); if(f){ ch.push({sd:o,m,st:"won",a:[[f.u,f.j,"s",f.n]],o:"g"}); ev.push({m,side:o,k:"goal",u:50+Math.floor(r()*50),nm:f.n,un:POS[f.u].p,lc:"d",eg:C.gk?1:0}) } }
+    const g={home:0,away:0}; ch.forEach(c=>{ const X=st.S[c.sd]; X.sh++; if(c.o!=="x"){ X.sot++; st.lines[c.sd==="home"?"h":"a"].sog++ } if(c.o==="g")g[c.sd]++ }); st.h+=g.home; st.a+=g.away;
+    const pv=st.drives[st.drives.length-1], d=Object.assign({},pv,{seg:SEGS,h:g.home,a:g.away,sh:st.h,sa:st.a,mom:a==="home"?0.8:0.2,ev,add:st.addT,st:{home:[st.S.home.sh,st.S.home.sot],away:[st.S.away.sh,st.S.away.sot]},lc:[a==="home"?0:1,C.gk?1:0,C.go]}); delete d.sub; delete d.sb; delete d._ev; delete d._sp;
+    Object.defineProperty(d,"ch",{value:ch,enumerable:false,writable:true}); d.cz=sc42Pack(ch); st.drives.push(d);
+    if(R[2]&&!R[0]){ C.n++; sclLook(C,lead(a),hA,hD) } else st.lcX=true;
+    return {drive:d,h:st.h,a:st.a} };
   st.reply=function(v){ st.answer=v; st.waiting=null };
   /* round 108 (engine 22): a change of your own, any time, from the next five minutes: fresh legs in one unit (0 the back,
      1 midfield, 2 up front). Two a match, as your assistant makes; once you make one the bench is yours, and he makes none. */
