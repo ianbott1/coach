@@ -322,6 +322,9 @@ function rollDrive(rng, offElo, defElo, startYd, aggr, dmode, sm){
   // G < 10 yards is at least 10 - G short; goal to go, it's the distance to the goal line. Same draws (about 8% of
   // drives ended on an impossible state: fourth and 1 after 2 yards from a fresh first down)
   if(ENGINE_V>=20)togo=fbTogo(togo,startYd,stall);
+  return fbStall(rng,startYd,stall,togo,_fbPlays) }
+/* a drive that has stalled, on fourth and togo: kick, punt or go for it. Its own function since engine 60.9, whose challenge can leave a side on fourth down (54_challenge.js); the same draws in the same order */
+function fbStall(rng,startYd,stall,togo,_fbPlays){
   const s = rng.r();
   let kind = s<0.70 ? "PUNT" : (s<0.86 ? "DOWNS" : "MISS");
   if (stall>=72 && kind==="PUNT") kind="MISS";       // you don't punt from there
@@ -947,7 +950,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
       return {drive:push(home,q,start,r2,aggr),h:st.h,a:st.a}; }
     };
     /* 60.8: a call the officials got wrong and nobody challenged: the drive goes on from there */
-    const fbcOn=(aggr)=>at=>{ const r2=rollDrive(rng,offE,defE,Math.max(1,Math.min(95,at)),aggr,null,smOf(home)); return r2 };
+    const fbcOn=(aggr)=>(at,tg)=>{ if(tg)return fbcFourth(rng,at,tg); const r2=rollDrive(rng,offE,defE,Math.max(1,Math.min(95,at)),aggr,null,smOf(home)); return r2 };
     // ---- resume from a decision ----
     if(st.stage){
       let choice=st.answer; st.answer=null;
@@ -1147,7 +1150,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
     if(st.onsideMiss){ st.onsideMiss=false; res.note=(res.note?res.note+"; ":"")+"after recovering the onside kick" }
 
     /* 60.8: the officials' call on it, which you may challenge (54_challenge.js) */
-    if(fbChOn()){ const R=fbcRoll(rng,F,start,res); if(R){ const sd=fbcSide(R,home), can=fbcCan(st,sd)&&(R.k==="down"||fbcCollege());
+    if(fbChOn()){ const R=fbcRoll(rng,F,start,res); if(R){ const sd=fbcSide(R,home), can=fbcCan(st,sd)&&(R.k!=="fum"||fbcCollege());
       if(can&&humans[sd]){ st.stage="review"; st.pend={q:q,start:start,res:res,aggr:aggr,R:R}; const y=sd===side; return {ask:fbcAsk(st,home,R),mine:y?mine:theirs,theirs:y?theirs:mine,q:q,side:sd} }
       return endDrive(fbcAuto(st,home,res,R,fbcOn(aggr)),aggr,start) } }
     return endDrive(res,aggr,start);
