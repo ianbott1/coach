@@ -104,8 +104,8 @@ const GPV_MEN={
 function gpvLine(pos,s){ let x=""; try{ x=s&&s.g?statLine(pos,s)||"":"" }catch(e){} return /undefined|NaN/.test(x)?"":x }
 function gpvBest(t,ps){ const R=(SEA.roster&&SEA.roster[t])||[], T=gpvSeason().T[t], need=Math.max(1,(T?T.g:0)/3), out={}; gpvOut(t).forEach(e=>{ if(e.who)out[e.who]=1; else out["#"+e.idx]=1 });
   const L=R.map((p,i)=>p&&{p:p,i:i,pos:POS[i%POS.length].p}).filter(x=>x&&ps.indexOf(x.pos)>=0&&!out[x.p.n]&&!out["#"+x.i]);
-  L.forEach(x=>{ x.v=x.p.st2&&x.p.st2.g>=need?statProd(x.pos,x.p.st2)||0:0 });
-  return L.sort((x,y)=>y.v-x.v||x.i-y.i||y.p.r-x.p.r)[0]||null }
+  L.forEach(x=>{ x.on=x.p.st2&&x.p.st2.g>=need?1:0; x.v=x.on?statProd(x.pos,x.p.st2)||0:0 });   /* a man who has played before one who has not */
+  return L.sort((x,y)=>y.on-x.on||y.v-x.v||x.i-y.i||y.p.r-x.p.r)[0]||null }
 function gpvMan(t,m){ if(!m)return `<div class="gpvman"><span class="gpvsub">Nobody fit</span></div>`; const p=m.p;
   let line=gpvLine(m.pos,p.st2), last=""; if(!line&&typeof pvStat==="function")last=pvStat(p,SEA.year-1);
   return `<div class="gpvman">${typeof faceSVG==="function"?faceSVG(p.n,teamColor(t),40,p.age):""}<div><div class="gpvnm">${plSafe(t,p.n)}</div>
@@ -116,7 +116,9 @@ function gpvMan(t,m){ if(!m)return `<div class="gpvman"><span class="gpvsub">Nob
 function gpvMany(t){ return SPORT.id==="soccer"||/^(NY|LA|New York|Los Angeles|Chicago) .+s$/.test(t) }
 function gpvPoss(t){ return `<b>${esc(t)}</b>${/s$/.test(t)?"'":"'s"}` }
 function gpvForm(t,n){ const L=[]; SEA.weeks.forEach((W,w)=>(W.games||[]).forEach(g=>{ if((g.home===t||g.away===t)&&g.hp!==undefined)L.push({g:g,w:w}) }));
-  postGames().forEach(g=>{ if(g.home===t||g.away===t)L.push({g:g,w:LEAGUE.weeks}) }); return n?L.slice(-n):L }
+  postGames().forEach(g=>{ if(g.home===t||g.away===t)L.push({g:g,w:SEA.weeks.length,po:1}) }); return n?L.slice(-n):L }
+/* settled after full time, as the schedule writes it */
+function gpvTail(g){ return g.pens?" p":g.ot?(g.so?" SO":" OT"):"" }
 function gpvRes(g,t){ return g.draw?"D":g.winner===t?"W":!g.winner&&g.hp===g.ap?"D":"L" }
 function gpvRun(t){ const L=gpvForm(t).map(x=>gpvRes(x.g,t)); let n=0; while(n<L.length&&L[L.length-1-n]===L[L.length-1])n++; return {n:n,r:L[L.length-1]} }
 function gpvChance(P){ const g=P.g, my=S.myTeam, mine=g.home===my||g.away===my, me=mine?my:g.home, opp=me===g.home?g.away:g.home, neu=!!g.neutral;
@@ -156,11 +158,11 @@ function gpvOdds(P,C){ const g=P.g, HF=LEAGUE.homeFirst, L=HF?[g.home,C.h]:[g.aw
 function gpvTwo(F,fn){ return `<div class="gpvtwo">${F.map(t=>`<div><div class="gpvth" style="--tc:${teamInk(t)}">${esc(t)}</div>${fn(t)}</div>`).join("")}</div>` }
 function gpvFormHTML(F){ const any=F.some(t=>gpvForm(t,1).length); if(!any)return "";
   return `<div class="grouphead">Last five</div>`+gpvTwo(F,t=>{ const L=gpvForm(t,5).reverse(); return L.length?L.map(x=>{ const g=x.g, r=gpvRes(g,t), H=g.home===t, o=H?g.away:g.home;
-    return `<div class="gpvrow"><span class="spos ${r==="W"?"wl-w":r==="D"?"wl-o":"wl-l"}">${r}</span><span class="gpvopp">${haWord(g,t)} ${esc(tAb(o))}</span><button class="gplink gpvsc" data-gamepage="${gpKey(g,x.w)}" title="Box score">${H?g.hp:g.ap}-${H?g.ap:g.hp}</button></div>` }).join(""):`<div class="gpvsub">${gpvIn(t)?"No games yet":"No results kept for this club"}</div>` }) }
+    return `<div class="gpvrow"><span class="spos ${r==="W"?"wl-w":r==="D"?"wl-o":"wl-l"}">${r}</span><span class="gpvopp">${haWord(g,t)} ${esc(tAb(o))}</span><button class="gplink gpvsc" data-gamepage="${gpKey(g,x.w)}" title="Box score">${H?g.hp:g.ap}-${H?g.ap:g.hp}${gpvTail(g)}</button></div>` }).join(""):`<div class="gpvsub">${gpvIn(t)?"No games yet":"No results kept for this club"}</div>` }) }
 function gpvMeet(g){ const h=g.home, a=g.away, my=S.myTeam, mine=h===my||a===my, opp=h===my?a:h; let x="";
-  const row=(lab,m,w,y)=>`<div class="gpvrow"><span class="gpvopp"><span class="gpvsub">${esc(lab)}</span> ${esc(tAb(m.away))} ${m.ap}, ${esc(tAb(m.home))} ${m.hp}</span><button class="gplink gpvsc" data-gamepage="${y==null?gpKey(m,w):gpKeyFor(m,w,s=>{ const r=archGame(Object.assign(s,{y:y})); return r&&r.g },S.arch[y].games)}"${y==null?"":` data-gpyear="${y}"`}>Game page</button></div>`;
+  const row=(lab,m,w,y)=>`<div class="gpvrow"><span class="gpvopp"><span class="gpvsub">${esc(lab)}</span> ${esc(tAb(m.away))} ${m.ap}, ${esc(tAb(m.home))} ${m.hp}${gpvTail(m)}</span><button class="gplink gpvsc" data-gamepage="${y==null?gpKey(m,w):gpKeyFor(m,w,s=>{ const r=archGame(Object.assign(s,{y:y})); return r&&r.g },S.arch[y].games)}"${y==null?"":` data-gpyear="${y}"`}>Game page</button></div>`;
   const now=gpvForm(h).filter(m=>m.g.home===a||m.g.away===a).reverse();
-  x+=now.map(m=>row(m.w<LEAGUE.weeks?(m.g.cup&&LEAGUE.cup?LEAGUE.cup.date(m.w):LEAGUE.dates[m.w])||"This season":"Playoffs",m.g,m.w)).join("");
+  x+=now.map(m=>row(!m.po?(m.g.cup&&LEAGUE.cup?LEAGUE.cup.date(m.w):LEAGUE.dates[m.w])||"This season":"Playoffs",m.g,m.w)).join("");
   if(!now.length)x+=`<div class="gpvsub">They have not met this season.</div>`;
   if(mine){ const H=h2hWith(opp); if(H)x+=`<div class="gpvnote">Your record against ${esc(opp)}: <b>${H.w}-${LEAGUE.draws?H.d+"-":""}${H.l}${!LEAGUE.draws&&H.d?"-"+H.d:""}</b>${LEAGUE.draws?" (won, drawn, lost)":""}.</div>`;
     const old=[]; Object.keys(S.arch||{}).map(Number).filter(y=>y!==SEA.year&&S.arch[y]&&S.arch[y].games).sort((p,q)=>q-p).forEach(y=>S.arch[y].games.slice().sort((p,q)=>(q._w==null?1e9:q._w)-(p._w==null?1e9:p._w)).forEach(m=>{ if((m.home===h&&m.away===a)||(m.home===a&&m.away===h))old.push([y,m]) }));

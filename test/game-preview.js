@@ -17,12 +17,13 @@
      still    opening and leaving changes nothing in the save or the season's dice
      nested   a result opened from the preview comes back to the preview
      post     in the playoffs the next game is on the club's schedule, and opens the same page
+     old      in year two, a meeting out of the archive is on the page, its button opens that season's game, Back returns
      same     a season played with previews opened all through it is the season played without */
 const fs=require('fs'), path=require('path'), crypto=require('crypto');
 const DIST=path.resolve(process.env.DIST||path.join(__dirname,'..','dist'));
 const GAMES={nfl:['football-coach-pro.html','Kansas City',8],cfb:['football-coach.html','Alabama',6],nba:['basketball-coach-pro.html','Boston',14],ncaab:['basketball-coach.html','Duke',14],
   nhl:['hockey-coach-pro.html','Boston',20],epl:['soccer-coach.html','Arsenal',14],mlb:['baseball-coach-pro.html','Seattle',24]};
-const GROUPS=['press','clubs','chance','hub','week1','stats','rank','men','words','back','still','nested','post','same'];
+const GROUPS=['press','clubs','chance','hub','week1','stats','rank','men','words','back','still','nested','post','old','same'];
 const ONLY=process.argv.slice(2).filter(x=>GAMES[x]), LGS=ONLY.length?ONLY:Object.keys(GAMES);
 const h=o=>crypto.createHash('sha256').update(JSON.stringify(o)).digest('hex').slice(0,16);
 function load(file){
@@ -68,7 +69,8 @@ function check(A,G,lg,key,phase,what){ const M=main(A.html()), at=M.indexOf('cla
   G.ok('clubs',[home,away].every(t=>M.includes('data-team="'+t.replace(/&/g,'&amp;')+'"')),`${lab}: a club is missing or not a link`);
   const od=M.slice(M.indexOf('gpvodds'),M.indexOf('gpvline')), pc=[...od.matchAll(/<b>(\d+)%<\/b>/g)].map(m=>+m[1]);
   G.ok('chance',pc.length===(A.LEAGUE.wdl?3:2)&&pc.reduce((a,b)=>a+b,0)===100&&pc.every(x=>x>=0&&x<=99),`${lab}: ${pc.join('/')}`);
-  G.ok('words',!/undefined|\bNaN\b|\bnull\b|\u2014|&mdash;/.test(M),`${lab}: ${(/.{30}(undefined|NaN|null|\u2014|&mdash;).{20}/.exec(M)||[''])[0]}`);
+  /* an archived playoff game has no day, and its key says so as the archive's own list does */
+  G.ok('words',!/undefined|\bNaN\b|\bnull\b|\u2014|&mdash;/.test(M.replace(/data-gamepage="null\|/g,'')),`${lab}: ${(/.{30}(undefined|NaN|null|\u2014|&mdash;).{20}/.exec(M)||[''])[0]}`);
   const inL=[home,away].every(t=>A.CONF[t]!==undefined&&A.SEA.rec[t]);
   const homeFirst=!!A.LEAGUE.homeFirst, order=homeFirst?[home,away]:[away,home];
   const rows=[...M.matchAll(/<tr data-gpvrow="([^"]*)">([\s\S]*?)<\/tr>/g)].map(m=>({l:m[1],c:[...m[2].matchAll(/<td class=[^>]*>([\s\S]*?)<\/td>/g)].map(x=>text(x[1]))}));
@@ -126,7 +128,13 @@ function season(file,team,open,G,lg){ const A=load(file); A.start(team,1); let n
   const SEA=A.SEA, o={year:SEA.year,steps:n,games:h([].concat(...SEA.weeks.map(w=>w.games)).map(g=>[g.home,g.away,g.hp,g.ap])),rec:h(SEA.rec),poll:h(SEA.poll.order()),champion:SEA.champion,
     post:h((SEA.postPools?[].concat(...SEA.postPools()):[]).map(g=>g&&[g.home,g.away,g.hp,g.ap])),race:h(((SEA.mvpRace||SEA.heisman).call(SEA,10)||[]).map(x=>[x.n,x.t,x.p])),men:h(A.NAMES.map(t=>(SEA.roster[t]||[]).map(p=>p&&[p.n,p.r,p.st2])))};
   A.openOffseason(); A.signing(); const S=A.S; if(S.off&&S.off.act.userOpen&&S.off.move===null)S.off.move=(S.off.jobs[0]&&S.off.jobs[0].team)||S.myTeam; A.commitOffseason();
-  o.history=h(A.S.history[A.S.history.length-1]); o.universe=h(A.S.uStart); return {o,opened} }
+  o.history=h(A.S.history[A.S.history.length-1]); o.universe=h(A.S.uStart);
+  if(open){ A.signing(); const S2=A.S, my=S2.myTeam, met={}; Object.values(S2.arch||{}).forEach(a=>(a.games||[]).forEach(g=>{ met[g.home===my?g.away:g.home]=1 }));
+    A.show('team','overview'); const b=A.list('preview').find(x=>{ const q=x.dataset.preview.split('|'); return q[3]==='0'&&met[q[1]===my?q[2]:q[1]] });
+    if(G.ok('old',!!b,'no year-two fixture against a club met last year')){ A.press('preview',x=>x===b); check(A,G,lg,b.dataset.preview,'week1','year two'); const pg=main(A.html()), L=A.list('gamepage').filter(x=>x.dataset.gpyear);
+      if(G.ok('old',L.length>0&&/Your record against/.test(pg),'no meeting from last season on the page')){ const [,h1,a1]=L[0].dataset.gamepage.split('|'); A.press('gamepage',x=>x===L[0]); const gp=main(A.html());
+        G.ok('old',/class="gphead"/.test(gp)&&gp.includes('data-team="'+h1.replace(/&/g,'&amp;')+'"')&&gp.includes('data-team="'+a1.replace(/&/g,'&amp;')+'"'),'last season\'s game did not open'); A.press('gameback',0); G.ok('old',main(A.html())===pg,'Back from last season\'s game is not the preview') } } }
+  return {o,opened} }
 const empty=[];
 for(const lg of LGS){ const [f,team,mid]=GAMES[lg], file=path.join(DIST,f), G=group(lg), t0=Date.now();
   const A=load(file); A.start(team,5); screens(A,G,lg,'week1');
@@ -136,7 +144,7 @@ for(const lg of LGS){ const [f,team,mid]=GAMES[lg], file=path.join(DIST,f), G=gr
   screens(A,G,lg,'mid');
   if(!process.env.NOTWIN){ const p=season(file,team,false), q=season(file,team,true,G,lg);
     Object.keys(p.o).forEach(x=>G.ok('same',p.o[x]===q.o[x],`${x} differs: ${p.o[x]} without previews, ${q.o[x]} with`)); G.ok('same',q.opened>=10,`only ${q.opened} previews were opened in the season`); console.log(`  ${lg}: ${q.opened} previews opened over ${q.o.steps} advances`) }
-  GROUPS.filter(g=>!((g==='same'||g==='post')&&process.env.NOTWIN)).forEach(g=>{ if(!G.n[g])empty.push(lg+' '+g) });
+  GROUPS.filter(g=>!((g==='same'||g==='post'||g==='old')&&process.env.NOTWIN)).forEach(g=>{ if(!G.n[g])empty.push(lg+' '+g) });
   console.log(`${lg}: `+GROUPS.map(g=>`${g} ${G.n[g]-G.f[g]}/${G.n[g]}`).join(', ')+`  (${Math.round((Date.now()-t0)/1000)}s)`) }
 if(empty.length)console.log('EMPTY groups: '+empty.join(', '));
 console.log(bad||empty.length?`MISMATCH (${bad} failed, ${empty.length} empty groups)`:`MATCH ${Object.values(total).reduce((a,b)=>a+b,0)} checks`);
