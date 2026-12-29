@@ -1700,6 +1700,7 @@ function openOffseason(){
        its final fixture, so no further advance exists for that trigger to run in. */
     try{ if(typeof farewellAtSeasonEnd==="function")farewellAtSeasonEnd() }catch(e){}
     /* 26 December 2026: the summer opens on three short meetings (core 94_meetings), under the farewell where there is one */
+    S.off.brief=1;   /* and closes on one short page (core 94_choices); a summer opened on a build before this keeps the long one */
     try{ if(typeof mtOpen==="function")mtOpen() }catch(e){}
   /* round 137: and the page you had open at the end of the season does not come with you. The offseason draws a
      player page when playerSel is set (that is how a name on an offseason screen opens his page), so a man opened
@@ -3297,7 +3298,7 @@ function guideWelcome(){ const lab=typeof advLabel==="function"?String(advLabel(
   const nx=/^Play\b/.test(lab)?lab:"Play";
   return `Welcome, Coach. Each game: choose a gameplan on its card below, then <b>${esc(nx)}</b> to coach it yourself (it stops for your calls) or <b>Sim game</b> to leave the calls to your assistant, who makes them the way the computer's coaches do. <b>Sim ahead</b> runs several at once. These notes walk you through your first games, one per screen, each gone when you tap Got it. Know the game? <b>Skip the guide</b> turns them all off, here and in the other games; Help (the ? at the top) turns them back on.` }
 const GUIDE_LIVE="The game plays out a piece at a time. Change your game plan from here at any moment; Highlights sets how much of it you watch play out. Pause, step on, or skip to your next call: when a decision is yours, the game stops and asks.";
-const GUIDE_OFF="The offseason, all on one page. Your staff has a plan for every section, and each says what it's doing; change what you like, or nothing, and begin the new season when you're ready.";
+const GUIDE_OFF="The summer comes down to a few choices. Your staff do the rest, and this page says what they're doing. Every detail of it is behind the last button, for when you want it.";
 const GUIDE_TABS={scores:"Every result in the league so far, and what's still to play. Tap a team for its page.",
   stand:"The standings, and the league's leaders under Leaders. Tap a player for his page: his season and every game he's played.",
   dyn:"Your career. The Film Room keeps your best and costliest calls, graded against what your assistant would have done; History is the league's record book; Coaches and Teams follow everyone else."};
@@ -5306,7 +5307,7 @@ function render0(){
       <div class="sidebtn"><button class="advance ${done?'gold':''}" id="adv2">${
         advLabel()}${advPlanTag()}</button>${simGameButton("simone2")}${simTargets().length>1?`<button class="skip" id="skip2">Sim ahead&hellip;</button>`:""}
       </div></aside>`:""}
-    <main id="view">${liveAwayBar()}${staleTabHTML()}${!inOff&&typeof dlCard==="function"?dlCard():""}${typeof hofCard==="function"?hofCard():""}${typeof reelCard==="function"&&!playerSel?reelCard():""}${(checkAchievements(),achToastHTML())}${inOff?(playerSel?playerView():backupNagHTML()+guideNote("offseason",GUIDE_OFF)+mtRecapHTML()+offNav((typeof attrTrainHTML==="function"?attrTrainHTML():"")+LEAGUE.ui.offseasonScreen())):
+    <main id="view">${liveAwayBar()}${staleTabHTML()}${!inOff&&typeof dlCard==="function"?dlCard():""}${typeof hofCard==="function"?hofCard():""}${typeof reelCard==="function"&&!playerSel?reelCard():""}${(checkAchievements(),achToastHTML())}${inOff?(playerSel?playerView():backupNagHTML()+guideNote("offseason",GUIDE_OFF)+(hcBrief()?hcBriefHTML():hcBackHTML()+mtRecapHTML()+offNav((typeof attrTrainHTML==="function"?attrTrainHTML():"")+LEAGUE.ui.offseasonScreen()))):
       (flash&&flash.type==="offseason"?LEAGUE.ui.offseasonBanner():
        flash&&flash.type==="digest"?digestBlock():"")+
       /* round 137: a name is a link on the offseason screens too, so the player's page has to win there as well.
@@ -5321,7 +5322,7 @@ function render0(){
         return ug?`<button class="skip" id="simone">Sim game</button>`:""})()}
       <button class="advance ${done||inOff?'gold':''}" id="adv" ${
         inOff&&!(S.off.dn&&dnOn())&&!mtOn()&&((S.off.act.userOpen&&S.off.move===null)||LEAGUE.ui.offseasonBlock()!==null)?'disabled':''}>${
-        inOff&&S.off.dn&&dnOn()?"Back to the offseason":inOff&&mtOn()?"Back to your meeting":inOff&&pntOn()?"Back to portal night":inOff&&pntWanted()?"Open the transfer window":inOff?(S.off.act.userOpen&&S.off.move===null?"Pick your next job above"
+        inOff&&S.off.dn&&dnOn()?"Back to the offseason":inOff&&mtOn()?"Back to your choice":inOff&&pntOn()?"Back to portal night":inOff&&pntWanted()?"Open the transfer window":inOff?(S.off.act.userOpen&&S.off.move===null?"Pick your next job above"
               :LEAGUE.ui.offseasonBlock()!==null?LEAGUE.ui.offseasonBlock():
               S.off.move==="retire"?"Retire"
               :S.off.move&&S.off.move!==S.myTeam?"Take the "+S.off.move+" job"
@@ -5476,7 +5477,7 @@ function render0(){
     const h=S.history[+b.dataset.card]; if(h){cardFor=h;cardMsg="";render()}});
   document.querySelectorAll("[data-coord]").forEach(b=>b.onclick=()=>{
     S.off.picks[b.dataset.coord]=+b.dataset.ci; save(); render();});
-  LEAGUE.ui.bindOffseason();
+  LEAGUE.ui.bindOffseason(); if(S.off)hcBind();
   document.querySelectorAll("[data-staffplan]").forEach(b=>b.onclick=()=>{ if(S.off&&typeof staffPlanReset==="function"){staffPlanReset(); save(); render()} });
   document.querySelectorAll("[data-wk]").forEach(b=>b.onclick=()=>{ const v=+b.dataset.wk;
     scoreWk=(v===SEA.weeks.length-1)?null:v; if(view!=="scores")view="scores"; render() });

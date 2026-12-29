@@ -65,8 +65,8 @@ add('the man to watch before the match: every line about him is in his record (a
 add('commentary switched off stays off (browser)',['caller-off.js'],{fast:true,timeout:600000});
 add('men who tackle, check and hold really touch each other (browser)',['touch3d.js'],{timeout:900000});
 add('the call of the night is shown after the match, true and without a grade (all seven, browser)',['proof-call.js'],{timeout:900000});
-add("the summer's three meetings: skipped changes nothing, answered shows on the page (nhl, nba)",['summer-meetings.js','nhl','nba'],{fast:true,timeout:1800000});
-add("the summer's three meetings, the other five games",['summer-meetings.js','nfl','cfb','ncaab','epl','mlb'],{timeout:3600000});
+add("the summer's hard choices and the short page: skipped changes nothing, answered shows on the page (nhl, nba)",['summer-meetings.js','nhl','nba'],{fast:true,timeout:1800000});
+add("the summer's hard choices and the short page, the other five games",['summer-meetings.js','nfl','cfb','ncaab','epl','mlb'],{timeout:3600000});
 add('engine 60: the man shoots what he is worth, and every finished game plays again (browser)',['men-shoot.js'],{fast:true,browser:true,timeout:900000}); add('a question about a traded man, and a promise kept (browser)',['word-kept.js'],{fast:true,browser:true,timeout:900000});
 add("players with a memory: every line true by the save's own records, nothing else moves (hockey, pro basketball)",['player-memory.js','nhl','nba','-j2'],{fast:true,timeout:900000});
 add("players with a memory, all seven games",['player-memory.js','-j2'],{timeout:1800000});
@@ -74,7 +74,7 @@ add("deadline day by phone: every call is a deal the Trades tab would do, and a 
 add("a contract promise at a club you leave closes as left: neither kept nor broken, and his page says so (pro football, hockey, soccer)",['promise-left.js'],{fast:true,timeout:300000});
 add("the season's reel: every play is the one that was watched, true words, 40 KB, and the season is the same without it (all seven, browser)",['season-reel.js'],{timeout:1800000});
 add("deadline day by phone, the five pro games",['deadline-calls.js','-j2'],{timeout:1800000});
-add("the summer's three meetings at phone width (browser)",['summer-meetings-phone.js'],{timeout:900000});
+add("the summer's hard choices and the short page at phone width (browser)",['summer-meetings-phone.js'],{timeout:900000});
 add('a choice made between the two matches of a cup week comes back after a reload (soccer, browser)',['cup-week-reload.js'],{fast:true,timeout:600000});
 add('a call is weighed while the picture runs on, and the same calls stop the game (all seven, browser)',['weigh-slices.js'],{timeout:1800000});
 add("the offseason's jump bar lists the screen's own sections (all seven)",['offnav.js'],{fast:true,timeout:1800000});

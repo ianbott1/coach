@@ -1201,6 +1201,14 @@ details.audit{margin:12px 0 4px;text-align:left}details.audit>summary{cursor:poi
 .pntnote{display:flex;align-items:center;gap:10px;justify-content:space-between}.pntnote .skip{flex:0 0 auto;width:auto;margin:0}
 .mtskips{display:flex;gap:8px;margin-top:12px}.mtskips .skip{flex:1 1 0;width:auto;margin:0;min-height:44px}
 .mtfoot{margin-top:12px;line-height:1.5}
+/* the summer's hard choices (core 94_choices): two men side by side, and the short page after them */
+.hcduo{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto auto auto 1fr;gap:0 10px;margin-top:12px}
+.hccard{display:grid;grid-template-rows:subgrid;grid-row:span 6;min-width:0;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}.hccard.on{border-color:#5A657F}
+.hcface{width:104px;max-width:100%;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#1B2030}.hcface>*{display:block;width:100%;height:100%;object-fit:cover}
+.hcname{margin-top:8px;font-family:var(--cond);font-size:22px;font-weight:700;line-height:1.05;overflow-wrap:anywhere}.hccard .fnote{line-height:1.5}
+.hcline{grid-row:5;margin-top:6px;font-size:13px;line-height:1.4;color:#C9CED9}.hccard .mtopt{grid-row:6;align-self:stretch;margin-top:10px;padding:10px;background:var(--panel)}
+.hcrows{padding:0 16px}.hcrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14.5px;line-height:1.4}.hcrow>div{min-width:0}.hcrow .skip,.hcrow .promo{flex:0 0 auto;width:auto;margin:0;min-height:44px}.hcwarn .bkick{color:#f0a35e}
+.hcall{display:block;width:calc(100% - 32px);margin:16px;min-height:48px}.hcback{width:auto;margin:10px 16px 0;min-height:44px}
 .mtrecap .planrow b{font-family:var(--body);font-size:13px;letter-spacing:0;text-transform:none;color:var(--bone);font-weight:600}
 .planpos{font-family:var(--mono);font-size:9.5px;color:var(--sodium)}
 .plancard .seedraw{margin-top:10px}

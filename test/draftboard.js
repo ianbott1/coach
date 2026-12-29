@@ -12,7 +12,7 @@ let bad=0; const ok=(c,m)=>{console.log((c?'  ok   ':'  FAIL ')+m); if(!c)bad++}
   for(const [team,seed] of [['Detroit',3],['Tennessee',8],['Seattle',21]]){
     const api=mk()(file); api.newDynasty(team,seed,'T');
     let g=0; while(api.SEA.phase!=='done'&&g++<80){api.doAdvance();let n=0;while(api.live&&!api.live.done&&n++<800){api.live.ask?api.answerLive(api.live.ask.dp.opts[0][0]):api.liveTick()}await new Promise(r=>setImmediate(r))}
-    api.openOffseason(); const S=api.S; if(S.off&&S.off.meet){ S.off.meet.done=1; api.render() } /* past the three meetings, as the skip does */
+    api.openOffseason(); const S=api.S; if(S.off&&S.off.meet){ S.off.meet.done=1,S.off.full=1; api.render() } /* past the three meetings, as the skip does */
     const screen=global.__nodes.app.innerHTML;
     ok(/Your draft board/.test(screen)&&(screen.match(/data-bdadd=/g)||[]).length===30, `${team}: the screen shows your board and 30 prospects`);
     const C=api.draftClass(); const names=C.list.map(p=>p.n).join('|');

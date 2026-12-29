@@ -314,7 +314,7 @@ function nflRun(u,rng,healthy,elo,rec,choices){
         rep.resigned[t].push({n:p.n,p:p.p,r:p.r,sal:p.k.sal,yrs:p.k.yrs,gt:p.k.gt,tag:tagI===i?1:undefined}) }
       else if(keep){p.k=ask;rep.resigned[t].push({n:p.n,p:p.p,r:p.r,sal:ask.sal,yrs:ask.yrs})}
       else{R[i]=null;rep.released[t].push({n:p.n,p:p.p,r:p.r});
-        if(p.r>=58&&vetOK(p,33)){p.from=t;pool.push(p)} else leave(t,p,"released")}
+        if(p.r>=58&&vetOK(p,33)){p.from=t;if(ENGINE_V>=60.95)p._mv=1;pool.push(p)} else leave(t,p,"released")}
     }
     if(FN)foSnap(u,t,R);   // the contracts the season ahead starts from: a release from here on leaves dead money
     // 2. aging
@@ -431,6 +431,7 @@ function nflRun(u,rng,healthy,elo,rec,choices){
     });
   }
   pool.filter(p=>!p.signed).forEach(p=>leave(p.from,p,"unsigned"));
+  moversYear(u,pool,rep,{leap:0,floor:35});   // engine 60.95 (core 20_engine)
   NAMES.forEach(t=>u.roster[t].forEach(p=>{if(p)delete p.keep}));
 
   if(FN){ foSettle(u); foSettleEnd(u) }   // everyone released this summer leaves his dead money

@@ -13,6 +13,11 @@
    save, or a coach out of a job, whose contracts are no longer his to settle) goes straight to the page. A sport or a
    summer with no real case for a meeting goes without it. */
 const MT_K=["lose","sign","argue"];
+/* 29 December 2026: the slots are the summer's hard choices now (core 94_choices), two men at a time, and a man on his own, as below, is what a slot falls back on. A summer saved before that keeps its own three */
+function mtKeys(M){ return M&&M.v===2?HC_SLOTS:MT_K }
+const MT_ONE={stay:"lose",swap:"sign",argue:"argue"};
+function mtKind(k,c){ return c&&c.f||MT_ONE[k]||k }
+function mtHead(k,c){ k=mtKind(k,c); return MT_H[k] }
 const MT_H={lose:"The man you might lose",sign:"The man you might sign",argue:"The man your assistant disagrees about"};
 let MT_AT=0;                                             /* when this screen came up: the second half of a double tap is not an answer */
 
@@ -32,8 +37,8 @@ function mtTry(run,read){ const P=S.off.picks; S.off.picks=JSON.parse(JSON.strin
 /* ---- the clubs with contracts ---- */
 function mtStays(P,j){ return !(P.asks&&P.asks[j]!==undefined)||!!(P.resign&&P.resign[j])||(P.tag!=null&&P.tag===j) }
 /* who is left at a position next season, best first, as the plan stands */
-function mtLeft(P,i,not){ const R=U.roster[S.myTeam], sold=(P.sales||[]).map(o=>o.key), out=[];
-  R.forEach((p,j)=>{ if(!p||j===not||j%POS.length!==i||!mtStays(P,j))return;
+function mtLeft(P,i,not){ const R=U.roster[S.myTeam], swap=P.trade&&P.trade.giveName, sold=(P.sales||[]).map(o=>o.key), out=[];
+  R.forEach((p,j)=>{ if(!p||j===not||j%POS.length!==i||!mtStays(P,j)||swap&&p.n===swap)return;
     if(P.topt&&P.topt[j]===false)return; if(sold.length&&sold.indexOf(tKey(S.myTeam,p))>=0)return; out.push(p) });
   return out.sort((a,b)=>b.r-a.r) }
 function mtNeed(i){ return LEAGUE.id==="epl"&&typeof scDeepRoster==="function"&&scDeepRoster(U.roster[S.myTeam])?SC30_NREF[i]:1 }
@@ -122,7 +127,7 @@ function mtRecruit(P){ const B=rbPool(S.off.move||S.myTeam,P), W=Math.max.apply(
   return C[0]?{m:"recruit",key:C[0].key,n:C[0].n}:null }
 
 /* ---- what can be said to each of them, from the summer as it stands now ---- */
-function mtChoices(k,c){ const P=S.off.picks;
+function mtChoices(k,c){ if(c&&c.duo)return hcChoices(c); k=mtKind(k,c); const P=S.off.picks;
   if(!mtCollege()&&c.m!=="recruit"){
     if(k!=="sign"){ const p=U.roster[S.myTeam][c.i]; if(!p||p.n!==c.n||!P.asks||!P.asks[c.i])return null; return mtContract(P,c.i,k==="lose") }
     if(c.m==="bid"){ const x=tMarket(U,S.myTeam,nflHumans()).find(y=>y.key===c.key), on=(P.bids||[]).indexOf(c.key)>=0; if(!x)return null;
@@ -147,18 +152,24 @@ function mtChoices(k,c){ const P=S.off.picks;
   return out.concat([{id:"no",l:"Don't bid",s:"no offer",on:!lv,d:"The money stays free for someone else.",run:Q=>mtSetOffer(Q,c.key,0)}]) }
 
 /* ---- going through them ---- */
-function mtCast(k){ try{ const M=S.off.meet, P=S.off.picks, B=mtCollege()?MT_COL:!P.asks?null:MT_PRO, not=M.cast.lose?M.cast.lose.n:null;
-    if(!B)return null; const other=M.cast.sign?M.cast.sign.n:null;
+function mtCast(k){ try{ const M=S.off.meet, P=S.off.picks, B=mtCollege()?MT_COL:!P.asks?null:MT_PRO; if(!B)return null;
+    if(M.v===2){ const used=hcUsed(), D=mtCollege()?HC_COL:HC_PRO, n=HC_SLOTS.filter(q=>q!==k&&M.cast[q]).length; if(n>=HC_MAX)return null;
+      const d=D[k]&&D[k](P,used); if(d&&hcChoices(d))return d; const f=MT_ONE[k]; if(!f||k==="argue"&&n>=HC_MAX-1)return null;
+      const c=B[f](P,M.cast.stay?M.cast.stay.n:null); if(!c||used.has(c.n))return null; c.f=f; return mtChoices(f,c)?c:null }
+    const not=M.cast.lose?M.cast.lose.n:null, other=M.cast.sign?M.cast.sign.n:null;
     let c=B[k](P,not); if(c&&k==="argue"&&other&&c.n===other)c=null;
     return c&&mtChoices(k,c)?c:null }catch(e){ S.off.meet.err=k+": "+String(e&&e.message||e); return null } }
-/* the next meeting with someone to talk about, or the end */
-function mtSettle(){ const M=S.off.meet; while(M.at<MT_K.length){ const k=MT_K[M.at]; if(!M.cast[k]){ const c=mtCast(k); if(c)M.cast[k]=c } if(M.cast[k])break; M.at++ }
-  if(M.at>=MT_K.length)M.done=1; else M.n=mtCount(); MT_AT=Date.now() }
-function mtOpen(){ if(!S.off||S.off.meet||S.off.act.userOpen)return; S.off.meet={team:S.myTeam,at:0,cast:{},ans:{}}; mtSettle() }
-function mtOn(){ const o=S&&S.off, M=o&&o.meet; return !!(M&&!M.done&&!o.act.userOpen&&M.team===S.myTeam&&M.cast[MT_K[M.at]]) }
-function mtAnswer(id){ if(!mtOn())return false; const M=S.off.meet, k=MT_K[M.at], o=(mtChoices(k,M.cast[k])||[]).find(x=>x.id===id); if(!o)return false;
-  if(!o.on)o.run(S.off.picks); M.ans[k]=id; M.at++; mtSettle(); return true }
-function mtSkip(all){ if(!mtOn())return false; const M=S.off.meet; if(all)M.done=1; else { M.at++; mtSettle() } return true }
+/* the next one with someone to talk about, or the end. One already cast is kept: you have been there, and may be going back over it */
+function mtSettle(){ const M=S.off.meet, K=mtKeys(M); while(M.at<K.length){ const k=K[M.at]; if(!M.cast[k]){ const c=mtCast(k); if(c){ M.cast[k]=c; /* neither of them, as the summer opened: that answer stays open to a coach who goes back */ const N=c.duo&&(mtChoices(k,c)||[]).find(o=>o.id==="n"&&o.on); if(N&&/^(Neither|Let them both go|Bid for neither|Leave |Pay neither)/.test(N.l))c.z=1 } } if(M.cast[k]&&mtChoices(k,M.cast[k]))break; M.at++ }
+  if(M.at>=K.length)M.done=1; else M.n=mtCount(); MT_AT=Date.now() }
+function mtOpen(){ if(!S.off||S.off.meet||S.off.act.userOpen)return; S.off.meet={v:2,team:S.myTeam,at:0,cast:{},ans:{}}; mtSettle() }
+function mtOn(){ const o=S&&S.off, M=o&&o.meet; return !!(M&&!M.done&&!o.act.userOpen&&M.team===S.myTeam&&M.cast[mtKeys(M)[M.at]]) }
+function mtNext(){ const M=S.off.meet; if(M.redo){ delete M.redo; M.done=1; MT_AT=Date.now() } else { M.at++; mtSettle() } }
+function mtAnswer(id){ if(!mtOn())return false; const M=S.off.meet, k=mtKeys(M)[M.at], o=(mtChoices(k,M.cast[k])||[]).find(x=>x.id===id); if(!o)return false;
+  if(!o.on)o.run(S.off.picks); M.ans[k]=id; mtNext(); return true }
+function mtSkip(all){ if(!mtOn())return false; if(all)S.off.meet.done=1; else mtNext(); return true }
+/* back to one you have answered, from the short page */
+function mtRedo(k){ const M=S.off&&S.off.meet, i=mtKeys(M).indexOf(k); if(!M||i<0||!M.cast[k]||!mtChoices(k,M.cast[k]))return false; M.at=i; M.n=[1,1]; M.redo=1; delete M.done; MT_AT=Date.now(); return mtOn() }
 
 /* ---- the screen ---- */
 function mtSide(i){ const K=SPORT.id, p=POS[i%POS.length].p; return K==="football"?(sportOffence(i)?"oc":"dc"):K==="baseball"?(isPitcher(p)?"dc":"oc"):/^(GK|G|D|D2|CB|FB|C|PF)$/.test(p)&&!(K==="hockey"&&p==="C")?"dc":"oc" }
@@ -204,9 +215,10 @@ function mtArgue(c,M){ const my=S.myTeam, P=S.off.picks, first=esc(mtSurname(c.n
   return `<div class="mtaide">${A?`<span class="stpic mtaface" data-mtaide="${A.side}"></span>`:""}<div><span class="sayname">${A?`${esc(A.c.n)}, ${esc(SPORT.staff[A.side].long)}`:"Your staff"}</span><div class="mtsaid">&ldquo;${say}&rdquo;</div></div></div>
     <div class="mtline">${other}</div>` }
 /* how many there are: the ones behind you and the ones still to come, as the summer stands */
-function mtCount(){ const M=S.off.meet; let n=0, me=0; MT_K.forEach((k,j)=>{ const c=M.cast[k]||(j>M.at?mtCast(k):null); if(c){ n++; if(j<=M.at)me=n } }); return [me,n] }
-function mtHTML(){ const X=S.off.meet, k=MT_K[X.at], c=X.cast[k], M=mtMan(k,c), O=mtChoices(k,c), N=X.n||[1,1], ink=M.team.charAt(0)==="#"?"#888":teamColor(M.team);
-  return `<div class="mtg"><div class="dateline"><h2>The summer of ${SEA.year+1}</h2><span>${N[1]>1?`Meeting ${N[0]} of ${N[1]}`:"One meeting"}</span></div>
+function mtCount(){ const M=S.off.meet, K=mtKeys(M), was=M.cast; let n=0, me=0; M.cast=Object.assign({},was);
+  try{ K.forEach((k,j)=>{ if(!M.cast[k]&&j>M.at){ const c=mtCast(k); if(c)M.cast[k]=c } if(M.cast[k]){ n++; if(j<=M.at)me=n } }) }finally{ M.cast=was } return [me,n] }
+function mtHTML(){ const X=S.off.meet, k0=mtKeys(X)[X.at], c=X.cast[k0], N=X.n||[1,1]; if(c.duo)return hcHTML(c,N); const k=mtKind(k0,c), M=mtMan(k,c), O=mtChoices(k,c), ink=M.team.charAt(0)==="#"?"#888":teamColor(M.team);
+  return `<div class="mtg"><div class="dateline"><h2>The summer of ${SEA.year+1}</h2><span>${N[1]>1?`Choice ${N[0]} of ${N[1]}`:"One choice"}</span></div>
     <div class="bkick mtkick">${k==="argue"&&!mtAide(M.i)?"The man your staff disagree about":MT_H[k]}</div>
     <div class="mtman"><div class="mtface">${typeof faceSVG==="function"?faceSVG(M.p.n,ink,116,M.age):""}</div>
       <div class="mtwho"><div class="mtname">${plSafe(M.team,M.p.n)}${typeof natTag==="function"?natTag(M.p.n):""}</div><div class="mtpos"><span class="dpos">${esc(M.pos)}</span> ${M.tag}</div>
@@ -214,11 +226,10 @@ function mtHTML(){ const X=S.off.meet, k=MT_K[X.at], c=X.cast[k], M=mtMan(k,c), 
     ${M.lines.map(x=>`<div class="mtline mtnum">${x}</div>`).join("")}
     ${k==="argue"?mtArgue(c,M):`<div class="mtline">${mtWhy(k,c,M)}</div>`}
     <div class="mtopts">${O.map(o=>`<button class="mtopt" data-mt="${o.id}"><b>${esc(o.l)}</b><span>${esc(o.d)}</span>${o.on?'<i>as it stands</i>':""}</button>`).join("")}</div>
-    <div class="mtskips"><button class="skip" data-mtskip="1">Skip this one</button><button class="skip" data-mtskip="all">${N[0]<N[1]?"Skip them all":"To the whole summer"}</button></div>
-    <div class="fnote mtfoot">Nothing is final yet. The whole summer is on the next page, and you can change any of this there.</div></div>` }
+    ${hcFoot(N)}</div>` }
 /* on the page behind: what you settled, read off the summer as it stands, so it stays true when you change your mind */
-function mtRecapHTML(){ try{ const M=S.off&&S.off.meet; if(!M||M.team!==S.myTeam||(S.off.move&&S.off.move!==S.myTeam))return ""; const L=MT_K.filter(k=>M.ans[k]&&M.cast[k]).map(k=>{ const c=M.cast[k], o=(mtChoices(k,c)||[]).find(x=>x.on); return o?`<div class="planrow"><b>${esc(c.n)}</b> ${esc(o.s)}</div>`:"" }).join("");
-    return L?`<div class="plancard mtrecap"><div class="bkick">From your meetings</div>${L}</div>`:"" }catch(e){ return "" } }
+function mtRecapHTML(){ try{ const M=S.off&&S.off.meet; if(!M||M.team!==S.myTeam||(S.off.move&&S.off.move!==S.myTeam))return ""; const L=mtKeys(M).filter(k=>M.ans[k]&&M.cast[k]).map(k=>{ const c=M.cast[k], o=(mtChoices(k,c)||[]).find(x=>x.on); return o?`<div class="planrow">${c.duo?mtCap(esc(o.s))+".":`<b>${esc(c.n)}</b> ${esc(o.s)}`}</div>`:"" }).join("");
+    return L?`<div class="plancard mtrecap"><div class="bkick">Your choices</div>${L}</div>`:"" }catch(e){ return "" } }
 function mtBind(){ const go=f=>e=>{ if(strayTap(e)||Date.now()-MT_AT<350)return; if(!f())return; save(); render(); try{ window.scrollTo({top:0}) }catch(x){} };
   document.querySelectorAll("[data-mt]").forEach(b=>b.onclick=go(()=>mtAnswer(b.dataset.mt)));
   document.querySelectorAll("[data-mtskip]").forEach(b=>b.onclick=go(()=>mtSkip(b.dataset.mtskip==="all")));

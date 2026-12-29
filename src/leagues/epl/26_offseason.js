@@ -381,7 +381,7 @@ function nflRun(u,rng,healthy,elo,rec,choices){
       const keep=!!plan[i];
       if(keep){const was=(p.k&&p.k.sal)||0; p.k=ask;rep.resigned[t].push({n:p.n,p:p.p,r:p.r,sal:ask.sal,yrs:ask.yrs,was:was})}   // was: the old wage, so the summer's payroll line can add up (Grokbot)
       else{R[i]=null;rep.released[t].push({n:p.n,p:p.p,r:p.r,why:"expired",sal:(p.k&&p.k.sal)||0});
-        if(p.r>=58&&vetOK(p)){p.from=t;pool.push(p)} else leave(t,p,"released")}
+        if(p.r>=58&&vetOK(p)){p.from=t;if(ENGINE_V>=60.95)p._mv=1;pool.push(p)} else leave(t,p,"released")}
     }
     // 2. aging
     let devMod=(ch&&ch.phil&&PHILOSOPHY[ch.phil])?PHILOSOPHY[ch.phil].dev*0.5:0; const E26=eng26();
@@ -518,6 +518,7 @@ function nflRun(u,rng,healthy,elo,rec,choices){
     });
   }
   pool.filter(p=>!p.signed).forEach(p=>leave(p.from,p,"unsigned"));
+  moversYear(u,pool,rep,{leap:0.07,floor:20,step:12});   // engine 60.95 (core 20_engine)
   NAMES.forEach(t=>u.roster[t].forEach(p=>{if(p)delete p.keep}));
 
   // 6. fill the gaps, and put the best man at each spot

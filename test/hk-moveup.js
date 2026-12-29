@@ -23,7 +23,7 @@ let bad=0; const ok=(c,m)=>{ console.log((c?'  ok   ':'  FAIL ')+m); if(!c)bad++
   const c=await snap();
   ok(c.c2===a.c2,'after a reload he is still on line 2'); ok(c.g===a.g&&c.rec===a.rec,`after a reload the season is the same (${a.rec})`);
   // the summer on 24 men: play out the season, open the offseason screens
-  await p.evaluate(()=>{ let n=0; while(SEA.phase!=="done"&&n++<3000)simAdvance(); openOffseason(); if(S.off&&S.off.meet)S.off.meet.done=1; render() }); await p.waitForTimeout(600);
+  await p.evaluate(()=>{ let n=0; while(SEA.phase!=="done"&&n++<3000)simAdvance(); openOffseason(); if(S.off&&S.off.meet)S.off.meet.done=1,S.off.full=1; render() }); await p.waitForTimeout(600);
   /* the summer opens on the farewells now: press on through them to the contracts, as a player does */
   for(let i=0;i<40&&!await p.evaluate(()=>/\$/.test(document.body.innerText.slice(0,4000)));i++){ if(!await p.evaluate(()=>{ const b=[...document.querySelectorAll('button')].filter(e=>e.offsetHeight&&/^(next name|next|continue|on to|to the|start the|carry on|who else)/i.test(e.textContent.trim()))[0]; if(b)b.click(); else console.log([...document.querySelectorAll('button')].map(e=>e.textContent.trim()).join('|')); return !!b }))break; await p.waitForTimeout(120) }
   const off=await p.evaluate(()=>({open:!!S.off, len:U.roster[S.myTeam].length, txt:document.body.innerText.slice(0,4000)}));

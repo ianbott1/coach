@@ -29,7 +29,7 @@ for(const lg of Object.keys(F)){
   api.newDynasty(ev('NAMES[0]'),5,'T'); ev('S.watchMode="never"; S.guide=false');
   let n=0; for(;n<400;n++){ ev('simAdvance()'); if(ev('!!S.off'))break }
   if(!ev('!!S.off')){ ok('reach',false,`${lg}: never reached the offseason in 400 advances`); continue }
-  ev('if(S.off.meet)S.off.meet.done=1');   /* the summer's three meetings come first (core 94_meetings): past them, as the skip does */
+  ev('if(S.off.meet)S.off.meet.done=1,S.off.full=1');   /* the summer's three meetings come first (core 94_meetings): past them, as the skip does */
   ok('reach',true,`${lg}: the offseason after ${n+1} advances`);
   const r=ev(`(()=>{ playerSel=null;gameSel=null;tacticsOpen=false;flash=null; render();
       const h=__nodes.app?__nodes.app.innerHTML:"";

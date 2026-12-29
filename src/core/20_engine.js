@@ -249,6 +249,14 @@ function develop26(u,p,a,mu,rng,o){
   p.r=Math.round(Math.max(o.floor||35,Math.min(g>0?top:99,p.r+step)));
   if(a>=29)p.pot=Math.max(p.r,Math.min(p.pot,p.r+1));
   p.pot=Math.min(99,Math.max(p.pot,p.r)) }
+/* engine 60.95: a man who changed clubs as a free agent has his birthday and his year like everyone else. He was in the
+   pool while the clubs aged their own men, so until now he skipped both. It comes once he has signed: a club bids on
+   the man it saw last season, as it does when it keeps its own. His own dice, so nobody else's summer moves */
+function moversYear(u,pool,rep,o){ if(!pool.some(p=>p._mv))return; const rng=new RNG(((u.seed||0)^(u.year*7349)^0x5a17)>>>0);
+  pool.forEach(p=>{ if(!p._mv)return; delete p._mv; let t=null,i=-1; for(const n of NAMES){ i=u.roster[n].indexOf(p); if(i>=0){ t=n; break } } if(!t)return;
+    const was=p.r, c=u.coach[t], q=(m,s)=>m&&m[t]?stfQ(m[t],s,"teach"):0; p.age++; p.c=p.age; const a=p.age-age26(p);
+    develop26(u,p,a,ageBase26(a)+c.q*0.02+(q(u.oc,"oc")+q(u.dc,"dc"))*0.01+(a<=29?orgEdge(u,t)*0.75:0)+(o.age?o.age(a):0),rng,o);
+    p.peak=Math.max(p.peak||0,p.r); if(p.r-was>=5&&rep.grew&&rep.grew[t])rep.grew[t].push({n:p.n,p:p.p,age:p.age,from:was,to:p.r,leap:p.leap===u.year}) }) }
 /* the starters' mean and spread as a career opens (ten fresh universes each, Nov 2026). Soccer by division (the
    pyramid's levels are its own: held as one, the Premier League's spread was squeezed to 4 in twenty summers) */
 const REF26={nfl:{m:66.7,s:5.85,t:81.6}, nba:{m:59.6,s:6.16,t:74.2}, nhl:{m:59.6,s:5.97,t:73.8}, mlb:{m:59.2,s:5.57,t:73.8},

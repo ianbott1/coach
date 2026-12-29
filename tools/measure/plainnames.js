@@ -16,7 +16,7 @@ const tabs=k=>[...new Set([...html().matchAll(new RegExp('data-'+k+'="([a-z]+)"'
   const walk=w=>T.forEach(v=>{ try{ ev(`view=${JSON.stringify(v)};playerSel=null;gameSel=null;tacticsOpen=false;render()`); scan(w+' '+v); if(v==='team')tabs('m').forEach(m=>{ ev(`teamTab=${JSON.stringify(m)};render()`); scan(w+' team/'+m) }) }catch(e){ console.log('  could not draw',v,String(e.message).slice(0,80)) } });
   walk('season'); try{ ev('tacticsOpen=true;render()'); scan('season team page'); ev('tacticsOpen=false') }catch(e){}
   let g=0; while(A.SEA.phase!=='done'&&g++<3000)step(); A.render(); scan('season over'); A.openOffseason(); A.render(); scan('summer opens');
-  try{ ev("if(S.off&&S.off.meet)S.off.meet.done=1;render()"); scan('summer, farewell closed') }catch(e){}
+  try{ ev("if(S.off&&S.off.meet)S.off.meet.done=1,S.off.full=1;render()"); scan('summer, farewell closed') }catch(e){}
   for(let k=0;k<4;k++){ let on=false; try{ on=ev("typeof signingOn==='function'&&signingOn()"); if(on){ scan('signing day '+k); ev('signingPlay();render()') } }catch(e){} if(!on)break }
   try{ ev("for(let k=0;k<60&&typeof signingOn==='function'&&signingOn();k++)signingPlay();render()"); scan('summer after signing') }catch(e){}
   Object.keys(tot).forEach(w=>{ console.log('  '+w.padEnd(26),tot[w][0]+' links,',tot[w][1]+' plain') });

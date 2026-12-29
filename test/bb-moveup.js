@@ -21,7 +21,7 @@ let bad=0; const ok=(c,m)=>{ console.log((c?'  ok   ':'  FAIL ')+m); if(!c)bad++
   const c=await snap();
   ok(c.c2===a.c2,'after a reload he is still the backup'); ok(c.g===a.g&&c.rec===a.rec,`after a reload the season is the same (${a.rec})`);
   // the summer on fifteen: play out the season, open the offseason screens
-  await p.evaluate(()=>{ let n=0; while(SEA.phase!=="done"&&n++<3000)simAdvance(); openOffseason(); if(S.off&&S.off.meet)S.off.meet.done=1; render() }); await p.waitForTimeout(600);
+  await p.evaluate(()=>{ let n=0; while(SEA.phase!=="done"&&n++<3000)simAdvance(); openOffseason(); if(S.off&&S.off.meet)S.off.meet.done=1,S.off.full=1; render() }); await p.waitForTimeout(600);
   const off=await p.evaluate(()=>({open:!!S.off, len:U.roster[S.myTeam].length, txt:document.body.innerText.slice(0,4000)}));
   ok(off.open&&off.len===15,'the summer screens open on fifteen');
   await p.evaluate(()=>{ for(let c=0;c<8&&S.off;c++){ if(S.off.act&&S.off.act.userOpen&&S.off.move===null)S.off.move=S.myTeam; commitOffseason() } render() }); await p.waitForTimeout(400);

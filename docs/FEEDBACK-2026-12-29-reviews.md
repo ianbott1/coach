@@ -22,6 +22,7 @@ Muse: one season in each game, 7.5 to 8. Instinct: one season in each, 7.6 to 8.
 - [x] Instinct, college football: signing day's "long list of near-identical lines". The men worth a word keep their rows; the rest are one line a position.
 - [x] Instinct, pro football: five times no at the deadline "ended the day with a list and nothing more". It ends with where you stand, the best man they asked about, and the next of those clubs you play.
 - [x] Instinct, pro basketball: "who takes the last shot". Off, with four more endings like it.
+- [x] Instinct, all seven: the summer is a long page, already filled in, that people accept without reading. It is three or four choices between two men now, you can't have both, then a short page; every detail is one press away. On, and no result moves (pro football at 390px: 14,120px and 199 buttons to 1,172 and 8).
 
 ## Built on the Mac, and seen on its graphics chip (not live)
 - [x] Celebrating players stand stiffly; shorts look boxy (soccer, pro basketball close-ups). Better, not finished: a soccer scorer still runs through most of his celebration, and the grins are small.

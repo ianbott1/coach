@@ -55,7 +55,7 @@ function memPass(club,L,by,w){ try{ if(!club||!L||!memReady())return; const R=SE
 
 /* ---- the summer: what you decided, kept until the new season shows how it ended ---- */
 function memSummer(){ try{ if(!memReady())return; const M=S.mem, o=S.off, P=o.picks, my=S.myTeam, R=U.roster[my]||[], out=[], met={}, X=o.meet&&o.meet.team===my?o.meet:null, moved=!!(o.move&&o.move!==my);
-  if(X)MT_K.forEach(k=>{ if(X.ans[k]&&X.cast[k])met[X.cast[k].n]=X.ans[k] });
+  if(X)mtKeys(X).forEach(k=>{ const c=X.cast[k]; if(X.ans[k]&&c&&c.duo!=="now")(c.duo?[c.a.n,c.b.n]:[c.n]).forEach(n=>met[n]=X.ans[k]) });
   const put=(p,i,how,x)=>{ const w=memWho(p,i); if(R.filter(q=>q&&q.n===p.n).length>1||out.some(q=>memSame(q,w)))return; const known=M.men.some(m=>memSame(m,w)), m=met[p.n]!==undefined;
     if(m||known||(i>=0&&i<POS.length&&/^(let|sold|tag|swap)$/.test(how)))out.push(Object.assign(w,{how:how,met:m?1:0},x||{})) };
   if(!moved){
@@ -64,16 +64,18 @@ function memSummer(){ try{ if(!memReady())return; const M=S.mem, o=S.off, P=o.pi
     if(mtCollege()){ const L=mtMinds(P); L.minds.forEach(m=>put(m.pl,m.i,L.keep[L.key(m)]?"paid":"unpaid")) }
     else Object.keys(P.asks||{}).map(Number).forEach(i=>{ if(R[i])put(R[i],i,P.tag===i?"tag":P.resign&&P.resign[i]?"deal":"let") });
     /* the man you went after: where he was before */
-    const c=X&&X.cast.sign, came=(n,w)=>{ const from=NAMES.filter(t=>(SEA.roster[t]||[]).some(p=>p&&p.n===n)); if(from.length>1||from[0]===my)return; const F=from[0]&&SEA.roster[from[0]], i=F?F.findIndex(p=>p&&p.n===n):-1;
+    const Q9=X?mtKeys(X).find(k=>X.cast[k]&&!X.cast[k].duo&&mtKind(k,X.cast[k])==="sign"):null, c=Q9&&X.cast[Q9], H9=X?hcOuts(X):[], came=(n,w)=>{ const from=NAMES.filter(t=>(SEA.roster[t]||[]).some(p=>p&&p.n===n)); if(from.length>1||from[0]===my)return; const F=from[0]&&SEA.roster[from[0]], i=F?F.findIndex(p=>p&&p.n===n):-1;
       out.push(Object.assign(i>=0?memWho(F[i],i):{n:n,p:"",b:null},{how:"came",w:w,o:from[0]||""})) };
-    if(c&&X.ans.sign&&X.ans.sign!=="no")came(c.n,c.m==="bid"?"bid":c.m==="recruit"?"board":"");
-    if((P.bids||[]).length&&typeof tMarket==="function"){ const K=tMarket(U,my,nflHumans()); P.bids.forEach(k=>{ const x=K.find(q=>q.key===k); if(x&&!(c&&c.n===x.n))came(x.n,"bid") }) } }
+    H9.filter(h=>h.yes).forEach(h=>came(h.n,h.m==="bid"?"bid":h.m==="recruit"?"board":""));
+    if(c&&X.ans[Q9]&&X.ans[Q9]!=="no")came(c.n,c.m==="bid"?"bid":c.m==="recruit"?"board":"");
+    if((P.bids||[]).length&&typeof tMarket==="function"){ const K=tMarket(U,my,nflHumans()); P.bids.forEach(k=>{ const x=K.find(q=>q.key===k); if(x&&!(c&&c.n===x.n)&&!H9.some(h=>h.n===x.n))came(x.n,"bid") }) } }
   /* the man you might have signed and left alone, in your meetings or on portal night, if you did not change your mind before the end */
   if(!moved){ const pass=(n,from,w)=>{ const R9=SEA.roster[from], j=R9?R9.findIndex(p=>p&&p.n===n):-1; if(from===my||j<0||memOn(from,memWho(R9[j],j))<0||out.some(q=>q.n===n))return; out.push(Object.assign(memWho(R9[j],j),{how:"pass",w:w,o:from})) };
-    try{ const c=X&&X.ans.sign==="no"&&X.cast.sign;
+    try{ const Q8=X?mtKeys(X).find(k=>X.cast[k]&&!X.cast[k].duo&&mtKind(k,X.cast[k])==="sign"):null, one=Q8&&X.ans[Q8]==="no"&&X.cast[Q8];
+      (one?[one]:[]).concat(X?hcOuts(X).filter(h=>!h.yes):[]).forEach(c=>{
       if(c&&c.m==="fa"&&(P.targets||[]).indexOf(c.key)<0){ const f=nflFreeAgentPreview(U,my).find(x=>x.key===c.key); if(f)pass(c.n,f.team,"fa") }
       if(c&&c.m==="bid"&&(P.bids||[]).indexOf(c.key)<0){ const f=tMarket(U,my,nflHumans()).find(x=>x.key===c.key); if(f)pass(c.n,f.team,"bid") }
-      if(c&&c.m==="portal"&&!mtOffer(P,c.key)){ const f=mtMinds(P).ents[c.key]; if(f)pass(c.n,f.from,"portal") }
+      if(c&&c.m==="portal"&&!mtOffer(P,c.key)){ const f=mtMinds(P).ents[c.key]; if(f)pass(c.n,f.from,"portal") } })
       if(o.pnt&&o.pnt.log)o.pnt.log.filter(r=>r.no&&!r.call).sort((a,b)=>b.r-a.r).slice(0,1).forEach(r=>pass(r.n,r.from,"walk")) }catch(e){ memSummer.err=String(e&&e.stack||e) } }
   M.men.forEach(m=>{ if(m.club===my&&memOn(my,m)>=0&&!out.some(q=>memSame(q,m)))out.push({n:m.n,p:m.p,b:m.b,how:"stay"}) });
   M.sum={y:SEA.year,club:my,men:out} }catch(e){} }
@@ -243,7 +245,9 @@ function memNextMan(opp){ try{ const L=memNow(["pre"],opp); return L?L.n:"" }cat
 function memPost(opp){ try{ const L=memNow(["post"],opp); return L?memBox(L,`${plSafe(L.team,L.n)} ${esc(L.t)}${L.team===S.myTeam?"":`, for ${esc(L.team)}`}.`):"" }catch(e){ return "" } }
 /* in the summer's meetings: one man brings something up, the first of them who has something to bring */
 function memMeet(k,p,i){ try{ const M=memRead(), X=S.off&&S.off.meet; if(!M||!X)return ""; const f=n=>M.men.find(m=>m.n===n&&m.club===S.myTeam&&memOn(S.myTeam,m)>=0&&m.ev.some(e=>MEM_MEET[e.k]));
-  const first=MT_K.find(q=>X.cast[q]&&q!=="sign"&&X.cast[q].m!=="bid"&&X.cast[q].m!=="recruit"&&f(X.cast[q].n)); if(first!==k)return ""; const m=f(p.n); if(!m)return "";
+  /* one man's words a summer: the first of your own men in the choices who has something to say */
+  const mine=q=>{ const c=X.cast[q]; if(!c)return []; if(c.duo)return [c.a,c.b].filter(r=>r.k==="own"||r.k==="mind").map(r=>r.n); return mtKind(q,c)!=="sign"&&c.m!=="bid"&&c.m!=="recruit"?[c.n]:[] };
+  const K=mtKeys(X), first=K.find(q=>mine(q).some(f)); if(!first||(first!==k&&mtKind(first,X.cast[first])!==k)||mine(first).find(f)!==p.n)return ""; const m=f(p.n); if(!m)return "";
   const own=m.ev.filter(e=>e.k==="word"&&e.w==="contract"&&e.y===SEA.year)[0], e=own||m.ev.filter(x=>MEM_MEET[x.k]).sort((a,b)=>(MEM_W[b.k]-0.5*(SEA.year-b.y))-(MEM_W[a.k]-0.5*(SEA.year-a.y)))[0]; return `<span class="memq">&ldquo;${esc(memSay("meet",m,e))}&rdquo;</span>` }catch(e){ return "" } }
 /* a man who comes to you with something on his mind may have something else on it: the promise that came to nothing, the club you would not let him go to. The first of these he has not brought up already */
 const MEM_TALK={

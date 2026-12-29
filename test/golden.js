@@ -119,9 +119,10 @@ function career(file, team, seed, seasons) {
     screens.push(...views(api));
     api.openOffseason();
     for (let k = 0; k < 60 && api.signingOn && api.signingOn(); k++) { grab(); api.signingPlay(); api.render(); }   // round 174: a farewell lies over it; carry on, as a player would
-    for (let n = 0; n < 4 && api.meetOn(); n++) { grab(); api.meetSkip(); api.render(); }   // the summer's three meetings, one by one, then the long page as before (27 December 2026)
-    grab();          // the offseason screen itself
+    for (let n = 0; n < 5 && api.meetOn(); n++) { grab(); api.meetSkip(); api.render(); }   // the summer's hard choices, one by one
+    grab();          // the short page after them
     const S = api.S;
+    if (S.off && S.off.brief) { S.off.full = 1; api.render(); grab(); delete S.off.full; }   // and every detail of the summer, the long page as before (29 December 2026)
     if (S.off && S.off.act.userOpen && S.off.move === null)
       S.off.move = (S.off.jobs[0] && S.off.jobs[0].team) || S.myTeam;
     if (process.env.OOPCHECK) {

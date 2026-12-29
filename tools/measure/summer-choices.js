@@ -1,0 +1,16 @@
+/* What the summer's hard choices are made of (core 94_choices): for each game, clubs and summers, which choices came up, how long opening took, and what stood when they came.
+     DIST=dist node tools/measure/summer-choices.js [lg ...]     SUMMERS=3  SHOW=1 prints every one in words */
+const path=require('path'),{load}=require('../../test/harness.js'), DIST=path.resolve(process.env.DIST||'dist');
+const TEAMS=+(process.env.TEAMS||3), G={nfl:['football-coach-pro.html','Kansas City','Tennessee','Dallas'],cfb:['football-coach.html','Alabama','Rice','Iowa'],nba:['basketball-coach-pro.html','Boston','Denver','Charlotte'],ncaab:['basketball-coach.html','Duke','Rice','Gonzaga'],
+  nhl:['hockey-coach-pro.html','Boston','Toronto','Anaheim'],epl:['soccer-coach.html','Arsenal','Wrexham','Leeds United'],mlb:['baseball-coach-pro.html','Seattle','Colorado','Boston']};
+const EX=['S','SEA','U','slot','flash','LEAGUE','newDynasty','simAdvance','commitOffseason','signingClose','mtOn','mtHTML','mtAnswer','mtChoices','mtKeys','mtOpen','hcBriefHTML','hcMan','hcWhy'];
+const strip=s=>String(s).replace(/<[^>]+>/g,' ').replace(/&middot;/g,'·').replace(/&ldquo;|&rdquo;/g,'"').replace(/\s+/g,' ').trim();
+for(const lg of process.argv.slice(2).length?process.argv.slice(2):Object.keys(G)){ const T={}, stand={}, n={}; let sum=0,err=0,ms=0,slow=0;
+  for(const team of G[lg].slice(1,1+TEAMS)){ let A; try{ A=load({file:path.join(DIST,G[lg][0]),expose:EX,settable:['S','slot','flash'],keepNodes:true}); A.newDynasty(team,5,'T') }catch(e){ console.log(lg,team,e.message); continue } A.S.watchMode='never'; A.S.guide=false;
+    for(let y=0;y<+(process.env.SUMMERS||3);y++){ let g=0; while(!A.S.off&&g++<900)A.simAdvance(); if(!A.S.off)break; if(A.S.off.act.userOpen){ A.S.off.move=(A.S.off.jobs[0]&&A.S.off.jobs[0].team)||A.S.off.jobs[0]||'retire'; if(A.S.off.move==='retire')break; A.commitOffseason(); A.signingClose&&A.signingClose(); continue }
+      sum++; delete A.S.off.meet; const t=Date.now(); A.mtOpen(); ms+=Date.now()-t; slow=Math.max(slow,Date.now()-t); let k=0, seen=0; const M=A.S.off.meet;
+      while(A.mtOn()&&k++<8){ const s=A.mtKeys(M)[M.at], c=M.cast[s], O=A.mtChoices(s,c), id=s+'/'+(c.duo||'one'); T[id]=(T[id]||0)+1; seen++; const on=O.filter(o=>o.on); stand[(c.duo||'one')+':'+on.map(o=>o.id).join('+')]=(stand[(c.duo||'one')+':'+on.map(o=>o.id).join('+')]||0)+1;
+        if(process.env.SHOW)console.log(`\n[${lg} ${team} ${A.SEA.year} ${id}]\n `+strip(A.mtHTML())); else A.mtHTML(); if(M.err){ err++; console.log('ERR',lg,team,M.err); delete M.err }
+        const pick=O[(k+y)%2]; A.mtAnswer(pick.id); const now=(A.mtChoices(s,c)||[]).filter(o=>o.on).map(o=>o.id).join('+'); if(now!==pick.id)console.log(`  ${lg} ${team} ${id}: answered ${pick.id}, stands ${now}`) }
+      n[seen]=(n[seen]||0)+1; const b=A.LEAGUE.ui.offseasonBlock(); if(b)console.log(`  ${lg} ${team} blocked: ${b}`); if(process.env.SHOW)console.log('\nPAGE '+strip(A.hcBriefHTML())); if(b)break; A.commitOffseason(); A.signingClose&&A.signingClose() } }
+  console.log(`\n${lg}: ${sum} summers, choices a summer ${JSON.stringify(n)}, ${JSON.stringify(T)}\n   standing ${JSON.stringify(stand)}  opening ${Math.round(ms/Math.max(1,sum))} ms, worst ${slow}  errors ${err}`) }
