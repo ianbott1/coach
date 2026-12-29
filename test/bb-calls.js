@@ -3,7 +3,7 @@
 const fs=require('fs');
 const core=fs.readFileSync('src/core/20_engine.js','utf8');
 const rngSrc=core.slice(core.indexOf('function mulberry32'),core.indexOf('\n}\n',core.indexOf('class RNG'))+3);
-const G=new Function(rngSrc+fs.readFileSync('src/basketball/50_game.js','utf8')+'\nreturn {RNG,makeLiveGame};')();
+const G=new Function(rngSrc+fs.readFileSync('src/basketball/50_game.js','utf8')+'\n'+fs.readFileSync('src/basketball/54_lastshot.js','utf8')+'\nreturn {RNG,makeLiveGame};')();
 const N=+(process.argv[2]||4000), gaps=[-150,0,150];
 function play(seed,gap,kind,ans){
   const e=G.makeLiveGame(new G.RNG(seed),1500+gap,1500,'balanced','balanced',true);

@@ -34,7 +34,7 @@ Your own ratings as a manager (32). Swaps with the bench (16). Challenges (44), 
 
 - [x] I1. The page never beats the picture: college football's top card had the field goal's 3 points while the picture said 0-0 and "field goal try" (Boise State at Oregon, Q1). Card, win chance and play list wait for the kick. DONE: the picture was drawn before the page let the score go, so it was a frame behind, seconds on a slow machine; `test/page-behind.js`
 - [x] I2. Soccer: a 91st-minute league goal is called an "Extra-time winner"
-- [ ] I3. Set pieces and grounds: a defender on top of the corner taker (9.15 m); spare goal frames behind soccer's far boards; pro football's boards over each other by the end zone; hockey's net reads as a flat white ladder
+- [~] I3. Set pieces and grounds: a defender on top of the corner taker (9.15 m); spare goal frames behind soccer's far boards; pro football's boards over each other by the end zone; hockey's net reads as a flat white ladder **the corner taker's 9.15 m and the dugouts that looked like spare goals DONE; football's boards and hockey's net open**
 - [x] I4. The farewell screen says "The home crowd stood for him" over "1 man signed. They are on the roster"
 - [ ] I5. General managers, summer meetings and the staff room use the same sentences in every sport ("you said no" word for word in three)
 - [x] I6. Pro football's punt: one even file, no gunners, no protector **DONE with 45.**
@@ -44,10 +44,10 @@ Your own ratings as a manager (32). Swaps with the bench (16). Challenges (44), 
 - [ ] I10. College football: the kickoff is mostly crowd; the draw has the backfield off the bottom edge
 - [x] I11. Touchdown close-up: the scorer is alone; two or three teammates, then the beaten defender **DONE: three or four team-mates already reach him about a second after the still was taken; seen in both footballs.**
 - [x] I12. Draft night: the training-focus grid sits over the draft **DONE: folded, 770 pixels to 55, what is chosen on its face.**
-- [ ] I13. Basketball, both: eight in one clump on the bring-up, the referee walking into them, nine or ten in the lane, nobody in the corners; the tip with ten men on the center circle
-- [ ] I14. College basketball: one-and-one, possession arrow, a bench that stands
-- [ ] I15. Hockey: five knotted round the puck; the ice never marks; the puck and the tags small
-- [ ] I16. Soccer: camera lower and tighter; 12 in and 12 out in the first summer
+- [x] I13. Basketball, both: eight in one clump on the bring-up, the referee walking into them, nine or ten in the lane, nobody in the corners; the tip with ten men on the center circle **DONE: lanes on the way up, referees clear; the half court measured inside real games**
+- [~] I14. College basketball: one-and-one, possession arrow, a bench that stands **the one-and-one DONE (60.95, off); possession arrow and standing bench open**
+- [~] I15. Hockey: five knotted round the puck; the ice never marks; the puck and the tags small **the ice marks DONE; the puck and tags open**
+- [x] I16. Soccer: camera lower and tighter; 12 in and 12 out in the first summer **DONE: the camera, and the summer plan judges a man against his own club (60.95, off)**
 - [x] I17. Call of the night: "a 82-70 win"; the replay should show what the call did **DONE: basketball shows the next shot by the side the call was about and says what came of it; a/an fixed earlier.**
 - [x] I18. Baseball: the pitcher walks into the camera while the pitch chart is up; "ATLANTA" breaks into specks close up; fielders are dots **DONE: the button trim stops for the lettering and the pitch chart stays on the picture; the close-up is a zoom, no pitcher comes within 7 m of the camera.**
 - [x] I19. Season reel: say so when there is nothing to show **DONE: a line at the end of the season when there is nothing to show.**
@@ -180,7 +180,7 @@ Your own ratings as a manager (32). Swaps with the bench (16). Challenges (44), 
 ## Seen while filming the trailer, 28 December (to fix in the games)
 - [ ] Hockey: a man joining a goal celebration goes from a crouch to upright with his arm up in one frame.
 - [ ] Football: a lineman changes stance in one frame about 0.2 s after a pass is batted down.
-- [ ] Soccer: the celebration camera jolts sideways as the team-mates arrive.
+- [x] (29 December, `after-184`) Soccer: the celebration camera jolts sideways as the team-mates arrive.
 - [ ] College basketball: the shooter camera whips round at the release and a head fills the picture.
 
 ## Ian on the trailer's second cut, 28 December ("mostly good", ten flaws)

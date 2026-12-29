@@ -15,7 +15,7 @@
 const fs=require('fs'),path=require('path');
 const core=fs.readFileSync(path.join(__dirname,'..','src','core','20_engine.js'),'utf8');
 const rngSrc=core.slice(core.indexOf('function mulberry32'),core.indexOf('\n}\n',core.indexOf('class RNG'))+3);
-const eng=fs.readFileSync(path.join(__dirname,'..','src','hockey','50_game.js'),'utf8');
+const eng=fs.readFileSync(path.join(__dirname,'..','src','hockey','50_game.js'),'utf8')+'\n'+fs.readFileSync(path.join(__dirname,'..','src','hockey','56_lastminute.js'),'utf8');
 const G=new Function(rngSrc+'function blankTeamLine(){return {sog:0,pp:0,ppg:0,pim:0}}\nfunction planAmpV(){return ENGINE_V>=17}\nconst LEAGUE={tuning:{}};\n'+eng+
   ';return {RNG,playGame,makeLiveGame,HK,HK_GD,SEGS,setV(v){ENGINE_V=v}};')();
 const N=+(process.argv[2]||8000);

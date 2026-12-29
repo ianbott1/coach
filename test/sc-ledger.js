@@ -85,7 +85,8 @@ function check(G){ const c=G.c, g={home:c.home,away:c.away,drives:c.drives}; N.g
       if(typeof sh==="string"&&sh.length>0)
         ok(!/shots|on target|corners|fouls|offsides/i.test(sh),'shown once: not in the strip too',`${tag}: the strip drew ${sh.replace(/<[^>]+>/g," ").replace(/\s+/g," ").slice(0,120)}`) }
     const so=G.strip&&G.strip.o[sd==='home'?0:1]; ok(!!so&&so.sh===B.sh&&so.sot===B.sot,'strip vs box',`${tag}: the strip ${so?so.sh+' shots '+so.sot+' on target':'none'}; box ${B.sh}, ${B.sot}`)
-    const ms=outf.reduce((t,o)=>t+o.line.shots,0); ok(ms===B.sh,'men vs team box',`${tag}: the men's shots ${ms}, the team box ${B.sh}`);
+    /* 60.95: a goalkeeper who went up for the last corner can have the header, and his line is a keeper's */
+    const up=c.drives.reduce((n,d)=>n+(d.ev||[]).filter(e=>e.lc==='a'&&e.side===sd&&e.un==='GK').length,0); N.gkUp=(N.gkUp||0)+up; const ms=up+outf.reduce((t,o)=>t+o.line.shots,0); ok(ms===B.sh,'men vs team box',`${tag}: the men's shots ${ms}, the team box ${B.sh}`);
     // a man sent off
     const D=c.drives, reds=[]; D.forEach(d=>(d.ev||[]).forEach(e=>{ if(e.k==='red'&&e.side===sd&&e.j!=null)reds.push(e) }));
     reds.forEach(e=>{ N.reds++; const j=e.j, p=c.R[j], nm=p&&p.n;

@@ -48,7 +48,7 @@ for(const [file,team,lg] of CASES){
   for(let k=1;k<=Gs.men.length;k++){
     A.signingAdvance(false);
     if(Gs.at!==k){ okPace=false; bad.push(`${lg}: press ${k} left at=${Gs.at}`); break }
-    const rows=(A.signingHTML().match(/class="sgrow/g)||[]).length;
+    const H=A.signingHTML(), rows=(H.match(/class="sgrow(?! sggrp)/g)||[]).length+(H.match(/class="sgr"/g)||[]).length;   /* the last press gathers the quiet ones in a line a position */
     if(rows!==k){ okPace=false; bad.push(`${lg}: ${k} revealed but ${rows} rows drawn`); break }
   }
   if(okPace)G.paced++;

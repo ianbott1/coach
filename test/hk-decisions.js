@@ -3,7 +3,7 @@
 const fs=require('fs'),path=require('path');
 const core=fs.readFileSync(path.join(__dirname,'..','src','core','20_engine.js'),'utf8');
 const rngSrc=core.slice(core.indexOf('function mulberry32'),core.indexOf('\n}\n',core.indexOf('class RNG'))+3);
-const eng=fs.readFileSync(path.join(__dirname,'..','src','hockey','50_game.js'),'utf8');
+const eng=fs.readFileSync(path.join(__dirname,'..','src','hockey','50_game.js'),'utf8')+'\n'+fs.readFileSync(path.join(__dirname,'..','src','hockey','56_lastminute.js'),'utf8');
 /* The sandbox below is hockey's engine file ALONE, so anything it has since come to need from elsewhere in
    src/ is undefined and the tool dies on the first game. That is how both of these tools bit-rotted: R_SLOPE
    moved into hockey/10_players.js and planAmpV into core/93_attrs.js, and neither file is loaded here. Pull the

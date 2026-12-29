@@ -4,7 +4,7 @@
 const fs=require('fs'),path=require('path');
 const core=fs.readFileSync(path.join(__dirname,'..','src','core','20_engine.js'),'utf8');
 const rngSrc=core.slice(core.indexOf('function mulberry32'),core.indexOf('\n}\n',core.indexOf('class RNG'))+3);
-const eng=fs.readFileSync(path.join(__dirname,'..','src','soccer','50_game.js'),'utf8');
+const eng=fs.readFileSync(path.join(__dirname,'..','src','soccer','50_game.js'),'utf8')+'\n'+fs.readFileSync(path.join(__dirname,'..','src','soccer','56_lastcorner.js'),'utf8');
 const over=process.env.SC?JSON.parse(process.env.SC):{};
 const G=new Function('OVER',rngSrc+'function blankTeamLine(){return {sog:0,pp:0,ppg:0,pim:0}}\nconst LEAGUE={tuning:{sc:OVER}};\n'+eng+';return {RNG,playGame};')(over);
 const N=+(process.argv[2]||20000), SD=+(process.env.SD||60), HFA=+(process.env.HFA||30);

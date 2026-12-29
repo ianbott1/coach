@@ -132,10 +132,20 @@ function dlHere(d){ const s=dlSeat(d,true), q=dlGets(d)[0], L=[]; if(q&&s)L.push
   return L.join(" ") }
 const DL_A={take:"You took it.",no:"You said no.",up:"He hung up.",left:"You put the phone down.",gone:"The deal fell through."};
 function dlLogHTML(X){ return X.log.map(e=>`<div class="planrow"><b>${esc(e.t)}</b> rang about ${esc(e.n)}. ${e.a==="take"?`You took it: ${e.q.map(esc).join(", ")||"a first-round pick"}${e.pk&&e.q.length?` ${e.pk==="mine"?"for him and your":"and their"} first-round pick`:""}${e.pk==="mine"?"":" for him"}.`:DL_A[e.a]}</div>`).join("") }
+/* how it leaves you: the last word on the day, and the club you will see again (Instinct, 29 December: five times no, and it "ended the day with a list and nothing more") */
+function dlLeaves(X){ const my=S.myTeam, L=X.log, took=L.filter(e=>e.a==="take"), said=L.filter(e=>e.a!=="take"&&e.a!=="gone"), nm=[...new Set(said.map(e=>e.n))], out=[], rec=recStr(my), kind=clubWord();
+  if(!L.length)return ""; const R=SEA.roster[my], star=nm.map(n=>R.find(p=>p&&p.n===n)).filter(Boolean).sort((a,b)=>b.r-a.r)[0];
+  if(took.length)out.push(`${took.length===1?`${esc(took[0].n)} has gone`:`${nOf(took.length,"man","men")} have gone`}, and you are ${rec} with a different ${kind}.`);
+  else out.push(`You are ${rec}, and this is the ${kind} you finish with.`);
+  if(star)out.push(`${nm.length===1?plSafe(my,star.n):`${plSafe(my,star.n)} was the best of the ${nOf(nm.length,"man","men")} they asked about. He`} stays.`);
+  /* the next of them you play, and the man you could have had */
+  const g=SEA.sched.filter(x=>x.week>=SEA.step&&!x.cup&&(x.home===my||x.away===my)&&said.some(e=>e.t===(x.home===my?x.away:x.home))).sort((a,b)=>a.week-b.week)[0];
+  if(g){ const t=g.home===my?g.away:g.home, e=said.find(x=>x.t===t), q=(e.q||[]).map(n=>SEA.roster[t].find(p=>p&&p.n===n)).filter(Boolean).sort((a,b)=>b.r-a.r)[0]; if(q)out.push(`${plSafe(t,q.n)}, who could have been yours, is still with ${esc(t)}. You play them ${g.week===SEA.step?"next":dlWhen(g.week)}.`) }
+  return `<div class="mtline dlend">${out.join(" ")}</div>` }
 function dlHTML(){ const X=dlRead(), said=DL_SAID?`<div class="dlsaid">${DL_SAID}</div>`:"";
   const head=k=>`<div class="mtg dlg"><div class="dateline"><h2>Deadline day</h2><span>${k}</span></div>${dlTop(X)}${said}`;
   if(X.done){ const w=X.why==="max"?`That is ${TD_MAX} ${LEAGUE.trade.window?"deals":"trades"} this season, the most a ${clubWord()} makes.`:X.why==="stop"?"You put the phone down for the day.":"The phone has stopped ringing.";
-    return head("The end of the day")+`<div class="mtline">${w}</div>${X.log.length?`<div class="plancard dllog"><div class="bkick">Your calls</div>${dlLogHTML(X)}</div>`:""}
+    return head("The end of the day")+`<div class="mtline">${w}</div>${dlLeaves(X)}${X.log.length?`<div class="plancard dllog"><div class="bkick">Your calls</div>${dlLogHTML(X)}</div>`:""}
       <div class="fnote">${X.why==="max"?"":"Your Trades tab is open until you play. "}What the rest of the league did comes in after that.</div><div class="mtskips"><button class="advance" data-dlhold="1">Back to your week</button></div></div>` }
   const c=X.cur, d=dlMake(c); if(!d)return ""; const q=dlGets(d);
   return head(`Call ${X.u+1}`)+`<div class="bkick mtkick">${dlPoss(c.t)} ${LEAGUE.trade.window?"sporting director":"general manager"}</div>

@@ -2,7 +2,7 @@
 const fs=require('fs');
 const core=fs.readFileSync('src/core/20_engine.js','utf8');
 const rngSrc=core.slice(core.indexOf('function mulberry32'),core.indexOf('\n}\n',core.indexOf('class RNG'))+3);
-const G=new Function(rngSrc+fs.readFileSync('src/basketball/50_game.js','utf8')+'\nreturn {RNG,playGame,AGGR};')();
+const G=new Function(rngSrc+fs.readFileSync('src/basketball/50_game.js','utf8')+'\n'+fs.readFileSync('src/basketball/54_lastshot.js','utf8')+'\nreturn {RNG,playGame,AGGR};')();
 if(process.env.AG){const o=JSON.parse(process.env.AG);Object.keys(o).forEach(k=>Object.assign(G.AGGR[k],o[k]))}
 const gaps=[-250,-125,0,125,250], N=+(process.env.N||6000);
 console.log('your win % by plan (neutral court, opponent balanced); columns = your rating minus theirs');

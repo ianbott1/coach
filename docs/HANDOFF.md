@@ -15,7 +15,7 @@ Ian's 91 notes of 27 December and the two tester reports, item by item in `docs/
 Built, tested and OFF until Ian says yes: the new football linemen (60.7) and coach's challenges (60.8, which needs the linemen).
 
 ## Waiting on Ian
-1. What goes on in the round after this one. Built, tested and OFF: the new football linemen (60.7), challenges (60.8, and the sideline catch, 60.9), press conferences, manager ratings, assistants leaving for head jobs and the missed tackle's man (60.95). `ENGINE_NOW=60.95` turns on all of these and nothing else. 61 to 63 (two summer plans and the soccer, football and tactics pieces) stay off. Recommended: 60.95.
+1. What goes on in the round after this one. Built, tested and OFF: the new football linemen (60.7), challenges (60.8, and the sideline catch, 60.9), press conferences, manager ratings, assistants leaving for head jobs the missed tackle's man, penalties in both footballs, the five late-game endings, the EFL Trophy, the NIT, baseball's errors, the college bonus and hockey's dark nights (all 60.95). `ENGINE_NOW=60.95` turns on all of these and nothing else. 61 to 63 (two summer plans and the soccer, football and tactics pieces) stay off. Recommended: 60.95.
 2. Not urgent, not asked yet: a post crediting SkillCorner for the movement data; Blender (255 MB) for better models.
 
 Re-recording goldens needs his yes each time. So does any data under a non-commercial licence (OpenBiomechanics, MLSE SPL-Open-Data) and any engine above 60.5.
@@ -35,21 +35,23 @@ Built in the cloud and seen only drawn in software, or not at all. Nothing here 
 - The highlights desk, the form board, and the half's best plays before the half-time show.
 - Cheerleaders: sideline and baselines, the look at them after a pro touchdown, basketball timeouts, and the pro half-time routine.
 - A missed tackle at 60.95: the man who dives is the man blamed.
+- Soccer's lower camera, corners and dugouts; basketball's lanes up the floor; the marks on hockey's ice.
+- The referee's three new signals (delay, face mask, throwing the cap for a man out of bounds), the goalkeeper up at the last corner (60.95), hockey's last minute (60.95).
 - The 3D faces on press cards, bench cards and the Hall's pages.
 - Pearl and the Bears, 8% smaller.
 - Tests that need the chip: `test/show.js`, `test/fb-dive.js`, `test/three-d-cast.js`.
-- Voices for the shows' new lines (`~/.cache/coach-voice`): written, not recorded.
+- Voices for the shows' new lines (`~/.cache/coach-voice`): written, not recorded. The referee's ten new phrases for penalties too.
 
 Whenever `ENGINE_NOW` or the players change: run `tools/moments.js` again, because each Moment is a real match from a fixed seed. `test/moment.js` says so if they have gone stale.
 
 Still open from before: `bs-full` (slow, never finished), the dive in the flat 2D view, `bb-moments` alone.
 
 ## Next, in order
-1. On the Mac: the list above, then the biggest open notes, which all need real 3D: soccer camera and set pieces, basketball spacing, hockey marks on the ice, hurdles (41), flips (26), running backs who walk to the line (42).
+1. On the Mac: the list above, then the open notes that need real 3D: close-up bodies and celebrations in soccer and pro basketball (both reviews of 29 December), name tags, hurdles (41), flips (26), running backs who walk to the line (42).
 2. Fine in the cloud: the bigger ideas in I23, general managers who sound different (I5). The World Cup is ON HOLD (Ian, 29 December).
 3. Then film a whole game, find what breaks the illusion, and build that.
 
-Faults seen while filming, not fixed: a hockey man joining a celebration goes from a crouch to arm up in one frame; a football lineman changes stance in one frame after a batted pass; the soccer celebration camera jolts sideways; the college basketball camera whips round at the release until a head fills the picture, and steps about 1.8 s into a celebration; a football runner's closing burst is sometimes over 24 mph (one game in eleven); hockey goalies never play the puck behind the net.
+Faults seen while filming, not fixed: a hockey man joining a celebration goes from a crouch to arm up in one frame; a football lineman changes stance in one frame after a batted pass; the college basketball camera whips round at the release until a head fills the picture, and steps about 1.8 s into a celebration; a football runner's closing burst is sometimes over 24 mph (one game in eleven); hockey goalies never play the puck behind the net.
 
 Not looked at yet: challenge clips in 2D, at the fast speeds and at phone width; bands at phone width and without a graphics chip; football 2D thirteen wide; the 390 px conversation card. Nobody but Ian has heard the music or the trailer's sound.
 

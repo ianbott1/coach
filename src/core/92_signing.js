@@ -176,9 +176,13 @@ function signingHTML(){
        : `${nOf(left,"name")} still to come.`}</div></div>`;
   if(shown.length){
     h+=`<div class="grouphead">${fw?"Into his last years":sen?"Called out tonight":mkt?"Business done":"Signed"}</div>`;
-    h+=shown.map((m,k)=>`<div class="sgrow${k===G.at-1?" sgnew":""}${m.out?" sgout":""}">`
+    /* the whole class in: the men worth a word keep their rows, the rest go in one line a position (Instinct, 29 December: "a long list of near-identical lines") */
+    const quiet=done&&!sen&&!fw&&!mkt&&G.men.length>8?G.men.filter((m,k)=>k!==G.at-1&&!signingSay(G,k)):[], group=quiet.length>3?quiet:[];
+    h+=shown.map((m,k)=>group.indexOf(m)>=0?"":`<div class="sgrow${k===G.at-1?" sgnew":""}${m.out?" sgout":""}">`
       + `<div class="fmain"><div class="fname">${m.out?`<span class="sgtag">OUT</span> `:""}${m.out&&!fw?plSafe("",m.n):plSafe(G.team,m.n)} <span class="dpos">${esc(m.p)}</span></div>`
       + `<div class="fnote">${fw?`${m.age}, and ${m.r} overall`:sen?`${m.r} overall, final year`:m.out?"leaves the club":`scouts say ~${m.r}`}</div>${signingSay(G,k)}</div></div>`).join("");
+    if(group.length){ const P=[]; group.forEach(m=>{ const p=String(m.p||"").replace(/\d+$/,""), g=P.find(x=>x.p===p); if(g)g.L.push(m); else P.push({p,L:[m]}) });
+      h+=`<div class="grouphead">And with them</div>`+P.map(g=>`<div class="sgrow sggrp"><span class="dpos">${esc(g.p)}</span> <span>${g.L.sort((a,b)=>b.r-a.r).map(m=>`${plSafe(G.team,m.n)} <span class="sgr">~${m.r}</span>`).join(", ")}</span></div>`).join("") }
   }
   if(!done){
     h+=`<button class="skip" data-sgnext="1">Next name</button>`;

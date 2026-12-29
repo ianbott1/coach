@@ -8,7 +8,7 @@
 const fs=require('fs');
 const core=fs.readFileSync('src/core/20_engine.js','utf8');
 const rngSrc=core.slice(core.indexOf('function mulberry32'),core.indexOf('\n}\n',core.indexOf('class RNG'))+3);
-const eng=fs.readFileSync('src/basketball/50_game.js','utf8');
+const eng=fs.readFileSync('src/basketball/50_game.js','utf8')+'\n'+fs.readFileSync('src/basketball/54_lastshot.js','utf8');
 const nbaSrc=fs.readFileSync('src/leagues/nba/05_league.js','utf8');
 const nbaBB=new Function('return {'+nbaSrc.slice(nbaSrc.indexOf('bb:{pace'),nbaSrc.indexOf('}',nbaSrc.indexOf('bb:{pace'))+1)+'}')().bb;
 function load(pro){ return new Function('LEAGUE',rngSrc+eng+'\nreturn {RNG,makeLiveGame,BB,BB_GD:Object.assign(BB_GD,{quarters:BB.quarters}),SEGS,setV(v){ENGINE_V=v}};')(pro?{id:'nba',tuning:{bb:nbaBB}}:{id:'ncaab',tuning:{}}) }

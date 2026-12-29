@@ -3,7 +3,7 @@
 const fs=require('fs');
 const core=fs.readFileSync('src/core/20_engine.js','utf8');
 const rngSrc=core.slice(core.indexOf('function mulberry32'),core.indexOf('\n}\n',core.indexOf('class RNG'))+3);
-const eng=fs.readFileSync('src/basketball/50_game.js','utf8');
+const eng=fs.readFileSync('src/basketball/50_game.js','utf8')+'\n'+fs.readFileSync('src/basketball/54_lastshot.js','utf8');
 const G=new Function(rngSrc+eng+'\nreturn {RNG,playGame,BB,AGGR};')();
 if(process.env.BB)Object.assign(G.BB,JSON.parse(process.env.BB));
 const HFA=+(process.env.HFA||45), SD=+(process.env.SD||140);
