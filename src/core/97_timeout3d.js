@@ -4,10 +4,11 @@
    ball next, what he is drawing is on the screen too: the play they are about to run. Drawing only: nothing here is decided. */
 const M3T={a:5400,b:3400};
 /* o: {key, side (0 home), left, why, five:[home men, away men] (roster places), play:{nm,ln,side}}. True while it has the picture */
-function m3Tmo(q,W,H,o){ if(typeof M3==="undefined"||!M3.rec||!M3.world||typeof m3Stop!=="function")return false; const TA=o.a||M3T.a, TB=o.b!=null?o.b:M3T.b, st=m3Stop("tmo|"+o.key,TA+TB); if(st<0)return false;
+function m3Tmo(q,W,H,o){ if(typeof M3==="undefined"||!M3.rec||!M3.world||typeof m3Stop!=="function")return false; const TA=o.a||M3T.a, TB=o.b!=null?o.b:M3T.b, TC=typeof chlTmo==="function"?chlTmo(o):0, st=m3Stop("tmo|"+o.key,TA+TB+TC); if(st<0)return false;
   const w=M3.world, K=w.K, C=w.C, k=C.men||1, ms=st*1000, ph=ms<TA?0:1, s=ph?1-o.side:o.side, tm=[live.g.home,live.g.away], px=X=>X/w.mx+w.W/2, py=Z=>(Z+w.oz)/w.my, t=(ph?ms-TA:ms)/1000, boss=[null,null];
   [0,1].forEach(z=>{ const c=m3TmoAt(w,z), f=[Math.cos(c[2]),Math.sin(c[2])], m=[c[0]+f[0]*0.75*k,c[1]+f[1]*0.75*k]; boss[z]={x:c[0],z:c[1],a:c[2],v:0,w:0,p:"brief"};
     (o.five[z]||[]).slice(0,5).forEach((ix,i)=>{ if(ix==null)return; const h=strHash("tmo|"+tm[z]+"|"+(ix[0]!=null?ix[0]:ix))>>>0, a=c[2]+[-1.02,1.02,-1.78,1.78,-2.5][i]+((h%7)-3)*0.025, r=(1.12+((h>>>4)%5)*0.05)*k; let x=m[0]+Math.cos(a)*r, y=m[1]+Math.sin(a)*r; if(K==="hockey"){ /* up against the boards in front of him, with a gap he is seen through */ x=c[0]+[-0.95,0.95,-1.8,1.8,2.6][i]*k; y=-C.wid/2+0.75+[0,0.05,0.2,0.25,0.5][i]+((h>>>4)%4)*0.05 } hlPlayer(q,px(x),py(y),6,w.kits[z],{num:ix[0]!=null?ix[0]:shirtNo(tm[z],ix),dir:Math.atan2(c[1]-y,c[0]-x)}); m3Pose("hud",Math.atan2(c[1]-y,c[0]-x)) }) });
+  if(ms>=TA+TB&&TC){ /* and the last of it is the cheerleaders' */ m3Hint({tmo:{s,t,boss},chl:{k:"floor",t:(ms-TA-TB)/1000,c:TB?0:1,key:o.key},cutk:"tmoc|"+o.key}); return true }
   m3Hint({tmo:{s,t,boss},cutk:"tmo"+ph+"|"+o.key});
   M3.hud.push(x=>{ m3TmoCard(x,W,H,w,tm,o,s,t,ph); if(o.play&&o.play.side===s)m3TmoBoard(x,W,H,o.play,m3ck((t-0.7)/0.35,0,1),m3ck((t-1)/3.2,0,1)) }); return true }
 /* where the coach stands, and which way he faces */
