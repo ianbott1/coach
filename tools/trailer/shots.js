@@ -123,5 +123,5 @@ add('N6_hn1','nhl',{c:[2,3000],d:1.5,cam:"return {eye:[29.4,3.1,1.0],at:[22.5,.4
 S.N6_swing=was('A8_mlb',{c:[1,330],d:1.6,rate:[[0,.7],[.45,.45],[1.0,.8]]}); }
 /* the second cut as filmed at full size (cuts.json); fly_nfl is now the snow game's own ground */
 S.fly_nfl=S.N5_fly_nfl; Object.assign(S.N6_dk0,{d:2.1}); Object.assign(S.N5_hang,{d:2.4}); Object.assign(S.N6_hn1,{c:[2,3600],d:1.7}); Object.assign(S.N5_hjoy,{d:2.9}); Object.assign(S.N6_swing,{c:[1,470],d:1.7});
-S.N7_rim=Object.assign({},S.N5_rim,{c:[1,2500],d:5}); /* slow motion: the ball is at the ring 3.5 s in */
+S.N7_net=Object.assign({},S.N5_net,{d:2.2}); S.N7_rim=Object.assign({},S.N5_rim,{c:[1,2500],d:5}); /* slow motion: the ball is at the ring 3.5 s in */
 return S; })()

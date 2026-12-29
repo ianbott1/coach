@@ -23,7 +23,7 @@ Re-recording goldens needs his yes each time. So do Blender and any data under a
 In the session that wrote this page, so do not start it in another thread:
 - Challenges, part two: a catch at the sideline, in or out of bounds (note 44). Football only.
 
-The trailer's second cut is made (`dist/clips/coach-v6.mp4` on this Mac) and with Ian to watch. The live film stays until he approves it. Tools and steps: `tools/trailer/README.md`.
+The trailer's second cut is made (`dist/clips/coach-v7.mp4` on this Mac) and with Ian to watch. The live film stays until he approves it. Tools and steps: `tools/trailer/README.md`.
 
 ## Next, in order
 1. The open notes in `docs/FEEDBACK-2026-12-27-ian.md`. Biggest: soccer camera and set pieces, basketball spacing, hockey marks on the ice, hurdles, bench swaps with pictures.

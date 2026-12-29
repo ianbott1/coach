@@ -176,3 +176,9 @@ Your own ratings as a manager (32). Swaps with the bench (16). Challenges (44), 
 
 - [x] "We should probably add bands to college basketball and college football by the way" (read as: a pep band in the stands at the basketball, a marching band at the football, seen and heard)
   - Done, `after-183`: a marching band in the stand at the football and on the field at half-time, spelling the school's name; a pep band at the basketball. Fifteen tunes written for the games.
+
+## Seen while filming the trailer, 28 December (to fix in the games)
+- [ ] Hockey: a man joining a goal celebration goes from a crouch to upright with his arm up in one frame.
+- [ ] Football: a lineman changes stance in one frame about 0.2 s after a pass is batted down.
+- [ ] Soccer: the celebration camera jolts sideways as the team-mates arrive.
+- [ ] College basketball: the shooter camera whips round at the release and a head fills the picture.
