@@ -817,7 +817,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
        the cards are asked, so without it the clock would run only in simmed games and every card would still be
        speaking possessions. Same window, same durations and same seeding as the simmed loop. */
     let _cs=null; const F=st.F, w0=F&&fbfWin(F), t0=F?(st.t0!=null?st.t0:F.sec):0;
-    if(F){ if(!w0)F.sec-=st.part!=null?fbfRest(F,st.part,res.kind,!!res.converted,rng):fbfSecs(F,res.kind,res.kind==="TD"?100-start:res.stall!=null?res.stall-start:20,rng,aggr==="sit"?1.2:1); st.part=null; _cs=t0-F.sec; q=fbfEndQ(fbfLeft(F)) }
+    if(F){ if(!w0)F.sec-=st.part!=null?fbfRest(F,st.part,res.kind,!!res.converted,rng):fbfSecs(F,res.kind,res.kind==="TD"?100-start:res.stall!=null?res.stall-start:20,rng,aggr==="sit"?1.2:1); st.part=null; st.partR=0; _cs=t0-F.sec; q=fbfEndQ(fbfLeft(F)) }
     else if(fbClockV()){
       const _lf=st.total-st.i;
       if(st.sec===undefined&&_lf<=FB55_WIN){ st.sec=_lf*FB55_SEC; if(st.toH==null)st.toH=FB55_TO; if(st.toA==null)st.toA=FB55_TO }
@@ -837,6 +837,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
                  togo:res.togo||null};
     if(F){ drive.secs=_cs; drive.left=fbfLeft(F); drive.clocked=true; drive.toH=F.toH; drive.toA=F.toA; if(res.tp)drive.tp=res.tp; if(res.los!=null)drive.los=res.los; if(res.notry)drive.notry=1; st.t0=null }
     else if(_cs!=null){ drive.secs=_cs; drive.left=Math.max(0,Math.round(st.sec)); drive.toH=st.toH; drive.toA=st.toA }
+    { const v=res.rv||st.rvK; st.rvK=null; if(v)drive.rv=v; }   /* 60.8: a call that was looked at, whatever the end of the drive was made of after it */
     if(res.kind==="FG"||res.kind==="MISS")drive.stall=res.stall;   // where the kick was from: the box score says how long
     // round 101: where a turnover on downs happened and where a fourth down was made, for the full match's plays
     if(res.kind==="DOWNS"&&res.stall!=null)drive.stall=res.stall; if(res.cv)drive.cv=res.cv;
@@ -914,6 +915,39 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
     const late = i>=st.total-7;
     const offE=home?eloH:eloA, defE=home?eloA:eloH;
 
+    /* how a drive ends once it is known what it came to: your fourth down or your try, then the board */
+    const endDrive=(res,aggr,start)=>{
+    // ---- a call the situation creates ----
+    if(isUser&&calls()<MAX_CALLS){
+      // asked at every stall, a made kick too: asked only after a miss, a punt or a failed try, every call was a
+      // second chance (round 43)
+      if((res.kind==="PUNT"||res.kind==="DOWNS"||res.kind==="MISS"||res.kind==="FG")&&(used.fourth||0)<4&&callMatters(q,mine-theirs)&&inReach(q,mine-theirs,home?eloH-eloA:eloA-eloH)){
+        const dp=fourthDownCall(res.stall,res.togo||3,offE,defE);
+        if(dp)dp.rolled=res.kind==="FG"||res.kind==="MISS"?"kick":res.kind==="DOWNS"?"go":"punt";
+        if(dp&&dp.opts.some(o=>o[0]===dp.rolled)){
+          used.fourth=(used.fourth||0)+1; called();
+          st.stage="fourth"; st.pend={q:q,start:start,res:res,aggr:aggr};
+          return {ask:dp,mine:mine,theirs:theirs,q:q,side:side};
+        }
+      }
+      if(res.kind==="TD"&&(used.two||0)<2){
+        const dp=twoPointCall(mine,theirs,q,late);
+        if(dp){
+          used.two=(used.two||0)+1; called();
+          st.stage="two"; st.pend={q:q,start:start,res:res,aggr:aggr};
+          if(home)st.h+=6; else st.a+=6;          // the touchdown is on the board while you decide
+          return {ask:dp,mine:mine+6,theirs:theirs,q:q,side:side};
+        }
+      }
+    }
+    { const effT=F?st.total+9:st.endAfter!==undefined?Math.min(st.total,st.endAfter+1):st.total;
+      const r2=endgameDrive(rng,res,mine-theirs,effT-i,offE,defE,smOf(home));
+      if(r2.kind==="TD"&&r2.pts===7&&twoChart(mine+6-theirs,q>=4||effT-i<=8)){
+        const ok=rng.r()<0.47; r2.pts=ok?8:6; r2.note=(r2.note?r2.note+"; ":"")+(ok?"went for two and got it":"went for two and was stopped") }
+      return {drive:push(home,q,start,r2,aggr),h:st.h,a:st.a}; }
+    };
+    /* 60.8: a call the officials got wrong and nobody challenged: the drive goes on from there */
+    const fbcOn=(aggr)=>at=>{ const r2=rollDrive(rng,offE,defE,Math.max(1,Math.min(95,at)),aggr,null,smOf(home)); return r2 };
     // ---- resume from a decision ----
     if(st.stage){
       let choice=st.answer; st.answer=null;
@@ -927,6 +961,9 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
           if(F){ if(!fbfWin(F))F.W=Math.max(180,F.W-60) } else st.endAfter=Math.min(st.total-1,i+3);
         } else { if(home)st.aggrH=st.baseH; else st.aggrA=st.baseA }
         // fall through and play the drive normally
+      } else if(stage==="review"){
+        st.stage=null; const flag=choice==="chal"||choice!=="let"&&P.R.eye;
+        return endDrive(fbcSettle(st,home,P.res,P.R,flag&&fbcCan(st,fbcSide(P.R,home)),fbcOn(P.aggr)),P.aggr,P.start);
       } else if(stage==="fourth"&&P.D){
         return drill(P.D,P.home,P.q,P.start,P.aggr,choice==="go"||choice==="kick"||choice==="punt"?choice:P.rolled,choice==="go"||choice==="kick"||choice==="punt");
       } else if(stage==="fourth"){
@@ -1109,38 +1146,15 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
     if(dm&&!isUser)res.note=(res.note?res.note+"; ":"")+(dm==="prevent"?"against your prevent defense":"against your pressure");
     if(st.onsideMiss){ st.onsideMiss=false; res.note=(res.note?res.note+"; ":"")+"after recovering the onside kick" }
 
-    // ---- a call the situation creates ----
-    if(isUser&&calls()<MAX_CALLS){
-      // asked at every stall, a made kick too: asked only after a miss, a punt or a failed try, every call was a
-      // second chance (round 43)
-      if((res.kind==="PUNT"||res.kind==="DOWNS"||res.kind==="MISS"||res.kind==="FG")&&(used.fourth||0)<4&&callMatters(q,mine-theirs)&&inReach(q,mine-theirs,home?eloH-eloA:eloA-eloH)){
-        const dp=fourthDownCall(res.stall,res.togo||3,offE,defE);
-        if(dp)dp.rolled=res.kind==="FG"||res.kind==="MISS"?"kick":res.kind==="DOWNS"?"go":"punt";
-        if(dp&&dp.opts.some(o=>o[0]===dp.rolled)){
-          used.fourth=(used.fourth||0)+1; called();
-          st.stage="fourth"; st.pend={q:q,start:start,res:res,aggr:aggr};
-          return {ask:dp,mine:mine,theirs:theirs,q:q,side:side};
-        }
-      }
-      if(res.kind==="TD"&&(used.two||0)<2){
-        const dp=twoPointCall(mine,theirs,q,late);
-        if(dp){
-          used.two=(used.two||0)+1; called();
-          st.stage="two"; st.pend={q:q,start:start,res:res,aggr:aggr};
-          if(home)st.h+=6; else st.a+=6;          // the touchdown is on the board while you decide
-          return {ask:dp,mine:mine+6,theirs:theirs,q:q,side:side};
-        }
-      }
-    }
-    { const effT=F?st.total+9:st.endAfter!==undefined?Math.min(st.total,st.endAfter+1):st.total;
-      const r2=endgameDrive(rng,res,mine-theirs,effT-i,offE,defE,smOf(home));
-      if(r2.kind==="TD"&&r2.pts===7&&twoChart(mine+6-theirs,q>=4||effT-i<=8)){
-        const ok=rng.r()<0.47; r2.pts=ok?8:6; r2.note=(r2.note?r2.note+"; ":"")+(ok?"went for two and got it":"went for two and was stopped") }
-      return {drive:push(home,q,start,r2,aggr),h:st.h,a:st.a}; }
+    /* 60.8: the officials' call on it, which you may challenge (54_challenge.js) */
+    if(fbChOn()){ const R=fbcRoll(rng,F,start,res); if(R){ const sd=fbcSide(R,home), can=fbcCan(st,sd)&&(R.k==="down"||fbcCollege());
+      if(can&&humans[sd]){ st.stage="review"; st.pend={q:q,start:start,res:res,aggr:aggr,R:R}; const y=sd===side; return {ask:fbcAsk(st,home,R),mine:y?mine:theirs,theirs:y?theirs:mine,q:q,side:sd} }
+      return endDrive(fbcAuto(st,home,res,R,fbcOn(aggr)),aggr,start) } }
+    return endDrive(res,aggr,start);
   };
   st.reply=function(v){ st.answer=v; };
   /* 60.5: every question carries the clock it is asked at. One asked part of the way through a possession is asked when that much of it has gone */
-  if(st.F){ const nx=st.next; st.next=function(){ const r=nx(); if(r&&r.ask&&r.ask.sec==null&&st.F.half<3){ const F=st.F, P=st.pend, R=P&&P.res; if(R&&!R.tp&&(st.stage==="fourth"||st.stage==="two")&&st.part==null)st.part=fbfPart(F,R.kind,R.kind==="TD"?100-P.start:R.stall!=null?R.stall-P.start:20,rng); const l=fbfLeft(F)-(st.part||0); r.ask.sec=l; r.q=fbfEndQ(l-1) } return r } }
+  if(st.F){ const nx=st.next; st.next=function(){ const r=nx(); if(r&&r.ask&&r.ask.sec==null&&st.F.half<3){ const F=st.F, P=st.pend, R=P&&P.res; if(R&&st.stage==="review"){ st.part=fbfPart(F,"PUNT",P.R.at-P.start,rng); st.partR=1 } else if(R&&!R.tp&&(st.stage==="fourth"||st.stage==="two")&&(st.part==null||st.partR)){ const p0=st.partR?st.part+30:0; st.partR=0; st.part=Math.min(F.sec-61,Math.max(p0,fbfPart(F,R.kind,R.kind==="TD"?100-P.start:R.stall!=null?R.stall-P.start:20,rng))) } const l=fbfLeft(F)-(st.part||0); r.ask.sec=l; r.q=fbfEndQ(l-1) } return r } }
   return st;
 }
 

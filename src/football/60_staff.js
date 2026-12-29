@@ -232,6 +232,11 @@ function staffTake(dp, ctx){
       : `They're ${SCHEMES[eyes].l}, and the numbers agree! ${FB_ANSWERS[SCHEMES[eyes].counter].l}!`,seed)});
     R.push({who:"capy", pick:"run", line:`It seems to me running the ball rarely hurts. I haven't, I confess, looked at the numbers.`});
   }
+  else if(dp.k==="review"){   /* what it is worth, never which it was */
+    R.push({who:"bears", pick:"chal", line:`THROW THE FLAG. THROW TWO.`});
+    R.push({who:"pearl", pick:"normal", line:pearlSay(`I was watching the ball, not his knee! Look at it again before you decide.`,seed)});
+    R.push({who:"capy", pick:"let", line:`A timeout is a real thing to have at the end of a half. I'd want to be sure, I think.`});
+  }
   else if(dp.k==="onside"){
     const d=dp.diff||diff;
     R.push({who:"bears", pick:"onside", line:bearYell("chase",seed)});

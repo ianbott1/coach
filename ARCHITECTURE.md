@@ -9514,3 +9514,12 @@ Checks: `free-look` MATCH in all seven, 4 of 14 fail on the published hockey pag
   block, stops in the lane and jumps; the ball goes from the passer to where he is, up, and down short of the line. `test/fb-bat.js`: 6 of 512 throws at Denver, 0 on round 182. On film the ball was
   0.25 and 0.27 m from his hand. The short clips and the flat view draw it too. Results on 60.5 are round 183's in both games.
 - A pass in the 3D view rose about a metre in the one picture in which it left the hand: the record's height starts at the ground, and that was added to where the hand held it. Now 1 to 5 cm over eight passes.
+
+### The coach's challenge (28 December 2026, branch `after-183`, both footballs, engine 60.8, OFF; it needs the linemen, 60.7)
+- `54_challenge.js`. What the drive rolled is what happened; the ruling on the field is laid over it from separate dice, right or wrong. Pro: only "ruled down by contact" (rule 15-1: turnovers are the booth's). College: that, and a
+  fumble called. Two a game, a third if one is won, a timeout in hand, a lost one costs it. The computer's coach throws it on 62 in 100 wrong calls and 28 in 100 right ones; "leave it to your assistant" does the same.
+- On screen: the play with the ball loose, the card, two slow looks from the grass off the match's own frames ("THE RULING ON THE FIELD"), the referee's sentence, and the drive goes on or ends there.
+- 3,000 games each, played by the computer / by the assistant / always challenge / never: pro wins 50.4, 51.5, 51.5, 50.8; college 51.2, 49.9, 50.4, 48.4. Pro cards 0.29 a game, college 0.63. Fumbles lost in the assistant's games: pro 1.150, college 1.470.
+- Results on 60.5 are byte for byte as before in both games. `test/fb-challenge.js` (close calls made common): 1,857 plays pro and 3,319 college join up through the call; it fails on round 183's build.
+- Filmed twice at Denver: down first, the ball comes out 0.53 s after he lands; out first, 0.10 s before. That second margin is small on purpose, and the slow look shows it.
+- Found on the way, and changed in every fumble: the runner went on for five metres after the ball was knocked out. He now goes on about one.

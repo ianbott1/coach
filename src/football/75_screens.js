@@ -104,7 +104,7 @@ function driveScript(g,drives,rosters){
     if(d.kind==="TD"){
       // round 101 (engine 19): never longer than the field the drive had (a 64-yard touchdown from their 30 read in the full match
       // as a play that began behind where the drive did); the same draw
-      const yr=Math.round(rng.range(2,64)), v19=typeof ENGINE_V!=="undefined"&&ENGINE_V>=19, y0=v19&&d.start!=null&&d.start<100?Math.max(1,Math.min(yr,100-d.start)):yr, cap=d.cv&&d.cv[2]?100-Math.min(90,d.cv[0]+Math.max(2,d.cv[1])):99, y=tl?tl[2]:Math.min(y0,cap);   /* a fourth down made at their 14 and then a 64-yard touchdown: the full match had to lose 53 yards on a sack to get back there */
+      const yr=Math.round(rng.range(2,64)), v19=typeof ENGINE_V!=="undefined"&&ENGINE_V>=19, y0=v19&&d.start!=null&&d.start<100?Math.max(1,Math.min(yr,100-d.start)):yr, cap=Math.min(d.rv&&d.rv.at&&!fbcOver(d.rv)?100-d.rv.at:99,d.cv&&d.cv[2]?100-Math.min(90,d.cv[0]+Math.max(2,d.cv[1])):99), y=tl?tl[2]:Math.min(y0,cap);   /* a fourth down made at their 14 and then a 64-yard touchdown: the full match had to lose 53 yards on a sack to get back there */
       // round 91 (engine 14): who scores leans with the attributes (Arm against the back's Speed and Strength for pass or
       // run; a receiver's Hands and Speed for which one), the same draws as before
       const v14=typeof ENGINE_V!=="undefined"&&ENGINE_V>=14, pl=i=>v14?pOf(off,d,i):null;
