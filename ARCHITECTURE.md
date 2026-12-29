@@ -9545,7 +9545,7 @@ Checks: `free-look` MATCH in all seven, 4 of 14 fail on the published hockey pag
 - The trailer's third cut: each sport is one play from start to finish, the ball leaves the bat the way the next shot shows it going, and the music never stops (the band's own tune is out). `tools/trailer/shots.js`, the `N8_` shots.
 
 ## Round 184, on branch `after-184` (28 to 29 December 2026, a cloud thread; engine 60.5 live, everything that moves a result is off)
-**What a new career plays is unchanged.** Fingerprints at 60.5 against the published build: only `screens` differs in both footballs, both basketballs and hockey; the same in soccer and baseball.
+**What a new career plays is unchanged.** Fingerprints at 60.5 against the published build, all seven, taken again at the end of 29 December: only `screens` differs.
 
 **Switched off, by engine** (each stays off until Ian says yes; an engine turns on everything numbered below it, so 60.95 brings the football linemen and challenges with it and nothing of 61 to 63):
 - 60.9 **Challenges, part two**: the catch at the sideline (note 44). `out` and `in`, third down only, rolled after 60.8's dice so 60.8 does not move.

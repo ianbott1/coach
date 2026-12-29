@@ -129,7 +129,7 @@ function scLines26(rng,c,d0){
   const sd=c.side==="home"?0:1, shown={}; let nShown=0;
   c.drives.forEach(d=>(Array.isArray(d.pn)?d.pn:[]).forEach(q=>{ if(q[0]!==sd||q[1]!=="s")return; const p=c.R[q[2]]; if(p&&L.has(p.n)){ shown[p.n]=(shown[p.n]||0)+1; nShown++ } }));
   const shots=st?st[c.side][0]:0, given=on.reduce((t,x)=>t+L.get(x.p.n).goals,0);
-  if(CH42){ const S={}; c.drives.forEach(d=>(chOf(d)||[]).forEach(ch=>{ if(ch.sd!==c.side||ch.o==="g"&&!ch.og)return; const z=ch.a.find(q=>q[2]==="s"), p=z?c.R[z[1]]:null; if(p&&p.n)S[p.n]=(S[p.n]||0)+1 }));
+  if(CH42){ const S={}; c.drives.forEach(d=>(chOf(d)||[]).forEach(ch=>{ if(ch.sd!==c.side||ch.o==="g"&&!ch.og)return; const z=ch.a.find(q=>q[2]==="s"), p=z?(ENGINE_V>=60.95&&scManOf(c,d0,z[1])||c.R[z[1]]):null; if(p&&p.n)S[p.n]=(S[p.n]||0)+1 }));
     on.forEach(x=>{ const l=L.get(x.p.n); l.shots=l.goals+(S[x.p.n]||0) }) }   // (a goal in extra time is a shot too; extra time has no chains yet)
   else{ const n=splitDraw(rng,Math.max(0,shots-given-nShown),on.map(x=>ROLE[x.P].shots*x.min/len*star(x.p)));
   on.forEach((x,j)=>{ const l=L.get(x.p.n); l.shots=l.goals+n[j]+(shown[x.p.n]||0) }) }

@@ -42,7 +42,7 @@ Built in the cloud and seen only drawn in software, or not at all. Nothing here 
 - Tests that need the chip: `test/show.js`, `test/fb-dive.js`, `test/three-d-cast.js`.
 - Voices for the shows' new lines (`~/.cache/coach-voice`): written, not recorded. The referee's ten new phrases for penalties too.
 
-Whenever `ENGINE_NOW` or the players change: run `tools/moments.js` again, because each Moment is a real match from a fixed seed. `test/moment.js` says so if they have gone stale.
+Whenever `ENGINE_NOW` or the players change: run `tools/moments.js` again, because each Moment is a real match from a fixed seed. The rows for 60.95 are made: `tools/moments-60.95/<lg>.js` go in as `src/leagues/<lg>/98_mdata.js` on the day it is switched on (all seven MATCH; two to nine minutes a sport to make again). `test/moment.js` says so if they have gone stale.
 
 Still open from before: `bs-full` (slow, never finished), the dive in the flat 2D view, `bb-moments` alone.
 
@@ -65,4 +65,4 @@ Push the branch after every piece: a cloud thread's folder is not kept.
 Keep the Mac usable: run `tools/session/room.sh` before a batch, use `nice`, and never go over six jobs or four browsers across all threads together. Two threads must never edit the same files.
 
 ## Known failures that are not new
-`fb-full` on Clemson; `boxscores` in pro basketball, 1 of 17; `call-impact`, 1 of 497; `sc-shot3d`, 1; `match-speed` in pro basketball; the punts in `fb-turns`. `proof-call` in soccer needs ten minutes. `bs-legs`, 2; `fb-dive`, its `seen` count in pro football (above); `confirm-taps` at 427x300 (NEW in Round 183: the Play bar takes 29% of a very short sideways screen, limit 20%; Round 182 passes. Small, and worth fixing). Compare anything else with a build of `a82a409d` before calling it new.
+`fb-full` on Clemson; `boxscores` in pro basketball, 1 of 17; `call-impact`, 1 of 497; `sc-shot3d`, 1; `match-speed` in pro basketball; the punts in `fb-turns`. `proof-call` in soccer needs ten minutes. `bs-legs`, 2; `fb-dive`, its `seen` count in pro football (above); `confirm-taps` at 427x300 (NEW in Round 183: the Play bar takes 29% of a very short sideways screen, limit 20%; Round 182 passes. Small, and worth fixing). `sc-ledger`, 2 of about 29,000: a match on deadline day looked at again after a man is sold names his replacement in the live panel; the box is right from 60.95 (it had lost his shots). `deadline-calls` (a man "does not start there today", then a crash in the test) and `sc-line` and `hk-shots` in the cloud (no graphics chip: 0 of 0) fail the same on the build before. Compare anything else with a build of `a82a409d` before calling it new.
