@@ -12,7 +12,7 @@ Load: he doesn't want his Mac slowed. Watch the actual load before each batch an
 
 DONE 28 December, morning: steps 0 to 7 of that plan except the linemen, and the final checks (ARCHITECTURE.md, Round 183).
 
-The trailer's fifth cut answers all of Ian's notes of 28 December and is with him to watch (`dist/clips/coach-v10.mp4`); `media/` is unchanged until he says yes.
+The trailer's fifth cut answers all of Ian's notes of 28 December and he approved it for Round 183; it is in `media/` on this branch.
 
 Next action: the checks listed in `docs/HANDOFF.md` under In progress, then challenges, part two (note 44): a catch at the sideline, in or out of bounds, engine 60.9, off. Branch `after-183`. Order: (1) DONE, the picture (584d4042); (2) the calls: ruled out on third down (the side with the ball may challenge) and ruled good (the other side may), dice drawn after the ones 60.8 draws, 60.8's results unchanged; (3) every place that assumes two kinds of call (`fbcSide`, `fbcOver`, `fbcSay`, `fbcAsk`, `m3RvDraw`, `m3RvKeep`, `rvLag`, `75_screens.js:107`, `50_drives.js:1150`); (4) replays counted against flags, and points and punts over 1,000 games.
 Done on 28 December: the game preview (15) and the trailer's second cut (`dist/clips/coach-v7.mp4`, with Ian to watch). After the challenges: the open notes in `docs/FEEDBACK-2026-12-27-ian.md`, biggest first (soccer camera and set pieces, basketball spacing, ice marks, hurdles, bench swaps with pictures).

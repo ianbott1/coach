@@ -24,7 +24,7 @@ Free to pick up from this branch:
 - Checks still to run on the dive and the swing (pictures only, no result should move): `fb-miss`, `fb-tackles`, `match-speed football-coach Oregon` (last build: "Fast moves the men faster: 1.49 times" failed, the build before passed), `bs-motion`, `bs-field`, `bs-legs`, `bs-full`, the football and baseball fingerprints against `f2fb70e0`, the dive in the flat 2D view, and `bb-moments` alone. Then settle `hk-glum` and give `fb-dive` more games.
 - Challenges, part two: a catch at the sideline, in or out of bounds (note 44). Football only.
 
-The trailer's fifth cut is made (`dist/clips/coach-v10.mp4` on this Mac) and with Ian to watch. The live film stays until he approves it. Tools and steps: `tools/trailer/README.md`.
+The trailer's fifth cut is approved (Ian, 28 December: "Yes, use it") and is in `media/` on this branch, with its still. It goes live with Round 183. The 1080p file is `dist/clips/coach-v10.mp4` on this Mac. Tools and steps: `tools/trailer/README.md`.
 
 ## Next, in order
 1. The open notes in `docs/FEEDBACK-2026-12-27-ian.md`. Biggest: soccer camera and set pieces, basketball spacing, hockey marks on the ice, hurdles, bench swaps with pictures.
