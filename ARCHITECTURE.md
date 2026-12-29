@@ -9578,6 +9578,7 @@ Checks: `free-look` MATCH in all seven, 4 of 14 fail on the published hockey pag
 
 **On, and changing no result:**
 - **The Moment** (core `98_moment`, the hub, `tools/moments.js`): the end of a tight match, one a day and a set of twenty, outside any career. The seeds are FOUND, not made up: each is lost if left alone and can be won. **Run `tools/moments.js` again whenever the engine a new career gets, or the players, change.** `test/moment.js`.
+- **The analyst talks about the caption** (29 December): the fact written under him has tonight's names and scores, which no recording can say, so he used to say something general over it. 54 new lines (27 American, 27 British; keys `tMet` to `tMan`) go with the ten kinds of fact, chosen by `BTH.tk`, and are true of any fact of their kind. Recorded with the referee's eleven phrases; all checked by transcribing. `test/show.js` holds the line against the caption's words (21 captions in seven games, 0 wrong).
 - **Shows**: a desk before, at the break and after for people who watch highlights, a form board before a full match, the half's best plays again. `test/show.js` (needs the Mac).
 - **Cheerleaders** (core `97_cheer`) in both footballs and both basketballs: sideline and baselines, after a pro touchdown, every other basketball timeout, a routine at a pro half-time.
 - **Hall of Fame, trophy room, coaching tree** (core `91_hall`, Dynasty, Legacy). Reads only: two seasons with the book open and shut are the same season in all seven. `test/hall.js`.
