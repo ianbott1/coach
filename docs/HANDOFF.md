@@ -38,6 +38,7 @@ Built in the cloud and seen only drawn in software, or not at all. Nothing here 
 - Soccer's lower camera, corners and dugouts; basketball's lanes up the floor; the marks on hockey's ice.
 - The referee's three new signals (delay of game, face mask, ineligible man downfield), the goalkeeper up at the last corner (60.95), hockey's last minute (60.95).
 - The 3D faces on press cards, bench cards and the Hall's pages.
+- March (college basketball, `87_march`): a tournament game at a neutral floor. Both schools' bands and cheerleaders taking turns at their own ends, each school's fans behind its own band, and whether the noise climbs from the first round to the Final Four without drowning the announcers. The cloud has seen the two ends in their colors, drawn in software, and heard nothing.
 - Pearl and the Bears, 8% smaller.
 - Tests that need the chip: `test/show.js`, `test/fb-dive.js`, `test/three-d-cast.js`.
 - Voices: every line of the desk's and every phrase of the referee's has a recording (29 December). Not recorded in the British caller's voice: the numbers from eleven up that `phrases.js` lists under "all"; whether soccer ever asks for one was not checked. Nobody has listened to the new ones. Not recorded since: two for the host (`hist` in `SHOWL.W`, `97_showdata.js`), for a match with a decision of yours in it.

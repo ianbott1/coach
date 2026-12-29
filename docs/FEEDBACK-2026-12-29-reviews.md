@@ -29,4 +29,4 @@ Muse: one season in each game, 7.5 to 8. Instinct: one season in each, 7.6 to 8.
 - [x] Football: name tags on only one or two men. Hockey: names small, and piled up at the crease. Plates that give way to each other.
 
 ## Ideas, for Ian to choose
-Staff carousel, recruiting depth, shared leagues, cloud saves, color-blind kits, line matching in hockey, the pitcher's duel in baseball, a selection show, refused deadline men who come back to beat you (built 29 December: `94_return`, all seven games). "Show me why" is dropped (Ian, 29 December).
+Staff carousel, recruiting depth, shared leagues, cloud saves, color-blind kits, line matching in hockey, the pitcher's duel in baseball, a selection show (built 29 December with the bracket and the crowd: `87_march`; 12 teams through the show and nothing given away early, 64 scores beside the match and all in the book), refused deadline men who come back to beat you (built 29 December: `94_return`, all seven games). "Show me why" is dropped (Ian, 29 December).

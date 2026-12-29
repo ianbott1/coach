@@ -716,13 +716,14 @@ function skipCupNight(){
 function resolveWeek(step){
   handoffNotes={};
   SEA.userTeam=S.myTeam;
-  const wasCup=!!SEA.half, wasPost=SEA.phase!=="week";
+  const wasCup=!!SEA.half, wasPost=SEA.phase!=="week", ph0=SEA.phase;
   SEA.advance(); clinchAfter();
   SEA.forcedList=[]; SEA.forced=null;
   S.steps++;
   skipCupNight();
   skipOffDaysNow();
   if(isHotSeat())plan=planDef()||planAuto();               // one coach: your gameplan stays as you set it
+  if(wasPost&&LEAGUE.postAhead)LEAGUE.ui.afterAdvance(ph0);   /* March: the bracket follows a round you watched as it does one you simmed */
   paneToResult();
   flash={type:wasPost?"post":"week",step:step,cup:wasCup};     // a live playoff game gets its result card too
   // on a phone the result card is on the Team view: a game finished from Scores showed only the bracket (Instinct,
@@ -1545,6 +1546,7 @@ function doAdvance(){
   /* signing day never wedges a career or a test walk: any advance closes it. The screen is
      a moment, not a gate. */
   try{ if(S&&S.sign&&!S.sign.done)S.sign.done=true }catch(e){}
+  if(S&&S.sel&&typeof selClose==="function")selClose();   /* the selection show, the same: a moment, not a gate */
   /* round 151: senior night comes BEFORE the last home game, so it does not pre-empt the
      result card. It returns true when it fires, and then this advance does not happen:
      the night's own "Play the game" button calls doAdvance again. */
@@ -5030,7 +5032,7 @@ function miniBarShow(){ try{ const m=document.getElementById("minibar"), top=doc
   m.classList.toggle("on",on) }catch(e){} }   /* round 140: once the score it copies is actually gone, not when 60% of it is. The old threshold (sb+60% of the row) left up to 40% of the real scoreboard showing UNDER an opaque fixed bar, which sliced the team names and clock through the middle: that is the "mini scoreboard cut by the panel's top edge" of round 138's phone read, measured at 390px with the bar 128px over a 151px scoreboard. With no sticky header above it (sb=0, which is the live screen) the strip now simply scrolls away as any row does. */
 function finalIntoView(){ try{ if(typeof live==="undefined"||!live||!live.done||live._seen)return; live._seen=true;
   const t=document.querySelector(".wtop"); if(t&&t.getBoundingClientRect().top<0)t.scrollIntoView({block:"start",behavior:"auto"}) }catch(e){} }
-function render(){ SHEETS={}; WATCHG={}; if(typeof M3!=="undefined")M3.endk=null; try{ return render0() }finally{ bindSheets(); bindWatchG(); fitBar(); miniBar(); try{ lgMount() }catch(e){} try{ hofBind() }catch(e){} try{ wchMount(); wchBar() }catch(e){} try{ pvMount() }catch(e){ PVW.err=String(e&&e.stack||e) } try{ if(typeof bsDugMount==="function")bsDugMount() }catch(e){} try{ if(typeof iceMount==="function")iceMount() }catch(e){ hkIceTally.err=String(e&&e.stack||e) } try{ bkMount() }catch(e){ if(typeof BKP!=="undefined")BKP.err=String(e&&e.stack||e) } try{ stfMount() }catch(e){ if(typeof YOU_P!=="undefined")YOU_P.err=String(e&&e.stack||e) } try{ youMount() }catch(e){ if(typeof YOU_P!=="undefined")YOU_P.err=String(e&&e.stack||e) } finalIntoView(); if(typeof facePhotos==="function")facePhotos(); if(typeof m3EndMount==="function")try{ m3EndMount(); m3OneMount(); m3TitleMount() }catch(e){} } }
+function render(){ SHEETS={}; WATCHG={}; if(typeof M3!=="undefined")M3.endk=null; try{ return render0() }finally{ bindSheets(); bindWatchG(); fitBar(); miniBar(); try{ lgMount() }catch(e){} try{ hofBind() }catch(e){} try{ if(typeof marchMount==="function")marchMount() }catch(e){} try{ wchMount(); wchBar() }catch(e){} try{ pvMount() }catch(e){ PVW.err=String(e&&e.stack||e) } try{ if(typeof bsDugMount==="function")bsDugMount() }catch(e){} try{ if(typeof iceMount==="function")iceMount() }catch(e){ hkIceTally.err=String(e&&e.stack||e) } try{ bkMount() }catch(e){ if(typeof BKP!=="undefined")BKP.err=String(e&&e.stack||e) } try{ stfMount() }catch(e){ if(typeof YOU_P!=="undefined")YOU_P.err=String(e&&e.stack||e) } try{ youMount() }catch(e){ if(typeof YOU_P!=="undefined")YOU_P.err=String(e&&e.stack||e) } finalIntoView(); if(typeof facePhotos==="function")facePhotos(); if(typeof m3EndMount==="function")try{ m3EndMount(); m3OneMount(); m3TitleMount() }catch(e){} } }
 function bindWatchG(){ try{ document.querySelectorAll("[data-watchg]").forEach(b=>b.onclick=(ev)=>{ if(ev&&ev.stopPropagation)ev.stopPropagation(); const x=WATCHG[b.dataset.watchg]; if(!x)return;
   const g=x[2]?x[0]:replayGame(x[0],x[1]); if(!g){ b.textContent="Can't replay this one"; b.disabled=true; return } startWatch(g); if(watch){ watch.step=x[1];
     /* round 137 (Ian: "a replay of another game should open on the key moments by default"). The game page's own
@@ -5093,6 +5095,11 @@ function render0(){
      class gets the screen to itself. It never blocks play: doAdvance closes it. */
   if(typeof signingOn==="function"&&signingOn()&&S.myTeam&&!playerSel){   /* a name on it opens his page (24 December 2026), and Back returns to it */
     el("app").innerHTML=signingHTML(); bindSigning(); return;
+  }
+  /* college basketball's selection show (87_march.js): the field, a region at a time */
+  if(typeof selOn==="function"&&selOn()){
+    let h=null; try{ h=selHTML() }catch(e){ S.selErr=String(e&&e.message||e); selClose() }
+    if(h){ el("app").innerHTML=h; selBind(); return }
   }
   /* the summer's meetings, one man to a screen. They never block anything: a summer committed over them is a summer they were skipped in. A name opens his page, and Back returns here */
   if(typeof mtOn==="function"&&mtOn()&&!playerSel&&!simSheet){

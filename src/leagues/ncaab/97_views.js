@@ -139,6 +139,7 @@ function bracketView(){
   // the bracket, drawn: one region at a time, or the Final Four
   const regTabs=REGIONS.concat(["Final Four"]);
   if(regTabs.indexOf(bracketRegion)<0)bracketRegion=REGIONS[0];
+  h+=marchBracket();
   h+=`<div class="subtabs">${regTabs.map(r=>`<button class="subtab" data-br="${r}" aria-pressed="${bracketRegion===r}">${r}</button>`).join("")}</div>`;
   if(SEA.champion)h+=`<div class="note"><b>${esc(SEA.champion)}</b> are national champions.</div>`;
   h+=bracketRegion==="Final Four"?finalFourHTML():regionHTML(bracketRegion);
@@ -164,18 +165,20 @@ function resumeHTML(my,last){
     ${row(my)}${row(last)}</table>
     <div class="note">Ranks out of ${NAMES.length}. The résumé weighs how strong your results say you are, your record, and how hard your schedule was; at-large bids go down that order (conference champions are in regardless). ${esc(last)} was the last team in.</div>`;
 }
+/* who you play first, in words */
+function selFirst(my){ const sd=SEA.seeds[my], reg=SEA.region[my], og=(SEA.openGames||[]).find(o=>o.a===my||o.b===my);
+    if(og)return `First the Opening Round in ${og.line<=12?"Dayton":"the second Opening Round site"}: ${esc(og.a===my?og.b:og.a)}. Win, and you're the ${og.line} seed in the ${reg}.`;
+    else{const pr=R64_PAIRS.find(p=>p[0]===sd||p[1]===sd), other=pr[0]===sd?pr[1]:pr[0];
+      const opp=SEA.bracket[reg][other], oo=(SEA.openGames||[]).find(o=>o.region===reg&&o.line===other);
+      return `First round: ${oo&&!(SEA.rounds.open||[]).length?"the winner of "+esc(oo.a)+" and "+esc(oo.b):esc(opp)} (${other} seed).`}
+}
 /* your fate first, then the field: the 1 seeds, the bubble, bids by conference */
 function selectionReveal(){
   const my=S.myTeam, sd=SEA.seeds[my], F=SEA.field, al=F.filter(t=>SEA.notes[t]==="At-large");
-  const lastIn=al.slice(-4), og=(SEA.openGames||[]).find(o=>o.a===my||o.b===my);
+  const lastIn=al.slice(-4);
   let card;
   if(F.indexOf(my)>=0){
-    const reg=SEA.region[my];
-    let first="";
-    if(og)first=`First the Opening Round in ${og.line<=12?"Dayton":"the second Opening Round site"}: ${esc(og.a===my?og.b:og.a)}. Win, and you're the ${og.line} seed in the ${reg}.`;
-    else{const pr=R64_PAIRS.find(p=>p[0]===sd||p[1]===sd), other=pr[0]===sd?pr[1]:pr[0];
-      const opp=SEA.bracket[reg][other], oo=(SEA.openGames||[]).find(o=>o.region===reg&&o.line===other);
-      first=`First round: ${oo&&!(SEA.rounds.open||[]).length?"the winner of "+esc(oo.a)+" and "+esc(oo.b):esc(opp)} (${other} seed).`}
+    const reg=SEA.region[my], first=selFirst(my);
     card=`<div class="selcard in"><div class="selhead">You're in</div>
       <div class="selbig">${sd} seed &middot; ${reg}</div>
       <div class="selsub">${esc(SEA.notes[my])}${lastIn.indexOf(my)>=0?" &middot; among the last four in":""}. ${first}</div></div>`;
@@ -310,7 +313,7 @@ LEAGUE.ui={
   rankingView:pollView,
   projectedField:()=>projectedField().field,
   postseasonView(){ if(SEA.phase!=="week"&&(SEA.step>LEAGUE.weeks||Object.keys(SEA.ctGames||{}).length))return bracketView(); return null },
-  afterAdvance(ph){ if(ph==="selection")postTab="field"; else if(NCAA_ROUNDS.indexOf(ph)>=0)postTab="bracket"; else if(CT_ROUNDS.indexOf(ph)>=0)postTab="ct" },
+  afterAdvance(ph){ if(ph==="selection")postTab="field"; else if(NCAA_ROUNDS.indexOf(ph)>=0)postTab="bracket"; else if(CT_ROUNDS.indexOf(ph)>=0)postTab="ct"; marchAfter(ph) },
   subtab(b){ if(b.dataset.p){postTab=b.dataset.p;return true} if(b.dataset.k){pollTab=b.dataset.k;return true}
     if(b.dataset.br){bracketRegion=b.dataset.br;return true}
     if(b.dataset.ctc){ctConf=b.dataset.ctc;return true}

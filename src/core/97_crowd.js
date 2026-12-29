@@ -12,6 +12,9 @@ const CR_ON={   /* what: [the side it is good for, or whose shot it was; the oth
   save:[["cheer",0.65],["ooh",0.8]], post:[["ooh",1],["ooh",0.65]], wide:[["ooh",0.7],["clap",0.35]], line:[["cheer",0.75],["ooh",0.9]],
   hurt:[["ooh",0.55],["boo",0.4]], card:[["cheer",0.45],["boo",0.8]], red:[["cheer",0.9],["boo",1]], pen:[["cheer",0.9],["boo",1]], flag:[["clap",0.35],["boo",0.6]], offs:[["clap",0.3],["groan",0.35]], pp:[["cheer",0.6],["boo",0.75]],
   check:[["cheer",0.45],["ooh",0.35]], fight:[["cheer",0.85],["cheer",0.7]], fgno:[["groan",0.8],["cheer",0.8]], fg:[["cheer",0.65],["groan",0.35]] };
+/* what is riding on it, 0 to 1 (29 December 2026: "March should feel different"). A league that has knockouts worth it says so itself (college basketball: 87_march.js); nobody else's ground changes */
+function marchLv(g){ return g&&typeof LEAGUE!=="undefined"&&typeof LEAGUE.stakesLoud==="function"?LEAGUE.stakesLoud(g):0 }
+const marchOn=g=>marchLv(g)>0;
 const CRM={k:new Map(),now:null,n:0};
 function crMo(what,side,key,x){ if(typeof HL!=="undefined"&&HL.dry||!CR_ON[what])return; if(typeof M3!=="undefined"&&M3.rec){ M3.hud.push(()=>crMo(what,side,key,x)); return }
   if(typeof M3!=="undefined"&&M3.rp&&M3.rp.on)return; if((what==="two"||what==="short")&&!/ of \d/.test(key)/* a free throw is not a dunk, however he went up to earn it */&&typeof M3!=="undefined"&&M3.evs&&typeof HLK!=="undefined"&&M3.evs.some(e=>e.dk===true&&HLK.now/1000-e.t<2.8))what=what==="two"?"dunk":"rim";   /* who throws it down and who lays it in is the picture's to say */
@@ -22,7 +25,7 @@ function crMo(what,side,key,x){ if(typeof HL!=="undefined"&&HL.dry||!CR_ON[what]
 /* a match that is long over is answered with less: read off the score the page shows, never off the engine's, which is ahead of the picture */
 function crFlat(){ const L=typeof live!=="undefined"?live:null, H=L&&(L.hold||L.eng); if(!H||H.h==null)return 1; const K=(typeof M3!=="undefined"&&M3.kind0)||(typeof SPORT!=="undefined"&&SPORT.id)||"", big={soccer:3,hockey:4,baseball:7,football:22,basketball:22}[K]||9; return Math.abs(H.h-H.a)>=big?0.75:1 }
 function crHear(hm,aw,F){ if(typeof audio!=="function"||typeof document!=="undefined"&&document.hidden||typeof soundOn==="function"&&!soundOn())return; const L=typeof live!=="undefined"?live:null, r=typeof mRate==="function"?mRate():1, top=Math.max(hm?hm[1]:0,aw?aw[1]:0);
-  if(r>1.2&&top<0.45||r>2.6&&top<0.8)return; const ac=audio(); if(!ac)return; try{ const nt=L&&L.g&&L.g.neutral; if(hm)crFx(ac,hm[0],hm[1]*F,nt?0.8:1); if(aw&&(aw[0]==="cheer"||nt)&&aw[1]>=0.45)crFx(ac,aw[0],aw[1]*F,nt?0.75:0.34) }catch(e){ CRM.err=String(e&&e.stack||e) } }
+  if(r>1.2&&top<0.45||r>2.6&&top<0.8)return; const ac=audio(); if(!ac)return; try{ const nt=L&&L.g&&L.g.neutral, mv=L&&L.g?marchLv(L.g):0; if(hm)crFx(ac,hm[0],Math.min(1,hm[1]*F*(1+0.25*mv)),mv?(nt?0.95:1)+0.4*mv:nt?0.8:1); if(aw&&(aw[0]==="cheer"||nt)&&aw[1]>=(mv?0.35:0.45))crFx(ac,aw[0],Math.min(1,aw[1]*F*(1+0.25*mv)),mv&&nt?0.95+0.4*mv:nt?0.75:0.34) }catch(e){ CRM.err=String(e&&e.stack||e) } }
 /* one of the recordings (97_crowdfx.js, and the ground's own roar in 97_crowddata.js), never quite the same twice; v how much of the ground it is */
 function crFx(ac,kind,s,v){ if(kind==="cheer"){ /* the shout as it breaks, then the roar that goes on: measured, a goal used to be over in a second and lifted a loud ground by 3 dB */
     const B=crowdBuild(ac), w=B&&B.real&&B.swell; crowd(ac,{f:1000,peak:0.24*s*v,up:0.07+0.05*(1-s),down:0.7+1.5*s}); if(w)crBuf(ac,w,(0.12+0.88*s*s)*v,0.9+5.2*s*s,0.12+0.1*(1-s),0.3,1); if(s>0.6)crPlay(ac,"app",0.3*s*v,2+3.2*s,0.8); return }
