@@ -913,7 +913,7 @@ function rebuild(){
     SEA.decideHook=(ans.length&&!(pl&&pl.length))?(()=>ans[ai++]||"normal"):null;
     SEA.plan=planFor(i,SEA.half);
     SEA.forcedList=pl?JSON.parse(JSON.stringify(pl)):[];
-    /* engine 64: an answer is given on the day it was given. It waited here for your own next game, so on the days between the league's middle was a hair off what it had been (measured by test/press.js: 0.04 on a reload in basketball) */
+    /* engine 60.95: an answer is given on the day it was given. It waited here for your own next game, so on the days between the league's middle was a hair off what it had been (measured by test/press.js: 0.04 on a reload in basketball) */
     if(pcOn()){ pcOpen(SEA); const T=SEA.ppl&&SEA.ppl.pend, a=T&&!T.done&&S.talks&&S.talks[T.y+":"+T.id]; if(a)applyTalk(SEA,T,a) }
     SEA.advance();
     SEA.forcedList=[]; SEA.forced=null;
@@ -925,7 +925,7 @@ function rebuild(){
   SEA.featured=(S.featured===undefined?null:S.featured); SEA.deploy=S.deploy||null; SEA.tac=S.tac||null;   // and now, what's chosen now
   // round 111: a question already answered on the day still to play (the loop answers each when its step is played)
   if(pcOn()&&!S.mgr&&!isHotSeat())S.mgr=mgrNew();
-  pcOpen(SEA);   // engine 64: the day before the season (core 93_press)
+  pcOpen(SEA);   // engine 60.95: the day before the season (core 93_press)
   if(SEA.ppl&&SEA.ppl.pend&&!SEA.ppl.pend.done){ const T=SEA.ppl.pend, a=S.talks&&S.talks[T.y+":"+T.id]; if(a)applyTalk(SEA,T,a) }
     /* round 151: the live game's plan comes from this module variable, and planFor is what knows the order of
        precedence: the choice you made for THIS step, else your standing order, else balanced. Before this the two
@@ -967,7 +967,7 @@ function replayCarousel(){
   offseasonCoaching(U,rng,SEA.rec,SEA.elo,users);
 }
 /* trophies the record can check, checked against it: a save from before a fix keeps a trophy it
-   never earned (Muse: Century, "win 100 games", shown at 64 career wins). Only ones the record
+   never earned (Muse: Century, "win 100 games", shown at 60.95 career wins). Only ones the record
    decides outright: the rest were earned in a moment the save doesn't keep. */
 function auditTrophies(){
   const C=S.career; if(!C||!C.ach||!SEA||!S.myTeam)return;
@@ -2838,7 +2838,7 @@ function seasonMissed(h){return h.miss!==undefined?!!h.miss:/Short of the mark|A
 function missedTwiceFor(team,history,exp){
   const now=seasonGrade(SEA.rec[team][0],SEA.rec[team][1],SEA.seasonResult(team),exp);
   const prev=(history||[]).find(h=>h.year===SEA.year-1&&h.team===team);
-  const out=!!(now.miss&&prev&&seasonMissed(prev)); if(out&&team===S.myTeam&&mgrSpared()){ S._spare=SEA.year; return false }   /* engine 64: upstairs believes in you, once (core 93_press) */
+  const out=!!(now.miss&&prev&&seasonMissed(prev)); if(out&&team===S.myTeam&&mgrSpared()){ S._spare=SEA.year; return false }   /* engine 60.95: upstairs believes in you, once (core 93_press) */
   return out;
 }
 function missedTwice(my,exp){return missedTwiceFor(my,S.history,exp)}

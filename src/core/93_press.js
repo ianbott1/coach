@@ -1,13 +1,13 @@
 /* ===== THE PRESS ROOM, AND WHAT THEY THINK OF YOU =====
    29 December 2026 (note 32: "as a manager you should get your own attribute scores that are based on your performance and reputation (players, coaching staff, management, press) ... it should be able to increase or decrease over time"; and
-   Ian picked press conferences as one of the night's big builds). ENGINE 64, which is OFF until he says so.
+   Ian picked press conferences as one of the night's big builds). ENGINE 60.95, which is OFF until he says so.
    Until now the press was one question with three buttons. Now it is a room: a table, your face behind the microphones, two or three people with names and papers and tempers, each with a question about what really happened, and an answer from you
    that somebody hears. The players, your staff, the people upstairs, the press and the stands each keep their own view of you, and your six scores as a coach go up and down with the seasons.
    HOW IT HANGS TOGETHER. The conference is the "press" talk of 93_morale: one at a time, kept in S.talks ("pc:0,2,1": the answer to each question) and replayed at the same step, no draw from the season's dice. What it moves in the season goes
    through that file's own channels (morale, chemistry, the stands) plus P.mg, what each of the four thinks since the season began, rebuilt by the replay. S.mgr (one a coach) is what was carried in from the last summer and changes only then, so a
    reload finds it as it was. Leave a conference and an assistant takes it: nothing changes.
    WHAT STANDING IS WORTH. Players who trust you take more from the same words. People upstairs who believe in you forgive one more bad season, once. A staff that likes you brings better assistants to interview. A good name gets better jobs. */
-function pcOn(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=64 }
+function pcOn(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=60.95 }
 const PC_UK=()=>LEAGUE.id==="epl", PC_COL=()=>pplCollege();
 const PC_REP=[["Dana Whitlock","{club} Ledger","fair",{w:1,t:1,hr:"long",hc:4,a:44}],["Gus Moretti","Morning Drive radio","sharp",{t:2,hr:"slick",hc:6,b:"tash",a:54}],["Priya Raman","The Numbers Desk","numbers",{w:1,t:3,hr:"long",hc:0,a:34}],["Tom Halloran","{club} Evening Post","warm",{t:0,hr:"side",hc:7,a:64}],["Cass Delgado","The Back Page","gossip",{w:1,t:3,hr:"tail",hc:1,a:34}],["Ruth Okafor","National Sports Wire","sharp",{w:1,t:6,hr:"braids",hc:0,a:44}],["Benji Strand","Section 114, a fans' podcast","warm",{t:1,hr:"mop",hc:3,b:"beard",a:26}],["Lionel Voss","The Sunday column","sharp",{t:4,hr:"horseshoe",hc:6,b:"goatee",a:64}]];
 /* A question: k when it can be asked, of the facts in C; p how much it wants to be; w who tends to ask it; q the words; a three answers [the button, what you say, who feels it, how it landed, the headline, and for a man with a short fuse: who feels it, how it landed].

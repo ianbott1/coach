@@ -299,7 +299,7 @@ function talkNext(sea,games,phase){
   /* round 136 (engine 44; both testers): a captain from the starters only */
   if(!P.cap[my]&&once("captain","")){ const L=(eng44()?R.slice(0,POS.length):R).filter(p=>p&&traitsOf(p).le>=14&&p.mo>=55).sort((a,b)=>traitsOf(b).le-traitsOf(a).le||b.r-a.r)[0];
     if(L&&talkGate(sea,"captain",L.n,45)){ mk("captain",{n:L.n}); return } }
-  /* engine 64: and with nothing else to settle, the day before one that people will be watching (core 93_press) */
+  /* engine 60.95: and with nothing else to settle, the day before one that people will be watching (core 93_press) */
   if(pcOn()){ const pr=pcPre(sea); if(pr){ mk("press",pr); pcAsk(sea,P.pend) } }
 }
 /* the answers each kind offers; def is your assistant's (it changes nothing) */

@@ -9543,3 +9543,25 @@ Checks: `free-look` MATCH in all seven, 4 of 14 fail on the published hockey pag
 - Never pushed: a helper took the name of hockey's slap shot and the 3D picture went black for four seconds at each one. `test/one-name.js` catches that; run it after every new function.
 - The trailer's fifth cut (`coach-v10`) has both new shots (`N8_swing`, `N10_crun`); `rs:1` in a shot makes its slow motion glide.
 - The trailer's third cut: each sport is one play from start to finish, the ball leaves the bat the way the next shot shows it going, and the music never stops (the band's own tune is out). `tools/trailer/shots.js`, the `N8_` shots.
+
+## Round 184, on branch `after-184` (28 to 29 December 2026, a cloud thread; engine 60.5 live, everything that moves a result is off)
+**What a new career plays is unchanged.** Fingerprints at 60.5 against the published build: only `screens` differs in both footballs, both basketballs and hockey; soccer and baseball were still being compared when this was written.
+
+**Switched off, by engine** (each stays off until Ian says yes; an engine turns on everything numbered below it, so 60.95 brings the football linemen and challenges with it and nothing of 61 to 63):
+- 60.9 **Challenges, part two**: the catch at the sideline (note 44). `out` and `in`, third down only, rolled after 60.8's dice so 60.8 does not move.
+- 60.95 **Press conferences and manager ratings** (note 32; core `93_press`). Eight reporters, 28 questions, three answers each. One before the season, one before a big match, up to five or more after matches in a season (a daily league has more), four in a play-off run. An answer moves the players' morale, one man's, the stands, chemistry, and your standing with players, staff, the people above, the press. Six scores (tactics, man management, big games, developing players, press, building a squad) are settled each summer. The standings do things: words carry further with players who trust you, a pleased board forgives a bad season now and then, a happy staff brings better assistants, a good name brings better jobs. Measured: the best answers all year against the assistant doing every one were worth about 4 points of morale and no more wins than chance (pro basketball 44.5 against 45.3, football 9.4 against 10.6). An answer is saved with the names of its questions, so a season replayed after the questions change is still the one you talked through.
+- 60.95 **Assistants who leave for head jobs**: a winning club's assistant may be one of the summer's new head coaches. 0 in 200 summers in every sport before; 0.08 to 0.31 a summer now.
+- 60.95 **The missed tackle belongs to a man who was there** (`fbMissNear`). In a match you watch, 1 of 5 misses (pro) and 3 of 8 (college) had been given to somebody who could have reached him; 3 of 3 and 10 of 10 now, and none is given when nobody could. Laying out every league match took a season from 16 s to over two minutes, so only the live match is laid out.
+
+**On, and changing no result:**
+- **The Moment** (core `98_moment`, the hub, `tools/moments.js`): the end of a tight match, one a day and a set of twenty, outside any career. The seeds are FOUND, not made up: each is lost if left alone and can be won. **Run `tools/moments.js` again whenever the engine a new career gets, or the players, change.** `test/moment.js`.
+- **Shows**: a desk before, at the break and after for people who watch highlights, a form board before a full match, the half's best plays again. `test/show.js` (needs the Mac).
+- **Cheerleaders** (core `97_cheer`) in both footballs and both basketballs: sideline and baselines, after a pro touchdown, every other basketball timeout, a routine at a pro half-time.
+- **Hall of Fame, trophy room, coaching tree** (core `91_hall`, Dynasty, Legacy). Reads only: two seasons with the book open and shut are the same season in all seven. `test/hall.js`.
+- **Bench swaps** (note 16): tap a man in Make changes and the men who could come in are above the field, with picture, rating, better or behind, and form. **Live marks** (note 25; core `97_marks`): out of ten beside every man in the match panel, and Show more lists everybody who started. Medians 6.2 to 6.8. `test/marks.js`.
+- **Play bar** on a phone held sideways: 29% of a 427x300 screen before, 15 to 20% of every size now; `confirm-taps` MATCHes.
+- Pearl and the Bears 8% smaller (note 19).
+
+**Found on the way**: press day was asked before the season's target was set, so the question about it had a blank in it (or last year's target) until a reload, and a reload then asked the questions in another order and applied your answers to the wrong ones. `test/press.js` caught both. `live-agree` MISMATCHes on the published build in the same words (hockey, basketball, baseball): old. `decider`, `reputation`, `rivalry` need a harness that lives only on the Mac.
+
+**Not seen on a real screen** (the cloud draws 3D in software): the list is in `docs/HANDOFF.md`.

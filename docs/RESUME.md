@@ -1,5 +1,7 @@
 # Resume
 
+**29 December 2026:** the work is on `after-184`; the next action is at the top of `docs/HANDOFF.md`, "Next, in order". What follows is older.
+
 Starting fresh? Read `docs/HANDOFF.md` first (28 December 2026).
 
 ## THE PLAN FOR THE NIGHT OF 27 DECEMBER 2026, 23:30 on: A CROWD THAT LIVES, MOMENTS THAT LAND, A SHOW AROUND THE MATCH

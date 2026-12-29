@@ -791,10 +791,10 @@ function offseasonCoaching(u,rng,rec,elo,users){
     });
   });
 
-  // engine 64: a winning coach's assistants get hired. The pool above only reaches clubs of about the job's own size,
+  // engine 60.95: a winning coach's assistants get hired. The pool above only reaches clubs of about the job's own size,
   // so a good club never lost a man to a job of his own (measured: 0 in 200 summers in all seven games) and the coaching
   // tree stayed bare. Now an assistant who is leaving you anyway may turn out to be one of this summer's new head coaches
-  if(ENGINE_V>=64)Object.keys(users).forEach(t=>["oc","dc"].forEach(side=>{
+  if(ENGINE_V>=60.95)Object.keys(users).forEach(t=>["oc","dc"].forEach(side=>{
     const st=(side==="oc"?u.oc:u.dc)[t]; if(!st||!staffOpenBy[t][side]||coordMoves.some(m=>m.from===t&&m.side===side))return;
     const W=rec[t]||[0,1], wp=W[0]/Math.max(1,W[0]+W[1]), h=hash01("tree|"+(u.seed||0)+"|"+t+"|"+u.year+"|"+side);
     if(h>(wp>=0.6?0.8:wp>=0.5?0.5:0.12))return;
