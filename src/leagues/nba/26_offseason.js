@@ -60,17 +60,20 @@ function nflResignPlan(R,u,t){
   const lim=u&&t?nbaBudget(u,t):TAX_LINE;          // the owner's limit (24_cap), the tax line when it isn't known
   R.forEach((p,i)=>{if(!p)return;
     if(nbaExpiring(p))exp.push(i); else pay+=p.k.sal});
+  /* engine 60.95 (Instinct, 29 December 2026: after 39-43 the plan re-signed nobody and let seven go): the bars were the league's median starter and backup, so half the starters in the
+     league were let go by their own clubs. A man is judged against his own club: as good as its usual starter, or its usual reserve, and never held to more than the old bar */
+  let bS=RS_BAR, bB=RB_BAR; if(ENGINE_V>=60.95){ const m=[[0,0],[0,0]]; R.forEach((p,i)=>{ if(p){ const x=m[i<POS.length?0:1]; x[0]+=p.r; x[1]++ } }); bS=Math.min(bS,m[0][0]/Math.max(1,m[0][1])-1); bB=Math.min(bB,m[1][0]/Math.max(1,m[1][1])) }
   exp.sort((a,b)=>R[b].r-R[a].r).forEach(i=>{
     const p=R[i], ask=nflAsk(p.r,p.p,p.age+1);
-    // teams keep their useful players: RS_BAR/RB_BAR sit at the league's median starter and backup
-    const worth=(i<POS.length?p.r>=RS_BAR:p.r>=RB_BAR&&ask<=12*PAY)&&vetOK(p)&&!p.k.dec;
+    // teams keep their useful players: bS/bB sit at the league's median starter and backup
+    const worth=(i<POS.length?p.r>=bS:p.r>=bB&&ask<=12*PAY)&&vetOK(p)&&!p.k.dec;
     keep[i]=worth&&pay+ask<=lim-ROOKIE_ROOM;
     // why, from the same rule (the screen's reason used to be a fixed string)
     RESIGN_WHY[i]=keep[i]?(i<POS.length?"a starter worth what he's asking":"useful depth at a fair price")
       :p.k.dec?"his option declined"
       :!vetOK(p)?`his age: ${p.age+1} next season`
-      :i<POS.length&&p.r<RS_BAR?`rated ${p.r}: below what the staff want in a starter`
-      :i>=POS.length&&p.r<RB_BAR?`rated ${p.r}: not enough to keep as a backup`
+      :i<POS.length&&p.r<bS?`rated ${p.r}: below what the staff want in a starter`
+      :i>=POS.length&&p.r<bB?`rated ${p.r}: not enough to keep as a backup`
       :i>=POS.length&&ask>12*PAY?`asking ${money2(ask)}: too much for a backup`
       :`no room under the owner's limit for his ${money2(ask)} ask`;      // your own players: up to what the owner will pay
     if(keep[i])pay+=ask;

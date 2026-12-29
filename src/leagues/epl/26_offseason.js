@@ -72,7 +72,7 @@ function nflResignPlan(R,cap){
   const exp=[], keep={}; let pay=0; RESIGN_WHY={};
   R.forEach((p,i)=>{if(!p)return;
     if(p.k.yrs<=1)exp.push(i); else pay+=p.k.sal});
-  const E61=ENGINE_V>=61, m=[[0,0],[0,0]]; let bS=62, bB=60, spare=ROOKIE_ROOM;
+  const E61=ENGINE_V>=60.95 /* 29 December: from 61, after a third tester lost a champion's side to it */, m=[[0,0],[0,0]]; let bS=62, bB=60, spare=ROOKIE_ROOM;
   /* engine 61 (27 December 2026; Grokbot and Instinct: the plan lets the starters go). The bars were one height for all seven divisions, so from League Two down no club kept anybody, and the
      men on one-year deals who filled the gaps went a year later: by a third summer League Two kept 25% of its minutes, where real clubs keep 57% (Championship 69%, League One 65%, Premier League
      87%: Press Association, 29 July 2022). Now a man is judged against his own club: as good as its usual starter, or as its usual reserve, and never held to more than the old bar. The first

@@ -47,6 +47,7 @@ extendSeason({
          Europe hit: CUP_WEEKS[step] is undefined on a cup week that is not an FA Cup week, and cupTitle then
          threw on CUP_ROUNDS[undefined].name and took the whole render down. */
       const lc=mine.find(g=>g.lcup!==undefined);
+      if(lc&&lc.lcup>=100)return "Play the EFL Trophy "+(lc.lcup<103?"group match":ETRO_ROUNDS[lc.lcup-100].name);
       if(lc&&typeof LCUP_ROUNDS!=="undefined"){
         const R=LCUP_ROUNDS[lc.lcup];
         if(R&&R.k==="f")return "Play the Carabao Cup final";

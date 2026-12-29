@@ -89,7 +89,7 @@ function cupPrizePay(sea,store,per,i,teams,half){
 }
 /* what a club has banked from both cups this season, for the screen */
 function cupPrizeOf(sea,t){ const a=(sea&&sea.cup&&sea.cup.prize&&sea.cup.prize[t])||0,
-  b=(sea&&sea.lcup&&sea.lcup.prize&&sea.lcup.prize[t])||0; return Math.round((a+b)*100)/100 }
+  b=(sea&&sea.lcup&&sea.lcup.prize&&sea.lcup.prize[t])||0; return Math.round((a+b+((sea&&sea.etro&&sea.etro.prize&&sea.etro.prize[t])||0))*100)/100 }
 LEAGUE.afterWeek=function(sea,w){
   const C=sea.cup; if(!C)return;
   const i=CUP_WEEKS[w]; if(i===undefined)return;

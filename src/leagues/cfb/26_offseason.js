@@ -402,7 +402,8 @@ LEAGUE.goals={
             s>=-0.6?"About what was expected.":
             s>=-2.2?"Short of the mark.":
             "A bad year, and everyone knows it.";
-    return {g:g,l:l,miss:s<-0.6};                 // "Short of the mark" or worse
+    /* a good year that ended badly says so (Instinct, 29 December: 9-4, beaten 34-12 in the bowl, and not a word of it) */
+    return {g:g,l:l+(s>=0.9&&/^Lost the/.test(result)&&ENGINE_V>=60.95?" The bowl was a flat way to finish it.":""),miss:s<-0.6};                 // "Short of the mark" or worse
   }
 };
 

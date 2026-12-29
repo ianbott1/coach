@@ -24,10 +24,11 @@ function eplTable(d){
 }
 function eplRankingView(){
   const d=eplTab||CONF[S.myTeam];
-  const tabs=`<div class="subtabs"><button class="subtab" data-et="CUP" aria-pressed="${d==="CUP"}">FA Cup</button>${(typeof SEA!=="undefined"&&SEA&&SEA.lcup)?`<button class="subtab" data-et="LCUP" aria-pressed="${d==="LCUP"}">Carabao Cup</button>`:""}${DIV_ORDER.map(k=>`<button class="subtab" data-et="${k}" aria-pressed="${d===k}">${esc(LEAGUE.conf.names[k].replace("National League ","NL "))}</button>`).join("")}</div>`;
+  const tabs=`<div class="subtabs"><button class="subtab" data-et="CUP" aria-pressed="${d==="CUP"}">FA Cup</button>${(typeof SEA!=="undefined"&&SEA&&SEA.lcup)?`<button class="subtab" data-et="LCUP" aria-pressed="${d==="LCUP"}">Carabao Cup</button>`:""}${(typeof SEA!=="undefined"&&SEA&&SEA.etro)?`<button class="subtab" data-et="ETRO" aria-pressed="${d==="ETRO"}">EFL Trophy</button>`:""}${DIV_ORDER.map(k=>`<button class="subtab" data-et="${k}" aria-pressed="${d===k}">${esc(LEAGUE.conf.names[k].replace("National League ","NL "))}</button>`).join("")}</div>`;
   if(d==="CUP")return `<div class="dateline"><h2>The FA Cup</h2><span>${SEA.year}</span></div>`+tabs+cupView();
   /* round 146: the Carabao Cup gets a screen of its own beside the FA Cup's. Falls back to the table if the
      career has no cup (an engine-45 save opened on this build), so a save left on this tab is never blank. */
+  if(d==="ETRO"){ if(typeof SEA!=="undefined"&&SEA&&SEA.etro)return `<div class="dateline"><h2>The EFL Trophy</h2><span>${SEA.year}</span></div>`+tabs+etroView(); eplTab="CUP" }
   if(d==="LCUP"){ if(typeof SEA!=="undefined"&&SEA&&SEA.lcup)
       return `<div class="dateline"><h2>The Carabao Cup</h2><span>${SEA.year}</span></div>`+tabs+lcupView();
     eplTab="CUP"; }
@@ -267,6 +268,7 @@ function cupsAheadHTML(){
     typeof cupFate==="function"?cupFate:null,"FA Cup","CUP");
   if(typeof LCUP_ROUNDS!=="undefined")dom(SEA.lcup,LCUP_ROUNDS,"res",k=>lcupEntrants(k,U),
     typeof lcupFate==="function"?lcupFate:null,"Carabao Cup","LCUP");
+  if(SEA.etro&&SEA.etro.tab[my])dom(SEA.etro,ETRO_ROUNDS,"res",()=>[],etroFate,"EFL Trophy","ETRO");
   const E=SEA.euro;                                   // Europe: the user's own ties are real fixtures, so read them
   /* round 155 (Instinct: a Championship club shown a Champions League panel). The gate was that the SEASON has a
      European competition, not that THIS CLUB is in it, and SEA.euro.comp is set for every career. Measured on

@@ -228,7 +228,8 @@ function gameStory(g,step){ try{
   const bw=headMan||bestBy(wSide), bl=bestBy(lSide), out=[LD?LD.s:S1];
   /* two men of one surname, one on each side, read as a contradiction in a paragraph: both get their full name
      (Grokbot: "Same surnames on both teams"). */
-  const share=bw&&bl&&sur(bw.n)===sur(bl.n), nm=x=>esc(share?x.n:sur(x.n));
+  /* and so does anybody the paragraph names who has a namesake on the other side (Instinct, 29 December: "Pike also scored for Winnipeg", under a hat trick by Boston's Pike) */
+  const tw=(()=>{ const a=new Set((BL.home||[]).map(x=>sur(x.n))), t=new Set(); (BL.away||[]).forEach(x=>{ if(a.has(sur(x.n)))t.add(sur(x.n)) }); return t })(), nm=x=>esc(tw.has(sur(x.n))?x.n:sur(x.n));
   if(bw){ const ph=storyMan(sp,bw); if(ph)out.push(`${nm(bw)} ${ph}.`) }
   if(bl&&(!bw||bl!==bw)){ const ph=storyMan(sp,bl); if(ph)out.push(`For ${esc(W?Ls:g.away)}, ${nm(bl)} ${ph}.`) }
   /* round 147 (Instinct, 10 Dec 2026): "the recap forgot the match-winner. Won 2-1 at Slavia; the recap says
@@ -245,7 +246,7 @@ function gameStory(g,step){ try{
       ["home","away"].forEach(sd=>{
         const others=(BL[sd]||[]).filter(x=>((x.s||{}).goals||0)>0&&named.indexOf(x)<0&&!(LD&&LD.who===x.n&&g[sd]===W&&x.s.goals===1));
         if(!others.length)return;
-        parts.push([storyJoin(others.map(x=>esc(sur(x.n))+(((x.s||{}).goals||0)>1?` (${(x.s||{}).goals})`:""))),esc(g[sd])]);
+        parts.push([storyJoin(others.map(x=>nm(x)+(((x.s||{}).goals||0)>1?` (${(x.s||{}).goals})`:""))),esc(g[sd])]);
       });
       if(parts.length&&out.length<4)out.push(parts.length===1
         ? `${parts[0][0]} also scored for ${parts[0][1]}.`

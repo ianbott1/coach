@@ -106,7 +106,8 @@ function gameLine(g){
 function bracketView(){
   const tabs=[["ct","Conference tournaments"]];
   if(SEA.field.length)tabs.push(["field","The field"],["bracket","The bracket"]);
-  if(tabs.map(t=>t[0]).indexOf(postTab)<0)postTab=tabs[tabs.length-1][0];
+  const base=tabs[tabs.length-1][0]; if(SEA.nit)tabs.push(["nit","NIT"]);
+  if(tabs.map(t=>t[0]).indexOf(postTab)<0)postTab=SEA.nit&&nitTeam(SEA.nit,S.myTeam)?"nit":base;
   let h=`<div class="subtabs">${tabs.map(([k,l])=>`<button class="subtab" data-p="${k}" aria-pressed="${postTab===k}">${l}</button>`).join("")}</div>`;
   if(postTab==="ct"){
     const order=LEAGUE.conf.order; if(order.indexOf(ctConf)<0)ctConf=CONF[S.myTeam];
@@ -120,6 +121,7 @@ function bracketView(){
       `<div class="brow ${SEA.champs[c]===S.myTeam?'mine':''}"><b>${esc(SEA.champs[c])}</b> &middot; ${esc(c)}</div>`).join("");
     return h;
   }
+  if(postTab==="nit")return h+nitView();
   if(postTab==="field"){
     h+=selectionReveal();
     h+=`<div class="grouphead">The field by region</div>`;
@@ -181,7 +183,7 @@ function selectionReveal(){
     const close=SEA.firstOut.indexOf(my)>=0;
     card=`<div class="selcard out"><div class="selhead">${close?"So close":"Not this year"}</div>
       <div class="selbig">${close?"First four out":"Not selected"}</div>
-      <div class="selsub">${SEA.rec[my][0]}-${SEA.rec[my][1]}. ${close?"One more good win would have done it.":"Win the conference tournament next year and you're in regardless."}</div></div>`;
+      <div class="selsub">${SEA.rec[my][0]}-${SEA.rec[my][1]}. ${close?"One more good win would have done it.":"Win the conference tournament next year and you're in regardless."}${SEA.nit&&nitTeam(SEA.nit,my)?` You're in the NIT, a ${SEA.nit.seed[my]} seed${SEA.nit.seed[my]<3?", with a bye to the second round":""}.`:""}</div></div>`;
   }
   card+=resumeHTML(my,lastIn[lastIn.length-1]);
   const ones=REGIONS.map(r=>SEA.bracket[r][1]);

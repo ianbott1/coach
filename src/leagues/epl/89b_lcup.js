@@ -115,7 +115,8 @@ function lcupResolve(sea,i){
     else if(typeof euroScore==="function"){
       const sc=euroScore(C.rng,lcupElo(sea,p[0]),lcupElo(sea,p[1]),!!R.neutral); hp=sc[0]; ap=sc[1];
     } else { C.err=(C.err||0)+1 }
-    out.push({home:home,away:away,hp:hp,ap:ap,tie:j,played:played});
+    const o={home:home,away:away,hp:hp,ap:ap,tie:j,played:played}; if(g&&hp===ap&&g.winner&&etroV())o.won=g.winner;   /* 60.95: your shoot-out was decided on the pitch, and the cup drew it again on its own dice */
+    out.push(o);
   });
   C.res[i]=out;
   return out;
@@ -127,7 +128,8 @@ function lcupWinners(sea,i){
   /* the winner is written ONTO the tie as well as returned: the screen's bracket helper (bgame) reads g.winner
      to know which side to mark, and without it every tie drew as if nobody had won. */
   (C.res[i]||[]).forEach(r=>{
-    if(r.hp>r.ap)out.push(r.home);
+    if(r.won&&r.hp===r.ap)out.push(r.won);
+    else if(r.hp>r.ap)out.push(r.home);
     else if(r.ap>r.hp)out.push(r.away);
     /* RNG has no .next(): its methods are f/r/int/pick/gauss/shuffle (core 20_engine.js:36). Calling .next()
        threw inside the weekly hook, which the counting catch reported and which cost round one its winners and
@@ -231,11 +233,11 @@ LEAGUE.afterWeek=function(sea,w){ if(_lcupAfter)_lcupAfter.call(this,sea,w);
    with no extra time, and the semi-final is two legs on aggregate. */
 (function(){
   if(typeof LEAGUE==="undefined"||!LEAGUE.cup)return;
-  const isL=g=>!!(g&&g.lcup!==undefined);
+  const isL=g=>!!(g&&g.lcup!==undefined&&g.lcup<100);
   const prevTag=LEAGUE.cup.tagFor, prevRule=LEAGUE.cup.ruleFor, prevRounds=LEAGUE.cup.roundsFor, prevName=LEAGUE.cup.nameFor;
   LEAGUE.cup.tagFor=function(g){ if(isL(g))return "CARABAO CUP"; return prevTag?prevTag.call(this,g):null };
   LEAGUE.cup.ruleFor=function(g){ if(isL(g)){ const R=(typeof LCUP_ROUNDS!=="undefined")&&LCUP_ROUNDS[g.round];
-      return (R&&/^semi-final/.test(R.name))?"Two legs. Level on aggregate: penalties.":"Level after ninety: penalties." }
+      return (R&&/^semi-final/.test(R.name))?"Two legs. Level on aggregate: penalties.":"Level after ninety: extra time, then penalties." }
     return prevRule?prevRule.call(this,g):null };
   LEAGUE.cup.roundsFor=function(g){ if(isL(g)&&typeof LCUP_ROUNDS!=="undefined")return LCUP_ROUNDS;
     return prevRounds?prevRounds.call(this,g):null };

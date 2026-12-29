@@ -4879,7 +4879,9 @@ function digestIncidents(){
     if(bw)out.push(`Best night: ${sc(bw)} ${haWord(bw,my)} ${esc(opp(bw))}.`);
     if(bl)out.push(`Worst: ${sc(bl)} ${haWord(bl,my)} ${esc(opp(bl))}.`);
   }
-  G.filter(g=>LEAGUE.rivals.name(my,opp(g))).forEach(g=>out.push(`${g.winner===my?"Beat":g.winner?"Lost to":"Drew with"} ${esc(opp(g))}, ${sc(g)}: ${esc(LEAGUE.rivals.name(my,opp(g)))}.`));
+  /* a rival met three times or more is a series, in one line (Instinct, 29 December: a season's losses to St. Louis one at a time) */
+  { const by={}; G.filter(g=>LEAGUE.rivals.name(my,opp(g))).forEach(g=>(by[opp(g)]=by[opp(g)]||[]).push(g)); Object.keys(by).forEach(o=>{ const L=by[o], w=L.filter(g=>g.winner===my).length, d=L.filter(g=>!g.winner).length, l=L.length-w-d, nm=esc(LEAGUE.rivals.name(my,o));
+    if(L.length>2)out.push(`${w>l?"Had the better of":l>w?"Second best to":"Honors even with"} ${esc(o)}, ${w}-${l}${d?"-"+d:""}: ${nm}.`); else L.forEach(g=>out.push(`${g.winner===my?"Beat":g.winner?"Lost to":"Drew with"} ${esc(o)}, ${sc(g)}: ${nm}.`)) }) }
   // the board's objectives settled along the way
   const was=(F.snap&&F.snap.obj)||{};
   try{ objectivesAll(my).forEach(o=>{ const st=objStatus(o,my).s; if(was[o.l]==="on"&&st!=="on")out.push(st==="met"?`Objective met: ${esc(o.l)}.`:`Objective missed: ${esc(o.l)}.`);

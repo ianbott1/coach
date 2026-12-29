@@ -921,7 +921,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knockout, ctx){
       const n=scAddedMins(st,ctx&&ctx.seed);
       st.addT=n;
       if(n>0){ const d=segment(s,n/5); if(d)d.add=n; st.seg++; return {drive:d,h:st.h,a:st.a} } }
-    if(s>=SEGS){ if(st.h===st.a){ if(st.playoff)extraTime(); else st.draw=true } st.done=true; return fin() }
+    if(s>=SEGS){ if(st.h===st.a){ if(st.playoff&&!(ctx&&ctx.leg))extraTime(); else st.draw=true } st.done=true; return fin() }
     const d=segment(s); st.seg++;
     return {drive:d,h:st.h,a:st.a};
   };
@@ -973,7 +973,8 @@ function scWxMul(){
   return row[Math.max(0,Math.min(row.length-1,(SC_WX.sev||1)-1))] }
 
 function gameCtx(h,a,year,step,sea){ const _S=(typeof sea!=="undefined"&&sea)||(typeof SEA!=="undefined"?SEA:null), _gp={home:gamesPlayedBy(_S,h),away:gamesPlayedBy(_S,a)};  /* round 154: the opponent's real games, for the scouting prior */
-   return {tm:{home:h,away:a}, gp:_gp,   /* round 154: makeLiveGame never knew which clubs were playing, which is why the XI could only ever hold roster slots */
+   const _lg=_S&&typeof etroV==="function"&&etroV()&&LEAGUE.cup&&LEAGUE.cup.knockFor&&(_S.sched||[]).some(g=>g.week===step&&g.cup&&g.home===h&&g.away===a&&LEAGUE.cup.knockFor(g)===false);   /* 60.95: simmed too, a leg or a league night may end level, as it does when you watch it */
+   return {...(_lg?{leg:1}:{}),tm:{home:h,away:a}, gp:_gp,   /* round 154: makeLiveGame never knew which clubs were playing, which is why the XI could only ever hold roster slots */
     fav:{home:clubStyle(h,year),away:clubStyle(a,year)}, seed:strHash(h+"|"+a+"|"+year+"|"+step),
   sh:scV12()?{home:scShapeT(h),away:scShapeT(a)}:undefined, xi:typeof scXiCtx==="function"?scXiCtx(h,a,sea,step):undefined} }   // engine 26: the team sheets (55_squad)
 function playGame(rng, eloH, eloA, planH, planA, opts){

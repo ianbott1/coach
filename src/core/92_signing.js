@@ -96,10 +96,12 @@ function signingRank(G){
   inOnly.forEach(m=>{
     if(best&&m.n===best.n)return;
     const at=mineAt(m.p), top=at.length?at.reduce((b,p)=>!b||p.r>b.r?p:b,null):null;
-    if(!top){ walk.push({n:m.n,by:99,none:true}); return }
+    if(!top){ walk.push({n:m.n,by:99,none:true,pos:m.p}); return }
     if(m.r-top.r>=5)walk.push({n:m.n,by:m.r-top.r,pos:m.p});
     else if(m.r>=top.r-2)push.push({n:m.n,who:top.n}); });
   walk.sort((a,b)=>b.by-a.by);
+  /* two men in at one spot: only the better of them walks into the job (Instinct, 29 December: two midfielders, each "already your best CM") */
+  { const got={}; for(let i=0;i<walk.length;i++){ const k=String(walk[i].pos||"").replace(/\d+$/,""); if(k&&got[k])walk.splice(i--,1); else got[k]=1 } }
   const runPos=(()=>{ const c={}; G.men.forEach(m=>{ c[m.p]=(c[m.p]||0)+1 });
     let k=null; Object.keys(c).forEach(x=>{ if(c[x]>=3&&(!k||c[x]>c[k]))k=x }); return k?{p:k,n:c[k]}:null })();
   /* A NIGHT HAS A FIXED NUMBER OF BEATS, whatever the class size. Rationing per man was
