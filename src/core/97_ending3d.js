@@ -73,6 +73,7 @@ function m3FinCard(x,W,H,O,tm,w,a){ const F=O.fin, home1=w.K==="soccer", OD=home
   if(sub){ const t=y+hh+rh*2; x.fillStyle="rgba(10,12,18,.8)"; x.fillRect(l,t,wd,f*1.4); const g=Math.max(10,Math.round(f*0.5)); OD.forEach((s,i)=>{ const q=st[s]; if(!q)return; x.textAlign=i?"right":"left"; x.fillStyle="rgba(255,255,255,.86)"; x.font=`500 ${g}px 'Barlow',system-ui,sans-serif`; x.fillText(q.nm+"  "+q.ln,i?l+wd-f*0.5:l+f*0.5,t+f*0.7,wd/2-f*0.8) }) } x.restore() }
 /* the hands. v: how far into it he is, 0 to 1; 2 more, and the other hand goes round his shoulder */
 function m3FinPose(q,A,arm,s,T){ const pv=q.pv||0, pat=pv>=2, w=m3ck(pat?pv-2:pv,0,1), sn=Math.sin(T*8.5); if(q.pose==="easy")return; A.face=q.pu;   /* easy: off duty, none of his sport's stances */
+  if(q.pose==="palms"){ /* both hands out for the two who come in to him between free throws */ arm("R",[0.4,0.4,1.12],w); arm("L",[0.4,-0.4,1.12],w); A.lean=0.04*w; return } if(q.pose==="palm"){ arm("R",[0.55,0.05,1.13],w); A.lean=0.08*w; return }
   if(q.pose==="shake"){ arm("R",[0.43,0.0,1.13+0.045*sn*w],w); if(pat){ arm("L",[0.5,-0.17,1.5+0.03*Math.sin(T*6)],w*0.95); A.lean=0.07*w } else A.lean=0.04*w }
   else if(q.pose==="five"){ arm("R",[0.3+0.1*w,0.34,1.3+0.24*w],0.9); arm("L",[0.1,-0.24,1.02],0.5); A.lean=0.03 }
   else if(q.pose==="pass"){ arm("R",[0.36+0.06*w,0.3,1.08+0.05*w*sn],0.6+0.4*w); A.lean=0.06+0.05*w }
