@@ -109,5 +109,10 @@ footer .say:hover,footer .say:focus-visible{border-bottom-color:var(--sodium);ou
 </div>
 <section class="mo"><h2>The Moment</h2><p>No career, no setup. You take over in the last minutes of a tight game and make every call that is left. A new one every day in each sport, the same for everybody.</p>
 <div><a href="football-coach-pro.html#moment">Pro Football</a><a href="football-coach.html#moment">College Football</a><a href="basketball-coach-pro.html#moment">Pro Basketball</a><a href="basketball-coach.html#moment">College Basketball</a><a href="hockey-coach-pro.html#moment">Pro Hockey</a><a href="soccer-coach.html#moment">Soccer</a><a href="baseball-coach-pro.html#moment">Pro Baseball</a></div></section>
-<footer><a class="say" href="mailto:ianlawrencebott@gmail.com?subject=Coach">Played a season? Tell me what you think.</a><br>Source: github.com/ianbott1/coach<br><!--BUILDS--></footer>
-</main></body></html>
+<footer><a class="say" href="mailto:ianlawrencebott@gmail.com?subject=Coach">Played a season? Tell me what you think.</a><br>Source: github.com/ianbott1/coach<br><span id="cnt">Plays are counted with a random number, never a name or an email. <button id="cntb" type="button">Don't count me</button></span><br><!--BUILDS--></footer>
+</main><script>
+/* the switch the games read (core 15_tally) */
+(function(){ var c=document.getElementById("cnt"), b=document.getElementById("cntb"), K="coach_count_off";
+  function say(){ var off=localStorage.getItem(K); c.firstChild.nodeValue=off?"This browser isn't counted. ":"Plays are counted with a random number, never a name or an email. "; b.textContent=off?"Count me":"Don't count me" }
+  try{ say(); b.onclick=function(){ if(localStorage.getItem(K))localStorage.removeItem(K); else localStorage.setItem(K,"1"); say() } }catch(e){ b.remove() } })();
+</script></body></html>

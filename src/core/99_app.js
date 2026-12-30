@@ -152,6 +152,7 @@ function liveSeed(step){
 }
 
 function startLive(g,step,slot){
+  tally(MOM?"moment":"play");
   // round 112 (baseball, engine 26): deadline day's computer deals before your game, as the season makes them before
   // its games (80_season _adv). Your opponent took the field with a man he'd traded away that morning, and his line
   // fell out of the box score. Nothing is drawn, so the deals are the same ones a step later; other sports keep theirs
@@ -1259,6 +1260,7 @@ function newDynasty(team,seed,coachName,roster){
   S.uStart=snap(u); S.origProgram=snap(u.program);
   S.seasonSeed=(seed*2654435761)>>>0 % 2147483647;
   rebuild(); S.expNow=expectations(); pcAim(); skipOffDaysNow(); save(); view="team"; render();
+  if(!MOM)tally("career");
 }
 
 /* ============ advance ============ */
@@ -1541,7 +1543,7 @@ function versionCheck(){
 }
 function newerHTML(){ return window.__newer?`<div class="savefail"><b>A newer version of this game is out.</b> Your browser opened an older copy (build ${esc(BUILD_ID)}; the current one is ${esc(window.__newer)}). <button class="skip small" onclick="location.replace(location.pathname+'?v='+window.__newer)">Load the new one</button> Your careers carry over.</div>`:"" }
 /* soccer: a title, promotion or relegation settled by the week just played (95_story clinchCheck) */
-function clinchAfter(){ if(typeof clinchCheck==="function"&&S.myTeam)try{ clinchCheck(S.myTeam) }catch(e){} }
+function clinchAfter(){ if(!MOM){ tally("play"); if(SEA&&SEA.phase==="done")tally("season") } if(typeof clinchCheck==="function"&&S.myTeam)try{ clinchCheck(S.myTeam) }catch(e){} }
 function doAdvance(){
   /* signing day never wedges a career or a test walk: any advance closes it. The screen is
      a moment, not a gate. */
@@ -1618,6 +1620,7 @@ function doAdvance(){
 
 function openOffseason(){
   if(SEA.phase!=="done")return;
+  tally("season");
   carryTrades();   // round 85: the season's trades are in next season's rosters before any offseason screen reads them
   const rng=new RNG((S.seasonSeed^(U.year*7919))>>>0);
   if(S.off&&S.off.year===SEA.year)return;      // already booked this coach
@@ -6006,6 +6009,6 @@ function watchOtherTabs(){
   S={myTeam:null,uStart:null,seasonSeed:0,steps:0,history:[],seed:0,title:true};
   S._slots=await allSlots();
   if(!momHash())render();
-  versionCheck();
+  versionCheck(); tally("open");
 })();
 
