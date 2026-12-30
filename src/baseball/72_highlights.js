@@ -393,7 +393,10 @@ const HL_SPORT=(function(){
   /* the kind of swing on a pitch, one answer for the words, the bat and the umpire: he checked it, he could not hold it, he tipped it into the mitt */
   const bsSw=(z,j,code)=>{ const u=BSU("sw",z,j); return code==="B"&&u<0.055?"chk":(code==="W"||code==="KS")?(u<0.07?"went":u<0.13?"tip":""):"" };
   function bsEndText(q,G,C,d){ const T=bsEndText0(q,G); if(typeof BSU!=="function")return T; const t=bsTold(q,G,C,d); return t?sayAs(t.charAt(0).toUpperCase()+t.slice(1),T):T }
-  function bsTold(q,G,C,d){ const o=q.o, n=sur(q.nm), z=C&&C.z||0, u=k=>BSU(k,q.nm,z), rn=q.runs?q.runs===1?", a run scores":`, ${q.runs} score`:"", L=G.legs&&G.legs[0], say=(A,m)=>bsSayW(bsOf(A,u("t")),Object.assign({n},m)), ps=C&&C.ps, j=ps?ps.length-1:0;
+  /* jammed, or off the end: the bat comes apart in his hands, about once in two games. A weakly hit ball only */
+  const bsSaw=(q,G,z)=>{ if(!G||!G.legs||!G.legs.length||/^(hr|k|bb|hbp|s3)$/.test(q.o)||q.x9)return false; const w=G.kind==="gb"?G.ev!=null&&G.ev<80:G.kind==="pu"||q.o==="s1"&&G.la>=15; return w&&BSU("saw",q.nm,z)<0.11 };
+  function bsTold(q,G,C,d){ const t=bsTold0(q,G,C,d); return t&&bsSaw(q,G,C&&C.z||0)?t+", on a broken bat":t }
+  function bsTold0(q,G,C,d){ const o=q.o, n=sur(q.nm), z=C&&C.z||0, u=k=>BSU(k,q.nm,z), rn=q.runs?q.runs===1?", a run scores":`, ${q.runs} score`:"", L=G.legs&&G.legs[0], say=(A,m)=>bsSayW(bsOf(A,u("t")),Object.assign({n},m)), ps=C&&C.ps, j=ps?ps.length-1:0;
     const P=d&&q.p&&q.p!=="bullpen"&&!q.ibb?bsPitchOf(q.p,pKey(q,d),j):null, pt=bsPick(P,u("mph")<0.4), R=G.run||[], G3=typeof G.fi==="number"?G.fi:null, at=G3===0?"the pitcher":G3!=null?BS_TO[G3]:"";
     if(q.x9==="ci")return say(BS_CIW)+rn; if(q.x9==="d3")return say(BS_D3W)+rn; if(q.x9==="sh")return say(BS_SHW);
     if(o==="k"){ const c=ps&&ps[j]; if(c==="KC")return say(BS_KLW,{p:pt}); if(G.d3)return say(BS_KDW,{}); const w=bsSw(z,j,"KS"); if(w==="tip")return say(BS_KTW,{p:pt}); if(w==="went")return say(BS_KHW,{}); const l=bsLoc(z,j,"KS",bsBreak(z,j)); return say(Math.abs(l[0])>0.3||l[1]<0.4||l[1]>1.2?BS_KCW:BS_KSW,{p:pt}) }
@@ -721,7 +724,7 @@ const HL_SPORT=(function(){
     if(batOn&&C.ps){ const j=pj!=null?pj:C.nPre, h0=strHash(z+"|"+j+"|cut")>>>0, hc=h0%8, rb=on[2]?2:on[1]?1:on[0]?0:-1, cu=j===0?"bat":["bat","arm","dug",rb>=0?"run":"arm"][hc]||null; if(cu&&pt>(j===0?0.25:1.4)&&pt<3.7)m3Hint({cut:cu,cv:(h0>>>5)%3,rb,side:batS===0?1:-1}) }
     if(batOn&&!(ovT!=null&&ovT>-0.35&&ovT<2.2)&&!(C.k==="po"&&pt>BS_DW+0.62))m3Hint({pitch:1}); else if(C.k==="change")m3Hint({chg:1});
     if(C.k==="change"&&M3.rec)men.forEach(m=>{ const q2=Pp(m.p[0],m.p[1]); hlDot(x,q2[0],q2[1],r,ink,"rgba(0,0,0,.6)","",m.o?{num:m.o[0],sub:m.o[1]}:null) });
-    if(M3.rec&&q&&C.G&&pj==null&&t>=0&&!batOn&&q.o==="hr"&&bsFlip(q))m3Hint({bdrop:1}); const trot=M3.rec&&q&&q.o==="hr"&&C.G&&pj==null&&t>C.G.tEnd+0.9; if(trot)m3Hint(C.G.tA&&t>C.G.tA-4.5?{trot:2,tb:batS===0?1.3:0.35}:{trot:1});   // the 3D view: once it is gone, the picture is his, all the way round
+    if(M3.rec&&q&&C.G&&pj==null&&t>=0&&!batOn&&q.o==="hr"&&bsFlip(q))m3Hint({bdrop:1}); if(M3.rec&&q&&C.G&&pj==null&&t>=0&&!batOn&&typeof BSU==="function"&&bsSaw(q,C.G,C.z||0))m3Hint({bdrop:2}); const trot=M3.rec&&q&&q.o==="hr"&&C.G&&pj==null&&t>C.G.tEnd+0.9; if(trot)m3Hint(C.G.tA&&t>C.G.tA-4.5?{trot:2,tb:batS===0?1.3:0.35}:{trot:1});   // the 3D view: once it is gone, the picture is his, all the way round
     if(M3.rec&&C.k!=="change"){ const st={1:[0,0],3:[0,0]}, G=pj==null&&C.G||null; if(G&&G.bat&&t>=0){ const kb=G.bat.dest>0?bsBatGo(G.bat).k(t):0;
         if(G.tA!=null){ st[1]=kb<1.35?[3,kb/0.55]:[4,1-(kb-1.35)*1.4]; if(kb>1.7)st[3]=kb<3.6?[3,(kb-1.9)/0.6]:[4,1-(kb-3.6)*1.4] }
         else { if(G.bat.dest>1&&kb>0.3&&kb<1.2)st[1]=[1,0]; else if(G.bat.dest===1&&kb>=1&&G.bat.out==null&&t<G.tDur+1.5)st[1]=[4,0];

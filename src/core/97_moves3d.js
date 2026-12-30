@@ -33,8 +33,21 @@ function m3PassP(e,s,A,arm,t,lt){ const y=lt?-1:1, H=lt?"L":"R", O=lt?"R":"L", a
   if(K==="one"){ /* one hand, off the dribble */ up([[-0.22,0.22,0.24,1.1],[-0.08,0.2,0.26,1.22],[0,0.62,0.12,1.28],[0.18,0.54,0.06,1.2]],a); arm(O,[0.26,-0.32*y,1.15],a*0.7); return true }
   return false }
 
+/* a broken stick: the blade end goes off down the ice, he drops the handle, and he plays on with empty hands until the bench has given him another */
+function m3StkBroke(q,s,id,T,k){ const e=M3.evs.find(e=>e.id===id&&e.kind==="stkb"&&T>=e.t); if(e&&s.sbk!==e){ s.sbk=e; s.sbq=q.bl?{b:q.bl.slice(),a:s.ang||0,T}:null } const S=s.sbq; if(!S)return; const u=T-S.T; if(u<0||u>9){ s.sbq=null; return } if(u<6.5){ q.bl=q.db=null }
+  const C=[0.13,0.13,0.15], put=(x,z,y,a,L,r)=>{ const c=Math.cos(a)*L/2, n=Math.sin(a)*L/2; m3Seg([x-c,y,z-n],r,[x+c,y,z+n],r,C,0.4) }, f=1-Math.exp(-1.1*u), hop=t=>t<0.35?0.3*Math.sin(Math.PI*t/0.35):0, ca=Math.cos(S.a), sa=Math.sin(S.a);
+  { const g=5.2*f, a=S.a+0.5+5*f, x=S.b[0]+(ca*0.96+sa*0.28)*g, z=S.b[2]+(sa*0.96-ca*0.28)*g, y=0.03+hop(u); put(x,z,y,a,0.62*k,0.016*k); const ex=x+Math.cos(a)*0.31*k, ez=z+Math.sin(a)*0.31*k; m3Seg([ex,y,ez],0.02*k,[ex+Math.cos(a+1.1)*0.26*k,y+0.01,ez+Math.sin(a+1.1)*0.26*k],0.024*k,C,0.4) }
+  if(u>0.25){ const t=u-0.25, g=0.9*(1-Math.exp(-2*t)); put(S.b[0]-ca*0.9+sa*0.5+ca*g*0.6,S.b[2]-sa*0.9-ca*0.5+sa*g*0.6,0.03+Math.max(0,0.8-4.9*t*t),S.a+1.2+1.5*g,0.72*k,0.015*k) } }
+/* a broken bat: he runs with nothing or drops the handle where he stood, and the barrel goes end over end out towards the mound with a splinter or two */
+function m3BatBroke(b,u){ const k=b.k, d=m3Norm(m3Sub(b.e,b.h)), W=[0.6,0.38,0.17], h=(Math.round(b.T*40)%7)/6, sx=b.h[0]<0?-1:1, toss=(c,v,L,r0,r1,sp,az)=>{ const vy=v[1], tL=(vy+Math.sqrt(vy*vy+19.6*Math.max(0.01,c[1]-0.04)))/9.8, m=Math.min(u,tL), s=u>tL?1-Math.exp(-(u-tL)*2.6):0;
+    const x=c[0]+v[0]*(m+0.32*s), z=c[2]+v[2]*(m+0.32*s), y=u<tL?c[1]+vy*u-4.9*u*u:0.04+(u<tL+0.2?0.1*Math.sin((u-tL)/0.2*Math.PI):0), f=Math.min(1,u/tL), el=sp*Math.PI*f+(1-f)*Math.asin(m3ck(d[1],-1,1)), a=az+0.8*f+1.4*s, q=[Math.cos(el)*Math.cos(a)*L/2,Math.sin(el)*L/2,Math.cos(el)*Math.sin(a)*L/2];
+    m3Seg([x-q[0],Math.max(0.03,y-q[1]),z-q[2]],r0*k,[x+q[0],Math.max(0.03,y+q[1]),z+q[2]],r1*k,W,0.4) };
+  const at=q=>[b.h[0]+d[0]*q*k,Math.max(0.2,b.h[1]+d[1]*q*k),b.h[2]+d[2]*q*k];
+  toss(at(0.6),[sx*(-0.6-1.6*h),3.6,-(5.6+2.4*h)],0.56*k,0.03,0.036,6,0.4+h); toss(at(0.1),[sx*0.9,0.6,0.5],0.36*k,0.017,0.02,1,1.1);
+  toss(at(0.35),[sx*(1.4-h),2.6,-3.1],0.15*k,0.006,0.003,9,2.1); toss(at(0.4),[-sx*(0.9+h),3.1,-2.2],0.11*k,0.005,0.002,7,0.9) }
 /* the bat flip (30 December 2026): a man who knows it is gone sends it up end over end. Everybody else drops it: m3Dropped */
 function m3BatLoose(T,SF){ const b=M3.bdr, fl=SF&&SF.hint&&SF.hint.bdrop; if(!b||!fl)return; const u=T-b.T; if(u<0.03||u>12)return;
+  if(fl===2){ m3BatBroke(b,u); return }
   const k=b.k, d=m3Norm(m3Sub(b.e,b.h)), L=0.96*k, c=[b.h[0]+d[0]*0.36*k,b.h[1]+d[1]*0.36*k,b.h[2]+d[2]*0.36*k], sg=c[0]>0?1:-1, vy=fl?4.7:0.5, y1=0.035, tL=(vy+Math.sqrt(vy*vy+19.6*Math.max(0.01,c[1]-y1)))/9.8;
   const f=Math.min(1,u/tL), s=u>tL?1-Math.exp(-(u-tL)*3.2):0, vx=sg*(fl?1.25:0.95), vz=fl?0.35:0.75, tm=Math.min(u,tL), x=c[0]+vx*tm+vx*0.22*s, z=c[2]+vz*tm+vz*0.22*s, y=u<tL?c[1]+vy*u-4.9*u*u:y1+(u<tL+0.16?0.07*Math.sin((u-tL)/0.16*Math.PI):0);
   const e0=Math.asin(m3ck(d[1],-1,1)), el=e0+((fl?6*Math.PI:0)-e0)*f, az=Math.atan2(d[2],d[0])+(fl?0.2:0.7)*f+0.9*s, r=[Math.cos(el)*Math.cos(az),Math.sin(el),Math.cos(el)*Math.sin(az)], P=q=>[x+r[0]*q*L,Math.max(0.03,y+r[1]*q*L),z+r[2]*q*L];
