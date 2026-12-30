@@ -9641,3 +9641,13 @@ goldens' hashes are the same as before in all seven. Three faults, all in `97_ph
   laterals (`pl.lat`), fake spike (`pl.fks`), roughing the kicker (`d.rk`) and the missed field goal run back (`rt.k` "fgr"). Football's last four are gated at 60.95.
 - Eight seconds to cross halfway was built and taken out: a turnover on the first act of a trip crashed the picture, and with that fixed the man was called for it in the front court.
 - Goldens not re-recorded: every one is out of date on this branch until Ian says yes.
+
+**The star is guarded for it** (30 December 2026; Ian: "teams might guard the star more if they know they are going to be shooting"). Both basketball games, on at 60.95 with the last-shot cards.
+- Every game, simmed or watched, last two minutes or overtime within five: two men go at the best man on the floor on 28 such trips in 100 in the pro game, 33 in college (`BBDB`, `bbNameStretch`): oftener the further he stands
+  above his team-mates, and if he took his side's last shot. Against one man he has 29 of 100 shots and makes 46; against two, 17 and 40 (college 31 and 46, 15 and 36). A team-mate has the rest, often off his pass. It decides who shoots, not
+  what the trip is worth: 600 games of each came to the same points as before. `d.db` holds it a trip; the picture draws the second man and the words say "out of the double team". `test/bb-guarded.js` fails on the build before.
+- The last-shot card: a fourth thing they may be doing, two men on your star, 34 in 100 when he has asked for it and 10 when he has not. Clearing out for him is then the worst call and the kick-out the best. Defending, "Send two at" their
+  star by name is there at any margin; it leaves the shooters. These calls do move the score, as they did. Reading it right wins 2 to 6 in 100 more than your assistant does; no one call is best at every margin (`tools/measure/bb-lastshot.js`).
+- The Moment's rows made again for both. Fail before and after alike: `bb-late-score` (5), `bb-second` (1).
+- `boxscores` in pro basketball misses 3 of 17 (1 before): men at 25 a game 17.5 and most threes by a side 54.3, both a hair past their bands in its two seasons. Over sixteen seasons on each build nothing moved: 15.4 men now, 15.5
+  before; most threes 53.5 on both; fewest 21.5 now, 21.4 before. The league sat at those edges already.

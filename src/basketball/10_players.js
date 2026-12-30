@@ -322,6 +322,8 @@ const BB_SHW60=0.010, BB_FTW60=0.035;
 function bbMan60(M,w,kind){ const K={pts2:[BB.two,"pts2",BB_SHW60],tpm:[BB.three,"tpm",BB_SHW60],pts1:[BB.ft,"ftm",BB_FTW60]}[kind], b=K[0], L0=Math.log(b/(1-b)), T=w.reduce((x,v)=>x+v,0)||1;
   const mean=w.reduce((x,v,j)=>x+v*M.P[j].pl.r,0)/T, rel=M.P.map(x=>Math.max(0.3,Math.min(0.96/b,1/(1+Math.exp(-L0-(x.pl.r-mean)*K[2]))/b*(x.ef?x.ef[K[1]]:bbEff(x.pl,K[1]))*(kind==="pts1"?BB_FT26[x.pos]||1:1))));
   const a=w.map((v,j)=>v/rel[j]), c=a.reduce((x,v)=>x+v,0)/T; return {a:a,p:rel.map(v=>Math.min(0.97,b*v*c))} }
+/* two men on the star, late and close. p: how often, gap: more for each point he is better than the next man, max: at most, hot: more again if he took his side's last shot; lone, w, m: his weight in the shots with one man on him, and in the makes and the misses with two; a: in the assists */
+const BBDB={p:0.18,gap:0.025,max:0.45,hot:0.15,lone:2.4,w:0.65,m:1.1,a:2.5};
 function bbNameStretch(d,NM,seed){ if(!NM||!Array.isArray(d.pl))return; const rng=new RNG(strHash(seed+"|nm|"+d.seg)>>>0), SD=["home","away"], ch=["h","a"];
   const pick=(w,ex)=>{ let T=0; for(let k=0;k<w.length;k++)if(k!==ex)T+=w[k]; if(!(T>0))return -1; let u=rng.r()*T, j=0; for(;j<w.length-1;j++){ if(j===ex)continue; if(u<w[j])break; u-=w[j] } if(j===ex)j=j>0?j-1:j+1; return j };
   const W=SD.map((sd,si)=>{ const M=NM[sd]; if(!M)return null; const so=!!(d.star&&d.star[sd]&&(d.star[sd][1]===false||d.star[sd][2])), on=bbOnFr(M,!!(d.bn&&d.bn[sd]),so,!!(d.rot&&d.rot[sd]==="deep"));
@@ -334,9 +336,15 @@ function bbNameStretch(d,NM,seed){ if(!NM||!Array.isArray(d.pl))return; const rn
       ftw:V?(m,n,one)=>V.f.a.map((v,j)=>(one?w2[j]:v)*Math.pow(V.f.p[j],m)*Math.pow(1-V.f.p[j],n-m)):null,wr:w("reb"),wo:bbV43()?w("orb"):w("reb"),wa:w("ast"),ws:w("stl"),wb:w("blk"),
       wt:M.P.map((x,j)=>on[j]*(0.55*x.R.ast+0.45*x.R.pts)*x.st/(x.la||Math.sqrt(bbLean(x.pl,"ast"))))} });
   const LT=typeof bblOn==="function"&&bblOn()&&d.seg>=SEGS-1&&typeof d.sh==="number"?(()=>{ const p=q=>q[3]+3*q[5]+2*q[7]; let m=d.sh-d.sa; d.pl.forEach(q=>{ m-=q[0]?-p(q):p(q) }); return d.pl.map((q,i)=>{ const a=Math.abs(m); m+=q[0]?-p(q):p(q); return a<=5&&(d.seg>=SEGS||!!d.tp&&i>=d.tp.k) }) })():null;
-  d.nm=d.pl.map((q,qi)=>{ const o=q[0], df=1-o, D=W[df], tk=[]; let A=W[o]; if(!A)return ""; const [, to, fta, ftm, tpa, tpm, fga2, fgm2, ob]=q;
+  const hot9=[-1,-1]; d.nm=d.pl.map((q,qi)=>{ const o=q[0], df=1-o, D=W[df], tk=[]; let A=W[o]; if(!A)return ""; const [, to, fta, ftm, tpa, tpm, fga2, fgm2, ob]=q;
     /* 60.95: the shot was drawn up for one man (54_lastshot.js) */ const wh=d.wh&&d.wh.find(z=>z[0]===qi&&z[1]===o), lean=wh?(v=>{ const b=A.M.P.findIndex(x=>x.pl.n===wh[2]), T=v.reduce((x,y)=>x+y,0); return b<0?v:v.map((x,j)=>j===b?x+T*9:x) }):v=>v; if(wh)A=Object.assign({},A,{w2:lean(A.w2),w3:lean(A.w3),m2:lean(A.m2),m3:lean(A.m3)});
-    /* 60.95: and with the game in the balance the best man out there wants it: his weight in his side's shots is doubled in the last two minutes within five (55_stars.js) */ else if(LT&&LT[qi]){ const b=A.M.P.reduce((z,x,j)=>x.j<POS.length&&A.w2[j]>0&&(z<0||x.pl.r>A.M.P[z].pl.r)?j:z,-1); if(b>=0){ const up=v=>v.map((x,j)=>j===b?x*2:x); A=Object.assign({},A,{w2:up(A.w2),w3:up(A.w3),m2:up(A.m2),m3:up(A.m3)}) } }
+    /* 60.95: and with the game in the balance the best man out there wants it, so he has more of his side's shots in the last two minutes within five (55_stars.js). The other side knows it too (Ian, 30 December 2026): the further
+       he stands above his team-mates, and if he took the last one, the likelier a second man comes (BBDB). Then fewer of the shots are his and fewer of his go in, and a man left open has them, often off his pass. What the trip is worth stays the engine's. d.db: his place on the list plus one, or 0; the picture draws the two men (72_highlights) */
+    const st9=wh&&wh[3]||!wh&&LT&&LT[qi]?A.M.P.reduce((z,x,j)=>x.j<POS.length&&A.w2[j]>0&&(z<0||x.pl.r>A.M.P[z].pl.r)?j:z,-1):-1, S9=st9>=0?A.M.P[st9]:null;
+    if(LT||d.wh)(d.db=d.db||[])[qi]=0;
+    if(S9&&wh)d.db[qi]=S9.j+1;
+    else if(S9){ const nx=A.M.P.reduce((z,x,j)=>j!==st9&&x.j<POS.length&&A.w2[j]>0?Math.max(z,x.pl.r):z,0), two=(strHash(seed+"|db|"+d.seg+"|"+qi)>>>0)%1000/1000<Math.min(BBDB.max,BBDB.p+BBDB.gap*(S9.pl.r-nx))+(hot9[o]===S9.j?BBDB.hot:0), up=(v,k)=>v.map((x,j)=>j===st9?x*k:x);
+      if(two)d.db[qi]=S9.j+1; A=Object.assign({},A,{w2:up(A.w2,two?BBDB.w:BBDB.lone),w3:up(A.w3,two?BBDB.w:BBDB.lone),m2:up(A.m2,two?BBDB.m:BBDB.lone),m3:up(A.m3,two?BBDB.m:BBDB.lone)},two?{wa:up(A.wa,BBDB.a)}:null) }
     const put=(si,k,X,j)=>{ if(j>=0)tk.push(ch[si]+k+X.M.P[j].j); return j };
     const ast=j=>{ if(rng.r()<BB_AST43)put(o,"a",A,pick(A.wa,j)) };
     for(let i=0;i<tpm;i++)ast(put(o,"3",A,pick(A.w3)));
@@ -351,7 +359,7 @@ function bbNameStretch(d,NM,seed){ if(!NM||!Array.isArray(d.pl))return; const rn
     for(let i=0;i<ob;i++)put(o,"r",A,i===ob-1&&j9>=0?pick2(A.wo,j9,q9):pick(A.wo));
     if(D&&fga2-fgm2>0){ const dr=Math.max(0,(tpa-tpm)+(fga2-fgm2)-ob); for(let i=0;i<dr;i++)if(rng.r()<BB_REB)put(df,"r",D,pick(D.wr)) }
     for(let i=0;i<to;i++){ put(o,"t",A,pick(A.wt)); if(D&&rng.r()<BB_STL)put(df,"s",D,pick(D.ws)) }
-    return tk.join(" ") }) }
+    if(LT&&LT[qi]){ const z=tk.filter(t=>t[0]===ch[o]&&/[23xyFf]/.test(t[1])); if(z.length)hot9[o]=+z[z.length-1].slice(2) } return tk.join(" ") }) }
 // the box's tally of a side's named possessions (P: bbLines26's men, by roster index)
 function bbName43(rng,c,P,segs){ const me=c.side==="home"?"h":"a", R=c.R, byJ={};
   P.forEach(x=>{ const j=R.indexOf(x.pl); if(j>=0)byJ[j]=x; ["tpm","f2","ft","reb","ast","stl","blk"].forEach(k=>{ x.L[k]=x.L[k]||0 }); x.mtpm=0; x.mf2=0; x.mft=0; x.to=0 });

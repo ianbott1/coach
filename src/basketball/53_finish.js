@@ -88,7 +88,7 @@ function bbFinish(o){
     else if(D===0){ if(late){ q3=0.74; q2=0.78; kind="last" } }
     else if(D>=-3){ kind=late?"last":s<SC+19?"quick":""; q3=q2=1.04; if(late){ q2=s<7?0.72:s<10?0.8:0.95; q3=D===-3?(s<14?0.6:0.72):q2 } }
     else { kind="quick"; q3=q2=s>SC?1.07:s>14?1:s>7?0.95:0.8; if(s<14)q3=0.86*(s<7?0.85:1) }
-    if(pick)w=pick==="three"?1:0; if(M9){ w=M9.w; q3*=M9.m; q2*=M9.m; if(M9.quick){ m=Math.min(m,4.5); q2*=1.12 } if(M9.who&&o.pl)(F.wh=F.wh||[]).push([o.pl.length,i,M9.who]) }
+    if(pick)w=pick==="three"?1:0; if(M9){ w=M9.w; q3*=M9.m; q2*=M9.m; if(M9.quick){ m=Math.min(m,4.5); q2*=1.12 } if((M9.who||M9.db)&&o.pl)(F.wh=F.wh||[]).push([o.pl.length,i,M9.who||"",M9.db]) }
     let t=D===0&&late&&s>4?s-Math.abs(G(0,1.6))-0.4:D===0&&z<34?G(m-0.8,m*0.16):D>=0?G(m-1.2,m*0.28):LG(m*0.9,0.36);
     t=ck(t,minT,Math.min(SC-0.3,s-0.2)); shot(i,t,w,q3*noTO,q2*noTO,kind,o.press[1-i]); return null };
   F.run=()=>{ let g=0; while(F.sec>0&&g++<120){ const c=step(); if(c)return c } return null };
