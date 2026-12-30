@@ -287,8 +287,10 @@ function recentre26(u){
     const m=st.reduce((s,x)=>s+x,0)/st.length, s=Math.sqrt(st.reduce((q,x)=>q+(x-m)*(x-m),0)/st.length); if(!(s>0))return;
     // the level is held both ways; the spread only from above: never wider than it opened (a narrower league is the
     // market's doing: weak clubs fill their gaps in free agency, and stretching it back would move every man each summer)
-    const k=Math.min(1,ref.s/s), map=(v,h)=>Math.floor(ref.m+(v-m)*k+h);
-    T.forEach(t=>(u.roster[t]||[]).forEach(p=>{ if(!p||p.r==null)return;
+    /* engine 60.95, soccer: and from below. Its market levels the divisions faster than any other game's: in ten seasons the Premier League's spread went from 10.6 to 8, its best man from 95 to 88, its top scorer from 35 to 27 and
+       its goals from 3.0 a match to 2.6 (30 December 2026, four careers, the live build the same). A summer wins back at most an eighth of the spread, so nobody jumps */
+    const k=Math.min(typeof ENGINE_V!=="undefined"&&ENGINE_V>=60.95&&byDiv?1.125:1,ref.s/s), map0=(v,h,q)=>Math.floor(ref.m+(v-m)*(q&&v<m?1:k)+h);   /* widened, the men behind the starters are not pushed down with the weak ones */
+    T.forEach(t=>(u.roster[t]||[]).forEach((p,i)=>{ const map=(v,h)=>map0(v,h,k>1&&i>=POS.length); if(!p||p.r==null)return;
       const h=hash01("rc|"+p.n+"|"+u.year);
       p.r=Math.max(lo,Math.min(99,map(p.r,h)));
       if(p.pot!=null)p.pot=Math.min(99,Math.max(p.r,map(p.pot,h)));

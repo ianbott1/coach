@@ -29,7 +29,7 @@ const HC_PRO={
   stay(P,used){ const my=S.myTeam, R=U.roster[my], out=[];
     const E=mtExpiring(P).filter(i=>!used.has(R[i].n)&&retireRiskP(R[i])<0.5&&!hcGone(P,R[i])), st=i=>mtStarted(my,R[i].n);
     /* the old hand whose deal is up, and the young man who would have his place */
-    E.filter(i=>R[i].age>=28&&st(i)).forEach(i=>{ const L=mtLeft(P,i%POS.length,i), y=L[mtNeed(i%POS.length)-1]; if(!y||used.has(y.n)||y.age>25||y.pot-y.r<4||y.r<R[i].r-14||st(R.indexOf(y))||(P.asks||{})[R.indexOf(y)]!==undefined)return;
+    E.filter(i=>R[i].age>=28&&st(i)).forEach(i=>{ const L=mtLeft(P,i%POS.length,i), y=L[mtNeed(i%POS.length)-1]; if(!y||used.has(y.n)||y.age>25||y.pot-y.r<4||y.r<R[i].r-14||y.pot<R[i].r+1&&y.r<R[i].r-5/* he would never be as good: no choice at all */||st(R.indexOf(y))||(P.asks||{})[R.indexOf(y)]!==undefined)return;
       if(hcOver(Q=>mtResign(Q,i,true))===null)out.push({duo:"heir",a:{k:"own",i:i,n:R[i].n},b:{k:"own",i:R.indexOf(y),n:y.n},v:mtWorth(R[i],i)*1.6}) });
     /* two deals up, and the money keeps one of them */
     const T=E.slice().sort((a,b)=>mtWorth(R[b],b)-mtWorth(R[a],a)).slice(0,7), one=T.map(i=>hcOver(Q=>{ T.forEach(j=>{ if(j!==i&&!P.resign[j])mtResign(Q,j,false) }); mtResign(Q,i,true) })===null);
@@ -44,7 +44,7 @@ const HC_PRO={
   swap(P,used){ const my=S.myTeam, R=U.roster[my], out=[], W=hcTop();
     /* a man of yours for a man of theirs: one of them for now, the other for later */
     if(P.trade===null&&P.block!==undefined&&!(typeof nbaFO==="function"&&nbaFO())&&!LEAGUE.draws)R.forEach((p,i)=>{ if(!p||p.k.yrs<2||!mtStarted(my,p.n)||used.has(p.n)||retireRiskP(p)>=0.3)return;
-      nflTradeOffers(U,my,i,nflHumans()).forEach(o=>{ if(used.has(o.n)||Math.max(o.r,o.pot,p.pot)<hcPar()+2||!(o.age<=p.age-4&&o.pot>=p.pot+3&&o.r<=p.r+1||o.age>=p.age+4&&o.r>=p.r+3&&p.pot>=o.pot+1))return;
+      nflTradeOffers(U,my,i,nflHumans()).forEach(o=>{ if(used.has(o.n)||Math.max(o.r,o.pot,p.pot)<hcPar()+2||p.pot>=o.pot+4&&hcW(i)>1.4*hcW(POS.findIndex(z=>z.p===o.p))/* a young quarterback for an old guard is not a question */||!(o.age<=p.age-4&&o.pot>=p.pot+3&&o.r<=p.r+1||o.age>=p.age+4&&o.r>=p.r+3&&p.pot>=o.pot+1))return;
         out.push({duo:"trade",a:{k:"own",i:i,n:p.n},b:{k:"swap",o:Object.assign({},o,{giveName:p.n,giveSal:p.k.sal}),n:o.n,team:o.team},v:(p.r+o.r+Math.max(p.pot,o.pot)-150)*hcW(i)-o.fit}) }) });
     /* soccer: his fee is the only way to pay for the other */
     if(typeof tOffers==="function"&&P.kitty!=null){ const H=nflHumans(), room=mtSpend(), M=tMarket(U,my,H).filter(x=>x.willing&&x.starter&&x.age<32&&!used.has(x.n));
@@ -79,7 +79,7 @@ function hcKeep(Q,key,v){ Q.keep=Object.assign({},Q.keep||{},{[key]:v}) }
 const HC_COL={
   stay(P,used){ const L=mtMinds(P), T=pxTyp(pxU(),L.t), out=[], F=(L.rep.fillP&&L.rep.fillP[L.t])||[], two=L.B.two, C=L.minds.filter(m=>!used.has(m.pl.n)&&L.goes(m,false)&&!L.goes(m,true)), v=m=>Math.max(1,m.pl.r-T+20)*(m.st?1:0.5)*hcW(m.i), ref=m=>({k:"mind",key:L.key(m),n:m.pl.n});
     C.forEach(m=>{ const base=hcSans(L,[L.key(m)]);
-      if(m.st&&(m.pl.c||0)>=2&&base+m.ask<=two)L.minds.forEach(y=>{ if(y===m||y.i%POS.length!==m.i%POS.length||y.st||(y.pl.c||0)>1||y.pl.pot-y.pl.r<4||y.pl.r<m.pl.r-14||used.has(y.pl.n)||L.goes(y,!!L.keep[L.key(y)]))return;
+      if(m.st&&(m.pl.c||0)>=2&&base+m.ask<=two)L.minds.forEach(y=>{ if(y===m||y.i%POS.length!==m.i%POS.length||y.st||(y.pl.c||0)>1||y.pl.pot-y.pl.r<4||y.pl.r<m.pl.r-14||y.pl.pot<m.pl.r+1&&y.pl.r<m.pl.r-5||used.has(y.pl.n)||L.goes(y,!!L.keep[L.key(y)]))return;
         if(L.minds.some(z=>z!==m&&z!==y&&z.i%POS.length===m.i%POS.length&&z.pl.r>y.pl.r&&!L.goes(z,!!L.keep[L.key(z)])))return; out.push({duo:"heir",a:ref(m),b:ref(y),v:v(m)*1.6}) });
       C.forEach(q=>{ if(L.key(q)<=L.key(m)||!(m.st||q.st))return; const b=hcSans(L,[L.key(m),L.key(q)]); if(b+m.ask>two||b+q.ask>two||b+m.ask+q.ask<=two+0.005)return; const [x,y]=(m.pl.c||0)>=(q.pl.c||0)?[m,q]:[q,m]; out.push({duo:"money",a:ref(x),b:ref(y),v:(v(m)+v(q))*0.75}) });
       if(m.st&&base+m.ask<=two)Object.keys(L.ents).forEach(k=>{ const e=L.ents[k]; if(!e||e.from===L.t||used.has(e.n)||base+e.V>two||base+m.ask+e.V<=two+0.005||e.r<m.pl.r-4)return; const q=mtDepth(L,e.i,m.pl.n)[0]; if(q&&e.i%POS.length!==m.i%POS.length&&e.r<q.r+2)return;
