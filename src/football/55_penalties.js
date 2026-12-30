@@ -48,4 +48,4 @@ function fbpSnap(D,rng,aim){ if((aim==="kill"||aim==="sit")&&fbfKneels(D)||D.sec
   const r=FBP[i], room=own?D.yd:100-D.yd; let g=r[c?3:2]; if(g>=room/2)g=Math.max(1,Math.floor(room/2)); return {nm:r[0],g:own?-g:g,first:!!r[4],pre:!!r[5]} }
 /* ---- the count, for the box score: [flags, yards] against the away side and the home side ---- */
 function fbpTally(D){ if(!(D||[]).some(d=>d&&d.pf!==undefined))return null; const T=[[0,0],[0,0]]; D.forEach(d=>{ const add=(own,g)=>{ const t=T[own===!!d.home?1:0]; t[0]++; t[1]+=Math.abs(g) };
-    if(Array.isArray(d.pf))d.pf.forEach(q=>add(!!FBP[q[0]][1],q[1])); if(Array.isArray(d.tp)&&d.pf!==undefined)d.tp.forEach(q=>{ if(q[0]==="pen")add(q[2]<0,q[2]) }) }); return T }
+    if(d.rk)add(false,15); if(Array.isArray(d.pf))d.pf.forEach(q=>add(!!FBP[q[0]][1],q[1])); if(Array.isArray(d.tp)&&d.pf!==undefined)d.tp.forEach(q=>{ if(q[0]==="pen")add(q[2]<0,q[2]) }) }); return T }

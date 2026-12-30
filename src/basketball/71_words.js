@@ -43,7 +43,7 @@ const BBK={
 /* what he does with the dribble before it, when he has made his man move. The 3D dribble does it (m3Drib), so it is only said of a trip where it was seen */
 const BBMV={c:"crosses over %d",l:"goes between the legs",b:"goes behind the back",h:"freezes %d with a hesitation",i:"goes in and out on %d",s:"spins off %d"};
 /* how it was lost. s: the official's sign, a: his call; f: the play by play; e: the banner. How often each: the order and the rough shares of the pros' and the colleges' play by play (travelling and
-   illegal contact are far the commonest of the dead ones after a pass thrown away); there is no whistle here for eight or ten seconds, which the picture could not show */
+   illegal contact are far the commonest of the dead ones after a pass thrown away) */
 const BBTO={
   pass:{f:["throws it away","throws the pass out of bounds","and %m are not on the same page, and it sails out of bounds"],e:"Bad pass, out of bounds"},
   lost:{f:["loses the handle, and it goes out of bounds","fumbles it out of bounds"],e:"Lost out of bounds"},
@@ -52,6 +52,7 @@ const BBTO={
   key3:{f:["is in the lane too long: three seconds"],e:"Three seconds in the lane",s:"three",a:"Three seconds"},
   back5:{f:["backs in for five seconds, and that is a violation"],e:"Five seconds",s:"five",a:"Five seconds"},
   over:{f:["steps back over halfway: over and back","is pushed back across the line: over and back"],e:"Over and back",s:"arrow",a:"Over and back"},
+  half:{f:["is penned in and can't get it over halfway in time","runs into two men and never gets it over halfway in time"],e:"Eight-second violation",s:"arrow",a:"Eight seconds"},
   dd:{f:["picks it up and dribbles again: double dribble"],e:"Double dribble",s:"dd",a:"Double dribble"},
   palm:{f:["is called for a carry"],e:"Carrying the ball",s:"palm",a:"Carrying"} };
 const BBOF={ /* offensive fouls */
@@ -72,10 +73,10 @@ function bbKind(o){ const r=o.r;
   if(o.D<2.6)return o.trans?"brkl":o.post||o.nm==="roll"&&r("dp")<0.4?"dump":o.glass&&r("gl")<0.4?"glass":/^(iso0?|pnr)$/.test(o.nm||"")&&!o.asst?"drive":"layup";
   if(o.glass)return "bank"; if(o.mv)return "pull"; return o.nm==="pop"?"pop":o.nm==="pin"?"curl":!o.asst&&r("pu")<0.7||/^(iso0?|pnr)$/.test(o.nm||"")?"pull":"jump" }
 /* the pass that made it */
-const BBAS={kick:["%p kicks it out","off the kick-out from %p"],roll:["%p finds the roller","pocket pass from %p"],cut:["%p with the backdoor feed","found on the cut by %p"],swing:["%p with the extra pass","swung round by %p"],post:["%p with the entry pass","fed inside by %p"],pin:["%p finds the shooter"],pop:["%p with the pass back out"],nl:["%p with the no-look pass","%p finds him without a look"],brk:["%p with the pass ahead","%p leading the break"],any:["assist %p","assist %p","%p with the assist","set up by %p","%p finds the open man"]};
+const BBAS={kick:["%p kicks it out","off the kick-out from %p"],roll:["%p finds the roller","pocket pass from %p"],cut:["%p with the backdoor feed","found on the cut by %p"],swing:["%p with the extra pass","swung round by %p"],post:["%p with the entry pass","fed inside by %p"],pin:["%p finds the shooter"],pop:["%p with the pass back out"],bb:["%p with a pass behind the back","wrapped round behind the back by %p"],nl:["%p with the no-look pass","%p finds him without a look"],brk:["%p with the pass ahead","%p leading the break"],any:["assist %p","assist %p","%p with the assist","set up by %p","%p finds the open man"]};
 const bbFill=(s,o)=>s.replace(/%t/g,o.t||"them").replace(/%w/g,o.w||"him").replace(/%d/g,o.d||"the defender").replace(/%m/g,o.m||"a team-mate").replace(/%p/g,o.p||"").replace(/%f/g,String(o.f||16)), bbOf=(L,x)=>L[Math.min(L.length-1,Math.floor(x*L.length))], bbNo=n=>n.replace(/^(an?|the) /,"");
 /* one shot in words. k its kind, o the names, x two numbers 0 to 1, a: {make, block, and1, asst, nm, trans, mv} */
 const BBAK={2:{c:"puts %d on the floor with a crossover",b:"goes behind the back, and %d goes down",h:"puts %d on the floor with a hesitation"},1:{c:"has %d stumbling with a crossover",b:"loses %d with one behind the back",h:"has %d stumbling with a hesitation"}};
 function bbTell(k,o,x,a){ const K=BBK[k]||BBK.jump, mv=a.mv?bbFill(a.ak&&BBAK[a.ak][a.mv]||BBMV[a.mv],o)+(a.make?" and ":", "):""; if(a.block)return `${o.w} is blocked by ${o.b}`+(k==="layup"||k==="jump"?"":` on ${bbFill(K.n,o)}`);
   if(!a.make)return `${o.w} ${a.mv?mv+"but misses ":"misses "}${bbFill(K.n,o)}`;
-  const P=a.asst?bbFill(bbOf(a.nl?BBAS.nl:x[1]<0.62?BBAS.any:BBAS[a.trans?"brk":a.nm]||BBAS.any,(x[1]*7.3)%1),o):""; return `${o.w} ${mv}${bbFill(bbOf(K.m,x[0]),mv&&mv.includes(o.d)?Object.assign({},o,{d:"him"}):o)}${a.and1?", and is fouled":""}${P?", "+P:""}` }
+  const P=a.asst?bbFill(bbOf(a.nl?BBAS.nl:a.bb?BBAS.bb:x[1]<0.62?BBAS.any:BBAS[a.trans?"brk":a.nm]||BBAS.any,(x[1]*7.3)%1),o):""; return `${o.w} ${mv}${bbFill(bbOf(K.m,x[0]),mv&&mv.includes(o.d)?Object.assign({},o,{d:"him"}):o)}${a.and1?", and is fouled":""}${P?", "+P:""}` }

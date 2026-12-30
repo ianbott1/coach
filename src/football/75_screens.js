@@ -100,7 +100,7 @@ function driveScript(g,drives,rosters){
     // round 74: the names the season credited, if it has (d.by: whoever played that day, an injured starter's backup)
     const nm=i=>d.by&&d.by[i]?d.by[i]:off&&off[i]?off[i].n:"the offense";
     const dn=i=>d.by&&d.by["d"+i]?d.by["d"+i]:def&&def[i]?def[i].n:"the defense";
-    let text, who=null, miss="";   /* round 151: the missed tackle rides BESIDE the text, never inside it (see the note on fbMissedTackle) */
+    let text, who=null, miss="", miss2="";   /* round 151: the missed tackle rides BESIDE the text, never inside it (see the note on fbMissedTackle) */
     const tl=d.kind==="TD"&&Array.isArray(d.tp)&&d.tp.length?d.tp[d.tp.length-1]:null;   /* 60.5: the play that scored, as it was called */
     if(d.rt)text=fbrText(d,d.rt==="int"||d.rt==="fum"?pick9||nm(9):d.rt==="blk"?nm(6):d.by&&d.by.ret||fbrMan(off));
     else if(d.kind==="TD"){
@@ -121,8 +121,8 @@ function driveScript(g,drives,rosters){
     } else if(d.kind==="FG"){ const r=Math.round(rng.range(19,ENGINE_V>=54?59:52));   /* round 154: no 52-yard wall on a save with no stall to read */ text=`${kickerName(d.home?g.home:g.away)} ${d.stall?fgDistance(d.stall):r}-yd field goal`; }   // the kick's own length (it was made up: 72 on one screen, 63 on another)
     else if(d.kind==="INT"){ let di=typeof ENGINE_V!=="undefined"&&ENGINE_V<4?8:FB_PICKER[(d.n||0)%FB_PICKER.length];
       if(typeof ENGINE_V!=="undefined"&&ENGINE_V>=14){ const I=v26?[8,9,BK(8),BK(9),7]:[8,9,BK(8),BK(9)], W=(v26?[2.2,2.0,1.4,0.9,1.1]:[2,3,2,1]).map((w,j)=>w*fbLean(pOf(def,d,I[j],true),fbK("cov",["bsk","cov","zcv"]))*(v26&&I[j]>=POS.length&&d.by&&!d.by["d"+I[j]]?0:1)), T=W.reduce((a,b)=>a+b,0); let x=(((d.n||0)*0.6180339887)%1)*T, j=0; while(j<I.length-1&&x>=W[j]){ x-=W[j]; j++ } di=I[j] }   // round 91: Coverage, by the drive's number (no draw)
-      who={k:"int",i:di}; text=`intercepted by ${dn(di)}`; pick9=dn(di); }   // engine 26: the linebacker too (a pick in five or so is a linebacker's)   // round 74: a corner or a safety (it was always the corner)
-    else if(d.kind==="FUM"){ text=`fumble, recovered by ${dn(7)}`; pick9=dn(7); }
+      who={k:"int",i:di}; text=`intercepted by ${dn(di)}`; pick9=dn(di); if(d.dbl)miss2=", who fumbles it on the return and loses it" }   // engine 26: the linebacker too (a pick in five or so is a linebacker's)   // round 74: a corner or a safety (it was always the corner)
+    else if(d.kind==="FUM"){ text=`fumble, recovered by ${dn(7)}`; pick9=dn(7); if(d.dbl)miss2=", who loses it again running it back" }
     else if(d.kind==="MISS"){ const r=Math.round(rng.range(38,ENGINE_V>=54?66:56));   /* round 154 */ text=`${kickerName(d.home?g.home:g.away)}'s ${d.stall?fgDistance(d.stall):r}-yd attempt is no good`; }
     /* round 154: the overtime's own plays. The two-point try is college's from the third overtime; the safety is
        the exception that ends a pro overtime before the other side has had the ball. */
@@ -137,7 +137,7 @@ function driveScript(g,drives,rosters){
     const ck=(d.clocked&&d.left!=null)?fbClockOf(d.q,d.left)
             :ENGINE_V>=7?(fbClock(d.q,di,tot)||"OT"):Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0");
     return {n:d.n,q:d.q,clock:ck,
-      team:d.home?g.home:g.away, pts:d.pts, outcome:d.kind, text:text, who:who, miss:miss,
+      team:d.home?g.home:g.away, pts:d.pts, outcome:d.kind, text:text, who:who, miss:miss+miss2,
       start:d.start, end:d.pts>0?100:Math.min(95,d.start+20),
       yards:d.pts>0?100-d.start:Math.max(0,20),
       ball: d.home ? 100-(d.pts>0?100:d.start+18) : (d.pts>0?100:d.start+18),

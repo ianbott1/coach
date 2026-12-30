@@ -1,6 +1,8 @@
 /* Round 184, 30 December 2026 (Ian: "making sure we have all of the plays and skill moves and types of fouls and shots and movement and reactions/celebrations that you have in real life"). Two hundred lines of a match were told in
    six sentences: "Smith to Jones to Hall. Khan wins it off Hall". What each thing was is settled here once, from the play as it is drawn (how far, how high, where, who goes to ground) and a number of its own: no game dice, no result.
    The 3D view reads the same answers: the man who pulls a shirt pulls it, the ball that is chipped goes over the keeper. */
+/* his better foot: one man in four is left-footed, as in life (30 December 2026: all twenty-two kicked with the right) */
+const scLeft=p=>!!(p&&p.n)&&(strHash("lft|"+p.n)>>>0)%100<(/^(W|FB)/.test(p.pos||"")?36:20);
 const SCU=(...a)=>(strHash("scw|"+a.join("|"))>>>0)/4294967296, scOf=(A,u)=>A[Math.min(A.length-1,Math.floor(u*A.length))], scSay=(t,m)=>t.replace(/\{(\w+)\}/g,(_,k)=>m[k]!=null?m[k]:"");
 /* how a move is lost: by the way the man goes in (to ground, on his feet, in the air, or in front of a long one) */
 /* down in the box, and nothing given (30 December 2026) */
