@@ -1,5 +1,5 @@
 {
- "fp": "d7c411d9f54dd6ba",
+ "fp": "0dd158cae01f6a35",
  "log": [
   {
    "fp": "9acb4f945f66e828",
@@ -895,59 +895,64 @@
    "fp": "d7c411d9f54dd6ba",
    "from": "297ca671dd3a059c",
    "note": "Engine 60 (round 181, Ian's yes of 26 December 2026): the shot is rolled first and its man named after, basketball's pace and fouls, college kickers, football's lines, baseball's numbers, form, aides, morale, the summer's meetings, deadline day, fourth downs weighed."
+  },
+  {
+   "fp": "0dd158cae01f6a35",
+   "from": "d7c411d9f54dd6ba",
+   "note": "Engine 60.95 is the default (Ian, 30 December 2026): linemen, challenges, penalties and fouls as real events, returns, late-game endings, press conferences, errors and the rest of Round 184, with the star and late-shot pieces in basketball. The files had been behind since Round 183, so screens and words moved too."
   }
  ],
  "result": {
   "Arsenal#1": [
    {
     "year": 2026,
-    "games": "bb7586bedb8ab678",
-    "post": "75f9651960b72e74",
+    "games": "a94d3dec30085250",
+    "post": "bee7ccab936f5479",
     "champion": "Manchester City",
-    "rec": "9c6243086d61d097",
-    "poll": "917dd9a1699bd238",
-    "heis": "cafd57b219679f23",
-    "history": "3890a248d901bfe2",
-    "universe": "e091cf9fefa3c95e",
-    "screens": "632960e4a5ca3d1d"
+    "rec": "a132c874b8db0b39",
+    "poll": "8c59c7d6f38c4959",
+    "heis": "fa9903d4f11dc81b",
+    "history": "ecf4278ae7bea59c",
+    "universe": "925f94ff7fb8d256",
+    "screens": "de8cf67092bbf40d"
    },
    {
     "year": 2027,
-    "games": "b28294d22435ee21",
-    "post": "6232a0db4ac36594",
+    "games": "213b536fea361850",
+    "post": "c1bbcd377d820e3e",
     "champion": "Chelsea",
-    "rec": "8348a9b7636fb3f9",
-    "poll": "cbb5121aaa2f6147",
-    "heis": "0d9ae22f74f7193d",
-    "history": "c86dfbe8502aea17",
-    "universe": "af0892d25cf389a3",
-    "screens": "8a114d7aaeb7ee4b"
+    "rec": "e57a40b59cf4a6a9",
+    "poll": "5933ebe0b5179827",
+    "heis": "8d38cb083d74c788",
+    "history": "5f1fd6224321a446",
+    "universe": "3814cd3ea35545e5",
+    "screens": "5cdc0912170f1895"
    }
   ],
   "Wrexham#777": [
    {
     "year": 2026,
-    "games": "ab6619894fa11300",
-    "post": "419743f2906b8681",
-    "champion": "Manchester City",
-    "rec": "e496f5a1605f4403",
-    "poll": "6255340eb32153f6",
-    "heis": "973dffad32aa68c9",
-    "history": "06c0c87d24f4bd1a",
-    "universe": "d8e2ddd68234f832",
-    "screens": "8539089952214803"
+    "games": "3feb72e30d00b26b",
+    "post": "dc973b4b8f86cb68",
+    "champion": "Manchester United",
+    "rec": "62a17006140e53ba",
+    "poll": "262603719f0f052f",
+    "heis": "ee36c4441c1cf6f2",
+    "history": "c9063af9af322645",
+    "universe": "59c198e1ea7a9eea",
+    "screens": "4ecb04ee6305e7f8"
    },
    {
     "year": 2027,
-    "games": "19b2fc43f3673850",
-    "post": "af249839cb947bdd",
+    "games": "add9dace00a7e743",
+    "post": "ae6a4f3eedc7bc98",
     "champion": "Manchester City",
-    "rec": "1137dc588edafa7d",
-    "poll": "478559b3efa3b4df",
-    "heis": "2f369c10401c93c1",
-    "history": "e8e154961d024ccc",
-    "universe": "a24b9c03296f6fb6",
-    "screens": "b6f5b64c80fa698f"
+    "rec": "f2b88fe4894db886",
+    "poll": "2b3710126a5f2f9e",
+    "heis": "15cf75b34f3bb97c",
+    "history": "52f8f400c333b608",
+    "universe": "f1c62f2ba76cbc75",
+    "screens": "47ff700e473677f7"
    }
   ],
   "schedules#60": [

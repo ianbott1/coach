@@ -1,5 +1,5 @@
 {
- "fp": "762fe44245f9f8e0",
+ "fp": "8bb175a565e69702",
  "log": [
   {
    "fp": "264aba29be257fe4",
@@ -890,64 +890,69 @@
    "fp": "762fe44245f9f8e0",
    "from": "155f81c0a7a88ad2",
    "note": "Engine 60 (round 181, Ian's yes of 26 December 2026): the shot is rolled first and its man named after, basketball's pace and fouls, college kickers, football's lines, baseball's numbers, form, aides, morale, the summer's meetings, deadline day, fourth downs weighed."
+  },
+  {
+   "fp": "8bb175a565e69702",
+   "from": "762fe44245f9f8e0",
+   "note": "Engine 60.95 is the default (Ian, 30 December 2026): linemen, challenges, penalties and fouls as real events, returns, late-game endings, press conferences, errors and the rest of Round 184, with the star and late-shot pieces in basketball. The files had been behind since Round 183, so screens and words moved too."
   }
  ],
  "result": {
   "Boston#1": [
    {
     "year": 2026,
-    "games": "7b01af07b4f1514d",
-    "post": "4c0c128b8c23841c",
+    "games": "e1f6944cb0352a46",
+    "post": "ce1dbb973dd768b1",
     "champion": "Philadelphia",
-    "rec": "3f200a30913c08b9",
-    "poll": "5473ec7e1dffa198",
-    "heis": "efb5558ff6744d1d",
-    "history": "27a8a1664dd934ce",
-    "universe": "cbe28d500b334ada",
-    "screens": "9e682268e36bf2de"
+    "rec": "35a772e1a834e6d6",
+    "poll": "a9117da72ebf32c5",
+    "heis": "f6afe6a6e598b310",
+    "history": "e07809b81ff9998d",
+    "universe": "6b6b5192d9f51907",
+    "screens": "571f53ae8e035fdd"
    },
    {
     "year": 2027,
-    "games": "04e931421d119d48",
-    "post": "45f780608e0cd1a9",
+    "games": "1e294a7dcb7c1c02",
+    "post": "f0ba788a2a613003",
     "champion": "Atlanta",
-    "rec": "1918ddc9fbcc8e57",
-    "poll": "938197b1aca194df",
-    "heis": "79cc921384bc9211",
-    "history": "7e6eccd555897551",
-    "universe": "01981a5ff864ca6f",
-    "screens": "26e34ccac20a2a55"
+    "rec": "7443af6cf5212edd",
+    "poll": "560abb1f67e9bf00",
+    "heis": "857cce7b08cfb2f3",
+    "history": "68530be6fa283945",
+    "universe": "268048d93077bf03",
+    "screens": "563327fc56faecd1"
    }
   ],
   "Detroit#777": [
    {
     "year": 2026,
-    "games": "815d22dba5170ddd",
-    "post": "ad515e38c6e0d03e",
-    "champion": "Indiana",
-    "rec": "9e91471b8e56acea",
-    "poll": "ed2d78579943dc9c",
-    "heis": "19358da388030dcf",
-    "history": "e4b47c464d1d296f",
-    "universe": "486de8bd24aae173",
-    "screens": "bf8cfc9305de0086"
+    "games": "ccbfc93eb38fcc85",
+    "post": "bf6863dd4a605b38",
+    "champion": "Denver",
+    "rec": "b6091509ff78a1a5",
+    "poll": "fe923083278d37a1",
+    "heis": "3b9c0c2c15a8e173",
+    "history": "7e42fea5f67af189",
+    "universe": "71fc818994b60eb3",
+    "screens": "4b2588120b977018"
    },
    {
     "year": 2027,
-    "games": "f4242c0edfb425b1",
-    "post": "a3f16511125db9ea",
-    "champion": "Oklahoma City",
-    "rec": "43b52102154e232c",
-    "poll": "30f19bf04f74d478",
-    "heis": "aeb60a02ff3139f6",
-    "history": "48f275a2bba82ea2",
-    "universe": "47287d502ebab53e",
-    "screens": "d2de7fb8a9d4eda6"
+    "games": "a5ea16fd6fcad58d",
+    "post": "1ce7e46b4c50f670",
+    "champion": "Houston",
+    "rec": "738d0b76794c7241",
+    "poll": "9461d975701ab373",
+    "heis": "10652275d7d450ea",
+    "history": "00f484bcff05f956",
+    "universe": "0c95f5ada0778c84",
+    "screens": "086c1336fc19d696"
    }
   ],
   "schedules#60": [
    {
-    "all": "20b11817b043fcee"
+    "all": "404a34c074560375"
    }
   ]
  }
