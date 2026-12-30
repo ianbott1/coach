@@ -9606,3 +9606,13 @@ Checks: `free-look` MATCH in all seven, 4 of 14 fail on the published hockey pag
 **Found on the way**: press day was asked before the season's target was set, so the question about it had a blank in it (or last year's target) until a reload, and a reload then asked the questions in another order and applied your answers to the wrong ones. `test/press.js` caught both. `live-agree` MISMATCHes on the published build in the same words (hockey, basketball, baseball): old. `decider`, `reputation`, `rivalry` need a harness that lives only on the Mac.
 
 **Not seen on a real screen** (the cloud draws 3D in software): the list is in `docs/HANDOFF.md`.
+
+**Players' photos, whole faces** (30 December 2026; Ian: "these players look 3D but really weird what's up with that"). Display only: the fast
+goldens' hashes are the same as before in all seven. Three faults, all in `97_photo3d.js` and `97_heads3d.js`:
+- A photo took its detail (`M3.q`) from the last match. With no graphics chip, or on a phone after a slow match, it was drawn with the few flat
+  faces meant for men far away: no eyeballs, a folded nose. A photo is now always the whole head (`m3Photo` sets `M3.q` for itself and puts it back);
+  without a chip the picture is 288 across and the hair is one piece, about 190 ms a face (58 before, 870 at full).
+- The wait for the skin pictures was six seconds by the clock, so a busy stretch used it up and the first faces, and your own coach, were kept
+  without skin or eyebrows. `m3SkinIn` now counts moments the browser was free.
+- The shoulders sat about 3 cm lower than the same man's in a match (`M3PH_UP`). The photo is also kept at 264 across, not 176.
+`test/photo-whole.js` fails all seven games on the build before and MATCHes after. Not seen: a real phone.
