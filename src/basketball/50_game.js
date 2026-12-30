@@ -139,7 +139,7 @@ function possession(rng, edge, mode, st, pressed, m){
     const three = rng.r() < (bbV26()?Math.max(BB26_SHR[0],Math.min(BB26_SHR[1],A.three+m.share)):Math.max(0.05,Math.min(0.85,A.three+m.share)));
     // talent is worth the same per shot either way (2/3 of the edge on a
     // three), so taking more threes adds variance, not an edge
-    const pMake = (three?three9+edge*2/3+m.p3:two9+edge+m.p2);
+    const pMake = (three?three9+edge*2/3+m.p3:two9+edge+m.p2-(bbXV()?BBX.gtc*(BB.quarters?1:0.56):0));
     if(rng.r() < (three?f39:f29*m.f2)){          // fouled in the act
       const n=three?3:2; st.fta+=n;
       return ftTrip(rng,n,st);
@@ -151,6 +151,7 @@ function possession(rng, edge, mode, st, pressed, m){
       if(!three&&rng.r()<BB.and1){st.fta++; pts+=ftTrip(rng,1,st)}
       return pts;
     }
+    if(bbXV()&&!three&&!st.x9&&rng.r()<(BB.quarters?BBX.gt:BBX.gtC)){ st.fgm2++; st.x9="gt"; return 2 }   /* on its way down, or on the rim: it counts */
     if(rng.r() >= BB.oreb+(m.or||0)) return 0;        // defense rebounds (engine 11: the two sides' Rebounding)
     st.oreb++;
   }
@@ -175,7 +176,15 @@ function foulTrip(rng,st){ if(st.bon9&&bb69V())return bbBonusTrip(rng,st,bbBonus
 /* a trip to the line. Who shot it, like every shot from the floor, is named after (10_players bbNameStretch): from engine 60 his own shooting
    decides who made it and who missed. Drawing the man first and rolling his odds comes to exactly the same odds, but then the score hung on the
    roster, and a finished game could not be played again once it had changed (27 December 2026: 11 of 313 in the college game) */
-function ftTrip(rng,n,st){ let made=0; for(let i=0;i<n;i++)if(rng.r()<BB.ft){ made++; st.ftm++ } return made }
+function ftTrip(rng,n,st){ let made=0; for(let i=0;i<n;i++)if(rng.r()<BB.ft){ made++; st.ftm++ } else if(bbXV()&&!st.x9&&rng.r()<BBX.lane){ st.x9="lane"; if(rng.r()<BB.ft){ made++; st.ftm++ } } return made }
+/* ============ engine 60.95 (30 December 2026, the realism audit): the whistles that change a score ============
+   Goaltending (the shot counts), the technical (a shot and the ball), the pros' defensive three seconds, the take foul and the clear path on a break, the flagrant (two shots and the ball), and the man who is into the lane
+   early (the shot again). Chances a trip, the pros and the colleges: the league's own counts, a side a game, are about 0.35 goaltends, 0.35 technicals, 0.25 defensive three seconds, 0.1 each of the others; the college game
+   calls half the goaltends and a third of the technicals, shoots two for each, and has no defensive three seconds, take foul or clear path. gtc: what the twos give back, so that a side scores what it did */
+const BBX={gt:0.0125,gtC:0.007,gtc:0.0055,lane:0.013,pro:[["def3",0.0025,1],["tech",0.0027,1],["hang",0.0003,1],["slow",0.0006,1],["take",0.0011,1],["clear",0.0004,2],["flag",0.0009,2]],col:[["tech",0.0014,2],["hang",0.0003,2],["flag",0.0009,2]]};
+function bbXV(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=60.95 }
+/* before a trip: is he at the line for something first? [points, what] */
+function bbXtra(rng,L){ let u=rng.r(); for(const [k,p,n] of BB.quarters?BBX.pro:BBX.col){ if(u<p){ L.fta+=n; L.x9=k; return [ftTrip(rng,n,L),k] } u-=p } return null }
 
 /* Every side has a way of scoring: bombing threes, pounding the paint, or
    running pick-and-roll. Each leaves a mark on the shot chart (three-point
@@ -487,14 +496,17 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     if(typeof bbFinV==="function"&&bbFinV()&&(s===P0||s>=SEGS))st.flip=(strHash((ctx.seed||0)+"|"+s+"|"+poss+"|"+(st.h*7+st.a*13))>>>3)%2;
     const fl9=typeof bbFinV==="function"&&bbFinV()&&s>=P0&&st.flip;
     const pl=st.plog||(typeof bbV43==="function"&&bbV43())?[]:null, snapL=L=>[L.to,L.fta,L.ftm,L.tpa,L.tpm,L.fga2,L.fgm2,L.oreb];
-    const plRec=(sd,L,b,f)=>{ const a=snapL(L); pl.push([sd].concat(a.map((v,i)=>v-b[i]),[f?1:0])) };
+    const plRec=(sd,L,b,f)=>{ const a=snapL(L), x=L.x9; delete L.x9; pl.push([sd].concat(a.map((v,i)=>v-b[i]),[f?1:0],x?[x]:[])) };
     if(pl&&bb69V()){ const F9=st.f9&&(s>=SEGS||st.f9.p===Math.floor(s/4))?st.f9:null; /* overtime carries on from the second half. Kept on the side's own line, out of the record, since other matches are played while a call waits */
       [st.lines.h,st.lines.a].forEach((L,i)=>Object.defineProperty(L,"bon9",{value:{i,pl,f:F9?F9[i?"home":"away"]:0},configurable:true,enumerable:false})) }
     const cnt9=FIN&&s>=SEGS&&BB.quarters?Math.max(1,Math.round(nn*300/360)):Math.max(nn,nA), dealt=FIN?Math.max(0,Math.min(cnt9-1,Math.floor(cnt9*(1-BBF.W/span)))):Math.max(nn,nA);
     for(let i=0;i<dealt;i++){
       let b0=pl?snapL(st.lines.h):null;
-      dh+=possession(rng,ehH,mH,st.lines.h,pressA,modH); if(pl){ plRec(0,st.lines.h,b0); b0=snapL(st.lines.a) }
-      da+=possession(rng,ehA,mA,st.lines.a,pressH,modA); if(pl)plRec(1,st.lines.a,b0); if(pl&&fl9)pl.push(pl.splice(pl.length-2,1)[0]);
+      const x0=pl?pl.length:0; let xh=0;
+      if(bbXV()){ delete st.lines.h.x9; delete st.lines.a.x9; const x=bbXtra(rng,st.lines.h); if(x){ dh+=x[0]; if(pl){ plRec(0,st.lines.h,b0); b0=snapL(st.lines.h) } } }
+      dh+=possession(rng,ehH,mH,st.lines.h,pressA,modH); if(pl){ plRec(0,st.lines.h,b0); b0=snapL(st.lines.a) } xh=pl?pl.length-x0:0;
+      if(bbXV()){ const x=bbXtra(rng,st.lines.a); if(x){ da+=x[0]; if(pl){ plRec(1,st.lines.a,b0); b0=snapL(st.lines.a) } } }
+      da+=possession(rng,ehA,mA,st.lines.a,pressH,modA); if(pl)plRec(1,st.lines.a,b0); if(pl&&fl9)pl.push(...pl.splice(x0,xh));
       // the stars' fouls: on defense, while on the floor
       // a star who fouls out mid-stretch is gone at once (Muse: an "8th foul" in a six-foul league); the
       // dice are drawn as before, so nothing else in the game moves

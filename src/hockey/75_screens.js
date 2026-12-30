@@ -191,7 +191,7 @@ function hkEventText(g,e,swapped,used){
     const after=fillTok(e.soft?pickFresh(HK_SOFT,w,"soft",used):pickFresh(HK_AFTER,w,"after",used),"g",surname(gk));
     return {team:tm,tag:e.pp?"PP GOAL":"GOAL",text:`${n} ${how}${ast}.${after?" "+after:""}`};
   }
-  if(e.k==="pen"){ const n=hkSkater(tm,u); return {team:tm,tag:"PENALTY",text:`${n} two minutes for ${pickOf(HK_PEN100,u)}`} }
+  if(e.k==="pen"){ const n=hkSkater(tm,u); return {team:tm,tag:"PENALTY",text:`${n} ${hkPenSay(e)}`} }
   if(e.k==="save"){ const gk=hkGoalie(tm,swapped&&swapped[e.side]); return {team:tm,tag:"",text:fillTok(fillTok(pickFresh(HK_SAVE,u,"save",used),"g",surname(gk)),"s",surname(hkSkater(opp,u)))} }
   if(e.k==="pull")return {team:tm,tag:"",text:`pull the goalie for an extra attacker`};
   if(e.k==="gback")return {team:tm,tag:"",text:`put the goalie back in`};

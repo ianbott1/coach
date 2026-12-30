@@ -418,7 +418,7 @@ function hlEvPlan(L,d){ if(d._ev)return d._ev; HL_CUR_L=L; const S=HL_SPORT.evPB
 /* the shots the full match showed (not the goals: those are credited by name already): [side 0/1, "s", roster slot] */
 function hlEvNames(L,d){ if(!d||!d._ev)return null; const g=L.g, out=[];
   // round 103: a goal shows who passed to the scorer (soccer: the move's last pass; [side, "a", roster slot or -1, minute])
-  d._ev.clips.forEach(c=>{ if(c.kind!=="goal"||!c.idxA||!c.tm||!c.rec)return; const n=c.rec.length, p=c.plan!=="pen"&&n>=2?c.rec[n-2]:-1, i=p>=0?c.idxA[p]:-1;
+  d._ev.clips.forEach(c=>{ if(c.kind!=="goal"||!c.idxA||!c.tm||!c.rec)return; const n=c.rec.length, p=c.plan!=="pen"&&c.plan!=="fk"&&n>=2?c.rec[n-2]:-1, i=p>=0?c.idxA[p]:-1;
     out.push([c.tm===g.home?0:1,"a",i>=0?i:-1,c.m]) });
   d._ev.clips.forEach(c=>{ if(c.kind==="goal"||c.kind==="red"||!c.who||!c.tm)return; const tm=c.tm, R=(SEA.roster&&SEA.roster[tm])||[];   // c.tm: the side that shot
     const i=R.findIndex(p=>p&&p.n===c.who); if(i>=0)out.push([tm===g.home?0:1,"s",i]) });

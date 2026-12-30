@@ -57,6 +57,9 @@ const BBOF={ /* offensive fouls */
   arm:{f:["pushes off on %d and is called for it"],a:"Offensive foul: pushed off",e:"Pushed off"},
   elb:{f:["clears out with an elbow: offensive foul"],a:"Offensive foul: elbow",e:"Offensive foul"},
   scr:{f:["loses it to an illegal screen by a team-mate"],a:"Offensive foul: illegal screen",e:"Illegal screen"} };
+/* the whistles of engine 60.95 (50_game, BBX): f the play by play, c what the official says, s his sign, h how the shot is announced */
+const BBX9={def3:{f:"Defensive three seconds on %d",c:"defensive three seconds",s:"three"}, tech:{f:"Technical foul on %d for arguing the call",c:"technical",s:"tee"}, hang:{f:"Technical foul on %d for hanging on the rim",c:"technical, hanging on the rim",s:"tee"}, slow:{f:"Technical foul on %t, delay of game",c:"technical, delay of game",s:"tee"},
+  take:{f:"%d takes the foul to stop the break, one shot and the ball",c:"take foul",s:"hold"}, clear:{f:"%d grabs %w with nobody ahead: clear path, two shots and the ball",c:"clear path",s:"hold"}, flag:{f:"Flagrant foul on %d, two shots and the ball",c:"flagrant foul",s:"pi"}, lane:{f:"%d is into the lane too early, and the shot is taken again",c:"lane violation",s:"contact"} };
 const BBCF=[["reaching in","hand checking","holding"],["blocking","blocking","blocking"],["pushing","a loose-ball foul","pushing"]], BBFT=[["on the arm","across the wrist","on the arm"],["block","body on the way up","block"],["push","push in the air","push"]];
 /* o: {t, three, D (metres from the rim), y (across the floor, 0 to 1), sty, post, nm (the play), trans, oop, tp, qk, who, dunk, glass, asst, guard (metres to his man), mv, r (a number 0 to 1 by name), bq (the pros)} */
 function bbKind(o){ const r=o.r;
@@ -68,7 +71,7 @@ function bbKind(o){ const r=o.r;
   if(o.glass)return "bank"; if(o.mv)return "pull"; return o.nm==="pop"?"pop":o.nm==="pin"?"curl":!o.asst&&r("pu")<0.7||/^(iso0?|pnr)$/.test(o.nm||"")?"pull":"jump" }
 /* the pass that made it */
 const BBAS={kick:["%p kicks it out","off the kick-out from %p"],roll:["%p finds the roller","pocket pass from %p"],cut:["%p with the backdoor feed","found on the cut by %p"],swing:["%p with the extra pass","swung round by %p"],post:["%p with the entry pass","fed inside by %p"],pin:["%p finds the shooter"],pop:["%p with the pass back out"],brk:["%p with the pass ahead","%p leading the break"],any:["assist %p","assist %p","%p with the assist","set up by %p","%p finds the open man"]};
-const bbFill=(s,o)=>s.replace(/%d/g,o.d||"the defender").replace(/%m/g,o.m||"a team-mate").replace(/%p/g,o.p||"").replace(/%f/g,String(o.f||16)), bbOf=(L,x)=>L[Math.min(L.length-1,Math.floor(x*L.length))], bbNo=n=>n.replace(/^(an?|the) /,"");
+const bbFill=(s,o)=>s.replace(/%t/g,o.t||"them").replace(/%w/g,o.w||"him").replace(/%d/g,o.d||"the defender").replace(/%m/g,o.m||"a team-mate").replace(/%p/g,o.p||"").replace(/%f/g,String(o.f||16)), bbOf=(L,x)=>L[Math.min(L.length-1,Math.floor(x*L.length))], bbNo=n=>n.replace(/^(an?|the) /,"");
 /* one shot in words. k its kind, o the names, x two numbers 0 to 1, a: {make, block, and1, asst, nm, trans, mv} */
 function bbTell(k,o,x,a){ const K=BBK[k]||BBK.jump, mv=a.mv?bbFill(BBMV[a.mv],o)+(a.make?" and ":", "):""; if(a.block)return `${o.w} is blocked by ${o.b}`+(k==="layup"||k==="jump"?"":` on ${bbFill(K.n,o)}`);
   if(!a.make)return `${o.w} ${a.mv?mv+"but misses ":"misses "}${bbFill(K.n,o)}`;

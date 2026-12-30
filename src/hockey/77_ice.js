@@ -11,7 +11,7 @@ function hkIceTally(g,upto){ const PL=typeof HL_SPORT!=="undefined"&&HL_SPORT.pl
       if(m.end==="blk"&&by)by.blk++; const hz=(strHash(g.home+"|"+d.seg+"|"+j)>>>0)%100; /* as a scorer counts them: the puck taken off a man is one or the other, and a rush that just runs out of room is neither */
       if(m.end==="killed"&&by&&hz<34)by.tk++; if(m.end==="forced"){ if(hz<66){ if(gv)gv.gv++ } else if(hz<82&&by)by.tk++ }
       if(G&&!G.pp&&!(G.e&&G.e.pp)){ (m.six.an||[]).forEach((M,i)=>{ if(i&&M){ const q=key(s,M); if(q)q.pm++ } }); (m.oSix.an||[]).forEach((M,i)=>{ if(i&&M){ const q=key(o,M); if(q)q.pm-- } }) } });
-    (d.ev||[]).forEach(e=>{ if(e.k!=="pen")return; const s=e.side==="home"?0:1, tm=s?g.away:g.home; let i=-1; try{ i=HL_SPORT.offender(tm,e) }catch(er){} const R=SEA.roster[tm]; if(i>=0&&R&&R[i]){ const q=key(s,[shirtNo(tm,i),String(R[i].n).split(" ").slice(-1)[0]]); q.pim+=2 } });
+    (d.ev||[]).forEach(e=>{ if(e.k!=="pen")return; const s=e.side==="home"?0:1, tm=s?g.away:g.home; let i=-1; try{ i=HL_SPORT.offender(tm,e) }catch(er){} const R=SEA.roster[tm]; if(i>=0&&R&&R[i]){ const q=key(s,[shirtNo(tm,i),String(R[i].n).split(" ").slice(-1)[0]]); q.pim+=e.mn||2 } });
     if(P.fight)["0","1"].forEach(s=>{ const A=P.fight.A&&P.fight.A[s]; const tm=+s?g.away:g.home, R=SEA.roster[tm]; if(A&&R&&R[A.j]){ const q=key(+s,[shirtNo(tm,A.j),String(R[A.j].n).split(" ").slice(-1)[0]]); q.pim+=5 } }) });
   return T }
 function hkIceHTML(g,BL){ const T=hkIceTally(g); if(!T)return ""; let h=""; ["away","home"].forEach(sd=>{ const s=sd==="home"?0:1, tm=g[sd], R=SEA.roster[tm]||[], by={}; Object.values(T[s]).forEach(q=>by[q.sn+"|"+q.no]=q);

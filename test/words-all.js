@@ -1,0 +1,8 @@
+/* Football, soccer and baseball say what each thing was (30 December 2026, Ian: "making sure we have all of the plays and skill moves and types of fouls and shots"): one whole game of each in the play by play, drawn. No holes in
+   the words, no error, and at least as many kinds of line as below (football had 60-odd, soccer 38, baseball 9). Hockey and basketball have their own (hk-words, bb-words).
+     node test/words-all.js [dist]     Last line: MATCH or MISMATCH */
+const {execFile}=require('child_process'), path=require('path'), D=path.resolve(process.argv[2]||process.env.DIST||path.join(__dirname,'..','dist'));
+const G=[['football-coach-pro','Denver',80],['football-coach','Duke',80],['soccer-coach','Arsenal',90],['baseball-coach-pro','Boston',40]]; let bad=0;
+const nm=/[A-Z][\w'’.À-ž-]+( (of|de|van|[A-Z][\w'’.À-ž-]+))*/g, kind=t=>t.trim().replace(/^\d+\s+/,'').replace(nm,'@').replace(/\d+/g,'#');
+Promise.all(G.map(([p,t,n])=>new Promise(r=>execFile(process.execPath,[path.join(__dirname,'..','tools','measure','vocab.js'),p,t,'1'],{env:Object.assign({},process.env,{RAW:'1',DIST:D}),maxBuffer:1<<26,timeout:240000},(e,o)=>{ const L=String(o).split('\n').filter(l=>/^\s+\d+ /.test(l)), K=new Set(L.map(kind)).size, hole=L.filter(l=>/undefined|NaN|null|\{|\}|  \w.*  /.test(l)), er=(/errors (\d+)/.exec(o)||[])[1];
+  const ok=!e&&K>=n&&!hole.length&&er==='0'; if(!ok)bad++; console.log((ok?'  ok   ':'  FAIL ')+p+': '+K+' kinds of line (at least '+n+'), '+hole.length+' with a hole, '+er+' errors '+(hole[0]||'')+(e?e.message.slice(0,200):'')); r() })))).then(()=>{ console.log(bad?'MISMATCH '+bad:'MATCH every play says what it was'); process.exit(bad?1:0) });

@@ -95,7 +95,12 @@ function cardName(g,e,tm,u,on){
 /* one event as a line of commentary */
 /* round 72: a scorer's goals in one match each get their own words ("cuts inside and curls it into the far corner"
    three times for one hat-trick: Instinct). used: per scorer, the finishes already said in this match, in order */
-function scFinish(s,u,used){ const L=FINISH[s.unit]; if(!used)return pickOf(L,u>>2);
+/* engine 60.95: the spot, the free kick and the straight red */
+const SC_X9W={pen:{goal:["scores from the penalty spot"],save:["guesses right and saves the penalty from","gets down to push away the penalty from","stays big and saves the penalty from"],miss:["puts the penalty wide","sends the penalty over the bar","hits the post with the penalty"]},
+  fk:{goal:["bends the free kick up over the wall and in","puts the free kick in off the inside of the net, up and over the wall","whips the free kick round the wall and past the keeper"],save:["flies across to keep out the free kick from","turns away the free kick from","holds on to the free kick from"],miss:["bends the free kick wide","sends the free kick over the bar","lifts the free kick over","curls the free kick wide of the far side"]}};
+const SC_REDW={dogso:"sees red: he was the last man, and he brought him down",serious:"sees red for a two-footed lunge",violent:"sees red for throwing an elbow"};
+const FINISH95={CM:["hits one from distance that flies in","arrives late in the box and side-foots it home"]};   /* the spot has its own takers */
+function scFinish(s,u,used){ const L=ENGINE_V>=60.95&&FINISH95[s.unit]||FINISH[s.unit]; if(!used)return pickOf(L,u>>2);
   const k=s.unit+"|"+s.n, S=used[k]=used[k]||new Set(); if(S.size>=L.length)S.clear();
   const n=L.length, i0=((u>>2)%n+n)%n; for(let j=0;j<n;j++){ const i=(i0+j)%n; if(!S.has(i)){ S.add(i); return L[i] } } return L[i0] }
 /* the words for one event as the match has them so far: every earlier goal counted, so a row and its clip agree */
@@ -109,6 +114,7 @@ function scEventText(g,e,used){
   if(e.k==="goal"&&e.og){ const s=scGoalBy(tm,e,on).n, o=surname(e.og), of=s+(/s$/.test(s)?"'":"'s");   // his side's goal, so it is his row; never his goal
     return {team:tm,tag:"OWN GOAL",text:[`${of} cross is turned into his own net by ${o}`,`${of} shot goes in off ${o}, an own goal`,`${of} low ball across goal comes off ${o} and in, an own goal`,`${of} shot is on its way past the post until ${o} puts it into his own net`][u%4]} }
   if(e.lc&&(e.k==="goal"||e.k==="save"||e.k==="miss")){ const gk=e.gk||scPlayer(opp,"GK",u,onO)||"the keeper"; return {team:e.k==="save"?opp:tm,tag:e.k==="goal"?"GOAL":"",text:sclText(e,e.k==="save"?surname(e.nm):e.nm,surname(gk))} }
+  if(e.x9&&e.nm&&SC_X9W[e.x9]){ const W=SC_X9W[e.x9], sv=e.k==="save", gk=e.gk||scPlayer(opp,"GK",u,onO)||"the keeper", t=W[e.k][u%W[e.k].length]; return {team:sv?opp:tm,tag:e.k==="goal"?"GOAL":"",text:sv?`${surname(gk)} ${t} ${surname(e.nm)}`:`${e.nm} ${t}`} }
   if(e.k==="goal"){ const s=scGoalBy(tm,e,on); return {team:tm,tag:"GOAL",text:`${s.n} ${scFinish(s,u,used)}`} }
   if(e.k==="save"){ const s=e.nm?{n:e.nm,unit:e.un||"ST"}:scScorer(tm,u,on), gk=e.gk||scPlayer(opp,"GK",u,onO)||"the keeper";   // engine 42: the chain's shooter and keeper
     // round 72: the row is the keeper's, as its sentence is: "Fulham Orozco gets down to keep out Faulkner" put
@@ -117,7 +123,7 @@ function scEventText(g,e,used){
   if(e.k==="miss"){ const s=e.nm?{n:e.nm,unit:e.un||"ST"}:scScorer(tm,u,on); return {team:tm,tag:"",text:`${s.n} ${scMissText(e,u)}`} }
   if(e.k==="yellow"){ const n=cardName(g,e,tm,u,on);
     return {team:tm,tag:"YELLOW",text:`${n||"a defender"} booked${e.def&&n===scPlayer(tm,"CB",u,on)?" (centre-back)":""}`} }
-  if(e.k==="red"){ const n=cardName(g,e,tm,u,on); return {team:tm,tag:"RED",text:`${n||"The centre-back"} sees a second yellow. Down to ten.`} }
+  if(e.k==="red"){ const n=cardName(g,e,tm,u,on); return {team:tm,tag:"RED",text:`${n||"The centre-back"} ${SC_REDW[e.rk]||"sees a second yellow"}. Down to ten.`} }
   if(e.k==="cue"){ const line=fillTok(fillTok(fillTok(pickOf(CUE[e.cue],u),"t",tm),"o",opp),"s",u%2?"left":"right");
     return {team:tm,tag:"",text:line,cue:true} }
   // engine 26: a change (the names the engine kept when it was made) and a change of approach

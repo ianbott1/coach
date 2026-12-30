@@ -123,6 +123,8 @@ const HK_FOLD43={sht:"sht",one:"sht",pnt:"sht",dfl:"sht",pas:"pas",hnd:"pas",vis
      (Blocker, Lateral movement, Butterfly, Tracking through screens, Agility, Breakaways, Shootouts) and Positioning's (Angles,
      Anticipation, Post play, Recovery, Composure, Consistency, Communication, Stamina) */
   blo:"rfx",lat:"rfx",bfy:"rfx",scr:"rfx",gag:"rfx",brk:"rfx",sho:"rfx",ang:"gpo",ant:"gpo",pst:"gpo",rcv:"gpo",cmp:"gpo",con:"gpo",com:"gpo",gst:"gpo"};
+/* 60.95: of a side's penalties, how many are a double minor or a major with a power play (the NHL: about 1 in 45 and 1 in 90, approximate) */
+const HKX={dm:0.022,maj:0.011}; function hkXV(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=60.95 }
 function hkV12(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=12 }
 /* R a roster, H the set of hurt slots, dep the user's ice time ({f,d,g}: ride/bal/roll) or null */
 function hkShapeOf(R,H,dep){ const T={}; HK_SHK.forEach(k=>T[k]=0); const G=[{rfx:0,gpo:0},{rfx:0,gpo:0}];
@@ -445,29 +447,32 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     const t0=s*5, minute=()=>t0+rng.r()*span;
     let sv=[];   // round 70: every shot stopped, for the highlights (Ian: "more saves"); placed by count, no draws
     let taken=0;   // engine 27: the shots a power play took before its goal ended it
-    let EV=ev; const shoot=(side,n,p,pp,xk,tm,tag)=>{ const G=st.S[other(side)]; let g=0; taken=0;
+    let EV=ev; const shoot=(side,n,p,pp,xk,tm,tag)=>{ const G=st.S[other(side)]; let g=0, g4=0; taken=0;
       for(let i=0;i<n;i++){ G.sa++; taken++; G.xga+=(pp?HK.ppSh:HK.sh)*(xk||1);
         // engine 20 (round 106): a power play's shots inside its two minutes (they were spread over the five, so the full
         // match drew a side short for up to five); no draw
-        const pm=pp&&ENGINE_V>=20&&st.penAt?st.penAt[other(side)]:null, at=tm!=null?tm:pm!=null?Math.min(t0+span-0.01,pm+2*(i+0.5)/n):t0+span*(i+0.5)/n;
+        const pmL=pp&&st.penLen?st.penLen[other(side)]||2:2, pm=pp&&ENGINE_V>=20&&st.penAt?st.penAt[other(side)]:null, at=tm!=null?tm:pm!=null?Math.min(t0+span-0.01,pm+pmL*(i+0.5)/n):t0+span*(i+0.5)/n;
         if(!(rng.r()<Math.max(0.01,p))){ sv.push(Object.assign({m:at,side:other(side),k:"sv",pp:!!pp,u:(s*31+i*13+sv.length*7+(side==="home"?3:5))%100},tag||{})); continue }
         { g++; G.ga++;
           // was it soft? A goalie on a bad night lets in more that he should stop
           const bad=G.form>HK.offBy/2, zg=glOf(other(side),G.backupIn), soft=rng.r()<(bad?HK.softBad:HK.softOk)*(zg?Math.exp(-HK44.cm*zg.cm):1);
           if(soft){G.soft++; G.lastSoft=true} else G.lastSoft=false;
-          const gm=tm!=null?tm:minute(); EV.push(Object.assign({m:pm!=null?Math.min(t0+span-0.01,pm+(gm-t0)/span*2):gm,side:side,k:"goal",pp:!!pp,soft:soft,u:rng.int(100)},tag||{}));
+          const gm=tm!=null?tm:minute(); EV.push(Object.assign({m:pm!=null?Math.min(t0+span-0.01,pm+(gm-t0)/span*pmL):gm,side:side,k:"goal",pp:!!pp,soft:soft,u:rng.int(100)},tag||{}));
           // engine 27 (round 113; Muse: "Anaheim scored twice on a single holding minor"): a minor ends on the first
           // power-play goal, and the shots it would have had after it aren't taken
-          if(pp&&ENGINE_V>=27)break } }
+          if(pp&&ENGINE_V>=27&&(pmL===2||pmL===4&&++g4>1))break } }
       return g };
     const sH=shotsIn(rng,lamH), sA=shotsIn(rng,lamA);
     let gH=shoot("home",sH,pH,false,kH), gA=shoot("away",sA,pA,false,kA);
     const Lh=st.lines.h, La=st.lines.a; let ppH=0,ppA=0;
     const penAt=(sd,m)=>{ (st.penAt=st.penAt||{})[sd]=m; return m };
-    if(rng.r()<HK.pens/SEGS*span/5){ ppH=shotsIn(rng,HK.ppShots); ev.push({m:penAt("away",minute()),side:"away",k:"pen",u:rng.int(100)});
-      const g=shoot("home",ppH,HK.ppSh*(1+e*HK.finishEdge)*(kH+finG("home",true))+st.S.away.form,true,kH); if(ENGINE_V>=27)ppH=taken; gH+=g; Lh.ppg+=g; Lh.pp++; La.pim+=2 }
-    if(rng.r()<HK.pens/SEGS*span/5){ ppA=shotsIn(rng,HK.ppShots); ev.push({m:penAt("home",minute()),side:"home",k:"pen",u:rng.int(100)});
-      const g=shoot("away",ppA,HK.ppSh*(1-e*HK.finishEdge)*(kA+finG("away",true))+st.S.home.form,true,kA); if(ENGINE_V>=27)ppA=taken; gA+=g; La.ppg+=g; La.pp++; Lh.pim+=2 }
+    /* engine 60.95 (30 December 2026, the realism audit): not every penalty is two minutes. High-sticking that draws blood is a double minor, four; a check from behind or a cross-check to the face can be five, and the power
+       play goes on whatever is scored in it (a double minor ends its first half on a goal, and has the second to come). L: how long this one is; a long one is called early enough to be served in its own five minutes */
+    const penL=(sd)=>{ if(!hkXV())return 2; const u=rng.r(), L=span<5?2:u<HKX.dm?4:u<HKX.dm+HKX.maj?5:2; (st.penLen=st.penLen||{})[sd]=L; return L }, penEv=(sd,L,m)=>{ m=L>2?t0+(m-t0)/span*Math.max(0.2,5-L):m; return Object.assign({m:penAt(sd,m),side:sd,k:"pen",u:rng.int(100)},L>2?{mn:L}:{}) };
+    if(rng.r()<HK.pens/SEGS*span/5){ const pL=penL("away"); ppH=shotsIn(rng,HK.ppShots*pL/2); ev.push(penEv("away",pL,minute()));
+      const g=shoot("home",ppH,HK.ppSh*(1+e*HK.finishEdge)*(kH+finG("home",true))+st.S.away.form,true,kH); if(ENGINE_V>=27)ppH=taken; gH+=g; Lh.ppg+=g; Lh.pp++; La.pim+=pL }
+    if(rng.r()<HK.pens/SEGS*span/5){ const pL=penL("home"); ppA=shotsIn(rng,HK.ppShots*pL/2); ev.push(penEv("home",pL,minute()));
+      const g=shoot("away",ppA,HK.ppSh*(1-e*HK.finishEdge)*(kA+finG("away",true))+st.S.home.form,true,kA); if(ENGINE_V>=27)ppA=taken; gA+=g; La.ppg+=g; La.pp++; Lh.pim+=pL }
     Lh.sog+=sH+ppH; La.sog+=sA+ppA;
     st.h+=gH; st.a+=gA;
     // big saves, now and then
@@ -501,17 +506,17 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     /* round 107 (engine 21): an even-strength goal is never timed inside the other side's penalty (Grokbot: a 37' goal
        inside a penalty, not a power-play goal). The power play's own shots are timed inside the two minutes; the others
        were timed anywhere in the stretch. One that lands inside goes just before the penalty, or just after it ends. */
-    if(ENGINE_V>=21){ const pens=ev.filter(x=>x.k==="pen").map(x=>({side:x.side,m:x.m})).concat(st.penCarry||[]);
+    if(ENGINE_V>=21){ const pens=ev.filter(x=>x.k==="pen").map(x=>({side:x.side,m:x.m,mn:x.mn||2})).concat(st.penCarry||[]);
       // by the minutes shown: a goal at the penalty's minute or the two after reads as inside it
-      ev.forEach(x=>{ if(x.k!=="goal"||x.pp||x.en||x.extra)return; const F=Math.floor, pn=pens.find(q=>q.side!==x.side&&F(x.m)>=F(q.m)&&F(x.m)<=F(q.m)+2); if(!pn)return;
-        const b=F(pn.m)-0.5, a=F(pn.m)+3.5; if(b>=t0)x.m=b; else if(a<t0+(GD&&span<5?span:5))x.m=a;
+      ev.forEach(x=>{ if(x.k!=="goal"||x.pp||x.en||x.extra)return; const F=Math.floor, pn=pens.find(q=>q.side!==x.side&&F(x.m)>=F(q.m)&&F(x.m)<=F(q.m)+(q.mn||2)); if(!pn)return;
+        const b=F(pn.m)-0.5, a=F(pn.m)+(pn.mn||2)+1.5; if(b>=t0)x.m=b; else if(a<t0+(GD&&span<5?span:5))x.m=a;
         /* engine 27 (round 113): in the last stretch only minutes 55-57 are played this way, so a goal inside a penalty from 54' had nowhere to go
            and read as even strength inside it; the side scoring has the extra man, so it is a power-play goal */
         else if(ENGINE_V>=27){ x.pp=true; (x.side==="home"?Lh:La).ppg++; return }
         /* engine 28 (round 115): a goal moved out of one penalty can land in another (a 3' goal in a 2' penalty went to 5', inside
            a 4' penalty: test/hk-pp-goal.js): there the side scoring has the extra man, so it is a power-play goal */
-        if(ENGINE_V>=28&&pens.some(q=>q.side!==x.side&&F(x.m)>=F(q.m)&&F(x.m)<=F(q.m)+2)){ x.pp=true; (x.side==="home"?Lh:La).ppg++ } });   // engine 26: not past the minutes played the usual way (the tail's own come after)
-      st.penCarry=ev.filter(x=>x.k==="pen"&&x.m+2>t0+5).map(x=>({side:x.side,m:x.m})) }
+        if(ENGINE_V>=28&&pens.some(q=>q.side!==x.side&&F(x.m)>=F(q.m)&&F(x.m)<=F(q.m)+(q.mn||2))){ x.pp=true; (x.side==="home"?Lh:La).ppg++ } });   // engine 26: not past the minutes played the usual way (the tail's own come after)
+      st.penCarry=ev.filter(x=>x.k==="pen"&&x.m+(x.mn||2)>t0+5).map(x=>({side:x.side,m:x.m,mn:x.mn||2})) }
     ev.sort((x,y)=>x.m-y.m); ev.forEach(x=>x.m=Math.min(59,Math.floor(x.m))); sv.forEach(x=>x.m=Math.min(59,Math.floor(x.m)));
     const prev=st.drives.length?st.drives[st.drives.length-1]:{sh:0,sa:0};
     const xH=sH+ppH+tSh.home, xA=sA+ppA+tSh.away;

@@ -99,13 +99,14 @@ function scGoalF(h,a){ const tg=typeof scV43==="function"&&scV43()?SC43.topG:SC2
    pitch); he's out as an injured man is (talent.inj, one match), so his deputy plays and the club is weaker for it. */
 function scRedMan(tm,drives,side,m){ return scPlayer(tm,"CB",5,typeof scOnAt==="function"?scOnAt(drives,side,m):null) }
 function scRedSuspend(sea,a,b,drives){ if(typeof ENGINE_V==="undefined"||ENGINE_V<27||!sea||!sea.talent||!sea.roster)return;
-  drives.forEach(d=>(d&&d.ev||[]).forEach(e=>{ if(e.k!=="red")return; const t=e.side==="home"?a:b, R=sea.roster[t], n=e.nm||scRedMan(t,drives,e.side,e.m);   // engine 43: the man the chains sent off if(!R||!n)return;
+  drives.forEach(d=>(d&&d.ev||[]).forEach(e=>{ if(e.k!=="red")return; const t=e.side==="home"?a:b, R=sea.roster[t], n=e.nm||scRedMan(t,drives,e.side,e.m); if(!R||!n)return;   /* engine 43: the man the chains sent off */
+
     const idx=R.findIndex(p=>p&&p.n===n), I=sea.talent.inj[t]; if(idx<0||!I||I.some(x=>x.idx===idx))return;
     const m=typeof injuryCost==="function"&&(idx<POS.length||scDeep(R))?injuryCost(R,idx):0; /* round 137 (Grokbot: "the injured player was labelled suspended"): k is the position chip, as the engine sets it
        (20_engine.js:300, k:pl.p), so putting the word "suspended" there replaced the man's position and left the row
        reading like an injury. The reason is carried by susp, which injuryHTML now reads. */
-    I.push({m:m,w:2,k:(R[idx]&&R[idx].p)||"SUSP",idx:idx,who:n,rating:R[idx].r,susp:true});   // engine 30: any man on (a starter in a unit of two or three)
-    (sea.talent.log[t]=sea.talent.log[t]||[]).push({wk:sea.step||0,kind:"suspension",what:"red card",who:n,mag:Math.round(m),weeks:1}) })) }
+    const w9=e.rk==="serious"||e.rk==="violent"?3:1; I.push({m:m,w:1+w9,k:(R[idx]&&R[idx].p)||"SUSP",idx:idx,who:n,rating:R[idx].r,susp:true});   // engine 30: any man on (a starter in a unit of two or three)
+    (sea.talent.log[t]=sea.talent.log[t]||[]).push({wk:sea.step||0,kind:"suspension",what:"red card",who:n,mag:Math.round(m),weeks:w9}) })) }
 /* a stretch of extra time. Added time is a stretch past the ninetieth minute too, and it was counted as thirty minutes: every man on at the end of a league match
    had 120 minutes in the box and a third too much tiredness. Put right at 60.95, because it moves condition */
 function scPastFT(d){ return !!d&&d.seg>=SEGS&&(ENGINE_V<60.95||!!d.ot||!!d.so) }

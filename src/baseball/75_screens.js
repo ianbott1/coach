@@ -26,7 +26,7 @@ function bsEventText(g,e){
   const tm=e.side==="home"?g.home:g.away, opp=e.side==="home"?g.away:g.home, u=e.u||0;
   const who=e.nm||bsBatter(tm,e.slot!==undefined?e.slot:u%9,u)||"their hitter";   // round 56: the engine names him
   if(e.k==="hr")return {team:tm,tag:e.n===4?"SLAM":"HR",text:`${who}: ${HR_WORD[Math.min(3,(e.n||1)-1)]} ${pickOf(HR_HOW,u>>2)}, ${hrFeet(e)} feet`};
-  if(e.k==="rbi"){ if(e.hit<0)return {team:tm,tag:"RUN",text:e.hit===-2?`${who} is hit by a pitch with the bases loaded: a run scores`:`${who} draws a bases-loaded walk: a run scores`};
+  if(e.k==="rbi"){ if(e.hit<0)return {team:tm,tag:"RUN",text:e.hit===-3?`${who} takes first on catcher's interference with the bases loaded: a run scores`:e.hit===-2?`${who} is hit by a pitch with the bases loaded: a run scores`:`${who} draws a bases-loaded walk: a run scores`};
     return {team:tm,tag:"RUN",text:e.hit?`${who} ${e.n>1?`drives in ${["","one","two","three"][e.n]||e.n} with`:"brings one home with"} a ${HIT_WORD[e.hit]}`:e.gb?`${who} grounds out, and a run scores`:`${who} lifts a sacrifice fly: a run scores`} }
   if(e.k==="kk")return {team:tm,tag:"",text:pickOf(KK_LINE,u)(e.on>=3?"the bases loaded":"two on")};
   if(e.k==="dp")return {team:tm,tag:"",text:pickOf(DP_LINE,u)};
@@ -35,6 +35,9 @@ function bsEventText(g,e){
   if(e.k==="po")return {team:tm,tag:"OUT",text:`${who} picks ${e.r1||"the runner"} off first`};
   if(e.k==="wp"||e.k==="pb"){ const w=e.k==="wp"?`a wild pitch from ${who}`:`a passed ball gets by ${who}`; return {team:tm,tag:e.n?"RUN":"",text:e.n?`${e.r1} scores on ${e.k==="wp"?w:"a passed ball: it gets by "+who}`:e.k==="wp"?"move up on "+w:"move up: "+w} }
   if(e.k==="err"){ const at=["","","first","second","short","third"][e.ef]||"short"; return {team:tm,tag:e.n?"RUN":"",text:e.n?`${e.r1||"A run"} scores on an error at ${at}`:`${who} is safe on an error at ${at}`} }
+  if(e.k==="bk")return {team:tm,tag:e.n?"RUN":"",text:e.n?`${e.r1} scores on a balk by ${who}`:`move up on a balk by ${who}`};
+  if(e.k==="d3")return {team:tm,tag:e.n?"RUN":"",text:e.n?`strike three gets away: ${who} reaches first and ${e.r1||"a run"} scores`:`${who} strikes out but reaches first: the ball got away`};
+  if(e.k==="sh")return {team:tm,tag:"",text:`${who} lays down a sacrifice bunt`};
   if(e.k==="ph")return {team:tm,tag:"",text:e.nm?`${e.nm} pinch-hits${e.was?" for "+e.was:""}`:`send up a pinch hitter`};
   // engine 26: the pitching change and the intentional walk
   if(e.k==="pc")return {team:tm,tag:"",text:`Pitching change: ${e.nm} (${BS26_ROLE[e.role]||"relief"}, ${e.th==="L"?"left":"right"}-handed)${e.was?" replaces "+e.was:""}`};
@@ -50,7 +53,7 @@ function rowsOf(g,drives){
     let sh=d.sh-(d.h||0), sa=d.sa-(d.a||0);
     const lab=segLabel(d);
     (d.ev||[]).forEach(e=>{ const t=bsEventText(g,e); if(!t.text)return;
-      if(e.k==="hr"||e.k==="rbi"||((e.k==="wp"||e.k==="pb"||e.k==="err")&&e.n)){ if(e.side==="home")sh+=e.n||1; else sa+=e.n||1 }
+      if(e.k==="hr"||e.k==="rbi"||((e.k==="wp"||e.k==="pb"||e.k==="err"||e.k==="bk"||e.k==="d3")&&e.n)){ if(e.side==="home")sh+=e.n||1; else sa+=e.n||1 }
       rows.push({m:lab,team:t.team,tag:t.tag,text:t.text,h:Math.min(sh,d.sh),a:Math.min(sa,d.sa),goal:e.k==="hr"}) });
     // a quiet inning says so now and then
     if(!(d.ev||[]).length&&(d.seg%3===1))rows.push({m:lab,team:"",tag:"",text:QUIET_LINE[(strHash((g.home||"")+(g.away||""))+d.seg)%QUIET_LINE.length],h:d.sh,a:d.sa,cue:true});

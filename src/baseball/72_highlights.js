@@ -32,7 +32,7 @@ const HL_SPORT=(function(){
     C.sort((a,b)=>b[0]-a[0]); const pick=C.slice(0,all?3:2).map(x=>x[1]);
     // the score after each run-scoring play, so the page ticks up clip by clip (round 70)
     const di=(L.drives||[]).indexOf(d), pv=di>0?L.drives[di-1]:null; let sh=pv?pv.sh||0:0, sa=pv?pv.sa||0:0; const after=new Map();   // the inning keeps only its end score
-    (d.ev||[]).forEach(e=>{ if((e.k==="hr"||e.k==="rbi"||e.k==="wp"||e.k==="pb"||e.k==="err")&&e.n){ if(e.side==="home")sh+=e.n; else sa+=e.n } after.set(e,[sh,sa]) });
+    (d.ev||[]).forEach(e=>{ if((e.k==="hr"||e.k==="rbi"||e.k==="wp"||e.k==="pb"||e.k==="err"||e.k==="bk"||e.k==="d3")&&e.n){ if(e.side==="home")sh+=e.n; else sa+=e.n } after.set(e,[sh,sa]) });
     // round 100: a call inside this inning already showed its score: the plays up to the one that made it aren't shown
     // again (the 6th's leadoff run played after "6th inning, tied 2-2", which already counted it)
     let from=0; { const q=L.askScore; if(q&&q.n===di&&(q.h>(pv?pv.sh||0:0)||q.a>(pv?pv.sa||0:0))){ const E=d.ev||[]; for(let i=0;i<E.length;i++){ const a=after.get(E[i]); if(a&&a[0]>=q.h&&a[1]>=q.a&&(E[i].k==="hr"||E[i].k==="rbi")&&E[i].n){ from=i+1; break } } } }
@@ -279,13 +279,23 @@ const HL_SPORT=(function(){
     /* where a man can get to a ball that is rolling along a line: r(t) metres out from t0 on, slowing at 4.5 */
     const roll=(i,ang,r0,t0,u0)=>{ const stop=u0/4.5, lim=bsWall(ang)-1.5; for(let t=t0;t<t0+12;t+=0.05){ const u=Math.min(stop,t-t0), r=Math.min(lim,r0+u0*u-2.25*u*u); if(r>44&&Wf[i].re+bsRunT(bsM(F[i],bsPo(ang,r)),Wf[i].v*0.95,1)<=t)return {t,r} } return {t:t0+stop,r:Math.min(lim,r0+u0*stop/2)} };
     const slow=(D,T)=>Math.max(0,Math.min(0.92,2.25*T*T/Math.max(1,D)));   // how much a ball slows over a roll of D metres and T seconds
-    if(o==="k"){ G.tEnd=0.2; G.tDur=2.6; R.forEach(r=>{ r.dest=r.from; r.hold=1 }); G.bat={stay:1.8} }
+    if(q.x9==="d3"){ /* strike three goes by the catcher: he runs, the catcher after it, and it is too late (or nobody covers) */
+      const Q=[0.5+(z&1?2.6:-2.6)/BS_MX,0.9+7.2/BS_MY]; G.kind="d3"; G.d3=1; G.bat={from:0,dest:1,t0:0.35,v:vb}; const tb=bsBatGo(G.bat).at(1), tG=Math.max(2.1,tb-0.9); leg(0,1.3,[0.5+(z&1?0.4:-0.4)/BS_MX,0.915],Q,0,1,null,0.8); mv(1,0.35,tG-0.1,F[1],Q,1); mv(2,0.3,2.2,F[2],B(1),1); thr(tG+0.55,1,Q,B(1)); R.forEach(r=>{ if(r.dest>r.from)runFrom(r,0.4); else r.hold=1 }); G.tEnd=tb+0.1; G.tDur=tb+2 }
+    else if(q.x9==="sh"){ /* the bunt: down either line and dead, the man charging takes the out at first, the men move up */
+      const sd=hh("bs")<0.6?-1:1, ang=sd*(0.4+hh("ba")*0.25), I=bsPo(ang,9+hh("br")*4), fi=sd<0?(hh("bf")<0.7?5:0):(hh("bf")<0.5?0:2), tI=1.9+hh("bt")*0.35, c1=fi===2?3:2; G.kind="gb"; G.fi=fi; G.ev=38; G.la=-20; leg(0,tI,PLATE,I,0,1,null,0.7); mv(fi,0,tI,F[fi],I,1); mv(c1,0.1,3,F[c1],B(1),1); G.bat={from:0,dest:1,t0:0.25,v:vb*0.96,thru:1};
+      const tb=bsBatGo(G.bat).at(1), w=thrT(fi,I,B(1)), t1=Math.max(tI+0.6+w,Math.min(tb-0.12,tI+1.25+w)); leg(t1-w,t1,I,B(1),9.81*w*w/8/BS_MX); G.bat.out=Math.min(t1,tb-0.05); R.forEach(r=>{ if(r.dest>r.from)runFrom(r,0); else r.hold=1 }); G.tEnd=t1; G.tDur=t1+2.2 }
+    else if(o==="k"){ G.tEnd=0.2; G.tDur=2.6; R.forEach(r=>{ r.dest=r.from; r.hold=1 }); G.bat={stay:1.8};
+      /* strike three in the dirt, with first base open (or two out): he has to be thrown out, so he runs and the catcher picks it up and throws (the out is the strikeout's own) */
+      if(typeof BSU==="function"&&!q.ibb&&!pre[0]&&BSU("d3",q.nm,z)<0.09){ const P=bsPitches(q,z); if(P[P.length-1]==="KS"&&!bsSw(z,P.length-1,"KS")){ const Q=[0.5+(z&1?0.9:-0.9)/BS_MX,0.9+0.9/BS_MY], tG=1.25, w=thrT(1,Q,B(1)); G.d3=1; leg(0,0.45,[0.5,0.905],Q,0,1,null,0.6); mv(1,0.1,1.0,F[1],Q,1); mv(2,0.3,2.2,F[2],B(1),1); const t1=Math.min(tB1-0.15,Math.max(tG+w,tB1-1.1)); leg(t1-w,t1,Q,B(1),9.81*w*w/8/BS_MX); G.bat={from:0,dest:1,t0:0.35,v:vb*0.9,out:t1,thru:1}; G.tEnd=t1; G.tDur=t1+2 } } }
     else if(o==="bb"||o==="hbp"){ G.tEnd=0.4; G.bat={from:0,dest:1,t0:0.6,v:4.2}; G.tDur=bsBatGo(G.bat).at(1)+0.8; R.forEach(r=>{ if(r.dest>r.from)runFrom(r,0.6,4.2); else r.hold=1 }) }
     else if(o==="hr"){ let ang=(-0.75+rr()*1.5)*0.72; const ft=365+strHash(String(q.nm)+"|"+q.h+"|"+q.a)%75, D=ft*0.3048, c=(D-107)/21.3; if(Math.cos(2*ang)>c)ang=(ang<0?-1:1)*Math.min(0.755,Math.acos(Math.max(-0.05,Math.min(1,c)))/2);   /* a short one is down the line: it has to go over the wall */
       const f=bsAim(D,bsPc(hh("la"),24,29,36),0), wl=bsWall(ang), seat=x=>x<wl+3.6?0:1.9+(x-wl-3.6)*0.6; let n=f.X.length-1; while(n>5&&f.Y[n-1]<=seat(f.X[n-1]))n--;
       const th=n*f.dt, P=bsPo(ang,f.X[n]), fi=of(ang), tv=Math.max(4.25,Math.min(5.5,4.88+(vb/0.3048-27.5)*0.16)); G.ev=f.ev; G.la=f.la; G.top=f.top; G.kind="hr"; G.ft=ft; G.h1=f.Y[n]; leg(0,th,PLATE,P,f.top/BS_MX,0,{X:f.X,Y:f.Y,n});
       { const W0=bsPo(ang,wl-1.6), D0=bsM(F[fi],W0), m=reach(fi,th-0.3-Wf[fi].re); mv(fi,Wf[fi].re,th-0.3,F[fi],D0>m?bsTo(F[fi],W0,m):W0,1) } G.tEnd=th;
       G.bat={from:0,dest:4,t0:0,v:tv}; G.tA=bsBatGo(G.bat).at(4); R.forEach(r=>runFrom(r,0.6,tv)); G.tDur=G.tA+3.6 }   // the last of it is the greeting at the plate
+    else if(hitN===2&&typeof BSU==="function"&&R.every(r=>r.dest===Math.min(4,r.from+2))&&BSU("grd",q.nm,z)<0.08){ /* a ground-rule double: it lands short of the track and hops the wall, everybody stops where the rule puts them (only where the men on moved up exactly two) */
+      const sd=hh("gs")<0.5?1:-1, ang=sd*(0.28+hh("ga")*0.36), wl=bsWall(ang), fi=of(ang), f=bsAim(wl-10,25,0), Lp=air(f,ang,0), tb=G.legs[0][1], P2=bsPo(ang,wl+7), W1=bsPo(ang,wl-2.5); G.kind="fb"; G.hop=1; leg(tb,tb+1.5,Lp,P2,5.4/BS_MX,0);
+      G.tF=tb+1.5; mv(fi,Wf[fi].re,tb+1.7,F[fi],W1,1); R.forEach(r=>runFrom(r,0.1)); G.bat={from:0,dest:2,t0:0,v:vb*0.94,round:1}; G.tEnd=Math.max(tb+1.1,bsBatGo(G.bat).at(2)); G.tDur=G.tEnd+1.8 }
     else if(hitN>1){ /* one double in five is on the ground, down the line past the man at the corner (35 of 173 real ones) */
       /* 23 December 2026 (Ian: "on a triple it doesn't actually look like a triple ... the outfield had it before he was even close to second. Same for some doubles"): the ball was
          back in four seconds before he got to second and eight before third. It goes into a gap or down a line now, past the man going for it, to the wall or off it; he runs it down, the relay
@@ -316,15 +326,15 @@ const HL_SPORT=(function(){
       /* and with a man still on his way to third or home behind it, the relay goes there after him (it stopped at second while he ran) */
       { const l=R.filter(r=>!r.hold&&r.dest>=3).map(r=>[tAt(r,r.dest),r.dest]).sort((a,b)=>b[0]-a[0])[0]; if(l&&l[0]>tA+0.1){ const E=l[1]===4?MITT:B(3), w=thrT(cm,cut,E); if(l[1]===3)mv(5,0.4,2.6,F[5],E,1); const t1=Math.max(tA+0.6+w,l[0]+0.25); thr(t1-w,cm,cut,E); tA=t1 } }
       G.bat={from:0,dest:hitN,t0:0,v:vb,round:1}; G.tEnd=tB1+0.2; G.tDur=Math.max(tA+1.2,tB1+1.2,...R.map(r=>r.dest>r.from?tAt(r,r.dest)+1:0)) }
-    else if(bsReal()&&o==="out"&&!q.sf&&!q.dp&&R.every(r=>r.dest===r.from)&&(()=>{ const h=strHash(z+"|air")>>>0; const stay=q.outs<3&&R.some(r=>r.from===1), m=h%100; G.stay=stay; /* a man forced off first who is still there afterwards means it was no ground ball */ G.air=stay?(m<25?"pop":m<47?"line":""):m<11?"pop":m<23?"line":""; G.gd=!stay&&m>=(q.out0===2&&R.some(r=>r.from===1)?49:55); /* 26 December 2026: 43 of a hundred real outs are on the ground and 32 in the air to the outfield (1,984 of them, docs/REAL-MOVEMENT-DATA.md); it was 29 and 40 */ G.ah=((h>>>8)%1000)/1000; G.ad=((h>>>18)%1000)/1000; return G.air })()){ /* a pop-up on the infield, or a line drive at somebody: about three outs in ten of a real game's balls in play */
+    else if(bsReal()&&o==="out"&&!q.sf&&!q.dp&&R.every(r=>r.dest===r.from)&&(()=>{ const h=strHash(z+"|air")>>>0; const stay=q.outs<3&&R.some(r=>r.from===1), m=h%100; G.stay=stay; /* a man forced off first who is still there afterwards means it was no ground ball */ G.air=stay?(m<25?"pop":m<47?"line":""):m<11?"pop":m<23?"line":""; G.gd=!stay&&m>=(q.out0===2&&R.some(r=>r.from===1)?49:55); if(q.x9==="fc"){ G.air=""; G.gd=1; return false } /* 26 December 2026: 43 of a hundred real outs are on the ground and 32 in the air to the outfield (1,984 of them, docs/REAL-MOVEMENT-DATA.md); it was 29 and 40 */ G.ah=((h>>>8)%1000)/1000; G.ad=((h>>>18)%1000)/1000; return G.air })()){ /* a pop-up on the infield, or a line drive at somebody: about three outs in ten of a real game's balls in play */
       const pop=G.air==="pop", a0=(-0.8+G.ah*1.6)*0.72, far=!pop&&G.ad>0.47; let f, ang=a0, P;
       const near=(L,p)=>L.slice().sort((a,b)=>bsM(F[a],p)-bsM(F[b],p))[0];
-      if(pop){ G.kind="pu"; let r=Math.max(9,bsPc(G.ad,20,37,51)); ang*=1.25; const fi=near([1,2,3,4,5],bsPo(ang,r)); G.fi=fi; f=bsHit(r,bsPc(hh("la"),56,66,74),1.8,93); const m=reach(fi,f.T-1); P=bsPo(ang,r); if(bsM(F[fi],P)>m){ P=bsTo(F[fi],P,m); ang=bsAng(P); f=bsHit(bsRad(P),f.la,1.8,93) } }
+      if(pop){ G.kind="pu"; let r=Math.max(9,bsPc(G.ad,20,37,51)); ang*=1.25; if(typeof BSU==="function"){ if(!G.stay&&BSU("fp",q.nm,z)<0.27){ /* over in foul ground, by the seats: the catcher or the man at the corner */ G.foul=1; ang=(ang<0?-1:1)*(0.95+hh("fa")*0.2); r=15+hh("fr")*19 } else G.iff=pre[0]&&pre[1]&&q.outs<3?1:0 } const fi=near(G.foul?[1,2,5]:[1,2,3,4,5],bsPo(ang,r)); G.fi=fi; f=bsHit(r,bsPc(hh("la"),56,66,74),1.8,93); const m=reach(fi,f.T-1); P=bsPo(ang,r); if(bsM(F[fi],P)>m){ P=bsTo(F[fi],P,m); ang=bsAng(P); f=bsHit(bsRad(P),f.la,1.8,93) } }
       else if(far){ G.kind="ld"; const fi=of(ang); G.fi=fi; let r=bsPc((G.ad-0.47)/0.53,74,88,99); f=bsHit(r,bsPc(hh("la"),12,16,22),1.2,110); P=bsPo(ang,r); const P0=P; if(bsM(F[fi],P)>reach(fi,f.T-Wf[fi].re-0.05)+0.05&&r<bsWall(ang)-6&&hh("dv")<0.5){ const la0=f.la; G.dv=1; for(let k=0;k<5;k++){ const m=lay(fi,f.T-Wf[fi].re); P=bsTo(F[fi],P0,Math.min(bsM(F[fi],P0),m)); ang=bsAng(P); f=bsHit(bsRad(P),la0,0.35,110) } } else for(let k=0;k<6;k++){ const m=reach(fi,f.T-Wf[fi].re-0.05); if(bsM(F[fi],P)<=m+0.05)break; P=bsTo(F[fi],P,m*0.97); ang=bsAng(P); f=bsHit(bsRad(P),f.la,1.2,110) } }
       else { G.kind="ld"; const fi=near([2,3,4,5],bsPo(ang,38)); G.fi=fi; const ev=bsPc(hh("ev"),84,95,105), r=bsRad(F[fi])-0.6, sd=ang<bsAng(F[fi])?-1:1; const lt=hh("d")*hh("d")*2.6; G.dv=lt>1.6?1:0; ang=bsAng(F[fi])+sd*lt/r; f=bsLow(ev,r,G.dv?0.35+hh("h")*0.5:0.7+hh("h")*1.7); P=null; const n=f.X.findIndex(x=>x>=r), F2={ev:f.ev,la:f.la,dt:f.dt,top:f.top,X:f.X.slice(0,n+1),Y:f.Y.slice(0,n+1)}; G.ev=f.ev; G.la=f.la; P=bsPo(ang,F2.X[n]); G.top=f.top; leg(0,n*f.dt,PLATE,P,0.026,0,{X:F2.X,Y:F2.Y,n}) }
       if(!G.legs.length)P=air(f,ang,pop?1.8:G.dv?0.35:1.2); const fi=G.fi, th=G.legs[0][1], re=pop?0.6:Math.min(Wf[fi].re,th*0.4); if(G.dv)dvTo(fi,re,th,P); else mv(fi,re,Math.max(re+0.1,th-(pop?0.8:0.04)),F[fi],P,pop||far?1:0,pop?0.5:0);
       G.tEnd=th; R.forEach(r=>{ r.hold=1 }); G.tDur=Math.max(th+(G.dv?3:1.8),3.2); G.bat={from:0,dest:1,t0:0,v:vb,out:th+0.3} }
-    else if(o==="out"&&(q.sf||(!q.dp&&(()=>{ const c=rr()>=0.5; return !bsReal()?c||G.stay:G.gd!=null?!G.gd:(strHash(z+"|adv")>>>0)%100<41 })()))){ // a fly ball caught: the man under it, the runners tag (a sac fly: the run comes in after the catch)
+    else if(o==="out"&&(q.sf||(!q.dp&&q.x9!=="fc"&&(()=>{ const c=rr()>=0.5; return !bsReal()?c||G.stay:G.gd!=null?!G.gd:(strHash(z+"|adv")>>>0)%100<41 })()))){ // a fly ball caught: the man under it, the runners tag (a sac fly: the run comes in after the catch)
       let ang=(-0.75+rr()*1.5)*0.72; rr(); const fi=of(ang), u=hh("d"); let r=Math.min(bsWall(ang)-2,q.sf?bsPc(u,87.5,98.8,111.3):bsPc(u,71,92.5,112)), la=q.sf?bsPc(hh("la"),24,33,43):bsPc(hh("la"),26,36,51), f=bsAim(r,la,1.9); if(f.ev>111)f=bsAim(r,30,1.9);
       G.kind="fb"; G.fi=fi; for(let k=0;k<6;k++){ const m=reach(fi,bsDown(f,1.9)*f.dt-0.4-Wf[fi].re), P=bsPo(ang,r); if(bsM(F[fi],P)<=m+0.05)break; const Z=bsTo(F[fi],P,m*0.97); ang=bsAng(Z); r=bsRad(Z); f=bsAim(r,f.la,1.9) }
       const Ld=air(f,ang,1.9), th=G.legs[0][1]; mv(fi,Wf[fi].re,th-0.35,F[fi],Ld,1,0.62); G.tEnd=th;
@@ -336,12 +346,12 @@ const HL_SPORT=(function(){
       G.bat={from:0,dest:1,t0:0,v:vb,out:th+0.4} }
     else { /* a ground ball: he fields it where it comes to him, and the throw beats the runner it gets. The race is run backwards from the runner: when he will be there, by his own legs, and then a ball
          hit hard enough, a pick-up and a throw (by this man's arm) that get there first, by anything from a step to a yard or five */
-      const fi=q.dp?(rr()<0.5?4:3):[5,4,3,2][Math.floor(rr()*4)]; G.kind="gb"; G.fi=fi; G.la=-bsPc(hh("la"),2,11,34);
+      const fi0=q.dp?(rr()<0.5?4:3):[5,4,3,2][Math.floor(rr()*4)], fi=!q.dp&&bsReal()&&typeof BSU==="function"&&BSU("cmb",q.nm,z)<0.08?0:fi0; /* one in twelve is back at the pitcher */ G.kind="gb"; G.fi=fi; G.la=-bsPc(hh("la"),2,11,34);
       const outR=R.filter(r=>r.dest===-1).sort((a,b)=>b.from-a.from)[0];
       if(bsReal()&&q.outs>=3&&!q.dp){ let need=1; R.slice().sort((a,b)=>a.from-b.from).forEach(r=>{ if(r.from===need&&r.dest===r.from){ r.dest=r.from+1; need++ } }) }   // two out and the ball on the ground: everybody forced is running
       R.forEach(r=>{ if(r.dest!==r.from)runFrom(r,0.1); else r.hold=1 });
       const lead=q.dp?(outR||{from:1}):null, b1=q.dp?lead.from+1:outR&&bd>0?outR.from+1:1, run1=b1===1?tB1:R.find(r=>r.from===b1-1)?bsBaseAt(Object.assign({},R.find(r=>r.from===b1-1)),b1):tB1, c1=coverOf(b1,fi), aF=bsAng(F[fi]), rF=bsRad(F[fi]), sd=hh("side")<0.5?-1:1, lat=hh("lat")*hh("lat")*5.5, gap=0.12+hh("gap")*0.75;
-      let ev=bsPc(hh("ev"),68,86,101), ex=0.95-(Wf[fi].arm/0.447-80)*0.006, sh=1, best=null; const self=fi===2&&b1===1;
+      let ev=bsPc(hh("ev"),68,86,101), ex=0.95-(Wf[fi].arm/0.447-80)*0.006, sh=1, best=null; const self=fi===2&&b1===1; if(self)G.self=1;
       for(let k=0;k<26;k++){ const u0=ev*0.447*0.74, chg=Math.max(0,Math.min(9,(92-ev)*0.2)); let I=null, tI=0; for(let s=1;s>=0;s-=0.125){ const P=bsPo(aF+sd*lat*s/rF,rF-0.8-chg*Math.max(s,0.5)), r=bsRad(P), t=(u0-Math.sqrt(Math.max(1,u0*u0-9*r)))/4.5; if(0.28+bsRunT(bsM(F[fi],P),Wf[fi].v,0)<=t+0.05||s===0){ I=P; tI=t; break } }
         const tG=tI+ex; let t1,t2=0; if(self)t1=tI+0.25+bsRunT(bsM(I,B(1)),Wf[2].v*0.9,0); else t1=Math.max(tG+Math.max(0.2,bsThrT(bsM(I,B(b1)),Wf[fi].arm*sh)),0.25+bsRunT(bsM(F[c1],B(b1)),Wf[c1].v*0.95,1)+0.05);
         if(q.dp)t2=t1+Math.min(0.62,ex-0.1)+thrT(c1,B(b1),B(1)); const lim=q.dp?Math.min(tB1-0.1-t2,run1-0.1-t1):run1-t1; best={I,tI,tG,t1,t2,ev,lim}; if(lim>=(q.dp?0:Math.min(gap,0.12+k*0.0))&&(q.dp||lim<=gap+0.45))break;
@@ -375,7 +385,32 @@ const HL_SPORT=(function(){
     else { [3,4].forEach(i=>go(i,V(2),0.3,5.4)); go(5,V(3),0.3,4.6); go(2,V(1),0.1,5.8); go(0,Q[0]>0.5?bsL(F[0],V(1),0.72):bsTo(F[0],Q,5),0.3,5.2);
       if(!on)go(1,bsL(PLATE,[V(1)[0]+4/BS_MX,V(1)[1]+4/BS_MY],0.78),0.4,5.4);   /* up the line behind the runner, in case the throw gets away */
       const back=Q[0]<0.42?6:Q[0]>0.58?8:7; step(back,Q,26,0.15,6); if(back!==8)go(8,beyond(Q,V(1),11),0.4,5.8); [6,7].forEach(i=>step(i,V(2),9,0.5,4)) } }
-  function bsEndText(q,G){ const o=q.o, hitN=o==="s1"?1:o==="s2"?2:o==="s3"?3:o==="hr"?4:0, H_=["","single","double","triple"], rn=q.runs?`, ${q.runs} in`:"", fly=G.kind?G.kind==="fb":G.legs.length&&G.legs[0][4]>0.08;
+  /* where a ball went, for the words: the angle is from straight away centre, minus to left */
+  const bsFld=a=>a<-0.42?"left":a<-0.17?"left-center":a<=0.17?"center":a<=0.42?"right-center":"right", bsHole=a=>Math.abs(a)<0.19?"up the middle":Math.abs(a)<0.66?a<0?"through the left side":"through the right side":a<0?"past third, down the line":"past first, down the line";
+  const BS_ORDN={0:"1",1:"2",2:"3",3:"4",4:"6",5:"5"}, bsPick=(P,h)=>P?(h?`a ${P.mph} mph ${P.t}`:`${/^[aeiou]/.test(P.t)?"an":"a"} ${P.t}`):"the pitch";
+  /* the kind of swing on a pitch, one answer for the words, the bat and the umpire: he checked it, he could not hold it, he tipped it into the mitt */
+  const bsSw=(z,j,code)=>{ const u=BSU("sw",z,j); return code==="B"&&u<0.055?"chk":(code==="W"||code==="KS")?(u<0.07?"went":u<0.13?"tip":""):"" };
+  function bsEndText(q,G,C,d){ const T=bsEndText0(q,G); if(typeof BSU!=="function")return T; const t=bsTold(q,G,C,d); return t?sayAs(t.charAt(0).toUpperCase()+t.slice(1),T):T }
+  function bsTold(q,G,C,d){ const o=q.o, n=sur(q.nm), z=C&&C.z||0, u=k=>BSU(k,q.nm,z), rn=q.runs?q.runs===1?", a run scores":`, ${q.runs} score`:"", L=G.legs&&G.legs[0], say=(A,m)=>bsSayW(bsOf(A,u("t")),Object.assign({n},m)), ps=C&&C.ps, j=ps?ps.length-1:0;
+    const P=d&&q.p&&q.p!=="bullpen"&&!q.ibb?bsPitchOf(q.p,pKey(q,d),j):null, pt=bsPick(P,u("mph")<0.4), R=G.run||[], G3=typeof G.fi==="number"?G.fi:null, at=G3===0?"the pitcher":G3!=null?BS_TO[G3]:"";
+    if(q.x9==="ci")return say(BS_CIW)+rn; if(q.x9==="d3")return say(BS_D3W)+rn; if(q.x9==="sh")return say(BS_SHW);
+    if(o==="k"){ const c=ps&&ps[j]; if(c==="KC")return say(BS_KLW,{p:pt}); if(G.d3)return say(BS_KDW,{}); const w=bsSw(z,j,"KS"); if(w==="tip")return say(BS_KTW,{p:pt}); if(w==="went")return say(BS_KHW,{}); const l=bsLoc(z,j,"KS",bsBreak(z,j)); return say(Math.abs(l[0])>0.3||l[1]<0.4||l[1]>1.2?BS_KCW:BS_KSW,{p:pt}) }
+    if(o==="bb"){ if(q.ibb)return `${n} is walked intentionally${rn}`; const b=ps?bsCount(ps,j):[0,0]; return say(b[1]===0&&b[0]===3&&ps.length===4?BS_BB4:b[1]===2?BS_BB3:BS_BBW)+rn }
+    if(o==="hbp")return say(BS_HBPW,{p:bsPick(P,0)})+rn;
+    if(o==="hr"){ const a=bsAng(L[3]), f=bsFld(a), far=G.ft>=425, t=say(far?BS_HRW.far:G.h1!=null&&G.ft<378?BS_HRW.wall:G.la<26?BS_HRW.line:BS_HRW.any,{f,d:Math.round(G.ft)}); return q.runs===4?`GRAND SLAM! ${t}`:`HOME RUN! ${t}${q.runs>1?", "+q.runs+" score":""}` }
+    if(o==="e1")return say(BS_ERW,{b:BS_TO[q.ef||4]})+rn;
+    if(o==="s1"){ const a=bsAng(L[3]), f=bsFld(a); return (G.kind==="gb"?say(BS_1GW,{w:bsHole(a)}):say(G.la>=15||bsRad(L[3])<60?BS_1BW:BS_1LW,{f}))+rn }
+    if(o==="s2"||o==="s3"){ const a=bsAng(L[3]), T=o==="s2"?BS_2W:BS_3W, line=Math.abs(a)>0.6, W=G.legs.some(l=>bsRad(l[3])>bsWall(bsAng(l[3]))-1), k=G.hop?"hop":line?"line":W?"wall":"gap"; return say(T[k],{f:bsFld(a),s:a<0?"left":"right"})+rn }
+    if(q.dp){ const lead=R.find(r=>r.dest===-1), b1=lead?lead.from+1:2, c=b1===2?(G.fi===4?"6-4-3":G.fi===3?"4-6-3":""):""; return c?say(BS_DPW,{c})+rn:null }
+    if(q.sf){ const s=R.find(r=>r.dest===4&&r.tag); return s?say(BS_SFW,{f:bsFld(bsAng(L[3])),r:sur(s.nm)}):null }
+    if(G.air==="pop")return G.foul?say(BS_POF,{b:G3===1?"the catcher":at}):G.iff?say(BS_IFF):say(BS_POW,{b:at})+rn;
+    if(G.air==="line")return G3>=6?(G.dv?say(BS_FOV,{f:at}):say(BS_LOO,{b:at}))+rn:say(G.dv?BS_LOV:BS_LOW,{b:at})+rn;
+    if(G.kind==="fb"){ const r=bsRad(L[3]), a=bsAng(L[3]); return say(r>bsWall(a)-9?BS_FOD:r<72?BS_FOS:BS_FOW,{f:bsFld(a)})+rn }
+    if(G.kind==="gb"&&G3!=null){ const fc=R.find(r=>r.dest===-1&&r.tOut!=null); if(fc&&G.bat&&G.bat.out==null)return say(BS_FCW,{r:sur(fc.nm),b:at,q:["first","second","third","home"][fc.from]})+rn; if(G3===0)return say(BS_GO1)+rn; if(G3===2&&G.legs.length>1&&G.self)return say(BS_GO3)+rn; return say(G.ev>=99?BS_GOH:G.ev<78?BS_GOS:BS_GOW,{b:at})+rn }
+    return null }
+  function bsBk(q){ return sayAs(`Balk by ${sur(q.p)}`+(q.runs?`: ${sur(q.nm)} scores`:", the men on move up"),`Wild pitch: ${sur(q.p)}${q.runs?", "+sur(q.nm)+" scores":""}`) }
+  function bsStl(q){ const po=q.t==="po", ok=q.t==="sb", T=po?`Picked off: ${sur(q.nm)}`:(ok?`Stolen base: ${sur(q.nm)}`:`Caught stealing: ${sur(q.nm)}`)+(q.to===3?", third":""); return typeof BSU!=="function"?T:sayAs(bsSayW(bsOf(po?BS_POOW:ok?BS_SBW:BS_CSW,BSU("st",q.nm,q.h,q.a,q.outs,q.t)),{n:sur(q.nm),b:q.to===3?"third":"second"}),T) }
+  function bsEndText0(q,G){ const o=q.o, hitN=o==="s1"?1:o==="s2"?2:o==="s3"?3:o==="hr"?4:0, H_=["","single","double","triple"], rn=q.runs?`, ${q.runs} in`:"", fly=G.kind?G.kind==="fb":G.legs.length&&G.legs[0][4]>0.08;
     return o==="k"?`Strikeout: ${sur(q.nm)}`:o==="bb"?`Walk: ${sur(q.nm)}${rn}`:o==="hbp"?`Hit by pitch: ${sur(q.nm)}${rn}`
       :o==="hr"?(q.runs===4?`GRAND SLAM! ${sur(q.nm)}`:`HOME RUN! ${sur(q.nm)}${q.runs>1?", "+q.runs+" in":""}`)
       :o==="e1"?`Error at ${BS_TO[q.ef||4]}: ${sur(q.nm)} is safe${rn}`:hitN?`${sur(q.nm)}: ${H_[hitN]}${rn}`:q.dp?`Double play${rn}`:q.sf?`Sac fly: ${sur(q.nm)}, a run scores`:`${sur(q.nm)} ${G.air==="pop"?"pops out":G.air==="line"?"lines out":fly?"flies out":"grounds out"}${bsReal()&&G.fi!=null?" to "+BS_TO[G.fi]:""}${rn}` }
@@ -394,7 +429,7 @@ const HL_SPORT=(function(){
   const bsRunK=(from,dest,t0,v,t,lead)=>{ const st=from+(lead||0), d=Math.min(4,dest)-st; if(d<=0)return Math.min(4,dest); return st+Math.min(d,Math.max(0,t-t0)*v/BASE_M) };
   /* a man on a ball in play, from the base he was on (a lead of a fifth of the way, unless he tags up), at his own speed: how far round he is at t, and when he gets to base n */
   const bsGoK=(r,dest,t)=>{ const st=r.from+(r.tag?0:0.2), d=Math.min(4,dest)-st; return st+Math.min(d,bsGone(t-(r.t0||0),r.v||V_RUN)/BASE_M) }, bsBaseAt=(r,n)=>(r.t0||0)+bsDur((n-r.from-(r.tag?0:0.2))*BASE_M,r.v||V_RUN);
-  const W_ITEM={sb:BS_DW+BS_WIND+5,cs:BS_DW+BS_WIND+5,wp:BS_DW+BS_WIND+6,pb:BS_DW+BS_WIND+6,po:BS_DW+4.2};
+  const W_ITEM={sb:BS_DW+BS_WIND+5,cs:BS_DW+BS_WIND+5,wp:BS_DW+BS_WIND+6,pb:BS_DW+BS_WIND+6,po:BS_DW+4.2,bk:BS_DW+6};
   /* a visit to the mound (27 December 2026; Ian, 28: teams should slow a game down as they do in real life): the pitching coach comes out once in a half-inning, when his man is in trouble and stays in: two on, or a run in and one on.
      The picture's own, by the at-bat's hash: nothing in the innings changes */
   function bsVisit(L,d,i){ const q=L[i], at=k=>{ const u=L[k], pv=L[k-1], on=pv&&pv.s===u.s?pv.post||[]:[], n=on.filter(Boolean).length; let b=k-1; while(b>=0&&L[b].s===u.s)b--; const f=L[b+1], r0=b>=0&&L[b].h!=null?(u.s===0?L[b].h:L[b].a):null, c=pv&&pv.h!=null?(u.s===0?pv.h:pv.a):null, r=c==null?0:c-(r0==null?(live.pb&&live.pb.d===d?(u.s===0?live.pb.h0:live.pb.a0)||0:c):r0);
@@ -555,7 +590,7 @@ const HL_SPORT=(function(){
       on.forEach((nm,i)=>{ if(!nm)return; if(i===i3){ const k=r0<g0?1+i3+leadAt(pt,1+i3):R3?1+i3+l0+Math.min(1-l0,bsGone(r0-g0,Sb.v)/BASE_M):bsRunK(1+i3,2+i3,g0,7.4,r0,l0); if(ok||r0<tBall+(R3?2.4:0.6))men.push({nm,p:along(k),sl:sld(r0,tArr)}) } else men.push({nm,p:along(i+1+leadAt(pt,i+1))}) });
       const nb=M3.rec?(d.pl.slice(C.i+1).find(v=>v&&v.t==="pa"&&v.s===q.s)||{}).nm:null; men.push({nm:nb,p:bx0(),isB:true,box:true});
       if(nb&&r0<Math.min(tThr-0.25,BS_WIND+0.43+0.22)){ batOn=true; batSec=[r0-BS_WIND-0.43,0]; if(c.phase!=="set")m3Hint({fly:[c.phase==="fly"?c.s:1,0.24,1.02,0]}) }
-      top=`${half} ${ordw(inn)} · ${outs} out`; { const tu=r0-Math.max(tArr,tBall)-0.12; if(tu>0&&tu<2)m3Hint({ump:{w:i3?"3b":"2b",k:ok?"safe":"out",t:tu,t0:0,t1:1.2}}) } if(r0>=(M3.rec?Math.max(tArr,tBall)+0.4 /* when the umpire has called it, not before he is there */:Math.min(tArr,tBall))){ end=(ok?`Stolen base: ${sur(q.nm)}`:`Caught stealing: ${sur(q.nm)}`)+(i3?", third":""); endInk=ok?ink:dink; outs=q.outs }
+      top=`${half} ${ordw(inn)} · ${outs} out`; { const tu=r0-Math.max(tArr,tBall)-0.12; if(tu>0&&tu<2)m3Hint({ump:{w:i3?"3b":"2b",k:ok?"safe":"out",t:tu,t0:0,t1:1.2}}) } if(r0>=(M3.rec?Math.max(tArr,tBall)+0.4 /* when the umpire has called it, not before he is there */:Math.min(tArr,tBall))){ end=bsStl(q); endInk=ok?ink:dink; outs=q.outs }
     }else if(C.k==="wp"||C.k==="pb"){   /* the one that gets away: in the dirt or off the mitt to the screen, the catcher after it, the men up a base */
       const r0=pt-BS_DW, wp=C.k==="wp", sx=z&1?1:-1, c=cyc(pt,0,0.43), tP=BS_WIND+0.45, vR=7.6, post=q.post||[null,null,null], sc=(on||[]).find((nm,i)=>nm&&i===2&&post.indexOf(nm)<0), P0=[0.5+sx*(wp?0.75:0.15)/BS_MX,0.924];
       const l0=i=>leadAt(BS_DW+tP,i), tS=tP+0.3+(1-l0(3))*BASE_M/vR, Q=[0.5+sx*(sc?6.2:2.6)/BS_MX,0.9+(sc?8.6:9.4)/BS_MY], tG=sc?tS-0.4:tP+2.3, tH=tS+0.14, C0=F[1], HM=[0.5-sx*0.7/BS_MX,0.9025];
@@ -568,20 +603,25 @@ const HL_SPORT=(function(){
       const nb=(d.pl.slice(C.i+1).find(v=>v&&v.t==="pa"&&v.s===q.s)||{}).nm||null, away=sc?Math.min(1,Math.max(0,(r0-tP-0.4)/1.2)):0; men.push({nm:nb,p:[BOX[0]-away*3.4/BS_MX,BOX[1]-away*0.6/BS_MY],isB:true,box:!away});
       if(nb&&r0<tP+0.18){ batOn=true; batSec=[r0-BS_WIND-0.43,0] } if(sc&&M3.rec&&r0>tS-1.7&&r0<tS+1){ const k=along(bsRunK(3,4,tP+0.3,vR,r0,l0(3))); m3Hint({home:[(k[0]-0.5)*BS_MX,(k[1]-0.9)*BS_MY]}); if(r0>tS+0.12)m3Hint({ump:{w:"hp",k:"safe",t:r0-tS-0.12,t0:0,t1:1.2}}) }
       top=`${half} ${ordw(inn)} · ${outs} out · ${onTxt(r0>(sc?tS:tP+2)?post:on)}`; if(r0>=(sc?tS:tP+0.9)){ end=(wp?`Wild pitch: ${sur(q.p)}`:`Passed ball: ${sur(q.c)}`)+(sc?`, ${sur(sc)} scores`:""); endInk=ink; if(sc){ hs=q.h; as=q.a } }
+    }else if(C.k==="bk"){   /* a balk: he starts, he stops, the umpire has seen it, and everybody walks up a base */
+      const r0=pt-BS_DW, tB=0.9, vR=2.6, post=q.post||[null,null,null]; ball=MOUND.slice(); lift=0;
+      on.forEach((nm,i)=>{ if(!nm)return; const to=post.indexOf(nm)<0?4:post.indexOf(nm)+1, l=leadAt(pt,i+1), t9=r0-tB-0.7-i*0.05; if(t9<=0){ men.push({nm,p:along(i+1+(r0>0?leadAt(BS_DW,i+1):l))}); return } const k=Math.min(to,i+1+leadAt(BS_DW,i+1)+t9*vR/BASE_M); men.push({nm,p:along(k)}) });
+      const nb=(d.pl.slice(C.i+1).find(v=>v&&v.t==="pa"&&v.s===q.s)||{}).nm||null; men.push({nm:nb,p:bx0(),isB:true,box:true}); if(nb){ batOn=true; batSec=[-2,0] }
+      top=`${half} ${ordw(inn)} \u00b7 ${outs} out \u00b7 ${onTxt(r0>tB+3?post:on)}`; if(r0>tB&&r0<tB+2)m3Hint({ump:{w:z&1?"1b":"3b",k:"out",t:r0-tB,t0:0,t1:1.4}}); if(r0>=tB+0.5){ end=bsBk(q); endInk=ink; if(q.runs){ hs=q.h; as=q.a } }
     }else if(C.k==="po"){   /* picked off: he leans, the pitcher whirls, the tag */
       const r0=pt-BS_DW, tT=0.62, tA=tT+0.56, g=BASES[1], L=r0<0.3?leadAt(pt,1):r0<tT+0.16?hlLerp(leadAt(BS_DW+0.3,1),0.225,Math.min(1,(r0-0.3)/0.4)):0.225*Math.max(0.035,1-(r0-tT-0.16)/0.62);
       ball=r0<tT?MOUND.slice():bsL(MOUND,g,Math.min(1,(r0-tT)/(tA-tT))); lift=r0>tT&&r0<tA?Math.sin(Math.PI*(r0-tT)/(tA-tT))*0.01+0.008:0; fpos[2]=bsL(F.hold||F[2],g,Math.min(1,Math.max(0,(pt-1.5)/2.6)));
       on.forEach((nm,i)=>{ if(!nm)return; if(i===0){ if(r0>tA+1.9)men.push({nm,p:bsTo(along(1),[batS===0?0.633:0.367,0.87],(r0-tA-1.9)*2.4)}); else men.push({nm,p:along(1+L),sl:sld(r0,tA+0.05)}) } else men.push({nm,p:along(i+1+leadAt(pt,i+1))}) });
       const nb=(d.pl.slice(C.i+1).find(v=>v&&v.t==="pa"&&v.s===q.s)||{}).nm||null; men.push({nm:nb,p:bx0(),isB:true,box:true}); if(nb){ batOn=true; batSec=[-2,0] }
-      top=`${half} ${ordw(inn)} · ${outs} out · ${onTxt(on)}`; { const tu=r0-tA-0.22; if(tu>0&&tu<2)m3Hint({ump:{w:"1b",k:"out",t:tu,t0:0,t1:1.2}}) } if(r0>=tA+0.15){ end=`Picked off: ${sur(q.nm)}`; endInk=dink; outs=q.outs }
+      top=`${half} ${ordw(inn)} · ${outs} out · ${onTxt(on)}`; { const tu=r0-tA-0.22; if(tu>0&&tu<2)m3Hint({ump:{w:"1b",k:"out",t:tu,t0:0,t1:1.2}}) } if(r0>=tA+0.15){ end=bsStl(q); endInk=dink; outs=q.outs }
     }else{
       const o=q.o, G=C.G, hitN=o==="s1"||o==="e1"?1:o==="s2"?2:o==="s3"?3:o==="hr"?4:0, done=t>=G.tEnd;
-      const jj=pj!=null?pj:C.nPre, code=C.ps[jj], br=bsBreak(z,jj), fl=pj!=null?0.5:bsFlight(br,q.p&&q.p!=="bullpen"&&!q.ibb?bsPitchOf(q.p,pKey(q,d),jj):null), c=cyc(pt,br,fl), sw=code==="W"||code==="F"||code==="X"||code==="KS";
+      const jj=pj!=null?pj:C.nPre, code=C.ps[jj], br=bsBreak(z,jj), fl=pj!=null?0.5:bsFlight(br,q.p&&q.p!=="bullpen"&&!q.ibb?bsPitchOf(q.p,pKey(q,d),jj):null), c=cyc(pt,br,fl), sw=q.x9==="sh"&&pj==null?false:code==="W"||code==="F"||code==="X"||code==="KS"||q.x9==="ci"&&pj==null;
       if(ovT!=null&&(ovT>-2.2||F.hold&&(pj!=null?pj:C.nPre)>0)&&ovT<(F.hold?3.3:99)){ const back=ovT<0.9&&(pj!=null?pj:C.nPre)>0; const u=ovT<0.9?Math.min(1,(ovT+2.2)/1.7):Math.max(0,1-(ovT-1.5)/1.8); fpos[2]=bsL(back?F[2]:F.hold||F[2],BASES[1],Math.max(0,u)) }   /* back to the bag from where the last pitch left him */
       else if(F.hold&&(pj!=null||t<0)){ const u=pt<5&&(pj!=null?pj:C.nPre)>0&&ovT==null?1-hlEase(Math.max(0,Math.min(1,(pt-0.2)/4.6))):hlEase(Math.max(0,Math.min(1,(pt-BS_DW-0.35)/0.95))); fpos[2]=bsL(F.hold,F[2],u) }
       // the batter in the box, the bat back; he swings as the ball gets there
-      batSec=[pt-BS_DW-BS_WIND-fl,sw?1:0]; if(c.phase==="fly"&&sw&&c.s>0.6)swing=Math.min(1,(c.s-0.6)/0.4); else if(c.phase==="in"&&sw)swing=1;
-      if(pj!=null||t<0){ ball=c.ball; lift=c.lift; batOn=true; if(c.phase!=="set"&&!(c.after>1)){ const L=bsLoc(z,jj,o==="hbp"&&pj==null?"H":code,br); m3Hint({fly:[c.phase==="fly"?c.s:1,L[0],L[1],M3.rec&&q.p&&q.p!=="bullpen"?bsBend(bsPitchOf(q.p,pKey(q,d),jj),br):br,M3.rec&&q.p&&q.p!=="bullpen"?bsHump(bsPitchOf(q.p,pKey(q,d),jj)):0].concat(code==="X"||code==="F"?[-0.36]:[])}) }
+      const swk=typeof BSU==="function"?bsSw(z,jj,code):""; batSec=[pt-BS_DW-BS_WIND-fl,sw?1:0].concat(swk==="chk"?[1]:q.x9==="sh"&&(pj==null||jj===C.nPre)?[2]:[]); if(c.phase==="fly"&&sw&&c.s>0.6)swing=Math.min(1,(c.s-0.6)/0.4); else if(c.phase==="in"&&sw)swing=1;
+      if(pj!=null||t<0){ ball=c.ball; lift=c.lift; batOn=true; if(c.phase!=="set"&&!(c.after>1)){ const L=bsLoc(z,jj,o==="hbp"&&q.x9!=="ci"&&pj==null?"H":code,br); m3Hint({fly:[c.phase==="fly"?c.s:1,L[0],L[1],M3.rec&&q.p&&q.p!=="bullpen"?bsBend(bsPitchOf(q.p,pKey(q,d),jj),br):br,M3.rec&&q.p&&q.p!=="bullpen"?bsHump(bsPitchOf(q.p,pKey(q,d),jj)):0].concat(code==="X"||code==="F"?[-0.36]:[])}) }
         if(M3.rec&&!q.ibb){ const mk=[], at=j=>bsLoc(z,j,C.ps[j],bsBreak(z,j)); for(let j=0;j<jj;j++)mk.push([...at(j),C.ps[j]]); let sp=null; if(c.phase==="in"){ mk.push([...at(jj),code==="KC"?"C":code==="KS"?"W":code==="B4"?"B":code,c.after]); if(q.p&&q.p!=="bullpen")sp=bsPitchOf(q.p,pKey(q,d),jj) } m3Hint({zone:{mk,sp,a:c.after||0}}) }
         if(pj!=null&&c.phase==="in"&&code==="F"){ const v=Math.min(1,c.after/1.45), sd=(z>>>pj)&1?1:-1, hf=strHash(z+"|foul|"+pj)>>>0, e=(hf>>>4)%16/15; if(hf%9<4){ ball=[0.5+sd*v*(0.02+e*0.08),0.905+v*(0.13+e*0.07)]; lift=Math.sin(v*Math.PI*0.6)*(0.11+e*0.04) } else { ball=[0.5+sd*v*(0.26+e*0.08),0.905-v*(0.02+(hf>>>8)%16/15*0.14)]; lift=Math.sin(v*Math.PI)*(0.05+(hf>>>12)%16/15*0.08) } /* straight back into the seats, or down a side */ if(c.after>1.45)ball=null }
         /* the ball is gone: the umpire hands the catcher another and he throws it out to the mound (26 December 2026: it jumped fifty metres from the seats into the pitcher's hand) */
@@ -589,7 +629,7 @@ const HL_SPORT=(function(){
         on.forEach((nm,i)=>{ if(nm)men.push({nm,p:along(i+1+leadAt(pt,i+1)),sl:i===0&&ovT!=null&&sld(ovT,0.72)}) });
         men.push({nm:q.nm,p:bx0(),isB:true,box:true}) }
       else { // the play
-        if(o==="k"||o==="bb"||o==="hbp"){ ball=MITT.slice() } else { const bb=bsBallAt(G,t); if(bb){ ball=bb.p; lift=bb.lift } { const L=G.legs[0]; if(M3.rec&&L&&L[4]>0.025&&o!=="hr"&&t>0&&t<L[1]+1.1)m3Hint({of:[bsXY(L[3])[0],-bsXY(L[3])[1],t/L[1],t-L[1]]}) } if(o==="hr"&&t>0)m3Hint({hr:[t/G.legs[0][1],G.ft,1]}) }
+        if(o==="k"&&!G.d3||o==="bb"||o==="hbp"){ ball=MITT.slice() } else { const bb=bsBallAt(G,t); if(bb){ ball=bb.p; lift=bb.lift } { const L=G.legs[0]; if(M3.rec&&L&&L[4]>0.025&&o!=="hr"&&t>0&&t<L[1]+1.1)m3Hint({of:[bsXY(L[3])[0],-bsXY(L[3])[1],t/L[1],t-L[1]]}) } if(o==="hr"&&t>0)m3Hint({hr:[t/G.legs[0][1],G.ft,1]}) }
         Object.keys(G.fl).forEach(i=>G.fl[i].forEach(([t0,t1,a,b,v,st])=>{ if(t>=t0){ const D=bsM(a,b); fpos[i]=D>0.01?bsL(a,b,bsRunD(D,v,st,t-t0)/D):b.slice() } }));
         if(G.tO&&t>G.tO+0.8&&o==="out"){ }   // the fielders keep their places till the next pitch (the cap walks them back)
         if(G.dv&&t>G.dv.t){ ball=fpos[G.dv.i].slice(); lift=0 } if(M3.rec&&G.dv&&t>G.dv.t-0.4&&t<G.dv.t+2.6){ const z=bsXY(G.dv.p); m3Hint({dv:[z[0],-z[1],t-G.dv.t]}) }
@@ -620,18 +660,18 @@ const HL_SPORT=(function(){
             if(k>=0&&!(Bt.dest>=4&&k>=4&&t>Go.at(4)+0.8))men.push(t<Go.h?{nm:q.nm,p:bx0(),isB:true,box:true}:{nm:q.nm,p:(()=>{ const p=along(k,Bt.round?(M3.rec&&Bt.dest===1&&!bsl?2:Bt.dest):0), w=M3.rec?0:1-Math.min(1,Math.max(0,t-Go.h)/1.8); return w>0?[p[0]+(BOX[0]-PLATE[0])*w,p[1]+(BOX[1]-0.9)*w]:p })(),isB:true,sl:M3.rec&&bsl&&sld(t,Go.at(Bt.dest))}) } } }
       top=`${half} ${ordw(inn)} · ${outs} out · ${onTxt(on)} · ${sur(q.nm)} up${q.ph?" (pinch-hitting for "+sur(q.ph)+")":""}`;
       if(pj==null&&done){ outs=q.outs;
-        end=bsEndText(q,G);
+        end=bsEndText(q,G,C,d);
         endInk=o==="k"||o==="out"?dink:ink;
         top=`${half} ${ordw(inn)} · ${outs} out`+(outs<3?` · ${onTxt(q.post||[null,null,null])}`:"") }
       /* the umpires' arms, for the 3D view: a strike rung up behind the plate, out or safe at first when the throw goes there */
-      if(typeof M3!=="undefined"&&M3.rec){ if(c.phase==="in"&&pj!=null&&(code==="C"||code==="W")&&c.after>0.15&&c.after<1.7)m3Hint({ump:{w:"hp",k:"strike",t:c.after-0.15,t0:0,t1:0.95}});
-        else if(pj==null&&t>=0.2&&t<2.2&&o==="k")m3Hint({ump:{w:"hp",k:"strike",t:t-0.2,t0:0,t1:1.4}});
+      if(typeof M3!=="undefined"&&M3.rec){ if(c.phase==="in"&&pj!=null&&(swk==="chk"||swk==="went")&&c.after>0.7&&c.after<2.1)m3Hint({ump:{w:"1b",k:swk==="chk"?"safe":"out",t:c.after-0.7,t0:0,t1:1}}); else if(c.phase==="in"&&pj!=null&&(code==="C"||code==="W")&&c.after>0.15&&c.after<1.7)m3Hint({ump:{w:"hp",k:"strike",t:c.after-0.15,t0:0,t1:0.95}});
+        else if(pj==null&&G.iff&&t>0.9&&t<2.6)m3Hint({ump:{w:"3b",k:"out",t:t-0.9,t0:0,t1:1.5}}); /* the arm goes up while it is still in the air: the infield fly */ else if(pj==null&&t>=0.2&&t<2.2&&o==="k")m3Hint({ump:{w:"hp",k:"strike",t:t-0.2,t0:0,t1:1.4}});
         else if(pj==null&&G.bat&&G.bat.out!=null&&G.bat.thru&&t>G.bat.out+0.1&&t<G.bat.out+2)m3Hint({ump:{w:"1b",k:"out",t:t-G.bat.out-0.1,t0:0,t1:1.2}}) }
       /* rung up on a pitch he let go: now and then his manager is up on the top step about it (28 December 2026) */
       if(typeof m3Rx==="function"&&M3.rec&&pj==null&&o==="k"&&t>=1.75&&C.ps[C.ps.length-1]==="KC"&&m3RxPick("ks|"+z,3)<2){ const st=m3Stop("rx|"+ci,2700); if(st>=0)m3Rx(batS,m3RxPick("kt|"+z,2)?"rail":"why",st,"Thought it was outside") }
       else if(typeof m3Rx==="function"&&M3.rec&&pj==null&&G.bat&&G.bat.out!=null&&G.bat.thru&&t>G.bat.out+1.6&&m3RxPick("fb|"+z,4)===0){ const st=m3Stop("rx|"+ci,2700); if(st>=0)m3Rx(batS,m3RxPick("ft|"+z,2)?"rail":"why",st,"Had him safe at first") }
       // the count and the call
-      let call=""; if(c.phase==="in"&&pj!=null)call=code==="B"?"Ball":code==="C"?"Called strike":code==="W"?"Swinging strike":"Foul";
+      let call=""; if(c.phase==="in"&&pj!=null)call=code==="B"?"Ball":code==="C"?"Called strike":code==="W"?"Swinging strike":"Foul"; if(call&&swk)call+=swk==="chk"?", he checked his swing":swk==="went"?", couldn't hold up":", tipped into the mitt";
       const thrown=pj!=null?(c.phase==="in"?pj+1:pj):(c.phase==="in"||t>=0?C.ps.length:C.ps.length-1), [cb,cs]=bsCount(C.ps,Math.min(thrown,C.nPre));
       // round 121 (Ian: "for pitches you should see the type of pitch and the speed"): each pitcher throws his own three or
       // four pitches (from his name: a four-seamer or a sinker, then a slider, change-up, curve or cutter), each at his own
@@ -672,7 +712,7 @@ const HL_SPORT=(function(){
         const a0=-2.2, a1=0.35, ang=swing==null?a0:hlLerp(a0,a1,swing), L=r*2.9, hx=rx+r*0.6, hy=ry-r*0.25, ex=hx+Math.cos(ang)*L, ey=hy+Math.sin(ang)*L;
         x.save(); x.lineCap="round"; x.strokeStyle="rgba(0,0,0,.55)"; x.lineWidth=Math.max(3,r*0.5); x.beginPath(); x.moveTo(hx,hy); x.lineTo(ex,ey); x.stroke();
         x.strokeStyle="#D9B27A"; x.lineWidth=Math.max(2,r*0.34); x.beginPath(); x.moveTo(hx,hy); x.lineTo(ex,ey); x.stroke(); x.restore() }
-      if(m.nm)hlDot(x,rx,ry,r,ink,"rgba(0,0,0,.6)","",{num:noOf(m.nm),sub:sur(m.nm)}); m3Lid(); if(m.sl)m3Ev("slide","sl|"+d.seg+"|"+ci+"|"+m.nm+(q&&(q.dp||q.o==="out"&&!q.sf)?"|f":"")); if(m.isB&&trot){ m3CutTo(); if(m.greet==null)m3Pose("hrj",0) } if(m.greet!=null){ m3Pose(m.me?"greeted":"greet",m.greet); m3Hint({greet:batS===0?1:-1}) } if(m.box&&m.nm)m3Pose("bat",swing||0,batSec) });
+      if(m.nm)hlDot(x,rx,ry,r,ink,"rgba(0,0,0,.6)","",{num:noOf(m.nm),sub:sur(m.nm)}); m3Lid(); if(m.sl)m3Ev("slide","sl|"+d.seg+"|"+ci+"|"+m.nm+(q&&(q.dp||q.o==="out"&&!q.sf)?"|f":typeof BSU==="function"&&(C.k==="po"||pj!=null||C.k!=="pa"&&BSU("hf",m.nm)<0.62||BSU("hf",m.nm)<0.4)?"|hf":"")); if(m.isB&&trot){ m3CutTo(); if(m.greet==null)m3Pose("hrj",0) } if(m.greet!=null){ m3Pose(m.me?"greeted":"greet",m.greet); m3Hint({greet:batS===0?1:-1}) } if(m.box&&m.nm)m3Pose("bat",swing||0,batSec) });
     /* round 114 (Ian: batter and pitcher cards): in the full match too, while the batter is in the box: his day so far and
        his season, and the pitcher's season. The same cards as the highlights' (bsCards). */
     if(C.k==="pa"&&q&&batOn&&q.nm&&W>=360){ const RW=(()=>{ try{ return bsRows(live) }catch(er){ return {} } })();
@@ -690,7 +730,7 @@ const HL_SPORT=(function(){
     const clock=`${half==="Top"?"▲":"▼"}${inn} · ${outs} out${pcTxt}`;
     if(M3.rec){ const [cb,cs]=batOn&&C.ps?bsCount(C.ps,Math.min(pbDraw._thrown||0,C.nPre)):[0,0]; hlBug(x,W,H,{home:g.home,away:g.away,hs:hs,as:as,hk:kits[0],ak:kits[1],clock:`${half==="Top"?"▲":"▼"}${inn}`,bs:{on:on.map(v=>!!v),outs,cnt:batOn&&C.ps?cb+"-"+cs:""}}); if(!batOn)hlTicker(x,W,H,top,8.01); else if(typeof voxHear==="function")M3.hud.push(()=>voxHear("T",top)) }   /* the count is in the bug and the pitch beside it; the commentator calls it as it changes there */
     else { hlBug(x,W,H,{home:g.home,away:g.away,hs:hs,as:as,hk:kits[0],ak:kits[1],clock:clock}); hlTicker(x,W,H,top,8.01) }
-    if(end&&q&&typeof crMo==="function"){ const s9=q.s, o=q.o, kk=d.seg+"|"+ci+"|"+end, cm=(w,s,x)=>crMo(w,s,kk,x), rn=q.runs||0; if(q.t==="sb")cm("good",s9); else if(q.t==="cs"||q.t==="po")cm("gem",1-s9); else if(q.t==="wp"||q.t==="pb")cm(rn?"run":"nice",s9,0.8); else if(q.t==="pa"||o){ if(o==="k")cm("k",1-s9); else if(o==="bb")cm("walk",s9,rn?1.8:1); else if(o==="hbp")cm("hurt",s9,1.3); else if(o==="hr")cm("hr",s9); else if(/^s[123]$/.test(o))cm(rn?"run":"hit",s9,(o==="s1"?0.9:1.2)*(rn>1?1.1:1)); else if(o==="e1")cm(rn?"run":"nice",s9,0.9); else if(q.dp)cm("gem",1-s9); else if(q.sf)cm("run",s9,0.8); else cm("out",1-s9) } }
+    if(end&&q&&typeof crMo==="function"){ const s9=q.s, o=q.o, kk=d.seg+"|"+ci+"|"+end, cm=(w,s,x)=>crMo(w,s,kk,x), rn=q.runs||0; if(q.t==="sb")cm("good",s9); else if(q.t==="cs"||q.t==="po")cm("gem",1-s9); else if(q.t==="wp"||q.t==="pb"||q.t==="bk")cm(rn?"run":"nice",s9,0.8); else if(q.t==="pa"||o){ if(o==="k")cm("k",1-s9); else if(o==="bb")cm("walk",s9,rn?1.8:1); else if(o==="hbp")cm("hurt",s9,1.3); else if(o==="hr")cm("hr",s9); else if(/^s[123]$/.test(o))cm(rn?"run":"hit",s9,(o==="s1"?0.9:1.2)*(rn>1?1.1:1)); else if(o==="e1")cm(rn?"run":"nice",s9,0.9); else if(q.dp)cm("gem",1-s9); else if(q.sf)cm("run",s9,0.8); else cm("out",1-s9) } }
     if(end){ const k2=ci+"|"+end; if(pbDraw._b!==k2){ pbDraw._b=k2; pbDraw._b0=mNow() } hlBanner(x,W,H,end,endInk&&endInk!=="#fff"?{fill:endInk}:null,Math.max(0,(mNow()-pbDraw._b0)/1200)) }
     // round 111 (Ian: a play by play in every sport, synced): each at-bat once it's decided, steals as they happen
     if(typeof m3Cue==="function"&&q&&q.o==="hr"&&C.G&&pj==null){ if(!C.nm)C.nm=sur(q.nm); C._m3full=1; m3Cue(C,t>=0,t>=C.G.tEnd+4.8) }   // the 3D view: a home run again from beside the batter
@@ -701,7 +741,7 @@ const HL_SPORT=(function(){
         z={id,ok,_nr:1,one:1,nm:nm||"",ink:hm?ink:dink,at:G.dv?G.dv.t:hm?Math.max(tH,Lz[1]):dp?G.tEnd:0,win:G.dv?[2.3,1.6]:hm?[2.4,1.1]:dp?[2.5,0.7]:[1.1,1.3],fx:G.dv?{k:"dv",x:w[0],z:-w[1]}:hm?{k:"hm"}:dp?{k:"dp"}:null}; Object.defineProperty(C,"_rp9",{value:z,writable:true,configurable:true,enumerable:false}) }
       if(z.ok)m3Cue(z,t>=z.at,t>=z.at+(z.fx?1.9:1.6)) }
     if(typeof hlFeedTick==="function")hlFeedTick(()=>{ const out=[]; it.P.forEach((C2,j)=>{ const q2=C2.q; if(!q2)return; const tE=C2.G?C2.at+C2.tc+C2.G.tEnd:C2.at+C2.w-2; if(tE>T)return;
-      const tx=C2.G?bsEndText(q2,C2.G):q2.t==="sb"||q2.t==="cs"?(q2.t==="sb"?`Stolen base: ${sur(q2.nm)}`:`Caught stealing: ${sur(q2.nm)}`)+(q2.to===3?", third":""):q2.t==="wp"?`Wild pitch: ${sur(q2.p)}${q2.runs?", "+sur(q2.nm)+" scores":""}`:q2.t==="pb"?`Passed ball: ${sur(q2.c)}${q2.runs?", "+sur(q2.nm)+" scores":""}`:q2.t==="po"?`Picked off: ${sur(q2.nm)}`:""; if(!tx)return; const sd=q2.s===0?"home":"away";
+      const tx=C2.G?bsEndText(q2,C2.G,C2,d):q2.t==="sb"||q2.t==="cs"?bsStl(q2):q2.t==="wp"?`Wild pitch: ${sur(q2.p)}${q2.runs?", "+sur(q2.nm)+" scores":""}`:q2.t==="pb"?`Passed ball: ${sur(q2.c)}${q2.runs?", "+sur(q2.nm)+" scores":""}`:q2.t==="po"?bsStl(q2):q2.t==="bk"?bsBk(q2):""; if(!tx)return; const sd=q2.s===0?"home":"away";
       out.push({k:d.seg+"|"+(PB.from||0)+"|"+C2.i,m:`${q2.s===0?"▼":"▲"}${(d.seg||0)+1}`,team:g[sd],text:tx,big:q2.o==="hr"?"hr":q2.runs?"run":null}) }); return out });
     // the page follows: the score, the half and the outs; the hits so far as shown
     const HIT={s1:1,s2:1,s3:1,hr:1}, di=live.drives.indexOf(d), pd=di>0?live.drives[di-1]:di<0&&live.drives.length?live.drives[live.drives.length-1]:null, hh=pd&&pd.hits?pd.hits.slice():[0,0];
