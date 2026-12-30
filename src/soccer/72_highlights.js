@@ -495,7 +495,7 @@ const HL_SPORT=(function(){
       const P=[a].concat(add,[b]), w=[]; for(let i=1;i<P.length;i++)w.push(P[i-1].k==="drib"?Math.hypot((P[i].x-P[i-1].x)*105,(P[i].y-P[i-1].y)*68)/5.5+0.8:Math.hypot((P[i].x-P[i-1].x)*105,(P[i].y-P[i-1].y)*68)/15+1+r()*1.7); const tot=w.reduce((x,y)=>x+y,0); let at=0; add.forEach((q,i)=>{ at+=w[i]; q.f=a.f+(b.f-a.f)*at/tot }); T.splice(k+1,0,...add) } }
   // the counts the screen shows for the stretch (test/sc-pb.js checks them against the engine's)
   function spCounts(L,d){ const P=spPlan(L,d), o=[{cr:0,lb:0,to:0,foul:0,corner:0,off:0,card:0},{cr:0,lb:0,to:0,foul:0,corner:0,off:0,card:0}];
-    P.moves.forEach(m=>{ m.T.forEach(t=>{ if(t.k==="cross"&&!t.nc)o[m.side].cr++; if(t.k==="long"||t.lk)o[m.side].lb++ });
+    P.moves.forEach(m=>{ m.T.forEach((t,i)=>{ if(t.k==="cross"&&!t.nc&&!(m.T[0].shc&&m.T[i-1]&&m.T[i-1].shc) /* from a corner played short: the engine has a corner there, not a cross */)o[m.side].cr++; if(t.k==="long"||t.lk)o[m.side].lb++ });
       if(m.end==="high")o[1-m.side].to++; if(m.end==="foul"||m.end==="card"||m.end==="clip"&&m.m.c.kind==="red")o[1-m.side].foul++; if(m.end==="card")o[1-m.side].card++; if(m.end==="corner"||m.end==="clip"&&spAfter(m.m).kind==="corner")o[m.side].corner++; if(m.end==="off")o[m.side].off++ });
     return o }
   // round 103: the match's numbers so far, as the screen has shown them: every stretch before this one whole, this one up
