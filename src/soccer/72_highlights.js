@@ -622,7 +622,7 @@ const HL_SPORT=(function(){
     let ms=b===a?seg:spTravel({x:A.x,y:A.y,k:a.k,lk:a.lk},b,seg), z0=th?2.05:pv?pv.zE:T._hz&&!k?spZ(SP_MET.head,0.6,(a.f-T._hz)*msF/1000):0, on=null, v0=0;
     const loft=dm>13&&(a.k==="cross"||a.k==="corner"||a.k==="long"||a.lk)||a.k==="gk"&&dm>24||/^(pass|won|free)$/.test(a.k)&&(dm>27||dm>15&&h1<0.12);
     if(loft&&!th&&b!==a)ms=Math.min(0.9*seg,Math.max(250,spFly(dm)*1000)); if(b!==a&&a.k!=="drib"&&(loft||th)){ const n=T[k+2], rem=(seg-ms)/1000, nd=n?spDist(b,n):99, t0=ms/1000; let way=end&&T._duel&&t0>0.6?"head":"bounce";
-      if(!end){ if(rem<0.7&&nd<24&&t0+rem<2.6&&b.k==="pass"&&!b.lk&&(th?h2<0.3:h2<0.75))way="head"; else way=h2<0.36?"chest":h2<0.6?"thigh":h2<0.72&&rem>0.3?"foot":"bounce" }
+      if(!end){ if(rem<0.7&&nd<24&&t0+rem<2.6&&b.k==="pass"&&!b.lk&&(th?h2<0.3:h2<0.75))way="head"; else way=h2<0.16?"chest":h2<0.3?"thigh":h2<0.62&&rem>0.3?"foot":"bounce" }
       if(way==="head"&&!end)ms=seg; const t=ms/1000, hA=SP_MET[way]; if(way==="bounce"&&t>0.7){ const t1=t*(end?0.7:0.74); v0=4.9*t1-z0/t1; on={k:"bounce",t1} } else{ const y=hA||0; v0=(y-z0)/t+4.9*t; on={k:way==="bounce"?"":way,t1:t} } }
     const t=ms/1000, zA=spZ(z0,v0,t), rem=Math.max(0,(seg-ms)/1000), L={tf:ms/seg,ms,seg,A,air:on&&loft?1:0,on:on?on.k:"",t1:on?on.t1:t,z0,v0,zA,zE:0};
     /* taken down: it drops off him to the grass, dead; played before it is down it is a volley */

@@ -52,6 +52,7 @@ Built in the cloud and seen only drawn in software, or not at all. Nothing here 
   - Hockey: dump-ins and the goalie behind his net, breakaways, the two-pad stack, the poke check (seen only from far off), the lacrosse goal.
   - Basketball: free throws and the hands between them, the double team, boxing out, the dive for a loose ball, a man put on the floor by a dribble.
   - Soccer: the short corner, the free kick into the wall. Baseball: the hitter's routine, the sign shaken off, round the horn, the robbed homer and its camera, broken bats, a position player's lobs (60.95).
+  - Seen in one still each: the pitchout and the bobbled grounder, the net shoved back on its posts, football's free play, basketball's flop, soccer's dummy. Soccer's players now let a long ball run onto the foot more often and take it on the chest less.
   - The organ in the middle of the seventh: nobody has heard it.
 
 Whenever `ENGINE_NOW` or the players change: run `tools/moments.js` again, because each Moment is a real match from a fixed seed. The rows for 60.95 are made: `tools/moments-60.95/<lg>.js` go in as `src/leagues/<lg>/98_mdata.js` on the day it is switched on (all seven MATCH; two to nine minutes a sport to make again). `test/moment.js` says so if they have gone stale.

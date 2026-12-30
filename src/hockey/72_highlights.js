@@ -315,7 +315,7 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
     const gk=hkV44()?hkNetIdx(g,L.drives,d,sd,L):(gIn||H.has(5))&&typeof BK==="function"?BK(5):5, idx=[gk,pick(3,dL),pick(4,dL),pick(0,fL),pick(1,fL),pick(2,fL)];
     if(off!=null&&off>=0){ const j=idx.indexOf(off); if(j>0&&j!==5)[idx[j],idx[5]]=[idx[5],idx[j]] }   // the man in the box takes the empty sixth place
     return {idx,an:hlNamed(team,idx)} }
-  const HK_WOP=0.05, HK_WBP=0.2, HK_NOF=0.13;
+  const HK_WOP=0.05, HK_WBP=0.12, HK_NOF=0.06;
   const hpWho=(S,s)=>S&&S.an&&S.an[s]?S.an[s][1]:HP_POS[s];
   // where the six stand for a puck at (a,y) in the frame of the side with it (0 its own end), the other side between it and its net
   let hpSys=null;   /* the two sides' systems in the stretch on the picture, home first */
