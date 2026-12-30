@@ -52,7 +52,6 @@ const BBTO={
   key3:{f:["is in the lane too long: three seconds"],e:"Three seconds in the lane",s:"three",a:"Three seconds"},
   back5:{f:["backs in for five seconds, and that is a violation"],e:"Five seconds",s:"five",a:"Five seconds"},
   over:{f:["steps back over halfway: over and back","is pushed back across the line: over and back"],e:"Over and back",s:"arrow",a:"Over and back"},
-  half:{f:["is penned in and can't get it over halfway in time","runs into two men and never gets it over halfway in time"],e:"Eight-second violation",s:"arrow",a:"Eight seconds"},
   dd:{f:["picks it up and dribbles again: double dribble"],e:"Double dribble",s:"dd",a:"Double dribble"},
   palm:{f:["is called for a carry"],e:"Carrying the ball",s:"palm",a:"Carrying"} };
 const BBOF={ /* offensive fouls */

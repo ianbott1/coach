@@ -9630,7 +9630,14 @@ goldens' hashes are the same as before in all seven. Three faults, all in `97_ph
   He uses it on 42 in 100 of the trips it could end, makes and misses alike, so it does not tell on the shot; slams are the exception. Seven games of four clubs: 155 trips, 78 of 353 makes and 74 of 370 misses.
 - The real possession is chosen to suit the move (`bbSgFit`), and `P.sg` says whether the picture did it; the words and the banner ("the hook shot, his move!") go by that. His own page and the man to watch say what he is known for.
 - Late (last two minutes or overtime, five points or fewer) he may put his hand up: "Stewart wants the ball" in the corner of the picture. 3 to 6 times in seven games.
-- OFF, 60.95: on the last-shot card your star sometimes asks for it, his play names his move, and "Send two at" names theirs. He is 1.08 better when he asked and got it, and a defense that would have switched stays home for him
+- ON since the evening of 30 December (60.95): on the last-shot card your star sometimes asks for it, his play names his move, and "Send two at" names theirs. He is 1.08 better when he asked and got it, and a defense that would have switched stays home for him
   one time in three. Measured at 12,000 endings a line (`tools/measure/bb-lastshot.js`): saying yes when he asks 62.5, 36.5, 22.1 and 9.5 in 100 (level to three down), never saying yes 61.9, 35.7, 23.5 and 9.7. The best starter's
   share of shots late and close is doubled in weight (`bbNameStretch`); no score moves.
 - `test/bb-stars.js` fails on the build before. Failing before and after alike, in the same words: `bb-release`, `bb-moments`, `bb-facing`, `bb-drib3d`, `bb-jump`, `bb-styles`, `bb-real` (4 now, 5 before).
+
+**Everything at 60.95 switched on, and the plays Ian asked after** (30 December 2026; Ian: "I think those should be on if they mirror real life", then "Yes" to all of it). `ENGINE_NOW` 60.95 on the branch; live is 60.5.
+- `test/carry-on.js` (`OLD=<released pages>`): a career saved mid-season on the live build opens at the same step, ends that season exactly as the live build ends it, and plays two more on 60.95. MATCH in all seven.
+- New, all seen in stills: soccer free kicks under and round the wall, the scissors kick, the ball kept in; basketball's save and poster; baseball's catch over the shoulder and into the wall; football's halfback pass, second turnover, batted punt,
+  laterals (`pl.lat`), fake spike (`pl.fks`), roughing the kicker (`d.rk`) and the missed field goal run back (`rt.k` "fgr"). Football's last four are gated at 60.95.
+- Eight seconds to cross halfway was built and taken out: a turnover on the first act of a trip crashed the picture, and with that fixed the man was called for it in the front court.
+- Goldens not re-recorded: every one is out of date on this branch until Ian says yes.

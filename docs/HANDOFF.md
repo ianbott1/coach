@@ -4,6 +4,7 @@ For the Coach project. `CLAUDE.md` has the working rules, `ARCHITECTURE.md` the 
 
 ## Where the work is
 - **Round 183 is LIVE** (28 December 2026, `main` at `2307c776`; the site's `version.json` was checked). Ian merges, pushes `main` and publishes. Nobody else does.
+- **Engine 60.95 is ON in `after-184`** (30 December, Ian's yes). Live is still 60.5.
 - **The work is on `after-184`** (cut from `after-183`, pushed after every piece; a cloud thread, 28 to 29 December). Go on from there. Never commit to `main`. What is in it: `ARCHITECTURE.md`, "Round 184".
 - On this Mac the checkout is `.claude/worktrees/match-3d`. `dist/site` is Round 183; the other pages in `dist/` are old: build your own (`bash tools/session/ba.sh <new folder> nfl cfb nba ncaab nhl epl mlb`, which reads `S` for the folder it builds into).
 - Leave `after-182` (`a82a409d`) and `linemen` (`c3b6782a`) alone. Everything in them is in `after-183`.
@@ -15,10 +16,10 @@ Ian's 91 notes of 27 December and the two tester reports, item by item in `docs/
 Built, tested and OFF until Ian says yes: the new football linemen (60.7) and coach's challenges (60.8, which needs the linemen).
 
 ## Waiting on Ian
-1. What goes on in the round after this one. Built, tested and OFF: the new football linemen (60.7), challenges (60.8, and the sideline catch, 60.9), press conferences, manager ratings, assistants leaving for head jobs the missed tackle's man, penalties in both footballs, the five late-game endings, the EFL Trophy, the NIT, baseball's errors, the college bonus, hockey's dark nights free agents who age when they move, and basketball stars who ask for the last shot (all 60.95). `ENGINE_NOW=60.95` turns on all of these and nothing else. 61 to 63 (two summer plans and the soccer, football and tactics pieces) stay off. Recommended: 60.95.
+1. Ian said yes on 30 December to everything waiting at 60.95, all seven games, and to new gameplay that mirrors real life going in on. `ENGINE_NOW` is 60.95 on `after-184`, The Moment's rows are remade for it, and `test/carry-on.js` (`OLD=<folder of the released pages>`) shows that a career saved mid-season on the live build finishes that season exactly as before and plays on. 61 to 63 (two summer plans and the soccer, football and tactics pieces) stay off. **Still needing his yes:** publishing, `main`, and re-recording the goldens, which are all out of date on this branch.
 2. Not urgent, not asked yet: a post crediting SkillCorner for the movement data; Blender (255 MB) for better models.
 
-Re-recording goldens needs his yes each time. So does any data under a non-commercial licence (OpenBiomechanics, MLSE SPL-Open-Data) and any engine above 60.5.
+Re-recording goldens needs his yes each time. So does any data under a non-commercial licence (OpenBiomechanics, MLSE SPL-Open-Data) and any engine above 60.95.
 
 ## What Ian has decided (his words where they matter)
 - No real logos, brands or art ("I don't think we can use the exact same logos by the way for copyright reasons"); no real schools' fight songs; no real players' names; voices are synthetic.
@@ -56,8 +57,9 @@ Built in the cloud and seen only drawn in software, or not at all. Nothing here 
   - Seen in one still each: the pitchout and the bobbled grounder, the net shoved back on its posts, football's free play, basketball's flop, soccer's dummy. Soccer's players now let a long ball run onto the foot more often and take it on the chest less.
   - Every man's poses now ease into each other (`m3Soft`, `97_match3d.js`; `M3.oldSf=1` is the old way): do arms look late anywhere, a catch, a block, a goalkeeper? Football's crew on kickoffs and punts; the referee and the booked man in soccer.
   - The organ in the middle of the seventh: nobody has heard it.
+  - The daytime pieces of 30 December. Football: the halfback pass, laterals on the last play, a missed field goal run back, the punter run into, a second turnover on the same play, the punt batted back at the goal line (moved since it was last seen). Soccer: free kicks under and round the wall, the scissors kick, the ball kept in at the line. Basketball: the save over the sideline, the poster. Baseball: the catch over the shoulder, the catch into the wall.
 
-Whenever `ENGINE_NOW` or the players change: run `tools/moments.js` again, because each Moment is a real match from a fixed seed. The rows for 60.95 are made: `tools/moments-60.95/<lg>.js` go in as `src/leagues/<lg>/98_mdata.js` on the day it is switched on (all seven MATCH; two to nine minutes a sport to make again). `test/moment.js` says so if they have gone stale.
+Whenever `ENGINE_NOW` or the players change: run `tools/moments.js` again, because each Moment is a real match from a fixed seed. The rows in `src/leagues/<lg>/98_mdata.js` are for 60.95 (30 December); `tools/moments-60.95/` held the earlier set and is gone (all seven MATCH; two to nine minutes a sport to make again). `test/moment.js` says so if they have gone stale.
 
 Still open from before: `bs-full` (slow, never finished), the dive in the flat 2D view, `bb-moments` alone.
 

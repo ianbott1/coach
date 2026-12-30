@@ -19,9 +19,9 @@ const r=JSON.parse(ev(`(function(){
       if(g.hp==null||!(g.drives||[]).length)continue;
       const ds=g.drives;
       let sc=null; try{ sc=driveScript(g,ds) }catch(e){ sc=null }
-      out.push({n:ds.length, every:ds.every(d=>d.clocked&&d.secs!=null&&d.left!=null),
+      out.push({n:ds.length, every:ds.every(d=>d.ot||d.clocked&&d.secs!=null&&d.left!=null),
         sum:ds.reduce((t,d)=>t+(d.secs||0),0),
-        mono:(function(){ let p=3601; for(const d of ds){ if(d.left>p)return false; p=d.left } return true })(),
+        mono:(function(){ let p=3601; for(const d of ds){ if(d.ot)continue; if(d.left>p)return false; p=d.left } return true })(),
         lefts:ds.map(d=>d.left),
         rows:(sc&&sc.map)?sc.map(x=>({q:x.q,clock:x.clock,lab:typeof fbQn==='function'?fbQn(x.q):'Q'+x.q})):null});
     }
