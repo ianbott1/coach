@@ -53,6 +53,7 @@ Built in the cloud and seen only drawn in software, or not at all. Nothing here 
   - Basketball: free throws and the hands between them, the double team, boxing out, the dive for a loose ball, a man put on the floor by a dribble.
   - Soccer: the short corner, the free kick into the wall. Baseball: the hitter's routine, the sign shaken off, round the horn, the robbed homer and its camera, broken bats, a position player's lobs (60.95).
   - Seen in one still each: the pitchout and the bobbled grounder, the net shoved back on its posts, football's free play, basketball's flop, soccer's dummy. Soccer's players now let a long ball run onto the foot more often and take it on the chest less.
+  - Every man's poses now ease into each other (`m3Soft`, `97_match3d.js`; `M3.oldSf=1` is the old way): do arms look late anywhere, a catch, a block, a goalkeeper? Football's crew on kickoffs and punts; the referee and the booked man in soccer.
   - The organ in the middle of the seventh: nobody has heard it.
 
 Whenever `ENGINE_NOW` or the players change: run `tools/moments.js` again, because each Moment is a real match from a fixed seed. The rows for 60.95 are made: `tools/moments-60.95/<lg>.js` go in as `src/leagues/<lg>/98_mdata.js` on the day it is switched on (all seven MATCH; two to nine minutes a sport to make again). `test/moment.js` says so if they have gone stale.
@@ -64,12 +65,12 @@ Still open from before: `bs-full` (slow, never finished), the dive in the flat 2
 2. Fine in the cloud: the bigger ideas in I23, general managers who sound different (I5). The World Cup is ON HOLD (Ian, 29 December).
 3. Then film a whole game, find what breaks the illusion, and build that.
 
-Faults seen while filming, not fixed: a hockey man joining a celebration goes from a crouch to arm up in one frame; a football lineman changes stance in one frame after a batted pass; the college basketball camera whips round at the release until a head fills the picture, and steps about 1.8 s into a celebration; a football runner's closing burst is sometimes over 24 mph (one game in eleven); football's clock can run 50 to 56 seconds between two snaps of a drive the engine gave a lot of time and few plays (four gaps of thirty in one college quarter and a half): the drive's time is shared over its plays, and the rule is 40.
+Faults seen while filming, not fixed (two that were poses snapping in one frame were eased on 30 December, `m3Soft`): the college basketball camera whips round at the release until a head fills the picture, and steps about 1.8 s into a celebration; a football runner's closing burst is sometimes over 24 mph (one game in eleven); football's clock can run 50 to 56 seconds between two snaps of a drive the engine gave a lot of time and few plays (four gaps of thirty in one college quarter and a half): the drive's time is shared over its plays, and the rule is 40.
 
 Not looked at yet: challenge clips in 2D, at the fast speeds and at phone width; bands at phone width and without a graphics chip; football 2D thirteen wide; the 390 px conversation card. Nobody but Ian has heard the music or the trailer's sound.
 
 ## Working in the cloud (Ian, 28 December: he wants to)
-Fine there: engine and rules work, node tests, fingerprints, builds (`python3 build.py`), wording, screens, docs. `node_modules` is not in git: install Playwright for the browser tests.
+The movement tests run there too since 30 December: `SOFT=1` in front of any test that films with `m3-capture.js` (touch3d, sc-touch, feet-hold, fb-turns, hk-cage, goal-run, bs-legs), and `SOFT=1 NOPIC=1 node tools/measure/m3-capture.js <page> <team> <dir> 300 7` then `m3-pops.py <dir>` lists every body part that jumps. Fine there: engine and rules work, node tests, fingerprints, builds (`python3 build.py`), wording, screens, docs. `node_modules` is not in git: install Playwright for the browser tests.
 Not proven there: the 3D picture. It wants a graphics chip; without one it draws in software (`?3d=soft`), slowly and plainer, so a cloud thread must say that it has not seen a 3D change on a real screen, and list it here for a check on the Mac.
 Only on the Mac: filming the trailer, recording voices (`~/.cache/coach-voice`), everything in `dist/` (the 1080p trailer, `dist/scratch-after-183`).
 Good first pieces for the cloud: the sideline catch's call and flag; the record blaming a tackler who was near; bench swaps with ratings. Leave cameras, basketball spacing and marks on the ice for the Mac.

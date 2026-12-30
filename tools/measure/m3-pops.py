@@ -6,7 +6,7 @@ import json,math,sys,collections
 for d in sys.argv[1:]:
     R=[json.loads(l) for l in open(d+'/frames.jsonl')]; n=0; C=collections.defaultdict(list)
     for z,a,b in zip(R,R[1:],R[2:]):
-        if a['rp']!=b['rp'] or a['cam']!=b['cam']: continue
+        if a['rp']!=b['rp'] or a['cam']!=b['cam'] or a.get('ck')!=b.get('ck'): continue
         dt=b['T']-a['T']
         if not 0.02<dt<0.06: continue
         for k,m in b['men'].items():
