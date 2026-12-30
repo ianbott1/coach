@@ -413,7 +413,7 @@ const HL_SPORT=(function(){
      (round 120, testers: "Chicago's quarterback was named after my backup") never one anyone in the league carries.
      Round 137: a function now, because engine 44's branch returns before the old pass and so skipped it. */
   function fillNames(team,nums,nm,R){ if(typeof playerName!=="function")return;
-    const lg=new Set(fbLeagueSurnames()), have=new Set(R.filter(Boolean).map(p=>String(p.n).split(" ").slice(-1)[0]));
+    const lg=fbLeagueSurnames() /* a Set, made once a week: made for every play, it was a quarter of the time a college week takes */, have=new Set(R.filter(Boolean).map(p=>String(p.n).split(" ").slice(-1)[0]));
     nums.forEach((v,k)=>{ if(nm[k]||v==null)return; const g=new RNG(strHash("fill|"+team+"|"+((SEA&&SEA.year)||0)+"|"+k));
       let l="", alt=""; for(let t=0;t<40;t++){ l=String(playerName(g)).split(" ").slice(-1)[0]; if(have.has(l))continue; if(!alt)alt=l; if(!lg.has(l))break; l="" }   // free of the league if it can be (college carries ~5,000 men: free of your own roster at least)
       if(!l)l=alt||l; have.add(l); nm[k]=l }) }

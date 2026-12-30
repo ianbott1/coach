@@ -2315,10 +2315,10 @@ function tickWatch(){
   watch.hlWait=false;
   render();
   if(!watch.paused && watch.i<watch.script.length){
-    watch.timer=setTimeout(()=>{
+    watch.timer=setTimeout(()=>{ if(!watch)return;   /* put away while the row waited */
       // the next row's drive plays its clips first, and the row waits for them (round 73)
       const ms=watch.i+1<watch.script.length&&typeof hlWatchAt==="function"?hlWatchAt(watch.i+1):0;
-      if(ms){ watch.hlWait=true; watch.timer=setTimeout(()=>{ watch.hlWait=false; watch.i++; tickWatch() },ms) }
+      if(ms){ watch.hlWait=true; watch.timer=setTimeout(()=>{ if(!watch)return; watch.hlWait=false; watch.i++; tickWatch() },ms) }
       else { watch.i++; tickWatch() } },watch.i<0?650:watchGap());
   }
 }
@@ -2558,7 +2558,7 @@ function tallyHTML(){
     <div class="fnote">${Y&&Y.n?esc(tallyWords(Y))+" this season &middot; ":"None yet this season &middot; "}${T.right} of ${T.n} right in your career</div>
     ${led?`<div class="fnote tallynote"><b>${esc(led)}</b></div>`:""}${readsByMonthHTML()}
     ${typeof TALLY_NOTE!=="undefined"?`<div class="fnote tallynote">${esc(TALLY_NOTE)}</div>`:""}
-    ${(()=>{ const sm=simmedThisSeason(); return sm.sim?`<div class="fnote tallynote">Only games you watch count: you watched ${sm.watched} of your ${sm.all} games this season, and simmed ${sm.sim}.</div>`:"" })()}</div></div>`;
+    ${(()=>{ const sm=simmedThisSeason(); return sm.sim?`<div class="fnote tallynote">Only games you watch count: you watched ${sm.watched} of your ${sm.all} game${sm.all===1?"":"s"} this season, and simmed ${sm.sim}.</div>`:"" })()}</div></div>`;
 }
 /* your reads month by month this season (round 61, Instinct: a long season needs a way to see whether you're getting
    better). Daily leagues only, from the games you watched; shown once two months have graded reads. */
@@ -2863,7 +2863,7 @@ function seatVerdict(my){
        same finished season. Say nothing until there is something to say, which is what it does all season. */
     if(!r)return "";
     const g=seasonGrade(w,l,r,exp); if(!g||!g.g)return "";
-    const aim=exp.l?String(exp.l).replace(/\.$/,""):"";
+    const aim=exp.l?String(exp.l).replace(/\.\s*$/,"").replace(/\.\s+([A-Z](?=[a-z]))?/g,(m,c)=>"; "+(c||"").toLowerCase()):"";   /* two sentences of it, in one bracket */
     return `The board's verdict so far: ${g.g}, ${String(g.l||"").replace(/\.$/,"").toLowerCase()}. It weighs the season together: ${w} wins${exp.w?` against the ${exp.w} it hoped for`:""}${r?`, and ${r.replace(/\.$/,"").replace(/^[A-Z](?=[a-z])/,c=>c.toLowerCase())}`:""}${aim?` against its aim (${aim})`:""}. ${g.miss?"That's short, and the job is under pressure.":"Taken together, the job is safe."}` }catch(e){ return "" } }
 function seatWhyNow(){ return seatWhy((S.history||[]).find(h=>h.year===SEA.year-1&&h.team===S.myTeam)) }
 /* where you stand against that rule: missed last year here, you're on the

@@ -167,7 +167,7 @@ function signingHTML(){
        :(fw?"The home crowd stood for him at the end of the regular season.":sen?"Their last night in this building.":mkt?"The window is open.":fre?"The first deal is signed.":"The first fax is through.")}</div>`
    + `<div class="bsub">${done
        ? (sen
-          ? `${nOf(G.men.length,"man","men")} in their final year, honoured before kickoff.`
+          ? `${nOf(G.men.length,"man","men")} in their final year, honoured before the ${SPORT.id==="basketball"?"tip":SPORT.id==="football"?"kickoff":"start"}.`
           : mkt
           ? `${nOf(ins,"man","men")} in, ${outs} out.`
           : fw

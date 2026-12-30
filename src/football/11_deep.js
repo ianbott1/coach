@@ -108,7 +108,7 @@ function rE32(R){ return atEngine(fbDeepNext()?ENGINE_NOW:ENGINE_V,()=>rosterElo
 /* round 120: every surname on a roster in the league this season (the clips' unrostered men take none of them) */
 let FB_SUR=null;
 function fbLeagueSurnames(){ const k=(typeof SEA!=="undefined"&&SEA)?SEA.year+"|"+SEA.step:"";
-  if(FB_SUR&&FB_SUR.k===k)return FB_SUR.s; const s=[]; if(typeof SEA!=="undefined"&&SEA&&SEA.roster)NAMES.forEach(t=>(SEA.roster[t]||[]).forEach(p=>{ if(p&&p.n)s.push(String(p.n).split(" ").slice(-1)[0]) }));
+  if(FB_SUR&&FB_SUR.k===k)return FB_SUR.s; const s=new Set(); if(typeof SEA!=="undefined"&&SEA&&SEA.roster)NAMES.forEach(t=>(SEA.roster[t]||[]).forEach(p=>{ if(p&&p.n)s.add(String(p.n).split(" ").slice(-1)[0]) }));
   FB_SUR={k:k,s:s}; return s }
 
 /* THE STARTING ELEVENS. Round 151, Ian's tier 0.1:
