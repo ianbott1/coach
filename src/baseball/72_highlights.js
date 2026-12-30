@@ -323,7 +323,7 @@ const HL_SPORT=(function(){
       mv(cm,0.4,Math.max(2.4,tF-0.3),F[cm],cut,1,0.7); if(!tri){ const o2=cm===3?4:3; mv(o2,0.4,3.4,F[o2],B(2),1,0.6) }
       R.forEach(r=>{ if(r.dest>r.from)runFrom(r,0.1); else r.hold=1 });
       const tc=thr(tF+0.95,fi,Q,cut), tS=Math.max(-1,...R.filter(r=>r.dest===4).map(r=>tAt(r,4))); let tA; const E=tS>tB+0.4?MITT:T, w=thrT(cm,cut,E); tA=Math.max(tc+0.55+w,E===T?0:tS+0.3); thr(tA-w,cm,cut,E);
-      G.bat=Bt; G.tEnd=tB; G.tDur=Math.max(tA+1.4,tB+1.4); if(itp){ G.tS=[tB-2.6,tB+1.9]; G.rw=Math.max(tB,tA); G.tDur=G.rw+4 } }
+      G.bat=Bt; G.tEnd=tB; G.tDur=Math.max(tA+1.4,tB+1.4); if(itp){ G.tS=[tB-2.6,tB+1.9]; G.rw=Math.max(tB,tA); G.tDur=G.rw+2.8 } }
     else if(hitN){ // a single: the ball through or over the infield, the outfielder runs it down where it gets to, the throw back in
       let ang=(-0.75+rr()*1.5)*0.72; const d0=rr(), up=rr()<0.55&&o!=="e1"; let Q, tF, fi;
       if(up){ G.kind="ld"; fi=of(ang); let la=bsPc(hh("la"),7,11,18), r=54+d0*24, f=bsAim(r,la,0); for(let k=0;k<16;k++){ if(Wf[fi].re+bsRunT(Math.max(0,bsM(F[fi],bsPo(ang,f.D))-1),Wf[fi].v,0)>f.T+0.1)break; if(la>7&&f.ev<108)la-=1; else r-=2; f=bsAim(r,la,0) } while(f.ev>111&&r>44){ r-=2; f=bsAim(r,la,0) } [3,4].forEach(i=>{ const a=bsAng(F[i]); if(Math.abs(ang-a)<0.09)ang=a+(ang<a?-0.09:0.09) });
@@ -669,7 +669,7 @@ const HL_SPORT=(function(){
         on.forEach((nm,i)=>{ if(nm)men.push({nm,p:along(i+1+leadAt(pt,i+1)),sl:i===0&&ovT!=null&&sld(ovT,0.72)}) });
         men.push({nm:q.nm,p:bx0(),isB:true,box:true}) }
       else { // the play
-        if(o==="k"&&!G.d3&&!(G.horn&&t>0.95)||o==="bb"||o==="hbp"){ ball=MITT.slice() } else { const bb=bsBallAt(G,t); if(bb){ ball=bb.p; lift=bb.lift } { const L=G.legs[0]; if(M3.rec&&L&&L[4]>0.025&&o!=="hr"&&t>0&&t<L[1]+1.1)m3Hint({of:[bsXY(L[3])[0],-bsXY(L[3])[1],t/L[1],t-L[1],G.kind==="fb"&&bsRad(L[3])>bsWall(bsAng(L[3]))-9?1:0]}) } if(o==="hr"&&t>0)m3Hint({hr:[t/G.legs[0][1],G.ft,1]}) }
+        if(o==="k"&&!G.d3&&!(G.horn&&t>0.95)||o==="bb"||o==="hbp"){ ball=MITT.slice() } else { const bb=bsBallAt(G,t); if(bb){ ball=bb.p; lift=bb.lift } { const L=G.legs[0]; if(M3.rec&&L&&L[4]>0.025&&(o!=="hr"||G.itp)&&t>0&&t<L[1]+1.1)m3Hint({of:[bsXY(L[3])[0],-bsXY(L[3])[1],t/L[1],t-L[1],G.kind==="fb"&&bsRad(L[3])>bsWall(bsAng(L[3]))-9?1:0]}) } if(o==="hr"&&!G.itp&&t>0)m3Hint({hr:[t/G.legs[0][1],G.ft,1]}) }
         Object.keys(G.fl).forEach(i=>G.fl[i].forEach(([t0,t1,a,b,v,st])=>{ if(t>=t0){ const D=bsM(a,b); fpos[i]=D>0.01?bsL(a,b,bsRunD(D,v,st,t-t0)/D):b.slice() } }));
         if(G.tO&&t>G.tO+0.8&&o==="out"){ }   // the fielders keep their places till the next pitch (the cap walks them back)
         if(G.rb&&t>G.rb.t+0.3&&G.legs.length<2){ ball=fpos[G.rb.i].slice(); lift=0 }
@@ -689,9 +689,11 @@ const HL_SPORT=(function(){
         if(tA!=null){ const nx=d.pl[C.i+1]; if(nx&&nx.t==="pa"&&nx.s===q.s&&nx.nm!==q.nm&&t>tA-6)greet(nx.nm,[0.5+gsd*11/BS_MX,0.9-1.5/BS_MY],tA-5.5);
           if(t>tA+2.1)off(q.nm,along(4),tA+2.1); else if(t>tA){ const u=Math.min(0.36,(t-tA)*0.9), g0=gAt(0), h0=along(4); men.push({nm:q.nm,p:[h0[0]+(g0[0]-h0[0])*u,h0[1]+(g0[1]-h0[1])*u],isB:true,greet:t-tA,me:1}) } }
         /* the run: once the ball is in, the picture goes to the plate for the last man home */
-        if(M3.rec&&G.tS&&t>G.tS[0]&&t<G.tS[1]){ const h0=men.filter(m=>m.nm&&!m.box&&bsRn(G,q).some(r=>r.nm===m.nm&&r.dest===4)).map(m=>m.p).sort((a,b)=>bsM(a,PLATE)-bsM(b,PLATE))[0]; if(h0)m3Hint({home:[(h0[0]-0.5)*BS_MX,(h0[1]-0.9)*BS_MY]}) }
-        if(M3.rec&&(o==="s3"||G.itp)&&G.tF&&t>G.tF+0.45&&!(G.tS&&t>G.tS[0]&&t<G.tS[1])){ const k=along(Math.min(3,bsBatGo(G.bat).k(t))); m3Hint({bag:[(k[0]-0.5)*BS_MX,(k[1]-0.9)*BS_MY]}) }
-        const Bt=G.bat; if(Bt&&!(tA!=null&&t>tA)){ if(Bt.stay!=null){ if(t<Bt.stay)men.push({nm:q.nm,p:bx0(),isB:true,box:true}); else off(q.nm,bx0(),Bt.stay) }
+        let ip9=null; if(G.itp){ const Go=bsBatGo(G.bat); if(t<G.tEnd)ip9=along(Go.k(t)); else { /* across the plate at a run, and round to his dugout */ const u=t-G.tEnd, e=1-Math.exp(-1.5*u), hx=(BASES[4][0]-BASES[3][0])*BS_MX, hy=(BASES[4][1]-BASES[3][1])*BS_MY, l=Math.hypot(hx,hy), w=bsTo(PLATE,[batS===0?0.633:0.367,0.87],1.9*(u-e/1.5)); ip9=[w[0]+hx/l*4.8*e/BS_MX,w[1]+hy/l*4.8*e/BS_MY]; men.push({nm:q.nm,p:ip9,isB:true}) }
+          if(M3.rec&&t>G.tS[0]&&t<G.tS[1])m3Hint({home:[(ip9[0]-0.5)*BS_MX,(ip9[1]-0.9)*BS_MY]}) }
+        if(M3.rec&&G.tS&&!G.itp&&t>G.tS[0]&&t<G.tS[1]){ const h0=men.filter(m=>m.nm&&!m.box&&bsRn(G,q).some(r=>r.nm===m.nm&&r.dest===4)).map(m=>m.p).sort((a,b)=>bsM(a,PLATE)-bsM(b,PLATE))[0]; if(h0)m3Hint({home:[(h0[0]-0.5)*BS_MX,(h0[1]-0.9)*BS_MY]}) }
+        if(M3.rec&&(o==="s3"||G.itp)&&G.tF&&t>G.tF+0.45&&!(G.tS&&t>G.tS[0]&&(G.itp||t<G.tS[1]))){ const k=along(Math.min(3,bsBatGo(G.bat).k(t))); m3Hint({bag:[(k[0]-0.5)*BS_MX,(k[1]-0.9)*BS_MY]}) }
+        const Bt=G.bat; if(Bt&&!(tA!=null&&t>tA)&&!(G.itp&&t>=G.tEnd)){ if(Bt.stay!=null){ if(t<Bt.stay)men.push({nm:q.nm,p:bx0(),isB:true,box:true}); else off(q.nm,bx0(),Bt.stay) }
           else { const Go=bsBatGo(Bt); let k=Math.min(Bt.dest,Go.k(t)); const bsl=Bt.round&&(Bt.dest===3||Bt.dest===2&&(z>>>6)%5<3); if(Bt.round&&Bt.dest<4&&!bsl){ const ta=Go.at(Bt.dest); if(t>ta){ const u=t-ta; k=Bt.dest+(M3.rec?Bt.v*0.92*u*Math.exp(-u/1.25)/BASE_M/* he rounds it at his own pace, pulls up four metres on and comes back: he had two thirds of his speed gone as he touched the bag, and his body went on without him (27 December 2026) */:0.1*Math.sin(Math.min(1,u/2.2)*Math.PI)) } }
             if(Bt.out!=null){ k=Math.min(1.12,Go.k(t)); const te=Bt.thru?Math.max(Bt.out+1.1,Go.at(1.12)+0.5):Bt.out+1.1; if(M3.rec){ /* 27 December 2026: at first his mark turned for second at a sprint and stopped dead there. Beaten by a throw he runs straight through the bag; on a ball in the air he rounds it; and when he knows he is out he eases up before he turns for the dugout */
                 const at=u=>{ const k0=Go.k(u), c=Bt.thru?1:0.95, r=0.7*Bt.v/BASE_M, s=k0<=c?k0:c+r*(1-Math.exp(-(k0-c)/r)), a=BASES[0], b=BASES[1]; return Bt.thru?[hlLerp(a[0],b[0],s),hlLerp(a[1],b[1],s)]:along(s,2) };
