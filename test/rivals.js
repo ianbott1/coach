@@ -41,7 +41,7 @@ for(const p of pages){ const mk=off=>{ const LS={}; global.localStorage={getItem
   if(!process.env.NOSAME){ for(let y=0;y<Y;y++){ ev(open+`(()=>{ let g=0; while(g++<3000&&SEA.phase!=='done'){ ${next} } rebuild() })()`); ev(summer) } } const h0=process.env.NOSAME?'':ev(sum);
   ev=mk(0); ev(lib); const REC={}; for(let y=0;y<Y;y++){ ev(open+'1'); const R=JSON.parse(ev(walk)); n+=R.say.length; box+=R.boxes; R.say.forEach(k=>K[k]=(K[k]||0)+1); R.rec.forEach(([c,r])=>{ const q=REC[c]=REC[c]||[0,0,0]; q[r>0?0:r<0?1:2]++ });
     ok(!R.err&&!R.out.length,`${R.y}: ${R.say.length} times one of ${R.on} rivals spoke, each true ${R.err||''}`); R.out.slice(0,6).forEach(x=>console.log('       '+x)); ok(R.again,`${R.y}: a reload changes nothing`); ok(R.size<14000,`${R.y}: ${R.size} characters`); if(process.env.SHOW)console.log('     '+R.tale.h+' | '+R.tale.p.join(' | '));
-    ev(summer); ok(ev(`!!(S.history[S.history.length-1].tale&&S.history[S.history.length-1].tale.h)`),`${R.y}: its story is kept with the season`);
+    ev(summer); ok(ev(`(function(){ const h=S.history[S.history.length-1], t=(S.riv.yrs||{})[h.year]; return !!(t&&t.h&&taleRow(h).includes(esc(t.h))&&!('tale' in h)) })()`),`${R.y}: its story is kept with the season`);
     const B=JSON.parse(ev('JSON.stringify(S.rivals||{})')), wrong=Object.keys(REC).filter(c=>{ const b=B[c]; return !b||b.w!==REC[c][0]||b.l!==REC[c][1]||b.d!==REC[c][2] }); ok(!wrong.length,`${R.y}: ${Object.keys(REC).length} coaches, ${wrong.length} with another man's games`) }
   if(!process.env.NOSAME){ const h1=ev(sum), d=h0===h1?'':diff(h0,h1); ok(h0===h1,`${Y} seasons the same with it on and off ${d}`) } ok(n>=2&&box>=1,`spoke ${n} times: ${JSON.stringify(K)}`);
   /* a match with a rival, live */

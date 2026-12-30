@@ -172,4 +172,4 @@ function taleMake(){ try{ const my=S.myTeam, Y=SEA.year, e=seasonEntry(my), G=ri
 function taleHTML(){ try{ const M=rivRead(), T=M&&M.tale; if(!T||SEA.phase!=="done"||T.y!==SEA.year||S.off||typeof reveal!=="undefined"&&reveal==="half")return ""; const t=T.v&&M.men.find(r=>r.n===T.v&&r.on), man=T.w&&findPl(T.w[0],T.w[1]);
   return `<div class="grouphead">The story of ${T.y}</div><div class="tale"><div class="taleh">${esc(T.h)}</div>${t?`<div class="talepics">${rivPic(t.t,56)}</div>`:""}${T.p.map(p=>`<p>${man&&p.includes(T.w[1])?esc(p).split(esc(T.w[1])).join(plSafe(T.w[0],T.w[1])):esc(p)}</p>`).join("")}</div>` }catch(e){ return "" } }
 /* and in Your seasons, folded */
-function taleRow(h){ const T=h&&(h.tale||(h.now&&rivRead()&&S.riv.tale&&S.riv.tale.y===h.year?S.riv.tale:null)); return T&&T.p?`<details class="ytale"><summary>${esc(T.h)}</summary>${T.p.map(p=>`<p>${esc(p)}</p>`).join("")}</details>`:"" }
+function taleRow(h){ const T=h&&rivRead()&&((S.riv.yrs||{})[h.year]||(h.now&&S.riv.tale&&S.riv.tale.y===h.year?S.riv.tale:null)); return T&&T.p?`<details class="ytale"><summary>${esc(T.h)}</summary>${T.p.map(p=>`<p>${esc(p)}</p>`).join("")}</details>`:"" }

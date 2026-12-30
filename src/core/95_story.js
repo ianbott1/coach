@@ -109,7 +109,7 @@ function whatIfHTML(){
 function bankStory(entry){
   if(!STORY_ON)return;
   const yr=SEA.year;
-  if(S.riv&&S.riv.tale&&S.riv.tale.y===yr)entry.tale={h:S.riv.tale.h,p:S.riv.tale.p};   // the season's story (94_rivals)
+  if(S.riv&&S.riv.tale&&S.riv.tale.y===yr)(S.riv.yrs=S.riv.yrs||{})[yr]={h:S.riv.tale.h,p:S.riv.tale.p};   // the season's story, kept beside the history and not in it, so the history's record in the goldens is results alone (94_rivals)
   if(S.storyYr&&S.storyYr[yr]&&(S.storyYr[yr].cb||S.storyYr[yr].cl||S.storyYr[yr].cbw||S.storyYr[yr].clw))entry.story=JSON.parse(JSON.stringify(S.storyYr[yr]));
   if(S.storyYr){ Object.keys(S.storyYr).forEach(y=>{ if(+y<=yr)delete S.storyYr[y] }) }
   if(S.whatIf){ Object.keys(S.whatIf).forEach(y=>{ if(+y<yr)delete S.whatIf[y] }) }   // only this season's reel is shown
