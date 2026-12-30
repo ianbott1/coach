@@ -447,7 +447,9 @@ const HL_SPORT=(function(){
       // the man who won it or fouled
       const e=T[T.length-1], o=1-s; if(m.end!=="clip"&&m.end!=="out"&&m.end!=="off"){ const S=spShape(e.x,e.y,s===0)[o]; let bf=m.byFixed;
         // engine 43: the man the chain has fouling, when he's near enough to have made it (22 m, as a pass's man), else the nearest
-        if(bf!=null&&m.end==="foul"&&S[bf]&&Math.hypot((S[bf][0]-e.x)*105,(S[bf][1]-cl(e.y))*68)>22)bf=null;
+        if(bf!=null&&(m.end==="foul"||(m.end==="lost"||m.end==="high")&&SP34()&&!spDraw.old)&&S[bf]&&Math.hypot((S[bf][0]-e.x)*105,(S[bf][1]-cl(e.y))*68)>(m.end==="foul"?22:26))bf=null;
+        /* deep in his own end the ball is won by a man who is there. One in six clearances from under the bar was a striker's, and the picture took the ball to him where he stood: a cross into the box flew back to the centre circle (30 December 2026) */
+        if(SP34()&&!spDraw.old&&bf==null){ const xo=o===0?e.x:1-e.x; if(xo<0.3)S[9]=S[10]=[9,9] }
         m.by=bf!=null?bf:spNear(S,e.x,cl(e.y),-1,offK(o,e.f)) }
       /* 24 December 2026 (Ian's notes, tools/measure/sc-notes.js): a ball that goes out goes out (68 of 68 stopped short of the line); a foul is a free kick only outside the box
          (5 of 21 were given in it), and one in front of goal within range is a shot, which is the engine's to give, so it is made wider or further out */
