@@ -261,7 +261,7 @@ function fbTogo(t,start,stall){ const G=stall-start;
   if(G<10)t=t>=20-G?t:10-G; else if(G<19)t=Math.max(t,20-G);
   return Math.max(1,Math.min(t,100-stall)) }
 /* 60.95: its flags first (55_penalties.js), then the drive they leave */
-function rollDrive(rng, offElo, defElo, startYd, aggr, dmode, sm){ if(!fbpOn())return rollDrive0(rng,offElo,defElo,startYd,aggr,dmode,sm); return fbrRough(rng,rollDrive1(rng,offElo,defElo,startYd,aggr,dmode,sm),at=>rollDrive1(rng,offElo,defElo,at,aggr,dmode,sm)) }
+function rollDrive(rng, offElo, defElo, startYd, aggr, dmode, sm){ if(!fbpOn())return rollDrive0(rng,offElo,defElo,startYd,aggr,dmode,sm); return fbrRough(rng,startYd,rollDrive1(rng,offElo,defElo,startYd,aggr,dmode,sm),at=>rollDrive1(rng,offElo,defElo,at,aggr,dmode,sm)) }
 function rollDrive1(rng, offElo, defElo, startYd, aggr, dmode, sm){
   FBP_NOW=fbpRoll(rng,startYd); const r=rollDrive0(rng,offElo,defElo,startYd,aggr,dmode,sm), F=FBP_NOW; FBP_NOW=null; const p0=fbpAutos(F); r.pf=fbpFit(F,startYd,r.kind==="TD"?98:r.stall); if(r.togo&&r.stall!=null&&(p0||fbpAutos(r.pf)))r.togo=fbTogo(r.togo,Math.min(startYd+fbpAutos(r.pf),r.stall),r.stall); return r }
 function rollDrive0(rng, offElo, defElo, startYd, aggr, dmode, sm){
@@ -853,7 +853,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
     if(res.saf){ drive.saf=res.saf; drive.stall=res.stall } { const v=res.rv||st.rvK; st.rvK=null; if(v)drive.rv=v; } fbpKeep(drive,res); fbrAfter(st,rng,drive,res);   /* 60.8: a call that was looked at, whatever the end of the drive was made of after it */
     if(res.kind==="FG"||res.kind==="MISS")drive.stall=res.stall;   // where the kick was from: the box score says how long
     // round 101: where a turnover on downs happened and where a fourth down was made, for the full match's plays
-    if(res.kind==="DOWNS"&&res.stall!=null)drive.stall=res.stall; if(res.cv)drive.cv=res.cv; if(res.rk&&res.cv)drive.rk=1;
+    if(res.kind==="DOWNS"&&res.stall!=null)drive.stall=res.stall; if(res.cv)drive.cv=res.cv; if(res.rk&&res.cv){ drive.rk=1; fbrRkKeep(drive,res) }
     /* round 80: a turnover's return is drawn with the next drive's start (nextStart, its first draw); for the clip, the
        same draw read ahead on a copy of the dice, so nothing the game draws moves (Ian: "no turnover returns"). Where
        the ball was lost (stall) and where they took over (retTo, from their own goal). */

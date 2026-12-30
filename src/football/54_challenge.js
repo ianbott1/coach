@@ -22,7 +22,7 @@ const fbcCollege=()=>typeof LEAGUE!=="undefined"&&LEAGUE.id==="cfb";
 /* the dice on one side: nothing drawn here moves the game's, and a replay that throws other dice from here on gets other close calls */
 function fbcDice(rng,F,start,res){ return mulberry32(strHash("rv|"+[rng.a,F.half,F.sec,F.W,F.k,start,res.kind,res.stall].join("|"))>>>0) }
 /* a close call on this drive, or none. at: where the ball is, from their own goal */
-function fbcRoll(rng,F,start,res){ if(!F||F.half>2||fbfWin(F)||start==null||!res)return null; const cp=fbcDice(rng,F,start,res), u=cp(), v=cp(), w=cp(), fum=res.kind==="FUM", end=res.kind==="TD"?100:res.stall, room=end==null?0:end-start, mid=()=>Math.min(95,Math.round(start+10+(room-13)*0.8*v)); /* a run of ten or more is always there to be drawn, and the drive has somewhere left to go */ let R=null;
+function fbcRoll(rng,F,start,res){ if(!F||F.half>2||fbfWin(F)||start==null||!res||res.rk)return null; const cp=fbcDice(rng,F,start,res), u=cp(), v=cp(), w=cp(), fum=res.kind==="FUM", end=res.kind==="TD"?100:res.stall, room=end==null?0:end-start, mid=()=>Math.min(95,Math.round(start+10+(room-13)*0.8*v)); /* a run of ten or more is always there to be drawn, and the drive has somewhere left to go */ let R=null;
   if(fum){ if(room>=10&&end<97){ if(u<FBC.miss)R={k:"down",at:end,wrong:true}; else if(fbcCollege()&&u<FBC.miss+FBC.close)R={k:"fum",at:end,wrong:false} } }
   else if(room>=20){ if(u<FBC.late)R={k:"down",at:mid(),wrong:false}; else if(fbcCollege()&&u<FBC.late+FBC.called)R={k:"fum",at:mid(),wrong:true} }
   if(!R&&fbSlOn())R=fbcSline(cp,start,res); if(R)R.eye=w<(R.wrong?FBC.sure:FBC.wild); return R }

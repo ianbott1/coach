@@ -941,7 +941,7 @@ const HL_SPORT=(function(){
     let end=nx&&nx.los!=null&&nx.kind!=="conv"?nx.los:k==="TD"?100:(d.stall!=null?d.stall:d.lost!=null?d.lost:start); end=Math.max(1,Math.min(99,end));
     const fail=k==="PUNT"||k==="FG"||k==="MISS"||k==="DOWNS", r=mulberry32(((d.n||1)*104729+start*131+(d.home?7:13))>>>0);
     let plays=[], left=null, forced=false, conv=false;
-    const cv=d.cv&&d.cv[0]>=start&&d.cv[0]<=Math.max(start,end)+6&&d.cv[0]+d.cv[1]<100?d.cv:null;
+    if(d.rk&&d.cv&&k!=="TD"&&d.stall==null&&d.lost==null&&!(nx&&nx.los!=null))end=Math.min(99,d.cv[0]+18); const cv=d.cv&&d.cv[0]>=start&&(d.rk||d.cv[0]<=Math.max(start,end)+6&&d.cv[0]+d.cv[1]<100)?d.cv:null;
     const A0=cv?pfStretch(r,start,cv[0],true,cv[1],pfOf(d,0)):null;
     if(A0&&cv[0]+A0.left<100){ const A=A0, tg4=A.left, g4=d.rk?Math.min(15,99-cv[0]):Math.min(99-cv[0],Math.max(tg4,Math.min(90,cv[0]+Math.max(2,cv[1]))-cv[0])), bs=cv[0]+g4;
       const p4=d.rk?fbRkPl(g4,tg4,cv[0]):Object.assign(fitPlay(r,4,tg4,g4),{down:4,togo:tg4,from:cv[0],fd:true,fourth:true}); if(p4.g<=0)p4.t="run";
