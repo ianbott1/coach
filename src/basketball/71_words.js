@@ -42,7 +42,7 @@ const BBK={
 /* what he does with the dribble before it, when he has made his man move. The 3D dribble does it (m3Drib), so it is only said of a trip where it was seen */
 const BBMV={c:"crosses over %d",l:"goes between the legs",b:"goes behind the back",h:"freezes %d with a hesitation",i:"goes in and out on %d",s:"spins off %d"};
 /* how it was lost. s: the official's sign, a: his call; f: the play by play; e: the banner. How often each: the order and the rough shares of the pros' and the colleges' play by play (travelling and
-   illegal contact are far the commonest of the dead ones after a pass thrown away); there is no whistle here for eight seconds, ten seconds or over and back, which the picture could not show */
+   illegal contact are far the commonest of the dead ones after a pass thrown away); there is no whistle here for eight or ten seconds, which the picture could not show */
 const BBTO={
   pass:{f:["throws it away","throws the pass out of bounds","and %m are not on the same page, and it sails out of bounds"],e:"Bad pass, out of bounds"},
   lost:{f:["loses the handle, and it goes out of bounds","fumbles it out of bounds"],e:"Lost out of bounds"},
@@ -50,6 +50,7 @@ const BBTO={
   line:{f:["steps on the sideline"],e:"Stepped out of bounds",s:"arrow",a:"Out of bounds"},
   key3:{f:["is in the lane too long: three seconds"],e:"Three seconds in the lane",s:"three",a:"Three seconds"},
   back5:{f:["backs in for five seconds, and that is a violation"],e:"Five seconds",s:"five",a:"Five seconds"},
+  over:{f:["steps back over halfway: over and back","is pushed back across the line: over and back"],e:"Over and back",s:"arrow",a:"Over and back"},
   dd:{f:["picks it up and dribbles again: double dribble"],e:"Double dribble",s:"dd",a:"Double dribble"},
   palm:{f:["is called for a carry"],e:"Carrying the ball",s:"palm",a:"Carrying"} };
 const BBOF={ /* offensive fouls */
