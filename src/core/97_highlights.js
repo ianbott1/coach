@@ -589,7 +589,7 @@ function hlBug(x,W,H,o){
     [0,1].forEach(s=>{ const at=OD[0]===s?0:1, X0=l+(at?cw[0]+cw[1]+6:0), w=cw[at*2]; for(let i=0;i<3;i++){ x.fillStyle=i<(F.to?F.to[s]:3)?"#F4C95D":"rgba(255,255,255,.2)"; x.fillRect(X0+w/2+(i-1)*fs*0.5-fs*0.19+1.5,t+h-fs*0.24,fs*0.38,Math.max(1.5,fs*0.11)) }
       if(F.pos===s){ x.fillStyle="#F4C95D"; x.beginPath(); x.ellipse(X0+w/2+1.5,t+fs*0.2,fs*0.24,fs*0.12,0,0,Math.PI*2); x.fill() } }) }
   if(o.clock){ x.fillStyle="rgba(255,226,92,.95)"; x.fillText(o.clock,cx+clk/2,t+h/2+1) }
-  if(bk&&bk.pp){ const K=CK[bk.pp.s?1:0]; x.fillStyle=K?K.fill:"#C22A2A"; x.fillRect(cx+clk,t,KW,h); x.fillStyle=K&&hlLum(K.fill)>0.5?"#12141A":"#fff"; x.fillText("PP"+(bk.pp.t?" "+bk.pp.t:""),cx+clk+KW/2,t+h/2+1) }
+  if(bk&&bk.pp){ const K=CK[bk.pp.s?1:0]; x.fillStyle=K?K.fill:"#C22A2A"; x.fillRect(cx+clk,t,KW,h); x.fillStyle=K&&hlLum(K.fill)>0.5?"#12141A":"#fff"; x.fillText((bk.pp.n>1?"5v3":"PP")+(bk.pp.t?" "+bk.pp.t:""),cx+clk+KW/2,t+h/2+1) }
   if(bk&&bk.max){ const u5=bk.sc!=null&&bk.sc<=5; x.fillStyle=u5?"#C22A2A":"rgba(255,255,255,.1)"; x.fillRect(cx+clk,t+3,KW-4,h-6); if(bk.sc!=null){ x.fillStyle=u5?"#fff":"#FF9A3D"; x.fillText(String(bk.sc),cx+clk+(KW-4)/2,t+h/2+1) } }
   if(B){ let bx=cx+clk+fs*1.05; const s=fs*0.36, my=t+h/2; /* the bases, the outs, the count, as every baseball telecast has them */
     [[s*1.25,s*0.55],[0,-s*0.75],[-s*1.25,s*0.55]].forEach(([dx,dy],i)=>{ x.beginPath(); x.moveTo(bx+dx,my+dy-s); x.lineTo(bx+dx+s,my+dy); x.lineTo(bx+dx,my+dy+s); x.lineTo(bx+dx-s,my+dy); x.closePath(); x.fillStyle=B.on[i]?"#F4C95D":"rgba(255,255,255,.2)"; x.fill() });

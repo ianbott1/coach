@@ -124,7 +124,7 @@ const HK_FOLD43={sht:"sht",one:"sht",pnt:"sht",dfl:"sht",pas:"pas",hnd:"pas",vis
      Anticipation, Post play, Recovery, Composure, Consistency, Communication, Stamina) */
   blo:"rfx",lat:"rfx",bfy:"rfx",scr:"rfx",gag:"rfx",brk:"rfx",sho:"rfx",ang:"gpo",ant:"gpo",pst:"gpo",rcv:"gpo",cmp:"gpo",con:"gpo",com:"gpo",gst:"gpo"};
 /* 60.95: of a side's penalties, how many are a double minor or a major with a power play (the NHL: about 1 in 45 and 1 in 90, approximate) */
-const HKX={dm:0.022,maj:0.011,co:0.42}; function hkXV(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=60.95 }
+const HKX={dm:0.022,maj:0.011,co:0.42,two:0.06,twoSh:1.1,twoG:1.45}; function hkXV(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=60.95 }
 function hkV12(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=12 }
 /* R a roster, H the set of hurt slots, dep the user's ice time ({f,d,g}: ride/bal/roll) or null */
 function hkShapeOf(R,H,dep){ const T={}; HK_SHK.forEach(k=>T[k]=0); const G=[{rfx:0,gpo:0},{rfx:0,gpo:0}];
@@ -473,6 +473,9 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
       const g=shoot("home",ppH,HK.ppSh*(1+e*HK.finishEdge)*(kH+finG("home",true))+st.S.away.form,true,kH); if(ENGINE_V>=27)ppH=taken; gH+=g; Lh.ppg+=g; Lh.pp++; La.pim+=pL }
     if(rng.r()<HK.pens/SEGS*span/5){ const pL=penL("home"); ppA=shotsIn(rng,HK.ppShots*pL/2); ev.push(penEv("home",pL,minute()));
       const g=shoot("away",ppA,HK.ppSh*(1-e*HK.finishEdge)*(kA+finG("away",true))+st.S.home.form,true,kA); if(ENGINE_V>=27)ppA=taken; gA+=g; La.ppg+=g; La.pp++; Lh.pim+=pL }
+    /* and another man from the same side a minute later, with the first still in the box: five on three until he is out (30 December 2026; about one game in four has one). The extra shots are the two-man advantage's, and better ones */
+    if(hkXV()&&span>=5)["away","home"].forEach(sd=>{ const Q=ev.filter(x=>x.k==="pen"&&x.side===sd); if(Q.length!==1||Q[0].mn||Math.floor(Q[0].m)+1>=t0+5||rng.r()>=HKX.two)return; const o=other(sd), H=o==="home", Lo=H?Lh:La, Ls=H?La:Lh, n=shotsIn(rng,HK.ppShots*HKX.twoSh);
+      ev.push({m:Math.floor(Q[0].m)+1,side:sd,k:"pen",u:(Q[0].u+31+rng.int(30))%100,two:1}); const g=shoot(o,n,HK.ppSh*HKX.twoG*(H?1+e*HK.finishEdge:1-e*HK.finishEdge)*(H?kH+finG("home",true):kA+finG("away",true))+st.S[sd].form,true,H?kH:kA); if(H){ ppH+=taken; gH+=g } else { ppA+=taken; gA+=g } Lo.ppg+=g; Lo.pp++; Ls.pim+=2 });
     /* two men off together after a scrum, two minutes each: four on four, and nobody has a power play (30 December 2026). Never beside another penalty */
     if(hkXV()&&span>=5&&rng.r()<HKX.co/SEGS&&!ev.some(x=>x.k==="pen")&&!(st.penCarry||[]).length){ const m=t0+1+rng.int(2); ["home","away"].forEach((sd,i)=>ev.push({m,side:sd,k:"pen",u:rng.int(100),co:i+1})); Lh.pim+=2; La.pim+=2 }
     Lh.sog+=sH+ppH; La.sog+=sA+ppA;

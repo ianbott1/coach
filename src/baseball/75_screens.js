@@ -26,10 +26,10 @@ function bsEventText(g,e){
   const tm=e.side==="home"?g.home:g.away, opp=e.side==="home"?g.away:g.home, u=e.u||0;
   const who=e.nm||bsBatter(tm,e.slot!==undefined?e.slot:u%9,u)||"their hitter";   // round 56: the engine names him
   if(e.k==="hr")return {team:tm,tag:e.n===4?"SLAM":"HR",text:`${who}: ${HR_WORD[Math.min(3,(e.n||1)-1)]} ${pickOf(HR_HOW,u>>2)}, ${hrFeet(e)} feet`};
-  if(e.k==="rbi"){ if(e.hit<0)return {team:tm,tag:"RUN",text:e.hit===-3?`${who} takes first on catcher's interference with the bases loaded: a run scores`:e.hit===-2?`${who} is hit by a pitch with the bases loaded: a run scores`:`${who} draws a bases-loaded walk: a run scores`};
+  if(e.k==="rbi"){ if(e.hit<0)return {team:tm,tag:"RUN",text:e.hit===-4?`${who} squeezes one home: the bunt is down and ${e.r1||"the man on third"} slides in`:e.hit===-3?`${who} takes first on catcher's interference with the bases loaded: a run scores`:e.hit===-2?`${who} is hit by a pitch with the bases loaded: a run scores`:`${who} draws a bases-loaded walk: a run scores`};
     return {team:tm,tag:"RUN",text:e.hit?`${who} ${e.n>1?`drives in ${["","one","two","three"][e.n]||e.n} with`:"brings one home with"} a ${HIT_WORD[e.hit]}`:e.gb?`${who} grounds out, and a run scores`:`${who} lifts a sacrifice fly: a run scores`} }
   if(e.k==="kk")return {team:tm,tag:"",text:pickOf(KK_LINE,u)(e.on>=3?"the bases loaded":"two on")};
-  if(e.k==="dp")return {team:tm,tag:"",text:pickOf(DP_LINE,u)};
+  if(e.k==="dp")return {team:tm,tag:"",text:e.tp?"turn a TRIPLE PLAY: third, second, first, three out on one ground ball":pickOf(DP_LINE,u)};
   if(e.k==="sb")return {team:tm,tag:"SB",text:`${who} steals ${e.to===3?"third":"second"}`};
   if(e.k==="cs")return {team:tm,tag:"CS",text:`${who} is thrown out stealing${e.to===3?" third":""}`};
   if(e.k==="po")return {team:tm,tag:"OUT",text:`${who} picks ${e.r1||"the runner"} off first`};

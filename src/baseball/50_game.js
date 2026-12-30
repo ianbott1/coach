@@ -595,13 +595,16 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     let ef=0; if(o==="out"&&bsErrV()&&rng.r()<BSE.p*Math.exp(-BSE.hands*(fldDev[fs]||0))){ o="e1"; const u=rng.r(); ef=BSE.who.find(x=>u<=x[1])[0]; st.errs=st.errs||{home:0,away:0}; st.errs[fs]++; H.errs=(H.errs||0)+1 }
     /* engine 60.95 (30 December 2026, the realism audit): what else can happen to a man at the plate. The bat catches the catcher's mitt and he is given first; strike three gets away with first base open and he beats it
        out; he lays one down to move the men up; and on a ground ball the force is at second, so it is the batter who is on */
-    let x9=null; if(bsErrV()&&!ibb){ if(o==="out"&&rng.r()<BSX.ci){ o="hbp"; x9="ci" } else if(o==="k"&&(!b[0]||H.outs===2)&&rng.r()<BSX.d3)x9="d3"
+    let tp9=0, x9=null; if(bsErrV()&&!ibb){ if(o==="out"&&rng.r()<BSX.ci){ o="hbp"; x9="ci" } else if(o==="k"&&(!b[0]||H.outs===2)&&rng.r()<BSX.d3)x9="d3"
       else if(o==="out"&&H.outs===0&&!b[2]&&(b[0]||b[1])&&inn()>=7&&Math.abs(lead(bat))<=1&&(rateOf(bat,nm)||0)<=(luMean[bat]||0)&&rng.r()<BSX.sh)x9="sh"
+      /* the squeeze: a man on third, late and close, and a bat that will not drive him in. He goes with the pitch and the bunt only has to be down */
+      else if(o==="out"&&H.outs<2&&b[2]&&!(b[0]&&b[1])&&inn()>=7&&Math.abs(lead(bat))<=1&&(rateOf(bat,nm)||0)<=(luMean[bat]||0)&&rng.r()<BSX.sq)x9="sq"
       else if(o==="out"&&b[0]&&!(b[1]&&b[2])&&rng.r()<BSX.fc)x9="fc" }
     st.unearned=!!H.errs&&out0+H.errs>=3;
     // the strikeout that strands a rally: once a half-inning (round 56: four times in one inning, Muse)
     if(x9==="d3"){ L.k++; let n=0; if(b[0]){ if(b[1]){ if(b[2])n=1; b[2]=1 } b[1]=1 } b[0]=1; onFirst[bat]=nm; const r1=n?pre[2]:null; if(n)score(n); H.ev.push({k:"d3",side:bat,n:n,r1:r1,u:rng.int(100),inn:inn(),slot:slot,nm:nm}) }
     else if(x9==="sh"){ H.outs++; if(b[1]){ b[2]=1; b[1]=0 } if(b[0]){ b[1]=1; b[0]=0 } H.ev.push({k:"sh",side:bat,u:rng.int(100),inn:inn(),slot:slot,nm:nm}) }
+    else if(x9==="sq"){ H.outs++; b[2]=0; if(b[1]){ b[2]=1; b[1]=0 } if(b[0]){ b[1]=1; b[0]=0 } score(1); H.ev.push({k:"rbi",side:bat,n:1,hit:-4,r1:pre[2],u:rng.int(100),inn:inn(),slot:slot,nm:nm}) }
     else if(o==="k"){ H.outs++; L.k++; if(b[0]+b[1]+b[2]>=2&&rng.r()<0.6){ const u=rng.int(100); if(!H.kkSaid){ H.kkSaid=true; H.ev.push({k:"kk",side:fs,u:u,inn:inn(),on:b[0]+b[1]+b[2]}) } } }   // the same draws as before
     else if(o==="bb"||o==="hbp"){ L.bb++; if(b[0]){ if(b[1]){ if(b[2]){ score(1); H.ev.push({k:"rbi",side:bat,n:1,hit:x9==="ci"?-3:o==="hbp"?-2:-1,u:(st.h*7+st.a*13+slot*3)%100,inn:inn(),slot:slot,nm:nm}) } b[2]=1 } b[1]=1 } b[0]=1; onFirst[bat]=nm }
     else if(o==="s1"){ L.h++; H.hits++; let n=b[2]; b[2]=0; if(b[1]){ if(rng.r()<adv44(BS.adv2,bat,H.bn[1]))n++; else b[2]=1 } b[1]=0; if(b[0]){ if(!b[2]&&rng.r()<adv44(0.3,bat,H.bn[0]))b[2]=1; else b[1]=1 } b[0]=1; onFirst[bat]=nm;
@@ -613,20 +616,20 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     else if(o==="e1"){ let n=0; if(b[2]&&(b[0]&&b[1]||rng.r()<BSE.home+0.3*(H.outs===2?1:0))){ n=1; b[2]=0 } if(b[1]&&!b[2]){ b[2]=1; b[1]=0 } if(b[0]&&!b[1]){ b[1]=1; b[0]=0 } b[0]=1; onFirst[bat]=nm; const r1=n?pre[2]:null; if(n)score(n);
       H.ev.push({k:"err",side:bat,n:n,ef:ef,r1:r1,u:rng.int(100),inn:inn(),slot:slot,nm:nm}) }
     else{ // an out in play
-      if(b[0]&&H.outs<2&&rng.r()<dp44(fs)){ H.outs+=2; b[0]=0; if(H.outs<3&&b[2]&&rng.r()<0.4){ score(1); b[2]=0 } H.ev.push({k:"dp",side:fs,u:rng.int(100),inn:inn()}) ; if(x9==="fc")x9=null }
+      if(b[0]&&H.outs<2&&rng.r()<dp44(fs)){ if(bsErrV()&&H.outs===0&&b[1]&&rng.r()<BSX.tp)tp9=1; /* three on one ground ball: about one a week in the whole league */ H.outs+=2+tp9; b[0]=0; if(tp9)b[1]=0; if(H.outs<3&&b[2]&&rng.r()<0.4){ score(1); b[2]=0 } H.ev.push(Object.assign({k:"dp",side:fs,u:rng.int(100),inn:inn()},tp9?{tp:1}:null)) ; if(x9==="fc")x9=null }
       else if(b[2]&&H.outs<2&&rng.r()<BS.sf){ if(x9==="fc")x9=null; H.outs++; b[2]=0; score(1); H.ev.push({k:"rbi",side:bat,n:1,hit:0,u:rng.int(100),inn:inn(),slot:slot,nm:nm}) }
       else if(x9==="fc"){ H.outs++; if(b[1]){ b[2]=1; b[1]=0 } onFirst[bat]=nm }
       else{ H.outs++; if(H.outs<3&&b[1]&&!b[2]&&rng.r()<0.3){ b[2]=1; b[1]=0 } } }
     if(H.outs>=3)L.lob+=b[0]+b[1]+b[2];
     // round 70, for the highlights only (no draws, nothing the game reads): who was on, who pitched, the game's last out
     const dp=H.ev.slice(ev0).some(e=>e.k==="dp"), q=[2,1,0].filter(i=>preB[i]).map(i=>pre[i]);
-    if(dp){ const j=q.lastIndexOf(pre[0]); if(preB[0]&&j>=0)q.splice(j,1) }
+    if(dp){ const j=q.lastIndexOf(pre[0]); if(preB[0]&&j>=0)q.splice(j,1); if(tp9){ const j2=q.lastIndexOf(pre[1]); if(j2>=0)q.splice(j2,1) } }
     if(o==="bb"||o==="hbp"||o==="s1"||o==="s2"||o==="s3"||o==="e1"||x9==="d3")q.push(nm); if(x9==="fc"){ const j=q.lastIndexOf(pre[0]); if(j>=0)q.splice(j,1); q.push(nm) }
     const occ=[2,1,0].filter(i=>b[i]); while(q.length>occ.length)q.shift(); H.bn=[null,null,null]; occ.forEach((i,k)=>{ H.bn[i]=q[k]||null });
     const Xf=st.S[fs], pn=Xf.v26?(Xf.cur?Xf.cur.n:Xf.sp.n):Xf.closer?"closer":Xf.pen?(bsV6()?relief(fs).n:"bullpen"):Xf.sp.n;
     H.ev.slice(ev0).forEach(e=>{ if(e.k!=="ph"){ e.r=[preB[0]?pre[0]:null,preB[1]?pre[1]:null,preB[2]?pre[2]:null]; e.p=pn } });
     bsCount(st,bat,fs,nm,o,run0,pre,preB,H.outs-out0,pn,H.ev.slice(ev0),inn()+bat);
-    if(x9){ const Fr=bsBoxSide(st,fs).resp, bx=bsBoxSide(st,bat).bat[nm]; if(x9==="d3"&&Fr)Fr[nm]=pn; if(x9==="fc"&&Fr){ Fr[nm]=Fr[pre[0]]||pn; delete Fr[pre[0]] } if(x9==="sh"&&bx)bx.ab-- }
+    if(x9){ const Fr=bsBoxSide(st,fs).resp, bx=bsBoxSide(st,bat).bat[nm]; if(x9==="d3"&&Fr)Fr[nm]=pn; if(x9==="fc"&&Fr){ Fr[nm]=Fr[pre[0]]||pn; delete Fr[pre[0]] } if((x9==="sh"||x9==="sq")&&bx)bx.ab-- }
     H.n++;
     if(Xf.v26){ const np=ibb?0:bsPitchSeq({o:o},strHash("bs|"+st.seg+"|"+st.k26+"|"+(nm||""))).length, Pp=bsBoxSide(st,fs).pit[pn];   // the full match's own pitches
       (Xf.cur||Xf.sp).np+=np; if(Pp){ Pp.np=(Pp.np||0)+np; Pp.bf=(Pp.bf||0)+1 } Xf.bfAll++; if(Xf.cur){ Xf.cur.bf++; Xf.cur.outs+=H.outs-out0 } }
@@ -635,7 +638,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     if(D&&D.pl){ const E=H.ev.slice(ev0), ph=E.find(e=>e.k==="ph");
       D.pl.push({t:"pa",s:bat==="home"?0:1,nm:nm,slot:slot,o:o,dp:dp,sf:E.some(e=>e.k==="rbi"&&e.hit===0),out0:out0,outs:H.outs,
         pre:[preB[0]?pre[0]:null,preB[1]?pre[1]:null,preB[2]?pre[2]:null],post:[b[0]?H.bn[0]:null,b[1]?H.bn[1]:null,b[2]?H.bn[2]:null],
-        runs:(bat==="home"?st.h:st.a)-run0,p:pn,ph:ph?ph.was:null,h:st.h,a:st.a,ibb:ibb?1:undefined,ef:ef||undefined,x9:x9||undefined}) }
+        runs:(bat==="home"?st.h:st.a)-run0,p:pn,ph:ph?ph.was:null,h:st.h,a:st.a,ibb:ibb?1:undefined,ef:ef||undefined,x9:x9||undefined,tp:tp9||undefined}) }
     if(H.outs>out0&&st.seg>=SEGS-1)st.lastOut={k:"end",side:fs,bat:bat,nm:nm,slot:slot,how:o==="k"?"k":dp?"dp":(slot+st.seg)%2?"fly":"gb",r:[preB[0]?pre[0]:null,preB[1]?pre[1]:null,preB[2]?pre[2]:null],p:pn,outs:out0,u:(slot*37+st.seg*11)%100,inn:inn()};
   };
   const steal=(side)=>{ const ok=rng.r()<bsStealP(onFirst[side],catcherOf(other(side)),atOf(side,onFirst[side]),atOf(other(side),catcherOf(other(side))),atOf(other(side),pitN(other(side)))); const b=H.b; b[0]=0; if(ok){ b[1]=1; H.bn[1]=H.bn[0] } H.bn[0]=null; if(!ok){ H.outs++; st.lastOut=null } H.ev.push({k:ok?"sb":"cs",side:side,u:rng.int(100),inn:inn(),nm:onFirst[side]});
@@ -972,7 +975,7 @@ function bsCountLoose(st,bat,fs,nm,pn,earned,half){ const B=bsBoxSide(st,bat), F
    the fewer. The majors make about half an error a side a game. ef: where he plays (2 first, 3 second, 4 short, 5 third) */
 const BSE={p:0.0275,hands:0.045,who:[[4,0.36],[5,0.66],[3,0.88],[2,1]],home:0.35,s1:0.95};
 /* 60.95: a chance for each. The majors, a side a game: catcher's interference about 0.02, a balk 0.03, a man on first after a third strike 0.03, a sacrifice bunt 0.1; the force at second is about three in ten of the outs with a man on first */
-const BSX={ci:0.0011,d3:0.0045,sh:0.4,fc:0.3,bk:0.0021};
+const BSX={ci:0.0011,d3:0.0045,sh:0.4,sq:0.07,tp:0.035,fc:0.3,bk:0.0021};
 function bsErrV(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=60.95 }
 /* the rates, a chance with men on (engine 59.5): the majors' about 0.35 wild pitches, 0.05 passed balls and 0.07 pickoffs a side a game */
 const BSL={wp:0.0196,pb:0.0034,home:0.62,po:0.0095,s3:0.11,hit:0.985,burn:0.16,fast:0.27,avg:0.25};

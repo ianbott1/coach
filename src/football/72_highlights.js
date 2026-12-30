@@ -136,11 +136,13 @@ const HL_SPORT=(function(){
     /* the ball: [down the field, across, its height in metres]; after it is missed it falls, bounces and lies there */
     const gy=5, fall=(h,vy,t)=>{ let y=h, v=vy, q=t; for(let n=0;n<4;n++){ const T=(v+Math.sqrt(v*v+4*4.9*Math.max(0,y-0.12)))/9.8; if(q<=T)return y+v*q-4.9*q*q; q-=T; y=0.12; v=Math.abs(v-9.8*T)*0.42; if(v<0.8)return 0.12 } return 0.12 };
     const apex=tf<0.9?gy*tf*tf/4:4.9*tf*tf/4*0.92;
-    let BT=null; const ballAt=t=>{ const q=drop(tT); if(BT&&t>tT){ const b=BT, s=t-b.t, a=[q[0]+0.5,q[1]+0.2,h0]; if(s<=0){ const k=ck((t-tT)/(b.t-tT),0,1); return [0,1,2].map(i=>hlLerp(a[i],b.p[i],k)) } const e=(1-Math.exp(-s*1.1))/1.1; return [b.p[0]+(H("bx")*3.4-1.2)*e,ck(b.p[1]+(H("by")<0.5?-1:1)*(0.8+1.8*H("bz"))*e,0,FB_W),fall(b.p[2],1.6+3*H("bv"),s)] } if(t<=tC){ const k=ck((t-tT)/tf,0,1); return [hlLerp(q[0]+0.5,B1[0],k),hlLerp(q[1]+0.2,B1[1],k),hlLerp(h0,h1,k)+4*apex*k*(1-k)] }
+    /* one pick in four or so comes off somebody's hands: it is on him, goes up in the air off his fingers, and the other man is under it (30 December 2026) */
+    const TP=z.how==="int"&&!none&&H("tip")<0.26&&tf>0.75?(()=>{ const t=tC-0.6, p=offAt(j,t), hd9=hyp(B1[0]-p[0],B1[1]-p[1]); return hd9<7&&t-tT>0.3?{t,p:[p[0]+(B1[0]-p[0])*0.12,p[1]+(B1[1]-p[1])*0.12,2.05]}:null })():null;
+    let BT=null; const ballAt=t=>{ const q=drop(tT); if(TP&&t>tT&&t<=tC){ if(t<=TP.t){ const k=(t-tT)/(TP.t-tT), a=[q[0]+0.5,q[1]+0.2,h0], f1=TP.t-tT; return [0,1,2].map(i=>hlLerp(a[i],TP.p[i],k)+(i===2?4.9*f1*f1*0.92*k*(1-k):0)) } const k=(t-TP.t)/(tC-TP.t); return [hlLerp(TP.p[0],B1[0],k),hlLerp(TP.p[1],B1[1],k),hlLerp(TP.p[2],h1,k)+4*1.15*k*(1-k)] } if(BT&&t>tT){ const b=BT, s=t-b.t, a=[q[0]+0.5,q[1]+0.2,h0]; if(s<=0){ const k=ck((t-tT)/(b.t-tT),0,1); return [0,1,2].map(i=>hlLerp(a[i],b.p[i],k)) } const e=(1-Math.exp(-s*1.1))/1.1; return [b.p[0]+(H("bx")*3.4-1.2)*e,ck(b.p[1]+(H("by")<0.5?-1:1)*(0.8+1.8*H("bz"))*e,0,FB_W),fall(b.p[2],1.6+3*H("bv"),s)] } if(t<=tC){ const k=ck((t-tT)/tf,0,1); return [hlLerp(q[0]+0.5,B1[0],k),hlLerp(q[1]+0.2,B1[1],k),hlLerp(h0,h1,k)+4*apex*k*(1-k)] }
       if(z.how==="catch"){ const p=offAt(j,t), w=1-hlEase(ck((t-tC-0.06)/0.34,0,1)); return [p[0]+(B1[0]-C[0])*w,p[1]+(B1[1]-C[1])*w,h1] } const s=t-tC, f=[(B1[0]-q[0])/tf,(B1[1]-q[1])/tf], fl=hyp(f[0],f[1])||1, sl=(v,d)=>v*(1-Math.exp(-s*d))/d; if(z.how==="off")return [B1[0]+sl(f[0]*0.8,1.7),ck(B1[1]+sl(f[1]*0.8,1.7),-1,FB_W+1),fall(h1,(h1-h0)/tf-4*apex/tf,s)];
       if(z.how==="pbu"){ const sx=cs[0]*-1, sy=cs[1]*-1; return [B1[0]+sl(sx*3.2+f[0]/fl*1.6,1.3),ck(B1[1]+sl(sy*3.2+f[1]/fl*1.6,1.3),0,FB_W),fall(h1,1.2+1.8*H("pp"),s)] }
       return [B1[0]+sl(V[0]*0.45+f[0]/fl*0.8,1.6),B1[1]+sl(V[1]*0.45+sd*0.8,1.6),fall(h1,0.9*H("pp"),s)] };
-    const R9={ff:con&&con.ff?1:0,pa:con&&FB_CON[con.n].pa&&O[1][0]<-3&&tT>1.15?1:0,con:con&&con.n,A,tT,tC,tf,air,C,V,gap,none,hk,j,how:z.how,bat:b=>{ BT=b },offAt,defAt,ballAt,aim,adv,VD,rat:[ac,fbRt3(c,1,j||2)("spd"),fbRt3(c,0,hk)("mcv")]}; return R9 }
+    const R9={ff:con&&con.ff?1:0,pa:con&&FB_CON[con.n].pa&&O[1][0]<-3&&tT>1.15?1:0,con:con&&con.n,A,tT,tC,tf,air,C,V,gap,none,hk,j,how:z.how,bat:b=>{ BT=b },offAt,defAt,ballAt,tp:TP?TP.t:0,aim,adv,VD,rat:[ac,fbRt3(c,1,j||2)("spd"),fbRt3(c,0,hk)("mcv")]}; return R9 }
   /* ---- the trench in the 3D view (22 December 2026) ----
      The flat view holds the two lines 2.3 yards apart so its dots can be told from each other, so in 3D nobody ever touched the man he was
      blocking. Here every rusher has his blocker, they meet a body's width apart and stay locked till one of them wins: on a pass the blocker
@@ -271,7 +273,7 @@ const HL_SPORT=(function(){
       const e=(need-d)*(i===own?1:0.5), ux=d>0.05?dx/d:1, uy=d>0.05?dy/d:0; if(i!==own){ m0[i][0]-=ux*e; m0[i][1]-=uy*e/FB_W } m1[j][0]+=ux*e; m1[j][1]+=uy*e/FB_W }));
     /* eased in and out, so nobody hops as he meets a man or leaves him. T: seconds of the play */ const Q=fbApart.st, dt=Q&&Q.c===c&&Q.rk===hlRk()?T-Q.T:-1; if(dt>=0&&dt<0.5){ const lim=3.2*dt, go=(m,o)=>m.forEach((v,i)=>{ const dx=v[0]-o[i][0], dy=(v[1]-o[i][1])*FB_W, d=Math.hypot(dx,dy); if(d>lim)m[i]=[o[i][0]+dx*lim/d,o[i][1]+dy*lim/d/FB_W] }); go(m0,Q.m0); go(m1,Q.m1) }
     fbApart.st={c,T,rk:hlRk(),m0,m1}; off.forEach((a,i)=>{ off[i]=[a[0]+m0[i][0],a[1]+m0[i][1]] }); def.forEach((b,j)=>{ def[j]=[b[0]+m1[j][0],b[1]+m1[j][1]] }) }
-  function fbHint3(R,t,b){ if(t>=R.tT)m3Hint({ps:[t-(R.tB||R.tC),R.tf,b&&b[2]!=null?b[2]:R.aim[2],R.how==="catch"?0:R.how==="int"?2:R.how==="pbu"?1:3,R.aim[2],R.one?1:0]}) }
+  function fbHint3(R,t,b){ if(t>=R.tT)m3Hint({ps:[t-(R.tp&&t<R.tp+0.16?R.tp:R.tB||R.tC),R.tf,b&&b[2]!=null?b[2]:R.aim[2],R.how==="catch"?0:R.how==="int"?2:R.how==="pbu"?1:3,R.aim[2],R.one?1:0]}) }
   /* round 67: field goals (made and missed) and interceptions too, so a clip isn't always a touchdown (Ian) */
   // round 72: the header names the drive a clip shows (it named the drive before it until the clip was over)
   /* 60.95: a kick or a turnover brought all the way back is a possession with no plays in it (57_returns.js). What scored is on the clip before it, or, for a kickoff, is the clip; then the try, and the kick after */
@@ -1595,7 +1597,7 @@ const HL_SPORT=(function(){
          Only a real outcome clip means every play of the drive has been seen. */
       if(held&&cur.kind==="drive"){ if(cur._shownI!=null)cur.plays.slice(0,cur._shownI).forEach(pl=>{ if(pl._r)tally(cur.tm,pl._r,cur.opp) }) }
       else if(held){ const tm=held.home?L.g.home:L.g.away, opp=held.home?L.g.away:L.g.home, R=Array.isArray(held._pb)?held._pb:Array.isArray(held.pn)?held.pn:(dc(held).c||{}).rec;
-        (R||[]).forEach(e=>{ if(cur.xp||e[0]!==5&&e[0]!==6)tally(tm,e,opp) }) } }
+        (R||[]).forEach(e=>{ if(cur.xp||e[0]!==5&&e[0]!==6&&e[0]!==7)tally /* nor the interception: its card came up four seconds before the ball was thrown (30 December 2026) */(tm,e,opp) }) } }
     else { (typeof liveShown==="function"?liveShown():L.drives).forEach(d=>{ const v=dc(d); if(v.c)one(v.c,v.c.plays.length); tdAdd(v.td) });
     /* the same hole on the engines before 44, and the same fix: on the outcome clip the drive's own plays, without
        tdAdd, which is the scoring play the clip is showing */

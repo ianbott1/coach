@@ -23,7 +23,7 @@ const HL_SPORT=(function(){
      power play's shots evenly through the stretch and the penalty at its own minute, so the window runs from whichever
      comes first, the call or the first power-play shot, for two minutes or to the last power-play shot. The man called
      sits it out (the commentary's man, hkSkater): he takes the sixth's place, which stays empty. */
-  function hkPPWin(x,e){ const pk=e.side, pp=pk==="home"?"away":"home", ms=[];
+  function hkPPWin(x,e){ if(e.two)return [e.m,e.m+2]; const pk=e.side, pp=pk==="home"?"away":"home", ms=[];
     (x.sv||[]).forEach(q=>{ if(q.pp&&q.side===pk)ms.push(q.m) }); (x.ev||[]).forEach(q=>{ if(q.k==="goal"&&q.pp&&q.side===pp)ms.push(q.m) });
     const s=Math.min(e.m,...(ms.length?ms:[e.m])), L=e.mn||2, z=Math.max(s+L,...(ms.length?ms.map(m=>m+1):[s+L])); return [s,z] }
   /* round 107: the places left empty by how many men a side is missing: one (a penalty) the sixth; two (overtime's
@@ -33,10 +33,15 @@ const HL_SPORT=(function(){
   // round 135: a game that went to a shootout too (its overtime stretch carries the shootout, d.so: its five minutes were
   // drawn five a side; hk-ot's seed 7)
   const hkOT=d=>!!(d&&typeof SEGS!=="undefined"&&d.seg>=SEGS&&(typeof ENGINE_V==="undefined"||ENGINE_V>=21));
+  /* how many of them are in the box: two at once is five on three (engine 60.95) */
+  function hkShortN(L,side,m){ let n=0; for(const x of (L.drives||[]))for(const e of (x.ev||[])){ if(e.k!=="pen"||e.side!==side)continue; const w=hkPPWin(x,e); if(m>=w[0]&&m<w[1])n++ } return Math.min(2,n) }
+  /* and the second of them has the other empty place */
+  function hkPen2(L,side,m){ if(hkShortN(L,side,m)<2)return null; for(const x of (L.drives||[]))for(const e of (x.ev||[]))if(e.two&&e.side===side&&m>=e.m&&m<e.m+2)return e; return null }
+  function hkSit2(L,tm,side,m,z){ const e=hkPen2(L,side,m), j=e&&z&&z.idx?z.idx.indexOf(hkOffender(tm,e)):-1; if(j<1||j===2||j===5)return z; const sw=q=>{ q=q.slice(); [q[j],q[2]]=[q[2],q[j]]; return q }; return Object.assign({},z,{an:sw(z.an),idx:sw(z.idx)}) }
   function hkShort(L,side,m){ for(const x of (L.drives||[]))for(const e of (x.ev||[])){ if(e.k!=="pen"||e.side!==side)continue; const w=hkPPWin(x,e); if(m>=w[0]&&m<w[1])return e } return null }
   /* the rest of a telecast's score bug: shots on goal as the screen has shown them, and the power play counting down from the call */
   function hpBugOf(d,f){ const key=live.g.home+"|"+d.seg+"|"+Math.floor(f*150), c=hpBugOf.c; if(c&&c.key===key)return c.v; const L=live, i=L.drives.indexOf(d), o=hpTally(L,i<0?undefined:i,d,f).o, now=hkT0(d)+f*hkSpan(d), P=hpPlan(L,d), sh=P.shortAt(0,f)-P.shortAt(1,f); let pp=null;
-    if(sh){ const s=sh>0?0:1, e=hkShort(L,s?"away":"home",Math.floor(now+1e-6)), x=e&&L.drives.find(q=>(q.ev||[]).indexOf(e)>=0); if(e){ const mx=60*(e.mn||2), r=x?mx-Math.floor((now-hkPPWin(x,e)[0]+0.06)*60):0; pp={s:1-s,t:r>0?hkMS(Math.min(mx,r)):""} } }
+    if(sh){ const s=sh>0?0:1, e=hkShort(L,s?"away":"home",Math.floor(now+1e-6)), x=e&&L.drives.find(q=>(q.ev||[]).indexOf(e)>=0); if(e){ const mx=60*(e.mn||2), r=x?mx-Math.floor((now-hkPPWin(x,e)[0]+0.06)*60):0; pp={s:1-s,t:r>0?hkMS(Math.min(mx,r)):"",n:Math.abs(sh)} } }
     const v={lab:[0,1].map(s=>"SOG "+o[s].sog),max:0,pp}; hpBugOf.c={key,v}; return v }
   const hkMS=t=>Math.floor(t/60)+":"+String(t%60).padStart(2,"0");
   function hkOffender(team,e){ const n=hkSkater(team,e.u||0), R=(SEA.roster&&SEA.roster[team])||[]; return R.findIndex(p=>p&&p.n===n) }
@@ -126,7 +131,7 @@ const HL_SPORT=(function(){
       W=K[0].map(([a,y],i,Z)=>{ const z=i===Z.length-1?0.6:1, y1=y+(q()-0.5)*0.1*z; return [Math.min(0.97,a+(a>0.92?0:(q()-0.5)*0.04*z)),Math.max(0.05,Math.min(0.95,up?y1:1-y1))] }); own=K[1]; tip=K[2]; plan=K[3] }
     // round 104: a side short a man (a penalty in the last two minutes) has no sixth skater on the ice
     const penA=e.so?null:hkShort(L,attSide,e.m||0), penD=e.so?null:hkShort(L,attSide==="home"?"away":"home",e.m||0), ot=hkOT(d);
-    const nA=ot?(penA?2:penD?1:2):penA?1:0, nD=ot?(penD?2:penA?1:2):(penD||e.pp)?1:0, shortA=nA>0, OA=hpOut(nA);
+    const nA=ot?(penA?2:penD?1:2):penA?hkShortN(L,attSide,e.m||0):0, nD=ot?(penD?2:penA?1:2):penD?hkShortN(L,attSide==="home"?"away":"home",e.m||0):e.pp?1:0, shortA=nA>0, OA=hpOut(nA);
     let sIdx=UNIT[unit]||3; const sWas=sIdx; if(OA.has(sIdx))sIdx=sIdx===5?4:1;
     const rec=W.map((w,i)=>{ if(i>=W.length-1-own||plan==="so")return sIdx;   // a shoot-out: one man carries it all the way
  let b=3,bd=9; for(let k=1;k<6;k++){ if(k===sIdx||OA.has(k))continue; const p=ATT[k], dd=Math.hypot(p[0]-w[0],p[1]-w[1]); if(dd<bd){bd=dd;b=k} } return b });
@@ -163,7 +168,7 @@ const HL_SPORT=(function(){
       const k=own!==shot?own:grp.find(x=>x!==shot); if(k!=null)SL[k]=ai }
     const Ro=(SEA.roster&&SEA.roster[opp])||[], HO=hurtOf(opp), atO=(i,l)=>pickAt(Ro,HO,i,l), oF=shift(opp,"f",13), oD=shift(opp,"d",19);
     const DL=[slots(defSide)[0],atO(3,oD),atO(4,oD),atO(0,oF),atO(1,oF),atO(2,oF)];
-    if(penD){ const o=hkOffender(opp,penD), j=DL.indexOf(o); if(j>0&&j!==5){ [DL[j],DL[5]]=[DL[5],DL[j]] } }
+    if(penD){ const o=hkOffender(opp,penD), j=DL.indexOf(o); if(j>0&&j!==5){ [DL[j],DL[5]]=[DL[5],DL[j]] } const e2=nD>1&&!ot?hkPen2(L,attSide==="home"?"away":"home",e.m||0):null, j2=e2?DL.indexOf(hkOffender(opp,e2)):-1; if(j2>0&&j2!==5&&j2!==2){ [DL[j2],DL[2]]=[DL[2],DL[j2]] } }
     const an=hlNamed(tm,SL), dn=hlNamed(opp,DL), kits=hlKits(g.home,g.away);
     const sk=V44&&!e.so&&!e.en?hkShotKind({goal:kind==="goal",T,W,own,tip,look:lookK,code:kind==="goal"?null:HK_SAVE44[hkSaveCode(Ro[DL[0]],shooter,u,g)][0],p:R0[si],pp:!!e.pp,key:(e.m||0)+"|"+u+"|"+shooter+"|"+g.home}):null;
     let said=""; if(V44&&kind==="save"&&!e.so){ said=hkSaveText44(Ro[DL[0]],shooter,u,g); text=hkStopSay(sk,HK_SAVE44[hkSaveCode(Ro[DL[0]],shooter,u,g)][0],surnameIn(shooter,g),Ro[DL[0]]?surnameIn(Ro[DL[0]].n,g):"the goalie",W,(e.m||0)+"|"+u+"|"+shooter+"|"+g.home) }
@@ -350,13 +355,13 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
     const N={}; ["home","away"].forEach(sd=>{ N[sd]={to:dl(sd,"to"),fe:dl(sd,"fe"),cy:dl(sd,"cy"),icing:pois(HP_RATE.icing),off:pois(HP_RATE.off),hit:pois(HP_RATE.hit)}; if(HP34()){ N[sd].blk=pois(HP_RATE.blk); N[sd].wide=pois(HP_RATE.wide) } });
     // the penalties: this stretch's at their minutes; a side is short for two minutes (one from the stretch before can run on)
     const pens=(d.ev||[]).filter(e=>e.k==="pen"&&e.co!==2).map(e=>{ const w=hkPPWin(d,e); return {side:e.side==="home"?0:1,f:Math.max(0.02,(w[0]-t0)/SP-0.012),e:e} });   // called just before the window opens
-    const minAt=f=>Math.floor(t0+f*SP+1e-6), penAt=(s,f)=>hkShort(L,s?"away":"home",minAt(f)), OT=hkOT(d), shortAt=(s,f)=>OT?(penAt(s,f)?2:penAt(1-s,f)?1:2):penAt(s,f)?1:0;
+    const minAt=f=>Math.floor(t0+f*SP+1e-6), penAt=(s,f)=>hkShort(L,s?"away":"home",minAt(f)), OT=hkOT(d), shortAt=(s,f)=>OT?(penAt(s,f)?2:penAt(1-s,f)?1:2):hkShortN(L,s?"away":"home",minAt(f));
     const pullAt=s=>{ const e=(d.ev||[]).find(q=>q.k==="pull"&&q.side===(s?"away":"home")); return e?Math.max(0,(e.m-t0)/SP):2 };   // the goalie comes out for an extra man
     // the shifts: a line change every 45 seconds of play, the first unit its deployment share (the clips' rule)
     const shiftLines=(sd,k)=>{ const team=sd==="home"?g.home:g.away, dep=typeof deployOf==="function"?deployOf(SEA,team):{}, b=grp=>{ const q=dep[grp]||"bal"; return typeof DEPLOY!=="undefined"&&DEPLOY[grp]&&DEPLOY[grp].opts[q]?DEPLOY[grp].opts[q].b:0.3 };
       const h=strHash(team+"|"+d.seg+"|"+k); if(hkDeep(SEA.roster&&SEA.roster[team]))return {fL:hkLineAt(team,"f",((h%100)+0.5)/100), dL:hkLineAt(team,"d",(((h>>>8)%100)+0.5)/100)};   // engine 28: four lines, three pairs on their ice
       return {fL:((h%100)+0.5)/100<(1-b("f"))?0:1, dL:(((h>>>8)%100)+0.5)/100<(1-b("d"))?0:1} };
-    const sixAt=(s,f)=>{ const sd=s?"away":"home", k=Math.floor(f*SP*60/45), q=shiftLines(sd,k), pe=penAt(s,f); return hpSix(L,d,sd,q.fL,q.dL,pe?hkOffender(sd==="home"?g.home:g.away,pe):null) };
+    const sixAt=(s,f)=>{ const sd=s?"away":"home", k=Math.floor(f*SP*60/45), q=shiftLines(sd,k), pe=penAt(s,f); const z6=hpSix(L,d,sd,q.fL,q.dL,pe?hkOffender(sd==="home"?g.home:g.away,pe):null); return pe&&!OT?hkSit2(L,sd==="home"?g.home:g.away,sd,minAt(f),z6):z6 };
     // the anchors: each shot's move at its clip's minute (on the clip's own men), each penalty at its minute
     const anchors=[]; EP.clips.forEach(c=>{ const s=c.home?0:1, w0=c.W[0]; anchors.push({f:c.f,side:s,end:"clip",c:c,ea:w0[0],ey:w0[1],slot:c.rec[0]}) });
     pens.forEach(p=>{ let text=""; try{ text=hkEventText(g,p.e).text; if(p.e.co){ const e2=(d.ev||[]).find(e=>e.co===2); if(e2)text=`${hkSkater(p.side?g.away:g.home,p.e.u||0)} and ${hkSkater(p.side?g.home:g.away,e2.u||0)} go off together, two minutes each for ${hkPenWhy(p.e)}: four on four` } }catch(er){} anchors.push({f:Math.max(0.02,Math.min(0.97,p.f)),side:1-p.side,end:"pen",pen:p.side,e:p.e,text:text}) });
@@ -456,7 +461,7 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
     /* the men on the ice for a chance are its own (the goal's names, the shift), and the play about it drew its lines by the clock: at a save six men became six others where they stood (26 December 2026, from a film: Boston's
        60 was 18 in the next picture). So the play that leads to a chance, back to the last faceoff or 40 seconds, has the chance's men, and so has what follows till the next faceoff or 15 seconds; a change comes at a
        whistle, or on the fly between two plays that have the time for it (hpChanges) */
-    if(HP34()&&!hpPlan.old){ const sit=(z,sd,f)=>{ /* the commentary can give a chance to the man in the box: he is out there for it, and not for the play before it */ const e=penAt(sd,f), j=e?z.idx.indexOf(hkOffender(sd?g.away:g.home,e)):-1; if(j<1||j===5)return z; const sw=q=>{ q=q.slice(); [q[j],q[5]]=[q[5],q[j]]; return q }; return {an:sw(z.an),idx:sw(z.idx),clip:1} }, ix=(sd,an)=>{ const t=sd?g.away:g.home, all=hlNamed(t,(SEA.roster&&SEA.roster[t]||[]).map((_,i)=>i)); return an.map(q=>q?all.findIndex(z=>z&&z[0]===q[0]&&z[1]===q[1]):-1) }, put=(m,c)=>{ if(m.short!==c.short&&m.side===c.side||m.side!==c.side&&m.short!==c.oShort)return false; const own=m.side===c.side; m.six=sit(own?c.six:c.oSix,m.side,m.f0); m.oSix=sit(own?c.oSix:c.six,1-m.side,m.f0); return true };
+    if(HP34()&&!hpPlan.old){ const sit=(z,sd,f)=>{ /* the commentary can give a chance to the man in the box: he is out there for it, and not for the play before it */ const e=penAt(sd,f), j=e?z.idx.indexOf(hkOffender(sd?g.away:g.home,e)):-1; if(j<1||j===5)return z; const sw=q=>{ q=q.slice(); [q[j],q[5]]=[q[5],q[j]]; return q }; return {an:sw(z.an),idx:sw(z.idx),clip:1} }, ix=(sd,an)=>{ const t=sd?g.away:g.home, all=hlNamed(t,(SEA.roster&&SEA.roster[t]||[]).map((_,i)=>i)); return an.map(q=>q?all.findIndex(z=>z&&z[0]===q[0]&&z[1]===q[1]):-1) }, put=(m,c)=>{ if(m.short!==c.short&&m.side===c.side||m.side!==c.side&&m.short!==c.oShort)return false; const own=m.side===c.side; const s2=(z,sd)=>OT?z:hkSit2(L,sd?g.away:g.home,sd?"away":"home",minAt(m.f0),z); m.six=s2(sit(own?c.six:c.oSix,m.side,m.f0),m.side); m.oSix=s2(sit(own?c.oSix:c.six,1-m.side,m.f0),1-m.side); return true };
       moves.forEach(c=>{ if(c.end!=="clip"||!c.six.an||!c.oSix.an||c.m.c.so)return; c.six={an:c.six.an,idx:ix(c.side,c.six.an),clip:1}; c.oSix={an:c.oSix.an,idx:ix(1-c.side,c.oSix.an),clip:1} });
       moves.forEach((c,j)=>{ if(c.end!=="clip"||!c.six.idx||!c.oSix.idx)return; for(let i=j+1;i<moves.length;i++){ const m=moves[i]; if(m.T[0].k==="faceoff"||m.end==="clip"||m.f0>c.f1+15/(SP*60)||!put(m,c))break } });
       moves.forEach((c,j)=>{ if(c.end!=="clip"||!c.six.idx||!c.oSix.idx)return; for(let i=j-1;i>=0;i--){ const m=moves[i]; if(moves[i+1].T[0].k==="faceoff"||m.end==="clip"||m.f1<c.f0-40/(SP*60)||!put(m,c))break } }) }
@@ -692,7 +697,7 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
        stays until his time is up. The engine's own penalty, offender and clock */
     let FT=null, fst=-1, FA=null; const di0=(l,x)=>(l.drives||[]).indexOf(x);
     if(M3.rec&&rt){ const min=Math.floor(hkT0(d)+f*hkSpan(d)+1e-6), pv=P.moves[P.moves.indexOf(mv)-1], box=[], add=(si,e,now)=>{ const tm=si?g.away:g.home, j=hkOffender(tm,e); if(j<0)return; let why=""; try{ why=(/ for ([a-z' -]+)/i.exec(hkEventText(g,e).text)||[])[1]||"" }catch(er){} box[si]=[shirtNo(tm,j),SEA.roster[tm][j].n,why,now?1:0] };
-      [0,1].forEach(si=>{ const e=hkShort(L,si?"away":"home",min); if(e)add(si,e) });
+      [0,1].forEach(si=>{ const e=hkShort(L,si?"away":"home",min); if(e)add(si,e); if(e&&hkShortN(L,si?"away":"home",min)>1){ const e2=(d.ev||[]).find(q=>q.two&&q.side===(si?"away":"home")), b1=box[si]; if(e2&&e2!==e){ add(si,e2); const b2=box[si]; box[si]=b1; if(b2&&b2[0]!==b1[0])b1[5]=[b2[0],b2[1]] } } });
       const FM=L._ft||{}, FN=P.fight&&P.moves[P.fight.i]===mv&&k===0&&f<T[0].f?P.fight:null, fs=FN?m3Stop("ft|"+FN.i,HKF.ms):-1; Object.keys(FM).forEach(q=>{ const F=FM[q], a=F?(+q+F.f)*5:0, t=(d.seg+f)*5; if(F&&(F===FN?fs<0&&d._m3s&&d._m3s["ft|"+F.i]||fs>=HKF.box:t>a&&t<a+5))[0,1].forEach(si=>{ if(!box[si])box[si]=[F.A[si].no,SEA.roster[F.A[si].tm][F.A[si].j].n,"fighting",F===FN?1:0,"Five"] }) });
       const jp=k===0&&T[0].k==="faceoff"&&pv&&pv.end==="pen"&&f<T[0].f?pv:null; if(jp){ add(jp.m.pen,jp.m.e,1); if(jp.m.e&&jp.m.e.co){ const e2=(d.ev||[]).find(e=>e.co===2); if(e2)add(1-jp.m.pen,e2,1) } }
       const st=jp?m3Stop("pen|"+P.moves.indexOf(mv),4200+HKSG+(typeof m3RxPick==="function"&&m3RxPick("hp|"+d.seg+"|"+P.moves.indexOf(mv),2)===0?900:0)):-1; if(box[0]||box[1])m3Hint({box});
