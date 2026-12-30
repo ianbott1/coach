@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Coach: who is playing</title>
+<style>
+:root{color-scheme:light;--bg:#f5f5f3;--card:#fff;--ink:#191919;--dim:#666;--line:#e4e4e0;--new:#257de0;--back:#f47230}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#101010;--card:#191919;--ink:#efefef;--dim:#9c9c9c;--line:#303030;--new:#338ced;--back:#e76624}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:28px 16px 48px}
+h1{font-size:22px;margin:0 0 2px}h2{font-size:16px;margin:0 0 12px}p{margin:0}.dim{color:var(--dim);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-top:14px}
+.range{display:flex;gap:6px;margin-top:18px;flex-wrap:wrap}
+button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 13px;min-height:44px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+:focus-visible{outline:2px solid var(--new);outline-offset:2px}
+.hero b{display:block;font-size:56px;line-height:1.1;font-weight:650}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.tiles b{display:block;font-size:24px;line-height:1.2}.tiles span{color:var(--dim);font-size:13px;display:block}
+.key{display:flex;gap:16px;font-size:14px;margin-bottom:8px}.key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+#plot{position:relative}#plot svg{display:block;width:100%;height:200px;overflow:visible}#plot text{fill:var(--dim);font-size:12px}
+.tip{position:absolute;top:-6px;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;white-space:nowrap;box-shadow:0 4px 14px #0002}
+.tip b{font-size:15px}.tip i{display:inline-block;width:12px;height:3px;vertical-align:middle;margin-right:6px}
+.wide{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:9px 8px;text-align:right;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+th{font-weight:500;color:var(--dim);font-size:13px;border-top:0;vertical-align:bottom}th:first-child,td:first-child{text-align:left;padding-left:0}
+.bar{height:6px;border-radius:0 4px 4px 0;background:var(--new);margin-top:4px;min-width:2px}
+summary{cursor:pointer;color:var(--dim);font-size:14px;margin-top:12px;padding:6px 0}
+input{font:inherit;width:100%;padding:11px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit;margin:12px 0}
+@media (max-width:520px){main{padding-top:18px}.card{padding:14px}th,td{padding:8px 3px}table{font-size:14px}th{font-size:11px;line-height:1.25}#games td:first-child{max-width:88px}}
+</style></head><body><main>
+<h1>Who is playing Coach</h1>
+<p class="dim" id="sub">&nbsp;</p>
+<form class="card" id="lock" hidden><h2>This page is private</h2><p class="dim">Open it with your private link, or paste the key from the end of that link.</p>
+<input id="key" type="password" autocomplete="current-password" aria-label="Key"><button>Open</button> <span class="dim" id="lockmsg" role="status"></span></form>
+<p class="card" id="err" role="alert" hidden></p>
+<div id="all" hidden>
+  <div class="range" role="group" aria-label="Dates"><button data-d="7">7 days</button><button data-d="30">30 days</button><button data-d="90">90 days</button><button data-d="0">All time</button></div>
+  <div class="card hero"><span id="heroLab"></span><b id="hero"></b><p class="dim" id="heroNote"></p><div class="tiles" id="tiles"></div></div>
+  <div class="card"><h2>People playing each day</h2><div class="key"><span><i style="background:var(--new)"></i>First time</span><span><i style="background:var(--back)"></i>Came back</span></div>
+    <div id="plot"></div><details><summary>Show as a table</summary><table id="days"></table></details></div>
+  <div class="card"><h2>Game by game</h2><div class="wide"><table id="games"></table></div></div>
+  <div class="card dim"><p>A person here is one browser with a random number. Someone who plays on a phone and a laptop counts twice, and someone who clears their browser counts again. Browsers that block counting are missed. Days are Central time.</p></div>
+</div>
+</main><script>
+const $=id=>document.getElementById(id), GAME={cfb:"College Football",nfl:"Pro Football",ncaab:"College Basketball",nba:"Pro Basketball",nhl:"Pro Hockey",epl:"Soccer",mlb:"Pro Baseball"};
+const mk=(t,x,p)=>{ const n=document.createElement(t); if(x!=null)n.textContent=x; if(p)p.appendChild(n); return n };
+const num=n=>(+n||0).toLocaleString("en-US"), ppl=n=>num(n)+(+n===1?" person":" people");
+const at=d=>new Date(d+"T12:00:00Z"), say=(d,o)=>at(d).toLocaleDateString("en-US",{timeZone:"UTC",...(o||{month:"short",day:"numeric"})});
+let days=30, last=null;
+function lock(m){ $("all").hidden=true; $("lock").hidden=false; $("lockmsg").textContent=m||"" }
+async function enter(k){ try{ const r=await fetch("/in",{method:"POST",body:k}); if(r.ok){ $("lock").hidden=true; return load() } lock(r.status===429?"Too many tries. Wait a minute.":"That key does not open it.") }catch(e){ lock("Could not reach the counter.") } }
+async function load(){ $("all").style.opacity=.5; $("err").hidden=true;
+  try{ const r=await fetch("/data?days="+days); if(r.status===403)return lock(); if(!r.ok)throw 0; last=await r.json(); $("all").hidden=false; draw(last) }
+  catch(e){ $("err").hidden=false; $("err").textContent="The numbers did not load. Reload the page to try again." } finally{ $("all").style.opacity="" } }
+function draw(D){ const A=D.all, when=days?"in the last "+days+" days":"so far";
+  document.querySelectorAll("[data-d]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.d===days));
+  $("sub").textContent=D.first?"Counting since "+say(D.first,{month:"long",day:"numeric",year:"numeric"}):"Nobody has been counted yet. Numbers appear here once the counting version is published.";
+  $("heroLab").textContent="People who played "+when; $("hero").textContent=num(A.played);
+  $("heroNote").textContent=ppl(A.opened)+" opened a game"; const T=$("tiles"); T.textContent="";
+  [[A.career,"had a career"],[A.season,"finished a season"],[A.back,"played on more than one day"]].forEach(([n,l])=>{ const d=mk("div",null,T); mk("b",num(n),d); mk("span",l,d) });
+  plot(D); const G=$("games"); G.textContent=""; const h=mk("tr",null,G); ["","Opened","Played","In a career","Season done","The Moment"].forEach(x=>mk("th",x,h));
+  const rows=Object.keys(GAME).map(k=>({k,...(D.games.find(g=>g.game===k)||{})})).sort((a,b)=>(b.played||0)-(a.played||0)), top=Math.max(1,...rows.map(r=>r.played||0));
+  rows.forEach(r=>{ const t=mk("tr",null,G), c=mk("td",GAME[r.k],t); if(r.played){ const b=mk("div",null,c); b.className="bar"; b.style.width=100*r.played/top+"%" } ["opened","played","career","season","moment"].forEach(k=>mk("td",num(r[k]),t)) }) }
+function span(D){ const o=[], m=new Map(D.byday.map(x=>[x.day,x])); for(let t=at(D.since);t<=at(D.today);t=new Date(+t+864e5)){ const d=t.toISOString().slice(0,10), x=m.get(d); o.push({day:d,n:x?x.fresh:0,b:x?x.back:0}) } return o }
+function plot(D){ const P=$("plot"), L=span(D), W=P.clientWidth||600, H=200, l=34, top=8, base=H-24, max=Math.max(4,...L.map(x=>x.n+x.b));
+  const raw=max/4, pw=10**Math.floor(Math.log10(raw)), step=Math.max(1,[1,2,5,10].map(k=>k*pw).find(k=>k>=raw)), hi=Math.ceil(max/step)*step, y=v=>base-(base-top)*v/hi, w=(W-l)/L.length, bw=Math.max(1,Math.min(24,w>4?w-2:w*.8));
+  P.textContent=""; const NS="http://www.w3.org/2000/svg", s=document.createElementNS(NS,"svg"), el=(t,a,x)=>{ const n=document.createElementNS(NS,t); for(const k in a)n.setAttribute(k,a[k]); if(x!=null)n.textContent=x; s.appendChild(n); return n };
+  s.setAttribute("viewBox",`0 0 ${W} ${H}`); s.setAttribute("role","img"); s.setAttribute("aria-label","People playing each day; the table below has every number"); P.appendChild(s);
+  for(let v=0;v<=hi;v+=step){ el("line",{x1:l,x2:W,y1:y(v),y2:y(v),stroke:"var(--line)"}); el("text",{x:l-8,y:y(v)+4,"text-anchor":"end"},num(v)) }
+  const cap=(x,a,b,f,r)=>{ const h=b-a; if(h<=0)return; r=Math.min(r?4:0,h,bw/2); el("path",{d:`M${x} ${b}V${a+r}Q${x} ${a} ${x+r} ${a}H${x+bw-r}Q${x+bw} ${a} ${x+bw} ${a+r}V${b}Z`,fill:f}) };
+  const hov=el("rect",{x:0,y:top,width:w,height:base-top,fill:"var(--ink)",opacity:0}); const every=Math.max(1,Math.ceil(L.length/Math.max(2,Math.floor((W-l)/70))));
+  L.forEach((d,i)=>{ const x=l+i*w+(w-bw)/2, m=y(d.n); cap(x,m,base,"var(--new)",!d.b); if(d.b)cap(x,y(d.n+d.b),m-(d.n&&m-y(d.n+d.b)>3?2:0),"var(--back)",true);
+    if((L.length-1-i)%every===0)el("text",{x:Math.min(W-18,Math.max(l+16,x+bw/2)),y:H-6,"text-anchor":"middle"},say(d.day)) });
+  const tip=mk("div",null,P); tip.className="tip"; tip.hidden=true;
+  P.onpointermove=P.onpointerdown=ev=>{ const px=ev.clientX-P.getBoundingClientRect().left, i=Math.floor((px-l)/w), d=L[i]; if(!d)return P.onpointerleave(); hov.setAttribute("x",l+i*w); hov.setAttribute("opacity",.07);
+    tip.textContent=""; mk("div",say(d.day,{weekday:"short",month:"short",day:"numeric"}),tip); [[d.n,"first time","--new"],[d.b,"came back","--back"]].forEach(([n,t,c])=>{ const r=mk("div",null,tip); mk("i",null,r).style.background=`var(${c})`; mk("b",num(n),r); r.append(" "+t) });
+    tip.hidden=false; tip.style.left=Math.min(W-tip.offsetWidth,Math.max(0,l+i*w+w/2-tip.offsetWidth/2))+"px" };
+  P.onpointerleave=()=>{ tip.hidden=true; hov.setAttribute("opacity",0) };
+  const T=$("days"); T.textContent=""; const h=mk("tr",null,T); ["Day","First time","Came back"].forEach(x=>mk("th",x,h)); L.slice().reverse().forEach(d=>{ const r=mk("tr",null,T); mk("td",say(d.day,{weekday:"short",month:"short",day:"numeric"}),r); mk("td",num(d.n),r); mk("td",num(d.b),r) }) }
+document.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{ days=+b.dataset.d; load() });
+$("lock").onsubmit=e=>{ e.preventDefault(); enter($("key").value.trim()) };
+let rz; addEventListener("resize",()=>{ clearTimeout(rz); rz=setTimeout(()=>last&&!$("all").hidden&&plot(last),120) });
+const K=location.hash.slice(1); if(K){ history.replaceState(null,"","/"); enter(K) }else load();
+</script></body></html>

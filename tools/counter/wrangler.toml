@@ -1,0 +1,15 @@
+name = "coach-counts"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+rules = [{ type = "Text", globs = ["**/*.html"], fallthrough = true }]
+[observability]
+enabled = false
+[[d1_databases]]
+binding = "DB"
+database_name = "coach-counts"
+database_id = "10a8a7a5-8d52-4ec8-802a-f198d3704093"
+[[ratelimits]]
+name = "LIMIT"
+namespace_id = "7301"
+simple = { limit = 300, period = 60 }
