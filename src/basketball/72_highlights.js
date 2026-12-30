@@ -710,6 +710,8 @@ const HL_SPORT=(function(){
       if(!bits.length)return; out.push({k:d.seg+"|b"+j,m:clockAt(d.seg,(q2.at+q2.w)/plan.tot),team:tm,text:(q2.trans?"On the break: ":"")+bits.join("; "),big:q2.acts.some(a=>a.t==="make"&&a.three)?"three":null}) }); return out });
     // the crowd, once a basket: your side's three, or a basket that takes the lead
     { const L0=pbDraw._sc; pbDraw._sc={d:d,h:hs,a:as};
+      if(M3.rec&&typeof M3X!=="undefined"&&L0&&L0.d===d&&(hs!==L0.h||as!==L0.a)){ const T9=HLK.now/1000, u9=hs-L0.h>as-L0.a?0:1, n9=u9?as-L0.a:hs-L0.h, dk9=M3.evs.some(e=>e.dk===true&&T9-e.t<1.6), late=d.seg>=(BB.quarters?6:6)&&Math.abs(hs-as)<=6; const h9=(strHash("bj|"+d.seg+"|"+pi+"|"+hs+"|"+as)>>>0)%100; if(dk9||late||n9>=3&&h9<45){ pbDraw._bjc=(dk9||late)&&h9%5<2?{k:"bjc|"+d.seg+"|"+pi,T:T9,s:u9,d}:null; M3X.bj={s:u9,T:T9,k:dk9?4:n9>=3?3:2,d:dk9?3:late?2.8:2.1} } }
+      /* and now and then the picture goes to them */ { const B9=pbDraw._bjc, T9=typeof HLK!=="undefined"?HLK.now/1000:0; if(B9&&M3.rec&&!M3.q&&B9.d===d&&T9-B9.T>0.5&&typeof m3Stop==="function"){ if(B9.on==null&&T9-B9.T>1.6)pbDraw._bjc=null; else { const st=m3Stop(B9.k,2300); if(st>=0){ if(B9.on==null){ B9.on=1; if(M3X.bj){ M3X.bj.T=T9-0.35; M3X.bj.d=3.2 } } m3Hint({cutk:B9.k,bjc:{s:B9.s}}) } else if(B9.on)pbDraw._bjc=null } } }
       if(L0&&L0.d===d&&(hs!==L0.h||as!==L0.a)&&typeof sfx==="function"){ const meH=live.userIsHome, mineUp=meH?hs-L0.h:as-L0.a, my=meH?hs:as, th=meH?as:hs, was=meH?L0.h-L0.a:L0.a-L0.h;
         if(mineUp>=3||(mineUp>0&&my>th&&was<=0)){ if(typeof crMo==="function")crMo("good",hs>L0.h?0:1,"ld|"+hs+"-"+as); else sfx("run") } } }
   }
