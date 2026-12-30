@@ -9651,3 +9651,14 @@ goldens' hashes are the same as before in all seven. Three faults, all in `97_ph
 - The Moment's rows made again for both. Fail before and after alike: `bb-late-score` (5), `bb-second` (1).
 - `boxscores` in pro basketball misses 3 of 17 (1 before): men at 25 a game 17.5 and most threes by a side 54.3, both a hair past their bands in its two seasons. Over sixteen seasons on each build nothing moved: 15.4 men now, 15.5
   before; most threes 53.5 on both; fewest 21.5 now, 21.4 before. The league sat at those edges already.
+
+**Rivals who remember you, all seven (30 December, `94_rivals.js`; on, words only, moves no result; Ian's order of 30 December).**
+- One to three opposing coaches. The first is the other side of a named rivalry, or the man in your own division you meet most; the rest earn it: they ended your season or you ended theirs, took a starter of yours, beat you heavily or were beaten so. He keeps the
+  record when he changes clubs, fades with the years, and goes when he leaves the league. Two coaches of one name are never taken for each other. A man met once in a neutral-floor bracket is not a rival unless he ended your season this year or is next.
+- He speaks on the card before you meet and after it, in one of four voices, never beside a player's own line about that match, and not twice in three weeks in a daily league: 2 to 5 times a season in the test. He has a picture, a style read from his club's own way of playing,
+  a page of what is between you, and a place at the top of Coaches. In the match: the host's line before it, the words under the look at him, the host's line after a third straight win or an end to a run.
+- The season's last page opens with its story: what was asked and what came of it, the call worth most either way over many replays (or the night that turned over), the man, the rival, how it ended. Under 130 words, kept folded in Your seasons. The sentence for the call was read from a
+  built case only: no simmed season in the cloud kept a graded call of its own.
+- Kept in `S.riv` (4 to 7 KB, one for each coach in a shared seat), written at a save, never by a drawing. A career from before this gets its first rival at its next save, and it starts from nothing between them.
+- Found on the way: the head-to-head with a coach was banked after the summer's firings, so a season against a fired man could be filed under his successor. It goes to the man in charge on the day.
+- `test/rivals.js` (a sport at a time; two seasons each): two seasons the same with it on and off, and every quote and every claim in the story held against the test's own list of results.

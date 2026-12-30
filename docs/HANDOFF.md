@@ -44,6 +44,7 @@ Built in the cloud and seen only drawn in software, or not at all. Nothing here 
 - Tests that need the chip: `test/show.js`, `test/fb-dive.js`, `test/three-d-cast.js`.
 - Voices: every line of the desk's and every phrase of the referee's has a recording (29 December). Not recorded in the British caller's voice: the numbers from eleven up that `phrases.js` lists under "all"; whether soccer ever asks for one was not checked. Nobody has listened to the new ones. Not recorded since: two for the host (`hist` in `SHOWL.W`, `97_showdata.js`), for a match with a decision of yours in it.
 - That match in 3D: the desk's words before it, the man to watch, and the last line of his card ("Boston could have had him in December."). The cloud has seen the desk and the card, drawn in software.
+- Rivals (30 December, `94_rivals.js`): the look at a rival coach before a match with the words under him ("Charlotte · 3-1 against Pat Lowe"), and his picture on the pages made from the 3D head. The words and the pages have been read in the cloud; the match itself has not been seen. None of the host's rival lines was recorded; listen to what he says before a match with a rival.
 - Adding voices: To add lines: write them in `97_showdata2.js`, `node tools/session/syncph.js`, `record.py`, `check2.py`, `pack2.py` (Mac only).
 
 - The night of 30 December, gameplay (what it is: docs/REALISM-2026-12-30.md). Every item was seen in stills drawn in software; nobody has seen one move, or at what speed it runs on a graphics chip:

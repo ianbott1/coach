@@ -109,6 +109,7 @@ function whatIfHTML(){
 function bankStory(entry){
   if(!STORY_ON)return;
   const yr=SEA.year;
+  if(S.riv&&S.riv.tale&&S.riv.tale.y===yr)entry.tale={h:S.riv.tale.h,p:S.riv.tale.p};   // the season's story (94_rivals)
   if(S.storyYr&&S.storyYr[yr]&&(S.storyYr[yr].cb||S.storyYr[yr].cl||S.storyYr[yr].cbw||S.storyYr[yr].clw))entry.story=JSON.parse(JSON.stringify(S.storyYr[yr]));
   if(S.storyYr){ Object.keys(S.storyYr).forEach(y=>{ if(+y<=yr)delete S.storyYr[y] }) }
   if(S.whatIf){ Object.keys(S.whatIf).forEach(y=>{ if(+y<yr)delete S.whatIf[y] }) }   // only this season's reel is shown
@@ -116,7 +117,7 @@ function bankStory(entry){
   const my=S.myTeam, seen=new Set(), G=[].concat(...SEA.weeks.map(w=>w.games||[]));
   if(typeof SEA.postPools==="function"){ try{ G.push(...[].concat(...SEA.postPools())) }catch(e){} }
   G.forEach(x=>{ if(!x||seen.has(x)||x.hp===undefined||(x.home!==my&&x.away!==my))return; seen.add(x);
-    const opp=x.home===my?x.away:x.home, c=U.coach&&U.coach[opp]; if(!c||c.interim||!c.n)return;
+    const opp=x.home===my?x.away:x.home, c0=U.coach&&U.coach[opp], n0=S.riv&&S.riv.y===yr&&S.riv.co&&S.riv.co[opp], c=n0?{n:n0}:c0; if(!c||c.interim||!c.n)return;   // the man in charge on the day (94_rivals): the carousel has already run here, and a coach fired this summer had his games put down to the next man
     const R=(S.rivals=S.rivals||{})[c.n]=(S.rivals[c.n]||{w:0,l:0,d:0,teams:{},mine:{}});
     const ms=x.home===my?x.hp:x.ap, os=x.home===my?x.ap:x.hp;
     if(x.winner===my||(x.winner===undefined&&ms>os))R.w++; else if(x.winner===opp||ms<os)R.l++; else R.d++;
@@ -133,12 +134,13 @@ function rivalName(){
 /* the line before a game against a coach you've met before (round 41: a rivalry follows both of you between jobs) */
 function rivalLine(opp){
   if(!STORY_ON)return "";
+  if(typeof rivNext==="function"){ const h=rivNext(opp); if(h)return h }   // one of your rivals: his own box
   const c=U&&U.coach&&U.coach[opp]; if(!c||c.interim||!S.rivals||!S.rivals[c.n])return "";
   const r=S.rivals[c.n], g=r.w+r.l+r.d; if(g<2)return "";
   const elsewhere=Object.keys(r.teams).filter(t=>t!==opp), mineElse=Object.keys(r.mine||{}).filter(t=>t!==S.myTeam);
   const where=elsewhere.length?` (and with ${elsewhere.slice(0,2).map(esc).join(" and ")})`:"";
   const youWhere=mineElse.length?`, some of it at ${mineElse.slice(0,2).map(esc).join(" and ")}`:"";
-  const tag=rivalName()===c.n?`<b class="rivtag">Your rival</b> `:"";
+  const tag=!(S.riv&&S.riv.men)&&rivalName()===c.n?`<b class="rivtag">Your rival</b> `:"";
   return `<div class="series">${tag}${esc(c.n)}, their coach: <b>${r.w}-${LEAGUE.draws?r.d+"-":""}${r.l}${!LEAGUE.draws&&r.d?"-"+r.d:""}</b> against him${youWhere}${where}.</div>`;
 }
 
