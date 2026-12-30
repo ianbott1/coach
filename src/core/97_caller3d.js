@@ -36,9 +36,11 @@ function voxPlay(it){ if(!voxOn()||voxQuick()){ VOX.cur=null; return } if(typeof
    He used to say nothing at all (Ian, 27 December 2026: "I don't think I'm hearing any commentary for soccer", which he had on Very fast) */
 function voxFast(){ return !!(S&&S.watchSpeed&&S.watchSpeed!=="normal"&&S.watchSpeed!=="slow") }
 function voxQuick(){ return voxFast()&&!(typeof m3On==="function"&&m3On()) }
-/* what is drawn, as it is drawn */
+/* what is drawn, as it is drawn. The same thing is written in many ways on the picture (round 184: "drives on Smith and lays it in"), and he knows one way of each: whoever writes a new line says which of his it is */
+const VOX_AS=new Map(); function sayAs(s,was){ if(s&&was&&s!==was){ VOX_AS.delete(s); VOX_AS.set(s,was); if(VOX_AS.size>80)VOX_AS.delete(VOX_AS.keys().next().value) } return s }
+function voxCanon(x){ x=String(x); if(VOX_AS.has(x))return VOX_AS.get(x); let k=""; const l=x.toLowerCase(); VOX_AS.forEach((v,s)=>{ if(s.length>k.length&&l.includes(s.toLowerCase()))k=s }); if(!k)return x; const i=l.indexOf(k.toLowerCase()); return x.slice(0,i)+VOX_AS.get(k)+x.slice(i+k.length) }
 function voxHear(kind,text){ if(!text||!voxOn()||HL.dry)return; if(kind==="T"){ if(VOX.T===text)return; VOX.T=text } else { const k=text+"|"+VOX.T, n=Date.now(); if(VOX.Bn===text&&n-(VOX.Bt||0)<2500||VOX.Bk===k&&(VOX.rpAt||0)>=VOX.Bs&&n-VOX.Bs<30000){ VOX.Bn=text; VOX.Bt=n; return } /* the same words at the same moment of the game: the picture is back from a replay, and he has called it */ VOX.Bn=text; VOX.Bk=k; VOX.Bt=VOX.Bs=n }
-  if(typeof speedMult==="function"&&voxQuick()||typeof document!=="undefined"&&document.hidden||typeof live!=="undefined"&&live&&live.paused)return; if(typeof live!=="undefined"&&live&&live.g)voxReady(live.g); const f=VOX_HEAR[voxSport()]; if(f)try{ f(kind,text) }catch(e){ VOX.err=String(e&&e.stack||e) } }
+  if(typeof speedMult==="function"&&voxQuick()||typeof document!=="undefined"&&document.hidden||typeof live!=="undefined"&&live&&live.paused)return; if(typeof live!=="undefined"&&live&&live.g)voxReady(live.g); const f=VOX_HEAR[voxSport()]; if(f)try{ f(kind,voxCanon(text)) }catch(e){ VOX.err=String(e&&e.stack||e) } }
 /* now and then, not every time: at least so many seconds since he last said this sort of thing */
 function voxNow(k,s,p){ const n=Date.now(), L=VOX.tm=VOX.tm||{}; if(n-(L[k]||0)<s*1000||p!=null&&Math.random()>p)return false; L[k]=n; return true }
 /* the score in the picture: a change of lead, or level, is worth a word once the basket has been called */
