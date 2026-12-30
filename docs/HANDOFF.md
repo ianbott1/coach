@@ -15,7 +15,7 @@ Ian's 91 notes of 27 December and the two tester reports, item by item in `docs/
 Built, tested and OFF until Ian says yes: the new football linemen (60.7) and coach's challenges (60.8, which needs the linemen).
 
 ## Waiting on Ian
-1. What goes on in the round after this one. Built, tested and OFF: the new football linemen (60.7), challenges (60.8, and the sideline catch, 60.9), press conferences, manager ratings, assistants leaving for head jobs the missed tackle's man, penalties in both footballs, the five late-game endings, the EFL Trophy, the NIT, baseball's errors, the college bonus, hockey's dark nights and free agents who age when they move (all 60.95). `ENGINE_NOW=60.95` turns on all of these and nothing else. 61 to 63 (two summer plans and the soccer, football and tactics pieces) stay off. Recommended: 60.95.
+1. What goes on in the round after this one. Built, tested and OFF: the new football linemen (60.7), challenges (60.8, and the sideline catch, 60.9), press conferences, manager ratings, assistants leaving for head jobs the missed tackle's man, penalties in both footballs, the five late-game endings, the EFL Trophy, the NIT, baseball's errors, the college bonus, hockey's dark nights free agents who age when they move, and basketball stars who ask for the last shot (all 60.95). `ENGINE_NOW=60.95` turns on all of these and nothing else. 61 to 63 (two summer plans and the soccer, football and tactics pieces) stay off. Recommended: 60.95.
 2. Not urgent, not asked yet: a post crediting SkillCorner for the movement data; Blender (255 MB) for better models.
 
 Re-recording goldens needs his yes each time. So does any data under a non-commercial licence (OpenBiomechanics, MLSE SPL-Open-Data) and any engine above 60.5.
@@ -51,6 +51,7 @@ Built in the cloud and seen only drawn in software, or not at all. Nothing here 
   - Football: out of bounds and the shove, toe-taps, punts downed and out of bounds, squib kicks, fake kicks, strip sacks, stunts.
   - Hockey: dump-ins and the goalie behind his net, breakaways, the two-pad stack, the poke check (seen only from far off), the lacrosse goal.
   - Basketball: free throws and the hands between them, the double team, boxing out, the dive for a loose ball, a man put on the floor by a dribble.
+  - Basketball stars (`55_stars.js`): the one-legged fadeaway (does the knee read?), the step-back and the walk out for a three from way out (do his feet keep up?), the hand in the air when he wants the ball. The no-look pass a passer is known for was counted, not looked at.
   - Soccer: the short corner, the free kick into the wall. Baseball: the hitter's routine, the sign shaken off, round the horn, the robbed homer and its camera, broken bats, a position player's lobs (60.95).
   - Seen in one still each: the pitchout and the bobbled grounder, the net shoved back on its posts, football's free play, basketball's flop, soccer's dummy. Soccer's players now let a long ball run onto the foot more often and take it on the chest less.
   - Every man's poses now ease into each other (`m3Soft`, `97_match3d.js`; `M3.oldSf=1` is the old way): do arms look late anywhere, a catch, a block, a goalkeeper? Football's crew on kickoffs and punts; the referee and the booked man in soccer.

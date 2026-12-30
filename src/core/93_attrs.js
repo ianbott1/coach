@@ -151,7 +151,7 @@ function attrPlays(){ return typeof ATTRS!=="undefined"&&typeof ATTRS.plays==="f
 /* round 96 (Grokbot's point 4, "explain how the attributes make the rating"): each attribute's weight for his position
    beside it (pips: counts most, more, less), heaviest first in each band, and the line says which count most */
 function attrPips(w,mx){ const n=w>=mx*0.75?3:w>=mx*0.4?2:1; return n }
-function attrGridHTML(p){
+function attrGridHTML(p,team){
   const A=attrOf(p); if(!A)return ""; const g=attrGrp(p), K=attrKeys(g), W=ATTRS.w[g], was=Array.isArray(p.ap)&&p.ap.length===K.length?p.ap:null;
   const mx=Math.max(...K.map(k=>W[k])), byW=K.slice().sort((x,y)=>W[y]-W[x]);
   const pipWord=["","counts less toward his rating","counts more toward his rating","counts most toward his rating"];
@@ -165,7 +165,7 @@ function attrGridHTML(p){
       <div class="attrv"><b style="color:${attrColor(v)}">${v}</b>${d>0?`<span style="color:var(--turf)">&#9650;${d}</span>`:d<0?`<span style="color:var(--flag)">&#9660;${-d}</span>`:""}</div></div>` };
   const rows=ATTR_BANDS.map(([b,l])=>{ const ks=K.map((k,j)=>[k,j]).filter(([k])=>(ATTRS.band[k]||"t")===b).sort((x,y)=>W[y[0]]-W[x[0]]); if(!ks.length)return "";
     return `<div class="attrband">${l}</div>${ks.map(([k,j])=>cell(k,j)).join("")}` }).join("");
-  const role=attrRole(p), nm=k=>esc(ATTRS.name[k]);
+  const role=[attrRole(p),typeof bbSgLine==="function"&&team?bbSgLine(p,team):""].filter(Boolean).join(", ") /* basketball: and the move a star is known by (55_stars.js) */, nm=k=>esc(ATTRS.name[k]);
   return `<div class="grouphead">Attributes${role?` &middot; <span style="text-transform:none;letter-spacing:0">${esc(role)}</span>`:""}</div>
     <div class="attrgrid">${rows}</div>
     ${(()=>{ const t=(attrPlays()?"":"This season began on an older version of the game: these shape how he develops, not yet how he plays. ")+(was?"Arrows: since last summer.":"");

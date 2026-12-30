@@ -22,6 +22,7 @@ const BBK={
   tfade:{m:["backs %d down, turns and hits the fadeaway","makes the turnaround over %d"],n:"a turnaround fadeaway",b:"turnaround, good"},
   shake:{m:["shakes %d one way, turns the other and hits the fadeaway"],n:"a turnaround out of the shoulder fake",b:"shakes free, and good"},
   step2:{m:["steps back from %d and hits it","makes the step-back jumper"],n:"a step-back jumper",b:"step-back, good"},
+  leg1:{m:["leans back off one leg over %d and hits it","makes the one-legged fadeaway"],n:"a one-legged fadeaway",b:"one-legged fadeaway, good"},
   float:{m:["floats one in over the big man","drops in the floater","makes the runner in the lane"],n:"a floater",b:"floater, good"},
   pull:{m:["pulls up and hits it from %f feet","stops on a dime and makes the jumper"],n:"a pull-up jumper",b:"pull-up jumper, good"},
   pop:{m:["pops out off the screen and hits the jumper","makes the pick-and-pop jumper"],n:"a pick-and-pop jumper",b:"pick and pop, good"},
@@ -66,15 +67,15 @@ const BBCF=[["reaching in","hand checking","holding"],["blocking","blocking","bl
 function bbKind(o){ const r=o.r;
   if(o.oop)return "oop"; if(o.tp)return "tip"; if(o.qk&&!o.three)return o.dunk?"putd":"put";
   if(o.three){ if(o.sty==="step")return "step3"; if(o.D>8.25)return "deep3"; if(o.trans)return o.D<6.95?"c3":"brk3"; if(o.y<0.09||o.y>0.91)return "c3"; if(o.mv||!o.asst&&/^(iso0?|pnr)$/.test(o.nm||""))return "pull3"; return o.nm==="pop"?"pop3":o.nm==="pin"?"curl3":"cs3" }
-  if(o.sty==="hook")return "hook"; if(o.sty==="rev")return "rev"; if(o.sty==="euro")return "euro"; if(o.sty==="under")return "under"; if(o.sty==="shake")return "shake"; if(o.sty==="fade")return o.post?"tfade":"fade"; if(o.sty==="step")return "step2";
+  if(o.sty==="hook")return "hook"; if(o.sty==="rev")return "rev"; if(o.sty==="euro")return "euro"; if(o.sty==="under")return "under"; if(o.sty==="shake")return "shake"; if(o.sty==="leg1")return "leg1"; if(o.sty==="fade")return o.post?"tfade":"fade"; if(o.sty==="step")return "step2";
   if(o.dunk)return o.trans?"brk":o.guard<1.5&&r("ps")<0.3?"poster":"dunk"; if(o.sty==="roll")return "roll"; if(o.sty==="float")return "float";
   if(o.D<2.6)return o.trans?"brkl":o.post||o.nm==="roll"&&r("dp")<0.4?"dump":o.glass&&r("gl")<0.4?"glass":/^(iso0?|pnr)$/.test(o.nm||"")&&!o.asst?"drive":"layup";
   if(o.glass)return "bank"; if(o.mv)return "pull"; return o.nm==="pop"?"pop":o.nm==="pin"?"curl":!o.asst&&r("pu")<0.7||/^(iso0?|pnr)$/.test(o.nm||"")?"pull":"jump" }
 /* the pass that made it */
-const BBAS={kick:["%p kicks it out","off the kick-out from %p"],roll:["%p finds the roller","pocket pass from %p"],cut:["%p with the backdoor feed","found on the cut by %p"],swing:["%p with the extra pass","swung round by %p"],post:["%p with the entry pass","fed inside by %p"],pin:["%p finds the shooter"],pop:["%p with the pass back out"],brk:["%p with the pass ahead","%p leading the break"],any:["assist %p","assist %p","%p with the assist","set up by %p","%p finds the open man"]};
+const BBAS={kick:["%p kicks it out","off the kick-out from %p"],roll:["%p finds the roller","pocket pass from %p"],cut:["%p with the backdoor feed","found on the cut by %p"],swing:["%p with the extra pass","swung round by %p"],post:["%p with the entry pass","fed inside by %p"],pin:["%p finds the shooter"],pop:["%p with the pass back out"],nl:["%p with the no-look pass","%p finds him without a look"],brk:["%p with the pass ahead","%p leading the break"],any:["assist %p","assist %p","%p with the assist","set up by %p","%p finds the open man"]};
 const bbFill=(s,o)=>s.replace(/%t/g,o.t||"them").replace(/%w/g,o.w||"him").replace(/%d/g,o.d||"the defender").replace(/%m/g,o.m||"a team-mate").replace(/%p/g,o.p||"").replace(/%f/g,String(o.f||16)), bbOf=(L,x)=>L[Math.min(L.length-1,Math.floor(x*L.length))], bbNo=n=>n.replace(/^(an?|the) /,"");
 /* one shot in words. k its kind, o the names, x two numbers 0 to 1, a: {make, block, and1, asst, nm, trans, mv} */
 const BBAK={2:{c:"puts %d on the floor with a crossover",b:"goes behind the back, and %d goes down",h:"puts %d on the floor with a hesitation"},1:{c:"has %d stumbling with a crossover",b:"loses %d with one behind the back",h:"has %d stumbling with a hesitation"}};
 function bbTell(k,o,x,a){ const K=BBK[k]||BBK.jump, mv=a.mv?bbFill(a.ak&&BBAK[a.ak][a.mv]||BBMV[a.mv],o)+(a.make?" and ":", "):""; if(a.block)return `${o.w} is blocked by ${o.b}`+(k==="layup"||k==="jump"?"":` on ${bbFill(K.n,o)}`);
   if(!a.make)return `${o.w} ${a.mv?mv+"but misses ":"misses "}${bbFill(K.n,o)}`;
-  const P=a.asst?bbFill(bbOf(x[1]<0.62?BBAS.any:BBAS[a.trans?"brk":a.nm]||BBAS.any,(x[1]*7.3)%1),o):""; return `${o.w} ${mv}${bbFill(bbOf(K.m,x[0]),o)}${a.and1?", and is fouled":""}${P?", "+P:""}` }
+  const P=a.asst?bbFill(bbOf(a.nl?BBAS.nl:x[1]<0.62?BBAS.any:BBAS[a.trans?"brk":a.nm]||BBAS.any,(x[1]*7.3)%1),o):""; return `${o.w} ${mv}${bbFill(bbOf(K.m,x[0]),mv&&mv.includes(o.d)?Object.assign({},o,{d:"him"}):o)}${a.and1?", and is fouled":""}${P?", "+P:""}` }

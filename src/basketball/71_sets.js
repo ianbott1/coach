@@ -90,10 +90,10 @@ function bbOffBall(o,T,P,av,D,R){ const m=(a,b)=>Math.hypot((a[0]-b[0])*28.65,(a
    engine's. o: {w, three, rim, seed, dl: how long after its nominal moment the ball really leaves his hand, pst, mid, hdl, fin}. Metres are turned to courts by 28.65 and 15.24 */
 function bbFin(P,o){ if(!P||P.nm==="break"||!P.sp)return P; const R=mulberry32((o.seed^0x2F6E2B1)>>>0), r=R(), sp=P.sp, s=sp[1]<0.5?-1:1, k0=P.k||1, MX=28.65, MY=15.24, dr=P.nm==="iso"||P.nm==="iso0"||P.nm==="pnr", X=0.945; let k=null;
   if(P.nm==="post")k=r<0.35+0.45*o.pst?(o.rim||r<0.3?"hook":"fade"):null; else if(o.three)k=dr&&r<0.1+0.55*o.hdl?"step":null; else if(o.rim)k=o.w<3?(P.nm!=="roll"&&r<0.06+0.36*o.fin?"rev":null):P.nm==="roll"&&r<0.08+0.3*o.pst?"hook":null;
-  else k=r<0.1+0.42*o.mid?"fade":dr&&r>1-0.4*o.hdl?"step":null;
+  else k=r<0.1+0.42*o.mid?"fade":dr&&r>1-0.4*o.hdl?"step":null; if(o.sg){ const q=BBSG[o.sg]; k=q.sty&&/^(step|fade|leg1)$/.test(q.sty)||q.sty==="hook"&&P.nm==="post"?q.sty:q.mv?null:k; P.sg=k===q.sty||q.mv?o.sg:null }
   P.sty=k; P.post=P.nm==="post"; P.dl=o.dl||0; if(!k&&!P.post)return P;
   const D=Math.max(0.3,Math.hypot((sp[0]-X)*MX,(sp[1]-0.5)*MY)), un=[(sp[0]-X)*MX/D,(sp[1]-0.5)*MY/D], ez=x=>{ x=x<0?0:x>1?1:x; return x*x*(3-2*x) }, tC=-3.4*k0, tE=-0.8*k0+P.dl; P.un=un; P.tC=tC; P.tE=tE;
-  const away=v=>{ const t=v-P.dl; let d=0; if(P.post){ const x=Math.max(0,Math.min(2.999,(v-tC)/(tE-tC)*3)), n=Math.floor(x); d+=1.5*(1-(v>=tE?3:n+ez((x-n)*2.1))/3) } if(k==="step")d-=1.3*(t<-0.62?ez((t+1.75)/0.9):1-ez((t+0.62)/0.42)); if(k==="fade")d+=0.6*ez((t+0.16)/0.5); return d };
+  const away=v=>{ const t=v-P.dl; let d=0; if(P.post){ const x=Math.max(0,Math.min(2.999,(v-tC)/(tE-tC)*3)), n=Math.floor(x); d+=1.5*(1-(v>=tE?3:n+ez((x-n)*2.1))/3) } if(k==="step")d-=1.3*(t<-0.62?ez((t+1.75)/0.9):1-ez((t+0.62)/0.42)); if(k==="fade"||k==="leg1")d+=0.6*ez((t+0.16)/0.5); return d };
   const q0=P.pos, A=[0.957,0.5+s*0.05], B=[0.9425,0.5-s*0.058]; if(k==="rev")P.sp=B;
   P.pos=(i,v)=>{ const p=q0(i,v); if(i!==o.w)return p; if(k==="rev"){ const t=v-P.dl; if(t<-1.35)return p; if(t<-0.36){ const e=ez((t+1.35)/0.99); return [p[0]+(A[0]-p[0])*e,p[1]+(A[1]-p[1])*e] } const e=Math.min(1.9,(t+0.36)/0.36); return [A[0]+(B[0]-A[0])*e,A[1]+(B[1]-A[1])*e] }
     const d=away(v); return [Math.min(0.962,p[0]+un[0]*d/MX),Math.max(0.03,Math.min(0.97,p[1]+un[1]*d/MY))] };

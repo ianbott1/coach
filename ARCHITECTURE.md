@@ -9623,3 +9623,14 @@ goldens' hashes are the same as before in all seven. Three faults, all in `97_ph
   without skin or eyebrows. `m3SkinIn` now counts moments the browser was free.
 - The shoulders sat about 3 cm lower than the same man's in a match (`M3PH_UP`). The photo is also kept at 264 across, not 176.
 `test/photo-whole.js` fails all seven games on the build before and MATCHes after. Not seen: a real phone.
+
+**Stars with a move of their own** (30 December 2026; Ian: "A star plays like himself, and late in a close game he can ask for the ball."). Both basketball games, `src/basketball/55_stars.js`.
+- On at 60.5, because no result moves (fast fingerprints the same as the build before in both games). Each side's best starter, and any starter among the league's best thirty, has one of 17 moves, from his attributes against
+  his position's: step-back three, hook, Euro step, one-legged fadeaway (new pose), a three from way out, no-look pass and so on. 45 men in the pro game with 15 moves among them, 374 in college with all 17.
+  He uses it on 42 in 100 of the trips it could end, makes and misses alike, so it does not tell on the shot; slams are the exception. Seven games of four clubs: 155 trips, 78 of 353 makes and 74 of 370 misses.
+- The real possession is chosen to suit the move (`bbSgFit`), and `P.sg` says whether the picture did it; the words and the banner ("the hook shot, his move!") go by that. His own page and the man to watch say what he is known for.
+- Late (last two minutes or overtime, five points or fewer) he may put his hand up: "Stewart wants the ball" in the corner of the picture. 3 to 6 times in seven games.
+- OFF, 60.95: on the last-shot card your star sometimes asks for it, his play names his move, and "Send two at" names theirs. He is 1.08 better when he asked and got it, and a defense that would have switched stays home for him
+  one time in three. Measured at 12,000 endings a line (`tools/measure/bb-lastshot.js`): saying yes when he asks 62.5, 36.5, 22.1 and 9.5 in 100 (level to three down), never saying yes 61.9, 35.7, 23.5 and 9.7. The best starter's
+  share of shots late and close is doubled in weight (`bbNameStretch`); no score moves.
+- `test/bb-stars.js` fails on the build before. Failing before and after alike, in the same words: `bb-release`, `bb-moments`, `bb-facing`, `bb-drib3d`, `bb-jump`, `bb-styles`, `bb-real` (4 now, 5 before).

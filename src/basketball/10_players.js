@@ -333,8 +333,10 @@ function bbNameStretch(d,NM,seed){ if(!NM||!Array.isArray(d.pl))return; const rn
       /* a trip to the line, n tried and m made: whose is it; and of a basket and the foul, whose with that free throw */
       ftw:V?(m,n,one)=>V.f.a.map((v,j)=>(one?w2[j]:v)*Math.pow(V.f.p[j],m)*Math.pow(1-V.f.p[j],n-m)):null,wr:w("reb"),wo:bbV43()?w("orb"):w("reb"),wa:w("ast"),ws:w("stl"),wb:w("blk"),
       wt:M.P.map((x,j)=>on[j]*(0.55*x.R.ast+0.45*x.R.pts)*x.st/(x.la||Math.sqrt(bbLean(x.pl,"ast"))))} });
+  const LT=typeof bblOn==="function"&&bblOn()&&d.seg>=SEGS-1&&typeof d.sh==="number"?(()=>{ const p=q=>q[3]+3*q[5]+2*q[7]; let m=d.sh-d.sa; d.pl.forEach(q=>{ m-=q[0]?-p(q):p(q) }); return d.pl.map((q,i)=>{ const a=Math.abs(m); m+=q[0]?-p(q):p(q); return a<=5&&(d.seg>=SEGS||!!d.tp&&i>=d.tp.k) }) })():null;
   d.nm=d.pl.map((q,qi)=>{ const o=q[0], df=1-o, D=W[df], tk=[]; let A=W[o]; if(!A)return ""; const [, to, fta, ftm, tpa, tpm, fga2, fgm2, ob]=q;
     /* 60.95: the shot was drawn up for one man (54_lastshot.js) */ const wh=d.wh&&d.wh.find(z=>z[0]===qi&&z[1]===o), lean=wh?(v=>{ const b=A.M.P.findIndex(x=>x.pl.n===wh[2]), T=v.reduce((x,y)=>x+y,0); return b<0?v:v.map((x,j)=>j===b?x+T*9:x) }):v=>v; if(wh)A=Object.assign({},A,{w2:lean(A.w2),w3:lean(A.w3),m2:lean(A.m2),m3:lean(A.m3)});
+    /* 60.95: and with the game in the balance the best man out there wants it: his weight in his side's shots is doubled in the last two minutes within five (55_stars.js) */ else if(LT&&LT[qi]){ const b=A.M.P.reduce((z,x,j)=>x.j<POS.length&&A.w2[j]>0&&(z<0||x.pl.r>A.M.P[z].pl.r)?j:z,-1); if(b>=0){ const up=v=>v.map((x,j)=>j===b?x*2:x); A=Object.assign({},A,{w2:up(A.w2),w3:up(A.w3),m2:up(A.m2),m3:up(A.m3)}) } }
     const put=(si,k,X,j)=>{ if(j>=0)tk.push(ch[si]+k+X.M.P[j].j); return j };
     const ast=j=>{ if(rng.r()<BB_AST43)put(o,"a",A,pick(A.wa,j)) };
     for(let i=0;i<tpm;i++)ast(put(o,"3",A,pick(A.w3)));

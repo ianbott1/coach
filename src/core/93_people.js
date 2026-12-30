@@ -278,7 +278,7 @@ function playerView(){
     if(tn)h+=`<div class="fnote homeline" style="margin:-6px 0 10px">From ${esc(tn)}</div>` }
   if(typeof personHTML==="function")h+=personHTML(p,F.team);   // round 111: his character and morale
   if(typeof memHTML==="function")h+=memHTML(p,F.team);   /* what has happened between you and him (core 94_memory) */
-  if(typeof attrGridHTML==="function")h+=attrGridHTML(p);   // round 87: his attributes
+  if(typeof attrGridHTML==="function")h+=attrGridHTML(p,F.team);   // round 87: his attributes
   // this season, and per game where a sport counts that way
   const st=p.st2||blankStats(pos);
   h+=`<div class="grouphead">${SEA.year}</div>`+(st.g?`<div class="fnote" style="margin:2px 0 4px">${esc(statLine(pos,st))}</div>`:`<div class="fnote">No games yet this season.</div>`);
