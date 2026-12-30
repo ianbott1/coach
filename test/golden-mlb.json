@@ -1,5 +1,5 @@
 {
- "fp": "506d2b086968502f",
+ "fp": "6b7070efff1104fb",
  "log": [
   {
    "fp": "fd7d63d08d925ed3",
@@ -590,59 +590,64 @@
    "fp": "506d2b086968502f",
    "from": "289544479c2c95a0",
    "note": "Engine 60 (round 181, Ian's yes of 26 December 2026): the shot is rolled first and its man named after, basketball's pace and fouls, college kickers, football's lines, baseball's numbers, form, aides, morale, the summer's meetings, deadline day, fourth downs weighed."
+  },
+  {
+   "fp": "6b7070efff1104fb",
+   "from": "506d2b086968502f",
+   "note": "Engine 60.95 is the default (Ian, 30 December 2026): linemen, challenges, penalties and fouls as real events, returns, late-game endings, press conferences, errors and the rest of Round 184, with the star and late-shot pieces in basketball. The files had been behind since Round 183, so screens and words moved too."
   }
  ],
  "result": {
   "Seattle#1": [
    {
     "year": 2026,
-    "games": "0385fad25229feab",
-    "post": "4cfbda4049738ca5",
-    "champion": "San Diego",
-    "rec": "dbd6b816f0d000fa",
-    "poll": "09c775f25c077446",
-    "heis": "1f35122c62a5f96e",
-    "history": "85970ecb318737ba",
-    "universe": "c5edc1cae3187788",
-    "screens": "82625a0ae6a4ebf9"
+    "games": "b910c615ce9a8442",
+    "post": "0e1d2846e5eae4f7",
+    "champion": "Cincinnati",
+    "rec": "9f85ec4f472c15b1",
+    "poll": "c9aff198ef543c83",
+    "heis": "1d3e15f17ec3a7c0",
+    "history": "30ee83785e88fafb",
+    "universe": "04aaddebdf7ab30b",
+    "screens": "bd79e990364786d0"
    },
    {
     "year": 2027,
-    "games": "02e266148ac6fcde",
-    "post": "01a20f99dc7bdde5",
-    "champion": "Chicago White Sox",
-    "rec": "63539af6aab9b7e5",
-    "poll": "d5b2408682a54abc",
-    "heis": "77f40053350817bd",
-    "history": "1d0b05c85d6fba51",
-    "universe": "9806f4af03ba8bfa",
-    "screens": "d123f2aebdeb76c8"
+    "games": "5a442e7ef9fde2ee",
+    "post": "5cfb085fedae6a26",
+    "champion": "LA Dodgers",
+    "rec": "5e9dc13e5efc62dd",
+    "poll": "41ce02cfc9887072",
+    "heis": "c64c7d98e518f793",
+    "history": "11a85387c4d99713",
+    "universe": "65a60e7c8f37e669",
+    "screens": "cc6fb3eda7a97354"
    }
   ],
   "Colorado#777": [
    {
     "year": 2026,
-    "games": "3f86491eae237708",
-    "post": "25e6c1d9cd7ee2c4",
-    "champion": "Cleveland",
-    "rec": "9d6ceb7243b85666",
-    "poll": "27e34968aa8ff242",
-    "heis": "1519bdca51c983a5",
-    "history": "a457309e6553ac6c",
-    "universe": "500141e14dc48156",
-    "screens": "f834aa9751d114b0"
+    "games": "46d9f007fac9713a",
+    "post": "1b1f899a2c86027e",
+    "champion": "Tampa Bay",
+    "rec": "2fb17f9d8e2fb7a4",
+    "poll": "2e7c5bf4e0787485",
+    "heis": "b3c9f327aa076200",
+    "history": "b64a869ffb5e157e",
+    "universe": "e4bb04e81cbb1bfd",
+    "screens": "21e165776624910a"
    },
    {
     "year": 2027,
-    "games": "f95cf3addd83d347",
-    "post": "278ba49088135dd8",
-    "champion": "Sacramento",
-    "rec": "8f7a41309d89fdfb",
-    "poll": "c7a2b9418131520f",
-    "heis": "c761d9fe402ac6d8",
-    "history": "2fb656d73fa4e2f0",
-    "universe": "6409efa7cce4e58c",
-    "screens": "8d17981c9bc10e98"
+    "games": "c621a45b11f28702",
+    "post": "1868f806d0104f3b",
+    "champion": "Pittsburgh",
+    "rec": "46df2074f151c642",
+    "poll": "81f46656125b8f4f",
+    "heis": "f3b631799118c44c",
+    "history": "4bab35db4fe273a8",
+    "universe": "a9947eba04dc1c46",
+    "screens": "c1e01d6a3649bd98"
    }
   ],
   "schedules#60": [

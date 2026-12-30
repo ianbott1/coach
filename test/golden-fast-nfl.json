@@ -1,5 +1,5 @@
 {
- "fp": "4c60edfdc15b89e5",
+ "fp": "0c765ddd9129f207",
  "log": [
   {
    "fp": "dc567a760422649a",
@@ -520,21 +520,26 @@
    "fp": "4c60edfdc15b89e5",
    "from": "18f67ba7843844be",
    "note": "Engine 60 (round 181, Ian's yes of 26 December 2026): the shot is rolled first and its man named after, basketball's pace and fouls, college kickers, football's lines, baseball's numbers, form, aides, morale, the summer's meetings, deadline day, fourth downs weighed."
+  },
+  {
+   "fp": "0c765ddd9129f207",
+   "from": "4c60edfdc15b89e5",
+   "note": "Engine 60.95 is the default (Ian, 30 December 2026): linemen, challenges, penalties and fouls as real events, returns, late-game endings, press conferences, errors and the rest of Round 184, with the star and late-shot pieces in basketball. The files had been behind since Round 183, so screens and words moved too."
   }
  ],
  "result": {
   "Kansas City#1": [
    {
     "year": 2026,
-    "games": "c6957ef714c01ee5",
-    "post": "9c31d879a3547804",
-    "champion": "Denver",
-    "rec": "3c7458f6c1492798",
-    "poll": "080bc727205c68dc",
-    "heis": "d42c05099613a801",
-    "history": "7c9dd3cfdf67b280",
-    "universe": "62155fa75c9807bc",
-    "screens": "42c7cdecd5cb83dc"
+    "games": "12b7e01a2dce5b13",
+    "post": "e3507bbe04ef28ab",
+    "champion": "Atlanta",
+    "rec": "ce722f45ec908177",
+    "poll": "c2b562c5a94014dd",
+    "heis": "41d5187269396ae3",
+    "history": "4446bf179ed666bf",
+    "universe": "7e2585e6eb42c79f",
+    "screens": "cb6cca5d1b5a652f"
    }
   ]
  }

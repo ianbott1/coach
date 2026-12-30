@@ -1,5 +1,5 @@
 {
- "fp": "af244f1ccb6e765c",
+ "fp": "bbddc31f9f3d615c",
  "log": [
   {
    "fp": "ed5aedc9bd02de30",
@@ -455,21 +455,26 @@
    "fp": "af244f1ccb6e765c",
    "from": "2e5d9000da58051e",
    "note": "Engine 60 (round 181, Ian's yes of 26 December 2026): the shot is rolled first and its man named after, basketball's pace and fouls, college kickers, football's lines, baseball's numbers, form, aides, morale, the summer's meetings, deadline day, fourth downs weighed."
+  },
+  {
+   "fp": "bbddc31f9f3d615c",
+   "from": "af244f1ccb6e765c",
+   "note": "Engine 60.95 is the default (Ian, 30 December 2026): linemen, challenges, penalties and fouls as real events, returns, late-game endings, press conferences, errors and the rest of Round 184, with the star and late-shot pieces in basketball. The files had been behind since Round 183, so screens and words moved too."
   }
  ],
  "result": {
   "Arsenal#1": [
    {
     "year": 2026,
-    "games": "bb7586bedb8ab678",
-    "post": "75f9651960b72e74",
+    "games": "a94d3dec30085250",
+    "post": "bee7ccab936f5479",
     "champion": "Manchester City",
-    "rec": "9c6243086d61d097",
-    "poll": "917dd9a1699bd238",
-    "heis": "cafd57b219679f23",
-    "history": "3890a248d901bfe2",
-    "universe": "e091cf9fefa3c95e",
-    "screens": "632960e4a5ca3d1d"
+    "rec": "a132c874b8db0b39",
+    "poll": "8c59c7d6f38c4959",
+    "heis": "fa9903d4f11dc81b",
+    "history": "ecf4278ae7bea59c",
+    "universe": "925f94ff7fb8d256",
+    "screens": "de8cf67092bbf40d"
    }
   ]
  }

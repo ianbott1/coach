@@ -1,5 +1,5 @@
 {
- "fp": "9740f3d1859c2c3a",
+ "fp": "ddb30573d26df022",
  "log": [
   {
    "fp": "63ab31cc9ed9a902",
@@ -935,64 +935,69 @@
    "fp": "9740f3d1859c2c3a",
    "from": "c6f5a95860125d1d",
    "note": "Engine 60 (round 181, Ian's yes of 26 December 2026): the shot is rolled first and its man named after, basketball's pace and fouls, college kickers, football's lines, baseball's numbers, form, aides, morale, the summer's meetings, deadline day, fourth downs weighed."
+  },
+  {
+   "fp": "ddb30573d26df022",
+   "from": "9740f3d1859c2c3a",
+   "note": "Engine 60.95 is the default (Ian, 30 December 2026): linemen, challenges, penalties and fouls as real events, returns, late-game endings, press conferences, errors and the rest of Round 184, with the star and late-shot pieces in basketball. The files had been behind since Round 183, so screens and words moved too."
   }
  ],
  "result": {
   "Boston#1": [
    {
     "year": 2026,
-    "games": "4b259fa5635dcce4",
-    "post": "32202f7c47d0727c",
-    "champion": "Tampa Bay",
-    "rec": "5fe9f9fa42e61dc8",
-    "poll": "fdd985d4d2dae7c6",
-    "heis": "15fb86dcbcd566f3",
-    "history": "8ec33320b857736f",
-    "universe": "525ea0c829658cee",
-    "screens": "ae3e3201ae2e7c1a"
+    "games": "7307a191eaeadc71",
+    "post": "8469640021f492ce",
+    "champion": "Los Angeles",
+    "rec": "9649655af7d3e5c8",
+    "poll": "9843df0fc50477e9",
+    "heis": "f0b7c8f62a3ce81d",
+    "history": "640e4017f892f900",
+    "universe": "0228aadfbc2b3176",
+    "screens": "70f2bca9512d8c45"
    },
    {
     "year": 2027,
-    "games": "02ba2f233134d5d4",
-    "post": "36e44fde282fbd12",
-    "champion": "New Jersey",
-    "rec": "f295d37fe34bdaa7",
-    "poll": "63f7199298030b3f",
-    "heis": "e12570eea1967e30",
-    "history": "805bf48e739c158e",
-    "universe": "136a9517a5665157",
-    "screens": "41aca85d74d97d03"
+    "games": "ce62514f096dfc5b",
+    "post": "b74cd47d1878e58d",
+    "champion": "St. Louis",
+    "rec": "071635355e34fd05",
+    "poll": "f448024098c82051",
+    "heis": "71541f40872408f9",
+    "history": "cea1dd0ef8f7c221",
+    "universe": "a4eef473c98854ac",
+    "screens": "c3edc78e694d8c80"
    }
   ],
   "Edmonton#777": [
    {
     "year": 2026,
-    "games": "dc21215e3682e8b4",
-    "post": "c861fd9b066dfa08",
-    "champion": "Tampa Bay",
-    "rec": "bc6a3eaa03b7286f",
-    "poll": "3e58335df7d16075",
-    "heis": "a44994b1953cb977",
-    "history": "1af97a8fa480a508",
-    "universe": "b2ab5f90e907c435",
-    "screens": "45c0c30d9aa2954b"
+    "games": "42c816969a7034b6",
+    "post": "879e9ef063bcc226",
+    "champion": "NY Islanders",
+    "rec": "97997f1627de5216",
+    "poll": "9b9b65b39c169539",
+    "heis": "9da4057678dbeeae",
+    "history": "e424b6f76679983c",
+    "universe": "76193d81b6efc465",
+    "screens": "f88acb29ba8e036b"
    },
    {
     "year": 2027,
-    "games": "d97ed804e1f74026",
-    "post": "1079e7a1c60eb3e2",
-    "champion": "Columbus",
-    "rec": "855e360ef243244e",
-    "poll": "f95c738c5d62f579",
-    "heis": "013e9e97f08922c4",
-    "history": "50a518cdd24e472c",
-    "universe": "3371fd67b52af9ec",
-    "screens": "75250c4d414d9a4d"
+    "games": "98fd6e5032940cb7",
+    "post": "08a82976e9fd5e64",
+    "champion": "Colorado",
+    "rec": "74c481aaaec6b4f4",
+    "poll": "f786270bb4ae58fe",
+    "heis": "36abaa371f442fa3",
+    "history": "5ae8dd5271f2344d",
+    "universe": "767954b62deff533",
+    "screens": "043dfc0170d8ca9a"
    }
   ],
   "schedules#60": [
    {
-    "all": "392e44af0ee8a9a6"
+    "all": "0b1b68ad1db31d44"
    }
   ]
  }

@@ -1,5 +1,5 @@
 {
- "fp": "2f3185babec9acfc",
+ "fp": "356080f2b451178e",
  "log": [
   {
    "fp": "8832b5880900579a",
@@ -525,21 +525,26 @@
    "fp": "2f3185babec9acfc",
    "from": "ac35bf2dc77d5fde",
    "note": "Engine 60 (round 181, Ian's yes of 26 December 2026): the shot is rolled first and its man named after, basketball's pace and fouls, college kickers, football's lines, baseball's numbers, form, aides, morale, the summer's meetings, deadline day, fourth downs weighed."
+  },
+  {
+   "fp": "356080f2b451178e",
+   "from": "2f3185babec9acfc",
+   "note": "Engine 60.95 is the default (Ian, 30 December 2026): linemen, challenges, penalties and fouls as real events, returns, late-game endings, press conferences, errors and the rest of Round 184, with the star and late-shot pieces in basketball. The files had been behind since Round 183, so screens and words moved too."
   }
  ],
  "result": {
   "Alabama#1": [
    {
     "year": 2026,
-    "games": "1bf865fdcc955c41",
-    "post": "54d7bce2df9ea1c2",
-    "champion": "Notre Dame",
-    "rec": "1e632cb8552949de",
-    "poll": "54dcf1a26b848d2e",
-    "heis": "4574f6d078b65e17",
-    "history": "6fb9dceae8be4864",
-    "universe": "a157735c2f35815f",
-    "screens": "567562bb4cc2be05"
+    "games": "e1503f4549998247",
+    "post": "1e893ce4e81f436c",
+    "champion": "Ohio State",
+    "rec": "a1c6b9c70a910577",
+    "poll": "9a0a8f0416b1d22c",
+    "heis": "5363a57b0b1fb278",
+    "history": "f939e9909082ad12",
+    "universe": "0f612408ea401817",
+    "screens": "647e26652ca79fd5"
    }
   ]
  }
