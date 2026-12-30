@@ -351,7 +351,7 @@ function teamLines44(rng,c){
   // who played: the starters (tonight's first fit men), the second back and the third and fourth receivers; once rested,
   // each spot's next men
   c.drives.forEach(d=>{ d.by=d.by||{}; const rs=d.rs===me;
-    if(d.home===home){ [0,1,2,3].forEach(i=>{ const p=rs?(kth(i,1)||slot[i]&&slot[i].pl):slot[i]&&slot[i].pl; if(p)d.by[i]=p.n }); [1,2,3].forEach(i=>{ const p=rs?kth(i,2):bkOf(i); if(p)d.by[BK(i)]=p.n }); if(POS.length>10){ const p=kth(10,rs?1:0)||kth(10,0); if(p)d.by[10]=p.n } }
+    if(d.home===home){ [0,1,2,3].forEach(i=>{ const p=rs?(kth(i,1)||slot[i]&&slot[i].pl):slot[i]&&slot[i].pl; if(p)d.by[i]=p.n }); [1,2,3].forEach(i=>{ const p=rs?kth(i,2):bkOf(i); if(p)d.by[BK(i)]=p.n }); if(POS.length>10){ const p=kth(10,rs?1:0)||kth(10,0); if(p)d.by[10]=p.n } if(d.rt)d.by.ret=fbrMan(R0,tm) }
     else { [7,8,9].forEach(i=>{ const p=rs?(kth(i,1)||slot[i]&&slot[i].pl):slot[i]&&slot[i].pl; if(p)d.by["d"+i]=p.n }); [8,9].forEach(i=>{ const p=rs?kth(i,2):bkOf(i); if(p)d.by["d"+BK(i)]=p.n }) } });
   const rows=typeof driveScript==="function"?driveScript(g,c.drives,[sea.roster[c.home],sea.roster[c.away]]):[];
   try{ if(typeof fbTacSimSet==="function")fbTacSimSet(typeof SEA!=="undefined"?SEA:null,c.tm) }catch(e){}   /* round 151 */

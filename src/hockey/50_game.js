@@ -124,7 +124,7 @@ const HK_FOLD43={sht:"sht",one:"sht",pnt:"sht",dfl:"sht",pas:"pas",hnd:"pas",vis
      Anticipation, Post play, Recovery, Composure, Consistency, Communication, Stamina) */
   blo:"rfx",lat:"rfx",bfy:"rfx",scr:"rfx",gag:"rfx",brk:"rfx",sho:"rfx",ang:"gpo",ant:"gpo",pst:"gpo",rcv:"gpo",cmp:"gpo",con:"gpo",com:"gpo",gst:"gpo"};
 /* 60.95: of a side's penalties, how many are a double minor or a major with a power play (the NHL: about 1 in 45 and 1 in 90, approximate) */
-const HKX={dm:0.022,maj:0.011}; function hkXV(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=60.95 }
+const HKX={dm:0.022,maj:0.011,co:0.42}; function hkXV(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=60.95 }
 function hkV12(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=12 }
 /* R a roster, H the set of hurt slots, dep the user's ice time ({f,d,g}: ride/bal/roll) or null */
 function hkShapeOf(R,H,dep){ const T={}; HK_SHK.forEach(k=>T[k]=0); const G=[{rfx:0,gpo:0},{rfx:0,gpo:0}];
@@ -473,6 +473,8 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
       const g=shoot("home",ppH,HK.ppSh*(1+e*HK.finishEdge)*(kH+finG("home",true))+st.S.away.form,true,kH); if(ENGINE_V>=27)ppH=taken; gH+=g; Lh.ppg+=g; Lh.pp++; La.pim+=pL }
     if(rng.r()<HK.pens/SEGS*span/5){ const pL=penL("home"); ppA=shotsIn(rng,HK.ppShots*pL/2); ev.push(penEv("home",pL,minute()));
       const g=shoot("away",ppA,HK.ppSh*(1-e*HK.finishEdge)*(kA+finG("away",true))+st.S.home.form,true,kA); if(ENGINE_V>=27)ppA=taken; gA+=g; La.ppg+=g; La.pp++; Lh.pim+=pL }
+    /* two men off together after a scrum, two minutes each: four on four, and nobody has a power play (30 December 2026). Never beside another penalty */
+    if(hkXV()&&span>=5&&rng.r()<HKX.co/SEGS&&!ev.some(x=>x.k==="pen")&&!(st.penCarry||[]).length){ const m=t0+1+rng.int(2); ["home","away"].forEach((sd,i)=>ev.push({m,side:sd,k:"pen",u:rng.int(100),co:i+1})); Lh.pim+=2; La.pim+=2 }
     Lh.sog+=sH+ppH; La.sog+=sA+ppA;
     st.h+=gH; st.a+=gA;
     // big saves, now and then
@@ -506,7 +508,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     /* round 107 (engine 21): an even-strength goal is never timed inside the other side's penalty (Grokbot: a 37' goal
        inside a penalty, not a power-play goal). The power play's own shots are timed inside the two minutes; the others
        were timed anywhere in the stretch. One that lands inside goes just before the penalty, or just after it ends. */
-    if(ENGINE_V>=21){ const pens=ev.filter(x=>x.k==="pen").map(x=>({side:x.side,m:x.m,mn:x.mn||2})).concat(st.penCarry||[]);
+    if(ENGINE_V>=21){ const pens=ev.filter(x=>x.k==="pen"&&!x.co).map(x=>({side:x.side,m:x.m,mn:x.mn||2})).concat(st.penCarry||[]);
       // by the minutes shown: a goal at the penalty's minute or the two after reads as inside it
       ev.forEach(x=>{ if(x.k!=="goal"||x.pp||x.en||x.extra)return; const F=Math.floor, pn=pens.find(q=>q.side!==x.side&&F(x.m)>=F(q.m)&&F(x.m)<=F(q.m)+(q.mn||2)); if(!pn)return;
         const b=F(pn.m)-0.5, a=F(pn.m)+(pn.mn||2)+1.5; if(b>=t0)x.m=b; else if(a<t0+(GD&&span<5?span:5))x.m=a;
@@ -516,7 +518,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
         /* engine 28 (round 115): a goal moved out of one penalty can land in another (a 3' goal in a 2' penalty went to 5', inside
            a 4' penalty: test/hk-pp-goal.js): there the side scoring has the extra man, so it is a power-play goal */
         if(ENGINE_V>=28&&pens.some(q=>q.side!==x.side&&F(x.m)>=F(q.m)&&F(x.m)<=F(q.m)+(q.mn||2))){ x.pp=true; (x.side==="home"?Lh:La).ppg++ } });   // engine 26: not past the minutes played the usual way (the tail's own come after)
-      st.penCarry=ev.filter(x=>x.k==="pen"&&x.m+(x.mn||2)>t0+5).map(x=>({side:x.side,m:x.m,mn:x.mn||2})) }
+      st.penCarry=ev.filter(x=>x.k==="pen"&&!x.co&&x.m+(x.mn||2)>t0+5).map(x=>({side:x.side,m:x.m,mn:x.mn||2})) }
     ev.sort((x,y)=>x.m-y.m); ev.forEach(x=>x.m=Math.min(59,Math.floor(x.m))); sv.forEach(x=>x.m=Math.min(59,Math.floor(x.m)));
     const prev=st.drives.length?st.drives[st.drives.length-1]:{sh:0,sa:0};
     const xH=sH+ppH+tSh.home, xA=sA+ppA+tSh.away;

@@ -121,10 +121,11 @@ function fbfHalf(st,e){ if(e==="half"){ st.prev="TD"; st.at=undefined } }
 function fbfGame(st,rng,eloH,eloA,M,opts){ const F=st.F=fbfNew(rng);
   while(F.half<3&&st.drives.length<80){ const home=F.home, i=fbfIdx(F), d=home?st.h-st.a:st.a-st.h, q=fbfQ(F), offE=home?eloH:eloA, defE=home?eloA:eloH, sm=home?M.home:M.away, base=home?st.baseH:st.baseA; fbSpecSet(opts.ctx,home); st.total0=st.total;
     if((st.prev==="TD"||st.prev==="FG")&&fbfOnside(F,-d)){ if(rng.r()<ONSIDE_P){ st.drives.push({home,q,start:null,pts:0,kind:"ONSIDE",h:st.h,a:st.a,n:st.drives.length+1,aggr:"balanced",note:"never had it: the onside kick was recovered"}); fbfOns(st,home,q); st.prev="ONSIDE"; st.at=undefined; continue } st.prev="ONSIDEX"; st.at=undefined }
-    const start=nextStart(rng,st.prev,st.at), aggr=situational(home?st.aggrH:st.aggrA,i,st.total,home?st.h:st.a,home?st.a:st.h), t0=F.sec; let res;
+    const R9=fbrTake(st,rng,home,q); if(R9&&R9.drive)continue;
+    const start=R9?R9.start:nextStart(rng,st.prev,st.at), aggr=situational(home?st.aggrH:st.aggrA,i,st.total,home?st.h:st.a,home?st.a:st.h), t0=F.sec; let res;
     if(fbfWin(F)){ const D=fbfDrill(rng,F,home,start,d,offE,defE,fbfPlan(aggr,base),null,sm); res=fbfRun(D,rng); fbfClose(F,D,home); res.tp=D.plays; if(D.cv&&res.kind!=="DOWNS")res.cv=[D.cv[0],D.cv[1],1]; fbfNote(D,res); fbfTry(rng,res,d,F) }
     else { res=rollDrive(rng,offE,defE,start,aggr,null,sm); if(fbChOn()){ const R=fbcRoll(rng,F,start,res); if(R)res=fbcAuto(st,home,res,R,(at,tg)=>tg?fbcFourth(rng,at,tg):rollDrive(rng,offE,defE,Math.max(1,Math.min(95,at)),aggr,null,sm)) } F.sec-=fbfSecs(F,res.kind,res.kind==="TD"?100-start:res.stall!=null?res.stall-start:20,rng,aggr==="sit"?1.2:1) }
-    if(home)st.h+=res.pts; else st.a+=res.pts;
+    res=fbrSaf(rng,res); if(home)st.h+=res.pts; else st.a+=res.pts; if(res.saf){ if(home)st.a+=res.saf; else st.h+=res.saf }
     const dr={home,q:fbfEndQ(fbfLeft(F)),start,pts:res.pts,kind:res.kind,h:st.h,a:st.a,n:st.drives.length+1,aggr,secs:t0-F.sec,left:fbfLeft(F),clocked:true,toH:F.toH,toA:F.toA};
     if(res.kind==="FG"||res.kind==="MISS"||res.kind==="DOWNS"&&res.tp)dr.stall=res.stall; if(res.tp){ dr.tp=res.tp; if(res.los!=null)dr.los=res.los; if(res.note)dr.note=res.note; if(res.notry)dr.notry=1; if(res.cv)dr.cv=res.cv; if(res.togo)dr.togo=res.togo; if((res.kind==="INT"||res.kind==="FUM"||res.kind==="PUNT"||res.kind==="END")&&res.stall!=null){ dr.stall=res.stall; dr.lost=res.stall } }
-    if(res.rv)dr.rv=res.rv; st.rvK=null; fbpKeep(dr,res); st.drives.push(dr); st.prev=res.kind; st.at=res.stall; fbfHalf(st,fbfDone(F,home)) } }
+    if(res.rv)dr.rv=res.rv; st.rvK=null; fbpKeep(dr,res); if(res.saf){ dr.saf=res.saf; dr.stall=res.stall } fbrAfter(st,rng,dr,res); if(dr.retTo!=null)dr.lost=dr.stall=res.stall; st.drives.push(dr); st.prev=res.kind; st.at=res.stall; fbfHalf(st,fbfDone(F,home)) } }

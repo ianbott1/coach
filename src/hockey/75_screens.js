@@ -277,7 +277,7 @@ const hkEvT=(e,drives)=>{ if(!e||e.m==null)return 0;
   const t=e.m+((e.u!=null?e.u:50)%60)/60;
   if(!(e.k==="goal"&&e.pp)||!Array.isArray(drives))return t;
   const F=Math.floor, opp=e.side==="home"?"away":"home"; let at=null;
-  drives.forEach(d=>(d&&d.ev||[]).forEach(q=>{ if(q.k!=="pen"||q.side!==opp)return;
+  drives.forEach(d=>(d&&d.ev||[]).forEach(q=>{ if(q.k!=="pen"||q.co||q.side!==opp)return;
     if(F(e.m)<F(q.m)||F(e.m)>F(q.m)+2)return; const qt=q.m+((q.u!=null?q.u:50)%60)/60; if(at==null||qt<at)at=qt }));
   return (at!=null&&t<at+1/60)?at+1/60:t };
 const hkEvClk=(e,drives)=>e&&e.m!=null?hkClk(hkEvT(e,drives)):"";

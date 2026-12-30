@@ -45,13 +45,16 @@ const FB_RUN={
   "toss":{w:[0,0,1.2],wide:1,toss:1,sg:0.25,d:"Pitch it wide and race them to the edge."},
   "draw":{w:[1,0.5,0],dl:0.35,uc:0.5,d:"Drop back as if to throw, then hand it off."},
   "QB sneak":{w:[0,0,0],qb:"sneak",d:"The quarterback behind his centre for a yard."},
-  "read option":{w:[0,0,0],qb:"keep",uc:0.05,d:"The quarterback reads the end: hand it off or keep it."}};
+  "read option":{w:[0,0,0],qb:"keep",uc:0.05,d:"The quarterback reads the end: hand it off or keep it."},
+  "jet sweep":{w:[0,0,0],jet:1,wide:1,d:"A receiver comes across at full speed and takes it as he goes by."},
+  "end-around":{w:[0,0,0],jet:2,wide:1,d:"A wide receiver turns back behind the passer, takes it and goes round the far end."},
+  "reverse":{w:[0,0,0],jet:3,wide:1,d:"It starts one way with the back, and a receiver going the other way takes it off him."}};
 /* the shape a formation lines up in: yards behind the ball and how far across (0 to 1): the passer, the back, the two outside, the tight end, the slot */
 const FB_SHAPE={"Spread":[[-5,0.5],[-5.2,0.435],[-0.5,0.07],[-0.5,0.93],[-1,0.76],[-1,0.24]],"Trips right":[[-5,0.5],[-5.2,0.435],[-0.5,0.07],[-0.5,0.93],[-1.2,0.72],[-1.2,0.83]],"Trips left":[[-5,0.5],[-5.2,0.565],[-0.5,0.07],[-0.5,0.93],[-1.2,0.28],[-1.2,0.17]],
     "Empty":[[-5,0.5],[-1.2,0.32],[-0.5,0.07],[-0.5,0.93],[-1,0.76],[-1.2,0.2]],"Bunch":[[-5,0.5],[-5.2,0.435],[-0.5,0.07],[-0.6,0.8],[-1.9,0.835],[-1.9,0.765]],
     "I-form":[[-1.9,0.5],[-7.4,0.5],[-0.5,0.08],[-0.5,0.92],[-0.9,0.655],[-4.7,0.5]],"Pro set":[[-1.9,0.5],[-5.6,0.435],[-0.5,0.08],[-0.5,0.92],[-0.9,0.655],[-5.6,0.565]],"Singleback":[[-1.9,0.5],[-7,0.5],[-0.5,0.08],[-0.5,0.92],[-0.9,0.655],[-1.1,0.22]],"Ace":[[-1.9,0.5],[-7,0.5],[-0.5,0.08],[-0.5,0.92],[-0.9,0.655],[-0.9,0.345]],
     "Pistol":[[-4,0.5],[-7,0.5],[-0.5,0.07],[-0.5,0.93],[-0.9,0.655],[-1,0.23]],"Pistol wing":[[-4,0.5],[-7,0.5],[-0.5,0.07],[-0.5,0.93],[-0.9,0.655],[-2.1,0.7]]};
-const FB_PASS=Object.keys(FB_CON), FB_RUNS=Object.keys(FB_RUN), FB_FRONT=["4-3","3-4","nickel","dime","bear front","cover 2 shell","single-high"];
+const FB_PASS=Object.keys(FB_CON), FB_RUNS=Object.keys(FB_RUN).filter(n=>!FB_RUN[n].jet), FB_FRONT=["4-3","3-4","nickel","dime","bear front","cover 2 shell","single-high"];
 /* the books. f: shotgun, under centre, pistol; s: the formations in each, in FB_FORM's order; r and p: how often each call comes up (1 where not named) */
 const FB_BOOKS={
   book:{l:"Playbook", q:"What does your offense run?", idx:3, opts:{

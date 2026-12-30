@@ -265,6 +265,7 @@ function rollDrive(rng, offElo, defElo, startYd, aggr, dmode, sm){ if(!fbpOn())r
   FBP_NOW=fbpRoll(rng,startYd); const r=rollDrive0(rng,offElo,defElo,startYd,aggr,dmode,sm), F=FBP_NOW; FBP_NOW=null; const p0=fbpAutos(F); r.pf=fbpFit(F,startYd,r.kind==="TD"?98:r.stall); if(r.togo&&r.stall!=null&&(p0||fbpAutos(r.pf)))r.togo=fbTogo(r.togo,Math.min(startYd+fbpAutos(r.pf),r.stall),r.stall); return r }
 function rollDrive0(rng, offElo, defElo, startYd, aggr, dmode, sm){
   const o = driveOdds(offElo, defElo, startYd, aggr, dmode, sm), PF=FBP_NOW&&FBP_NOW.length?FBP_NOW:null, PA=PF?fbpAutos(PF):0;
+  if(fbrOn())o.td*=FBRT.td[fbpCfb()?1:0];   /* 57_returns.js: what the returns score comes out of here */
   if(FBP_NOW){ const v=fbpOdds(FBP_NOW); o.td=Math.min(0.75,o.td*v); o.fg=Math.min(0.32,o.fg*(1+FBX.fg*(v-1))) }
   /* engine 61: the drive is PLAYED, down by down, by named men (football/51_plays.js). It reproduces this very
      o.td for a flat roster by construction (c = o.td^(1/N) per set of downs, and fbPlayP preserves a pair's mean
@@ -435,6 +436,7 @@ function nextStart(rng, prevKind, at){
     // midfield gained nothing, and going for it won most fourth downs (Instinct)
     if (prevKind === "PUNT"){ const land=100-at-rng.gauss(PUNT_GROSS+FB_PS,7); return land<=0?20:cl(land+Math.max(0,rng.gauss(6,5)),2,70) }
   }
+  if (prevKind === "SAF"&&fbrOn()) return cl(rng.gauss(38,6), 22, 60);     // the free kick after a safety, from the 20
   if (prevKind === "ONSIDE") return cl(rng.gauss(52,4), 40, 65);          // you recovered your own onside kick
   if (prevKind === "ONSIDEX") return cl(rng.gauss(58,5), 45, 75);         // they recovered it: a short field
   if (prevKind === "TD" || prevKind === "FG") return Math.round(rng.gauss(26, 6));
@@ -821,7 +823,8 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
     const x={bl:pz(t[0]),sh:pz(t[1]),bx:pz(t[2]),n:1}; ["bl","sh","bx","n"].forEach(k=>{ D.T[k]+=x[k]; if(D.half)D.T2[k]+=x[k] }); D.last=x };
 
   function push(home,q,start,res,aggr){
-    if(home)st.h+=res.pts; else st.a+=res.pts;
+    if(st.F&&!res.ot)res=fbrSaf(rng,res);
+    if(home)st.h+=res.pts; else st.a+=res.pts; if(res.saf){ if(home)st.a+=res.saf; else st.h+=res.saf }
     /* round 156: the finish's clock on the LIVE path too. This is the path a WATCHED game takes and it is where
        the cards are asked, so without it the clock would run only in simmed games and every card would still be
        speaking possessions. Same window, same durations and same seeding as the simmed loop. */
@@ -846,7 +849,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
                  togo:res.togo||null};
     if(F){ drive.secs=_cs; drive.left=fbfLeft(F); drive.clocked=true; drive.toH=F.toH; drive.toA=F.toA; if(res.tp)drive.tp=res.tp; if(res.los!=null)drive.los=res.los; if(res.notry)drive.notry=1; st.t0=null }
     else if(_cs!=null){ drive.secs=_cs; drive.left=Math.max(0,Math.round(st.sec)); drive.toH=st.toH; drive.toA=st.toA }
-    { const v=res.rv||st.rvK; st.rvK=null; if(v)drive.rv=v; } fbpKeep(drive,res);   /* 60.8: a call that was looked at, whatever the end of the drive was made of after it */
+    if(res.saf){ drive.saf=res.saf; drive.stall=res.stall } { const v=res.rv||st.rvK; st.rvK=null; if(v)drive.rv=v; } fbpKeep(drive,res); fbrAfter(st,rng,drive,res);   /* 60.8: a call that was looked at, whatever the end of the drive was made of after it */
     if(res.kind==="FG"||res.kind==="MISS")drive.stall=res.stall;   // where the kick was from: the box score says how long
     // round 101: where a turnover on downs happened and where a fourth down was made, for the full match's plays
     if(res.kind==="DOWNS"&&res.stall!=null)drive.stall=res.stall; if(res.cv)drive.cv=res.cv;
@@ -854,7 +857,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
        same draw read ahead on a copy of the dice, so nothing the game draws moves (Ian: "no turnover returns"). Where
        the ball was lost (stall) and where they took over (retTo, from their own goal). */
     if((res.kind==="INT"||res.kind==="FUM"||res.kind==="PUNT")&&res.stall!=null){   // (round 81: a punt's flight and return too)
-      drive.lost=res.stall; fbSpecSet(ctx,!home); try{ const cp=new RNG(0); cp.a=rng.a; cp.sp=rng.sp; drive.retTo=nextStart(cp,res.kind,res.stall) }catch(e){} }
+      drive.lost=res.stall; fbSpecSet(ctx,!home); if(drive.retTo==null)try{ const cp=new RNG(0); cp.a=rng.a; cp.sp=rng.sp; drive.retTo=nextStart(cp,res.kind,res.stall) }catch(e){} }
     st.drives.push(drive);
     st.prev=res.kind; st.at=res.stall; st.i++; st.pend=null; st.stage=null;
     if(F)fbfHalf(st,fbfDone(F,home));
@@ -1101,6 +1104,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
     /* the computer's side that has scored and still trails with no time left tries the onside kick, as yours is asked to (60.5) */
     if(F&&!st.stage&&!othUser&&(st.prev==="TD"||st.prev==="FG")&&st.startHold===undefined&&fbfOnside(F,(home?st.a-st.h:st.h-st.a))){ if(rng.r()<ONSIDE_P){ st.drives.push({home:home,q:q,start:null,pts:0,kind:"ONSIDE",h:st.h,a:st.a,n:st.i+1,aggr:"balanced",note:"never had it: the onside kick was recovered",converted:null,togo:null}); fbfOns(st,home,q); st.prev="ONSIDE"; st.at=null; st.i++; return {drive:st.drives[st.drives.length-1],h:st.h,a:st.a} } st.prev="ONSIDEX"; st.at=null; st.onsideMiss=true }
 
+    if(F&&!st.stage&&st.startHold===undefined){ const R9=fbrTake(st,rng,home,q); if(R9&&R9.drive){ st.i++; st.pend=null; return {drive:R9.drive,h:st.h,a:st.a} } if(R9)st.startHold=R9.start }
     const start=st.startHold!==undefined?st.startHold:nextStart(rng,st.prev,st.at); st.startHold=undefined;
 
     // ---- their defense: the half-time change, and your reads (before your drive) ----

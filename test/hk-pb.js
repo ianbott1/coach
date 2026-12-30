@@ -22,7 +22,7 @@ for(let s=1;s<=30;s++){
     tot.stretches++; tot.moves+=P.moves.length;
     [['home',0],['away',1]].forEach(([sd,i])=>{ ['to','fe','cy'].forEach(kk=>{ const a=d.T&&d.T[sd], b=pv&&pv.T&&pv.T[sd]; if(!a)return; const want=Math.round((a[kk]||0)-(b?b[kk]||0:0));
         ok(c[i][kk]===want,`${tag} ${sd} ${kk}: shown ${c[i][kk]}, engine ${want}`); tot[kk]+=c[i][kk] });
-      const pens=(d.ev||[]).filter(x=>x.k==='pen'&&x.side===sd).length; ok(c[i].pen===pens,`${tag} ${sd}: ${c[i].pen} penalties shown, engine ${pens}`); tot.pens+=pens; tot.hits+=c[i].hit });
+      const pens=(d.ev||[]).filter(x=>x.k==='pen'&&x.co!==2&&x.side===sd).length; ok(c[i].pen===pens,`${tag} ${sd}: ${c[i].pen} penalties shown, engine ${pens}`); tot.pens+=pens; tot.hits+=c[i].hit });
     P.moves.forEach((m,j)=>{ tot.touches+=m.T.length; if(m.f1-m.f0<0.012)tot.short++;
       const S=m.six; m.T.forEach(t=>{ if(S&&S.an&&S.an[t.s])tot.named++; if(S&&S.idx)ok(!H[m.side].has(S.idx[t.s]),`${tag}: a hurt man on the puck`); const lastOfClip=m.end==='clip'&&t===m.T[m.T.length-1]; if(t.s===5&&(lastOfClip?m.m.c.shortA:P.shortAt(m.side,t.f)))ok(false,`${tag}: a side short a man plays its sixth (move ${j} ${m.end}, touch ${m.T.indexOf(t)} of ${m.T.length} ${t.k}, f ${t.f.toFixed(3)})`) });
       for(let q=1;q<m.T.length;q++)ok(m.T[q].f>=m.T[q-1].f,`${tag} move ${j}: touches out of order`);

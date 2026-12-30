@@ -9,14 +9,17 @@ const FBP=[
   ["Holding",1,10,10,0,0,1.25,1.15], ["False start",1,5,5,0,1,1.3,1.4], ["Delay of game",1,5,5,0,1,0.28,0.3], ["Illegal formation",1,5,5,0,0,0.42,0.35], ["Offensive pass interference",1,10,15,0,0,0.25,0.16],
   ["Ineligible man downfield",1,5,5,0,0,0.15,0.15], ["Illegal block in the back",1,10,10,0,0,0.3,0.3],
   ["Defensive pass interference",0,0,15,1,0,0.5,0.5], ["Defensive holding",0,5,10,1,0,0.42,0.3], ["Offside",0,5,5,0,1,0.35,0.55], ["Neutral zone infraction",0,5,5,0,1,0.3,0], ["Roughing the passer",0,15,15,1,0,0.28,0.28],
-  ["Unnecessary roughness",0,15,15,1,0,0.35,0.4], ["Face mask",0,15,15,1,0,0.22,0.25], ["Illegal contact",0,5,0,1,0,0.12,0], ["Illegal use of hands",0,5,10,1,0,0.16,0.1] ];
+  ["Unnecessary roughness",0,15,15,1,0,0.35,0.4], ["Face mask",0,15,15,1,0,0.22,0.25], ["Illegal contact",0,5,0,1,0,0.12,0], ["Illegal use of hands",0,5,10,1,0,0.16,0.1],
+  /* the rest a fan would name (30 December 2026, the realism audit). After the others, so 7 and 8 stay the two that come with a pass */
+  ["Illegal shift",1,5,5,0,0,0.17,0.12], ["Intentional grounding",1,10,10,0,0,0.13,0.1], ["Tripping",1,10,15,0,0,0.05,0.03], ["Chop block",1,15,15,0,0,0.03,0.04], ["Taunting",1,15,15,0,0,0.05,0.04],
+  ["Horse-collar tackle",0,15,15,1,0,0.07,0.08], ["Targeting",0,0,15,1,0,0,0.2], ["Unsportsmanlike conduct",0,15,15,1,0,0.1,0.22], ["Too many men on the field",0,5,5,0,1,0.12,0.1] ];
 /* n: drives a side that are dealt whole. up, dn: what one does to the chance of a touchdown, by its kind. sd: how far a club's own discipline moves its count */
-const FBX={ n:{nfl:9.6,cfb:10.6}, k:{nfl:1.04,cfb:0.93}, aw:{nfl:[0.16,1.6,0,1.1],cfb:[-0.1,2.9,-0.1,3.5]}, own10:0.62, own5:0.84, auto15:1.5, auto5:1.3, def5:1.12, fg:0.4, sd:0.16, home:0.94, snapOwn:0.056, snapDef:0.024 };
+const FBX={ n:{nfl:9.6,cfb:10.6}, k:{nfl:0.94,cfb:0.81}, aw:{nfl:[0.16,1.6,0,1.1],cfb:[-0.1,2.9,-0.1,3.5]}, own10:0.62, own5:0.84, auto15:1.5, auto5:1.3, def5:1.12, fg:0.4, sd:0.16, home:0.94, snapOwn:0.056, snapDef:0.024 };
 function fbpOn(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=FBP_V }
 const fbpCfb=()=>typeof LEAGUE!=="undefined"&&LEAGUE.id==="cfb";
 const fbpBy=nm=>FBP.findIndex(r=>r[0]===nm);
-const fbpDead=f=>/False|Offside|Encroach|Neutral|Delay/.test(f||"");     /* the whistle goes before the play does */
-const fbpAuto=f=>/Defensive|contact|Rough|rough|Face mask|Personal/.test(f||"");
+const fbpDead=f=>/False|Offside|Encroach|Neutral|Delay|Too many/.test(f||"");     /* the whistle goes before the play does */
+const fbpAuto=f=>/Defensive|contact|Rough|rough|Face mask|Personal|Horse|Targeting|Unsports/.test(f||"");
 const fbpLift=r=>r[1]?(r[2]>=10?FBX.own10:FBX.own5):r[4]?(r[2]>=15||r[2]===0?FBX.auto15:FBX.auto5):FBX.def5;
 /* ---- discipline: how a club's starters sit against the league in Awareness, for their ratings. A disciplined side gives away a flag or so less a game ---- */
 function fbpDisc(t){ try{ const R=SEA.roster[t]; if(!R||typeof attrOf!=="function")return [1,1]; const f=a=>{ let s=0,n=0; a.forEach(i=>{ const p=R[i], A=p&&attrOf(p); if(A&&A.awr!=null){ s+=A.awr-p.r; n++ } }); return n?s/n:0 };
