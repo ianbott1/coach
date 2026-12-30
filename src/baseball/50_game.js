@@ -264,7 +264,7 @@ const BS44={ld:0.003,opp:0.002,gap:0.012,pul:0.012,bsp:0.01,avk:0.012,prc:0.01,d
   frm:0.002,dp:0.01,tha:0.01,bsr:0.02,stl:0.006,hld:0.004};
 { const m=+((typeof process!=="undefined"&&process.env&&process.env.BS44_K)||1); if(m!==1)Object.keys(BS44).forEach(k=>BS44[k]*=m) }   // a test's scale (0: the families alone)
 const BS26_V={}; ["platL","platR","tto","p0","fat","sp0","pPA","rp0","rq","xPt","pace","paceK","rest","restC","platMin"].forEach(k=>{ BS26_V[k]=BS26[k]; Object.defineProperty(BS26,k,{get(){ return BS26_PAGE&&typeof ENGINE_V!=="undefined"&&ENGINE_V<27?0:k==="tto"&&typeof ENGINE_V!=="undefined"&&ENGINE_V>=43?BS43_TTO:BS26_V[k] },enumerable:true}) });
-const BS26_ROLE={cl:"closer",su:"set-up",su2:"set-up",lefty:"lefty specialist",mid:"middle relief",lr:"long relief",mop:"long relief"};
+const BS26_ROLE={cl:"closer",su:"set-up",su2:"set-up",lefty:"lefty specialist",mid:"middle relief",lr:"long relief",mop:"long relief",pos:"a position player"};
 /* the hands, from the name (a hash, the same all career) */
 // (kept by name: a replayed game asks them every plate appearance)
 const BS_HANDK={b:new Map(),t:new Map()};
@@ -424,6 +424,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     const p={k:BS.k*dn*M.k, bb:(bsV26()?BS26R.bb:BS.bb)*up*M.bb, hbp:BS.hbp, s1:BS.s1*up*M.s1, s2:BS.s2*up, s3:BS.s3, hr:BS.hr*up*M.hr};
     // engine 17 (round 94): the plan your lineup suits, through its own outcomes (one-sided: twice the gap's log-odds a point)
     if(planAmpV()){ p.s1*=BS17.g; p.s2*=BS17.g; p.s3*=BS17.g; p.hr*=BS17.g; p.bb*=BS17.g }
+    if(st.S[fs].posp&&pNow===st.S[fs].posp){ p.k*=0.4; p.hr*=1.15 }   /* nobody swings through a lob */
     bsWxP(p);   /* round 153: the weather, on how far the ball carries */
     if(ENGINE_V>=59.5){ p.s1*=BSL.hit; p.s2*=BSL.hit }   /* the runs that come home on wild pitches are paid for here */
     if(ctx.lz&&planAmpV()){ const pl=st.mode[bat], E=ctx.spz&&humans[bat]&&planVsV()?planVsTot(bsFitZ(ctx.lz[bat],pl),-bsVsZ(ctx.spz[fs],pl),BS17.cap):bsFitZ(ctx.lz[bat],pl), xe=2*E*BS.edge,   /* engine 23: a person's plan against the day's starter */ w=BS17.w, Ef=ctx.spz&&humans[fs]&&planVsV()?planVsTot(bsFitZ(ctx.lz[fs],st.mode[fs]),-bsVsZ(ctx.spz[bat],st.mode[fs]),BS17.cap):bsFitZ(ctx.lz[fs],st.mode[fs]),
@@ -559,7 +560,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     return (L<=3&&P.np>=Math.max(70,P.stamP-12))||(L<=2&&inn()>=6&&P.np>=Math.max(60,P.stamP-24)) };
   // the pinch hitter by the platoon: a hitter's worth against this pitcher, in rating points
   const vsVal=(bat,nm,fs)=>{ const r=rateOf(bat,nm); return r==null?null:r+bsPlat(bsBats(nm),thOf(fs,(st.S[fs].cur?st.S[fs].cur.n:st.S[fs].sp.n)))/BS26.xPt };
-  const bench26=bat=>{ const B=(ctx.bench26&&ctx.bench26[bat])||[], used=new Set(Object.keys(sub[bat]).map(k=>sub[bat][k])); return B.filter(n=>!used.has(n)) };
+  const bench26=bat=>{ const B=(ctx.bench26&&ctx.bench26[bat])||[], used=new Set(Object.keys(sub[bat]).map(k=>sub[bat][k])); return B.filter(n=>!used.has(n)&&n!==st.S[bat].posp) };
   const phPick=(bat,slot)=>{ const fs=other(bat), cur=vsVal(bat,who(bat,slot),fs); let best=null;
     bench26(bat).forEach(n=>{ const v=vsVal(bat,n,fs); if(v!=null&&(!best||v>best.v))best={n:n,v:v} });
     return best&&cur!=null&&best.v-cur>=BS26.phMin&&lead(bat)<=0?best.n:null };
@@ -572,7 +573,9 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     const dp=pinchCall26(inn(),lead(bat),up,B,onDesc(),pn,thOf(fs,pn)); dp.k26=1; dp.pick=phPick(bat,slot); dp.best=B[0]?B[0].n:null; dp.upV=vsVal(bat,up,fs); dp.upR=rateOf(bat,up);
     dp.vals=B.map(x=>[x.n,Math.round(x.v||0),rateOf(bat,x.n),bsBats(x.n)]); dp.upBats=bsBats(up); return dp };
   const stay26=X=>{ X.holdTo=X.bfAll+3; if(!X.cur){ const P=X.sp; P.stamP=Math.max(P.stamP,P.np+12); P.stayBf=P.bf; P.stayRa=P.ra } };
-  const cpu26=fs=>{ const X=st.S[fs]; if(humans[fs]&&X.holdTo>X.bfAll)return; const c=penPlan26(fs); if(c)bringIn(fs,c) };
+  /* 60.95: a game that is gone: down eight or more going out for the last time (the ninth at home, the eighth away), a man off the bench who has never pitched is sent out to save the arms, lobs it in and finishes the game. By the day, no draw. The majors: about one game in twenty */
+  const posPit=fs=>{ if(!bsErrV()||humans[fs]||!halfStart()||lead(fs)>-8||inn()<8)return null; const X=st.S[fs]; if(X.posp||strHash("posp|"+(ctx.seed||0)+"|"+fs)%100>=(inn()>8||fs==="away"?70:20))return null; const n=bench26(fs).slice(-1)[0]; return n?{n,r:BS6_RP-22,th:bsThrows(n),role:"pos",py:0,p2:0}:null };
+  const cpu26=fs=>{ const X=st.S[fs]; if(X.posp)return; if(X.v26&&H){ const m=posPit(fs); if(m&&bringIn(fs,m)){ X.posp=m.n; return } } if(humans[fs]&&X.holdTo>X.bfAll)return; const c=penPlan26(fs); if(c)bringIn(fs,c) };
   st.actsFor=function(side){ const X=st.S[side]; if(!X||!X.v26||!humans[side]||st.done)return [];
     const left=(X.pen26||[]).filter(c=>!X.used[c.n]).length; if(!left)return [];
     return [{id:"pen",l:"Go to the bullpen",on:X.want?true:undefined,pend:"Called: when you next take the field"}] };

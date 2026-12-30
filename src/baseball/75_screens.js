@@ -40,6 +40,7 @@ function bsEventText(g,e){
   if(e.k==="sh")return {team:tm,tag:"",text:`${who} lays down a sacrifice bunt`};
   if(e.k==="ph")return {team:tm,tag:"",text:e.nm?`${e.nm} pinch-hits${e.was?" for "+e.was:""}`:`send up a pinch hitter`};
   // engine 26: the pitching change and the intentional walk
+  if(e.k==="pc"&&e.role==="pos")return {team:tm,tag:"",text:`${e.nm} comes off the bench to pitch. He is not a pitcher: the game is gone, and the bullpen gets a rest`};
   if(e.k==="pc")return {team:tm,tag:"",text:`Pitching change: ${e.nm} (${BS26_ROLE[e.role]||"relief"}, ${e.th==="L"?"left":"right"}-handed)${e.was?" replaces "+e.was:""}`};
   if(e.k==="ibb")return {team:tm,tag:"",text:`walk ${e.nm||"him"} intentionally`};
   return {team:tm,tag:"",text:""};

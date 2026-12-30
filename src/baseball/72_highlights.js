@@ -3,12 +3,13 @@
    runners coming round. The man the commentary names hits it. Shown only while a clip plays (the line score is the
    live screen's own picture). */
 const HL_SPORT=(function(){
-  const BS_PT={FF:["four-seamer",92,98],SI:["sinker",91,96],SL:["slider",82,88],CH:["change-up",83,89],CU:["curveball",76,82],FC:["cutter",87,92],ST:["sweeper",80,86],FS:["splitter",84,89]};
+  const BS_PT={FF:["four-seamer",92,98],SI:["sinker",91,96],SL:["slider",82,88],CH:["change-up",83,89],CU:["curveball",76,82],FC:["cutter",87,92],ST:["sweeper",80,86],FS:["splitter",84,89],LB:["lob",54,71]};
   const BS_ARS=new Map();
   function bsArsenal(pn){ if(BS_ARS.has(pn))return BS_ARS.get(pn); const v=bsArsenal0(pn); BS_ARS.set(pn,v); return v }
   function bsArsenal0(pn){ const h=k=>strHash("ars|"+pn+"|"+k)>>>0, fb=h(0)%3?"FF":"SI", sec=["SL","CH","CU","FC","ST","FS"], A=[fb], W=[50+h(9)%15];
     let k=1; while(A.length<3+(h(1)%2)){ const t=sec[h(k+1)%sec.length]; if(A.indexOf(t)<0){ A.push(t); W.push(10+h(k+20)%25) } k++ }
     const R=SEA&&SEA.roster?Object.values(SEA.roster).flat().concat(SEA.pen?Object.values(SEA.pen).flat():[]).find(p=>p&&p.n===pn):null, plus=R?Math.max(-2,Math.min(3,(R.r-60)*0.12)):0;
+    if(R&&typeof bsErrV==="function"&&bsErrV()&&SEA&&SEA.roster){ const L=Object.values(SEA.roster).find(l=>l&&l.indexOf(R)>=0), i=L?L.indexOf(R):-1; if(i>=0&&!isPitcher(POS[i%POS.length].p))return {A:["LB"],W:[1],plus:0} }   /* a man off the bench, pitching */
     return {A,W,plus} }
   function bsPitchOf(pn,key,j){ const a=bsArsenal(pn), h=strHash("pt|"+pn+"|"+key+"|"+j)>>>0, tot=a.W.reduce((x,y)=>x+y,0); let z=h%tot, i=0; while(z>=a.W[i]){ z-=a.W[i]; i++ }
     const P=BS_PT[a.A[i]], lo=P[1]+a.plus, hi=P[2]+a.plus, mph=Math.round(lo+((h>>>8)%1000)/1000*(hi-lo)); return {t:P[0],mph} }
@@ -239,7 +240,7 @@ const HL_SPORT=(function(){
   const bsPc=(u,a,b,c)=>u<0.5?a+(b-a)*(u-0.1)/0.4:b+(c-b)*(u-0.5)/0.4;   // the value a share u of the way through a spread known at 10, 50 and 90 in a hundred
   // a pitch's kind from the at-bat's hash: about a third break (a slider or a curve: slower, bending), the rest straight
   const bsBreak=(z,j)=>{ const h=(z>>>((j*5+3)%27))&15; return h<5?(h&1?1:-1):0 };
-  const bsFlight=(br,P)=>P&&P.mph?Math.max(0.39,Math.min(0.56,41.1/P.mph)):br?0.52:0.43;   /* 55 feet at nine tenths of the speed on the card: a 98 mph fastball is on him in 0.42 s, a 76 mph curve in 0.54 */
+  const bsFlight=(br,P)=>P&&P.mph?Math.max(0.39,Math.min(P.mph<72?0.72:0.56,41.1/P.mph)):br?0.52:0.43;   /* 55 feet at nine tenths of the speed on the card: a 98 mph fastball is on him in 0.42 s, a 76 mph curve in 0.54 */
   const bsHump=o=>{ const t=o&&o.t||""; return /curve/.test(t)?2.3:/sweep/.test(t)?1.35:/change|split/.test(t)?1.5:/slider/.test(t)?1.2:/sinker/.test(t)?1.05:/cutter/.test(t)?0.85:0.65 };   /* how far it falls out of the line it started on */
   /* where a pitch crosses, in metres from the middle of the plate and off the ground (the 3D view): a strike taken is in
      the zone, a ball is out of it, one he swings at can be either. From the at-bat's hash, so it is the same every time */
