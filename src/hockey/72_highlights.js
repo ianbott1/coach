@@ -56,7 +56,7 @@ const HL_SPORT=(function(){
       const out=[]; let [sh,sa]=hkB4(d);
       if(d.so)return clips(L,d,"all");
       ev.forEach(e=>{ if(e.k==="goal"){ const c=mk(L,e,"goal",rows,d); if(e.side==="home")sh++; else sa++; c.after=[sh,sa]; out.push(c); return }
-        const c=mk(L,e,"save",rows,d); c.base=2200; out.push(c) });
+        const c=mk(L,e,"save",rows,d); c.base=c.ps?3400:2200; out.push(c) });
       out.forEach(c=>Object.defineProperty(c,"pbFrom",{value:L,writable:true,configurable:true,enumerable:false}));   // round 104: grows out of the touch-by-touch play
       return out }
     const all=mode==="all"||mode==="full", logged=(d.ev||[]).filter(e=>e.k==="save");
@@ -120,7 +120,9 @@ const HL_SPORT=(function(){
     else if(plan==="point")W=[[0.74,s?0.85:0.15],[0.65,s?0.68:0.32],[0.84,0.5]];
     else if(plan==="pp")W=[[0.65,0.5],[0.78,s?0.82:0.18],[0.82,s?0.7:0.3]];
     else W=[[0.35,0.5],[0.55,0.5+(r()-0.5)*0.3]];   // empty net: from anywhere
-    let own=0, tip=0; if(V44&&plan!=="so"&&plan!=="en"){ const q=mulberry32(strHash("look|"+(e.m||0)+"|"+u+"|"+attSide+"|"+tm)>>>0), A=hkLooks(T,!!e.pp), K=HK_LOOK[A[Math.floor(q()*A.length)%A.length]], up=q()<0.5;
+    /* a penalty shot: a man in alone is hauled down from behind, now and then (about one in twenty games, as in the NHL). The shot and what came of it are the engine's own; what is different is that the rest of them stand and watch */
+    const ps=V44&&!e.so&&!e.en&&!e.pp&&/in alone|goes in alone/.test(T)&&!hkOT(d)&&!hkShort(L,"home",e.m||0)&&!hkShort(L,"away",e.m||0)&&HKU("ps",e.m||0,u,g.home,g.away)<(kind==="goal"?0.06:0.006); if(ps){ plan="so"; W=[[0.5,0.5],[0.7,0.5+(r()-0.5)*0.25],[0.86,0.5+(r()-0.5)*0.14]] }
+    let own=0, tip=0, lookK=""; if(V44&&plan!=="so"&&plan!=="en"){ const q=mulberry32(strHash("look|"+(e.m||0)+"|"+u+"|"+attSide+"|"+tm)>>>0), A=hkLooks(T,!!e.pp), K=HK_LOOK[lookK=A[Math.floor(q()*A.length)%A.length]], up=q()<0.5;
       W=K[0].map(([a,y],i,Z)=>{ const z=i===Z.length-1?0.6:1, y1=y+(q()-0.5)*0.1*z; return [Math.min(0.97,a+(a>0.92?0:(q()-0.5)*0.04*z)),Math.max(0.05,Math.min(0.95,up?y1:1-y1))] }); own=K[1]; tip=K[2]; plan=K[3] }
     // round 104: a side short a man (a penalty in the last two minutes) has no sixth skater on the ice
     const penA=e.so?null:hkShort(L,attSide,e.m||0), penD=e.so?null:hkShort(L,attSide==="home"?"away":"home",e.m||0), ot=hkOT(d);
@@ -163,7 +165,8 @@ const HL_SPORT=(function(){
     const DL=[slots(defSide)[0],atO(3,oD),atO(4,oD),atO(0,oF),atO(1,oF),atO(2,oF)];
     if(penD){ const o=hkOffender(opp,penD), j=DL.indexOf(o); if(j>0&&j!==5){ [DL[j],DL[5]]=[DL[5],DL[j]] } }
     const an=hlNamed(tm,SL), dn=hlNamed(opp,DL), kits=hlKits(g.home,g.away);
-    if(V44&&kind==="save"&&!e.so)text=hkSaveText44(Ro[DL[0]],shooter,u,g);
+    const sk=V44&&!e.so&&!e.en?hkShotKind({goal:kind==="goal",T,W,own,tip,look:lookK,code:kind==="goal"?null:HK_SAVE44[hkSaveCode(Ro[DL[0]],shooter,u,g)][0],p:R0[si],pp:!!e.pp,key:(e.m||0)+"|"+u+"|"+shooter+"|"+g.home}):null;
+    let said=""; if(V44&&kind==="save"&&!e.so){ said=hkSaveText44(Ro[DL[0]],shooter,u,g); text=hkStopSay(sk,HK_SAVE44[hkSaveCode(Ro[DL[0]],shooter,u,g)][0],surnameIn(shooter,g),Ro[DL[0]]?surnameIn(Ro[DL[0]].n,g):"the goalie",W,(e.m||0)+"|"+u+"|"+shooter+"|"+g.home) }
     if(GN&&GN.depth){ an[3]=an[4]=an[5]=null }   // the fourth line: the roster doesn't carry them
     // the assist is the pass before the shot, when he's out there
     if(GN&&ai>=0&&rec.length>=2&&plan!=="so"){ let aSlot=SL.indexOf(ai)>0?SL.indexOf(ai):[3,4,5,1,2][posOf(ai)];   // round 104: where he is (the slots can swap)
@@ -171,7 +174,7 @@ const HL_SPORT=(function(){
       if(aSlot!=null&&aSlot!==sIdx&&rec.length>own+1)rec[rec.length-2-own]=aSlot }
     const OD=hpOut(nD), legend=[{team:tm,kit:kits[attSide==="home"?0:1],list:an.filter((x,i)=>x&&!(ot&&OA.has(i)))},{team:opp,kit:kits[attSide==="home"?1:0],list:dn.filter((x,i)=>x&&!(ot&&OD.has(i)))}];
     const gno=kind==="goal"&&!e.so?hlGoalNo(L,e,x=>{ const N=hkGoalNames(x.side==="home"?g.home:g.away,x); return N.depth?null:N.n }):0;
-    return {shortA,shortD:!!penD||!!e.pp,nA,nD,ot,who:shooter,gno,an,dn,legend:e.so?null:legend,kind,so:!!e.so,e,tm,home:attSide==="home",W,rec,own,tip,end,post,nm,text:e.so?"":text,plan,m:e.m,base:kind==="goal"&&!e.so?HK_CEL_BASE:3200,inks,gk:gks,en:!!e.en,pp:!!e.pp,/* round 163 (Muse: "a power-play goal is timestamped before the penalty"). The engine decides a power play by WHOLE
+    return {ps,sk,said,look:lookK,shortA,shortD:!!penD||!!e.pp,nA,nD,ot,who:shooter,gno,an,dn,legend:e.so?null:legend,kind,so:!!e.so,e,tm,home:attSide==="home",W,rec,own,tip,end,post,nm,text:e.so?"":text,plan,m:e.m,base:kind==="goal"&&!e.so?HK_CEL_BASE:3200,inks,gk:gks,en:!!e.en,pp:!!e.pp,/* round 163 (Muse: "a power-play goal is timestamped before the penalty"). The engine decides a power play by WHOLE
         minutes (Math.floor in 50_game.js), while the clock drawn over the play adds a sub-minute offset invented from
         each event's own seed. So a goal and the penalty that justified it can share a minute and be drawn out of
         order: measured, 6 of 38 and 7 of 47 power-play goals were shown AHEAD of their own penalty. This carries the
@@ -297,6 +300,7 @@ const HL_SPORT=(function(){
    turn, not in a snap they couldn't skate (sc-motion hockey 12.2% held back to 10.9%, band 12%) */
 const HP_WIN=Array.from({length:26},(_,q)=>q);
 const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
+  const HKSG=2200;   /* how long the referee is on the screen with his sign for a penalty */
   const HP_POS=["the goalie","the defenceman","the defenceman","the centre","the left wing","the right wing"];
   // the six on the ice for a side and a shift (roster places, by slot: G, D, D, C, LW, RW), as the clips pick them
   function hpSix(L,d,sd,fL,dL,off){ const g=L.g, team=sd==="home"?g.home:g.away, R=(SEA.roster&&SEA.roster[team])||[], nP=POS.length, bk=i=>typeof BK==="function"?BK(i):i+nP;
@@ -475,14 +479,24 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
     return {o} }
   function hpTallyHTML(T){ const o=T.o, row=(l,a,b)=>`<span class="sct"><b>${a}</b><i>${l}</i><b>${b}</b></span>`;
     return row("Shots",o[1].sog,o[0].sog)+row("Power play",o[1].ppg+"/"+o[1].pp,o[0].ppg+"/"+o[0].pp)+row("PIM",o[1].pim,o[0].pim)+row("Hits",o[1].hit,o[0].hit)+(HP34()?row("Blocked shots",o[1].blk,o[0].blk)+row("Missed the net",o[1].wide,o[0].wide):"") }   // the away side on the left, as hockey's scoreboard has it
-  function hpText(P,mv,k){ const S=mv.six, O=mv.oSix, t=mv.T[k], a=hpWho(S,t.s), nx=mv.T[k+1], b=nx?hpWho(S,nx.s):"";
+  function hpText(P,mv,k){ const S=mv.six, O=mv.oSix, t=mv.T[k], z=mv.T[mv.T.length-1], Q=hpU(P,mv,k,"end"), a=hpWho(S,t.s), nx=mv.T[k+1], b=nx?hpWho(S,nx.s):"";
     if(k===mv.T.length-1){ const by=mv.m.by!=null?hpWho(O,mv.m.by):"";
-      if(mv.end==="clip")return ""; if(mv.end==="hold")return ""; /* nothing happened: no line in the feed */ if(mv.end==="blk")return `${by} blocks the shot from ${hpWho(S,mv.T[mv.T.length-2].s)}`; if(mv.end==="wide"){ const sh=hpWho(S,mv.T[mv.T.length-2].s); if(mv.m.oop)return `${sh} puts it over the glass, out of play`; return mv.m.wo?`${sh} shoots wide, ${by} gathers it behind the net`:`${sh} shoots wide, ${a} wins it back behind the net` } if(mv.end==="forced")return `${by} forces a giveaway from ${a}`; if(mv.end==="killed")return `${by} stands up ${a} at the line`;
-      if(mv.end==="icing")return `Icing`; if(mv.end==="off")return `${a} is offside`; if(mv.end==="pen")return mv.m.text||`Penalty: ${by}, two minutes`;
-      return `${by} picks it off ${a}` }
-    if(t.hit!=null)return `Big hit on ${a} by ${hpWho(O,t.hit)}`;
+      if(mv.end==="clip")return ""; if(mv.end==="hold")return ""; /* nothing happened: no line in the feed */ if(mv.end==="blk")return sayAs(hkSay(hkOf(HK_ENDW.blk,Q),{o:by,a:hpWho(S,mv.T[mv.T.length-2].s)}),`${by} blocks the shot`); if(mv.end==="wide"){ const sh=hpWho(S,mv.T[mv.T.length-2].s); if(mv.m.oop)return hkSay(hkOf(HK_ENDW.oop,Q),{a:sh}).replace("into the seats","over the glass, into the seats"); return sayAs(mv.m.wo?hkSay(hkOf(HK_ENDW.widew,Q),{a:sh,o:by}):sh===a?`${sh} shoots wide, and is first to his own rebound off the end boards`:hkSay(hkOf(HK_ENDW.wides,Q),{a:sh,b:a}),`${sh} shoots wide`) } if(mv.end==="forced")return sayAs(hkSay(hkOf(HK_ENDW.forced,Q),{o:by,a}),`${by} forces a giveaway`); if(mv.end==="killed")return sayAs(hkSay(hkOf(HK_ENDW.killed,Q),{o:by,a}),`${by} stands up`);
+      if(mv.end==="icing")return sayAs(hkSay(hkOf(HK_ENDW.icing,Q),{a:hpWho(S,mv.T[mv.T.length-2].s)}),"Icing"); if(mv.end==="off"){ const w=hpWhy(P,mv), tx=hkSay(hkOf(HK_ENDW[w],Q),{a}); return w==="off"?sayAs(tx,`${a} is offside`):tx } if(mv.end==="pen")return mv.m.text||`Penalty: ${by}, two minutes`;
+      return sayAs(hkSay(hkOf(z.a>0.86?HK_ENDW.low:HK_ENDW.lost,Q),{o:by,a}),`${by} picks it off`) }
+    if(t.hit!=null)return hpHitSay(P,mv,k);
     if(t.k==="faceoff")return `${a} wins the faceoff`; if(t.k==="cycle")return `${a} cycles it low`; if(t.k==="ice")return mv.end==="wide"?`${a} shoots: wide of the net`:`${a} fires it down the ice`; if(t.k==="shot")return `${a} shoots`;
-    if(t.k==="won")return `${a} has it`; if(nx&&nx.s===t.s)return `${a} carries it`; return `${a} to ${b}` }
+    if(t.k==="won")return `${a} has it`; return hpGoSay(P,mv,k,a,b) }
+  /* what stopped it when it was "offside": now and then a hand pass or a high stick, at about their share of the whistles */
+  const hpU=(P,mv,k,w)=>HKU("pb",P.L.g.home,P.L.g.away,Math.round(mv.f0*5000),mv.T[k]?mv.T[k].s:0,k,w||"",P.n);
+  const hpWhy=(P,mv)=>{ const u=hpU(P,mv,0,"why"); return u<0.12?"hand":u<0.2?"high":"off" };
+  const hpHitSay=(P,mv,k)=>{ const t=mv.T[k], u=hpU(P,mv,k,"hit"); return sayAs(hkSay(hkOf(t.wall?HK_HITW.wall:t.a>0.36&&t.a<0.64?HK_HITW.open.filter(x=>!/center ice/.test(x)||Math.abs(t.a-0.5)<0.09):HK_HITW.mid,u),{a:hpWho(mv.six,t.s),o:hpWho(mv.oSix,t.hit)}),`Hit on ${hpWho(mv.six,t.s)} by ${hpWho(mv.oSix,t.hit)}`) };
+  /* a pass by where it goes, a carry by where he has it */
+  function hpGoSay(P,mv,k,a,b){ const t=mv.T[k], nx=mv.T[k+1], u=hpU(P,mv,k), m={a,b}, D=i=>i===1||i===2; if(!nx)return `${a} has it`;
+    if(nx.s===t.s)return sayAs(hkSay(hkOf(t.a<0.1?HK_CARRYW.own:t.a<0.35?HK_CARRYW.out:t.a<0.62&&nx.a>0.65?HK_CARRYW.line:t.a<0.65?HK_CARRYW.mid:D(t.s)&&t.a<0.76?HK_CARRYW.pt:t.a>0.86?HK_CARRYW.low:HK_CARRYW.zone,u),m),`${a} carries it`);
+    return sayAs(hkSay(hkOf(HK_PASSW[hpPassK(P,mv,k)],u),m),`${a} to ${b}`) }
+  function hpPassK(P,mv,k){ const t=mv.T[k], nx=mv.T[k+1], pv=mv.T[k-1], dx=(nx.a-t.a)*60, dy=(nx.ay-t.ay)*26, L=Math.hypot(dx,dy), D=i=>i===1||i===2, v=hpU(P,mv,k,"k"); if(pv&&pv.s===nx.s&&t.s!==nx.s)return "give"; if(t.a>0.925&&dx<0)return "net"; if(D(t.s)&&D(nx.s)&&t.a>0.6)return "dd";
+    if(t.a>0.74&&D(nx.s)&&nx.a<0.74)return "back"; if(dx>17)return "long"; if(L>5&&L<17&&v<0.2&&t.a>0.4)return "sau"; if(dx<-1&&dx>-7&&Math.abs(dy)<5&&t.a>0.4)return "drop"; if(t.a<0.3&&dx>4)return "out"; if(Math.abs(dy)>11&&t.a>0.62)return "cross"; if(nx.a>0.72&&nx.a<0.88&&Math.abs(nx.ay-0.5)>0.27)return "half"; return "any" }
   // round 108 (engine 22): the rink moves like hockey (sc-motion's rules): a longer, even lag behind the puck, the man
   // it goes to skating onto it, and nobody faster than his legs frame to frame (metres a stretch; the rink 60 by 26)
   const HP2=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=22, HP_VMAX=1500;   // 7% of man-frames held back, 0.53 m on average (test/sc-motion.js hockey)
@@ -673,8 +687,8 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
       [0,1].forEach(si=>{ const e=hkShort(L,si?"away":"home",min); if(e)add(si,e) });
       const FM=L._ft||{}, FN=P.fight&&P.moves[P.fight.i]===mv&&k===0&&f<T[0].f?P.fight:null, fs=FN?m3Stop("ft|"+FN.i,HKF.ms):-1; Object.keys(FM).forEach(q=>{ const F=FM[q], a=F?(+q+F.f)*5:0, t=(d.seg+f)*5; if(F&&(F===FN?fs<0&&d._m3s&&d._m3s["ft|"+F.i]||fs>=HKF.box:t>a&&t<a+5))[0,1].forEach(si=>{ if(!box[si])box[si]=[F.A[si].no,SEA.roster[F.A[si].tm][F.A[si].j].n,"fighting",F===FN?1:0,"Five"] }) });
       const jp=k===0&&T[0].k==="faceoff"&&pv&&pv.end==="pen"&&f<T[0].f?pv:null; if(jp)add(jp.m.pen,jp.m.e,1);
-      const st=jp?m3Stop("pen|"+P.moves.indexOf(mv),4200+(typeof m3RxPick==="function"&&m3RxPick("hp|"+d.seg+"|"+P.moves.indexOf(mv),2)===0?900:0)):-1; if(box[0]||box[1])m3Hint({box});
-      /* his time is up: the door opens and he comes out of it into the play */ { const B=hpDraw.bx, sec=1000/msF, okB=B&&B.rk===hlRk()&&B.d===d&&f>=B.f&&f-B.f<2*sec; if(okB&&!hpDraw.old)[0,1].forEach(si=>{ if(B.box[si]&&!box[si]&&P.shortAt(si,f)===0&&k+1<T.length){ hpDraw.ex=hpDraw.ex||[]; hpDraw.ex[si]={d,mv,f0:f,sec,an:[B.box[si][0],String(B.box[si][1]).split(" ").slice(-1)[0]],w:[0.5+(si?1:-1)*1.3/60,0.982]} } }); hpDraw.bx={rk:hlRk(),d,f,box} } if(st>2.4&&typeof m3Rx==="function"&&m3RxPick("hp|"+d.seg+"|"+P.moves.indexOf(mv),4)<3)m3Rx(jp.m.pen,m3RxPick("hq|"+d.seg+"|"+P.moves.indexOf(mv),2)?"rail":"why",st-2.4,"Wants to know what that was for"); else if(st>0.45&&st<3.9&&box[jp.m.pen])m3Hint({cut:"box",side:jp.m.pen}); else if(st>=0)m3Hint({arm:1}); else if(k===0&&T[0].k==="faceoff"&&f<T[0].f&&!jp&&fs<0&&CV<0){ const k9="hg|"+d.seg+"|"+P.moves.indexOf(mv), gl=pv&&pv.end==="clip"&&pv.m.c.kind==="goal"&&!pv.m.c.so&&typeof m3Rx==="function"&&m3RxPick(k9,3)<2, sh9=!gl&&typeof m3Rx==="function"&&m3RxPick(k9+"w",5)===0, s9=m3Stop("fo|"+P.moves.indexOf(mv),gl?3900:sh9?3200:1500); /* after a goal: one bench or the other */ if(gl&&s9>=0&&s9<2.4){ const o9=m3RxPick(k9+"o",5)<3, h9=m3RxPick(k9+"h",2); m3Rx(o9?pv.side:1-pv.side,o9?(h9?"fist":"clap"):(h9?"head":"turn"),s9) } else if(sh9&&s9>=0&&s9<2.5)m3Rx(m3RxPick(k9+"o",2),"shout",s9) /* a word with the five going out */ } else if(mv.end==="pen"&&k===T.length-2&&u>0.55)m3Hint({arm:1});
+      const st=jp?m3Stop("pen|"+P.moves.indexOf(mv),4200+HKSG+(typeof m3RxPick==="function"&&m3RxPick("hp|"+d.seg+"|"+P.moves.indexOf(mv),2)===0?900:0)):-1; if(box[0]||box[1])m3Hint({box});
+      /* his time is up: the door opens and he comes out of it into the play */ { const B=hpDraw.bx, sec=1000/msF, okB=B&&B.rk===hlRk()&&B.d===d&&f>=B.f&&f-B.f<2*sec; if(okB&&!hpDraw.old)[0,1].forEach(si=>{ if(B.box[si]&&!box[si]&&P.shortAt(si,f)===0&&k+1<T.length){ hpDraw.ex=hpDraw.ex||[]; hpDraw.ex[si]={d,mv,f0:f,sec,an:[B.box[si][0],String(B.box[si][1]).split(" ").slice(-1)[0]],w:[0.5+(si?1:-1)*1.3/60,0.982]} } }); hpDraw.bx={rk:hlRk(),d,f,box} } const sg=HKSG/1000; if(st>0.35&&st<0.35+sg){ const why=(box[jp.m.pen]||[])[2]||((/ for ([a-z' -]+)/i.exec(jp.m.text||"")||[])[1]||"").trim(); m3Hint({cut:"ref",sig:{k:HK_SIGN[why]||"intf",t:st-0.35,t0:0.15,t1:sg-0.45,id:"pn"+d.seg+"|"+P.moves.indexOf(mv),a:why?why[0].toUpperCase()+why.slice(1):"Penalty",b:"Two minutes, "+(jp.m.pen?g.away:g.home),ink:kits[jp.m.pen].fill}}) } else if(st>2.4+sg&&typeof m3Rx==="function"&&m3RxPick("hp|"+d.seg+"|"+P.moves.indexOf(mv),4)<3)m3Rx(jp.m.pen,m3RxPick("hq|"+d.seg+"|"+P.moves.indexOf(mv),2)?"rail":"why",st-2.4-sg,"Wants to know what that was for"); else if(st>0.45&&st<3.9+sg&&box[jp.m.pen])m3Hint({cut:"box",side:jp.m.pen}); else if(st>=0)m3Hint({arm:1}); else if(k===0&&T[0].k==="faceoff"&&f<T[0].f&&!jp&&fs<0&&CV<0){ const k9="hg|"+d.seg+"|"+P.moves.indexOf(mv), gl=pv&&pv.end==="clip"&&pv.m.c.kind==="goal"&&!pv.m.c.so&&typeof m3Rx==="function"&&m3RxPick(k9,3)<2, sh9=!gl&&typeof m3Rx==="function"&&m3RxPick(k9+"w",5)===0, s9=m3Stop("fo|"+P.moves.indexOf(mv),gl?3900:sh9?3200:1500); /* after a goal: one bench or the other */ if(gl&&s9>=0&&s9<2.4){ const o9=m3RxPick(k9+"o",5)<3, h9=m3RxPick(k9+"h",2); m3Rx(o9?pv.side:1-pv.side,o9?(h9?"fist":"clap"):(h9?"head":"turn"),s9) } else if(sh9&&s9>=0&&s9<2.5)m3Rx(m3RxPick(k9+"o",2),"shout",s9) /* a word with the five going out */ } else if(mv.end==="pen"&&k===T.length-2&&u>0.55)m3Hint({arm:1});
       if(fs>=0){ const id=di0(L,d)+"|"+FN.i; hpDraw.foJ=hpDraw.foK=id; if(fs>=HKF.box)m3Hint({cut:"box",side:fs<HKF.box2?1-FN.win:FN.win}); else { FT=FN; fst=fs; m3Hint({cutk:"ft|"+id,fo:fs<HKF.gloves-0.3?1:0,arm:0}) } } }
     /* a timeout: at the first faceoff after the engine's own, both benches talk it over (97_timeout3d) */
     if(M3.rec&&rt&&HP34()&&!hpDraw.old&&k===0&&T[0].k==="faceoff"&&f<T[0].f&&fst<0&&CV<0&&typeof m3Tmo==="function"){ const mi=P.moves.indexOf(mv), e=hpTmo(P,d)[mi]; if(e){ const V=si=>{ const Q=si===s?mv.six:mv.oSix, sh=hpOut(si===s?P.shortAt(s,f):P.shortAt(si,f)); return [1,2,3,4,5].map(i=>Q&&Q.an&&Q.an[i]&&!sh.has(i)?Q.an[i]:null) }, sd=e.side==="home"?0:1, bk=hlHeld(), h0=bk?bk.h:live.eng.h, a0=bk?bk.a:live.eng.a, df=(h0-a0)*(sd?-1:1);
@@ -686,6 +700,9 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
     /* the man who is about to be sent off goes to the puck over the last three seconds: he was nine to seventeen metres from it when the arm went up */
     const zF=T[T.length-1], lF=(zF.f-f)*msF, FO=!hpDraw.oldPen&&!FT&&M3.rec&&mv.end==="pen"&&mv.m.by!=null&&lF<3300&&k>=T.length-3; if(FO){ const o=pos[1-s][mv.m.by], v=pos[s][zF.s], dx=(o[0]-v[0])*60, dy=(o[1]-v[1])*26, m=Math.hypot(dx,dy)||1, w=hlEase(Math.min(1,(3300-lF)/2600)), q=Math.min(m,hlLerp(m,1.05,w)); pos[1-s][mv.m.by]=[v[0]+dx/m*q/60,v[1]+dy/m*q/26] }
     const PF=FO&&k===T.length-2&&lF<750&&Math.hypot((pos[s][b.s][0]-pos[1-s][mv.m.by][0])*60,(pos[s][b.s][1]-pos[1-s][mv.m.by][1])*26)<2; if(PF&&(b.f-f)*msF<160)m3Stop("pf|"+P.moves.indexOf(mv),1300);
+    /* the moves with the puck: a man who has it a second or more, with somebody near him, tries something as often as his hands allow */
+    const TKf=!!(TK&&TK.free); let dkOn=""; if(M3.rec&&rt&&HP34()&&a.k!=="faceoff"&&a.k!=="shot"&&a.k!=="ice"&&a.s&&tr<=0&&(b.f-a.f)*msF>1100&&(f-a.f)*msF>150&&(f-a.f)*msF<450){ const m=mv.six&&mv.six.idx?SEA.roster[s?g.away:g.home][mv.six.idx[a.s]]:null, hn=m?attrOf(m).hnd:60, nr=Math.min(...pos[1-s].slice(1).map(q=>Math.hypot((q[0]-bx)*60,(q[1]-by)*26))); if(nr<5.5&&hpU(P,mv,k,"dk")<Math.max(0.04,Math.min(0.6,(hn-45)/75)))dkOn=hkOf(["toe","fb","toe","fb","spin","legs"],hpU(P,mv,k,"dk2")) }
+    if(M3.rec&&rt&&HP34()&&tr>0&&tr<1&&a.s!==b.s&&hpPassK(P,mv,k)==="sau")m3Hint({sau:1});
     [0,1].forEach(si=>{ const S=FT?{an:FT.A[si].an}:wm&&wm.six?(wm.side===si?wm.six:wm.oSix):si===s?mv.six:mv.oSix, short=si===s?P.shortAt(s,f):P.shortAt(si,f);
       chg.forEach(c=>{ if(c.si!==si)return; c.at=null; if(hpOut(short).has(c.i))return; const p=pos[si][c.i].slice(), off=f>=c.o0?hpSkate(c,"a",f,p,c.w,0.3,c.o0,c.o1):null, on2=f>=c.i0?hpSkate(c,"b",f,c.w,p,0.25,c.i0,Math.min(c.i1,c.tn)):null;
         if(f<c.tb){ c.at=f<c.o0?null:off||0; if(on2)ext.push([si,c.i,on2,c.n]); else if(f>=c.i0)ext.push([si,c.i,p,c.n]) } else { c.at=f<c.i0?0:on2; if(off)ext.push([si,c.i,off,c.o]); else if(f<c.o0)ext.push([si,c.i,p,c.o]) } });
@@ -694,15 +711,17 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
         if(FT){ const me=pos[si][i], T4=i===4?pos[1-si][4]:pos[FT.A?0:0][4], an=Math.atan2((T4[1]-me[1])*26,(T4[0]-me[0])*60); if(i===4&&fst>0.6){ const o=FA.o[si], g=Math.atan2(FA.o[1-si][1]-o[1],FA.o[1-si][0]-o[0]); m3Pose("fight",an,[fst,si,o[0],o[1],g]); M3.men[M3.men.length-1].mob=1 } else if(i&&fst>HKF.gloves)m3Pose("watch",an); return }
         /* the foul itself (Ian, 27 December 2026: "Sometimes it says go to the power play but I'm not sure I actually saw the foul"): only the referee's arm was drawn. The man who is sent off gets to the one with the puck and does what the call
            says: a stick round him or in his skates and he goes down, or a hit he should not have made. The whistle waits for it to be seen */
-        if(PF&&M3.rec&&(si===s&&i===b.s||si!==s&&i===mv.m.by)){ const kk="pf|"+d.seg+"|"+P.moves.indexOf(mv), body=/roughing|interference|charging|boarding|cross-checking|elbowing/.test(mv.m.text||""); if(si===s)m3Ev(body?"checkf":"fall",kk+"|v"); else m3Ev(body?"check":"hook",kk+"|o") }
-        const hk=b.hit!=null&&tr>0.9?k+1:a.hit!=null&&u<0.3?k:-1; if(hk>=0&&typeof M3!=="undefined"&&M3.rec&&(!T[hk].wall||hk===k&&u>0.24||m3Brd((pos[s][T[hk].s][0]-0.5)*61,(pos[s][T[hk].s][1]-0.5)*26,{len:61,wid:26})[0]<2)&&Math.hypot((pos[s][T[hk].s][0]-pos[1-s][T[hk].hit][0])*60,(pos[s][T[hk].s][1]-pos[1-s][T[hk].hit][1])*26)<2){ const kk=d.seg+"|"+P.moves.indexOf(mv)+"|"+hk; if(si===s&&i===T[hk].s)m3Ev(hk>=T.length-2&&/^(forced|lost|killed)$/.test(mv.end)?"checkf":"checked","ck1|"+kk); else if(si!==s&&i===T[hk].hit){ m3Ev("check","ck0|"+kk); if(!hpDraw.ck||hpDraw.ck[0]!==kk)hpDraw.ck=[kk,HLK.now]; if(typeof crMo==="function")crMo("check",1-s,"ck|"+kk) } } }) });
+        if(PF&&M3.rec&&(si===s&&i===b.s||si!==s&&i===mv.m.by)){ const kk="pf|"+d.seg+"|"+P.moves.indexOf(mv), body=/roughing|interference|charging|boarding|cross-checking|elbowing|kneeing|unsportsmanlike/.test(mv.m.text||""); if(si===s)m3Ev(body?"checkf":"fall",kk+"|v"); else m3Ev(body?"check":"hook",kk+"|o") }
+        const hk=b.hit!=null&&tr>0.9?k+1:a.hit!=null&&u<0.3?k:-1; if(M3.rec&&mv.end==="blk"&&k===T.length-2&&a.k==="shot"&&si!==s&&i===mv.m.by){ const w=hpText(P,mv,T.length-1); m3Ev("hblk","bk|"+d.seg+"|"+P.moves.indexOf(mv)+"|"+(/slides|goes down/.test(w)?"slide":/shin|eats/.test(w)?"kneel":"stand")) }
+        if(M3.rec&&si===s&&i===a.s&&!TKf&&k<T.length-1&&a.hit==null&&dkOn)m3Ev("hdk","dk|"+d.seg+"|"+P.moves.indexOf(mv)+"|"+k+"|"+dkOn);
+        if(hk>=0&&typeof M3!=="undefined"&&M3.rec&&(!T[hk].wall||hk===k&&u>0.24||m3Brd((pos[s][T[hk].s][0]-0.5)*61,(pos[s][T[hk].s][1]-0.5)*26,{len:61,wid:26})[0]<2)&&Math.hypot((pos[s][T[hk].s][0]-pos[1-s][T[hk].hit][0])*60,(pos[s][T[hk].s][1]-pos[1-s][T[hk].hit][1])*26)<2){ const kk=d.seg+"|"+P.moves.indexOf(mv)+"|"+hk; if(si===s&&i===T[hk].s)m3Ev(hk>=T.length-2&&/^(forced|lost|killed)$/.test(mv.end)?"checkf":"checked","ck1|"+kk); else if(si!==s&&i===T[hk].hit){ m3Ev("check","ck0|"+kk+(/throws the hip/.test(hpText(P,mv,hk))?"|hip":"")); if(!hpDraw.ck||hpDraw.ck[0]!==kk)hpDraw.ck=[kk,HLK.now]; if(typeof crMo==="function")crMo("check",1-s,"ck|"+kk) } } }) });
     ext.forEach(([si,i,p,an])=>{ const [px,py]=toS(p[0],p[1]); hlDot(x,px,py,r,inks[si],"rgba(0,0,0,.6)","",{num:an[0],sub:an[1],stick:[qx,qy],hand:(i%2?-0.45:0.45)}) });
     hlBall(x,qx,qy,r*0.5,0,null,{kind:"puck"});
     const Hd=hlHeld(), hs=Hd?Hd.h:live.eng.h, as=Hd?Hd.a:live.eng.a;
     m3Hint({ice:(d.seg+f)*5}); hlBug(x,W,H,{home:g.home,away:g.away,hs:hs,as:as,hk:kits[0],ak:kits[1],clock:(Hd&&Hd.clock)||evPB.clock(d,f),bk:M3.rec&&!hlBug.old&&d.seg<SEGS?hpBugOf(d,f):null});
-    let txt=CV>=0&&hpDraw.cvo?"Over the glass and out of play":CV>=0?"Whistle"+(hpDraw.cvn?": "+hpDraw.cvn+" holds on":""):k===0&&a.k==="faceoff"&&f<T[0].f+0.0015?"Faceoff":hpText(P,mv,b.hit!=null&&tr>0.9&&rt&&!hpDraw.old?k+1:k===T.length-2&&u>0.6&&mv.end!=="hold"?T.length-1:k);
+    const kT=b.hit!=null&&tr>0.9&&rt&&!hpDraw.old?k+1:k===T.length-2&&u>0.6&&mv.end!=="hold"?T.length-1:k; let txt=CV>=0&&hpDraw.cvo?"Over the glass and out of play":CV>=0?"Whistle"+(hpDraw.cvn?": "+hpDraw.cvn+" holds on":""):k===0&&a.k==="faceoff"&&f<T[0].f+0.0015?"Faceoff":hpText(P,mv,kT);
     /* in 3D the hit is said when it lands, and not at all when the two never meet: the words were a third of a second ahead of the bodies (27 December 2026) */
-    if(typeof M3!=="undefined"&&M3.rec&&rt&&/^Big hit/.test(txt)){ const hk=b.hit!=null&&tr>0.9?k+1:k, ck=hpDraw.ck; if(!ck||ck[0]!==d.seg+"|"+P.moves.indexOf(mv)+"|"+hk||HLK.now-ck[1]<120)txt=hk>k&&a.hit==null?hpText(P,mv,k):hpWho(mv.six,T[k].s)+" has it" } const sh0=P.shortAt(0,f), sh1=P.shortAt(1,f);
+    if(typeof M3!=="undefined"&&M3.rec&&rt&&kT<T.length-1&&T[kT].hit!=null&&!/^Faceoff|^Whistle/.test(txt)){ const hk=b.hit!=null&&tr>0.9?k+1:k, ck=hpDraw.ck; if(!ck||ck[0]!==d.seg+"|"+P.moves.indexOf(mv)+"|"+hk||HLK.now-ck[1]<120)txt=hk>k&&a.hit==null?hpText(P,mv,k):hpWho(mv.six,T[k].s)+" has it" } const sh0=P.shortAt(0,f), sh1=P.shortAt(1,f);
     if(sh0||sh1)txt=(txt?txt+" · ":"")+"Power play, "+(sh0?g.away:g.home);
     if(FT){ const a=FT.A[FT.win], l=FT.A[1-FT.win]; txt=fst<HKF.gloves+0.6?"Words at the faceoff":fst<HKF.down+0.7?"The gloves are off":a.sub+" takes "+l.sub+" down"; hkFightCard(x,W,H,FT,kits,m3ck((fst-HKF.grab)/0.4,0,1)*m3ck((HKF.box-0.2-fst)/0.4,0,1),FA&&FA.dir>0) } else if(P.fight&&fst<0&&M3.rec&&M3.rp&&M3.rp.stop==="ft|"+P.fight.i)txt="Five minutes each for fighting";
     if(txt)hlTicker(x,W,H,txt.charAt(0).toUpperCase()+txt.slice(1),8+Math.max(10,Math.round(W/44))*1.7+6);
@@ -735,7 +754,7 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
     const g=cd/m+(1-cd/m)*Math.min(1,(el-hold)/fl); return {bx:a[0]+(b[0]-a[0])*g,by:a[1]+(b[1]-a[1])*g,on:c.rec[k],ux:dx/m,uy:dy/m,off:el-hold,lf:hold-el,px:a[0]+(b[0]-a[0])*cd/m,py:a[1]+(b[1]-a[1])*cd/m} }
   /* the slap shot (28 December 2026, Ian: "Is the slapshot built into the games yet?"). Until now every shot was one short drag of the blade. From range, with room, he may lean back and hit it: the point man's shot that
      is tipped, or the shot itself from out by the circles or the blue line. Whether he does is his point shot and this number (m3Man) */
-  function hkSlapOf(c){ if(c._slp===undefined){ const n=c.W.length, w=String(c.text||"").toLowerCase(), u=((strHash("slap|"+(c.m||0)+"|"+c.nm+"|"+c.home)>>>0)%1000)/1000, named=/slap shot/.test(w); let v=0; if(!c.so&&!c.en){ if(c.tip){ if(c.W[n-2][0]<0.74)v=0.01+u*0.75 } else if(named)v=0.01; else if(c.W[n-1][0]<0.845&&!/snaps|wires|five-hole|jams|alone|wrap|loose|skate|mid-air|two-on-one/.test(w))v=0.01+u*(c.W[n-1][0]<0.72?0.7:1.15) } Object.defineProperty(c,"_slp",{value:v,writable:true,configurable:true,enumerable:false}) } return c._slp }
+  function hkSlapOf(c){ if(c._slp===undefined){ const n=c.W.length, w=String(c.text||"").toLowerCase(), u=((strHash("slap|"+(c.m||0)+"|"+c.nm+"|"+c.home)>>>0)%1000)/1000, named=/slap shot/.test(w); let v=0; if(c.sk&&!c.tip)v=c.sk==="slap"||c.sk==="one"&&u<0.6?0.001:0; else if(!c.so&&!c.en){ if(c.tip){ if(c.W[n-2][0]<0.74)v=0.01+u*0.75 } else if(named)v=0.01; else if(c.W[n-1][0]<0.845&&!/snaps|wires|five-hole|jams|alone|wrap|loose|skate|mid-air|two-on-one/.test(w))v=0.01+u*(c.W[n-1][0]<0.72?0.7:1.15) } Object.defineProperty(c,"_slp",{value:v,writable:true,configurable:true,enumerable:false}) } return c._slp }
   function hkRb(c,tb,ts,CF){ const a=c.W[c.W.length-1], d=Math.hypot((c.end[0]-a[0])*61,(c.end[1]-a[1])*26), z=hkSlapOf(c), v=z&&!c.tip&&z<0.5?38:22+((strHash("wr|"+(c.m||0)+"|"+c.nm)>>>0)%9), ms=hlClipMs(c,tb*CF,ts*CF); if(!(ms>0))return tb; return ts-(ts-tb)*Math.min(1,Math.max(0.16,d/v*1000/ms)) }
   function hkShotAt(c,a,s){ const e=c.end, p=c.post; if(!p)return [hlLerp(a[0],e[0],s),hlLerp(a[1],e[1],s)]; const u=0.86; return s<u?[hlLerp(a[0],p[0],s/u),hlLerp(a[1],p[1],s/u)]:[hlLerp(p[0],e[0],(s-u)/(1-u)),hlLerp(p[1],e[1],(s-u)/(1-u))] }
   function frame(x,W,H,c,tc){ hpSysOf(live,null);
@@ -753,6 +772,8 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
     else{ bx=c.end[0]; by=c.end[1] }
     if(x&&M3.rec&&t>tb-0.12){ /* for the 3D picture: how high it comes and to which hand, from the words the stop or the goal is going to be told in */ const w=String(c.text||"").toLowerCase(), G=c.kind==="goal", hs=G?/top corner|over the glove|bats|mid-air/.test(w)?1.02:/five-hole|jams|skate|loose|point shot/.test(w)?0.02:null:/glove/.test(w)?0.95:/blocker/.test(w)?0.78:/robb|full stretch/.test(w)?0.86:/pad|rebound|wraparound|sliding/.test(w)?0.06:null, sd=G?0:/glove|robb/.test(w)?1:/blocker/.test(w)?-1:0; if(hs!=null)m3Hint({svh:hs}); if(sd)m3Hint({svs:sd}) }
     const PS=x&&M3.rec&&c.life&&t<tb&&!c.so&&n>1&&!frame.oldP?hkPass3(c,t,tb):null; if(PS){ bx=PS.bx; by=PS.by } if(x&&M3.rec&&n===4&&c.W[2][0]>0.955&&c.rec[1]===c.rec[3]&&t>rb-0.03&&t<rb+0.06)m3Hint({wr:1}); if(x&&M3.rec&&!frame.noSlap){ const z=hkSlapOf(c); if(z&&(c.tip?PS&&t>tb*(n-2)/(n-1)&&PS.lf<0.08&&PS.lf>-0.3:t>rb-0.03&&t<rb+0.06))m3Hint({sl:z}) }
+    if(x&&M3.rec&&c.sk==="back"&&t>rb-0.03&&t<rb+0.06)m3Hint({bh:1});
+    if(x&&M3.rec&&c.look==="two"&&/saucer/.test(c.text||"")&&t>tb*0.45&&t<tb*0.98)m3Hint({sau:1});
     const prog=Math.min(1,t/tb);
     const att=ATT.map((p,i)=>{ if(i===0)return c.en?[0.5,0.5]:[0.08,0.5]; let a=hlLerp(p[0]-0.25,p[0],prog), y=p[1]+(by-0.5)*0.15;
       /* round 79: a man who takes the puck twice goes to each spot in turn (it found his first only, and the pass went to
@@ -766,7 +787,7 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
     // round 108: from where the rink last drew them, when it just did, and back to it after (sc-clipjoin's rules)
     const sA=c.home?0:1, flip=q=>q?(c.home?[1-q[0],1-q[1]]:[q[0],q[1]]):q;
     if(x&&HP2()&&c.pbFrom&&t<0.05&&!c._from&&!c.so){ const Q=hpDraw.st; if(Q&&mNow()-Q.at<800&&Math.abs(Q.f-c.f)<0.06)Object.defineProperty(c,"_from",{value:{A:Q.pos[sA].map(flip),D:Q.pos[1-sA].map(flip)},writable:true,configurable:true,enumerable:false}) }
-    if(c.pbFrom&&t<(c.join||0.16)&&!c.so){ const w=1-hlEase(t/(c.join||0.16)), S=HP2()&&c._from?c._from:hpShape(c.W[0][0],c.W[0][1],c.home?0:1);
+    if(c.pbFrom&&t<(c.join||0.16)&&!c.so&&!c.ps){ const w=1-hlEase(t/(c.join||0.16)), S=HP2()&&c._from?c._from:hpShape(c.W[0][0],c.W[0][1],c.home?0:1);
       att.forEach((p,i)=>{ if(p&&S.A[i])att[i]=[hlLerp(p[0],S.A[i][0],w),hlLerp(p[1],S.A[i][1],w)] }); def.forEach((p,i)=>{ if(p&&S.D[i])def[i]=[hlLerp(p[0],S.D[i][0],w),hlLerp(p[1],S.D[i][1],w)] }) }
     if(PS&&att[PS.on]){ const w=PS.off>0?1-hlEase(PS.off/0.9):1, X=PS.off>0?PS.px:bx, Y=PS.off>0?PS.py:by, q=att[PS.on]; if(w>0)att[PS.on]=[hlLerp(q[0],X-PS.ux*0.9/60,w),hlLerp(q[1],Y-PS.uy*0.9/26,w)] }
     /* round 136 (engine 44): the man pulled halfway to the puck is chosen once for the clip, from the play's own opening
@@ -788,8 +809,9 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
       att.map((p,i)=>[p?Math.hypot(p[0]-sp[0],p[1]-sp[1]):9,i]).filter(([d,i])=>i&&i!==cheer&&att[i]).sort((a,b2)=>a[0]-b2[0]).slice(0,3)
         .forEach(([d,i],q)=>{ const ang=q*2.1+0.4, tg=[sp[0]+Math.cos(ang)*0.035,sp[1]+Math.sin(ang)*0.05]; att[i]=[hlLerp(att[i][0],tg[0],e*0.9),hlLerp(att[i][1],tg[1],e*0.9)] }) }
     const r=Math.max(5,W/80), ink=c.inks[c.home?0:1], dink=c.inks[c.home?1:0];
-    def.forEach((p,i)=>{ if(!p||c.so&&i)return; const [px,py]=P(W,H,c,p[0],p[1]); hlDot(x,px,py,r,i||M3.rec?dink:c.gk[1],"rgba(0,0,0,.6)","",Object.assign(i?{}:{gk:1},c.dn&&c.dn[i]?{num:c.dn[i][0],sub:c.dn[i][1]}:{},HP34()?{stick:P(W,H,c,bx,by),hand:(i%2?-0.45:0.45)}:{})) });
-    att.forEach((p,i)=>{ if(i===0&&c.en||c.so&&i!==c.rec[n-1]||(c.nA!=null?hpOut(c.nA).has(i):c.shortA&&i===5))return; const [px,py]=P(W,H,c,p[0],p[1]); hlDot(x,px,py,r,i||M3.rec?ink:c.gk[0],"rgba(0,0,0,.6)",i===c.rec[n-1]&&t>=ts?c.nm:"",Object.assign(i?{}:{gk:1},c.an&&c.an[i]?{num:c.an[i][0],sub:c.an[i][1]}:{},HP34()?{stick:P(W,H,c,bx,by),hand:(i%2?0.45:-0.45)}:{})) });
+    def.forEach((p,i)=>{ if(!p||(c.so||c.ps)&&i)return; const [px,py]=P(W,H,c,p[0],p[1]); hlDot(x,px,py,r,i||M3.rec?dink:c.gk[1],"rgba(0,0,0,.6)","",Object.assign(i?{}:{gk:1},c.dn&&c.dn[i]?{num:c.dn[i][0],sub:c.dn[i][1]}:{},HP34()?{stick:P(W,H,c,bx,by),hand:(i%2?-0.45:0.45)}:{})) });
+    att.forEach((p,i)=>{ if(i===0&&c.en||(c.so||c.ps)&&i!==c.rec[n-1]||(c.nA!=null?hpOut(c.nA).has(i):c.shortA&&i===5))return; const [px,py]=P(W,H,c,p[0],p[1]); hlDot(x,px,py,r,i||M3.rec?ink:c.gk[0],"rgba(0,0,0,.6)",i===c.rec[n-1]&&t>=ts?c.nm:"",Object.assign(i?{}:{gk:1},c.an&&c.an[i]?{num:c.an[i][0],sub:c.an[i][1]}:{},HP34()?{stick:P(W,H,c,bx,by),hand:(i%2?0.45:-0.45)}:{}));
+      if(M3.rec&&c.sk&&i===c.rec[n-1]&&!c.rec.slice(0,-1).every(z=>z!==i)&&(c.sk==="deke"||c.sk==="spin"||c.look==="walk"||c.ps)){ const ms=hlClipMs(c,t*CF,rb*CF); if(ms>0&&ms<1050)m3Ev("hdk","dkc|"+(c.m||0)+"|"+c.nm+"|"+(c.f||0)+"|"+(c.sk==="spin"?"spin":hkOf(c.sk==="deke"||c.ps?["fb","fb","legs","toe"]:["toe","fb","toe"],HKU("dk",c.m,c.nm)))) } });
     const [qx,qy]=P(W,H,c,bx,by);
     const pos=tt=>{ tt=Math.max(0,tt); if(tt<tb){ const f=tt/tb*(n-1), k=Math.min(n-2,Math.floor(f)), s=hlEase(f-k), a=c.W[k], b=c.W[k+1]; return P(W,H,c,hlLerp(a[0],b[0],s),hlLerp(a[1],b[1],s)) }
       if(tt<ts){ const q=hkShotAt(c,c.W[n-1],(tt-tb)/(ts-tb)); return P(W,H,c,q[0],q[1]) } return P(W,H,c,c.end[0],c.end[1]) };
@@ -797,14 +819,15 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
     hlBall(x,qx,qy,r*0.55,0,t>0.1&&!PS?tr:null,{kind:"puck"});
     if(M3.rec&&t>=ts&&c.kind==="goal")m3Hint({lamp:1});   /* the red light: it is in */
     if(cheer>=0){ const [cx,cy]=P(W,H,c,att[cheer][0],att[cheer][1]); hlCheer(x,cx,cy,r,ink,cu) }
-    const top=c.so?`Shoot-out${c.soT?` \u00b7 ${c.e&&c.e.soN>3?"sudden death":"round "+(c.e?c.e.soN:1)}`:""}`:c.otSv?`Overtime \u00b7 3 on 3`:`${hkCap(c)}${c.pp?" power play":""}`;   // round 66: whose chance it is waits for the outcome
+    if(c.ps&&x&&M3.rec){ const st=t<0.03?m3Stop("ps|"+(c.m||0)+"|"+c.nm,2700):-1; if(st>=0)m3Hint({cut:"ref",sig:{k:"pshot",pre:"fist",t:st,t0:0.7,t1:2.0,id:"ps"+c.m+c.nm,a:"Penalty shot",b:c.nm+" was hauled down from behind",ink}}); m3Hint({cutk:"ps|"+c.m}) }
+    const top=c.ps?`Penalty shot, ${c.nm}`:c.so?`Shoot-out${c.soT?` \u00b7 ${c.e&&c.e.soN>3?"sudden death":"round "+(c.e?c.e.soN:1)}`:""}`:c.otSv?`Overtime \u00b7 3 on 3`:`${hkCap(c)}${c.pp?" power play":""}`;   // round 66: whose chance it is waits for the outcome
     const soTxt=c.so&&c.soT?`${c.nm} ${c.kind==="goal"?"scores":"is stopped"} (${c.soG.away} ${c.soT[0]}, ${c.soG.home} ${c.soT[1]})`:"";
     const end=t>=ts?(c.so?(c.e&&c.e.last?`${c.nm} wins the shoot-out!`:c.kind==="goal"?`${c.nm} scores!`:"Saved!"):c.kind==="goal"?(c.en&&(c.gno||1)<3?`EMPTY NET! ${c.nm}`:hlGoalWord(c.gno||1,c.nm)):"Saved!"):null;
     if(end&&typeof crMo==="function"){ const aS=c.home?0:1, kk=(c.f||"")+"|"+(c.m||"")+"|"+(c.so?"so"+c.soI:""); if(c.kind==="goal")crMo("goal",aS,kk); else if(c.post)crMo("post",aS,kk); else { const z=c.W&&c.W[c.W.length-1], far=z&&c.end&&Math.hypot((z[0]-c.end[0])*60,(z[1]-c.end[1])*26)>10; crMo("save",1-aS,kk,c.so?1.2:far?0.5:1) } }
     // round 113: overtime and the shoot-out in the play by play too (they weren't: it went from the third to the result)
     if(t>=ts&&(c.so||c.otSv)&&typeof hlFeedTick==="function"&&typeof live!=="undefined"&&live&&!live.done){ const k="so|"+(c.soI!=null?c.soI:"o"+c.m+"|"+c.e.u);
       hlFeedTick(()=>[{k,m:c.so?"SO":hkClk(hkShownAt(c)),team:c.tm||"",text:c.so?soTxt:`${c.nm||"A shot"}, saved`,big:c.so&&c.kind==="goal"?"goal":null}]) }
-    hlCaption(x,W,H,t>=ts&&c.text?`${hkCap(c)} ${c.text}`:top,end,c.kind==="goal"?ink:null);
+    if(t>=ts&&c.said)sayAs(c.text,c.said); hlCaption(x,W,H,t>=ts&&c.text?`${hkCap(c)} ${c.text}`:top,end,c.kind==="goal"?ink:null);
   }
   // round 72: the header's clock while a clip plays, in its words: the period and the game minute
   const hkShownAt=c=>{ const t=c.m+((c.e&&c.e.u!=null?c.e.u:50)%60)/60;

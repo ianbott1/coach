@@ -154,8 +154,9 @@ const HK_SOFT=["A soft one: {g} should have had it.","That one squeezed through 
 const HK_SAVE44=[["rf","{s} robbed by {g}"],["gv","{s}'s shot gloved down by {g}"],["bl","{s} turned aside by {g}'s blocker"],["bf","{s} denied by {g}'s pad"],
   ["ln","{s} stopped by {g} sliding across"],["sc","{s} fires through a screen; {g} finds it"],["rb","{s} stopped by {g}, and no rebound"],["ps","{s} tries the wraparound; {g} seals the post"],
   ["so","{s} in alone, stopped by {g}"],["ag","{s} stoned by {g} at full stretch"]];
-function hkSaveText44(gp,shooter,u,g){ const L=gp?hkGLeans(gp):{}, W=HK_SAVE44.map(t=>Math.exp(0.8*(L[t[0]]||0))), T=W.reduce((a,b)=>a+b,0);
-  let x=(((strHash(String(shooter)+"|"+u+"|"+g.home+"|"+g.away)>>>0)%1000)+0.5)/1000*T, i=0; while(i<W.length-1&&x>W[i]){ x-=W[i]; i++ }
+function hkSaveCode(gp,shooter,u,g){ const L=gp?hkGLeans(gp):{}, W=HK_SAVE44.map(t=>Math.exp(0.8*(L[t[0]]||0))), T=W.reduce((a,b)=>a+b,0);
+  let x=(((strHash(String(shooter)+"|"+u+"|"+g.home+"|"+g.away)>>>0)%1000)+0.5)/1000*T, i=0; while(i<W.length-1&&x>W[i]){ x-=W[i]; i++ } return i }
+function hkSaveText44(gp,shooter,u,g){ const i=hkSaveCode(gp,shooter,u,g);
   return fillTok(fillTok(HK_SAVE44[i][1],"s",surnameIn(shooter,g)),"g",gp?surnameIn(gp.n,g):"the goalie") }
 const HK_REB=[1,6,9];   // engine 44: the rebound goals among HK_FINISH (the loose puck at the crease, pounced on, batted in)
 const HK_SAVE=["Big save by {g} on {s}","{g} robs {s}","{s} denied by {g}'s pad","{g} gloves down a {s} shot","{g} stretches across to stop {s}"];
@@ -165,7 +166,6 @@ function pickFresh(a,u,key,used){
   for(let k=0;k<a.length;k++){ const i=(u+k)%a.length; if(!S.has(i)){ S.add(i); return a[i] } }
   return a[u%a.length];
 }
-const HK_PENS=["hooking","tripping","holding","high-sticking","slashing","interference","roughing"];
 // round 107: third person, naming the other side, as soccer's (Muse: "Toronto on our D before he can turn: iced it
 // again", of her own Toronto): the cue's side can be yours
 const HK_CUE={
@@ -187,10 +187,11 @@ function hkEventText(g,e,swapped,used){
     // engine 44: a goalie who leaves rebounds gives up more goals off them (his Rebound control; the words only)
     if(hkV44()){ const gp=((SEA.roster&&SEA.roster[opp])||[]).find(p=>p&&p.n===gk), z=gp?hkGLeans(gp).rb:0, reb=((w*37+11)%100)/100<0.25*Math.exp(-0.8*z), P=hkFinish().filter((x,i)=>HK_REB.indexOf(i)>=0===reb);
       how=pickFresh(P,w>>2,reb?"finR":"finN",used) }
+    how=hkGoalSay(how,w,g);
     const after=fillTok(e.soft?pickFresh(HK_SOFT,w,"soft",used):pickFresh(HK_AFTER,w,"after",used),"g",surname(gk));
     return {team:tm,tag:e.pp?"PP GOAL":"GOAL",text:`${n} ${how}${ast}.${after?" "+after:""}`};
   }
-  if(e.k==="pen"){ const n=hkSkater(tm,u); return {team:tm,tag:"PENALTY",text:`${n} two minutes for ${pickOf(HK_PENS,u>>2)}`} }
+  if(e.k==="pen"){ const n=hkSkater(tm,u); return {team:tm,tag:"PENALTY",text:`${n} two minutes for ${pickOf(HK_PEN100,u)}`} }
   if(e.k==="save"){ const gk=hkGoalie(tm,swapped&&swapped[e.side]); return {team:tm,tag:"",text:fillTok(fillTok(pickFresh(HK_SAVE,u,"save",used),"g",surname(gk)),"s",surname(hkSkater(opp,u)))} }
   if(e.k==="pull")return {team:tm,tag:"",text:`pull the goalie for an extra attacker`};
   if(e.k==="gback")return {team:tm,tag:"",text:`put the goalie back in`};
