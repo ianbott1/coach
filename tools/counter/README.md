@@ -4,6 +4,8 @@ How many people play, for Ian (30 December 2026). Three parts:
 
 - `src/core/15_tally.js`: in every game. On the published site only, sends "this browser opened / played / started a career / finished a season / took over a Moment", once a day for each game, under a random number. `test/tally.js` checks it, and that a counter that refuses or hangs changes nothing.
 - `worker.js`, `page.html`, `schema.sql`: the Cloudflare Worker `coach-counts` and its D1 database of the same name, on Ian's account. `POST /p` counts; `/` is the private page.
+- Where people came from: noted once, at the first visit, in the table `came`: the sending site's name (never the page or the search), or the word in a link of Ian's own: `https://ianbott1.github.io/coach/?from=twitter`. Apps often hide where a tap came from, so use such a link in every post. A shared Moment carries `?from=friend`.
+- Where people stop: `setup`, `pick`, `career`, `play`, `g1`, `g5`, `half`, `season`, `next`, in that order. Only people with a row in `came` are in that picture: the first release (30 December) counted neither.
 - `src/landing.html`: the line that says plays are counted, and "Don't count me", which the games read too. Ian presses it on their own devices to stay out of the numbers.
 
 Not counted: pages opened from a file, any other address than ianbott1.github.io, test browsers (`navigator.webdriver`), known robots.

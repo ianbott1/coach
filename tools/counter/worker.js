@@ -4,7 +4,13 @@
                been let in with the key (the Worker's secret KEY, never in this public repo). */
 import PAGE from "./page.html";
 
-const GAMES=new Set(["cfb","nfl","ncaab","nba","nhl","epl","mlb"]), EVENTS=new Set(["open","play","career","season","moment"]);
+const GAMES=new Set(["cfb","nfl","ncaab","nba","nhl","epl","mlb"]), EVENTS=new Set(["open","setup","pick","career","play","g1","g5","half","season","next","moment"]);
+/* how far someone got, in order; the games page alone is 0 */
+const RUNG="max(CASE h.e WHEN 'open' THEN 1 WHEN 'moment' THEN 1 WHEN 'setup' THEN 2 WHEN 'pick' THEN 3 WHEN 'career' THEN 4 WHEN 'play' THEN 5 WHEN 'g1' THEN 6 WHEN 'g5' THEN 7 WHEN 'half' THEN 8 WHEN 'season' THEN 9 WHEN 'next' THEN 10 ELSE 0 END)";
+/* one name for a place that sends people under several */
+const SITE=[[/^(t\.co|x|(mobile\.|m\.)?x\.com)$|(^|\.)twitter(\.|$)/,"twitter"],[/(^|\.)reddit(\.|$)/,"reddit"],[/^google$|(^|\.)google\.[a-z.]+$/,"google"],[/(^|\.)(facebook|fb)(\.com)?$/,"facebook"],[/(^|\.)instagram(\.com)?$/,"instagram"],
+  [/(^|\.)(youtube(\.com)?|youtu\.be)$/,"youtube"],[/(^|\.)(discord|discordapp)(\.com)?$/,"discord"],[/(^|\.)substack(\.com)?$/,"substack"],[/(^|\.)github(\.com)?$/,"github"],[/(^|\.)bing(\.com)?$/,"bing"],[/(^|\.)duckduckgo(\.com)?$/,"duckduckgo"],[/(^|\.)tiktok(\.com)?$/,"tiktok"]];
+const site=s=>(SITE.find(x=>x[0].test(s))||[0,s])[1];
 const FROM="https://ianbott1.github.io", BOT=/bot|crawl|spider|headless|preview|lighthouse/i;
 const day=t=>new Intl.DateTimeFormat("en-CA",{timeZone:"America/Chicago",year:"numeric",month:"2-digit",day:"2-digit"}).format(t||Date.now());
 const HEAD={"cache-control":"no-store","x-robots-tag":"noindex, nofollow","referrer-policy":"no-referrer","x-content-type-options":"nosniff","x-frame-options":"DENY",
@@ -18,26 +24,34 @@ async function count(q,env){
   if(q.headers.get("origin")!==FROM||BOT.test(q.headers.get("user-agent")||"")||+(q.headers.get("content-length")||0)>200)return;
   /* the address is only the limiter's key for a minute: it is never written down */
   if(env.LIMIT&&!(await env.LIMIT.limit({key:"p"+q.headers.get("cf-connecting-ip")})).success)return;
-  const [id,game,e]=(await q.text()).slice(0,200).split(" ");
-  if(!/^[0-9a-f]{32}$/.test(id)||!GAMES.has(game)||!EVENTS.has(e))return;
+  const [id,game,e,from]=(await q.text()).slice(0,200).split(" ");
+  if(!/^[0-9a-f]{32}$/.test(id)||!(GAMES.has(game)&&EVENTS.has(e)||game==="site"&&e==="visit"))return;
+  /* the first word on where someone came from stands */
+  if(from&&/^[a-z0-9.-]{1,60}$/.test(from))await env.DB.prepare("INSERT OR IGNORE INTO came(id,day,src) VALUES(?,?,?)").bind(id,day(),site(from)).run();
   await env.DB.prepare("INSERT OR IGNORE INTO hits(day,id,game,e) VALUES(?,?,?,?)").bind(day(),id,game,e).run();
 }
 
 /* played: pressed on in a career, or took over a Moment. Career: anyone in one, started before counting or not. */
-const SUMS=`count(DISTINCT id) opened, count(DISTINCT CASE WHEN e IN('play','moment') THEN id END) played,
-  count(DISTINCT CASE WHEN e IN('career','play','season') THEN id END) career, count(DISTINCT CASE WHEN e='season' THEN id END) season,
+const SUMS=`count(DISTINCT CASE WHEN game<>'site' THEN id END) opened, count(DISTINCT CASE WHEN e IN('play','moment') THEN id END) played,
+  count(DISTINCT CASE WHEN e NOT IN('visit','open','setup','pick','moment') THEN id END) career, count(DISTINCT CASE WHEN e='season' THEN id END) season,
   count(DISTINCT CASE WHEN e='moment' THEN id END) moment`;
 async function data(env,days){
   const today=day(), since=days?day(Date.parse(today+"T18:00:00Z")-(days-1)*864e5):"0000";
-  const [all,games,byday,first,back]=(await env.DB.batch([
+  const yest=day(Date.parse(today+"T18:00:00Z")-864e5), rungs=(g,by)=>`WITH s AS (SELECT ${g} game, h.id, ${RUNG} m, max(h.day) seen, max(h.e='moment') mo FROM came c JOIN hits h ON h.id=c.id WHERE c.day>=? ${by} )
+      SELECT game, m, count(*) n, sum(seen<?) gone, sum(m=1 AND mo) mo FROM s GROUP BY game,m`;
+  const [all,games,byday,first,back,steps,per,came,since2]=(await env.DB.batch([
     env.DB.prepare(`SELECT ${SUMS} FROM hits WHERE day>=?`).bind(since),
-    env.DB.prepare(`SELECT game, ${SUMS} FROM hits WHERE day>=? GROUP BY game`).bind(since),
+    env.DB.prepare(`SELECT game, ${SUMS} FROM hits WHERE day>=? AND game<>'site' GROUP BY game`).bind(since),
     env.DB.prepare(`WITH p AS (SELECT DISTINCT day,id FROM hits WHERE e IN('play','moment')), f AS (SELECT id,min(day) d FROM p GROUP BY id)
       SELECT p.day day, sum(f.d=p.day) fresh, sum(f.d<p.day) back FROM p JOIN f ON f.id=p.id WHERE p.day>=? GROUP BY p.day ORDER BY p.day`).bind(since),
     env.DB.prepare("SELECT min(day) d FROM hits"),
-    env.DB.prepare(`SELECT count(*) n FROM (SELECT id FROM hits WHERE day>=? AND e IN('play','moment') GROUP BY id HAVING count(DISTINCT day)>1)`).bind(since)
+    env.DB.prepare(`SELECT count(*) n FROM (SELECT id FROM hits WHERE day>=? AND e IN('play','moment') GROUP BY id HAVING count(DISTINCT day)>1)`).bind(since),
+    env.DB.prepare(rungs("'all'","GROUP BY h.id")).bind(since,yest), env.DB.prepare(rungs("h.game","AND h.game<>'site' GROUP BY h.game,h.id")).bind(since,yest),
+    env.DB.prepare(`WITH p AS (SELECT id, max(e IN('play','moment')) played, count(DISTINCT CASE WHEN e IN('play','moment') THEN day END)>1 back FROM hits GROUP BY id)
+      SELECT src, count(*) n, sum(p.played) played, sum(p.back) back FROM came c JOIN p ON p.id=c.id WHERE c.day>=? GROUP BY src ORDER BY n DESC, src LIMIT 40`).bind(since),
+    env.DB.prepare("SELECT min(day) d FROM came")
   ])).map(r=>r.results);
-  return {today,since:days?since:first[0].d||today,first:first[0].d,all:{...all[0],back:back[0].n},games,byday};
+  return {today,since:days?since:first[0].d||today,first:first[0].d,all:{...all[0],back:back[0].n},games,byday,steps:[...steps,...per],came,since2:since2[0].d};
 }
 
 export default { async fetch(q,env,ctx){

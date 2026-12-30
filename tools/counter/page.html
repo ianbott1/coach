@@ -20,13 +20,16 @@ button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:v
 #plot{position:relative}#plot svg{display:block;width:100%;height:200px;overflow:visible}#plot text{fill:var(--dim);font-size:12px}
 .tip{position:absolute;top:-6px;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;white-space:nowrap;box-shadow:0 4px 14px #0002}
 .tip b{font-size:15px}.tip i{display:inline-block;width:12px;height:3px;vertical-align:middle;margin-right:6px}
+.steps{display:grid;grid-template-columns:auto 1fr auto;gap:0 12px;align-items:center;font-size:15px}.steps>*{padding:7px 0}.steps .bar{margin:0;height:14px}.steps .num{text-align:right;font-variant-numeric:tabular-nums}
+.steps small{color:var(--dim);font-size:13px}.steps .gone{text-align:right;font-size:13px;color:var(--dim)}.worst{font-weight:600}.say{margin:0 0 12px}
+select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px;min-height:44px;margin:0 0 12px;max-width:100%}
 .wide{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{padding:9px 8px;text-align:right;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
 th{font-weight:500;color:var(--dim);font-size:13px;border-top:0;vertical-align:bottom}th:first-child,td:first-child{text-align:left;padding-left:0}
 .bar{height:6px;border-radius:0 4px 4px 0;background:var(--new);margin-top:4px;min-width:2px}
 summary{cursor:pointer;color:var(--dim);font-size:14px;margin-top:12px;padding:6px 0}
 input{font:inherit;width:100%;padding:11px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit;margin:12px 0}
-@media (max-width:520px){main{padding-top:18px}.card{padding:14px}th,td{padding:8px 3px}table{font-size:14px}th{font-size:11px;line-height:1.25}#games td:first-child{max-width:88px}}
+@media (max-width:520px){main{padding-top:18px}.card{padding:14px}th,td{padding:8px 3px}table{font-size:14px}th{font-size:11px;line-height:1.25}#games td:first-child{max-width:88px}.steps{font-size:14px;gap:0 8px}.steps>span:first-child{max-width:124px}}
 </style></head><body><main>
 <h1>Who is playing Coach</h1>
 <p class="dim" id="sub">&nbsp;</p>
@@ -38,8 +41,10 @@ input{font:inherit;width:100%;padding:11px;border:1px solid var(--line);border-r
   <div class="card hero"><span id="heroLab"></span><b id="hero"></b><p class="dim" id="heroNote"></p><div class="tiles" id="tiles"></div></div>
   <div class="card"><h2>People playing each day</h2><div class="key"><span><i style="background:var(--new)"></i>First time</span><span><i style="background:var(--back)"></i>Came back</span></div>
     <div id="plot"></div><details><summary>Show as a table</summary><table id="days"></table></details></div>
+  <div class="card" id="fromCard"><h2>Where players came from</h2><p class="dim say" id="fromSay"></p><div class="wide"><table id="from"></table></div></div>
+  <div class="card" id="stopCard"><h2>Where people stop</h2><select id="which" aria-label="Game"></select><p class="say" id="stopSay"></p><div class="steps" id="stop"></div><p class="dim" style="margin-top:12px">"Stopped" means they got no further and have not been back today or yesterday.</p></div>
   <div class="card"><h2>Game by game</h2><div class="wide"><table id="games"></table></div></div>
-  <div class="card dim"><p>A person here is one browser with a random number. Someone who plays on a phone and a laptop counts twice, and someone who clears their browser counts again. Browsers that block counting are missed. Days are Central time.</p></div>
+  <div class="card dim"><p>A person here is one browser with a random number. Someone who plays on a phone and a laptop counts twice, and someone who clears their browser counts again. Browsers that block counting are missed. "No site given" is a typed address, a message, or an app that does not say. Days are Central time.</p></div>
 </div>
 </main><script>
 const $=id=>document.getElementById(id), GAME={cfb:"College Football",nfl:"Pro Football",ncaab:"College Basketball",nba:"Pro Basketball",nhl:"Pro Hockey",epl:"Soccer",mlb:"Pro Baseball"};
@@ -58,9 +63,24 @@ function draw(D){ const A=D.all, when=days?"in the last "+days+" days":"so far";
   $("heroLab").textContent="People who played "+when; $("hero").textContent=num(A.played);
   $("heroNote").textContent=ppl(A.opened)+" opened a game"; const T=$("tiles"); T.textContent="";
   [[A.career,"had a career"],[A.season,"finished a season"],[A.back,"played on more than one day"]].forEach(([n,l])=>{ const d=mk("div",null,T); mk("b",num(n),d); mk("span",l,d) });
-  plot(D); const G=$("games"); G.textContent=""; const h=mk("tr",null,G); ["","Opened","Played","In a career","Season done","The Moment"].forEach(x=>mk("th",x,h));
+  plot(D); extra(D); const G=$("games"); G.textContent=""; const h=mk("tr",null,G); ["","Opened","Played","In a career","Season done","The Moment"].forEach(x=>mk("th",x,h));
   const rows=Object.keys(GAME).map(k=>({k,...(D.games.find(g=>g.game===k)||{})})).sort((a,b)=>(b.played||0)-(a.played||0)), top=Math.max(1,...rows.map(r=>r.played||0));
   rows.forEach(r=>{ const t=mk("tr",null,G), c=mk("td",GAME[r.k],t); if(r.played){ const b=mk("div",null,c); b.className="bar"; b.style.width=100*r.played/top+"%" } ["opened","played","career","season","moment"].forEach(k=>mk("td",num(r[k]),t)) }) }
+const SRC={twitter:"Twitter",reddit:"Reddit",google:"Google",facebook:"Facebook",instagram:"Instagram",youtube:"YouTube",discord:"Discord",substack:"Substack",github:"GitHub",bing:"Bing",duckduckgo:"DuckDuckGo",tiktok:"TikTok",friend:"A friend's shared Moment",direct:"No site given"};
+const STEP=["Came to the site","Opened a game","Began a new career","Reached the team list","Picked a team","Started the first game","Finished a game","Played five games","Reached half a season","Finished a season","Went on to season two"];
+const STUCK=["left without opening a game","opened a game and went no further","stopped at the coach's name","stopped at the team list","picked a team and never started a game","stopped during the first game","stopped after a game or so","stopped before half a season","stopped in the second half of a season","stopped after the season ended"];
+let which="all";
+function extra(D){ const none="Nobody new since this began being noted.", C=D.came||[], T=$("from"); T.textContent=""; const since=D.since2&&D.since2>D.since?" Noted since "+say(D.since2)+".":"";
+  $("fromSay").textContent=C.length?"Each person's first visit."+since:none;
+  if(C.length){ const h=mk("tr",null,T); ["","People","Played","Played another day"].forEach(x=>mk("th",x,h)); const L=C.slice(0,10), R=C.slice(10); if(R.length)L.push(R.reduce((a,r)=>({src:"",n:a.n+r.n,played:a.played+r.played,back:a.back+r.back}),{src:"",n:0,played:0,back:0})); const top=Math.max(...L.map(r=>r.n));
+    L.forEach(r=>{ const t=mk("tr",null,T), c=mk("td",r.src?SRC[r.src]||r.src:"Others",t), b=mk("div",null,c); b.className="bar"; b.style.width=100*r.n/top+"%"; [r.n,r.played,r.back].forEach(n=>mk("td",num(n),t)) }) }
+  const W=$("which"); W.textContent=""; [["all","All seven games"],...Object.entries(GAME)].forEach(([k,v])=>{ const o=mk("option",v,W); o.value=k; o.selected=k===which });
+  const S=(D.steps||[]).filter(s=>s.game===which), P=$("stop"); P.textContent=""; const all=S.reduce((a,s)=>a+s.n,0); if(!all){ $("stopSay").textContent=none; return }
+  const from=which==="all"?0:1, G=STEP.map((x,i)=>{ const at=S.find(s=>s.m===i)||{n:0,gone:0,mo:0}; return {i,reach:S.reduce((a,s)=>a+(s.m>=i?s.n:0),0),gone:at.gone,mo:at.mo} }).slice(from);
+  const worst=G.slice(0,-1).reduce((a,g)=>g.gone>(a?a.gone:0)?g:a,null); $("stopSay").textContent=worst?"Most common: "+ppl(worst.gone)+" "+STUCK[worst.i]+".":"Nobody has stopped yet.";
+  G.forEach(g=>{ const a=mk("span",STEP[g.i],P), b=mk("div",null,P), c=mk("div",null,P); const bar=mk("div",null,b); bar.className="bar"; bar.style.width=100*g.reach/all+"%"; if(!g.reach)bar.style.visibility="hidden";
+    c.className="num"; c.append(num(g.reach)+" "); mk("small",Math.round(100*g.reach/all)+"%",c); if(g.gone&&g.i<10){ const d=mk("div",num(g.gone)+" stopped",c); d.className="gone"+(g===worst?" worst":"") } if(g.i===1&&g.mo){ const m=mk("div",num(g.mo)+" played The Moment",a); m.className="gone"; m.style.textAlign="left" } }) }
+$("which").onchange=()=>{ which=$("which").value; extra(last) };
 function span(D){ const o=[], m=new Map(D.byday.map(x=>[x.day,x])); for(let t=at(D.since);t<=at(D.today);t=new Date(+t+864e5)){ const d=t.toISOString().slice(0,10), x=m.get(d); o.push({day:d,n:x?x.fresh:0,b:x?x.back:0}) } return o }
 function plot(D){ const P=$("plot"), L=span(D), W=P.clientWidth||600, H=200, l=34, top=8, base=H-24, max=Math.max(4,...L.map(x=>x.n+x.b));
   const raw=max/4, pw=10**Math.floor(Math.log10(raw)), step=Math.max(1,[1,2,5,10].map(k=>k*pw).find(k=>k>=raw)), hi=Math.ceil(max/step)*step, y=v=>base-(base-top)*v/hi, w=(W-l)/L.length, bw=Math.max(1,Math.min(24,w>4?w-2:w*.8));

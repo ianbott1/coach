@@ -82,6 +82,7 @@ def site():
     icon = re.search(r'<link rel="icon" href="([^"]*)">', head).group(1)
     page = open(os.path.join(SRC, "landing.html"), encoding="utf-8").read()
     page = page.replace("<!--ICON-->", '<link rel="icon" href="%s">' % icon).replace("<!--ICONURL-->", icon)
+    page = page.replace("/*TALLY*/", open(os.path.join(SRC, "core", "15_tally.js"), encoding="utf-8").read())   # the counter, the same file the games have
     voice(out)
     # each game's build stamp on the landing page, so a tester can check the site is current
     import hashlib

@@ -1543,7 +1543,7 @@ function versionCheck(){
 }
 function newerHTML(){ return window.__newer?`<div class="savefail"><b>A newer version of this game is out.</b> Your browser opened an older copy (build ${esc(BUILD_ID)}; the current one is ${esc(window.__newer)}). <button class="skip small" onclick="location.replace(location.pathname+'?v='+window.__newer)">Load the new one</button> Your careers carry over.</div>`:"" }
 /* soccer: a title, promotion or relegation settled by the week just played (95_story clinchCheck) */
-function clinchAfter(){ if(!MOM){ tally("play"); if(SEA&&SEA.phase==="done")tally("season") } if(typeof clinchCheck==="function"&&S.myTeam)try{ clinchCheck(S.myTeam) }catch(e){} }
+function clinchAfter(){ tallyWeek(); if(typeof clinchCheck==="function"&&S.myTeam)try{ clinchCheck(S.myTeam) }catch(e){} }
 function doAdvance(){
   /* signing day never wedges a career or a test walk: any advance closes it. The screen is
      a moment, not a gate. */
@@ -2029,7 +2029,7 @@ function endSeason(rng,choices,act,seasonTeam){
      the season that just ended. */
   /* round 137, the second pass: it cleared two of the three, and the team page is the third. */
   paneToResult();
-  flash={type:"offseason"}; view="team"; save(); render();
+  flash={type:"offseason"}; view="team"; save(); render(); tally("next");
 }
 
 /* ============ rendering ============ */
@@ -5735,7 +5735,7 @@ function renderTitle(){
     if(d&&d.myTeam){S=d;S.title=false;rebuild();S.expNow=S.expNow||expectations();keepCopy(n);flash=resumeFlash();if(lockNew){lockNew=false;save()}render()}
     else {S={myTeam:null,uStart:null,seasonSeed:0,steps:0,history:[],seed:0,
              setup:{name:"",seed:Math.floor(Math.random()*899999+100000)}};
-          S.title=false;render()}
+          S.title=false;render();tally("setup")}
   });
   // the page of "How to play" lives outside the career: it read S.introStep, and only with no
   // career loaded, so after leaving a career for the title screen the button resumed it (Muse)
@@ -5803,7 +5803,7 @@ function renderSetup(){
     grab();
     S.setup.names=S.setup.names||[];
     S.setup.names[0]=S.setup.name;
-    S.setup.ready=true; render();
+    S.setup.ready=true; render(); tally("pick");
   };
 }
 
