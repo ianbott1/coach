@@ -138,11 +138,13 @@ const HL_SPORT=(function(){
     const apex=tf<0.9?gy*tf*tf/4:4.9*tf*tf/4*0.92;
     /* one pick in four or so comes off somebody's hands: it is on him, goes up in the air off his fingers, and the other man is under it (30 December 2026) */
     const TP=z.how==="int"&&!none&&H("tip")<0.26&&tf>0.75?(()=>{ const t=tC-0.6, p=offAt(j,t), hd9=hyp(B1[0]-p[0],B1[1]-p[1]); return hd9<7&&t-tT>0.3?{t,p:[p[0]+(B1[0]-p[0])*0.12,p[1]+(B1[1]-p[1])*0.12,2.05]}:null })():null;
+    /* he doesn't get it cleanly: up off his hands, half a yard of air, and he has it at the second try (30 December 2026) */
+    const JG=z.how==="catch"&&!none&&!z.hail&&A-tC>0.95&&h1<1.75&&H("jug")<0.08*(1.6-fbRt3(c,1,j)("rrc"))?tC+0.5:0;
     let BT=null; const ballAt=t=>{ const q=drop(tT); if(TP&&t>tT&&t<=tC){ if(t<=TP.t){ const k=(t-tT)/(TP.t-tT), a=[q[0]+0.5,q[1]+0.2,h0], f1=TP.t-tT; return [0,1,2].map(i=>hlLerp(a[i],TP.p[i],k)+(i===2?4.9*f1*f1*0.92*k*(1-k):0)) } const k=(t-TP.t)/(tC-TP.t); return [hlLerp(TP.p[0],B1[0],k),hlLerp(TP.p[1],B1[1],k),hlLerp(TP.p[2],h1,k)+4*1.15*k*(1-k)] } if(BT&&t>tT){ const b=BT, s=t-b.t, a=[q[0]+0.5,q[1]+0.2,h0]; if(s<=0){ const k=ck((t-tT)/(b.t-tT),0,1); return [0,1,2].map(i=>hlLerp(a[i],b.p[i],k)) } const e=(1-Math.exp(-s*1.1))/1.1; return [b.p[0]+(H("bx")*3.4-1.2)*e,ck(b.p[1]+(H("by")<0.5?-1:1)*(0.8+1.8*H("bz"))*e,0,FB_W),fall(b.p[2],1.6+3*H("bv"),s)] } if(t<=tC){ const k=ck((t-tT)/tf,0,1); return [hlLerp(q[0]+0.5,B1[0],k),hlLerp(q[1]+0.2,B1[1],k),hlLerp(h0,h1,k)+4*apex*k*(1-k)] }
-      if(z.how==="catch"){ const p=offAt(j,t), w=1-hlEase(ck((t-tC-0.06)/0.34,0,1)); return [p[0]+(B1[0]-C[0])*w,p[1]+(B1[1]-C[1])*w,h1] } const s=t-tC, f=[(B1[0]-q[0])/tf,(B1[1]-q[1])/tf], fl=hyp(f[0],f[1])||1, sl=(v,d)=>v*(1-Math.exp(-s*d))/d; if(z.how==="off")return [B1[0]+sl(f[0]*0.8,1.7),ck(B1[1]+sl(f[1]*0.8,1.7),-1,FB_W+1),fall(h1,(h1-h0)/tf-4*apex/tf,s)];
+      if(z.how==="catch"){ const p=offAt(j,t), w=1-hlEase(ck((t-tC-0.06)/0.34,0,1)), y9=JG&&t<JG?4*0.62*((t-tC)/0.5)*(1-(t-tC)/0.5):0, x9=JG?[H("jx")*0.5,(H("jy")-0.5)*0.9].map(v=>v*Math.sin(Math.PI*ck((t-tC)/0.5,0,1))):[0,0]; return [p[0]+(B1[0]-C[0])*w+x9[0],p[1]+(B1[1]-C[1])*w+x9[1],h1+y9-(JG?0.25*hlEase(ck((t-tC)/0.5,0,1)):0)] } const s=t-tC, f=[(B1[0]-q[0])/tf,(B1[1]-q[1])/tf], fl=hyp(f[0],f[1])||1, sl=(v,d)=>v*(1-Math.exp(-s*d))/d; if(z.how==="off")return [B1[0]+sl(f[0]*0.8,1.7),ck(B1[1]+sl(f[1]*0.8,1.7),-1,FB_W+1),fall(h1,(h1-h0)/tf-4*apex/tf,s)];
       if(z.how==="pbu"){ const sx=cs[0]*-1, sy=cs[1]*-1; return [B1[0]+sl(sx*3.2+f[0]/fl*1.6,1.3),ck(B1[1]+sl(sy*3.2+f[1]/fl*1.6,1.3),0,FB_W),fall(h1,1.2+1.8*H("pp"),s)] }
       return [B1[0]+sl(V[0]*0.45+f[0]/fl*0.8,1.6),B1[1]+sl(V[1]*0.45+sd*0.8,1.6),fall(h1,0.9*H("pp"),s)] };
-    const R9={ff:con&&con.ff?1:0,pa:con&&FB_CON[con.n].pa&&O[1][0]<-3&&tT>1.15?1:0,con:con&&con.n,A,tT,tC,tf,air,C,V,gap,none,hk,j,how:z.how,bat:b=>{ BT=b },offAt,defAt,ballAt,tp:TP?TP.t:0,aim,adv,VD,rat:[ac,fbRt3(c,1,j||2)("spd"),fbRt3(c,0,hk)("mcv")]}; return R9 }
+    const R9={ff:con&&con.ff?1:0,pa:con&&FB_CON[con.n].pa&&O[1][0]<-3&&tT>1.15?1:0,con:con&&con.n,A,tT,tC,tf,air,C,V,gap,none,hk,j,how:z.how,bat:b=>{ BT=b },offAt,defAt,ballAt,tp:TP?TP.t:0,jg:JG,aim,adv,VD,rat:[ac,fbRt3(c,1,j||2)("spd"),fbRt3(c,0,hk)("mcv")]}; return R9 }
   /* ---- the trench in the 3D view (22 December 2026) ----
      The flat view holds the two lines 2.3 yards apart so its dots can be told from each other, so in 3D nobody ever touched the man he was
      blocking. Here every rusher has his blocker, they meet a body's width apart and stay locked till one of them wins: on a pass the blocker
@@ -276,7 +278,7 @@ const HL_SPORT=(function(){
       const e=(need-d)*(i===own?1:0.5), ux=d>0.05?dx/d:1, uy=d>0.05?dy/d:0; if(i!==own){ m0[i][0]-=ux*e; m0[i][1]-=uy*e/FB_W } m1[j][0]+=ux*e; m1[j][1]+=uy*e/FB_W }));
     /* eased in and out, so nobody hops as he meets a man or leaves him. T: seconds of the play */ const Q=fbApart.st, dt=Q&&Q.c===c&&Q.rk===hlRk()?T-Q.T:-1; if(dt>=0&&dt<0.5){ const lim=3.2*dt, go=(m,o)=>m.forEach((v,i)=>{ const dx=v[0]-o[i][0], dy=(v[1]-o[i][1])*FB_W, d=Math.hypot(dx,dy); if(d>lim)m[i]=[o[i][0]+dx*lim/d,o[i][1]+dy*lim/d/FB_W] }); go(m0,Q.m0); go(m1,Q.m1) }
     fbApart.st={c,T,rk:hlRk(),m0,m1}; off.forEach((a,i)=>{ off[i]=[a[0]+m0[i][0],a[1]+m0[i][1]] }); def.forEach((b,j)=>{ def[j]=[b[0]+m1[j][0],b[1]+m1[j][1]] }) }
-  function fbHint3(R,t,b){ if(t>=R.tT)m3Hint({ps:[t-(R.tp&&t<R.tp+0.16?R.tp:R.tB||R.tC),R.tf,b&&b[2]!=null?b[2]:R.aim[2],R.how==="catch"?0:R.how==="int"?2:R.how==="pbu"?1:3,R.aim[2],R.one?1:0]}) }
+  function fbHint3(R,t,b){ if(t>=R.tT)m3Hint({jg:R.jg&&t>R.tC-0.05&&t<R.jg-0.02?1:0,ps:[t-(R.tp&&t<R.tp+0.16?R.tp:R.jg&&t>=R.tC+0.17?R.jg:R.tB||R.tC),R.tf,b&&b[2]!=null?b[2]:R.aim[2],R.how==="catch"?0:R.how==="int"?2:R.how==="pbu"?1:3,R.aim[2],R.one?1:0]}) }
   /* round 67: field goals (made and missed) and interceptions too, so a clip isn't always a touchdown (Ian) */
   // round 72: the header names the drive a clip shows (it named the drive before it until the clip was over)
   /* 60.95: a kick or a turnover brought all the way back is a possession with no plays in it (57_returns.js). What scored is on the clip before it, or, for a kickoff, is the clip; then the try, and the kick after */
@@ -1364,7 +1366,7 @@ const HL_SPORT=(function(){
     /* a coach and what he makes of the play just over, once it is dead (28 December 2026; Ian, 78). The full match starts each play 0.7 s before the snap, so the close-ups above are never seen in it: this one is after the whistle, and the clock waits for it */
     if(typeof m3Rx==="function"&&M3.rec&&c.pT&&i<c.plays.length-1&&(u-done)*c.pT[i].w>0.95){ const g9=+pl.g||0, k9="fb|"+c.tm+"|"+c.start+"|"+i, big=g9>=15, bad=pl.t==="sack"||pl.t==="inc"&&pl.down>=3||pl.t==="run"&&g9<0;
       if((big||bad)&&m3RxPick(k9,2)===0){ const st=m3Stop("rx|"+i,2500); if(st>=0){ const o9=m3RxPick(k9+"o",3)>0, h9=m3RxPick(k9+"h",2), s9=c.home?0:1; m3Rx(o9?s9:1-s9,o9===big?(h9?"fist":"clap"):h9?(pl.t==="inc"?"why":"head"):"turn",st) } } }
-    const own3=u<snap?CTR:pl.t==="pass"||pl.t==="inc"?(s<(R3?sT:th)?0:pl.t==="pass"&&s>=sC?j:-1):pl.t==="scr"?j:(L3?give:s<0.13)?0:j;
+    const own3=u<snap?CTR:pl.t==="pass"||pl.t==="inc"?(s<(R3?sT:th)?0:pl.t==="pass"&&s>=sC&&!(R3&&R3.jg&&ts<R3.jg)?j:-1):pl.t==="scr"?j:(L3?give:s<0.13)?0:j;
     // round 113 (Ian: "clearer after the play who ran or caught it, but not during it"): the quarterback and the man the
     // play goes to carry their names under the dot, as in the other sports
     off.forEach((p,k)=>{ const [px,py]=P(W,H,c,p[0],p[1]); const num=k===j&&pl.alt?c.rb2n:c.offN?c.offN[k]:null;
@@ -1482,7 +1484,7 @@ const HL_SPORT=(function(){
        feed named a man the player never saw beaten. It is drawn while the carrier is running away from him,
        after the catch or the handoff and before he reaches the end zone. */
     c._k3=c._k3||"t"+(frame._n=(frame._n||0)+1);
-    const own3=t<=snap?CTR:c.kind==="int"&&t>tEnd?100+(c.rcv===2?7:8):c.kind==="fum"&&t>c.reveal-0.12?(F3&&F3.u>=1?100+F3.j:-1):cheer>=0?cheer:c.pass?(R3?ts<R3.tT?0:R3.how==="catch"&&ts>=R3.tC?c.rcv:-1:t<throwT?0:t>tEnd-0.08?(c.kind==="int"?-1:c.rcv):-1):c.qbRun||give3?0:1;
+    const own3=t<=snap?CTR:c.kind==="int"&&t>tEnd?100+(c.rcv===2?7:8):c.kind==="fum"&&t>c.reveal-0.12?(F3&&F3.u>=1?100+F3.j:-1):cheer>=0?cheer:c.pass?(R3?ts<R3.tT?0:R3.how==="catch"&&ts>=(R3.jg||R3.tC)?c.rcv:-1:t<throwT?0:t>tEnd-0.08?(c.kind==="int"?-1:c.rcv):-1):c.qbRun||give3?0:1;
     const mkOn=mk3?mk3.s>-0.45&&t<tEnd:c.mk!=null&&c.mk>=0&&t>(c.pass?throwT:snap)+0.08&&t<tEnd;
     const dtag=i=>mkOn&&i===c.mk?"MISSED TACKLE":(c.kind==="int"&&t>tEnd&&i===(c.rcv===2?7:8)?"INT":"");   // round 80: the man running it back
     const tl3=sl3&&R3?ts-R3.tC:-9;
