@@ -37,6 +37,9 @@ const HK_HITW={wall:["{o} runs {a} into the boards","{o} finishes his check on {
 /* a move that ends without a shot: how the puck was lost */
 const HK_ENDW={lost:["{o} picks it off {a}","{o} pokes it off {a}'s stick","{o} lifts {a}'s stick and takes it","{o} strips {a}","{o} reads {a}'s pass and steps in front of it","{o} gets a stick in the lane, and {a}'s pass is gone","{o} wins it from {a} along the wall","{o} takes it when {a} loses the handle"],
   low:["{o} digs it out from {a} in the corner","{o} beats {a} to it behind the net","{o} pokes it off {a} down low","{o} pins {a} on the boards and gets it out","{o} blocks {a}'s feed to the front"],
+  dump:["{a} dumps it in","{a} gets it in deep","{a} chips it off the glass and in","{a} flips it into the corner and goes after it"], rim:["{a} rims it hard round the boards","{a} fires it in off the side boards and round"],
+  dp:["{o} is back first to {a}'s dump-in","{o} wins the race into the corner and turns up ice","{o} goes back for {a}'s dump-in and shoulders off the forecheck","{o} takes it off the end boards"],
+  dpgk:["{g} comes out behind his net and leaves it for {o}","{g} stops it on the end boards and sets it up for {o}","{g} goes behind the net to play it, and {o} picks it up"],
   forced:["{o} forces a giveaway from {a}","{o} is on {a} before he can turn, and it's a giveaway","{o} strips {a} behind his own net","{o} picks off {a}'s clearance","{o} hems {a} in and takes it off him"],
   killed:["{o} stands up {a} at the line","{o} pokes it away from {a} at the blue line","{o} closes the gap and turns {a} back","{o} rides {a} off the puck at the line","{o} knocks down {a}'s pass at the blue line"],
   blk:["{o} blocks the shot from {a}","{o} goes down to block {a}'s shot","{o} takes {a}'s shot off the shin pads","{o} gets a stick on {a}'s shot","{o} slides in front of {a}'s shot","{o} eats {a}'s shot"],
