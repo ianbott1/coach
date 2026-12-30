@@ -1238,6 +1238,7 @@ function m3Cam(w,T,dt,men,bl){ if(M3.ask)return m3AskCam(w); if(M3.rp&&M3.rp.rvw
   if(hint.heat){ const N=bbHeatCam(w,T,hint.heat,narrow); if(N)return N }
   if(hint.glt5){ const F=hint.glt5, Z=C.wid/2; if(K==="baseball"){ const e=m3Dug(F.sd,F.u+4.6,7.6), a=m3Dug(F.sd,F.u-0.9,3.7); return {eye:[e[0],1.7,e[1]],at:[a[0],1.2,a[1]],fov:narrow?48:38,k:"open"} } return {eye:[F.x+F.d*5.2,1.75,-Z+3.4],at:[F.x-F.d*1.6,1.15,-Z-0.1],fov:narrow?50:40,k:"open"} }
   if(hint.bjc){ const d=hint.bjc.s?1:-1, Z=C.wid/2; return {eye:[d*5.2+0.25*Math.sin(T*0.5),1.75,-Z+4.6],at:[d*8.9,1.25,-Z-0.9],fov:narrow?52:44,k:"open"} }
+  if(hint.clr){ const t=hint.clr.t, u=hlEase(m3ck((t-1.2)/3.2,0,1)), n=hlEase(m3ck((t-5.4)/2.6,0,1)); return {eye:[hlLerp(-3.5,-1.5,u)+1.2*n,hlLerp(2.2,4.6,u)-2*n,hlLerp(1.5,3.4,u)-4.2*n],at:[0,hlLerp(1.1,0.9,u),-9.2],fov:narrow?58:hlLerp(40,50,u),k:"open"} }
   if(hint.fight){ const N=m3FightCam(w,T,hint.fight,narrow); if(N)return N }
   if(hint.rx&&hint.cut==="boss"){ const N=m3RxCam(w,T,hint,narrow); if(N)return N }
   if((K!=="baseball"||hint.gs)&&hint.cut){ const N=m3Near1(w,T,dt,men,narrow); if(N)return N }
