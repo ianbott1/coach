@@ -631,6 +631,7 @@ const HL_SPORT=(function(){
   function spOutRun(A,b,L,t){ const S0=Math.max(0.05,L.ms/1000), g=L.air?(L.on==="bounce"?0.72/(L.t1+0.72*(S0-L.t1)):0.94/S0):0.74/S0, tau=0.75, run=[(b.x-A.x)*105*g*tau,(b.y-A.y)*68*g*tau], e=1-Math.exp(-t/tau);
     return [[b.x*105,run[0],105,SP_BRD[0]],[b.y*68,run[1],68,SP_BRD[1]]].map(([p0,r,Z,m])=>{ let p=p0+r*e; if(p<-m)p=-m+(-m-p)*0.35; else if(p>Z+m)p=Z+m-(p-Z-m)*0.35; return p/Z }) }
   // the ball at f within a move: from the release point to the next touch at pass speed, then carried on
+  const SC_DMY=30;
   function spBall(T,k,f,msF){ const a=T[k], b=T[Math.min(T.length-1,k+1)], segMs=Math.max(1,(b.f-a.f)*msF), u=b.f>a.f?Math.max(0,Math.min(1,(f-a.f)/(b.f-a.f))):1;
     if(SP34()&&!spDraw.old){ const L=spLeg(T,k,msF), A=L.A, tf=b===a?1:L.tf; if(f<a.f)return {x:A.x,y:A.y,z:!k&&T._hz?spZ(SP_MET.head,0.6,Math.max(0,f-T._hz)*msF/1000):0,tr:0,e:0,A,tl:L.ms,L};
       if(u<tf){ const q=u/tf, t=q*L.ms/1000; let e; if(L.on==="bounce"&&L.air){ const T1=L.t1, T2=L.ms/1000-T1, v=1/(T1+0.72*T2); e=t<T1?v*t:v*(T1+0.72*(t-T1)) } else e=a.k==="drib"?q:L.air?q*(1.06-0.06*q):q*(1.26-0.26*q); return {x:hlLerp(A.x,b.x,e),y:hlLerp(A.y,b.y,e),z:spZ(L.z0,L.v0,t),tr:q,e,A,tl:(tf-u)*segMs,L} }
@@ -846,6 +847,9 @@ const HL_SPORT=(function(){
     let air3=null; if(cut3&&ph&&b.s!=null&&tr>0.9&&tr<1.01){ const L=B0.L, up=L.on==="head"||T._duel&&k===T.length-2; if(up){ let bd=2.1, j=-1; pos[1-s].forEach((q,i)=>{ if(!i)return; const e=Math.hypot((q[0]-bx-ox)*105,(q[1]-by-oy)*68); if(e<bd){ bd=e; j=i } }); if(j>0)air3={j,key:d.seg+"|"+Math.round(mv.f0*1e5)+"|"+k} } }
     /* the moment after a near miss: he and the men who were waiting for it have their heads in their hands */
     let rue3=null; if(cut3&&k===0&&f<T[0].f){ const pv=P.moves[P.moves.indexOf(mv)-1], c=pv&&pv.end==="clip"&&pv.m&&pv.m.c; if(c&&/^(miss|save)$/.test(c.kind)&&!c.so&&(f-mv.f0)*A3<2.8)rue3={s:pv.side,i:Math.max(1,P.XI[pv.side].nm.findIndex((v,i)=>i&&v&&c.nm&&sur9(v)===c.nm))} }
+    /* the dummy (30 December 2026): a ball along the ground that passes a team-mate on its way. He comes across as if it were his, steps over it, and lets it run to the man behind him */
+    let DMY=null; if(cut3&&ph&&!spDraw.old){ let Q=spDraw.dmy; const key=d.seg+"|"+Math.round(mv.f0*1e5)+"|"+k; if(a.k==="pass"&&a.s!==b.s&&b.s>0&&f>=a.f&&tr<0.22&&!(Q&&Q.key===key)&&!(Q&&Q.mv===mv&&(f-Q.f)*msF/1000<Q.t+1.4)){ const L=B0.L, dx=(b.x-B0.A.x)*105, dy=(b.y-B0.A.y)*68, D=Math.hypot(dx,dy), T0=L.ms/1000; Q=spDraw.dmy={key,mv,i:-1,f:a.f,t:0}; if(!L.air&&D>13&&(s?-dx:dx)>-3&&(s?1-b.x:b.x)>0.52&&(strHash("dmy|"+key)>>>0)%100<SC_DMY){ let bd=9; pos[s].forEach((q,i)=>{ if(!i||i===a.s||i===b.s||P.offAt(s,f)&&P.offSlot[s]===i)return; const x9=(q[0]-B0.A.x)*105, y9=(q[1]-B0.A.y)*68, p=(x9*dx+y9*dy)/(D*D), e=Math.abs(x9*dy-y9*dx)/D; if(p>0.38&&p<0.8&&e<Math.min(bd,4.6*0.84*p*T0)){ bd=e; Object.assign(Q,{i,p,t:0.84*p*T0,X:B0.A.x+dx*p/105+0.3*dy/D/105,Y:B0.A.y+dy*p/68-0.3*dx/D/68,sd:(strHash("dms|"+key)>>>0)%2?1:-1}) } }) } }
+      Q=spDraw.dmy; if(Q&&Q.mv===mv&&Q.i>=0){ const e=(f-Q.f)*msF/1000; if(e>=0&&e<Q.t+1.5){ const w=e<Q.t?hlEase(Math.min(1,e/Math.max(0.3,Q.t*0.92))):1-hlEase((e-Q.t)/1.5), q=pos3[s][Q.i]; if(pos3===pos)pos3=[pos[0].slice(),pos[1].slice()]; pos3[s][Q.i]=[hlLerp(q[0],Q.X,w),hlLerp(q[1],Q.Y,w)]; DMY={i:Q.i,e:e-Q.t,sd:Q.sd,key:Q.key} } } }
     /* a change, seen where it happens (30 December 2026: it was a line of text). The fourth official's board goes up on the halfway line, the man coming off jogs over, a slap of the hands, and the other one runs on */
     let SBS=null; if(cut3&&!spDraw.old&&f<0.1&&SP34()){ const sb=(d.ev||[]).filter(e=>e.k==="sub"&&e.pin&&e.pout), e=sb.find(e=>P.XI[e.side==="away"?1:0].nm.some(n=>n&&sur9(n)===sur9(e.pin))); if(e){ const si=e.side==="away"?1:0, R=(SEA.roster&&SEA.roster[si?g.away:g.home])||[], tm9=si?g.away:g.home, no=n=>{ const i=R.findIndex(p=>p&&p.n===n); return i>=0?shirtNo(tm9,i):null }, a9=no(e.pout), b9=no(e.pin), more=sb.filter(z=>z!==e&&z.side===e.side).length, st=a9!=null&&b9!=null?m3Stop("sub|"+d.seg+"|"+(d.f0||0),4700):-1;
       if(st>=0){ const w=M3.world, Z=w.C.wid/2, u=Math.min(1,st/2.75), ex=v=>1-Math.pow(1-v,1.35), go=Math.max(0,st-3.15), PX=(X,Y)=>[X/w.mx+w.W/2,(Y+w.oz)/w.my]; SBS={si,e,st,a9,b9,O:st<3.15?[-8.2+8.55*ex(u),-Z+5.4-4.95*ex(u)]:[0.35+0.5*Math.min(1,go*1.6),-Z+0.45-Math.min(1.9,go*2.1)],I:st<3.15?[0.95,-Z-0.55*(1-hlEase(Math.min(1,Math.max(0,(st-2.2)/0.6))))+0.05]:[0.95+go*go*1.1,-Z+0.05+2.3*go*Math.min(1.7,0.5+go)],PX};
@@ -860,6 +864,7 @@ const HL_SPORT=(function(){
         if(star&&star[0]===si&&star[1]===i){ m3CutTo(); if(star[2])m3Pose(star[2]===1?"plead":star[2]===2?"hips":"rue",1) }
         if(cut3&&ph&&si===s&&i===b.s&&tr>=1&&/^(chest|thigh)$/.test(B0.L.on))m3Ev(B0.L.on,"stk|"+d.seg+"|"+mv.f0+"|"+k);
         if(cut3&&ph&&si===s&&i===a.s&&f>=a.f&&(f-a.f)*msF<400&&(k?T._lg.a[k-1]&&T._lg.a[k-1].on==="head":0))m3Ev("head","stk|"+d.seg+"|"+mv.f0+"|"+(k-1));
+        if(DMY&&si===s&&i===DMY.i&&DMY.e>-0.3&&DMY.e<0.3)m3Ev("skill","dmy|step|"+DMY.sd+"|"+DMY.key);
         if(cut3&&air3&&si!==s&&i===air3.j)m3Ev("leap","shc|"+air3.key);
         if(cut3&&ph&&spDraw.bo.br&&!spDraw.bo.br.dn){ const Z=spDraw.bo.br; if(Z.t>0.26&&Z.t<0.6&&(si===s&&i===Z.i||si!==s&&i===Z.j))m3Ev("barge",Z.key+"|"+((si===s?1:-1)*Z.ds).toFixed(2)) }
         if(cut3&&rue3&&i&&!(star&&star[0]===si&&star[1]===i)&&!dead){ const hq=(strHash("ru|"+d.seg+"|"+mv.f0+"|"+si+"|"+i)>>>0)%10, ax=si?1-p[0]:p[0]; if(si===rue3.s&&(i===rue3.i||ax>0.72&&hq<5))m3Pose(hq%2||i===rue3.i?"rue":"hips",1); else if(si!==rue3.s&&ax<0.25&&hq<2)m3Pose("hips",1) }
@@ -879,7 +884,8 @@ const HL_SPORT=(function(){
     const Hd=hlHeld(), hs=Hd?Hd.h:live.eng.h, as=Hd?Hd.a:live.eng.a;
     hlBug(x,W,H,{home:g.home,away:g.away,hs:hs,as:as,hk:kits[0],ak:kits[1],clock:M3.rec&&!hlBug.old?spClk(d,f):(Hd&&Hd.clock)||evPB.clock(d,f)});
     const txt=rt&&tr>=1&&k<T.length-2&&P.XI[s].nm[b.s]?String(P.XI[s].nm[b.s]).split(" ").slice(-1)[0]+" on the ball":spText(P,mv,k===T.length-2&&u>0.62?T.length-1:k);   // once it has reached him it is his: the line said the passer's name until the next pass
-    if(txt)hlTicker(x,W,H,txt.charAt(0).toUpperCase()+txt.slice(1),8+Math.max(10,Math.round(W/44))*1.7+6);
+    const dmT=DMY&&DMY.e>0&&P.XI[s].nm[DMY.i]?String(P.XI[s].nm[DMY.i]).split(" ").slice(-1)[0]+" dummies it, and lets it run":"";
+    if(dmT)hlTicker(x,W,H,dmT,8+Math.max(10,Math.round(W/44))*1.7+6); else if(txt)hlTicker(x,W,H,txt.charAt(0).toUpperCase()+txt.slice(1),8+Math.max(10,Math.round(W/44))*1.7+6);
     if(mv.end==="off"&&u>0.72&&spDraw.ofl&&spDraw.ofl.m===mv&&spDraw.ofl.g>0.15&&typeof m3Hint==="function")m3Hint({ofl:[spDraw.ofl.x,(u-0.72)/0.28,s]});
     if(typeof crMo==="function"&&k===T.length-2&&u>0.7){ const kk=d.f0+"|"+(d.seg||0)+"|"+(live.drives||[]).indexOf(d)+"|"+P.moves.indexOf(mv); if(mv.end==="card")crMo("card",s,kk); else if(mv.end==="foul")crMo("hurt",s,kk); else if(mv.end==="off")crMo("offs",1-s,kk); else if(mv.end==="corner")crMo("nice",s,kk) }
     if(M3.rec&&mv.end==="off")m3Hint({offm:1});

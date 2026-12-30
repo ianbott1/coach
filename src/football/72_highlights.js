@@ -942,6 +942,9 @@ const HL_SPORT=(function(){
   const pfOf=(d,w)=>!Array.isArray(d.pf)?null:d.pfn==null||!d.cv?(w===1?null:d.pf):w===1?d.pf.slice(d.pfn):w===0?d.pf.slice(0,d.pfn):d.pf;
   // what the box score credits: [kind, roster index, yards] (0 run, 1 catch, 2 incomplete, 3 sack, 4 scramble, 5 the
   // touchdown pass and 6 the touchdown run as the run of play names them, 7 a pick)
+  /* a free play: a pass for a good gain, one in twenty of them */
+  const fbFree=(c,pl,i)=>{ if(pl._fre===undefined)pl._fre=pl.t==="pass"&&(pl.g||0)>=13&&pl.from+pl.g<100&&!pl.hail&&!pl.fourth&&i>0&&c.plays[i-1].t!=="pen"&&!(c.plays[i+1]&&c.plays[i+1].t==="pen")&&fbMv()&&FBU("fre",fbKey(c,pl,i))<0.055; return pl._fre };
+  const fbFreeBy=(c,pl)=>foulBy(c,pl._fro=pl._fro||{t:"pen",flag:"Offside",own:0,from:pl.from,down:pl.down,togo:pl.togo,g:5});
   /* may it end over the sideline? 2: the clock says it did; 0: late in a half, where the clock says that it did not */
   const fbObOk=(c,pl)=>pl.fum||strHash(String(c.tm)+"|"+c.start+"|"+(c.plays||[]).indexOf(pl)+"|fum")%80===0?0:pl.oob?2:pl.sec!=null?0:1;
   const fbOb=pl=>!!(pl._r3&&pl.t==="pass"&&pl._r3.ob||pl._run&&pl.t==="run"&&pl._run.ob);
@@ -1164,7 +1167,7 @@ const HL_SPORT=(function(){
     if((pl.t==="run"||pl.t==="pass")&&!pl.fourth&&!pl.knee&&!pl.no4&&strHash(String(c.tm)+"|"+c.start+"|"+(c.plays||[]).indexOf(pl)+"|fum")%80===0)
       s+=` · FUMBLE! ${pl.t==="run"?who(c,pl):who(c,pl)} loses it, and ${c.onm&&c.onm[2]&&pl.rc!==2?c.onm[2]:"a team-mate"} falls on it`;
     s=fbCall(c,pl)+s;
-    if(pl.fourth)s=`FOURTH DOWN, MADE! ${s}`; else if(pl.no4&&!pl.knee)s=`FOURTH DOWN, STOPPED! ${s}`; else if(pl.fd)s+=" · FIRST DOWN"; return s+TO }
+    if(pl.fourth)s=`FOURTH DOWN, MADE! ${s}`; else if(pl.no4&&!pl.knee)s=`FOURTH DOWN, STOPPED! ${s}`; else if(pl.fd)s+=" · FIRST DOWN"; if(fbFree(c,pl,(c.plays||[]).indexOf(pl))&&fbFreeBy(c,pl))s+=" · A free play: the offside is declined"; return s+TO }
   /* round 111 (Ian: "Slow should be real time"): each snap on real seconds: the men set and the snap (FB_PRE; the 25 to
      40 seconds of a real huddle are the one thing not in real time), the play at real speed (a run about 2.5 s and a
      second for every 7 yards, a pass about 3 s to the throw and a second for every 9 yards after, the incompletion 3.5 s),
@@ -1309,6 +1312,8 @@ const HL_SPORT=(function(){
     fbTrench(off,def,los,u<snap,s,pl.t==="run",bx,by,DE);
     if(R3&&u>=snap)for(let k=4;k<11;k++)def[k]=fbUn(los,R3.defAt(k,tm));
     if(L3){ const all=pl.t==="run"; for(let k=all?1:6;k<11;k++)if(k!==j)off[k]=at3("o"+k,t3); if(all&&pl._run.b1)off[1]=un3(pl._run.b1([OF[1][0],fbTrue(OF[1][1])])(t3)); for(let k=0;k<(all?11:4);k++)def[k]=at3("d"+k,t3); if(pl.t==="sack"&&pl.by>3)def[pl.by]=at3("d"+pl.by,t3) }
+    /* the free play (30 December 2026): the count draws him over the line, the flag is out before the throw, and the offense has nothing to lose. It went for more than the five yards, so the offside is declined: the play is what it was */
+    const FR9=u>=snap-0.5&&fbFree(c,pl,i)?fbFreeBy(c,pl):null, fr3=FR9&&c.pT?(u-snap)*c.pT[i].w:-9; if(FR9&&M3.rec&&fr3>-0.4&&fr3<1.1){ const w9=fr3<0?hlEase((fr3+0.4)/0.4):1-hlEase(fr3/1.1); def[FR9.k]=[def[FR9.k][0]-1.25*w9,def[FR9.k][1]] }
     if(L3&&(pl.t==="sack"||pl.t==="run")){}
     else if(pl.t==="sack"){ const k=pl.by||0, w=Math.min(1,s/0.7); def[k]=[hlLerp(los+DE[k][0],carrier[0]+0.6,w),hlLerp(DE[k][1],0.5+0.02,w)] }
     else if(pl._sk&&u>=snap){ for(let k=4;k<11;k++)def[k]=fbUn(los,pl._sk.at(k,t3)) }
@@ -1377,6 +1382,7 @@ const HL_SPORT=(function(){
     /* a third down made, a long gain, a stop: the man who did it gets up and lets people know, seen close (30 December 2026; Ian: "reactions/celebrations that you have in real life"). The play is over and the
        match clock waits for him; some do and some do not, by the play. Not on top of a coach's reaction or a shot seen again */
     /* too close to call: the chains come out, and nobody says which it was until the referee does */
+    if(FR9&&M3.rec){ if(fr3>0.15&&u<done){ const k9=Math.min(1,(fr3-0.15)/0.7); m3Hint({fre:1,flag:[1.5,Math.max(0,Math.sin(k9*Math.PI)*2.6+1.4*(1-k9)),hlLerp(0.2,0.42,k9)]}) } }
     const chG=+pl.g||0, chM=chG>=pl.togo, chS=M3.rec&&c.pT&&i<c.plays.length-1&&/^(run|pass|scr)$/.test(pl.t)&&u>=done&&pl.togo>=2&&los+pl.togo<99&&(chG===pl.togo||chG===pl.togo-1&&(pl.down||0)>=2)&&!fbOb(pl)&&!pl.hail&&FBU("chn",fbKey(c,pl,i))<(chM?FBCHN[0]:FBCHN[1]), chT=chS?(u-done)*c.pT[i].w:0, chK=chS&&chT>0.5?m3Stop("ch|"+i,CHN.ms):-1, chH=chS&&(chK>=0?chK<CHN.say+0.2:chT<=0.55);
     if(chK>=0){ const v0=fbTrue(by), h0=v0<0?-3.05:3.05, y0=fbFlat(Math.abs(v0-h0)>3.6?h0:-h0), lx=los+pl.togo; by=y0; bx=lx+(chM?-0.05:-0.38)/0.914; z=0; const p9=P(W,H,c,lx,y0), q9=M3.world.at(p9[0],p9[1]); m3Hint({chn:{t:chK,x:q9[0],z:q9[2],d:c.home?-1:1,mk:chM}}) }
     let gsO=null, gsD=null; if(!chS&&M3.rec&&c.pT&&u>=done&&i<c.plays.length-1&&/^(run|pass|scr)$/.test(pl.t)&&(u-done)*c.pT[i].w>0.9&&los+gain<100){ const g9=+pl.g||0, k9=fbKey(c,pl,i), d3=(pl.down||0)>=3, made=g9>=pl.togo, rx9="fb|"+c.tm+"|"+c.start+"|"+i;
@@ -1404,6 +1410,7 @@ const HL_SPORT=(function(){
       if(k===j&&pl.t==="inc"&&c.pT&&incKind(c,pl)==="drop"&&(u-done)*c.pT[i].w>0.15)m3Ev("gst",c._m3k+"|dr|"+i+"|"+fbOf(["head","hands"],FBU("dr",fbKey(c,pl,i)))); if(k>5&&pl.snk&&u>=snap){} });
     const [qx,qy]=P(W,H,c,bx,by); hlBall(x,qx,qy,r*0.55,z*W,null,{kind:"oval",fill:"#8A5428",ring:"#2a1406"});
     const ord=["","1st","2nd","3rd","4th"][pl.down], spotTxt=los<50?"own "+Math.round(los):los===50?"midfield":"their "+Math.round(100-los), togo=los+pl.togo>=100?"goal":pl.togo;
+    if(FR9&&M3.rec){ if(u>=done&&(u-done)*c.pT[i].w>0.5){ const st=m3Stop("fre|"+i,3300); if(st>=0)m3Hint({cut:"ref",sig:{k:"offside",t:st,t0:0.3,t1:1.9,d2:c.home?1:-1,id:c._m3k+"|fr"+i,who:{tm:c.opp,nm:FR9.nm,no:FR9.no},a:"Offside: "+(FR9.no!=null?FR9.no+" ":"")+FR9.nm,b:"Declined, the play stands",ink:"#F2D24B"}}) } }
     const call3=u>=done&&typeof M3!=="undefined"&&M3.rec?(/^(?:FOURTH DOWN, \w+! )?([^:]*\bagainst\b[^:]*): /.exec(playText(c,pl))||[])[1]:null;   // the 3D view: the result in the banner, the call and the look it met on the line above
     hlCaption(x,W,H,fbTop(c,`${c.ot?"OT":"Q"+(c._qn||c.q)} · ${c.tm} · ${ord} & ${togo} at ${spotTxt}`+(call3?" · "+call3:""),{i,n,u,el:c.pT?Math.max(0,u-(i&&fbDead(c.plays[i-1])||!i?snap:0))*c.pT[i].w:0,pos:c.home?0:1,dn:ord+" & "+togo,at:fbSpot(c,los),t:call3}),u>=done&&!chH&&c._crd!==c._t?(fbCr(c,pl,i),typeof M3!=="undefined"&&M3.rec?playText(c,pl).replace(/^(FOURTH DOWN, \w+! )?[^:]*\bagainst\b[^:]*: /,"$1"):playText(c,pl)):chK>=0?"Too close to call. The chains are coming out":null,null); fbFeed(c,i,u>=done&&!chH); c._shownI=u>=done&&!chH?i+1:i }
   // round 111 (Ian: a play by play in every sport, synced): each snap once it's over, by name; a kick or the drive's end once shown
