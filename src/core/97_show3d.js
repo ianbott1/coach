@@ -31,6 +31,7 @@ function m3ExtPose(q,A,arm,s,T,slow){ if((q.rx||q.rxo)&&m3RxPose(q,A,arm,s,T))re
 function m3Sig(g,A,arm,T){ const t=g.t, k=g.k, on=m3Bump(t,g.t0||0,(g.t0||0)+0.28,g.t1||3,(g.t1||3)+0.35), b=Math.sin(T*9);
   if(g.pre==="fist"){ const v=m3Bump(t,0,0.2,(g.t0||1)-0.15,(g.t0||1)+0.1); if(v>0)arm("R",[0.04,0.18,2.2],v) }
   if(k==="hold"){ arm("L",[0.3,0.06,1.42],on); arm("R",[0.33,0.03+0.0*b,1.24+0.05*b*on],on) }                 // grasps the wrist
+  else if(k==="ply"){ const c=m3ck((t-(g.t0||0))/0.5,0,1), w=0.05*Math.sin(t*7); arm("L",[0.18+0.34*c,-0.3-w,0.95+0.32*c],on); arm("R",[0.18+0.34*c,0.3+w,0.95+0.32*c],on) }   /* both arms swept up and forward: play on */
   else if(k==="ear")arm("R",[0.1,0.17,1.7],on);   /* a finger to the earpiece */
   else if(k==="tv"){ const c=m3ck((t-0.15)/0.75,0,1)*4, q=[[0.3,1.62],[-0.3,1.62],[-0.3,1.2],[0.3,1.2],[0.3,1.62]], i=Math.min(3,Math.floor(c)), f=c-i, y=Math.abs(q[i][0]+(q[i+1][0]-q[i][0])*f), z=q[i][1]+(q[i+1][1]-q[i][1])*f; arm("L",[0.44,-0.05-y*0.85,z],on); arm("R",[0.44,0.05+y*0.85,z],on) }   /* the screen, drawn in the air */
   else if(k==="pf"){ const c=Math.max(0,Math.sin(Math.min(t,1.7)*7.4)); arm("L",[0.24,-0.02,1.98],on); arm("R",[0.22,0.2-0.16*c,2.0],on) }   // chops one wrist with the other

@@ -8,14 +8,15 @@ const DIST=process.env.DIST||path.join(__dirname,'..','dist');
  for(const team of ['Seattle','Boston']){
   const pg=await b.newPage({viewport:{width:1280,height:800}}); const errs=[]; pg.on('pageerror',e=>errs.push(e.message));
   await pg.goto('file://'+path.resolve(DIST,'baseball-coach-pro.html')); await pg.waitForTimeout(300);
+  await pg.evaluate(()=>{ window.__hc=c=>c.length-1-([...document.querySelectorAll('.linescore tr')][0].textContent.endsWith('E')?1:0) });   // the errors column comes after the hits at 60.95
   await pg.evaluate(t=>{ try{localStorage.setItem('coach-guide-seen','{"__off":1}')}catch(e){} newDynasty(t,5,'T'); S.title=false; S.guide=false; S.highlights='full'; S.watchSpeed='rapid'; render() },team);
   for(let k=0;k<6;k++){ await pg.evaluate(()=>doAdvance()); await pg.waitForTimeout(200); if(await pg.evaluate(()=>!!live&&!live.done))break }
   const r=await pg.evaluate(()=>new Promise(res=>{ const o={n:0,down:0,over:0,behind:0,mid:0,ex:[]}; let prev=null, prevD=null;
     const t=setInterval(()=>{ try{
-      if(!live){ clearInterval(t); res(o); return } if(live.ask){ if(!o.askAt){ o.askAt=Date.now(); o.atAsk=null } if(Date.now()-o.askAt<400){ const rows=[...document.querySelectorAll('.linescore tr')].slice(1).map(tr=>[...tr.querySelectorAll('td')].map(td=>td.textContent)); if(rows.length>=2){ const H=rows.map(c=>+c[c.length-1]||0); if(prev&&(H[0]!==prev[0]||H[1]!==prev[1])){ o.askJump=(o.askJump||0)+1; if(o.ex.length<3)o.ex.push(`at a call ${prev} -> ${H}`) } o.asks=(o.asks||0)+1 } return } o.askAt=0; answerLive(live.ask.dp.opts[0][0]); return }
+      if(!live){ clearInterval(t); res(o); return } if(live.ask){ if(!o.askAt){ o.askAt=Date.now(); o.atAsk=null } if(Date.now()-o.askAt<400){ const rows=[...document.querySelectorAll('.linescore tr')].slice(1).map(tr=>[...tr.querySelectorAll('td')].map(td=>td.textContent)); if(rows.length>=2){ const H=rows.map(c=>+c[__hc(c)]||0); if(prev&&(H[0]!==prev[0]||H[1]!==prev[1])){ o.askJump=(o.askJump||0)+1; if(o.ex.length<3)o.ex.push(`at a call ${prev} -> ${H}`) } o.asks=(o.asks||0)+1 } return } o.askAt=0; answerLive(live.ask.dp.opts[0][0]); return }
       if(live.done){ clearInterval(t); const L=live.drives[live.drives.length-1]; o.engH=L&&L.hits?[L.hits[1],L.hits[0]]:null; res(o); return }
       if(!live.pb||!live.pb.d)return; const rows=[...document.querySelectorAll('.linescore tr')].slice(1).map(tr=>[...tr.querySelectorAll('td')].map(td=>td.textContent)); if(rows.length<2)return;
-      const H=rows.map(c=>+c[c.length-1]||0), di=live.drives.indexOf(live.pb.d), cap=di>=0&&live.pb.d.hits?[live.pb.d.hits[1],live.pb.d.hits[0]]:null; o.n++;   // rows: away, home
+      const H=rows.map(c=>+c[__hc(c)]||0), di=live.drives.indexOf(live.pb.d), cap=di>=0&&live.pb.d.hits?[live.pb.d.hits[1],live.pb.d.hits[0]]:null; o.n++;   // rows: away, home
       if(prev&&(H[0]<prev[0]||H[1]<prev[1])){ o.down++; if(o.ex.length<3)o.ex.push(`down ${prev} -> ${H}`) }
       if(cap){ if(H[0]>cap[0]||H[1]>cap[1]){ o.over++; if(o.ex.length<3)o.ex.push(`past the inning: ${H} vs ${cap}`) } if(H[0]<cap[0]||H[1]<cap[1])o.behind++ }
       if(prev&&prevD===live.pb.d&&(H[0]!==prev[0]||H[1]!==prev[1]))o.mid++;   // a hit counted as it's played, not at the inning's end

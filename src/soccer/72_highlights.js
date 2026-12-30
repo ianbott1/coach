@@ -536,6 +536,8 @@ const HL_SPORT=(function(){
     return pbar }
   /* 30 December 2026: does the man who goes in for it go to ground (the picture's own number), and what is the foul */
   const spSl=(P,mv)=>(strHash("stk2|"+P.seg+"|"+Math.round(mv.f0*1e5))>>>0)%100<(mv.end==="foul"||mv.end==="card"?72:34), spKy=(P,mv)=>P.seg+"|"+Math.round(mv.f0*1e5)+"|"+mv.side;
+  /* the penalty appeal (30 December 2026): won cleanly inside the area by a man who went to ground, and he goes over it with his arms out. Nothing is given, and play goes on: what the engine had is a ball won */
+  const spApp=(P,mv)=>{ if(mv._ap!=null)return mv._ap; const T=mv.T, w=T[T.length-1], x=mv.side?1-w.x:w.x; return mv._ap=mv.end==="lost"&&!T._duel&&T.length>1&&w.s>0&&mv.m.by>0&&x>0.865&&x<0.985&&Math.abs(w.y-0.5)<0.27&&spSl(P,mv)&&SCU("app",spKy(P,mv))<0.45?1:0 };
   const spFoul=(P,mv)=>mv._fo||(mv._fo=scFoulOf(spSl(P,mv),spKy(P,mv),mv.end==="foul"));
   const spOwX=(P,mv)=>mv.side?1-mv.T[mv.T.length-1].x:mv.T[mv.T.length-1].x;
   function spEndSay(P,mv,a,by){ const T=mv.T, n=T.length, z=T[n-2], w=T[n-1], u=SCU("e",spKy(P,mv)), m={a:a===by?"his man":a,o:by}, say=(A,c)=>sayAs(scSay(scOf(A,u),m),c);
@@ -543,6 +545,7 @@ const HL_SPORT=(function(){
     if(mv.end==="foul"){ const f=spFoul(P,mv); return sayAs(scSay(f[1],m)+". Free kick",`Foul by ${by} on ${a}. Free kick`) }
     if(mv.end==="corner")return say(SC_CORNW,`${a} forces a corner off ${by}`); if(mv.end==="off")return say(SC_OFFW,`Flag up. ${a} is offside`);
     if(mv.end==="out")return say(mv.m.cr?SC_OUTX:SC_OUTW,`Out of play off ${a}. Throw-in`); if(mv.end==="high")return say(SC_HIGHW,`Won back high up the pitch by ${by}`);
+    if(spApp(P,mv))return say(SC_APPW,`${by} wins it off ${a}`);
     const hi=z&&(z.k==="cross"||z.k==="corner"), lg=z&&(z.k==="long"||z.lk||z.k==="gk"), far=z&&spDist(z,w)>22; return say(SC_LOSTW[T._duel||lg&&u<0.8?"air":hi?"cross":spSl(P,mv)?"slide":far?"far":"stab"],`${by} wins it off ${a}`) }
   /* a touch on the way: what kind of pass it was, from where he is and where it goes */
   function spPassSay(P,mv,k,a,b,o){ const T=mv.T, t=T[k], n=T[k+1], s=mv.side, X=q=>s?1-q.x:q.x, Y=q=>s?1-q.y:q.y, u=SCU("p",spKy(P,mv),k), m={a,b,o}, dx=(X(n)-X(t))*105, dy=Math.abs(Y(n)-Y(t))*68, d=Math.hypot(dx,dy), wd=q=>Math.abs(Y(q)-0.5);
@@ -857,6 +860,7 @@ const HL_SPORT=(function(){
         if(cut3&&ph&&si===s&&i===a.s&&k===0&&T._hz&&f<a.f)m3Ev("head","shz|"+d.seg+"|"+mv.f0); if(cut3&&ph&&T._duel&&k===T.length-2&&si===s&&i===b.s&&tr>0.93)m3Ev("leap","shd|"+d.seg+"|"+mv.f0);
         if(cut3){ if(dead==="throw"&&si===s&&i===a.s&&rem3>-0.6)m3Pose("throwin",rem3); else if(wall3[i]&&si!==s&&rem3<2.6&&rem3>-0.7)m3Pose("wall",rem3);
           if(k===T.length-2&&(mv.end==="foul"||mv.end==="card")&&tr>=0.97){ if(si===s&&i===b.s&&spFoul(P,mv)[0]!=="hand")m3Ev("fall","sfl|"+d.seg+"|"+mv.f0) }
+          { const Q=spDraw.ap9, now=HLK.now/1000; if(k===T.length-2&&tr>=0.97&&si===s&&i===b.s&&spApp(P,mv)&&!(Q&&Q.mv===mv))spDraw.ap9={mv,t:now+0.4,s,i,key:d.seg+"|"+mv.f0}; const q9=spDraw.ap9; if(q9&&si===q9.s&&i===q9.i&&now>=q9.t&&now-q9.t<3.6){ if(now-q9.t<1.5)m3Ev("fall","sap|"+q9.key); else m3Pose("plead",1) } }
           { const K=ph&&a.k==="drib"&&spDraw.bo&&spDraw.bo.sk; if(K&&K.lft<0.56&&K.lft>-0.5){ if(si===s&&i===b.s)m3Ev("skill","skl|"+K.t+"|"+K.sd+"|"+d.seg+"|"+Math.round(a.f*1e5)); else if(si!==s&&i===K.j&&K.lft<0.12&&(strHash("skd|"+Math.round(a.f*1e5))>>>0)%3)m3Ev("stab","skd|"+d.seg+"|"+Math.round(a.f*1e5)) } }
           /* the challenge: he goes to ground for it on most fouls and on one ball won in three, and stabs a foot at it on the rest */
           if(k===T.length-2&&si!==s&&i===mv.m.by&&/^(foul|card|lost|high|corner)$/.test(mv.end)&&f>=a.f&&(B0.tl||0)<260&&tr<1&&!T._duel){ const h=(strHash("stk2|"+d.seg+"|"+Math.round(mv.f0*1e5))>>>0)%100, st=spDraw.pos[si][i], near=Math.hypot((st[0]-bx-ox)*105,(st[1]-by-oy)*68)<4.5; if(near){ const fk=mv.end==="foul"||mv.end==="card"?spFoul(P,mv)[0]:"", sl9=h<(fk?72:34); m3Ev(fk==="hand"?"gst":!sl9&&fk==="pull"?"tug":!sl9&&/push|arm/.test(fk)?"shv":sl9?"slide":"stab","ssl|"+d.seg+"|"+mv.f0+(fk==="hand"?"|hb":"")) } } }
@@ -874,6 +878,7 @@ const HL_SPORT=(function(){
     if(typeof crMo==="function"&&k===T.length-2&&u>0.7){ const kk=d.f0+"|"+(d.seg||0)+"|"+(live.drives||[]).indexOf(d)+"|"+P.moves.indexOf(mv); if(mv.end==="card")crMo("card",s,kk); else if(mv.end==="foul")crMo("hurt",s,kk); else if(mv.end==="off")crMo("offs",1-s,kk); else if(mv.end==="corner")crMo("nice",s,kk) }
     if(M3.rec&&mv.end==="off")m3Hint({offm:1});
     if(M3.rec&&k===T.length-2&&u>0.7&&(mv.end==="off"||mv.end==="foul")){ /* the referee gives it: an arm out the way it goes, or straight up for a free kick nobody may score from */ const now=HLK.now/1000, g9=spDraw.rs&&spDraw.rs.m===mv?spDraw.rs:spDraw.rs={m:mv,t:now}; m3Hint({rsg:{k:mv.end==="off"?"ind":"pt",t:Math.max(0,now-g9.t),t0:0.15,t1:3,id:"sf|"+d.seg+"|"+mv.f0},rpu:((s===0)!==h2)?0:Math.PI}) }
+    if(rt&&M3.rec&&spDraw.ap9&&P.moves.indexOf(spDraw.ap9.mv)>=0){ const q=spDraw.ap9, t9=HLK.now/1000-q.t; if(t9>0.25&&t9<3.4&&!M3.hint?.rsg)m3Hint({rsg:{k:"ply",t:t9-0.25,t0:0.25,t1:2.6,id:"ap|"+q.key}}) }
     if(mv.end==="card"&&k===T.length-2&&u>0.7)hlBanner(x,W,H,"YELLOW CARD",{fill:"#F2C14E"},(u-0.7)/0.3);
     // round 121 (Ian: "not really seeing fouls or free kicks ... offsides"): they were in the play by play (about twenty fouls
     // and three or four offsides a match, the Premier League's); now the whistle is on the pitch too

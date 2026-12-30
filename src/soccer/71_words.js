@@ -3,6 +3,8 @@
    The 3D view reads the same answers: the man who pulls a shirt pulls it, the ball that is chipped goes over the keeper. */
 const SCU=(...a)=>(strHash("scw|"+a.join("|"))>>>0)/4294967296, scOf=(A,u)=>A[Math.min(A.length-1,Math.floor(u*A.length))], scSay=(t,m)=>t.replace(/\{(\w+)\}/g,(_,k)=>m[k]!=null?m[k]:"");
 /* how a move is lost: by the way the man goes in (to ground, on his feet, in the air, or in front of a long one) */
+/* down in the box, and nothing given (30 December 2026) */
+const SC_APPW=["{a} goes down in the box under {o}'s challenge. Arms go up, and the referee waves play on","{o} takes it off {a} in the area, and {a} wants a penalty. Nothing given","{a} is over in the box! {o} got the ball, says the referee. Play on","Big shout for a penalty as {a} goes down under {o}. The referee is having none of it"];
 const SC_LOSTW={slide:["{o} slides in and takes it off {a}","{o} wins it from {a} with a clean sliding tackle","{o} goes to ground and gets the ball off {a}"],
   stab:["{o} pokes it away from {a}","{o} nicks it off {a}'s toe","{o} muscles {a} off it","{o} steps across {a} and takes it","{o} stands up to {a} and wins it","{o} picks {a}'s pocket","{a} takes a heavy touch and {o} is on it","{o} shepherds {a} away and takes it off him"],
   air:["{o} beats {a} in the air","{o} gets up above {a} and heads it clear","{o} is first to it, with {a} climbing all over him","{o} wins the header from {a}"],
