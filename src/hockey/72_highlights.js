@@ -511,7 +511,7 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
   function hpGoSay(P,mv,k,a,b){ const t=mv.T[k], nx=mv.T[k+1], u=hpU(P,mv,k), m={a,b}, D=i=>i===1||i===2; if(!nx)return `${a} has it`;
     if(nx.s===t.s)return sayAs(hkSay(hkOf(t.a<0.1?HK_CARRYW.own:t.a<0.35?HK_CARRYW.out:t.a<0.62&&nx.a>0.65?HK_CARRYW.line:t.a<0.65?HK_CARRYW.mid:D(t.s)&&t.a<0.76?HK_CARRYW.pt:t.a>0.86?HK_CARRYW.low:HK_CARRYW.zone,u),m),`${a} carries it`);
     return sayAs(hkSay(hkOf(HK_PASSW[hpPassK(P,mv,k)],u),m),`${a} to ${b}`) }
-  function hpPassK(P,mv,k){ const t=mv.T[k], nx=mv.T[k+1], pv=mv.T[k-1], dx=(nx.a-t.a)*60, dy=(nx.ay-t.ay)*26, L=Math.hypot(dx,dy), D=i=>i===1||i===2, v=hpU(P,mv,k,"k"); if(pv&&pv.s===nx.s&&t.s!==nx.s)return "give"; if(t.a>0.925&&dx<0)return "net"; if(D(t.s)&&D(nx.s)&&t.a>0.6)return "dd";
+  function hpPassK(P,mv,k){ const t=mv.T[k], nx=mv.T[k+1], pv=mv.T[k-1], dx=(nx.a-t.a)*60, dy=(nx.ay-t.ay)*26, L=Math.hypot(dx,dy), D=i=>i===1||i===2, v=hpU(P,mv,k,"k"); if(pv&&pv.s===nx.s&&t.s!==nx.s&&!(k>1&&mv.T[k-2].s===t.s))return "give"; /* the third time round it is said another way */ if(t.a>0.925&&dx<0)return "net"; if(D(t.s)&&D(nx.s)&&t.a>0.6)return "dd";
     if(t.a>0.74&&D(nx.s)&&nx.a<0.74)return "back"; if(dx>17)return "long"; if(L>5&&L<17&&v<0.2&&t.a>0.4)return "sau"; if(dx<-1&&dx>-7&&Math.abs(dy)<5&&t.a>0.4)return "drop"; if(t.a<0.3&&dx>4)return "out"; if(Math.abs(dy)>11&&t.a>0.62)return "cross"; if(nx.a>0.72&&nx.a<0.88&&Math.abs(nx.ay-0.5)>0.27)return "half"; return "any" }
   // round 108 (engine 22): the rink moves like hockey (sc-motion's rules): a longer, even lag behind the puck, the man
   // it goes to skating onto it, and nobody faster than his legs frame to frame (metres a stretch; the rink 60 by 26)

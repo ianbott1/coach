@@ -45,6 +45,15 @@ Built in the cloud and seen only drawn in software, or not at all. Nothing here 
 - That match in 3D: the desk's words before it, the man to watch, and the last line of his card ("Boston could have had him in December."). The cloud has seen the desk and the card, drawn in software.
 - Adding voices: To add lines: write them in `97_showdata2.js`, `node tools/session/syncph.js`, `record.py`, `check2.py`, `pack2.py` (Mac only).
 
+- The night of 30 December, gameplay (what it is: docs/REALISM-2026-12-30.md). Every item was seen in stills drawn in software; nobody has seen one move, or at what speed it runs on a graphics chip:
+  - Benches (drawn only at full detail): basketball's jumping up, glove taps along hockey's, the baseball dugout line, football's drinks tub, the leap into the front row.
+  - Stoppages that stop the match clock for a few seconds: football's coin toss, the measurement, the quarterback at the line, icing the kicker; hockey's scrum, hats, the centre thrown out, the goalie's bottle; soccer's substitutions, appeals and video checks; baseball's benches clearing and the ovation. Are there too many in one match, and does any drag?
+  - Football: out of bounds and the shove, toe-taps, punts downed and out of bounds, squib kicks, fake kicks, strip sacks, stunts.
+  - Hockey: dump-ins and the goalie behind his net, breakaways, the two-pad stack, the poke check (seen only from far off), the lacrosse goal.
+  - Basketball: free throws and the hands between them, the double team, boxing out, the dive for a loose ball, a man put on the floor by a dribble.
+  - Soccer: the short corner, the free kick into the wall. Baseball: the hitter's routine, the sign shaken off, round the horn, the robbed homer and its camera, broken bats, a position player's lobs (60.95).
+  - The organ in the middle of the seventh: nobody has heard it.
+
 Whenever `ENGINE_NOW` or the players change: run `tools/moments.js` again, because each Moment is a real match from a fixed seed. The rows for 60.95 are made: `tools/moments-60.95/<lg>.js` go in as `src/leagues/<lg>/98_mdata.js` on the day it is switched on (all seven MATCH; two to nine minutes a sport to make again). `test/moment.js` says so if they have gone stale.
 
 Still open from before: `bs-full` (slow, never finished), the dive in the flat 2D view, `bb-moments` alone.
@@ -54,7 +63,7 @@ Still open from before: `bs-full` (slow, never finished), the dive in the flat 2
 2. Fine in the cloud: the bigger ideas in I23, general managers who sound different (I5). The World Cup is ON HOLD (Ian, 29 December).
 3. Then film a whole game, find what breaks the illusion, and build that.
 
-Faults seen while filming, not fixed: a hockey man joining a celebration goes from a crouch to arm up in one frame; a football lineman changes stance in one frame after a batted pass; the college basketball camera whips round at the release until a head fills the picture, and steps about 1.8 s into a celebration; a football runner's closing burst is sometimes over 24 mph (one game in eleven); hockey goalies never play the puck behind the net.
+Faults seen while filming, not fixed: a hockey man joining a celebration goes from a crouch to arm up in one frame; a football lineman changes stance in one frame after a batted pass; the college basketball camera whips round at the release until a head fills the picture, and steps about 1.8 s into a celebration; a football runner's closing burst is sometimes over 24 mph (one game in eleven); football's clock can run 50 to 56 seconds between two snaps of a drive the engine gave a lot of time and few plays (four gaps of thirty in one college quarter and a half): the drive's time is shared over its plays, and the rule is 40.
 
 Not looked at yet: challenge clips in 2D, at the fast speeds and at phone width; bands at phone width and without a graphics chip; football 2D thirteen wide; the 390 px conversation card. Nobody but Ian has heard the music or the trailer's sound.
 
