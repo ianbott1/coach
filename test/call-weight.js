@@ -20,7 +20,8 @@ while(games<G&&A.SEA.phase!=='done'){ A.doAdvance(); let n=0;
     return A.resultVal(r,meHome) };
   const asks=[]; { const e=A.makeLiveGame(new A.RNG(seed),...L.args); let i=0,g=0; while(g++<3000){ const r=e.next(); if(r.done)break; if(r.ask){ r.ask.__s={mine:r.mine,theirs:r.theirs,q:r.q,edge:meHome?L.args[0]-L.args[1]:L.args[1]-L.args[0]}; asks.push(r.ask); e.reply(ans[i]!==undefined?ans[i]:A.impactDefault(r.ask)); i++ } } }
   const AUTO=((A.S.callAuto||{})[L.ckey||A.callKey(L.step)])||[];   // calls the game didn't ask (not in reach): your assistant's, not measured
-  asks.forEach((dp,j)=>{ if(AUTO.indexOf(j)>=0){ (by.__auto=by.__auto||{})[dp.k]=((by.__auto||{})[dp.k]||0)+1; return } const rates=dp.opts.map(o=>{ let s=0; for(let m=0;m<RUNS;m++)s+=play(j,o[0],m); return 100*s/RUNS });
+  const OK=(process.env.ONLYK||'').split(',').filter(Boolean);   // ONLYK=pull,goalie: these kinds alone, for many games of a rare one
+  asks.forEach((dp,j)=>{ if(OK.length&&!OK.includes(dp.k))return; if(AUTO.indexOf(j)>=0){ (by.__auto=by.__auto||{})[dp.k]=((by.__auto||{})[dp.k]||0)+1; return } const rates=dp.opts.map(o=>{ let s=0; for(let m=0;m<RUNS;m++)s+=play(j,o[0],m); return 100*s/RUNS });
     if(process.env.DUMP)require('fs').appendFileSync(process.env.DUMP,JSON.stringify({k:dp.k,h:dp.h,b:dp.b,s:dp.__s,o:dp.opts.map((o,i)=>[o[0],o[1],rates[i]])})+'\n');
     const spread=Math.max(...rates)-Math.min(...rates), k=dp.k; const B=by[k]=by[k]||{n:0,sp:[],h:{}}; B.n++; B.sp.push(spread); { const hk=process.env.BY_F?process.env.BY_F.split(',').map(f=>f+'='+(typeof dp[f]==='number'?Math.round(dp[f]):dp[f])).join(' '):dp.h; (B.h[hk]=B.h[hk]||[]).push(spread) } }) }
 const avg=a=>a.reduce((s,x)=>s+x,0)/a.length, q=(a,p)=>{const b=a.slice().sort((x,y)=>x-y);return b[Math.floor(p*(b.length-1))]};
