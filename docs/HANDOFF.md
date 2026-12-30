@@ -3,8 +3,8 @@
 For the Coach project. `CLAUDE.md` has the working rules, `ARCHITECTURE.md` the reference, `docs/RESUME.md` the next action. This page says where things stand.
 
 ## Where the work is
-- **Round 183 is LIVE** (28 December 2026, `main` at `2307c776`; the site's `version.json` was checked). Ian merges, pushes `main` and publishes. Nobody else does.
-- **Engine 60.95 is ON in `after-184`** (30 December, Ian's yes). Live is still 60.5.
+- **Round 184 is LIVE** (30 December 2026, `main` at `8f535a0`, Ian's yes that day): engine 60.95 and the player counter (`tools/counter`). Ian decides every release.
+- Engine 60.95 is on; 61 to 63 stay off.
 - **The work is on `after-184`** (cut from `after-183`, pushed after every piece; a cloud thread, 28 to 29 December). Go on from there. Never commit to `main`. What is in it: `ARCHITECTURE.md`, "Round 184".
 - On this Mac the checkout is `.claude/worktrees/match-3d`. `dist/site` is Round 183; the other pages in `dist/` are old: build your own (`bash tools/session/ba.sh <new folder> nfl cfb nba ncaab nhl epl mlb`, which reads `S` for the folder it builds into).
 - Leave `after-182` (`a82a409d`) and `linemen` (`c3b6782a`) alone. Everything in them is in `after-183`.
@@ -16,7 +16,7 @@ Ian's 91 notes of 27 December and the two tester reports, item by item in `docs/
 Built, tested and OFF until Ian says yes: the new football linemen (60.7) and coach's challenges (60.8, which needs the linemen).
 
 ## Waiting on Ian
-1. Ian said yes on 30 December to everything waiting at 60.95, all seven games, and to new gameplay that mirrors real life going in on. `ENGINE_NOW` is 60.95 on `after-184`, The Moment's rows are remade for it, and `test/carry-on.js` (`OLD=<folder of the released pages>`) shows that a career saved mid-season on the live build finishes that season exactly as before and plays on. 61 to 63 (two summer plans and the soccer, football and tactics pieces) stay off. **Still needing his yes:** publishing and `main`. The goldens were re-recorded once with his yes (30 December, commit e6532055, short and long, all seven). Rivals came after and moves only their `screens` field, so a check says MISMATCH there: any other field is a result that moved.
+1. Ian said yes on 30 December to everything waiting at 60.95, all seven games, and to new gameplay that mirrors real life going in on. `ENGINE_NOW` is 60.95 on `after-184`, The Moment's rows are remade for it, and `test/carry-on.js` (`OLD=<folder of the released pages>`) shows that a career saved mid-season on the live build finishes that season exactly as before and plays on. 61 to 63 (two summer plans and the soccer, football and tactics pieces) stay off. **Published 30 December.** Each later release needs his yes and `main`. The goldens were re-recorded once with his yes (30 December, commit e6532055, short and long, all seven). Rivals came after and moves only their `screens` field, so a check says MISMATCH there: any other field is a result that moved.
 2. Not urgent, not asked yet: a post crediting SkillCorner for the movement data; Blender (255 MB) for better models.
 
 Re-recording goldens needs his yes each time. So does any data under a non-commercial licence (OpenBiomechanics, MLSE SPL-Open-Data) and any engine above 60.95.
@@ -83,6 +83,7 @@ Push the branch after every piece: a cloud thread's folder is not kept.
 Keep the Mac usable: run `tools/session/room.sh` before a batch, use `nice`, and never go over six jobs or four browsers across all threads together. Two threads must never edit the same files.
 
 ## Known failures that are not new
+- `regressions-parts` on the Round 184 release: 4 of 11,323. Cases 9, 48 and 66 fail on Round 183 too. Case 76 (soccer) is the test's: the keeper-up card says what you chose in words of its own, not "You chose". It takes 41 minutes in the cloud at JOBS=4.
 - The hard test of many seasons (30 December, end of Round 184 in ARCHITECTURE.md), still open: pro football's cornerbacks make about 115 tackles a season, twice life, because nobody rotates (a design job, and it would move results); soccer scores 6 to 14 in 100 less late in a ten-season career than early (`longrun.js` wants 5), though each year is inside the real range.
 - Short goldens since the recording of 30 December: `screens` moved in all seven (rivals' words, then this test's wording fixes), and soccer's results move from the second season on (its spread, `recentre26`). Not re-recorded: it needs a new yes from Ian.
 - Evening of 30 December, at 60.95, each failing the same on that morning's build: `sc-touch` (one ball 34 pictures in a row more than 3 m from its man: the fault below), `bs-plays` (37 of 38), `bs-ninth` (Villa up), `hk-lastminute` (its simmed games are compared with another engine's), `fb-clips` (picks and punts brought back do not end where the next drive starts), `boxscores` in pro basketball (1 of 17). `goal-run` and `sc-shot3d` do not finish in the cloud.
