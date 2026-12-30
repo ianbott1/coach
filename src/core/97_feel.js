@@ -79,6 +79,7 @@ function sfx(kind,pic){
     if(kind==="score"){ crowd(ac,{f:1000,peak:0.24,up:0.1,down:1.6}); crowd(ac,{f:2400,q:1.2,peak:0.06,up:0.08,down:0.9}) }
     else if(kind==="hr"){ if(!pic){ crowd(ac,{f:1000,peak:0.28,up:0.1,down:2.4}); crowd(ac,{f:2600,q:1.2,peak:0.08,up:0.08,down:1.4}) }
       [392,523,659,784,659,784].forEach((f,i)=>tone(ac,{f:f,type:"square",at:0.25+i*0.12,dur:i===5?0.5:0.11,peak:0.045})) }   // the organ
+    else if(kind==="stretch"){ let t=0.1; [[262,2],[523,1],[440,1],[392,1],[330,1],[392,3],[294,3],[262,2],[523,1],[440,1],[392,1],[330,1],[392,5]].forEach(([f,b])=>{ const d=b*0.35; tone(ac,{f:f,type:"square",at:t,dur:d*0.92,peak:0.026}); tone(ac,{f:f*2,type:"triangle",at:t,dur:d*0.92,peak:0.03}); tone(ac,{f:f/2,type:"triangle",at:t,dur:d*0.9,peak:0.03}); t+=d }) }
     else if(kind==="run"){ crowd(ac,{f:950,peak:0.15,up:0.1,down:1.0}) }
     else if(kind==="against"){ crowd(ac,{f:380,type:"lowpass",peak:0.13,up:0.18,down:0.8}) }
     else if(kind==="start"||kind==="end")signal(ac);
