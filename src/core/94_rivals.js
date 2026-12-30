@@ -158,7 +158,7 @@ function taleMake(){ try{ const my=S.myTeam, Y=SEA.year, e=seasonEntry(my), G=ri
   if(R)a+=R.r>0?` ${rivCap(rivNum(R.n))} wins in a row, ${from(R.s)}, were the best of it.`:` ${rivCap(rivNum(R.n))} ${los} in a row, ${from(R.s)}, ${miss?"did the damage":"were the worst of it"}.`; else if(e.bestWin)a+=` The best win was ${e.bestWin.score} over ${e.bestWin.opp}.`; P.push(a);
   /* the call: the one that was worth the most either way, over many replays; else the night that turned over */
   const F=(S.film||[]).filter(q=>q.y===Y&&q.team===my&&!/assistant/i.test(q.pick||"")).sort((p,q)=>Math.abs(q.w)-Math.abs(p.w))[0], Z=(S.storyYr||{})[Y]||{}, res=(m,t)=>m>t?"won":m<t?"lost":"drew", at=q=>`${q.ha==="vs"?"against":"at"} ${q.opp}`;
-  if(F&&Math.abs(F.w)>=4)P.push(`The call was ${at(F)}${F.wk?` (${F.wk})`:""}. ${F.h}: you went with ${F.pick}. Played over and over, it was ${verdictWord(F.w).replace(/^close.*/,"about even")}, and you ${res(F.mine,F.theirs)} ${Math.max(F.mine,F.theirs)}-${Math.min(F.mine,F.theirs)}.`);
+  if(F&&Math.abs(F.w)>=4)P.push(`The call was ${at(F)}${F.wk?` (${F.wk})`:""}. ${String(F.h).replace(/:\s*/g,", ")}: you went with ${F.pick}. Played over and over, it was ${verdictWord(F.w).replace(/^close.*/,"about even")}, and you ${res(F.mine,F.theirs)} ${Math.max(F.mine,F.theirs)}-${Math.min(F.mine,F.theirs)}.`);
   else if(Z.cb&&Z.cb.won)P.push(`You were ${Z.cb.by} down ${at(Z.cb)} and won ${Z.cb.mine}-${Z.cb.theirs}.`); else if(Z.cl)P.push(`You led by ${Z.cl.by} ${at(Z.cl)} and lost ${Z.cl.theirs}-${Z.cl.mine}.`);
   const m=taleMan(); if(m)P.push(m.t);
   /* the rival who had the most to do with it, and the end */
