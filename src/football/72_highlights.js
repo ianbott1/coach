@@ -520,7 +520,9 @@ const HL_SPORT=(function(){
     B.legend=[{team,kit:B.kits[d.home?0:1],list:[[st.k,kn?String(kn).split(" ").slice(-1)[0]:"K"],[st.h,pn?String(pn).split(" ").slice(-1)[0]:"holder"]]},B.legend[1]];
     /* how it missed (30 December 2026: every one went wide): off the upright, short from a long way, or blocked, which one miss in eight is; and one good one in seventy goes in off the post */
     const dst=typeof fgDistance==="function"?fgDistance(d.stall||los):Math.round(100-los+17), mu=((strHash("miss|"+B.tm+"|"+(d.n||0)+"|"+(d.start||0)+"|"+los)>>>0)%9973)/9973, ms=good?(mu<0.014?"in":""):mu<0.125?"block":mu<0.225?"post":dst>=54&&mu<0.45?"short":"";
-    return Object.assign(B,{st,ms,kind:good?"fg":"miss",los,kicker:kn,dist:dst,wide,hook:hook&&!ms,
+    /* a kick to tie it or win it with the clock all but gone (30 December 2026): three times in five the other side has a timeout left and spends it as he lines it up. The timeouts are worth nothing by then */
+    const mg=d.h!=null&&!d.ot?(d.home?d.h-d.a:d.a-d.h)-(good?d.pts||3:0):-9, ice=d.q===4&&mg>=-3&&mg<=0&&((strHash("ice|"+B.tm+"|"+(d.n||0)+"|"+los)>>>0)%5)<3?1:0;
+    return Object.assign(B,{st,ms,ice,kind:good?"fg":"miss",los,kicker:kn,dist:dst,wide,hook:hook&&!ms,
       endY:good?0.5+wide*(0.005+r()*0.03):0.5+wide*(0.085+r()*0.05),startY:hook?(good?0.5+wide*0.09:0.5-wide*0.02):0.5,base:on3()?4600:3400,reveal:on3()?rev3(los,4600):0.82}) }
   function mkFum(L,d){ const r=mulberry32(((d.n||1)*7919+(d.stall||0)*131+(d.home?19:31))>>>0), Z=tpLast(d), los=Z?Math.max(1,Math.min(97,Z[5])):Math.max(3,Math.min(97,d.lost||d.stall||50)), l0=Math.round(3+r()*Math.min(8,99-Math.max(3,Math.min(97,d.lost||d.stall||50)))), len=Z?Math.max(0,Math.min(99-los,Z[2])):l0;
     const m=/recovered by (.*)$/.exec(rowText(L,d)), len9=d.rtd&&d.ry?Math.max(0,d.ry-los):len; if(d.rtd)return Object.assign(base(L,d),{kind:"fum",pass:false,los,rcv:1,len:len9,catchY:Math.min(99,los+len9),lane:0.38+r()*0.24,who:m?surname(m[1]):"",base:3200+900+Math.min(99,los+len9)*62,reveal:0.66*3200/(4100+Math.min(99,los+len9)*62),rtd:1});
@@ -725,6 +727,9 @@ const HL_SPORT=(function(){
     if(s<=1)return [hlLerp(hd[0],110,s),hlLerp(0.5,post,s),M?(0.2+34*s*(1-s)*0.86+6.1*s*s)*hgt:z];
     const u=(s-1)/0.5, y=Math.max(0.15,6.1-6.1*u*u); return [110+(c.ms==="in"?4.5:-5.5)*ck(u*1.1),post-c.wide*(c.ms==="in"?0.045:-0.03)*ck(u),M?y*hgt:0.02*ck(1-u)] }
   function kickFrame(x,W,H,c,t){
+    if(c.ice&&!c.xp&&M3.rec&&t<0.1&&c.tk&&c.tk[0]<=9&&c.to3&&typeof m3Tmo==="function"){ const sd=c.home?1:0; if(c._iced||c.to3[sd]>0){ const lf=c.to3[sd]-(c._iced?0:1);
+      const of=c.offN||[], df=c.defN||[], O5=[0,1,2,3,6].map(k=>of[k]!=null?[of[k]]:null), D5=[4,5,7,9,1].map(k=>df[k]!=null?[df[k]]:null), kn=c.kicker?surname(c.kicker):"the kicker";
+      if(m3Tmo(x,W,H,{key:"ice|"+c.tm+"|"+c.los,side:sd,left:lf,why:"To let "+kn+" think about it",five:c.home?[O5,D5]:[D5,O5],a:3400,b:1800})){ if(!c._iced){ c._iced=1; c.to3=c.to3.slice(); c.to3[sd]-- } hlCaption(x,W,H,fbTop(c,`Q${c.q} \u00b7 Timeout, ${c.opp}: they make ${kn} wait`,{pos:c.home?0:1,t:"Timeout, "+c.opp}),null,null); return } } }
     const snap=0.15, kick=0.3, tEnd=c.reveal, r=Math.max(4.5,W/100), ink=c.inks[c.home?0:1], dink=c.inks[c.home?1:0];
     const hs3=M3.rec?0.012:0 /* his right, whichever way they are going: a right-footed kicker comes from the left and the holder is across the ball from him. It was the far side of the picture both ways, so half the kicks had the two of them the wrong way round (Ian, 27 December 2026) */, holder=[c.los-7,0.5], kicker=[c.los-9.5+Math.min(1,Math.max(0,(t-snap)/(kick-snap)))*2.3,hs3?0.5-Math.sign(hs3)*(0.046-0.034*Math.min(1,Math.max(0,(t-snap)/(kick-snap)))):0.47];
     let bx,by,z=0;
