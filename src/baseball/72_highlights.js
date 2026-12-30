@@ -292,7 +292,9 @@ const HL_SPORT=(function(){
       const tb=bsBatGo(G.bat).at(1), w=thrT(fi,I,B(1)), t1=Math.max(tI+0.6+w,Math.min(tb-0.12,tI+1.25+w)); leg(t1-w,t1,I,B(1),9.81*w*w/8/BS_MX); G.bat.out=Math.min(t1,tb-0.05); R.forEach(r=>{ if(r.dest>r.from)runFrom(r,0); else r.hold=1 }); G.tEnd=t1; G.tDur=t1+2.2 }
     else if(o==="k"){ G.tEnd=0.2; G.tDur=2.6; R.forEach(r=>{ r.dest=r.from; r.hold=1 }); G.bat={stay:1.8};
       /* strike three in the dirt, with first base open (or two out): he has to be thrown out, so he runs and the catcher picks it up and throws (the out is the strikeout's own) */
-      if(typeof BSU==="function"&&!q.ibb&&!pre[0]&&BSU("d3",q.nm,z)<0.09){ const P=bsPitches(q,z); if(P[P.length-1]==="KS"&&!bsSw(z,P.length-1,"KS")){ const Q=[0.5+(z&1?0.9:-0.9)/BS_MX,0.9+0.9/BS_MY], tG=1.25, w=thrT(1,Q,B(1)); G.d3=1; leg(0,0.45,[0.5,0.905],Q,0,1,null,0.6); mv(1,0.1,1.0,F[1],Q,1); mv(2,0.3,2.2,F[2],B(1),1); const t1=Math.min(tB1-0.15,Math.max(tG+w,tB1-1.1)); leg(t1-w,t1,Q,B(1),9.81*w*w/8/BS_MX); G.bat={from:0,dest:1,t0:0.35,v:vb*0.9,out:t1,thru:1}; G.tEnd=t1; G.tDur=t1+2 } } }
+      if(typeof BSU==="function"&&!q.ibb&&!pre[0]&&BSU("d3",q.nm,z)<0.09){ const P=bsPitches(q,z); if(P[P.length-1]==="KS"&&!bsSw(z,P.length-1,"KS")){ const Q=[0.5+(z&1?0.9:-0.9)/BS_MX,0.9+0.9/BS_MY], tG=1.25, w=thrT(1,Q,B(1)); G.d3=1; leg(0,0.45,[0.5,0.905],Q,0,1,null,0.6); mv(1,0.1,1.0,F[1],Q,1); mv(2,0.3,2.2,F[2],B(1),1); const t1=Math.min(tB1-0.15,Math.max(tG+w,tB1-1.1)); leg(t1-w,t1,Q,B(1),9.81*w*w/8/BS_MX); G.bat={from:0,dest:1,t0:0.35,v:vb*0.9,out:t1,thru:1}; G.tEnd=t1; G.tDur=t1+2 } }
+      /* nobody on and the inning still going: the catcher sends it round the infield, third to short to second and back to the mound (30 December 2026) */
+      if(typeof BSU==="function"&&!G.d3&&!q.ibb&&q.outs<3&&!pre[0]&&!pre[1]&&!pre[2]&&BSU("hn",q.nm,z)<0.24){ G.horn=1; let t=0.95, a=MITT; [[1,5],[5,4],[4,3],[3,0]].forEach(([i,j])=>{ t=thr(t,i,a,F[j],j?0.86:0.62)+0.5; a=F[j] }); G.tDur=t+0.2 } }
     else if(o==="bb"||o==="hbp"){ G.tEnd=0.4; G.bat={from:0,dest:1,t0:0.6,v:4.2}; G.tDur=bsBatGo(G.bat).at(1)+0.8; R.forEach(r=>{ if(r.dest>r.from)runFrom(r,0.6,4.2); else r.hold=1 }) }
     else if(o==="hr"){ let ang=(-0.75+rr()*1.5)*0.72; const ft=365+strHash(String(q.nm)+"|"+q.h+"|"+q.a)%75, D=ft*0.3048, c=(D-107)/21.3; if(Math.cos(2*ang)>c)ang=(ang<0?-1:1)*Math.min(0.755,Math.acos(Math.max(-0.05,Math.min(1,c)))/2);   /* a short one is down the line: it has to go over the wall */
       const f=bsAim(D,bsPc(hh("la"),24,29,36),0), wl=bsWall(ang), seat=x=>x<wl+3.6?0:1.9+(x-wl-3.6)*0.6; let n=f.X.length-1; while(n>5&&f.Y[n-1]<=seat(f.X[n-1]))n--;
@@ -397,7 +399,7 @@ const HL_SPORT=(function(){
       const back=Q[0]<0.42?6:Q[0]>0.58?8:7; step(back,Q,26,0.15,6); if(back!==8)go(8,beyond(Q,V(1),11),0.4,5.8); [6,7].forEach(i=>step(i,V(2),9,0.5,4)) } }
   /* where a ball went, for the words: the angle is from straight away centre, minus to left */
   const bsFld=a=>a<-0.42?"left":a<-0.17?"left-center":a<=0.17?"center":a<=0.42?"right-center":"right", bsHole=a=>Math.abs(a)<0.19?"up the middle":Math.abs(a)<0.66?a<0?"through the left side":"through the right side":a<0?"past third, down the line":"past first, down the line";
-  const BS_ORDN={0:"1",1:"2",2:"3",3:"4",4:"6",5:"5"}, bsPick=(P,h)=>P?(h?`a ${P.mph} mph ${P.t}`:`${/^[aeiou]/.test(P.t)?"an":"a"} ${P.t}`):"the pitch";
+  const BS_ORDN={0:"1",1:"2",2:"3",3:"4",4:"6",5:"5"}, bsPick=(P,h)=>P?(h?`${P.mph>=80&&P.mph<90?"an":"a"} ${P.mph} mph ${P.t}`:`${/^[aeiou]/.test(P.t)?"an":"a"} ${P.t}`):"the pitch";
   /* the kind of swing on a pitch, one answer for the words, the bat and the umpire: he checked it, he could not hold it, he tipped it into the mitt */
   const bsSw=(z,j,code)=>{ const u=BSU("sw",z,j); return code==="B"&&u<0.055?"chk":(code==="W"||code==="KS")?(u<0.07?"went":u<0.13?"tip":""):"" };
   function bsEndText(q,G,C,d){ const T=bsEndText0(q,G); if(typeof BSU!=="function")return T; const t=bsTold(q,G,C,d); return t?sayAs(t.charAt(0).toUpperCase()+t.slice(1),T):T }
@@ -481,7 +483,7 @@ const HL_SPORT=(function(){
     it.P.forEach(C=>{ if(C.k==="visit"){ add(7,1,0.1,2); add(6.6,0); add(C.w-13.6,1,0.1,1); return } if(C.k==="change"||C.k==="pen"){ add(C.w,1,0.1,2); return } if(!C.G){ const a=Math.min(C.w,BS_DW); add(a,1,0.1,2); add(C.w-a,0,3); return }
       const o=C.G.o, big=2+(/^s|hr/.test(o)?0.5:0)+(C.q.runs?1:0);
       C.ps.forEach((_,j)=>{ const cu=j>0&&(strHash(C.z+"|"+j+"|cut")>>>0)%8<4, lob=j>0&&"BCWF".indexOf(C.ps[j-1])>=0; if(j===0)add(BS_DW,1,0.1,2); else if(lob&&!cu&&j===C.ov){ add(1.4,1); add(BS_OV-2,2); add(3.1,0,0.7); add(BS_DW-BS_OV-2.5,2) } else if(lob&&!cu){ add(1.4,1); add(BS_DW-1.4,2) } else if(cu){ add(1.4,lob?1:2); add(2.3,1); add(BS_DW-3.7,2) } else if(j===C.ov){ add(BS_OV-0.6,2); add(3.1,0,0.7); add(BS_DW-BS_OV-2.5,2) } else add(BS_DW,2); if(j<C.nPre){ const ac=C.ps[j]==="F"?1.9:0.95; add(BS_WIND+ac,0,0.4+j*0.05); add(BS_SET+0.5-ac,1) } });
-      const fl=C.tc-C.nPre*PS_S-BS_DW-BS_WIND, act=o==="k"||o==="bb"||o==="hbp"?0.8:Math.min(C.G.tDur,Math.max(C.G.tEnd+1,C.G.tS?C.G.tS[1]:0,C.G.rw?C.G.rw+1.3:0)); add(BS_WIND+fl+act,0,big);
+      const fl=C.tc-C.nPre*PS_S-BS_DW-BS_WIND, act=C.G.horn?C.G.tDur-0.2:o==="k"||o==="bb"||o==="hbp"?0.8:Math.min(C.G.tDur,Math.max(C.G.tEnd+1,C.G.tS?C.G.tS[1]:0,C.G.rw?C.G.rw+1.3:0)); add(BS_WIND+fl+act,0,big);
       /* a home run (Ian, 27 December 2026: "it seemed to skip the celebration and showing the players rounding the bases"): off the bat and round first, a cut, then home from third and the men waiting for him at the plate */
       if(o==="hr"&&C.G.tA&&!bsWarp3.old){ const rest=C.G.tDur-act, a=Math.min(4,rest), b=Math.min(8.1,rest-a); add(a,0,big); add(rest-a-b,1,0.1,3); add(b,0,big) } else add(C.G.tDur-act,1,0.1,1) });
     const P=[[0,0]], J=[]; let u=0, T=0; const go=(a,b,k)=>{ if(a>T+1e-6){ J.push(u); P.push([u,a]); T=a } u+=(b-a)/k; T=b; P.push([u,b]) };
@@ -492,7 +494,7 @@ const HL_SPORT=(function(){
   function bsWarp(it){ const r=typeof fullRT==="function"?fullRT():0.5, on=typeof hlReelOn==="function"&&hlReelOn()?1:0; if(it.wp&&it.wp.r===r&&(it.wp.on||0)===on)return it.wp; if(on)return it.wp=bsWarp3(it,r); const Z=[], add=(n,c)=>{ if(n>1e-6)Z.push([n,c]) };   // c: 0 the play, 1 a jog, 2 a wait
     it.P.forEach(C=>{ if(C.k==="visit"){ add(7,1); add(6.6,0); add(C.w-13.6,1); return } if(C.k==="change"||C.k==="pen"){ add(C.w,1); return } if(!C.G){ const a=Math.min(C.w,BS_DW); add(a,1); add(C.w-a,0); return }
       C.ps.forEach((_,j)=>{ const cu=j>0&&(strHash(C.z+"|"+j+"|cut")>>>0)%8<4; const lob=j>0&&"BCWF".indexOf(C.ps[j-1])>=0; if(j===0)add(BS_DW,1); else if(j===C.ov){ add(BS_OV-0.6,2); add(3.1,0); add(BS_DW-BS_OV-2.5,2) } else if(lob&&!cu){ add(1.4,1); add(BS_DW-1.4,2) } else if(cu){ add(1.4,lob?1:2); add(2.3,1); add(BS_DW-3.7,2) } else add(BS_DW,2); if(j<C.nPre){ const ac=C.ps[j]==="F"?1.9:0.95; add(BS_WIND+ac,0); add(BS_SET+0.5-ac,1) } });
-      const fl=C.tc-C.nPre*PS_S-BS_DW-BS_WIND, o=C.G.o, act=o==="k"?0.4:o==="bb"||o==="hbp"?0.4:Math.min(C.G.tDur,C.G.tEnd+1); add(BS_WIND+fl+act,0); add(C.G.tDur-act,1) });
+      const fl=C.tc-C.nPre*PS_S-BS_DW-BS_WIND, o=C.G.o, act=C.G.horn?C.G.tDur-0.2:o==="k"?0.4:o==="bb"||o==="hbp"?0.4:Math.min(C.G.tDur,C.G.tEnd+1); add(BS_WIND+fl+act,0); add(C.G.tDur-act,1) });
     const A=Z.reduce((t,q)=>t+(q[1]===0?q[0]:0),0), B=Z.reduce((t,q)=>t+(q[1]===2?q[0]:0),0); let ra=1/r, rb=1/r; if(r<0.99&&A>0&&B>0){ const W=r*(A+B); ra=Math.max(1.2*Math.max(1,0.5/r),A/Math.max(1e-6,W-B/(5*Math.max(1,0.5/r)))); if(ra>1/r)ra=1/r; rb=B/Math.max(1e-6,W-A/ra) }
     let u=0, T=0; const P=[[0,0]]; Z.forEach(([n,c])=>{ T+=n; u+=n/(c===0?ra:c===2?rb:1/r); P.push([u,T]) }); return it.wp={r,P,u,T,ra,rb} }
   function bsAtT(it,f){ const w=bsWarp(it), P=w.P, x=Math.max(0,Math.min(1,f))*w.u; let a=0, b=P.length-1; while(b-a>1){ const m=(a+b)>>1; if(P[m][0]<=x)a=m; else b=m } const n=P[b][0]-P[a][0]; return n>0?P[a][1]+(P[b][1]-P[a][1])*(x-P[a][0])/n:P[b][1] }
@@ -654,7 +656,7 @@ const HL_SPORT=(function(){
         on.forEach((nm,i)=>{ if(nm)men.push({nm,p:along(i+1+leadAt(pt,i+1)),sl:i===0&&ovT!=null&&sld(ovT,0.72)}) });
         men.push({nm:q.nm,p:bx0(),isB:true,box:true}) }
       else { // the play
-        if(o==="k"&&!G.d3||o==="bb"||o==="hbp"){ ball=MITT.slice() } else { const bb=bsBallAt(G,t); if(bb){ ball=bb.p; lift=bb.lift } { const L=G.legs[0]; if(M3.rec&&L&&L[4]>0.025&&o!=="hr"&&t>0&&t<L[1]+1.1)m3Hint({of:[bsXY(L[3])[0],-bsXY(L[3])[1],t/L[1],t-L[1],G.kind==="fb"&&bsRad(L[3])>bsWall(bsAng(L[3]))-9?1:0]}) } if(o==="hr"&&t>0)m3Hint({hr:[t/G.legs[0][1],G.ft,1]}) }
+        if(o==="k"&&!G.d3&&!(G.horn&&t>0.95)||o==="bb"||o==="hbp"){ ball=MITT.slice() } else { const bb=bsBallAt(G,t); if(bb){ ball=bb.p; lift=bb.lift } { const L=G.legs[0]; if(M3.rec&&L&&L[4]>0.025&&o!=="hr"&&t>0&&t<L[1]+1.1)m3Hint({of:[bsXY(L[3])[0],-bsXY(L[3])[1],t/L[1],t-L[1],G.kind==="fb"&&bsRad(L[3])>bsWall(bsAng(L[3]))-9?1:0]}) } if(o==="hr"&&t>0)m3Hint({hr:[t/G.legs[0][1],G.ft,1]}) }
         Object.keys(G.fl).forEach(i=>G.fl[i].forEach(([t0,t1,a,b,v,st])=>{ if(t>=t0){ const D=bsM(a,b); fpos[i]=D>0.01?bsL(a,b,bsRunD(D,v,st,t-t0)/D):b.slice() } }));
         if(G.tO&&t>G.tO+0.8&&o==="out"){ }   // the fielders keep their places till the next pitch (the cap walks them back)
         if(G.rb&&t>G.rb.t+0.3&&G.legs.length<2){ ball=fpos[G.rb.i].slice(); lift=0 }
@@ -700,7 +702,7 @@ const HL_SPORT=(function(){
       /* and the men themselves (30 December 2026; Ian: "reactions/celebrations that you have in real life"): the pitcher after a strikeout, most of all the one that ends the inning; the man rung up on a pitch he thought was
          outside; a hitter standing on second or third with a word for his dugout; the fielder who laid out for it. Seen close, the play over and the match waiting; some do and some do not */
       if(typeof m3Stop==="function"&&M3.rec&&pj==null&&done&&typeof BSU==="function"){ const k9=z+"|"+ci, u9=BSU("jy",k9), b9=G.bat, kc=o==="k"&&C.ps[C.ps.length-1]==="KC"; let w=null, at=1.2, L=null;
-        if(o==="k"&&(q.outs===3?u9<0.62:u9<0.2)){ w="p"; L=q.outs===3?["pump","roar","leap","muscle","pump"]:["pump","small","thump"] }
+        if(G.horn); else if(o==="k"&&(q.outs===3?u9<0.62:u9<0.2)){ w="p"; L=q.outs===3?["pump","roar","leap","muscle","pump"]:["pump","small","thump"] }
         else if(kc&&u9>0.6&&b9&&b9.stay!=null){ w="b"; at=b9.stay+0.5; L=["hands","head","hands"] }
         else if(G.rb){ w=G.rb.i; at=G.rb.t+1.3; L=["roar","muscle","pump"] } else if(G.dv&&/^(out|dp|fc)/.test(o)&&u9<0.7){ w=G.dv.i; at=G.dv.t+3.1; L=["pump","roar","tap","muscle"] }
         else if((o==="s2"||o==="s3")&&u9<0.6&&b9&&b9.out==null){ w="b"; at=Math.max(G.tDur+0.2,bsBatGo(b9).at(b9.dest)+1.9); L=["pump","roar","wide","tap","muscle","mill","shimmy","crowd"] }
