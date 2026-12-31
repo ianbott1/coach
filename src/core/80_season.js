@@ -218,6 +218,7 @@ class Season{
       const F=list[fi];
       list.splice(fi,1);
       this.forcedList=list; this.forced=null;
+      if(F.hurt&&ENGINE_V>=60.993)(this.phHurt=this.phHurt||[]).push(F.hurt);   /* the man who was played hurt, and it went again (59_playhurt) */
       if(F.rested){ this.restAt=this.restAt||{}; this.restAt[F.team]=this.step }   // a game whose starters you rested
       const userScore = F.mine, oppScore = F.theirs;
       let fh = (a===F.team)?userScore:oppScore;
@@ -377,7 +378,7 @@ class Season{
   /* round 111: a step closes with the people's reckoning: morale, the fans, the room, and perhaps the next question
      (core 93_morale). An open question is settled as your club's next game starts (_resolve) */
   advance(){
-    const ph=this.phase, st=this.step; this._adv();
+    const ph=this.phase, st=this.step; this._adv(); if(this.phHurt&&typeof phSeason==="function")phSeason(this);
     if(this.ppl&&typeof pplStep==="function")pplStep(this,ph,st);
   }
   _adv(){

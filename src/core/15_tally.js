@@ -16,8 +16,8 @@ function tallyDay(){ return new Intl.DateTimeFormat("en-CA",{timeZone:"America/C
 function tallyFrom(){ const q=/[?&]from=([a-z0-9-]{1,20})(?:&|$)/i.exec(location.search||""); if(q)return q[1].toLowerCase();
   let h=""; try{ h=new URL(document.referrer).hostname.replace(/^www\./,"") }catch(x){} return h!==location.hostname&&/^[a-z0-9.-]{1,60}$/.test(h)?h:"direct" }
 /* how far this career has come, after every step of a season */
-function tallyWeek(){ try{ if(MOM||!tallyOn())return; tally("play"); const me=S.myTeam, r=SEA.rec[me], n=r[0]+r[1]+((SEA.drw&&SEA.drw[me])||0);
-  if(n>=1)tally("g1"); if(n>=5)tally("g5"); if(SEA.phase!=="week"||SEA.step*2>=LEAGUE.weeks)tally("half"); if(SEA.phase==="done")tally("season") }catch(x){} }
+function tallyWeek(){ try{ if(MOM||!tallyOn())return; const me=S.myTeam, r=SEA.rec[me], n=r[0]+r[1]+((SEA.drw&&SEA.drw[me])||0);
+  if(n<1)return; /* the days off before a first game (hockey) are nobody playing */ tally("play"); tally("g1"); if(n>=5)tally("g5"); if(SEA.phase!=="week"||SEA.step*2>=LEAGUE.weeks)tally("half"); if(SEA.phase==="done")tally("season") }catch(x){} }
 function tally(e,g){ try{
   if(!tallyOn()||TALLY.bad>2)return;
   const d=tallyDay(), k=(g||LEAGUE.id)+" "+e; if(TALLY.day!==d){ TALLY.day=d; TALLY.sent={} } if(TALLY.sent[k])return; TALLY.sent[k]=1;

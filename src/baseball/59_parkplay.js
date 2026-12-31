@@ -1,0 +1,16 @@
+/* ---- engine 60.994 (31 December 2026): the park counts. What the majors' own parks do to a home run, by the side he bats from, and to singles, doubles and triples, both clubs alike, whoever is watching. Home runs: Statcast's
+   park factors by hand, 2023 to 2025 (as printed by RotoWire, January 2026; Baltimore 2024-25, Sacramento 2025, Tampa Bay 2022-24), Kansas City's raised for its new fence. The rest: FantasyPros' 2025 table, one season, so
+   half of it is taken as chance (Tampa Bay's from its own building). [homers by a left-handed hitter, by a right-handed one, singles, doubles, triples], 100 the ordinary park. Never in The Moment, whose games are fixed. */
+const BS_PF={"LA Angels":[109,115,102,89,93],"Houston":[110,103,93,99,96],"Sacramento":[117,108,112,126,75],"Toronto":[102,104,97,104,78],"Atlanta":[110,100,107,102,98],"Milwaukee":[100,110,92,88,88],"St. Louis":[89,85,103,104,64],
+  "Chicago Cubs":[95,102,96,80,134],"Arizona":[77,97,105,102,203],"LA Dodgers":[119,134,94,90,53],"San Francisco":[78,84,103,101,128],"Cleveland":[94,75,104,105,70],"Seattle":[96,91,85,82,37],"Miami":[98,84,101,104,137],
+  "NY Mets":[98,109,96,92,76],"Washington":[97,91,104,96,86],"Baltimore":[127,100,100,98,101],"San Diego":[89,112,91,85,73],"Philadelphia":[128,103,100,97,98],"Pittsburgh":[87,67,107,125,68],"Texas":[102,105,90,93,90],
+  "Tampa Bay":[88,104,97,92,100],"Boston":[88,90,104,120,109],"Cincinnati":[127,121,99,97,74],"Colorado":[105,106,120,125,220],"Kansas City":[83,99,102,117,190],"Detroit":[99,100,99,95,129],"Minnesota":[103,101,105,116,93],
+  "Chicago White Sox":[96,95,101,89,71],"NY Yankees":[119,119,92,96,77]};
+const BS_PFW=[0.85,0.85,0.5,0.5,0.5]; let BS_PFC=null;
+/* each column's middle is taken out, so a league of thirty hits what it did */
+function bsParkF(t){ if(!BS_PFC){ const K=Object.keys(BS_PF), f=K.map(k=>BS_PF[k].map((v,i)=>Math.pow(v/100,BS_PFW[i]))), m=BS_PFW.map((_,i)=>f.reduce((s,q)=>s+q[i],0)/f.length); BS_PFC={}; K.forEach((k,j)=>BS_PFC[k]=f[j].map((v,i)=>v/m[i])) } return BS_PFC[t]||null }
+const bsParkOn=ctx=>typeof ENGINE_V!=="undefined"&&ENGINE_V>=60.994&&!!ctx&&!ctx.mom&&!ctx.neutral&&!!ctx.team;
+function bsParkP(p,home,nm,th){ const F=bsParkF(home); if(!F)return; const b=bsBats(nm), L=b==="L"||b==="S"&&th==="R"; p.hr*=F[L?0:1]; p.s1*=F[2]; p.s2*=F[3]; p.s3*=F[4] }
+/* the same in words, on the preview's card */
+function bsParkFeel(t){ const F=typeof ENGINE_V!=="undefined"&&ENGINE_V>=60.994&&bsParkF(t); if(!F)return ""; const [l,r,s1,,s3]=F, o=[]; if(l>1.09&&r>1.09)o.push("Home runs come easily here"); else if(l<0.92&&r<0.92)o.push("Home runs are hard to come by here"); else { if(l>1.09)o.push("Left-handed hitters find the seats here"); if(r>1.09)o.push("Right-handed hitters find the seats here"); if(l<0.92)o.push("Left-handed hitters lose home runs here"); if(r<0.92)o.push("Right-handed hitters lose home runs here") }
+  if(s3>1.15)o.push("watch for triples"); if(s1>1.04)o.push("base hits fall in"); else if(s1<0.94)o.push("base hits are scarce"); if(!o.length)return " It plays fair to hitters and pitchers."; const x=o.map((z,i)=>i?z[0].toLowerCase()+z.slice(1):z).join(", ").replace(/, ([^,]*)$/,o.length>1?" and $1":", $1"); return " "+x[0].toUpperCase()+x.slice(1)+"." }

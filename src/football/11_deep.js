@@ -261,3 +261,17 @@ function fbOff51(t){
     FB_OFF51_CACHE[key]=S;
     return S;
   }catch(e){ return null } }
+
+/* ============ engine 60.99 (31 December 2026): the secondary rotates, and a corner tackles the men he covers ============
+   Ian: "We should fix the issue with cornerbacks getting too many tackles". A pro corner made about 115 a season against 57 to 63 for a real one who plays 14 games or more (the real seasons in 15_real.js). Two causes,
+   measured with tools/measure/fb-tkl-place.js: every catch was given first to the corner on that side of the field, whoever caught it (six catches in ten, and two short ones in three), and the same two corners played every down.
+   Who is out there is settled a drive at a time, off the club, the game and the drive's number, so the shirts, the words, the box and the picture all read one eleven and no draw is taken: the third corner is on for the third
+   linebacker in most drives, and now and then a starter behind the line sits one out. Nobody sits late in a close game, or on a drive that ends in an interception (the man named for it was named from the starters and their backups). */
+const FB99_V=60.99, FB99={nick:0.64, sit:{7:0.09,8:0.13,9:0.09,10:0.18,5:0.1,4:0.2}, wide:0, in:7, man:3, out:60};
+function fbRotOn(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=FB99_V }
+/* [place on the field, roster place] for each man who is not the usual one. vs: the other club (never the week: a game looked at again in another week has to have the same men in it). fit: a spot's fit men in the club's order */
+function fbRotMen(team,vs,d,fit){ const u=k=>((strHash("rot|"+team+"|"+vs+"|"+((SEA&&SEA.year)||0)+"|"+(d.n||0)+"|"+(d.start||0)+"|"+k)>>>0)%9973)/9973, C=fit(8), B=fit(7), F=fit(9), out=[];
+  if(d.kind==="INT"||d.kind==="FUM")return out; const late=d.q>=4&&Math.abs((d.h||0)-(d.a||0))<=8, bk=fbBookOf(SEA,team).dbook, nk=bk==="nick"?0.88:bk==="own"||bk==="two"?FB99.nick:0.35;
+  const on={7:C[0],8:C[1],5:B[0],4:B[1],6:B[2],9:F[0],10:F[1]}, was=Object.assign({},on); if(C[2]!=null&&u("n")<nk)on[6]=C[2];
+  if(!late)[[7,C],[8,C],[5,B],[4,B],[9,F],[10,F]].forEach(([k,L])=>{ if(!(u("s"+k)<FB99.sit[k]))return; const j=L.slice(2).reverse().find(x=>!Object.values(on).includes(x)); if(j!=null)on[k]=j });
+  Object.keys(on).forEach(k=>{ if(on[k]!=null&&on[k]!==was[k])out.push([+k,on[k]]) }); return out }

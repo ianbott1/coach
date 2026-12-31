@@ -49,7 +49,7 @@ function lateFloorDue(L,any){
    Several people can share one save, each coaching their own program in the
    same world. Only one is "active" at a time: their state is swapped onto S so
    the rest of the game needs no changes at all. */
-const COACH_FIELDS=["myTeam","keepStaff","career","plans","calls","promos","fires","featured","featuredLast","callLedger","deploy","planDef","tac","chLog",
+const COACH_FIELDS=["myTeam","phn","keepStaff","career","plans","calls","promos","fires","featured","featuredLast","callLedger","deploy","planDef","tac","chLog",
                     "history","expNow","readTally","film","lifeCalls","storyYr","rivals","callCareer","train","saga","mem","dl","reel","hof","mgr","riv"];   // round 111: the people's stories   // round 87: training focus   // round 41: the season story
 
 function coachCount(){ return (S.coaches&&S.coaches.length)||1 }
@@ -152,7 +152,7 @@ function liveSeed(step){
 }
 
 function startLive(g,step,slot){
-  tally(MOM?"moment":"play");
+  if(MOM||!S.open||S.open.t)tally(MOM?"moment":"play");   /* the opening (98_opening) counts when you take over */
   // round 112 (baseball, engine 26): deadline day's computer deals before your game, as the season makes them before
   // its games (80_season _adv). Your opponent took the field with a man he'd traded away that morning, and his line
   // fell out of the box score. Nothing is drawn, so the deals are the same ones a step later; other sports keep theirs
@@ -174,7 +174,7 @@ function startLive(g,step,slot){
   const knock=(()=>{ if(MOM)return true; const C=LEAGUE&&LEAGUE.cup;
     if(C&&C.knockFor){ const v=C.knockFor(g); if(v!=null)return !!v }
     return SEA.phase!=="week"||!!g.cup })(), ctx=wxCtx(g,step,typeof gameCtx==="function"?gameCtx(g.home,g.away,SEA.year,step,SEA):undefined); if(MOM&&ctx)ctx.mom=1;
-  const ckey0=callKey(step)+(slot?"#"+slot:"");
+  const ckey0=callKey(step)+(slot?"#"+slot:""); if(!MOM&&!h2h&&typeof phSet==="function")phSet(ctx,g,step,ckey0);   /* a big game: a star may be hurt in it (59_playhurt) */
   let pm=((S.planMid&&S.planMid[ckey0])||[]).map(x=>x.slice());   // round 68: plan changes made in this game
   // round 100: the game starts on the plan its card shows. A change of your own made before the first possession of
   // a game begun again (a reload, a quit) is a pregame choice, and the card has the say now (Grokbot: the card
@@ -192,6 +192,9 @@ function startLive(g,step,slot){
   /* engine 60.97: baseball, whose pitches you call: the choice you last made, from the first pitch */
   if(!h2h&&fresh&&!MOM&&typeof bpOn==="function"&&bpOn()&&S.pbpPref&&S.pbpPref!=="off"){ const side=userIsHome?"home":"away";
     pm.push([0,side,"act:pbp:"+S.pbpPref,"pref"]); S.planMid=S.planMid||{}; S.planMid[ckey0]=pm.map(x=>x.slice()) }
+  /* football, whose plays you call (football/59_every.js): the same */
+  if(!h2h&&fresh&&!MOM&&typeof fbeOn==="function"&&fbeOn()&&S.snapPref&&S.snapPref!=="none"){ const side=userIsHome?"home":"away";
+    pm.push([0,side,"act:snaps:"+S.snapPref,"pref"]); S.planMid=S.planMid||{}; S.planMid[ckey0]=pm.map(x=>x.slice()) }
   live={pm:pm,g:g, step:step, slot:slot||0, ckey:callKey(step)+(slot?"#"+slot:""), hurt0:(()=>{ const o={}; try{ [g.home,g.away].forEach(t=>{ o[t]=new Set(SEA.talent.active(t).map(x=>x.idx)) }) }catch(e){} return o })(),   // round 121: who was hurt for this game (a clip drawn after the week turns names that day's men)
         eng:makeLiveGame(rng,e.h,e.a,
               userIsHome?plan:oppPlan, userIsHome?oppPlan:plan,
@@ -205,6 +208,7 @@ function startLive(g,step,slot){
         paused:(S.watchStep===true), userIsHome:userIsHome,
         h2h:h2h?{coach:oj,team:opponentOf(g)}:null};
   live.rt=MOM||h2h||typeof rtMake!=="function"?null:rtMake(g);   /* a decision of yours that is out there today (94_return) */
+  if(typeof phHurt0==="function"){ PH_FB=null; phHurt0(live) }
   if(live.eng)live.eng.plog=true;   // round 101: the game on screen keeps its possession log for the full match (no replay does)
   // replay any answers already recorded for this week
   live.replay=((S.calls&&S.calls[live.ckey])||[]).slice();
@@ -214,6 +218,7 @@ function startLive(g,step,slot){
      because a save is too heavy for that). */
   if(MOM){ live.back=Math.max(1,MOM.from||MOM.m.at)+1; live.kicked=true }   /* taken over where it stands: straight to the first call, not the stretch before it (five minutes of soccer to sit through) */
   else if(!h2h){ if(S.liveAt===live.ckey){ live.back=Math.max(1,liveMark()); if(live.back>1||live.replay.length)live.kicked=true; else live.back=0 } else { S.liveAt=live.ckey; liveMark(0); try{ save() }catch(e){} } }
+  if(opnLive()){ live.back=Math.max(S.open.at+1,live.back||0); live.kicked=true }   /* the opening (98_opening): taken over where it stands */
   reveal=null; watch=null;
   liveTick();
 }
@@ -289,7 +294,7 @@ function pbPartialStart(r,floorCall){
   if(!pbOn()||live.paused||!live.eng||typeof live.eng.partial!=="function")return false;
   const D=live.eng.partial(); if(!D||!Array.isArray(D.pl))return false;
   const from=pbFrom(D), to=D.pl.length; if(to<=from)return false;
-  if(MOM){ const c=live.momCall; if(!c||c.n!==live.drives.length||/^(close|chase|timeout|fouls|tied)$/.test(c.k)){ live.pbSeen={seg:D.seg,n:to}; return false } }   /* The Moment: straight to the first play you call in a stretch, and from there every one is seen */
+  if(MOM||opnLive()){ const c=live.momCall; if(!c||c.n!==live.drives.length||/^(close|chase|timeout|fouls|tied)$/.test(c.k)){ live.pbSeen={seg:D.seg,n:to}; return false } }   /* The Moment: straight to the first play you call in a stretch, and from there every one is seen */
   const d=Object.assign({},D,{pl:D.pl.slice(0,to),partial:true}), [h0,a0]=pbBase(d,from,...pbScoreAt(d,from,live.lastH||0,live.lastA||0));
   const ms=HL_SPORT.playback(live,d,from,to); if(!ms)return false;
   /* it stops at the call, and starts where the last one stopped */
@@ -369,10 +374,10 @@ function liveTick(){
         live.eng.reply(live.replay[live.ri++]);
         continue;
       }
-      if(MOM){ const pre=live.drives.length<MOM.m.at, v=impactDefault(r.ask);   /* The Moment: his until you take over, and then every one is yours but those that never matter */
+      if(MOM||opnLive()){ const pre=live.drives.length<opnAt(), v=impactDefault(r.ask);   /* The Moment: his until you take over, and then every one is yours but those that never matter */
         if(pre||neverAsk(r.ask.k)){ const k=live.ckey, j=live.replay.length; S.calls=S.calls||{}; S.calls[k]=(S.calls[k]||[]).concat([v]); S.callAuto=S.callAuto||{}; S.callAuto[k]=(S.callAuto[k]||[]).concat([j]);
           live.replay.push(v); live.ri=live.replay.length; live.eng.reply(v); continue }
-        live.back=0; if(!live.ff&&pbPartialStart(r,true))return; if(!live.ff&&hlLeadUpStart(r,true))return; presentAsk(r,true); return }
+        live.back=0; if(opnWait()){ presentAsk(r,true); return } if(!live.ff&&pbPartialStart(r,true))return; if(!live.ff&&hlLeadUpStart(r,true))return; presentAsk(r,true); return }
       // a situation call in a decided game goes to your assistant (core 94: callInReach)
       // the floor (round 50): in a one-score game the crunch-time read is the player's, never gated: "the gate should filter
       // the trivial; it must not confiscate the climax" (Muse). A read is judged on the evidence, not the replays.
@@ -534,7 +539,7 @@ function pressActMidGame(id){ if(!liveActsOn()||live.ask||liveActPend(id))return
 function setActMidGame(id){ if(!liveActsOn())return; const side=live.userIsHome?"home":"away", n=live.drives.length, A=live.eng.actsFor(side,!!live.pb).find(a=>a.id===id)||(typeof live.eng.actOk==="function"&&live.eng.actOk(side,id)?{}:null);   // round 121: a named change from the team page
   if(!A||(A.left!=null&&!(A.left>0))||A.on||liveActPend(id))return;
   if(A.now&&live.pb&&actNow(side,id))return;
-  live.pm.push([n,side,"act:"+id]); if(id.indexOf("rot:")===0)S.rotPref=id.slice(4); if(id.indexOf("cm:")===0)S.subMode=id.slice(3); if(id.indexOf("pbp:")===0)S.pbpPref=id.slice(4);   // round 120: remembered for your next game
+  live.pm.push([n,side,"act:"+id]); if(id.indexOf("rot:")===0)S.rotPref=id.slice(4); if(id.indexOf("cm:")===0)S.subMode=id.slice(3); if(id.indexOf("pbp:")===0)S.pbpPref=id.slice(4); if(id.indexOf("snaps:")===0)S.snapPref=id.slice(6);   // round 120: remembered for your next game
   S.planMid=S.planMid||{}; S.planMid[live.ckey]=live.pm.map(x=>x.slice()); save(); render() }
 /* 31 December 2026: something of yours in the middle of a stretch that is being watched (basketball's timeout). The stretch was played out before it was shown, so the game is played again to the trip on the screen with
    the call in it (the same seed, the same answers: everything already seen is the same, and that is checked), and what follows is played with what you change. False: it waits for the next stretch, as before */
@@ -591,7 +596,8 @@ function answerLive(v){
   const k=live.ckey||callKey(live.step);
   S.calls[k]=(S.calls[k]||[]).concat([v]); S.liveAt=k;
   live.replay.push(v); live.ri=live.replay.length;
-  if(MOM){ const o=(live.ask.dp.opts||[]).find(x=>x[0]===v); MOM.calls.push({h:String(live.ask.dp.h||""),l:o?String(o[1]):"",v:v,k:live.ask.dp.k}); live.momCall={n:live.drives.length,k:live.ask.dp.k} }
+  if(MOM){ const o=(live.ask.dp.opts||[]).find(x=>x[0]===v); MOM.calls.push({h:String(live.ask.dp.h||""),l:o?String(o[1]):"",v:v,k:live.ask.dp.k}); }
+  if(MOM||opnLive())live.momCall={n:live.drives.length,k:live.ask.dp.k};
   if(v==="rest"&&live.ask.dp&&live.ask.dp.k==="rest")live.restAt=(live.drives||[]).length;   // round 99: the clips put the backups on from here
   if(typeof m3PfAsk==="function")m3PfAsk(live.ask.dp,v);
   live.eng.reply(v);
@@ -626,7 +632,7 @@ function gradeSoon(){ const L=live; if(!gradeCan(L))return false; if(L.timer){ c
 function finishLive(){ liveEndedAt=Date.now(); try{ document.querySelectorAll(".goalflash").forEach(d=>d.remove()) }catch(e){}   // round 121 (Instinct: a GOAL banner over the post-game screen)
   if(view!=="team"&&view!=="scores")view="team";   // the result card lives on the team page: a game started from Dynasty ended there, with no card (Grokbot)
   if(live.finished)return;                  // once per game, however it's reached
-  S.liveAt=null;
+  S.liveAt=null; opnEnd();
   // round 93: a game is recorded only once its engine has finished. Muse saw college basketball's season-end card at
   // 65-71 while the game was tied, and it then went to four overtimes (not reproduced in 155 live games); whatever
   // reaches here early, the rest is played out first (the remaining calls your assistant's, as Skip leaves them)
@@ -656,6 +662,7 @@ function finishLive(){ liveEndedAt=Date.now(); try{ document.querySelectorAll(".
                 return r })};
   if(LEAGUE.tracksOT){played.ot=live.eng.ot||0; played.so=!!live.eng.so}
   if(live.eng.rest&&live.eng.rest[meHome?"home":"away"])played.rested=true;   // starters rested: fewer knocks this week (Season._resolve)
+  if(typeof phAfter==="function"){ const z=phAfter(live.eng); if(z)played.hurt={t:z.side==="home"?g.home:g.away,i:z.i,n:z.n,w:z.w}; phEnd(live); phKeep(live) }
   if(g.cup)played.cup=true;
   // was each call the better percentage play? (sports that judge their calls:
   // the same game replayed from that moment with each answer, many times)
@@ -683,7 +690,7 @@ function finishLive(){ liveEndedAt=Date.now(); try{ document.querySelectorAll(".
       I.forEach(c=>{Y.n++; Y.worth=Math.round((Y.worth+c.worth)*1000)/1000; if(Number.isFinite(c.worth)){ C.n++; C.w=Math.round((C.w+c.worth)*1000)/1000 } });
       Object.keys(L).forEach(y=>{ if(+y<SEA.year-1)delete L[y] }) } }
   // your reads, and whether they were right (sports whose engines keep a log)
-  if(live.eng.log){ const side=meHome?"home":"away", R=live.eng.log.filter(x=>x.side===side);
+  if(live.eng.log){ const side=meHome?"home":"away", R=opnMine(live.eng.log).filter(x=>x.side===side);
     if(R.length){ played.reads=R.map(x=>{ const y=Object.assign({},x); delete y.side; return y });
       const T=S.readTally=S.readTally||{n:0,right:0,yr:{},v:110}, Y=T.yr[SEA.year]=T.yr[SEA.year]||{n:0,right:0,fair:0,v:110};
       if(!T.v)T.v=110;   // round 110: counted under the three outcomes from here
@@ -953,6 +960,7 @@ function rebuild(){
     SEA.advance();
     SEA.forcedList=[]; SEA.forced=null;
   }
+  if(typeof bsLobMark==="function")bsLobMark();   /* 60.985, baseball: the days still to come of a season already begun */
   // round 107: and the moves made on the day still to play (a man started, a trade, a coordinator fired before this
   // week's game): the loop replays each day's moves only before playing it, so these were lost on a reload and the depth
   // chart went back (measured: ten promotions before week 1, none there after a reload)
@@ -1291,8 +1299,8 @@ function newDynasty(team,seed,coachName,roster){
   atEngine(u.engV,()=>attrSync(u));                      // round 87: every player's attributes (core 93_attrs); round 130: on the career's engine (soccer's engine 43 carries its own set)
   S.uStart=snap(u); S.origProgram=snap(u.program);
   S.seasonSeed=(seed*2654435761)>>>0 % 2147483647;
-  rebuild(); S.expNow=expectations(); pcAim(); skipOffDaysNow(); save(); view="team"; render();
-  if(!MOM)tally("career");
+  rebuild(); S.expNow=expectations(); pcAim(); skipOffDaysNow(); if(OPN_NEXT)S.open={at:OPN_NEXT.at,step:SEA.step,y:SEA.year}; save(); view="team"; if(!OPN_NEXT)render();
+  if(!MOM&&!OPN_TRY)tally("career");
 }
 
 /* ============ advance ============ */
@@ -1553,7 +1561,7 @@ function advLabel(){
   /* 31 December 2026 (Ian, soccer: "It said no games this week but then still let me click play game without showing my game"): with no game of yours the button said Play and the day. The Premier League starts a week after the Football League, so an Arsenal's first press went to the next week and played nothing; a week of cup ties
      alone said it too. It says what the press does */
   if(SEA.phase==="week"&&LEAGUE.dates&&!isHotSeat()&&!SEA.nextGame(S.myTeam)){ const mine=x=>x.home===S.myTeam||x.away===S.myTeam, nx=SEA.sched.filter(x=>x.week>SEA.step&&mine(x)).sort((x,y)=>x.week-y.week)[0];
-    if(LEAGUE.splitCup&&!SEA.half&&SEA.sched.some(x=>x.week===SEA.step&&x.cup&&mine(x)))return "On to your cup tie"; if(SEA.step===0&&nx&&LEAGUE.dates[nx.week])return `Go to ${LEAGUE.dates[nx.week]}`; return SEA.buttonLabel().replace(/^Play /,"Sim ") }
+    if(LEAGUE.splitCup&&!SEA.half&&SEA.sched.some(x=>x.week===SEA.step&&x.cup&&mine(x)))return "On to your cup tie"; if(SEA.step===0&&nx&&LEAGUE.dates[nx.week])return `Play ${LEAGUE.dates[nx.week]}`;   /* the same press plays through to it and opens it (skipIdleDays): "Go to" read as if it did not */ return SEA.buttonLabel().replace(/^Play /,"Sim ") }
   return SEA.buttonLabel();
 }
 function simPostOn(ph){
@@ -1570,6 +1578,8 @@ function simPostOn(ph){
 }
 /* an old copy (round 48): the site's version.json names every game's current build; a page whose own stamp differs
    was served from the browser's cache, and says so once, with a reload that asks for the new one */
+/* opened from the home screen there is no address bar, so the first screen has the way back to the other games */
+function onHomeScreen(){ try{ return /^https?:/.test(location.protocol)&&(navigator.standalone===true||matchMedia("(display-mode: standalone)").matches) }catch(e){ return false } }
 function versionCheck(){
   try{ if(typeof fetch!=="function"||!/^https?:/.test(location.protocol))return;
     const me=(location.pathname.split("/").pop()||"").split("?")[0]; if(!me)return;
@@ -1615,7 +1625,7 @@ function doAdvance(){
           :(SEA.phase!=="done"?SEA.postMatchup(S.myTeam):null);
   if(spectating()){ simPostOn(ph); return }
   if(ug)planPreKeep(before,SEA.half,ug);   // round 95: the plan you kick off with and its worth, as the card showed it
-  const wantLive = ug && SEA.roster && !prefersReduced() && (S.watchMode||"all")!=="never" && !simOnce;
+  const wantLive = ug && SEA.roster && (!prefersReduced()||S.open&&S.open.t&&liveKept()) && (S.watchMode||"all")!=="never" && !simOnce;
   // meeting a coach who comes later this turn: they play it, with both of you calling
   const laterRival = isHotSeat() && ug && coachIndexOf(opponentOf(ug)) > (S.turn||0);
   if(wantLive && !live && laterRival){ handoffNotes[opponentOf(ug)]={vs:S.myTeam, coach:S.career.name}; }
@@ -2638,7 +2648,7 @@ function readsHTML(step){
   // a game you watched with no call in it gets a line, not silence (Instinct: a 34-23 win moved on without a word)
   const au=((S.callAuto||{})[callKey(step)]||[]).length, asked=Math.max(0,((S.calls||{})[callKey(step)]||[]).length-au);
   // the calls your assistant took while the game wasn't in the balance: said, not graded (Grokbot: "graded separately")
-  const auLine=au?`<div class="readnone">Your assistant took ${au===1?"one call":au+" calls"} that couldn't change much tonight (the game out of reach, or the options too close to matter); ${au===1?"it isn't":"they aren't"} graded.</div>`:"";
+  const auLine=opnGame(step)?`<div class="readnone">Your assistant called it until you took over. Only your own calls are graded.</div>`:au?`<div class="readnone">Your assistant took ${au===1?"one call":au+" calls"} that couldn't change much tonight (the game out of reach, or the options too close to matter); ${au===1?"it isn't":"they aren't"} graded.</div>`:"";
   if(P0.length&&!P.length){
     // every call shown and left to the assistant: "none of the moments came up" was false (round 39)
     if(asked&&P0.some(p=>(p.impact||[]).length))return auLine?`<div class="reads">${auLine}</div>`:"";   // yours are judged above, against the assistant
@@ -3158,6 +3168,7 @@ function myTeamView(){
   const nextNarrow=()=>!wide&&reveal!=="half"?nextUpHTML(my,rk):"";
   if(teamTab==="roster")return h+nextNarrow()+rosterView();
   if(teamTab==="trades"&&LEAGUE.trade&&SEA.roster)return h+nextNarrow()+tradesView();
+  { const o=opnHub(my,rk,co,inj); if(o)return o[0]+h+o[1] }   /* a career from the opening: the job comes in over its first games */
   if(!wide){h+=teamCardHTML(my,rk,co)+(reveal==="half"?"":attentionHTML(my))+injuryHTML(inj,my)+
     (reveal==="half"?"":taleHTML()+changedHTML(my)+rivNews()+nextUpHTML(my,rk)+(typeof cupsAheadHTML==="function"?cupsAheadHTML():"")+objectivesHTML(my)+(typeof whatIfHTML==="function"?whatIfHTML():"")+(typeof peopleSeasonHTML==="function"?peopleSeasonHTML():"")+starsHTML(my))}
   else if(reveal!=="half")h+=taleHTML()+rivNews()+(typeof cupsAheadHTML==="function"?cupsAheadHTML():"")+objectivesHTML(my)+(typeof whatIfHTML==="function"?whatIfHTML():"")+(typeof peopleSeasonHTML==="function"?peopleSeasonHTML():"")+starsHTML(my);
@@ -3320,13 +3331,13 @@ const GUIDE_KEY="coach-guide-seen"; let GUIDE_SEEN={};
 (async()=>{ try{ const r=await store.get(GUIDE_KEY); if(r&&r.value){ GUIDE_SEEN=JSON.parse(r.value)||{}; if(typeof render==="function"&&S&&S.myTeam)render() } }catch(e){} })();
 function guideMark(k,off){ if(off)GUIDE_SEEN.__off=1; else if(k)GUIDE_SEEN[k]=1; try{ store.set(GUIDE_KEY,JSON.stringify(GUIDE_SEEN)) }catch(e){} }
 function guideNote(key,text){
-  if(S.guide!==true)return "";
+  if(S.guide!==true||opnLive()||opnStage()===1)return "";
   S.seen=S.seen||{}; if(S.seen["g_"+key]||GUIDE_SEEN["g_"+key])return "";
   return `<div class="mark guide" data-mark="g_${key}"><b>Coach's note:</b> ${text}
     <span class="markx">Got it</span> <span class="markx guideoff" data-guideoff="1">Skip the guide</span></div>`;
 }
 const GUIDE_CALL={
-  prep:"Before the game: their last few games, by how they played. Pick the answer to what they did most, or wait and see. After the game you'll see whether you were right.",
+  prep:"Before the game: how they like to play, from their last few games, or from how they're built when nobody has played yet. Pick the answer to what they did most, or wait and see. After the game you'll see whether you were right.",
   get read(){ return "The panel is how they're playing tonight. A number marked &#9650; or &#9660; is well away from the league average: that's the tell. Your staff disagree on purpose: "+(typeof staffReal==="function"&&staffReal()?"one says what they just saw, one always wants the bold thing, one the safe one.":"Pearl says what she just saw, the Bears always want the bold thing, the capybara the safe one.")+" The numbers are your best guide." },
   turn:"They've seen what you're doing and changed how they stop it. Each line is one way to play from here: how they're set up for it, and whose men are better at it. Afterwards you'll see which had the most in it.",
   third:"Ten minutes left: some teams change their system for the third. The right-hand column counts only what's happened since the second intermission.",
@@ -3456,6 +3467,7 @@ function planScoutHTML(){ if(!PLANS.safe||!PLANS.aggressive)return null; const C
      as well as the man who spent three years at it is what both reviewers noticed and called a ghost */
   const fresh=(typeof stV49==="function"&&stV49()&&U&&U.oc&&U.oc[my]&&!(U.oc[my].t>0))?", new to your system":"";
   const asst=pick?`<div class="scoutasst"><b>${esc(who)}</b>, your assistant${fresh}: ${pick==="balanced"?"I'd keep it balanced tonight.":`I'd go with ${esc(PLANS[pick].l)}.`}</div>`:"";
+  if(opnStage()===1)return "";   /* not the first thing a new coach reads (98_opening) */
   return `<div class="pland planfit scout"><div class="scouthead">Scouting tonight</div>${rows}${asst}</div>` }
 /* round 95 (Grokbot's point 3: after the game, what the plan did): the plan you started on, its worth as the card
    showed it before the game, and why: kept with the game when it starts (doAdvance), so the line after the game reads the
@@ -3618,7 +3630,7 @@ function nextUpHTML(my,rk){
       <div class="nopp">${rkTag(rk[opp])}${TL(opp)}</div>
       <div class="nrec">${oppLine(opp)}</div>${ng.sn>1?`<div class="nrec serline">${serLine(ng,my)}</div>`:""}
       ${ng.home!==my&&!ng.neutral?`<div class="venue">Road game at ${esc(opp)} &mdash;
-        ${esc(venueLabel((SEA.hfa&&SEA.hfa[opp])||LEAGUE.tuning.hfa,SEA.hfa?NAMES.map(t=>SEA.hfa[t]):null))}.</div>`:""}
+        ${esc(venueLabel((SEA.hfa&&SEA.hfa[opp])||LEAGUE.tuning.hfa,SEA.hfa?NAMES.map(t=>SEA.hfa[t]):null))}.${typeof bsParkWords==="function"&&bsParkWords(opp)?` ${esc(bsParkWords(opp))}.`:""}</div>`:""}
       ${ser?`<div class="series"><b>${ser.w}-${ser.l}${ser.d?"-"+ser.d:""}</b> in the series${
         ser.streak&&ser.streak.n>1?` &middot; ${ser.streak.team===my
           ? "you've won "+ser.streak.n+" straight"
@@ -5065,13 +5077,16 @@ function miniBarShow(){ try{ const m=document.getElementById("minibar"), top=doc
   if(!top||typeof live==="undefined"||!live||live.done){ m.classList.remove("on"); return }
   const st=document.querySelector(".stick"), sb=st?Math.max(0,st.getBoundingClientRect().bottom):0; m.style.top=sb+"px";
   const sc=top.querySelector(".wscore")||top;   // the numbers, not the box: its momentum bar can still show below them
-  const R=sc.getBoundingClientRect(); let on=R.bottom<sb+4;
+  /* 31 December 2026 (a first match on a phone): the page scrolls to the picture and stops there, and in both footballs
+     that left the bottom 25px of the score showing with no strip, for the whole match. What is left of a cut score is
+     covered whole by the strip or not at all, so round 140's sliced scoreboard cannot come back. */
+  const R=sc.getBoundingClientRect(), bh=m.offsetHeight||33; let on=R.bottom<sb+4||(R.top<sb&&R.bottom<=sb+bh);
   /* round 141: and never over the live field. The bar is fixed and opaque, and under Full match the field is
      tall enough to rest under it: measured at 390px, it covered the rink by up to 18px and pro football's by
      21px, which is where hockey and baseball draw their own scoreboard chip. The bar exists to replace a score
      that has scrolled away, so in exactly the states where the field it would cover is on screen it is not
      replacing anything. Only those states change: a field clear of the strip keeps its bar. */
-  if(on){ const H=40;   /* the strip's 33px plus air, the same figure as .callbox's scroll-margin-top */
+  if(on){ const H=bh;   /* the strip's own height. It was 40, and hlFit stops the page with the picture at 36 to leave the strip its room, so the strip never came on there and no score was on screen */
     let F=null; document.querySelectorAll("#app canvas").forEach(c=>{ const q=c.getBoundingClientRect();
       if(q.height>80&&q.bottom>0&&q.top<window.innerHeight&&(!F||q.height*q.width>F.height*F.width))F=q });
     if(F&&F.top<sb+H&&F.bottom>sb)on=false }
@@ -5112,6 +5127,7 @@ function offNav(html){
 }
 function render0(){
   if(MOM&&momView())return;
+  if(!MOM&&(opnCard()||opnResume()))return;   /* the opening (98_opening) */
   if(handoff&&S.myTeam){
     el("app").innerHTML=handoffView();
     const b=el("hgo"); if(b)b.onclick=()=>{handoff=false;delete handoffNotes[S.myTeam];render()};
@@ -5168,7 +5184,7 @@ function render0(){
     const AQ=live.ask&&live.askScore&&live.askScore.n===live.drives.length&&live.askScore.h>=live.eng.h&&live.askScore.a>=live.eng.a?live.askScore:null, Hd=live.hold&&!live.ask?live.hold:AQ /* a call inside a stretch: the score it is asked at */, sv=Hd?[live.drives,live.eng.h,live.eng.a]:null;
     if(Hd){ live.cutD=sv[0][Hd.n]||null; live.drives=sv[0].slice(0,Hd.n); live.eng.h=Hd.h; live.eng.a=Hd.a }
     try{
-    el("app").innerHTML=live.ask?liveCallView().replace('<div class="callbox">',(typeof liveWPHTML==="function"?liveWPHTML(true):"")+guideForCall(live.ask.dp)+(typeof filmMemoryHTML==="function"?filmMemoryHTML(live.ask.dp):"")+'<div class="callbox">'):autoNoteIn(liveView()).replace('<div class="actionbar">',livePlanBarHTML()+'<div class="actionbar">');
+    el("app").innerHTML=live.ask?liveCallView().replace('<div class="callbox">',(typeof liveWPHTML==="function"?liveWPHTML(true):"")+(opnLive()?opnNote():guideForCall(live.ask.dp))+(typeof filmMemoryHTML==="function"?filmMemoryHTML(live.ask.dp):"")+'<div class="callbox">'):autoNoteIn(liveView()).replace('<div class="actionbar">',livePlanBarHTML()+'<div class="actionbar">');
       el("app").innerHTML+=liveStatsHTML();
         /* round 153: the conditions, put in just above the score. One site in core covers football, baseball and
            soccer; the indoor games get nothing because wxFor returns null for them. The bindings below run after
@@ -5723,7 +5739,7 @@ function renderTitle(){
     <div class="tagline">${esc(LEAGUE.text.tagline||"Build a program. Win it all.")}</div>
     ${(()=>{ const free=slots.find(x=>x.empty); if(!free||slots.some(x=>!x.empty))return "";
       firstJobPicks=firstJobPicks||firstJobs(); const J=firstJobPicks[1];
-      return `<button class="advance quickstart" id="qstart" data-qs="${free.n}">Quick start<small>${esc(J.t)} &middot; ${esc(J.d)}</small></button>` })()}
+      const N=opnTitleHTML(free.n); return N?`${N}<button class="introskip wide" id="qstart" data-qs="${free.n}">Or start a season at ${esc(J.t)}</button>`:`<button class="advance quickstart" id="qstart" data-qs="${free.n}">Quick start<small>${esc(J.t)} &middot; ${esc(J.d)}</small></button>` })()}
     ${momTitleHTML()}
     <div class="slots">${slots.map(s=>s.broken
       ? `<div class="slotwrap"><div class="slot broken"><span class="slotn">Slot ${s.n}</span>
@@ -5749,7 +5765,7 @@ function renderTitle(){
            <button class="introskip wide" id="tnewx">Cancel</button>`
         : `<button class="introskip wide" id="tnew">Start a new career</button>` })()}
     <label class="introskip wide restorelbl">Restore a career from a backup file<input type="file" id="restorefile" accept=".coach,.txt,text/plain" hidden></label>
-    <a class="tellme" href="mailto:ianlawrencebott@gmail.com?subject=Coach">Played a season? Tell me what you think.</a>
+    <a class="tellme" href="mailto:ianlawrencebott@gmail.com?subject=Coach">Played a season? Tell me what you think.</a>${onHomeScreen()?`<a class="tellme" href="./">All the games</a>`:""}
     <div class="buildid">Build ${typeof BUILD_ID!=="undefined"?BUILD_ID:"dev"}</div>
   </div>`;
   // Erase is its own button beside the slot (it was text inside the slot's button: anything that
@@ -5786,7 +5802,7 @@ function renderTitle(){
     if(!free&&!confirm("Every slot is full. Replace the career in slot 1 with this backup?"))return;
     await restoreBackup(f,into) };
   const mo=el("momopen"); if(mo)mo.onclick=()=>momOpen();
-  const qs=el("qstart"); if(qs)qs.onclick=()=>quickStart(+qs.dataset.qs);
+  opnTitleBind(); const qs=el("qstart"); if(qs)qs.onclick=()=>quickStart(+qs.dataset.qs);
   const ot=el("owltap");
   if(ot)ot.onclick=()=>{owlTaps++;
     ot.classList.remove("hoot"); void ot.offsetWidth; ot.classList.add("hoot");

@@ -408,8 +408,9 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
   let pNow=null;   // engine 10: who is pitching this plate appearance (set by pitEdge)
   // engine 26: a reliever by his own rating and rest, and how many pitches he has thrown today; the starter by times
   // through the order and his pitch count
+  const lobV=bsLobV(ctx);
   const pitEdge26=X=>{ const C=X.cur; if(C){ pNow=C.n; const long=C.role==="lr"||C.role==="mop";
-      return BS26.rp0+(C.r-BS6_RP)*BS26.rq-C.fat-Math.max(0,C.np-(long?55:30))*BS26.fat }
+      return BS26.rp0+(C.r-BS6_RP)*BS26.rq-C.fat-(lobV?C.role==="pos"?0:Math.min(BSL9.cap,Math.max(0,C.np-(long?55:30))):Math.max(0,C.np-(long?55:30)))*BS26.fat }
     const P=X.sp; pNow=P.n; return P.q+P.form+BS26.sp0-BS26.tto*Math.min(3,Math.floor(P.bf/9))*(P.mx||1)-Math.max(0,P.np-BS26.p0)*BS26.fat*(P.tm||1) };
   const pitEdge=fs=>{ const X=st.S[fs]; pNow=null; if(X.v26)return pitEdge26(X); if(X.closer)return BS.closer; if(X.pen){ const R=bsV6()?relief(fs):null; if(R&&R.n!=="bullpen")pNow=R.n; return bsPen()+(R?R.q:0) }
     pNow=X.sp.n;
@@ -434,6 +435,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     if(planAmpV()){ p.s1*=BS17.g; p.s2*=BS17.g; p.s3*=BS17.g; p.hr*=BS17.g; p.bb*=BS17.g }
     if(st.S[fs].posp&&pNow===st.S[fs].posp){ p.k*=0.4; p.hr*=1.15 }   /* nobody swings through a lob */
     bsWxP(p);   /* round 153: the weather, on how far the ball carries */
+    if(bsParkOn(ctx))bsParkP(p,ctx.team.home,paNm,thOf(fs,pNow));   /* 60.994: the park it is played in (71_parks.js) */
     if(ENGINE_V>=59.5){ p.s1*=BSL.hit; p.s2*=BSL.hit }   /* the runs that come home on wild pitches are paid for here */
     if(ctx.lz&&planAmpV()){ const pl=st.mode[bat], E=ctx.spz&&humans[bat]&&planVsV()?planVsTot(bsFitZ(ctx.lz[bat],pl),-bsVsZ(ctx.spz[fs],pl),BS17.cap):bsFitZ(ctx.lz[bat],pl), xe=2*E*BS.edge,   /* engine 23: a person's plan against the day's starter */ w=BS17.w, Ef=ctx.spz&&humans[fs]&&planVsV()?planVsTot(bsFitZ(ctx.lz[fs],st.mode[fs]),-bsVsZ(ctx.spz[bat],st.mode[fs]),BS17.cap):bsFitZ(ctx.lz[fs],st.mode[fs]),
         xg=(1-w)*BS17.u*((1-BS17.d)*xe-BS17.d*2*Ef*BS.edge);
@@ -495,7 +497,20 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
   const catcherOf=side=>bsV5()&&ctx&&ctx.catcher&&ctx.catcher[side]?ctx.catcher[side]:who(side,0);   // (engine 5: the order isn't by position)
   // engine 5: each hitter against his lineup's average (the day's nine), by rating
   const luMean={}; ["home","away"].forEach(sd=>{ const R=LU(sd).map(n=>rateOf(sd,n)).filter(x=>x!=null); luMean[sd]=R.length?R.reduce((a,b)=>a+b,0)/R.length:null });
-  const hitEdge=(bat,nm)=>{ const r=rateOf(bat,nm), m=luMean[bat]; if(r==null||m==null)return 0;
+  /* 60.993: a star hurt in a big game (core 59_playhurt.js): a hitter, between innings. Once he is out he is out */
+  const PX=st.ph=bsV5()&&ctx&&ctx.bench26&&typeof phDeal==="function"?phDeal(ctx,humans):null, pxE=[], pxSlot=()=>{ for(let i=0;i<9;i++)if(who(PX.side,i)===PX.n)return i; return -1 };
+  const pxIn=()=>bench26(PX.side).filter(n=>rateOf(PX.side,n)!=null).sort((a,b)=>rateOf(PX.side,b)-rateOf(PX.side,a))[0]||null;
+  const pxOff=()=>{ const i=pxSlot(), z=pxIn(); if(i<0||!z)return; sub[PX.side][i]=z; PX.bk=z; if(onFirst[PX.side]===PX.n)onFirst[PX.side]=null };
+  const pxLame=(sd,nm)=>!!PX&&PX.st==="on"&&PX.side===sd&&PX.n===nm;
+  const pxSeg=d=>{ if(!PX||!d)return d; const s=d.seg; d.ev=d.ev||[];
+    if(!PX.st){ if(s+1===PX.at&&pxSlot()>=0&&pxIn()&&Math.abs(st.h-st.a)<=PH.baseball.reach){ PX.bk=pxIn(); d.ev.push(Object.assign({inn:s+1},phDown(PX,st.drives.length+1))) } else if(s+1>=PX.at)PX.at=-1 }
+    else if(PX.st==="on"){ if(pxSlot()<0)PX.st="ok"; else if(s+1<SEGS&&pxIn()&&phAgain(PX,PX.left)){ pxOff(); d.ev.push(Object.assign({inn:s+1},phBreak(PX,st.drives.length+1))) } }
+    return d };
+  const pxDue=s=>{ if(!PX||PX.st!=="ask"||PX.asked)return false; const sd=PX.side; PX.left=SEGS-s;
+    if(!humans[sd]){ PX.st=phRule(PX,lead(sd),2); if(PX.st==="off")pxOff(); pxE.push(Object.assign({inn:s+1},phEv(PX,PX.st==="on"?"stay":"off",{stay:1}))); return false }
+    PX.asked=1; queueCall(sd,phCard(PX,{at:`He pulled up at the end of the inning. ${PX.bk} is ready to go in for him.`})); return st.queue.length>0 };
+  const hitEdge=(bat,nm)=>{ const e=hitEdge0(bat,nm); if(!pxLame(bat,nm))return e; const z=PX.bk&&rateOf(bat,PX.bk), l=phLose(PX)*Math.max(6,(rateOf(bat,nm)||0)-(z||0))*BS5.hit; return typeof e==="object"?{pow:e.pow-l,con:e.con-l,eye:e.eye-l}:e-l };
+  const hitEdge0=(bat,nm)=>{ const r=rateOf(bat,nm), m=luMean[bat]; if(r==null||m==null)return 0;
     const a=atOf(bat,nm); if(a&&a.pow!=null)return {pow:(a.pow-m)*BS5.hit, con:(a.con-m)*BS5.hit, eye:(a.eye-m)*BS5.hit};   // engine 10
     return (r-m)*BS5.hit };
   // engine 10: the nine's fielding, each man's against his own rating (the DH fields nothing)
@@ -586,7 +601,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
   const stay26=X=>{ X.holdTo=X.bfAll+3; if(!X.cur){ const P=X.sp; P.stamP=Math.max(P.stamP,P.np+12); P.stayBf=P.bf; P.stayRa=P.ra } };
   /* 60.95: a game that is gone: down eight or more going out for the last time (the ninth at home, the eighth away), a man off the bench who has never pitched is sent out to save the arms, lobs it in and finishes the game. By the day, no draw. The majors: about one game in twenty */
   const posPit=fs=>{ if(!bsErrV()||humans[fs]||!halfStart()||lead(fs)>-8||inn()<8)return null; const X=st.S[fs]; if(X.posp||strHash("posp|"+(ctx.seed||0)+"|"+fs)%100>=(inn()>8||fs==="away"?70:20))return null; const n=bench26(fs).slice(-1)[0]; return n?{n,r:BS6_RP-22,th:bsThrows(n),role:"pos",py:0,p2:0}:null };
-  const cpu26=fs=>{ const X=st.S[fs]; if(X.posp)return; if(X.v26&&H){ const m=posPit(fs); if(m&&bringIn(fs,m)){ X.posp=m.n; return } } if(humans[fs]&&X.holdTo>X.bfAll)return; const c=penPlan26(fs); if(c)bringIn(fs,c) };
+  const cpu26=fs=>{ const X=st.S[fs]; if(X.posp&&!(lobV&&(!X.cur||X.cur.n!==X.posp||X.cur.ra>=BSL9.ra)))return; if(X.v26&&H){ const m=posPit(fs); if(m&&bringIn(fs,m)){ X.posp=m.n; return } } if(humans[fs]&&X.holdTo>X.bfAll)return; const c=penPlan26(fs); if(c)bringIn(fs,c) };
   st.actsFor=function(side){ const X=st.S[side]; if(!X||!X.v26||!humans[side]||st.done)return [];
     const left=(X.pen26||[]).filter(c=>!X.used[c.n]).length, A=left?[{id:"pen",l:"Go to the bullpen",on:X.want?true:undefined,pend:"Called: when you next take the field"}]:[]; if(!bpOn())return A;
     if(visLeft(side)>0)A.push({id:"visit",l:"Go out to the mound",left:visLeft(side),on:X.wantV?true:undefined,pend:"Called: when you next take the field"});
@@ -705,7 +720,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     if(bsErrV()&&rng.r()<BSX.bk*Math.exp(-0.2*Z(pa_.ctl))){ const sc=b[2]?H.bn[2]:null; b[2]=0; H.bn[2]=null; if(b[1]){ b[2]=1; H.bn[2]=H.bn[1]; b[1]=0; H.bn[1]=null } if(b[0]){ b[1]=1; H.bn[1]=H.bn[0]; b[0]=0; H.bn[0]=null }
       if(sc){ score(1); bsCountLoose(st,bat,fs,sc,pn,!(H.errs&&H.outs+H.errs>=3),inn()+bat) } H.ev.push({k:"bk",side:bat,u:rng.int(100),inn:inn(),nm:pn,n:sc?1:0,r1:sc}); log({t:"bk",nm:sc||pre[1]||pre[0]}); return }
     /* second to third */
-    if(b[1]&&!b[2]&&H.outs<2){ const nm=H.bn[1], ar=atOf(bat,nm), k=bsSpeed(nm,ar)[2], pr=(k==="burn"?BSL.s3:k==="fast"?BSL.s3*0.45:0)*bsTacG(bat);
+    if(b[1]&&!b[2]&&H.outs<2){ const nm=H.bn[1], ar=atOf(bat,nm), k=bsSpeed(nm,ar)[2], pr=pxLame(bat,nm)?0:(k==="burn"?BSL.s3:k==="fast"?BSL.s3*0.45:0)*bsTacG(bat);
       if(pr>0&&rng.r()<pr){ const ok=rng.r()<Math.min(0.93,bsStealP(nm,cn,ar,ca,pa_)+0.03); b[1]=0; H.bn[1]=null; if(ok){ b[2]=1; H.bn[2]=nm }else outBy(); H.ev.push({k:ok?"sb":"cs",to:3,side:bat,u:rng.int(100),inn:inn(),nm}); log({t:ok?"sb":"cs",to:3,nm}); bsCountSteal(st,bat,ok,nm); return } }
     /* the one that gets away */
     const wp=BSL.wp*Math.exp(-0.32*Z(pa_.ctl)-0.03*(cd.blk||0)-0.12*Z(ca.fld)), pb=BSL.pb*Math.exp(-0.05*(cd.blk||0)-0.3*Z(ca.fld)), u=rng.r(); if(u>=wp+pb)return;
@@ -717,6 +732,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
   st.log=[];
   const apply=(side,dp,v)=>{
     const X=st.S[side];
+    if(dp.k==="hurt"){ const R=phTake(PX,dp,v,lead(side),2); if(R.to!=="on")pxOff(); pxE.push(Object.assign({inn:st.seg+1},phEv(PX,R.to==="on"?"stay":"off",{stay:1}))); if(R.log)st.log.push(Object.assign({side},R.log)); else st.autoDid=R.did; return }
     if(dp.k==="turn"){ const R=tnTake(st.tn[side],dp,v); X.app=R.to; if(R.log)st.log.push(Object.assign({side},R.log)); else st.autoDid=R.did; return }
     if(dp.k==="prep"){ if(ANSWERS[v]){ const t=st.S[other(side)].app; X.ans=v; X.prepd=true;
       st.log.push({side:side,h:dp.h,k:"prep",pick:v,truth:t,right:ANSWERS[v].beats===t,split:(()=>{const a=Object.values(dp.report).sort((x,y)=>y-x);return a[0]===a[1]?a.filter(x=>x>0).join("-"):false})()}); { const L=st.log[st.log.length-1]; if(L.split)L.unclear=true } { const L=st.log[st.log.length-1], ks=Object.keys(dp.report).sort((a,b)=>dp.report[b]-dp.report[a]); if(!L.split&&ANSWERS[v]&&ANSWERS[v].beats===ks[0]){ L.followed=true; L.fav=ks[0] } }   /* round 71: set up for what the report said most */ }   // round 71: a split report isn't graded, so it isn't counted right either (Muse: a 2-2-2 read counted as right)
@@ -801,11 +817,12 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
       cpuCloser(fs) }
     // the computer's steal: a chance like any other, taken only when the runner should make it (round 58)
     // (yours too, wherever you weren't asked: your assistant plays the computer's rule)
-    if((!humans[bat]||!st.asked["steal"+inn()+bat])&&H.b[0]&&!H.b[1]&&H.outs<2&&(bsV6()?rng.r()<bsTryRate(onFirst[bat],atOf(bat,onFirst[bat]))*bsTacG(bat)&&bsStealP(onFirst[bat],catcherOf(fs),atOf(bat,onFirst[bat]),atOf(fs,catcherOf(fs)),false)>=BS6.send:rng.r()<bsTacG(bat)*BS.stealTry&&bsStealP(onFirst[bat],catcherOf(fs))>=BS_SEND))steal(bat);
+    if((!humans[bat]||!st.asked["steal"+inn()+bat])&&H.b[0]&&!H.b[1]&&H.outs<2&&!pxLame(bat,onFirst[bat])&&(bsV6()?rng.r()<bsTryRate(onFirst[bat],atOf(bat,onFirst[bat]))*bsTacG(bat)&&bsStealP(onFirst[bat],catcherOf(fs),atOf(bat,onFirst[bat]),atOf(fs,catcherOf(fs)),false)>=BS6.send:rng.r()<bsTacG(bat)*BS.stealTry&&bsStealP(onFirst[bat],catcherOf(fs))>=BS_SEND))steal(bat);
     cpuPinch(bat);
   }
   // and its pinch hitter, in the spots you're asked about (round 58: it never pinch-hit, while your assistant did)
   function cpuPinch(bat){
+    if(st.n9&&ENGINE_V>=60.994&&!(ctx&&ctx.mom))return;   /* the card has just named this man and asked about him: he bats (a runner stole second, and a pinch hitter came up in his place) */
     if(inn()>=7&&Math.abs(lead(bat))<=2&&(H.b[1]||H.b[2])&&(st.S[bat].bat%9)>=(st.S[bat].v26?5:6)&&!st.asked["pinch"+inn()+bat]){ st.asked["pinch"+inn()+bat]=true;
       if(st.S[bat].v26&&ctx.bench26){ const p=phPick(bat,st.S[bat].bat%9); if(p)st.late[bat+"ph"]=p }   // engine 26: the best bat on the bench against this pitcher
       else if(pinchWorth(bat,st.S[bat].bat%9))st.late[bat+"pinch"]=true }
@@ -825,13 +842,14 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
       if(st.queue.length)return st.next() }
     if(st.seg===3&&!st.r1&&!H){ st.r1=true; ["home","away"].forEach(sd=>{ if(!humans[sd]){ readIt(sd,0.45); return } const O=st.S[other(sd)]; O.tell.n=1; queueCall(sd,readCall(O.tell,st.S[sd].ans)) });
       if(st.queue.length)return st.next() }
+    if(!H&&!D&&pxDue(st.seg))return st.next();
     if(st.seg===5&&!st.tnq&&!H&&!D){ st.tnq=true; if(typeof tnOn==="function"&&tnOn(ctx,humans))["home","away"].forEach(sd=>{ if(!humans[sd])return; const fs=other(sd), X=st.S[sd], O=st.S[fs], T=X.tell, ans=APPROACH[X.app].counter, P=atOf(fs,O.sp.n)||{}, pr=rOf(fs,O.sp.n)||0, d=k=>P[k]!=null?P[k]-pr:0;
         const lu=(ctx.lineup&&ctx.lineup[sd]||[]), av=k=>{ let t=0, n=0; lu.forEach(nm=>{ const a=atOf(sd,nm), r=rOf(sd,nm); if(a&&a[k]!=null&&r!=null){ t+=a[k]-r; n++ } }); return n?t/n:0 };
         const C=tnDeal({seed:ctx.seed,side:sd,cur:X.app,known:O.ans===ans,L:lead(sd),raw:{pull:av("pow")*2-d("stf")*0.4,patient:av("eye")*2-d("ctl")*0.4,contact:av("con")*2-d("stf")*0.4}}); if(!C)return; (st.tn=st.tn||{})[sd]=C; O.ans=ans; O.prepd=false;
         queueCall(sd,tnCard(C,"They've changed how they pitch you",X.app==="pull"?`You've pulled ${T.pull} of the ${T.bip} balls you've put in play.`:X.app==="patient"?`You've made them throw ${T.pa?(T.pit/T.pa).toFixed(1):0} pitches to a hitter.`:`You've put ${T.bip} balls in play, and struck out ${T.k} time${T.k===1?"":"s"}.`)) });
       if(st.queue.length)return st.next() }
     // the inning
-    if(!D){ D={seg:st.seg,h:0,a:0,sh:st.h,sa:st.a,ev:[]}; if(st.plog)D.pl=[]; st.k26=0; startHalf("away") }
+    if(!D){ D={seg:st.seg,h:0,a:0,sh:st.h,sa:st.a,ev:[]}; if(st.plog)D.pl=[]; st.k26=0; startHalf("away"); if(pxE.length)H.ev.push(...pxE.splice(0)) }
     let guard=0;
     while(guard++<200){
       if(!st.hold){ if(callsDue())return st.next();
@@ -849,7 +867,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     }
     D.sh=st.h; D.sa=st.a; D.ev=H.ev; D.hits=[st.lines.h.h,st.lines.a.h]; if(bsErrV()){ const E9=st.errs||{home:0,away:0}; D.hits.push(E9.home,E9.away) } /* and each side's errors */
     const walked=H.bat==="home"&&H.outs<3&&walkoff(), lo=st.lastOut; st.lastOut=null;
-    st.drives.push(D); const out=D; D=null; H=null; st.seg++;
+    pxSeg(D); st.drives.push(D); const out=D; D=null; H=null; st.seg++;
     if(st.seg>=SEGS&&st.h!==st.a){ st.done=true; if(lo&&!walked)out.last=lo }   // the out that ended it (round 70: the highlights' last moment)
     else if(st.seg>=SEGS){ st.ot=st.seg-SEGS+1 }
     if(st.seg>=30){ st.done=true }   // never, in practice
@@ -942,7 +960,7 @@ function gameCtx(h,a,year,step){ const _S=(typeof sea!=="undefined"&&sea)||(type
   const LH=K26&&K26[0]?K26[0].lu:lineupOf(h), LA=K26&&K26[1]?K26[1].lu:lineupOf(a), BH=benchBat(h), BA=benchBat(a);
   // engine 26: each bullpen by name with its rest, and each bench
   const G26=bsV26()?{ph:bsPen26(h,step),pa:bsPen26(a,step),bh:bsBench26(h,LH),ba:bsBench26(a,LA)}:null; if(G26&&!G26.ph&&!G26.pa)G26.ph=G26.pa=undefined;
-  return {tm:TM, gp:_gp, lz:planAmpV()?{home:Math.round(bsLeanZ(h)*1000)/1000,away:Math.round(bsLeanZ(a)*1000)/1000}:undefined, spz:planVsV()?{home:bsSpZ(h,step),away:bsSpZ(a,step)}:undefined, fav:{home:clubStyle(h,year),away:clubStyle(a,year)}, sp:{home:spCtx(h,step),away:spCtx(a,step)},
+  return {lob:bsLobDay(year,step)||undefined, tm:TM, gp:_gp, lz:planAmpV()?{home:Math.round(bsLeanZ(h)*1000)/1000,away:Math.round(bsLeanZ(a)*1000)/1000}:undefined, spz:planVsV()?{home:bsSpZ(h,step),away:bsSpZ(a,step)}:undefined, fav:{home:clubStyle(h,year),away:clubStyle(a,year)}, sp:{home:spCtx(h,step),away:spCtx(a,step)},
   lineup:{home:LH,away:LA}, bench:{home:BH,away:BA}, team:{home:h,away:a}, catcher:{home:K26&&K26[0]?K26[0].c:catcherName(h),away:K26&&K26[1]?K26[1].c:catcherName(a)},
   rate:{home:ratesOf(h),away:ratesOf(a)}, pen:{home:penCtx(h),away:penCtx(a)}, seed:strHash(h+"|"+a+"|"+year+"|"+step), at:bsV10()?{home:bsAttrs(h,step,LH,BH,G26&&G26.bh),away:bsAttrs(a,step,LA,BA,G26&&G26.ba)}:undefined,
   pen26:G26?{home:G26.ph,away:G26.pa}:undefined, bench26:G26?{home:G26.bh,away:G26.ba}:undefined} }
@@ -1034,6 +1052,14 @@ function bsCountLoose(st,bat,fs,nm,pn,earned,half){ const B=bsBoxSide(st,bat), F
 const BSE={p:0.0275,hands:0.045,who:[[4,0.36],[5,0.66],[3,0.88],[2,1]],home:0.35,s1:0.95};
 /* 60.95: a chance for each. The majors, a side a game: catcher's interference about 0.02, a balk 0.03, a man on first after a third strike 0.03, a sacrifice bunt 0.1; the force at second is about three in ten of the outs with a man on first */
 const BSX={ci:0.0011,d3:0.0045,sh:0.4,sq:0.07,tp:0.035,fc:0.3,bk:0.0021};
+/* engine 60.985 (31 December 2026): a game that is gone stays a ball game. The man off the bench was charged a tired arm for every pitch past 30, as a reliever is, and nobody ever came to get him: the more he was hit the
+   longer he threw and the easier he was to hit, so 8 seasons in 32 had a side on 28 or more, and two games ended 1-221 and 1-207. He lobs it in, so he does not tire; after `ra` runs a real arm comes in to finish it if there is one
+   left; and a reliever who has to stay because nobody is left is no more tired after `cap` pitches over. A season begun on 60.95 to 60.98 has it from the day after this build first opens it (S.lob, by step, so the days already
+   played replay as they were). Not in The Moment: its games and its table were made without it (1 set of calls in 2,340 came out another way, 4-2 for 5-3), so take the ctx.mom test out when tools/moments.js next remakes them */
+const BSL9={ra:7,cap:40};
+function bsLobV(ctx){ return typeof ENGINE_V!=="undefined"&&!(ctx&&ctx.mom)&&(ENGINE_V>=60.985||!!(ctx&&ctx.lob)) }
+function bsLobDay(year,step){ return bsErrV()&&ENGINE_V<60.985&&typeof S!=="undefined"&&!!S&&!!S.lob&&S.lob.y===year&&step>=S.lob.s }
+function bsLobMark(){ if(S&&SEA&&U&&U.engV>=60.95&&U.engV<60.985&&!(S.lob&&S.lob.y===SEA.year))S.lob={y:SEA.year,s:SEA.step+1} }
 function bsErrV(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=60.95 }
 /* the rates, a chance with men on (engine 59.5): the majors' about 0.35 wild pitches, 0.05 passed balls and 0.07 pickoffs a side a game */
 const BSL={wp:0.0196,pb:0.0034,home:0.62,po:0.0095,s3:0.11,hit:0.985,burn:0.16,fast:0.27,avg:0.25};
