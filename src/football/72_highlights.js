@@ -559,7 +559,7 @@ const HL_SPORT=(function(){
      named the two-point try and the pitch stayed empty, which is the hole this closes. A try is a play from the
      three, so it borrows the shapes already there: good goes in as a conversion, no good is stopped short of the
      line, and the caption names it rather than calling it a first down. */
-  function mkTwo(L,d){ const r=mulberry32(((d.n||1)*7919+(d.home?47:53))>>>0), good=d.pts>0, pass=r()<0.55,
+  function mkTwo(L,d){ const r=mulberry32(((d.n||1)*7919+(d.home?47:53))>>>0), good=d.pts>0, p0=r()<0.55, pass=d.tc?!fbkRun(d.tc[0]):p0,
       rcv=pass?(r()<0.6?2:3):1, los=97, len=good?3:Math.max(0,Math.round(r()*2));
     return Object.assign(base(L,d),{kind:good?"conv":"downs",two:true,good:good,pass:pass,los:los,rcv:rcv,len:len,togo:3,
       catchY:Math.min(100,los+len),lane:0.38+r()*0.24,who:"",base:3000,reveal:0.86}) }
