@@ -138,3 +138,80 @@ Okay now please feel free to ask me any questions you have. On the leaderboard-r
 Which thread takes what: "Fix what looks wrong in 3D" takes all five soccer items and, in baseball, the injury while batting and the instant return, the bats in close-ups, the pitcher after a strikeout that ends the half, gum in the
 dugout, runners shown reaching second or third, the two lines in one colour, and a check that the seventh-inning stretch shows. Later threads take the coach photos, ball-strike challenges, calling every pitch, mound visit choices,
 park dimensions and The Moment.
+
+
+## What happened to each item (31 December 2026, "Fix what looks wrong in 3D")
+
+Everything here was seen in stills drawn by the processor, or counted. Nobody has seen any of it move on a real screen, or heard the sounds. "Count" is per match unless it says otherwise. No result, score or stat is meant to
+move, with one exception: a basketball timeout now stops the stretch you are watching, so a match in which you call one can go differently.
+
+### Football
+- **Ball on a stand at kickoff, and it moved before the kick:** there is a tee now and the ball stays on it. It had hung in the air and slid to the kicker.
+- **A defender ran away from my quarterback:** men near the runner gave ground on 38 to 41% of runs of ten yards and more; now 16 to 22%, mostly men with a blocker on them.
+- **Punt into the end zone froze:** it bounces and rolls dead.
+- **Receivers jogged after the catch:** with grass in front of them they sprint, about 8 to 9 metres a second where it was 6.
+- **Ball hovering over his head in a celebration:** it stays in his hand.
+- **Tackled out of bounds:** he is pushed out at the line. Shoves that happened past it: 31 in 60 drives, now 2.
+- **The play died after an interception:** it is run back and ends in a tackle, and the camera swings round behind the man who has it, as in Madden. The same for a fumble picked up and run.
+- **Kicks always down the middle:** they go to either side now.
+- **Throws that swerve:** all seven we traced bent, up to 1.7 metres; now none by more than half a metre. The path was worked out on a chart whose width is not even.
+- **Nobody tried to tackle on returns and in the open:** a free man in reach dives and misses, up to three on one run. On a punt run back for a touchdown three do.
+- **Quarterback facing backwards after the snap:** @QB@
+- **The sneak had nobody behind him:** the backs are at his back, pushing. Not seen in a still, only in the positions.
+- **Field goal ball lying down; mishandled snaps:** it is held upright. Snaps are mishandled now and then, about as rarely as in life; the kicking one has not been seen.
+- **Pile-ups, scrums, forward progress:** all in. Short runs end in a pile, some move forward as one with the whistle for progress, and officials pull men off.
+- **Fumble recoveries:** a loose ball bounces for longer, men from both sides go down on it, two officials dig them out, and only then is it said whose it is. Before, the men in the pile were on their feet again at once (a fault that undid every one of them). Also found: the man on the ball wore another man's
+  name on every fumble and on half the interceptions. They agree now.
+- **Delay of game hands:** lowered to where a referee holds them. Not looked at again since.
+- **Helmet letters:** two teams that would show the same letters get longer ones (Texas UT, Texas State TST).
+- **More people on the sidelines; cheerleaders in the background:** both.
+- **Cornerbacks and too many tackles:** not fixed. Pro cornerbacks make about 115 a season, twice real life, because nobody comes off the field. It needs players to rotate, which changes stats, so it belongs with the ratings and stats work.
+
+### Basketball
+- **Tip-off:** they jump as the ball reaches its height; they went early.
+- **Straight arm on the dribble:** straight in 60% of dribbles, now 1%.
+- **Body checking:** there. A defender holds his ground against a man backing in: about 9 post-ups in a pro match, 7 in college.
+- **Flopping:** there, on about one drive in six where no foul is called.
+- **Drives with skill moves:** there: 6 to 7 drives, 16 named dribble moves, 26 layups and 9 dunks in a pro match; about half of that in college.
+- **Throwing it off a man out of bounds:** added.
+- **Tussling on the floor:** tied-up balls were there, about one a match; scrambles on the floor for a loose ball are new.
+- **Ball knocked out of bounds, saves:** it was 3.8 a pro match and 2.5 in college; more are knocked out now, and a man saves one by throwing it back from over the line.
+- **Flat crowd round the band:** solid people now.
+- **The timeout that never came:** it stops the play you are watching, and after free throws comes straight after them.
+
+### Hockey
+- **Passed from right in front of the goalie:** it happened 97 to 154 times in 60 minutes; now 6 to 14, all with a man in the way.
+- **Passing back over halfway:** that one is legal in hockey (it is basketball's rule). Offside and icing are the ones that count, and both are called: about 6 offsides a match. Icing was called too often off long passes round the boards; that is fixed.
+- **The puck changing direction by itself:** 6 times a minute, now 1.
+- **Sprints on a counter-attack:** yes, about 6 a match.
+- **Shoulder to shoulder, contesting the puck:** both added: about 115 shoulders a match besides 46 to 48 hits, and 16 to 19 loose pucks both men chase.
+- **Goalies catching with the glove:** about 7 of 40 to 55 saves. That is near life.
+- **Music before the faceoff:** an organ, new. Nobody has heard it.
+
+### Soccer
+- **"No games this week" with a play button:** the button says what it does ("Go to Aug 21", "On to your cup tie").
+- **Goal kick from the wrong place:** from the edge of the six-yard box, on the side it went out.
+- **VAR:** it was there: goals ruled out after a check, and one goal in eight checked and given.
+- **Hands on head backwards:** fixed.
+- **Offside flags:** both linesmen carry flags and one goes up for every offside, about 3 a match.
+- **Passing back with a clean shot:** passes back of over 3 metres from in front of goal went from about 105 a match to 10; back into his own box from about 76 to 1.
+- **Ball stopping and turning, or floating:** the kick-off ball lay alone for 6.8 seconds, now 3.6, and it no longer hangs in the air before a free kick or penalty. One fault is left: about once in 400 passes the ball waits for its man and then jumps.
+- **Headers in midfield:** two men go up for about 25 long balls a match.
+- **A substitution during play:** they wait for the ball to be dead.
+- **Replay of a free kick at goal:** yes. Not seen yet.
+- **Penalty taker with his back to the keeper:** he faces him.
+- **A saved penalty that comes back out for a shot:** not built. Whether the second shot goes in is a result, so the match itself has to decide it. One penalty is saved in about 25 matches, so it would show about once a season. Best done with the next change to how soccer matches play out.
+- **Appeals and the whistle:** players appeal when nothing is given, about 3 a match, and the whistle goes for fouls (about 23 a match). Nobody has heard it.
+- **A team-mate offside in front of the keeper:** at 91 of 114 shots somebody stood offside; now none, and nobody is in the way of the shot.
+
+### Baseball
+- **The injury while batting, and the instant return:** it is the man who has just been at the plate, and he stays out until the next break at least. Not watched in motion.
+- **Bats in close-ups:** one cause for all of them: his hands were held at his shoulder and the bat went on without them. Between pitches they do what the bat does now.
+- **After a strikeout that ends the half:** the pitcher celebrates and walks off.
+- **Seventh-inning stretch:** it was there: the words, the organ and the crowd standing.
+- **Gum in the dugout:** bubble gum and sunflower seeds, up close.
+- **Doubles and triples:** the picture stays with the runner until he is on the base.
+- **Two lines shaking hands in one color:** it is the winners among themselves, as in real baseball. It says so on the screen now.
+
+### Rapier
+It would not help here. Rapier works out where things go when they collide. In these games the result is settled first and then drawn, and every ball that went astray was a drawing fault: a path worked out on the wrong chart, or a ball tied to a man who had not reached it. Those are fixed where they were.
