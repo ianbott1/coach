@@ -143,7 +143,7 @@ park dimensions and The Moment.
 ## What happened to each item (31 December 2026, "Fix what looks wrong in 3D")
 
 Everything here was seen in stills drawn by the processor, or counted. Nobody has seen any of it move on a real screen, or heard the sounds. "Count" is per match unless it says otherwise. No result, score or stat is meant to
-move, with one exception: a basketball timeout now stops the stretch you are watching, so a match in which you call one can go differently.
+move, with two exceptions. A basketball timeout now stops the stretch you are watching, so a match in which you call one can go differently. And in the football matches you watch, who is charged with a missed tackle follows the new picture.
 
 ### Football
 - **Ball on a stand at kickoff, and it moved before the kick:** there is a tee now and the ball stays on it. It had hung in the air and slid to the kicker.
@@ -156,7 +156,7 @@ move, with one exception: a basketball timeout now stops the stretch you are wat
 - **Kicks always down the middle:** they go to either side now.
 - **Throws that swerve:** all seven we traced bent, up to 1.7 metres; now none by more than half a metre. The path was worked out on a chart whose width is not even.
 - **Nobody tried to tackle on returns and in the open:** a free man in reach dives and misses, up to three on one run. On a punt run back for a touchdown three do.
-- **Quarterback facing backwards after the snap:** @QB@
+- **Quarterback facing backwards after the snap:** found on plays with a flag, where he turned away from the field; fixed. Watched over nine plays since: he never faces backwards with the ball, and once he turned after handing it off, as they do. If you still see it, tell us which play.
 - **The sneak had nobody behind him:** the backs are at his back, pushing. Not seen in a still, only in the positions.
 - **Field goal ball lying down; mishandled snaps:** it is held upright. Snaps are mishandled now and then, about as rarely as in life; the kicking one has not been seen.
 - **Pile-ups, scrums, forward progress:** all in. Short runs end in a pile, some move forward as one with the whistle for progress, and officials pull men off.
@@ -200,7 +200,7 @@ move, with one exception: a basketball timeout now stops the stretch you are wat
 - **A substitution during play:** they wait for the ball to be dead.
 - **Replay of a free kick at goal:** yes. Not seen yet.
 - **Penalty taker with his back to the keeper:** he faces him.
-- **A saved penalty that comes back out for a shot:** not built. Whether the second shot goes in is a result, so the match itself has to decide it. One penalty is saved in about 25 matches, so it would show about once a season. Best done with the next change to how soccer matches play out.
+- **A saved penalty that comes back out for a shot:** not built. Whether the second shot goes in is a result, so the match itself has to decide it. One penalty is saved in about 25 matches, and only some of those come back out to an attacker, so it would show about once in two seasons. Best done with the next change to how soccer matches play out.
 - **Appeals and the whistle:** players appeal when nothing is given, about 3 a match, and the whistle goes for fouls (about 23 a match). Nobody has heard it.
 - **A team-mate offside in front of the keeper:** at 91 of 114 shots somebody stood offside; now none, and nobody is in the way of the shot.
 
