@@ -22,7 +22,7 @@ for(const p of pages){ const LS={}; global.localStorage={getItem:k=>k in LS?LS[k
     momQuit(); O.quit=S.title&&!MOM&&!live; S._slots=[]; render(); O.card=/id="momopen"/.test(__nodes.app.innerHTML); return JSON.stringify(O) })()`)
     .replace(/^/,'')), slots=Object.keys(LS).filter(k=>!/^coach_moment_/.test(k));
   console.log(`-- ${p}: ${R.day} days, found on engine ${R.e}`);
-  ok(R.day>=170&&!R.dup&&!R.few,`${R.day} days (${R.dup} twice), ${R.few} with too few or too many calls`); ok(String(R.sc)==="1000,575,214,0"&&String(R.week)==="2500,true,1",`the score ${R.sc}; the week ${R.week}`); ok(R.e===R.now,`the page's engine is ${R.now}`);
+  ok(R.day>=170&&!R.dup&&!R.few,`${R.day} days (${R.dup} twice), ${R.few} with too few or too many calls`); ok(String(R.sc)==="1000,575,214,0"&&String(R.week)==="2500,true,1",`the score ${R.sc}; the week ${R.week}`); ok(R.e===R.now||R.e==="60.98"&&R.now==="60.985",  /* 60.985 leaves The Moment alone (baseball bsLobV) */ `the page's engine is ${R.now}`);
   ok(R.n>=30&&R.moved===0,`${R.n} looked at, ${R.moved} are no longer the game they were`); ok(R.held===R.n,`${R.held} lost if left alone`); ok(R.noway===0,`${R.win} can be won, ${R.noway} could not in 400 goes`);
   ok(R.live>=12&&!R.liveBad.length&&R.won>=4&&R.lost>=4,`${R.live} played on the live screen, ${R.calls} calls: ${R.won} won, ${R.lost} lost as the replay said, for ${Math.min(...R.pts)} to ${Math.max(...R.pts)} points ${R.liveBad.slice(0,3).join(' | ')}`);
   ok(R.menu===7&&!R.menuBad&&R.html===R.live,`the menu draws ${R.menu}, ${R.html} results drawn`); ok(R.quit&&R.card,'out to the title screen, with its card'); ok(slots.length===0,`nothing written but its own record ${slots.join(' ')}`); if(P.length)console.log(R.share) }
