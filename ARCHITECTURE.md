@@ -9733,3 +9733,4 @@ Display only: no result moves, engine still 60.97.
 
 ### The women analysts' faces (31 December 2026; display only, not released)
 - `L.wo` marks a woman at the desk or in the press room: shorter neck, lower shoulders. `YOU_FAIR` and `YOU_FVAR` (`97_you3d.js`) shape the face, `L.grin` the mouth, and the hair starts at the parting.
+- Second pass the same day (Ian: make them different from each other, fix the hair): each woman in `BTH_LOOK` has her own `fw`, age and style on top of `YOU_FAIR`. Four more set styles in `M3_SET` (`sleek`, `fringe`, `pixie`, `ringlets`; the player's own coach can wear them), and set hair is as full at its ends as anywhere. `show` in all seven, `coach-photos` and `press` (hockey) MATCH.
