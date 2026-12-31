@@ -533,7 +533,8 @@ function statProd(pos,s){
   if(pos==="EDGE")return s.sck*5.2 + s.tfl*1.9 + s.tkl*0.30;
   if(pos==="DT")  return s.sck*4.6 + s.tfl*1.7 + s.tkl*0.28;
   if(pos==="LB")  return s.tkl*0.55 + s.tfl*2.1 + s.pd*1.1 + (s.ints||0)*6;
-  return s.ints*7.2 + s.pd*1.7 + s.tkl*0.38;
+  /* 60.99: a corner has half the tackles he had (11_deep.js), so each is worth twice as much: the draft, the award race and who is hot or cold read this, and he is as good as he was */
+  return s.ints*7.2 + s.pd*1.7 + s.tkl*(pos==="CB"&&fbRotOn()?0.72:0.38);
 }
 
 
