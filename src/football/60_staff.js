@@ -154,6 +154,7 @@ function bearYell(kind, seed){
 }
 
 function staffTake(dp, ctx){
+  if(dp.k==="atk")return fbaStaff(dp,(ctx.mine||0)*7+(ctx.theirs||0)*3+(ctx.q||0));
   const opts = dp.opts.map(o=>o[0]);
   const has = k=>opts.indexOf(k)>=0;
   const pct = k=>{

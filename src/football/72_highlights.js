@@ -1083,6 +1083,7 @@ const HL_SPORT=(function(){
     return had?out:null }
   function mkDrive(L,d,next){ const B=base(L,d), tm=B.tm, R=(SEA.roster&&SEA.roster[tm])||[]; B.cfb=typeof LEAGUE!=="undefined"&&LEAGUE.id==="cfb"; PENS=d.pf!==undefined?[]:B.cfb?[10,15]:[5,15]; FBT=ENGINE_V>=44?FBT44[B.cfb?"cfb":"nfl"]:null;
     FBTAC=(typeof fbTacOn==="function"&&fbTacOn())?{pp:fbTacPass(SEA,tm),tw:fbTacTw(SEA,tm),prs:fbTacPrs(SEA,B.opp)}:null;
+    if(d.atk&&typeof fbaDraw==="function"){ const Z=fbaDraw(d,FBT,FBTAC); if(Z){ FBT=Z.F; FBTAC=Z.X } }   /* 60.995: the way they have gone since the half (61_attack.js) */
     /* the book each side had out that day stays with the drive: a rewatch must not redraw an old game from the book you have now */
     if(typeof live!=="undefined"&&live&&live.g===L.g&&d.pb===undefined&&typeof fbBookOf==="function"){ const a=fbBookOf(SEA,tm).book, b=fbBookOf(SEA,B.opp).dbook; if(a!=="own")d.pb=a; if(b!=="own")d.db=b }
     // the second back: a carry in five or so (the starter's number swapped for his); not when he's already the starter
@@ -1637,7 +1638,7 @@ const HL_SPORT=(function(){
     if(!dc.plays.length&&!two&&!(RV&&RV.length))return null;
     return {clips:clips.filter(c=>c.kind!=="drive"||c.plays.length),hold:two,key:{sec:sc,n:d.n,start:d.start,home:d.home,k:k0+dc.plays.length,all:two,rvd:RV?1:0,plays:all0,end:all0.reduce((t,p)=>t+p.g,dc.start),left:dc.left,forced:dc.forced}} }
   /* 60.8: the drive up to the officials' call, and the play it was made on */
-  function leadRv(L,r,P){ const st=L.eng, home=st.F.home, R=P.R, d={home,q:P.q,start:P.start,n:st.i+1,kind:"LEAD",pts:0,h:st.h,a:st.a,aggr:P.aggr,rv:fbcRec(R,r.side,0),pf:fbpOn()?0:undefined}, L2={g:L.g,drives:(L.drives||[]).concat([d]),restAt:L.restAt}, dc=mkDrive(L2,d,[]); if(!dc||dc.rvi==null)return null;
+  function leadRv(L,r,P){ const st=L.eng, home=st.F.home, R=P.R, d={home,q:P.q,start:P.start,n:st.i+1,kind:"LEAD",pts:0,h:st.h,a:st.a,aggr:P.aggr,rv:fbcRec(R,r.side,0),pf:fbpOn()?0:undefined,atk:st.atk&&st.atk.side===(home?"home":"away")?st.atk.to:undefined}, L2={g:L.g,drives:(L.drives||[]).concat([d]),restAt:L.restAt}, dc=mkDrive(L2,d,[]); if(!dc||dc.rvi==null)return null;
     const n=L2.drives.length, ri=dc.rvi, o=(n===1||koNext(L2,n-1))&&ENGINE_V>=34?mkOpen(L2,d):null, cs=(o?[o]:[]).concat(rvParts(L2,d,dc,ri,0,true)), ck=typeof fbClock==="function"?" "+fbClock(d.q,Math.max(0,n-1),DRIVES_PER_TEAM*2):""; cs.forEach(c=>{ c.hd="Q"+d.q+ck+" \u00b7 drive "+n; c.scores=false; if(c.kind==="drive")c.ck={q:d.q,x0:n-1,n,s:0.5} }); fbStamp(cs,d,n-1,n-0.5,L2.drives[n-2],r.ask.sec!=null?r.ask.sec:null);
     return {clips:cs,hold:false,key:{sec:r.ask.sec!=null?r.ask.sec:null,n:d.n,start:d.start,home:d.home,k:ri+1,rv:1,plays:dc.plays.slice(0,ri+1),end:R.k==="out"?R.los:R.at,left:null}} }
   const headClock=c=>c&&c.hd||null;

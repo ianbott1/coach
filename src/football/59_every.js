@@ -36,7 +36,7 @@ function fbeCard(D,off){ const y=D.yd, goal=y+D.togo>=100, d=off?D.diff:-D.diff,
   const col=LEAGUE.id==="cfb", when=D.ot?`${need} in overtime. ${fbeOTSay(D,off)}`:`${need}, ${fbSecSay(left)} left in the ${["first","second","third","fourth"][q-1]} quarter${tight||D.sec<=120?`, ${fbTOSay(n)}`:""}.`;
   const see=off?FBK_D[D.lk[1]].s[D.lk[2]]:`They line up ${["in the shotgun","under center","in the pistol"][D.oc[1]]}, ${FBK_LOOK[D.oc[2]]||""}.`, four=off&&D.down===4, dist=fgDistance(y), lost=D.ot&&fbeOTKind(D.ot)==="last"&&D.diff<0, kick=four&&dist<=68&&!(lost&&D.diff<-3), aim=fbfAim(D);
   const base={k:off?"snap":"snapd",v97:1,every:1,h:`${off?"":"They have "}${off?FBK_ORD(D.down):FBK_ORD(D.down).toLowerCase()} and ${goal?"goal":D.togo} at ${at}`,
-    b:`${when} ${see}${off?fbeSeen(D):fbkPast(D)}${four&&(kick||y<=70&&!(D.ot&&col)&&!lost)?" Call a play to go for it, or send the kicking team on.":""}`,sec:D.ot?undefined:D.sec+(D.half===1?1800:0),first};
+    b:`${when} ${see}${off?fbeSeen(D):fbaTold(D)+fbkPast(D)}${four&&(kick||y<=70&&!(D.ot&&col)&&!lost)?" Call a play to go for it, or send the kicking team on.":""}`,sec:D.ot?undefined:D.sec+(D.half===1?1800:0),first};
   const end=[["auto",four?"Do what your coordinator would":"Coordinator calls this one"],["normal","Coordinator calls this drive"],["quit","Coordinator calls the rest of the game"]];
   if(!off)return Object.assign(base,{form:D.oc.slice(1),opts:FBK_DS.map(k=>[k,FBK_D[k].l]).concat(end)});
   const S=fbkSheet(D), rest=FBK_PL.filter(o=>S.indexOf(o)<0&&(o!=="QB sneak"||D.togo<=1));

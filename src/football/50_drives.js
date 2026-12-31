@@ -848,6 +848,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
                  h:st.h,a:st.a,n:st.i+1,aggr:aggr,note:res.note||null,
                  converted:(res.converted===undefined?null:res.converted),
                  togo:res.togo||null};
+    if(st.atk&&st.atk.side===(home?"home":"away"))drive.atk=st.atk.to;   /* 60.995: drawn and counted the way they have gone (61_attack.js) */
     if(F){ drive.secs=_cs; drive.left=fbfLeft(F); drive.clocked=true; drive.toH=F.toH; drive.toA=F.toA; if(res.tp)drive.tp=res.tp; if(res.los!=null)drive.los=res.los; if(res.notry)drive.notry=1; st.t0=null }
     else if(_cs!=null){ drive.secs=_cs; drive.left=Math.max(0,Math.round(st.sec)); drive.toH=st.toH; drive.toA=st.toA }
     if(res.saf){ drive.saf=res.saf; drive.stall=res.stall } { const v=res.rv||st.rvK; st.rvK=null; if(v)drive.rv=v; } fbpKeep(drive,res); fbrAfter(st,rng,drive,res);   /* 60.8: a call that was looked at, whatever the end of the drive was made of after it */
@@ -876,7 +877,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
     d.h=st.h; d.a=st.a; st.drives.push(d); st.prev=d.kind; st.at=d.stall; return {drive:d,h:st.h,a:st.a} }
 
   /* 60.5: the last possessions of a half, a snap at a time (53_finish.js). Your fourth down is asked where it comes, with the seconds left on it */
-  function drill(D,home,q,start,aggr,do4,his){ if(fbkOn()&&D.tm===undefined){ const T=ctx&&ctx.tm; D.tm=T?T[home?0:1]:""; D.mom=ctx&&ctx.mom?1:0; D.bk=null; try{ D.bk=fbBookOf(typeof SEA!=="undefined"?SEA:null,D.tm).book }catch(e){} if(D.bk==="own")D.bk=null } if(st.F.all)q=fbeDrive(st,D,home); const F=st.F, isUser=home?humans.home:humans.away, used=home?st.usedH:st.usedA, calls=home?st.callsH:st.callsA; if(do4)D.do4=do4;
+  function drill(D,home,q,start,aggr,do4,his){ if(fbkOn()&&D.tm===undefined){ const T=ctx&&ctx.tm; D.tm=T?T[home?0:1]:""; D.mom=ctx&&ctx.mom?1:0; D.bk=null; try{ D.bk=fbBookOf(typeof SEA!=="undefined"?SEA:null,D.tm).book }catch(e){} if(D.bk==="own")D.bk=null } if(st.F.all)q=fbeDrive(st,D,home); if(st.atk&&st.atk.side===(home?"home":"away"))fbaHand(st,D); const F=st.F, isUser=home?humans.home:humans.away, used=home?st.usedH:st.usedA, calls=home?st.callsH:st.callsA; if(do4)D.do4=do4;
     const mine=home?st.h:st.a, theirs=home?st.a:st.h, offE=home?eloH:eloA, defE=home?eloA:eloH; let dp=null;
     const res=fbfRun(D,rng,isUser&&calls<MAX_CALLS?(d,rolled)=>{ if((used.fourth||0)>=4||!callMatters(q,mine-theirs))return false; const z=fourthDownCall(d.yd,d.togo,offE,defE); if(!z||!z.opts.some(o=>o[0]===rolled))return false; z.rolled=rolled; z.sec=d.sec+(d.half===1?1800:0); z.b+=` ${fbSecSay(d.sec)} left in the ${d.half===1?"half":"game"}.`; dp=z; return true }:null,isUser,!isUser&&(home?humans.away:humans.home));
     if(res.askD){ st.stage="snapd"; q=fbeQ(D,q); st.pend={q,start,aggr,home,D}; st.startHold=undefined; return {ask:fbkCard(D,false),mine:theirs,theirs:mine,q,side:home?"away":"home"} }
@@ -1036,6 +1037,8 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
         // "leave it to your assistant": the plan stays as it is, as for the computer's offense (round 43)
         else if(dp.tn){ st.ans[side]=null }   /* 60.98: they have stopped what your plan was for, so he goes back to the usual one */
         // fall through and play the drive
+      } else if(stage==="atk"){   /* 60.995: how you answer their new way of attacking (61_attack.js) */
+        st.stage=null; { const e=fbaTake(st.atk,P.dp,choice); if(e)st.log.push(Object.assign({side:st.atk.me},e)) }
       } else if(stage==="rest"){
         st.stage=null;
         if(choice==="rest"){ st.rest=st.rest||{}; st.rest[side]=true; if(home)st.aggrH="sit"; else st.aggrA="sit" }
@@ -1137,6 +1140,11 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
       else if(!D.asked.r2&&D.half&&D.T2.n>=2&&callMatters(q,mine-theirs)){ D.asked.r2=true; dp=fbReadCall(2,D.T,D.T2,D.last,st.ans[side],q); if(D.tnQ)tnTell(dp,D.tnQ) }
       if(dp){ st.stage="fbread"; st.pend={q:q,dp:dp}; st.startHold=start; return {ask:dp,mine:mine,theirs:theirs,q:q,side:side} } }
 
+    /* 60.995: their first possession after the half: they change how they attack you, and say so (61_attack.js) */
+    if(F&&!st.stage&&othUser&&!isUser&&F.half===2&&!st.atkAsk&&!fbeEnd(F)&&fbaOn(ctx,humans)){ st.atkAsk=1; const T=st.drives.filter(d=>d.home===home&&d.start!=null&&d.kind!=="END"), sh=ctx.sh&&ctx.sh[oth]&&ctx.sh[side]?{d:ctx.sh[oth].d,o:ctx.sh[side].o}:null;
+      const C=fbaDeal({seed:ctx.seed,side,L:mine-theirs,S:{n:T.length,sc:T.filter(d=>d.pts>0).length},sh}); if(C){ st.atk=C; C.me=oth;
+        if(F.all&&fbeSide(st,false))C.own=1; else { const dp=fbaCard(C); st.stage="atk"; st.pend={q:q,dp:dp}; st.startHold=start; return {ask:dp,mine:theirs,theirs:mine,q:q,side:oth} } } }
+
     // ---- a decided game, your ball: rest the starters? (Muse: a 24-point fourth-quarter lead asked nothing) ----
     // round 136 (Ian): it says the time left, not the possessions left
     // ...and from the third quarter in a rout (Muse, round 39: a 61-17 win asked nothing after the second quarter)
@@ -1170,12 +1178,13 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
     // their drive against your rested starters: the backups give up more (the price of resting them)
     if(!isUser&&st.rest&&st.rest[home?"away":"home"]){ const D0=typeof dm==="string"?DEF_MODE[dm]:dm, R0=FB_REST_DEF;
       dm={td:(D0?D0.td:0)+R0.td, fg:(D0?D0.fg:0)+R0.fg, to:(D0?D0.to:0)+R0.to} }   // your defense, this drive only; your offense's answer, until you change it
+    if(!isUser&&st.atk)dm=fbaMod(st,side,dm);
     if(F&&fbfWin(F)){ st.t0=F.sec; if(isUser)tellDrive(side); const u=home?st.aggrH:st.aggrA;
       const D=fbfDrill(rng,F,home,start,mine-theirs,offE,defE,fbfPlan(aggr,home?st.baseH:st.baseA),dm,smOf(home),{push:isUser&&(u==="force"||u==="chase"),sit:isUser&&u==="sit"});
       return drill(D,home,q,start,aggr) }
     const res=rollDrive(rng,offE,defE,start,aggr,dm,smOf(home));
     if(isUser)tellDrive(side);
-    if(dm&&!isUser)res.note=(res.note?res.note+"; ":"")+(dm==="prevent"?"against your prevent defense":"against your pressure");
+    if(dm&&!isUser&&(typeof dm==="string"||ENGINE_V<60.995))res.note=(res.note?res.note+"; ":"")+(dm==="prevent"?"against your prevent defense":"against your pressure");
     if(st.onsideMiss){ st.onsideMiss=false; res.note=(res.note?res.note+"; ":"")+"after recovering the onside kick" }
 
     /* 60.8: the officials' call on it, which you may challenge (54_challenge.js) */
