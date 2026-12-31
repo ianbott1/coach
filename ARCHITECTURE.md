@@ -9773,6 +9773,12 @@ A setting, off by default: "Call every play" on offense, defense or both, on the
 - About 70 calls a game on offense and 70 on defense; 17 to 18 KB in the save for the game being played.
 - Not built: your own timeouts, spikes and kneels outside the late calls (the staff does them), safeties inside a called drive, and grades (one ungraded line after the game says what you called; the late calls are graded as before).
 - New: `test/fb-every.js` (every answer taken, the play called is the play recorded and drawn, the same answers make the same game).
+### Baseball scores that ran away (31 December 2026, engine 60.985)
+- A game on the live site ended 1-221. The man off the bench who pitches when a game is gone (60.95) was charged a tired arm for every pitch past 30 and nobody ever relieved him, so the more he was hit the easier he was to hit. Proved by taking one thing out at a time: without him, or without his tiredness, the same seasons top out at 20 to 26.
+- Now (`BSL9`, `baseball/50_game.js`): he does not tire, a real arm comes in after seven runs if there is one left, and a reliever left out there for want of anybody else is no more tired after 40 pitches over. 32 seasons, same seeds: the highest score 221 before and 31 after; seasons with a side on 32 or more 6 and 0; runs a game, both sides together, 9.07 and 9.06. He still pitches in about 113 games a season (4.7%), now for 10 to 13 runs per nine innings.
+- A season already begun on 60.95 to 60.98 gets it from the day after this build first opens it (`S.lob`, set in `rebuild`); the days already played replay as they were. `test/carry-on.js` therefore may not end baseball's season as the old build does; `test/bs-lob.js` checks the days before and after.
+- Off in The Moment (`ctx.mom`): 180 games by 13 sets of calls come out the same as the page before. Take the test out when its games are next remade.
+- The other six games only change their engine number.
 
 ## The score on a phone (31 December 2026)
 - Reported from a newcomer's first match: in both footballs the score was cut off for the whole match. Real, and wider: with the page scrolled to the picture, hockey, baseball and basketball showed no score at all in the 2D highlights, because the strip refused to show with the picture closer than 40px to the top and `hlFit` stops the page with it at 36.
