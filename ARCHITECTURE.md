@@ -9799,3 +9799,11 @@ a tile starts that game's download. Links to the page now carry a picture and a 
 page with the published address served locally: the counter is sent the same lines (`site visit twitter`, then
 `cfb open twitter`), `#moment` links open The Moment, Back clears the loading screen, and "Don't count me" works.
 Loading times and the fixes for the game pages: docs/LOADING-2026-12-31.md.
+
+### Play test, college football (31 December 2026; drawing, words and the live list only, no engine number)
+
+- Place kicks in 3D (`kArc`, `kFar`, `msBall` in football/72_highlights.js; both footballs): one curve served every length, so a 20-yard kick fell at 50 m/s2 and a good one stopped dead in the air behind the posts. Now 9.8 at every length, 4.4 to 6.6 m up at the posts, then down to the grass. The core also lifted the ball 1.45 m (`hint.sf` turns that off). The long snap flies to the holder; it slid along the grass.
+- `liveStats`: a drive of one play has no drive clip, so its interception or touchdown was in the box score and not in the live list. `dc()` now carries the record.
+- `fbAn`: "an 18-yard kick". `test/fb-kickflight.js` covers the first two (21 mismatches on the build before). `test/fb-clips.js` judged blocked punts and picks run all the way by the wrong spot; one punt in 77 still ends off the next drive's start, on the build before too.
+- Short college golden: the same fingerprint before and after (it does not match the recorded one on either).
+- Open: a defender who missed a tackle jumps about 9.5 m in one picture (core, over 12.5 m from his place). Not seen on a real screen.
