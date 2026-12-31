@@ -9676,3 +9676,10 @@ goldens' hashes are the same as before in all seven. Three faults, all in `97_ph
 
 ### The Moment against everybody else (30 December 2026, a cloud thread; no result moves, not released)
 Ian: "Yes let's do those", to "you did better than 72% of coaches today" and a result to share, with no names or accounts. The game's half is in `98_moment.js` (`momCmpSay`, `momCmpAsk`), the service in `tools/moment-worker` (its own Worker and database, not made yet; what is sent, made-up results, few players and the free plan's ceiling are in its README). Counted by the try it was won on, and only once 20 others have finished. A try now counts from its first call, not from the end, so leaving a lost one is a try. `test/moment-compare.js`: 143 checks, all seven pages against the Worker's own code; the Worker also ran in Cloudflare's local runtime with its triggers and limiter.
+
+### The reviews of 30 December (31 December 2026, a cloud thread, branch `claude/project-thread-0vxy7d`; engine 60.96, not released)
+Every item with its measurement: docs/FEEDBACK-2026-12-30-reviews.md.
+- `liveShownNow()` (`99_app.js`) is what a live panel reads: the stretches shown plus the held one up to the last goal on the board. The held stretch is cut out of `live.drives` while the page draws, so it is kept in `live.cutD`.
+- A postseason game of your own keeps `_userDrives`; `_st` on it (not saved) is the step it was played, for its page.
+- Engine 60.96: `retireOdds` (`94_staffplan.js`, one function for the summer and the re-sign row; soccer by division, linemen a year later) and `straightPens` (`89c_etrophy.js`, `ctx.np`: both league cups skip extra time before the final). The Moment's rows were restamped, not remade: `test/moment.js` MATCH.
+- New tests, each failing on the live pages: `live-now`, `table-moods`, `series-games`, `sc-straight-pens`. `epl-rules` fails its three "shown as D" checks on the live page too.

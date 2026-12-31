@@ -38,6 +38,7 @@ Re-recording goldens needs his yes each time. So does any data under a non-comme
 
 ## To look at on the Mac, with a graphics chip
 Built in the cloud and seen only drawn in software, or not at all. Nothing here changes a result.
+- 31 December, from the reviews: name tags moving off the caption (hockey most), the lighter grey text, and the G1, G2 buttons under a playoff series at 390px.
 - The catch at the sideline (60.9): the two low looks along the line, his feet and the paint.
 - The highlights desk, the form board, and the half's best plays before the half-time show.
 - Cheerleaders: sideline and baselines, the look at them after a pro touchdown, basketball timeouts, and the pro half-time routine.
