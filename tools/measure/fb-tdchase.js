@@ -1,0 +1,7 @@
+// how far behind a touchdown catch the chasers are at the line, with and without the sprint. DIST=<dir> node tools/measure/fb-tdchase.js football-coach-pro Dallas
+const {chromium}=require('playwright'),path=require('path'),[,,pg,team,sd='11',nd='150']=process.argv;
+(async()=>{const b=await chromium.launch(),p=await b.newPage();await p.addInitScript(()=>{localStorage.setItem('coach_view','3d')});await p.goto('file://'+path.resolve(process.env.DIST,pg+'.html'));
+const R=await p.evaluate(([t,sd,nd])=>{newDynasty(t,sd,'T');S.highlights='none';S.watchMode='always';let dr=0;const seen=[],out=[];HL_SPORT.p3log=(z,r)=>seen.push([z,r]);
+for(let g=0;g<12&&dr<nd;g++){for(let i=0;i<8&&!live;i++)doAdvance();if(!live)break;let n=0;while(live&&!live.done&&n++<6000)live.ask?answerLive(live.ask.dp.opts[0][0]):liveTick();const L=live;(L.drives||[]).filter(d=>d.kind==='TD').forEach(d=>{dr++;let cs=[];try{cs=HL_SPORT.clips(L,d,'full')||[]}catch(e){}cs.forEach(c=>{if(c.kind!=='td'||c.len<20||!c.pass)return;c.dur=c.base;try{hlLifeRec(c,0.5)}catch(e){}})});live=null;render();doAdvance()}
+seen.forEach(([z,r])=>{if(!z.td||z.oy||r.how!=='catch')return;const T=[r.tT,r.tC,r.A],D=T.map(t=>{const a=r.offAt(r.j,t);return[4,5,6,7,8,9,10].map(k=>{const q=r.defAt(k,t);return Math.hypot(q[0]-a[0],q[1]-a[1])}).sort((x,y)=>x-y).slice(0,4).map(v=>+v.toFixed(1))});out.push([z.g,+r.air.toFixed(0),...T.map(v=>+v.toFixed(1)),D[1]+'',D[2]+''])});return out},[team,+sd,+nd]);
+R.forEach(r=>console.log(r.join(' | ')));await b.close()})()
