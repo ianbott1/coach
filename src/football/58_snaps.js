@@ -65,6 +65,7 @@ function fbkLook(D,r,shown){ const w=fbkDW(D);
 const fbkLean=(tm,k)=>0.55+1.2*((strHash("lean|"+(tm||"")+"|"+k)>>>0)%997)/997;
 function fbkOff(D,r){ const L=D.sec, room=100-D.yd, aim=fbfAim(D), hur=fbfTempo(D,aim)==="hurry", w=aim==="kill"||aim==="kick"?{qo:0.5,qi:1,mid:0.35,sm:0.3,dp:0.12,sc:0.9,ri:4.2,ro:2.6}:hur?{qo:3,qi:2.4,mid:2.4,sm:2.4,dp:1.5,sc:0.9,ri:0.25,ro:0.2}:{qo:1.8,qi:2.2,mid:1.6,sm:1.3,dp:0.9,sc:1,ri:2.4,ro:1.7};
   if(D.togo<=2){ w.ri*=hur?4:2; w.qi*=1.3; w.dp*=0.6 } if(D.togo>=8&&D.down>=3){ w.mid*=1.6; w.sm*=1.5; w.dp*=1.4; w.qo*=0.7; w.ri*=0.2; w.ro*=0.3; if(aim==="kill"){ w.mid*=2.2; w.sm*=2; w.sc*=1.6 } } if(room<=12){ w.dp=0; w.sm*=0.6; w.ri*=2.2; w.ro*=1.4; w.sc*=0.6 } if(hur&&L<35&&room>45){ w.dp*=1.8; w.qo*=0.7; w.sc*=0.4 }
+  if(D.atk)fbaOffW(D,w);   /* 60.995 */
   const B=fbBook(D.tm||"",null), k=fbkW(FBK_KS,FBK_KS.map(x=>w[x]*fbkLean(D.tm,x)),r()), P=FBK_PL.filter(o=>FBK_C[o][0]===k&&(o!=="QB sneak"||D.togo<=1)), o=fbkW(P,P.map(n=>{ const i=FB_PASS.indexOf(n), j=FB_RUNS.indexOf(n); return i>=0?B.pw[i]:j>=0?B.rw[j]:3 }),r());
   return [o,...fbkForm(D.tm,o,r)] }
 /* a formation the play goes in, by the club's own habits: [family, which] */

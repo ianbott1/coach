@@ -1,0 +1,16 @@
+/* They change how they attack you (football/61_attack.js): ENGINE_NOW=60.995 node tools/measure/fb-attack.js <page> [games 600] [z]
+   How often it comes, what they go to, which answer is best how often, and what each way of answering is worth with everything else left to the assistant. ENGINE_NOW=60.99 gives the game without it; P=left,best picks rows; FBAV='{"cost":{"nfl":-0.1}}' tries other numbers.
+   With z: the usual fit and its spread for each answer, for FBA.z. PM=both: with every play called by the coordinator, or (P=coin) your defense's by a coin. */
+const path=require('path'), {load}=require('../../test/harness'); const pg=process.argv[2], G=+(process.argv[3]||600), ONLY=(process.env.P||'').split(',').filter(Boolean);
+const A=load({file:path.resolve(process.env.DIST||path.join(__dirname,'../../dist'),pg),expose:['newDynasty','SEA','RNG','makeLiveGame','gameCtx','NAMES','FBA','FBA_T','FBA_A','fbaZ','impactDefault','resultVal','LEAGUE']}); A.newDynasty(A.NAMES[0],5,'T'); const N=A.NAMES;
+if(process.env.FBAV){ const o=JSON.parse(process.env.FBAV); for(const k in o)A.FBA[k]=typeof o[k]==='object'?Object.assign({},A.FBA[k],o[k]):o[k] }
+if(process.argv[4]==='z'){ const S={box:[],tight:[],over:[]}; for(let i=0;i<G;i++){ const h=N[(i*7)%N.length], a=N[(i*13+1)%N.length]; if(h===a)continue; const c=A.gameCtx(h,a,A.SEA.year,i%10,A.SEA), z=A.fbaZ(c.sh.home.d,c.sh.away.o).raw; for(const k in S)S[k].push(z[k]) }
+  console.log(A.LEAGUE.id+':{'+Object.keys(S).map(k=>{ const v=S[k], m=v.reduce((x,y)=>x+y,0)/v.length; return `${k}:[${m.toFixed(2)},${Math.sqrt(v.reduce((x,y)=>x+(y-m)**2,0)/v.length).toFixed(2)}]` }).join(',')+'}'); process.exit(0) }
+let CUR=null; const D=A.impactDefault, V=()=>CUR.atk.v, by=q=>A.FBA_T[q.to].by, arg=(f)=>Object.keys(V()).reduce((a,b)=>f(V()[b],V()[a])?b:a);
+const P={left:D,coin:D,stay:q=>q.k==='atk'?'stay':D(q),match:q=>q.k==='atk'?by(q):D(q),box:q=>q.k==='atk'?'box':D(q),men:q=>q.k==='atk'?Object.keys(q.z).reduce((a,b)=>q.z[b]>q.z[a]?b:a):D(q),best:q=>q.k==='atk'?arg((x,y)=>x>y):D(q),worst:q=>q.k==='atk'?arg((x,y)=>x<y):D(q)};
+for(const n in P){ if(ONLY.length&&!ONLY.includes(n))continue; let w=0,m=0,m2=0,t=0,gm=0,pf=0,pa=0; const to={},best={};
+  for(let i=0;i<G;i++){ const h=N[(i*7)%N.length], a=N[(i*13+1)%N.length]; if(h===a)continue; gm++; const home=i%2===0, c=A.gameCtx(h,a,A.SEA.year,i%10,A.SEA), e=CUR=A.makeLiveGame(new A.RNG(9000+i*37),1500,1500,'balanced','balanced',{home,away:!home},null,c,process.env.PM?[[0,home?'home':'away','act:snaps:'+process.env.PM]]:undefined); let z,g=0;
+    while(!(z=e.next()).done&&g++<3000){ if(z.ask)e.reply(z.ask.every?(n==='coin'&&z.ask.k==='snapd'?z.ask.opts[(i*31+g*7919)%8][0]:'auto'):P[n](z.ask)) }
+    if(e.atk){ t++; to[e.atk.to]=(to[e.atk.to]||0)+1; const v=e.atk.v, b=Object.keys(v).reduce((x,y)=>v[y]>v[x]?y:x), k=b==='stay'?'stay':b===A.FBA_T[e.atk.to].by?'match':'other'; best[k]=(best[k]||0)+1 }
+    w+=A.resultVal(z,home); const f=home?z.h:z.a, x=home?z.a:z.h, d=f-x; pf+=f; pa+=x; m+=d; m2+=d*d }
+  console.log(A.LEAGUE.id,n.padEnd(6),'win',(100*w/gm).toFixed(1),'±'+(50/Math.sqrt(gm)).toFixed(1),'for',(pf/gm).toFixed(1),'against',(pa/gm).toFixed(1),'| change',(100*t/gm).toFixed(0)+'%',JSON.stringify(to),'best',JSON.stringify(best)) }
