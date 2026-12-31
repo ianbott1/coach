@@ -182,7 +182,7 @@ move, with two exceptions. A basketball timeout now stops the stretch you are wa
 ### Hockey
 - **Passed from right in front of the goalie:** it happened 97 to 154 times in 60 minutes; now 6 to 14, all with a man in the way.
 - **Passing back over halfway:** that one is legal in hockey (it is basketball's rule). Offside and icing are the ones that count, and both are called: about 6 offsides a match. Icing was called too often off long passes round the boards; that is fixed.
-- **The puck changing direction by itself:** 6 times a minute, now 1.
+- **The puck changing direction by itself:** better, not gone. 6 times a minute, now 1, by one count. A stricter check of one 90-second film still finds 5 turns or stops with nobody close enough (`test/hk-oneshift.js`; the live site's film, which shows other plays, had 2), some just out of reach of a stick.
 - **Sprints on a counter-attack:** yes, about 6 a match.
 - **Shoulder to shoulder, contesting the puck:** both added: about 115 shoulders a match besides 46 to 48 hits, and 16 to 19 loose pucks both men chase.
 - **Goalies catching with the glove:** about 7 of 40 to 55 saves. That is near life.
