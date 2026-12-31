@@ -776,18 +776,20 @@ const HL_SPORT=(function(){
   const BB_CEL=1800; /* it was one second, and the man who dunked it had landed and got one arm up when the picture went to the next play (Ian, 28 December 2026: "you don't really get to see any celebration from the player") */
   /* the shot of a highlight in the 3D view, and how much of its true time in the air the clip has room for */
   function bbArc(c){ const w=c.W[c.W.length-1], h=q=>((strHash("k3|"+(c.nm||"")+"|"+c.base+"|"+(c.m||"")+"|"+q)>>>0)%1000)/1000, z=m3Shot([(w[0]-RIM[0])*28.65,(w[1]-0.5)*15.24],!!c.made,[h(1),h(2),h(3),h(4)]); return {z,h,f:Math.min(1,0.22*(c.base-(c.made?BB_CEL:0))/1000/-z.t0)} }
+  /* the passes of a highlight in the 3D view, in its own time: all of them are over before the shooter goes up (31 December 2026: the last one was cut off when he did, and the ball crossed twelve metres of floor in one picture). tp: when the last man has it */
+  function bbSwing(c){ const n=c.W.length, B0=c.base-(c.made?BB_CEL:0), sec=B0/1000, {z,f}=bbArc(c), tp=pbDraw.old?0.7:Math.max(0.3,Math.min(0.69,0.86+(z.t0*f-0.46)/sec)), L=[]; for(let k=0;k<n-1;k++)if(c.rec[k]!==c.rec[k+1])L.push([(k+0.36)/(n-1)*tp,(k+0.92)/(n-1)*tp,Math.hypot((c.W[k+1][0]-c.W[k][0])*28.65,(c.W[k+1][1]-c.W[k][1])*15.24)/11.5+0.1]); return {tp,L} }
   /* and the time it is given: the clip slows for the flight, so the ball is up as long as a real one (25 December 2026: a three had four tenths of a second to get there) */
-  function bbLife(c){ const N=60, B0=c.base-(c.made?BB_CEL:0), CF=B0/c.base, {z,f}=bbArc(c), b=0.86*CF, a=b+z.t0*f*1000/B0*CF, ms=c.dur/N, k=Math.max(1,c.base/(f*c.dur)), T=[0]; for(let i=0;i<N;i++){ const u=Math.max(0,Math.min(b,(i+1)/N)-Math.max(a,i/N))*N; T.push(T[i]+ms*(1+(k-1)*u)) } return T }
+  function bbLife(c){ c.rk=pbDraw.old?1:c.dur/c.base; /* what the clip's own second is worth once the shot is over, so that the ball falls and bounces at its true weight: it dropped through the net twice as fast as it should and bounced too slowly */ const N=60, B0=c.base-(c.made?BB_CEL:0), CF=B0/c.base, {z,f}=bbArc(c), b=0.86*CF, a=b+z.t0*f*1000/B0*CF, ms=c.dur/N, k=Math.max(1,c.base/(f*c.dur)), T=[0], S9=pbDraw.old?[]:bbSwing(c).L.map(q=>[q[0]*CF,q[1]*CF,Math.max(1,Math.min(5,q[2]*1000/((q[1]-q[0])*CF*c.dur)))]) /* and for a pass, which went at up to thirty metres a second */; for(let i=0;i<N;i++){ const o=(x,y)=>Math.max(0,Math.min(y,(i+1)/N)-Math.max(x,i/N))*N; T.push(T[i]+ms*(1+(k-1)*o(a,b)+S9.reduce((v,q)=>v+(q[2]-1)*o(q[0],q[1]),0))) } return T }
   function frame(x,W,H,c,tc){
     const B0=c.base-(c.made?BB_CEL:0), CF=c.made&&c.base>B0?B0/c.base:1, t=Math.min(1,tc/CF), cu=CF<1&&tc>0.86*CF?Math.min(1,(tc-0.86*CF)/(1-0.86*CF)):0;
-    const n=c.W.length, tb=0.7, ts=0.86;
+    const n=c.W.length, tb=0.7, ts=0.86, D3=typeof M3!=="undefined"&&!!M3.rec&&!pbDraw.old, tp=D3?bbSwing(c).tp:tb;
     let bx,by,z=0;
-    if(t<tb){ const f=t/tb*(n-1), k=Math.min(n-2,Math.floor(f)), s=hlEase(f-k), a=c.W[k], b=c.W[k+1]; bx=hlLerp(a[0],b[0],s); by=hlLerp(a[1],b[1],s) }
+    if(t<tb){ const f=Math.min(n-1,t/tp*(n-1)), k=Math.min(n-2,Math.floor(f)), s=hlEase(f-k), a=c.W[k], b=c.W[k+1]; bx=hlLerp(a[0],b[0],s); by=hlLerp(a[1],b[1],s) }
     else if(t<ts){ const s=(t-tb)/(ts-tb), a=c.W[n-1]; const to=c.made?RIM:[RIM[0]+0.02,RIM[1]+0.06]; bx=hlLerp(a[0],to[0],s); by=hlLerp(a[1],to[1],s); z=Math.sin(s*Math.PI)*0.06 }
     else{ const s=(t-ts)/(1-ts); bx=c.made?RIM[0]:RIM[0]-s*0.08; by=c.made?RIM[1]:RIM[1]+0.06+s*0.1 }
     const own3=(()=>{ if(t>=tb)return -1; const f=t/tb*(n-1), k=Math.min(n-2,Math.floor(f)), s=f-k; return c.rec[k]===c.rec[k+1]||s<0.22?c.rec[k]:s>0.86?c.rec[k+1]:-1 })();
     const att=ATT.map((p,i)=>{ let a=p[0],y=p[1]; /* round 79: a man who takes the puck twice goes to each spot in turn (it found his first only, and the pass went to
-         empty ice: Ian, "invisible passers") */ let j=-1, nr=0; c.rec.forEach((ri,q)=>{ if(ri!==i)return; const v=t<tb?Math.max(0,1-Math.abs(t/tb*(n-1)-q)):q===n-1?1:0; if(j<0||v>nr){ j=q; nr=v } }); if(j>=0){ const w=c.W[j]; a=hlLerp(a,w[0],hlEase(Math.min(1,nr*1.4))); y=hlLerp(y,w[1],hlEase(Math.min(1,nr*1.4))) }
+         empty ice: Ian, "invisible passers") */ let j=-1, nr=0; c.rec.forEach((ri,q)=>{ if(ri!==i)return; const v=t<tp?Math.max(0,1-Math.abs(t/tp*(n-1)-q)):q===n-1?1:0; if(j<0||v>nr){ j=q; nr=v } }); if(j>=0){ const w=c.W[j]; a=hlLerp(a,w[0],hlEase(Math.min(1,nr*1.4))); y=hlLerp(y,w[1],hlEase(Math.min(1,nr*1.4))) }
       /* the man who shoots is on his way to his spot from the start of the play and there before the ball is: he set off when it was passed to him, six metres short of the corner, and the shot went up from the corner without him (Ian, 28 December 2026: "you can't currently see the shot go off") */
       if(i===c.rec[n-1]){ if(t>=tb){ a=c.W[n-1][0]; y=c.W[n-1][1] } else if(!c.rec.slice(0,n-1).includes(i)){ const e=0.72+0.28*hlEase(Math.min(1,t/(tb*0.6))); a=hlLerp(p[0],c.W[n-1][0],e); y=hlLerp(p[1],c.W[n-1][1],e) } } return [a,y] });
     // man to man: each defender between his man and the rim, closer on the ball
@@ -796,9 +798,9 @@ const HL_SPORT=(function(){
       att.map((p,i)=>[Math.hypot(p[0]-sp[0],p[1]-sp[1]),i]).filter(([d,i])=>i!==cheer).sort((a,b2)=>a[0]-b2[0]).slice(0,2)
         .forEach(([d,i],q)=>{ const tg=[sp[0]+(q?0.03:-0.03),sp[1]+(q?0.04:-0.04)]; att[i]=[hlLerp(att[i][0],tg[0],e*0.9),hlLerp(att[i][1],tg[1],e*0.9)] }) }
     const K3=typeof M3!=="undefined"&&M3.rec?(()=>{ const MX=28.65, MY=15.24, M=p=>[(p[0]-RIM[0])*MX,(p[1]-0.5)*MY], F=v=>[RIM[0]+v[0]/MX,0.5+v[1]/MY,v[2]], sec=B0/1000, me=c.rec[n-1], {z,f,h}=bbArc(c), s=(t-ts)*sec, t0=z.t0*f, Z3=m3Fit(z.P,f);
-      if(s>=0){ if(c.made)return {p:F(m3Drop(s+cu*(c.base-B0)/1000)),mk:1}; const L=z.P[z.P.length-1]; return {p:F(s<0.95?m3Fly([[0,L[1],L[2],L[3]],[0.95,-2.2,(h(5)-0.5)*4,0.12]],s):[-2.2-(s-0.95)*1.1,(h(5)-0.5)*4,0.12+0.5*Math.abs(Math.sin((s-0.95)*4.6))*Math.exp(-(s-0.95)*1.2)])} }
-      if(s>=t0)return {p:F(m3Fly(Z3,s)),shot:1,tr:-s,ti:Z3.ti}; if(t>=tb*0.995||s>t0-0.42)return {oa:me,soon:me};
-      const f0=t/tb*(n-1), k=Math.min(n-2,Math.floor(f0)), w=f0-k, a=c.rec[k], b=c.rec[k+1]; if(a===b||w<0.42)return {oa:a}; if(w>0.86)return {oa:b}; return {p:m3Pass(att[a],att[b],(w-0.42)/0.44,Math.hypot((att[a][0]-att[b][0])*MX,(att[a][1]-att[b][1])*MY),h("b"+k)<0.2)} })():null;
+      if(s>=0){ const rk=c.rk||1; if(c.made)return {p:F(m3Drop(pbDraw.old?s+cu*(c.base-B0)/1000:(tc-ts*CF)*c.base/1000*rk)),mk:1}; const L=z.P[z.P.length-1]; const s2=s*rk; return {p:F(s2<0.95?m3Fly([[0,L[1],L[2],L[3]],[0.95,-2.2,(h(5)-0.5)*4,0.12]],s2):[-2.2-(s2-0.95)*1.1,(h(5)-0.5)*4,0.12+0.5*Math.abs(Math.sin((s2-0.95)*4.6))*Math.exp(-(s2-0.95)*1.2)])} }
+      if(s>=t0)return {p:F(m3Fly(Z3,s)),shot:1,tr:-s,ti:Z3.ti}; if(D3?t>=tp:t>=tb*0.995||s>t0-0.42)return s>t0-0.42||!D3?{oa:me,soon:me}:{oa:me};
+      const w0=D3?0.36:0.42, w1=D3?0.92:0.86, f0=t/tp*(n-1), k=Math.min(n-2,Math.floor(f0)), w=f0-k, a=c.rec[k], b=c.rec[k+1]; if(a===b||w<w0)return {oa:a}; if(w>w1)return {oa:b}; return {p:m3Pass(att[a],att[b],(w-w0)/(w1-w0),Math.hypot((att[a][0]-att[b][0])*MX,(att[a][1]-att[b][1])*MY),h("b"+k)<0.2)} })():null;
     const r=Math.max(5,W/80), ink=c.inks[c.home?0:1], dink=c.inks[c.home?1:0];
     // a name under each man, except where two stand close enough for the names to collide: there, only the attacker's
     const scr=att.map(p=>P(W,H,c,p[0],p[1])), crowd=(px,py)=>scr.some(q=>Math.abs(q[0]-px)<r*5&&Math.abs(q[1]-py)<r*2.6);
