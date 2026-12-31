@@ -17,6 +17,7 @@ Where players came from and where they stop (`tools/counter/README.md`), release
 The 3D fixes, the game screens, The Moment with the playbooks, and the match shows, at engine 60.97, with the weekly leaderboard on (`MOMC.on`; its Worker and database are both `coach-moment`, apart from the player counter: tools/moment-worker/README.md). What each is: the end of ARCHITECTURE.md. The goldens were not re-recorded and are out of date in all seven; new ones need Ian's yes. Nobody has watched the 3D parts move on a real screen: the list below.
 
 ## Built, not released: opponents who change their plan (31 December)
+To release the analysts' faces without it, use 82d494f2.
 Engine 60.98 on `after-184`: the end of ARCHITECTURE.md. Publishing and new goldens each need Ian's yes. Not built: football's opponents changing how they attack your defense, and a spoken line for any of it (the analysts' voices are recorded on the Mac).
 
 ## What Round 183 has
