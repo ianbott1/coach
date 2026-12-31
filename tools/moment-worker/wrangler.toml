@@ -7,7 +7,7 @@ enabled = false
 [[d1_databases]]
 binding = "DB"
 database_name = "coach-moment"
-database_id = "00000000-0000-0000-0000-000000000000" # not made yet: see README.md
+database_id = "a49f1449-f104-42ca-9901-b4d6db97f5ce"
 [[ratelimits]]
 name = "LIMIT"
 namespace_id = "7302"

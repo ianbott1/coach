@@ -9696,7 +9696,7 @@ Ian's feedback of 30 December, part one. Every item with its measurement: the en
 - Measuring: `tools/measure/` `ball-physics`, `fb-yac`, `fb-outtackle`, `fb-judge.py`, `feed-dump`, `hk-slot`, `sc-box`, `sc-offside`, `sc-plans`, and `look.js` with `FIND` (a jump to a chosen play).
 - Checked on the final build: the short fingerprints match the live pages in college basketball, hockey, soccer and baseball; pro basketball differs only in button words, the footballs only in missed tackles. About 50 tests. Failing, and failing the same on the live pages: `fb-clips`, `fb-dive`, `hk-goals-shown` (1 game of 5), `bs-legs`, `bs-plays`, `bs-swing` and `touch3d` (cases not met), `hurt`, `rewatch` (pro football's header, 13 of 384 redraws). `hk-oneshift` fails only its count of men coming on (live too). `carry-on`: seasons in progress end as on the live pages; its last check wants a newer engine and this build has the same one. `sc-ledger` ran out of time at 321 games, none wrong.
 
-### Game screens and stats (31 December 2026, a cloud thread, on `after-184`; engine still 60.96, not released)
+### Game screens and stats (31 December 2026, a cloud thread, on `after-184`; engine still 60.96)
 Ian's feedback of 30 December, part two. Every item: the end of docs/FEEDBACK-2026-12-30-ian.md.
 - `97_callphone.js`: a call on a phone. `97_men.js`: `lvEnrich` wraps `HL_SPORT.liveStats` and gives everybody playing a row, a plus/minus (`q.pm`) and a mark (`q.r.mk`); `LV_E` holds the expectations, set from played matches with `tools/measure/live-marks.js`. `formMark` must not read these marks: it feeds development.
 - `S.mk` keeps the last 40 watched matches' marks for the box score (`lvKeep`, `lvKept`); two namesakes at one club are left out. After the whistle the panel is the one of the whistle (`LV_END`): the injury list and the roster move on.
@@ -9705,20 +9705,20 @@ Ian's feedback of 30 December, part two. Every item: the end of docs/FEEDBACK-20
 - New tests, each failing on the build before: `call-phone`, `men-live`, `coach-photos`. `live-mono` waits half a second on a call, and then fails on the build before too.
 - Checked: the same season with watched matches in it gives the same scores, records, player lines and injuries as the build before, all seven games (part of a season, not the full fingerprints); `carry-on` from the live pages, all seven. Failing, and failing the same on the build before: `boxscores` in pro basketball (17.5 men at 25 points a game, and the fewest and most threes by a side a shade outside the band). `boxscores` for the two footballs ran out of time here with no failure up to then. `tv-show` needs a graphics chip.
 
-### Playbooks, every pitch, and The Moment's new format (31 December 2026, a cloud thread, on `after-184`; engine 60.97, not released)
+### Playbooks, every pitch, and The Moment's new format (31 December 2026, a cloud thread, on `after-184`; engine 60.97)
 Ian's feedback of 30 December, part three. Every item: the end of docs/FEEDBACK-2026-12-30-ian.md. Everything that moves a result is behind `ENGINE_V>=60.97`.
 - Football `58_snaps.js` (18 plays by 8 defenses, `FBK_M`), `77_snapcards.js`: each play of a close last drive is called, from a sheet of six or the whole book; without the ball, the defense. Basketball `57_sets.js`, `77_setcards.js`: eight sets, five defenses. Both show a look that is true about two times in three.
 - Baseball `57_pitches.js`, `79_pitchcards.js`: an act in the match ("Call every pitch": pitching, hitting, both; remembered as `S.pbpPref`), ball-strike challenges (two a club, the computer's clubs too), mound visits (four; calm, plan, fire up; his next five batters). `st.hold` is an at-bat stopped halfway.
 - Core `57_called.js`: hockey and soccer in The Moment only (`ctx.mom`): one chance in every five minutes is called, thrown first in its stretch with its own look, tagged `cp` on the event, and always drawn as the plan called.
 - `HL_SPORT.called` / `c.own`: a play you called is shown on every highlights setting. In The Moment basketball and baseball play on full match, but go straight to the first play you call in a stretch (`live.momCall`).
-- `98_moment.js`: one a day, the first go scored (`momScoreOf`: 600 and 400), kept as it goes (`momKeep`, `momBack`), the week's best five (`momTotal`). `98_momboard.js` and `tools/moment-worker`: the leaderboard, off (`MOMC.on`). The set of twenty and "better than x% of coaches" are gone.
+- `98_moment.js`: one a day, the first go scored (`momScoreOf`: 600 and 400), kept as it goes (`momKeep`, `momBack`), the week's best five (`momTotal`). `98_momboard.js` and `tools/moment-worker`: the leaderboard (`MOMC.on`). The set of twenty and "better than x% of coaches" are gone.
 - `98_mdata.js` remade on 60.97, 180 days a sport: `tools/moments.js <page>` (half a minute to four minutes). Any change to a result makes them stale: `test/moment.js` says so.
 - Measured, three seasons a side: pro football 23.1 points a side against 22.4 before, baseball 4.52 runs against 4.50; pro basketball, hockey and soccer the same to the last game. Reading what is shown against guessing, the calls' part of the score: football 297 to 206, basketball 308 to 218, soccer 341 to 205, hockey 335 to 161, baseball 325 to 161 (`tools/measure/moment-skill.js`, ten to thirty days each).
 - New tests: `fb-snaps`, `bb-sets`, `bs-pitches`, `called`, `moment-board`; `moment` rewritten; `moment-compare` gone with what it tested.
 - Checked: at engine 60.96 the short fingerprints of all seven games match the build before in every field; `carry-on` from the live pages in all seven. Failing, and failing the same on the build before: `fb-attrs44`, `fb-returns`, `fb-turns`, `fb-playbook`, `fb-leadup`, `bb-reads`, `bb-second`, `bs-ninth`, `bs-plays`, `bs-manager`, `bs-swing`. `bb-late-score` expects engine 60.5's late call. `bb-real` misses six ranges against three before, all by a hair. Goldens not re-recorded.
 
 ### Match shows, analysts, commentary and the press room (31 December 2026)
-Display only: no result moves, engine still 60.97. On `after-184`, not released.
+Display only: no result moves, engine still 60.97.
 - `97_showmore.js`: the best plays again at the break and at full time with the two at the desk talking over them; AWY, a scoring play in 3D from another match of the day, only if it had happened by the time on the score strip; Next, Skip and Escape on every show, and a setting that turns them off.
 - `BTH_LOOK` (`97_booth.js`): a pair for each sport, with names. The voices are still the four there were.
 - `97_tales.js` finds true stories about the man you are watching (tonight, his season before this match, streaks, career marks, one side against the other), `97_taledata.js` has the words; the analyst answers. About one every half minute, in a full match only, written under the picture until recorded. While a match is watched its own numbers are already in `st2` and `gl`: take the rows at `live.step` off to get the season before it.
@@ -9726,6 +9726,13 @@ Display only: no result moves, engine still 60.97. On `after-184`, not released.
 - `arm(side,...)` keeps the firmest order it has had, so a pose makes one call an arm.
 - A photo taken while a test page has its drawing switched off (`__nd=1`) comes out as an empty dark circle: that is the test, not the game.
 - New tests: `show-more`, `tales`. `press` walks the card, the room and the desk; its "switched off" case runs on 60.9 now, because the page's own engine is past 60.95.
+
+### Release of 31 December 2026 (the four sections above, engine 60.97, Ian's yes)
+- The weekly leaderboard is on: `MOMC.on`, Worker and D1 `coach-moment`. `test/moment-board.js` turns it off itself for the case without it.
+- Checked on the root pages: `moment`, `tally`, `confirm-taps`, `carry-on` from the live pages, 28 phone shots, and `regressions-parts`. It fails cases 9, 48 and 66 as Round 183 does, and 76 (soccer, 56 of 57 read lines), where the test is at fault. Cases 42 and 78 failed for the test's own reasons and are corrected: 42 left out a safety's two points, 78 did not look for a club's first match when it comes in the second week.
+
+### The women analysts' faces (31 December 2026; display only, not released)
+- `L.wo` marks a woman at the desk or in the press room: shorter neck, lower shoulders. `YOU_FAIR` and `YOU_FVAR` (`97_you3d.js`) shape the face, `L.grin` the mouth, and the hair starts at the parting.
 
 ### Opponents who change their plan because of what you did (31 December 2026, engine 60.98)
 `src/core/58_turn.js`, on `after-184`, not released. Only against a person who is watching; a simmed game, The Moment and two people on one device never meet it.

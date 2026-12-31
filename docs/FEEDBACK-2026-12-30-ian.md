@@ -239,10 +239,10 @@ Found on the way:
 - A player's card showed through behind a call's title in 3D.
 
 ## What happened to The Moment and the playbooks (31 December 2026, part three)
-Engine 60.97, on `after-184`, not released. A season in progress finishes on its own engine.
+Engine 60.97, live since 31 December. A season in progress finishes on its own engine.
 
 - **Twenty Moments is too many, one a day, a combined score:** one situation a day in each sport. The first go counts, out of 1,000: 600 for the result, up to 400 for the calls. The best five days make the week.
-- **A weekly leaderboard, for each sport, with nicknames:** built and tested on this machine, not switched on. It needs its service put on Cloudflare: tools/moment-worker/README.md. No accounts, so cheating can be found but not stopped.
+- **A weekly leaderboard, for each sport, with nicknames:** on since 31 December (tools/moment-worker/README.md). No accounts, so cheating can be found but not stopped.
 - **Enough calls for skill to matter, luck still part of it:** 7 to 18 calls, about 10 on average. Somebody who reads what is shown gets about 300 to 340 of the 400; a guesser about 160 to 220. The result still has luck in it.
 - **You don't see every play you call:** every one is shown now, in The Moment and in a football career game's last drive.
 - **Offensive and defensive playbooks:** football has 18 plays and 8 defenses, basketball 8 sets and 5 defenses, for the end of a close game. Hockey and soccer have no playbook; in The Moment they call one chance in every five minutes instead.
@@ -253,7 +253,7 @@ Engine 60.97, on `after-184`, not released. A season in progress finishes on its
 Not seen: any of it in 3D or in real motion; the drawing was checked in stills of the flat picture.
 
 ## What happened to the shows, the analysts and the press conference (31 December 2026, part four)
-On `after-184`, not released. No result moves.
+Live since 31 December. No result moves.
 
 - **Highlights at half-time and full time, with the analysts on them:** the best plays run again in both, with the two at the desk talking over them. Baseball gets its update after five innings.
 - **Around the League with brief highlights:** at the break, scoring plays from the day's other matches between the scores.
