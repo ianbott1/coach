@@ -39,6 +39,13 @@ def build(league="cfb"):
         import re
         title = open(tfile, encoding="utf-8").read().strip()
         head = re.sub(r"<title>.*?</title>", lambda m: "<title>" + title + "</title>", head, count=1)   # a function: no escapes
+    # the loading screen, on screen while the script below it is still arriving: the first render writes over #app, so it
+    # goes with no code of its own, and if the script never runs its own CSS offers a reload (src/_boot.html)
+    boot = open(os.path.join(SRC, "_boot.html"), encoding="utf-8").read().strip()
+    owl = os.path.join(SRC, "owls", league + ".svg")
+    boot = boot.replace("<!--OWL-->", open(owl, encoding="utf-8").read() if os.path.exists(owl) else "")
+    boot = boot.replace("<!--NAME-->", (title if os.path.exists(tfile) else "Coach").split(" \u2014 ")[0])
+    head = head.replace("<!--BOOT-->", boot)
     tail = open(os.path.join(SRC, "_tail.html"), encoding="utf-8").read()
     files = [f for d in (os.path.join(SRC, "core"), gdir, ldir)
              for f in glob.glob(os.path.join(d, "*.js"))]
