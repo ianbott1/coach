@@ -819,6 +819,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
   }
   // and its pinch hitter, in the spots you're asked about (round 58: it never pinch-hit, while your assistant did)
   function cpuPinch(bat){
+    if(st.n9&&ENGINE_V>=60.994&&!(ctx&&ctx.mom))return;   /* the card has just named this man and asked about him: he bats (a runner stole second, and a pinch hitter came up in his place) */
     if(inn()>=7&&Math.abs(lead(bat))<=2&&(H.b[1]||H.b[2])&&(st.S[bat].bat%9)>=(st.S[bat].v26?5:6)&&!st.asked["pinch"+inn()+bat]){ st.asked["pinch"+inn()+bat]=true;
       if(st.S[bat].v26&&ctx.bench26){ const p=phPick(bat,st.S[bat].bat%9); if(p)st.late[bat+"ph"]=p }   // engine 26: the best bat on the bench against this pitcher
       else if(pinchWorth(bat,st.S[bat].bat%9))st.late[bat+"pinch"]=true }

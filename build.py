@@ -25,10 +25,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SRC  = os.path.join(HERE, "src")
 OUTNAME = {"cfb": "football-coach.html", "nfl": "football-coach-pro.html", "ncaab": "basketball-coach.html", "nba": "basketball-coach-pro.html", "nhl": "hockey-coach-pro.html", "epl": "soccer-coach.html", "mlb": "baseball-coach-pro.html"}
 
-APP = "on"   # the pages kept on a phone: "off" here, or in the live version.json, switches it off for everybody (docs/APP.md)
+APP = os.environ.get("APP", "on")   # the pages kept on a phone: "off" here, or in the live version.json, switches it off for everybody; a build with it off has no icon, no name and no sw.js of its own (docs/APP.md)
 
 def app_head(page):
     """The home screen icon, name and the few lines that keep an opened page (src/app/head.html), at the end of the head."""
+    if APP != "on":
+        return page
     tags = open(os.path.join(SRC, "app", "head.html"), encoding="utf-8").read().strip()
     if "</head>" not in page or "<script>" in tags:   # the tests find a game's code by its bare <script>
         sys.exit("src/app/head.html can't go into this page")

@@ -9761,7 +9761,7 @@ Ian: "We should fix the issue with cornerbacks getting too many tackles", then y
 - **Engine 60.994, a commit of its own** (`59_parkplay.js`, one line in `50_game.js`): home runs by the side he bats from, singles, doubles and triples follow the park. Both clubs alike, watched or not. Published factors, 0.85 of the home run figures (three seasons) and half of the rest (one season), each column centred. Never in The Moment, at a neutral site or in a season begun on an older engine. Twelve seasons a side: runs a game 9.06 and 9.05, homers 2.52 and 2.50, hits 17.21 and 17.23, home side .533 and .524. Homers from 1.31 of the average (Sacramento) to 0.73 (Pittsburgh). Doubles and triples are not in the game logs, so their spread by park is not measured.
 - `ENGINE_NOW` was not moved, so 60.994 is off until the number is. To switch it on: move the number in `20_engine.js`, the stamp in `src/leagues/*/98_mdata.js` and `momHeld` in `98_moment.js`. Forced on, all 36 of The Moment's baseball games are still the game they were (only the stamp fails), and a career from the live page finishes its season unchanged. Nothing reads the number as two decimals.
 - The Moment's baseball games play the same, but are drawn in the real parks.
-- Fail or time out the same on the live page: `bs-plays`, `bs-legs`, `bs-swing`, `bs-watch`.
+- `bs-plays`, `bs-legs`, `bs-swing` and `bs-watch` failed or ran out of time on the live page too: see the last section.
 - Stills: `tools/measure/park-shots.js`; a season's parks: `tools/measure/bs-parks-run.js`.
 
 ### Football, every play called (31 December 2026, a cloud thread, branch `claude/project-thread-xm2kaq`; not released, no engine number)
@@ -9828,3 +9828,8 @@ A new coach's first screen offers **Play now** (`src/core/98_opening.js`): the l
 
 
 
+
+### The baseball checks that failed everywhere (31 December 2026, branch `claude/project-thread-weyv92`; not released)
+- **Faults in the game, fixed.** In highlights the pitch after a home run or a foul came from where that ball lay in the seats (8 of 19 pitches in three games; `m3BallAt`). A throw to second stopped in the pitcher's hand for three pictures (`1.3` in the owner test). Both pictures only: a season is the same score for score. And at 60.994, not in The Moment, the man the ninth-inning card asked about is the man who bats (`cpuPinch`): a steal after the card could bring up a pinch hitter in his place, 2 in 900 games.
+- **Checks put right.** `bs-swing` and `bs-legs` needed a Mac's chip and saw nothing elsewhere: `tools/_chip.js` lets a check that only measures run on any machine (about thirty others still ask for `metal`). `bs-swing` counted the same picture twice and now checks where a pitch starts; `bs-legs` leaves out a man sliding and the last picture before a cut; `bs-plays` a double into the seats; `bs-manager` the newer buttons; `bs-ninth` runs at 60.994; `bs-watch` runs its two games at once on a clock four times as fast (80 seconds, from about ten minutes).
+- All of them MATCH. Seen only in numbers, not on a real screen.

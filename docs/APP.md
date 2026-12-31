@@ -30,6 +30,11 @@ trailer are never touched, and the worker cannot reach localStorage and never op
    don't do it by accident.
 5. Afterwards, on a real iPhone and a real Android phone: open a game, wait ten seconds, turn on airplane mode, open it.
 
+## Releasing everything else without it
+Set `APP = "off"` in build.py (or run `APP=off python3 build.py site`). The pages then carry none of it, version.json says
+"off" and sw.js is only the off switch, which is safe to publish and does nothing for people who never had it. Setting it
+back to "on" and building again is all it takes later.
+
 ## Switching it off for everybody
 - **Quickest:** in the live version.json change `"app": "on"` to `"app": "off"`. Nothing else. At each player's next
   opening the page comes from the site, the kept pages are deleted and the worker removes itself. Careers stay.
