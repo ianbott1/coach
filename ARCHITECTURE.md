@@ -9809,4 +9809,5 @@ coach have `L.np=0` and are drawn as they were: the same picture to the byte in 
 - **Same man, same face:** the seven shape weights checked are the same at 22, 28 and 34. Existing players keep their own face with these limits on it (`M3.oldFc` puts back the shapes and
   the shading, not the two hair changes).
 - Seen only drawn in software. A wall of faces: `tools/measure/m3-faces.js`. In the cloud, open the page with `?3d=soft`, then set `M3.soft=0; M3PH.gl=null` to see the full hair.
-- Still open: a big afro is a little blurred in front; long loose hair shows the scalp at its parting; buzz cuts still read as paint.
+- Still open: a big afro is a little blurred in front; long loose hair shows the scalp at its parting.
+- Buzz cuts (their own commit) are dots of short hair over the scalp with a broken edge, in place of a flat coat.
