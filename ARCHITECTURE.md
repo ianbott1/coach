@@ -9755,3 +9755,14 @@ Display only: no result moves, engine still 60.97.
 - Reported from a newcomer's first match: in both footballs the score was cut off for the whole match. Real, and wider: with the page scrolled to the picture, hockey, baseball and basketball showed no score at all in the 2D highlights, because the strip refused to show with the picture closer than 40px to the top and `hlFit` stops the page with it at 36.
 - `miniBarShow` (99_app.js) now uses the strip's own height, and shows it where all that is left of a cut score is behind it. `hlFit` (97_highlights.js) follows the picture when the rows above it grow or shrink after its one scroll, unless the player has scrolled. Display only: no engine change and nothing a golden draws.
 - `test/score-phone.js` fails on the pages before (hockey 55 of 60 looks with no score, pro football 43 cut off) and passes now. The strip covers part of the 2D and 3D switch while the page rests at the picture; it is a small scroll up.
+
+### Front page: every game on the first screen (31 December 2026)
+
+`src/landing.html`, no engine change; the seven game pages build byte for byte as published. On the live page the first
+phone screen was the name, seven 49px owls and the trailer, with the real buttons from 533px down. Now seven picture
+tiles and The Moment fit the first screen at 390x664, 360x560 and 1366x768. The pictures (`media/front/`) are cuts from
+our own trailer. A tap is answered with a loading screen at once, because a game page is blank until all of it is in; a mouse resting on
+a tile starts that game's download. Links to the page now carry a picture and a description. Checked against the live
+page with the published address served locally: the counter is sent the same lines (`site visit twitter`, then
+`cfb open twitter`), `#moment` links open The Moment, Back clears the loading screen, and "Don't count me" works.
+Loading times and the fixes for the game pages: docs/LOADING-2026-12-31.md.
