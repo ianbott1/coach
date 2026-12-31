@@ -36,7 +36,7 @@ const ok=(c,m)=>{checks++; if(!c){bad++; console.log('  FAIL '+m)}};
       out.push({y,overlap:Math.round(overlap),scoreBottom:Math.round(R.bottom),barBottom:Math.round(M.bottom)}) }
     window.scrollTo(0,0); return out });
   barCases+=bar.length;
-  const sliced=bar.filter(x=>x.overlap>1);
+  const sliced=bar.filter(x=>x.overlap>1&&x.scoreBottom>x.barBottom);   /* 31 December 2026: sliced is part of the score showing under the bar; what is left of a cut score covered whole is right (test/score-phone.js) */
   ok(bar.length>0,`${f}: the mini scoreboard never came on, so that group did not run`);
   ok(sliced.length===0,`${f}: the mini bar is drawn over the scoreboard it copies at ${sliced.length} of ${bar.length} scroll positions (worst ${sliced.length?Math.max(...sliced.map(x=>x.overlap)):0}px)`);
   /* 2: the celebration banner against the field */

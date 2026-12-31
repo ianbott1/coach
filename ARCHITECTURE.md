@@ -9774,6 +9774,11 @@ A setting, off by default: "Call every play" on offense, defense or both, on the
 - Not built: your own timeouts, spikes and kneels outside the late calls (the staff does them), safeties inside a called drive, and grades (one ungraded line after the game says what you called; the late calls are graded as before).
 - New: `test/fb-every.js` (every answer taken, the play called is the play recorded and drawn, the same answers make the same game).
 
+## The score on a phone (31 December 2026)
+- Reported from a newcomer's first match: in both footballs the score was cut off for the whole match. Real, and wider: with the page scrolled to the picture, hockey, baseball and basketball showed no score at all in the 2D highlights, because the strip refused to show with the picture closer than 40px to the top and `hlFit` stops the page with it at 36.
+- `miniBarShow` (99_app.js) now uses the strip's own height, and shows it where all that is left of a cut score is behind it. `hlFit` (97_highlights.js) follows the picture when the rows above it grow or shrink after its one scroll, unless the player has scrolled. Display only: no engine change and nothing a golden draws.
+- `test/score-phone.js` fails on the pages before (hockey 55 of 60 looks with no score, pro football 43 cut off) and passes now. The strip covers part of the 2D and 3D switch while the page rests at the picture; it is a small scroll up.
+
 ### Play him hurt? (31 December 2026, a cloud thread, branch `claude/project-thread-k5j1sc`; engine 60.993, not released)
 `src/core/59_playhurt.js`, all seven sports. In a big game a side's best man may go down. Only against a person who is watching: a simmed game, The Moment and two people on one device never meet it.
 - **When**: the postseason, a named rivalry, two of the best against each other, a cup tie from the last eight, and the run in when both are still in it (`phBig` gives the odds; `run` in `PH` is by how many such games a sport plays). Two cards a season at most, four nights with theirs. It is your man or theirs, evenly. Measured, whole seasons: none to two cards, most for a club that goes deep.
