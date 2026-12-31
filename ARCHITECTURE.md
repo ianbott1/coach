@@ -9774,6 +9774,11 @@ A setting, off by default: "Call every play" on offense, defense or both, on the
 - Not built: your own timeouts, spikes and kneels outside the late calls (the staff does them), safeties inside a called drive, and grades (one ungraded line after the game says what you called; the late calls are graded as before).
 - New: `test/fb-every.js` (every answer taken, the play called is the play recorded and drawn, the same answers make the same game).
 
+## The score on a phone (31 December 2026)
+- Reported from a newcomer's first match: in both footballs the score was cut off for the whole match. Real, and wider: with the page scrolled to the picture, hockey, baseball and basketball showed no score at all in the 2D highlights, because the strip refused to show with the picture closer than 40px to the top and `hlFit` stops the page with it at 36.
+- `miniBarShow` (99_app.js) now uses the strip's own height, and shows it where all that is left of a cut score is behind it. `hlFit` (97_highlights.js) follows the picture when the rows above it grow or shrink after its one scroll, unless the player has scrolled. Display only: no engine change and nothing a golden draws.
+- `test/score-phone.js` fails on the pages before (hockey 55 of 60 looks with no score, pro football 43 cut off) and passes now. The strip covers part of the 2D and 3D switch while the page rests at the picture; it is a small scroll up.
+
 ### Play him hurt? (31 December 2026, a cloud thread, branch `claude/project-thread-k5j1sc`; engine 60.993, not released)
 `src/core/59_playhurt.js`, all seven sports. In a big game a side's best man may go down. Only against a person who is watching: a simmed game, The Moment and two people on one device never meet it.
 - **When**: the postseason, a named rivalry, two of the best against each other, a cup tie from the last eight, and the run in when both are still in it (`phBig` gives the odds; `run` in `PH` is by how many such games a sport plays). Two cards a season at most, four nights with theirs. It is your man or theirs, evenly. Measured, whole seasons: none to two cards, most for a club that goes deep.
@@ -9782,6 +9787,8 @@ A setting, off by default: "Call every play" on offense, defense or both, on the
 - **Names and pictures**: a stretch he missed carries `d.phx=[club, place]` (events `px`); `Talent.active` and football's `hurt0` answer by it, so nobody off has a play, a line in the record or a place in the picture.
 - The Moment's rows are restamped, not remade (`moment.js` MATCH). At 60.99 the short fingerprints equal the build before.
 - New: `test/play-hurt.js` (the engine, 200 games a sport; fails on the build before) and `test/play-hurt-live.js` (the real screens at phone size, to the injury list, a save and a reload).
+- Checked merged with the ballparks and every play called (`S.snapPref="both"` too): `play-hurt`, `play-hurt-live`, `fb-every`, `call-phone`, `turn`, `moment`, and `carry-on` from the live pages of 60.98 in all seven. Failing alike on the build before (068e8a3f): `hurt` (13), `live-stats`, `live-now`, `bb-gameday`, `bb-reads`, `march` (one count), `cfb-kicker-bands`, and `hk-` and `sc-` tests that load an engine alone. Not finished in the cloud: `boxscores`, `statsum` (out of time on both builds, no failure up to then), `fb-live-names`, `hk-ot`.
+
 
 ## Play now: the opening (31 December 2026, no engine change)
 A new coach's first screen offers **Play now** (`src/core/98_opening.js`): the last minutes of a close home game, the head coach has just walked out, every call that is left is theirs. It is game one of a real career on that career's own dice: the assistant calls it up to there as he would anyway (`S.callAuto`), so the engine knows nothing of it, no engine number moves, and the result counts. "Coach it from the start instead" and "Or start a season at ..." keep the old ways in.
@@ -9790,5 +9797,6 @@ A new coach's first screen offers **Play now** (`src/core/98_opening.js`): the l
 - Calls and reads from before you took over are not on your record. Highlights are Full in basketball and every play elsewhere for that game only.
 - The counter: `career` when the card comes up, `play` on Take over, `g1` at the end. Hockey counted `play` at the start of every career, because the days off before its first game were played through (`tallyWeek`); fixed, so hockey's "played" before this release is too high.
 - Measured on 60.99: `test/opening.js` MATCH in all seven, including a page closed after the first call and opened again to the same score. Fast fingerprints against the build before (068e8a3f): all seven IDENTICAL, every field. In a browser on a phone size: a first call within a second of Take over, and one to two minutes from there to the end.
+
 
 
