@@ -493,7 +493,20 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
   const catcherOf=side=>bsV5()&&ctx&&ctx.catcher&&ctx.catcher[side]?ctx.catcher[side]:who(side,0);   // (engine 5: the order isn't by position)
   // engine 5: each hitter against his lineup's average (the day's nine), by rating
   const luMean={}; ["home","away"].forEach(sd=>{ const R=LU(sd).map(n=>rateOf(sd,n)).filter(x=>x!=null); luMean[sd]=R.length?R.reduce((a,b)=>a+b,0)/R.length:null });
-  const hitEdge=(bat,nm)=>{ const r=rateOf(bat,nm), m=luMean[bat]; if(r==null||m==null)return 0;
+  /* 60.993: a star hurt in a big game (core 59_playhurt.js): a hitter, between innings. Once he is out he is out */
+  const PX=st.ph=bsV5()&&ctx&&ctx.bench26&&typeof phDeal==="function"?phDeal(ctx,humans):null, pxE=[], pxSlot=()=>{ for(let i=0;i<9;i++)if(who(PX.side,i)===PX.n)return i; return -1 };
+  const pxIn=()=>bench26(PX.side).filter(n=>rateOf(PX.side,n)!=null).sort((a,b)=>rateOf(PX.side,b)-rateOf(PX.side,a))[0]||null;
+  const pxOff=()=>{ const i=pxSlot(), z=pxIn(); if(i<0||!z)return; sub[PX.side][i]=z; PX.bk=z; if(onFirst[PX.side]===PX.n)onFirst[PX.side]=null };
+  const pxLame=(sd,nm)=>!!PX&&PX.st==="on"&&PX.side===sd&&PX.n===nm;
+  const pxSeg=d=>{ if(!PX||!d)return d; const s=d.seg; d.ev=d.ev||[];
+    if(!PX.st){ if(s+1===PX.at&&pxSlot()>=0&&pxIn()&&Math.abs(st.h-st.a)<=PH.baseball.reach){ PX.bk=pxIn(); d.ev.push(Object.assign({inn:s+1},phDown(PX,st.drives.length))) } else if(s+1>=PX.at)PX.at=-1 }
+    else if(PX.st==="on"){ if(pxSlot()<0)PX.st="ok"; else if(s+1<SEGS&&pxIn()&&phAgain(PX,PX.left)){ d.ev.push(Object.assign({inn:s+1},phBreak(PX,st.drives.length))); pxOff() } }
+    return d };
+  const pxDue=s=>{ if(!PX||PX.st!=="ask"||PX.asked)return false; const sd=PX.side; PX.left=SEGS-s;
+    if(!humans[sd]){ PX.st=phRule(PX,lead(sd),2); if(PX.st==="off")pxOff(); pxE.push(Object.assign({inn:s+1},phEv(PX,PX.st==="on"?"stay":"off",{stay:1}))); return false }
+    PX.asked=1; queueCall(sd,phCard(PX,{at:`He pulled up at the end of the inning. ${PX.bk} is ready to go in for him.`})); return st.queue.length>0 };
+  const hitEdge=(bat,nm)=>{ const e=hitEdge0(bat,nm); if(!pxLame(bat,nm))return e; const z=PX.bk&&rateOf(bat,PX.bk), l=phLose(PX)*Math.max(6,(rateOf(bat,nm)||0)-(z||0))*BS5.hit; return typeof e==="object"?{pow:e.pow-l,con:e.con-l,eye:e.eye-l}:e-l };
+  const hitEdge0=(bat,nm)=>{ const r=rateOf(bat,nm), m=luMean[bat]; if(r==null||m==null)return 0;
     const a=atOf(bat,nm); if(a&&a.pow!=null)return {pow:(a.pow-m)*BS5.hit, con:(a.con-m)*BS5.hit, eye:(a.eye-m)*BS5.hit};   // engine 10
     return (r-m)*BS5.hit };
   // engine 10: the nine's fielding, each man's against his own rating (the DH fields nothing)
@@ -715,6 +728,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
   st.log=[];
   const apply=(side,dp,v)=>{
     const X=st.S[side];
+    if(dp.k==="hurt"){ const R=phTake(PX,dp,v,lead(side),2); if(R.to!=="on")pxOff(); pxE.push(Object.assign({inn:st.seg+1},phEv(PX,R.to==="on"?"stay":"off",{stay:1}))); if(R.log)st.log.push(Object.assign({side},R.log)); else st.autoDid=R.did; return }
     if(dp.k==="turn"){ const R=tnTake(st.tn[side],dp,v); X.app=R.to; if(R.log)st.log.push(Object.assign({side},R.log)); else st.autoDid=R.did; return }
     if(dp.k==="prep"){ if(ANSWERS[v]){ const t=st.S[other(side)].app; X.ans=v; X.prepd=true;
       st.log.push({side:side,h:dp.h,k:"prep",pick:v,truth:t,right:ANSWERS[v].beats===t,split:(()=>{const a=Object.values(dp.report).sort((x,y)=>y-x);return a[0]===a[1]?a.filter(x=>x>0).join("-"):false})()}); { const L=st.log[st.log.length-1]; if(L.split)L.unclear=true } { const L=st.log[st.log.length-1], ks=Object.keys(dp.report).sort((a,b)=>dp.report[b]-dp.report[a]); if(!L.split&&ANSWERS[v]&&ANSWERS[v].beats===ks[0]){ L.followed=true; L.fav=ks[0] } }   /* round 71: set up for what the report said most */ }   // round 71: a split report isn't graded, so it isn't counted right either (Muse: a 2-2-2 read counted as right)
@@ -799,7 +813,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
       cpuCloser(fs) }
     // the computer's steal: a chance like any other, taken only when the runner should make it (round 58)
     // (yours too, wherever you weren't asked: your assistant plays the computer's rule)
-    if((!humans[bat]||!st.asked["steal"+inn()+bat])&&H.b[0]&&!H.b[1]&&H.outs<2&&(bsV6()?rng.r()<bsTryRate(onFirst[bat],atOf(bat,onFirst[bat]))*bsTacG(bat)&&bsStealP(onFirst[bat],catcherOf(fs),atOf(bat,onFirst[bat]),atOf(fs,catcherOf(fs)),false)>=BS6.send:rng.r()<bsTacG(bat)*BS.stealTry&&bsStealP(onFirst[bat],catcherOf(fs))>=BS_SEND))steal(bat);
+    if((!humans[bat]||!st.asked["steal"+inn()+bat])&&H.b[0]&&!H.b[1]&&H.outs<2&&!pxLame(bat,onFirst[bat])&&(bsV6()?rng.r()<bsTryRate(onFirst[bat],atOf(bat,onFirst[bat]))*bsTacG(bat)&&bsStealP(onFirst[bat],catcherOf(fs),atOf(bat,onFirst[bat]),atOf(fs,catcherOf(fs)),false)>=BS6.send:rng.r()<bsTacG(bat)*BS.stealTry&&bsStealP(onFirst[bat],catcherOf(fs))>=BS_SEND))steal(bat);
     cpuPinch(bat);
   }
   // and its pinch hitter, in the spots you're asked about (round 58: it never pinch-hit, while your assistant did)
@@ -823,13 +837,14 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
       if(st.queue.length)return st.next() }
     if(st.seg===3&&!st.r1&&!H){ st.r1=true; ["home","away"].forEach(sd=>{ if(!humans[sd]){ readIt(sd,0.45); return } const O=st.S[other(sd)]; O.tell.n=1; queueCall(sd,readCall(O.tell,st.S[sd].ans)) });
       if(st.queue.length)return st.next() }
+    if(!H&&!D&&pxDue(st.seg))return st.next();
     if(st.seg===5&&!st.tnq&&!H&&!D){ st.tnq=true; if(typeof tnOn==="function"&&tnOn(ctx,humans))["home","away"].forEach(sd=>{ if(!humans[sd])return; const fs=other(sd), X=st.S[sd], O=st.S[fs], T=X.tell, ans=APPROACH[X.app].counter, P=atOf(fs,O.sp.n)||{}, pr=rOf(fs,O.sp.n)||0, d=k=>P[k]!=null?P[k]-pr:0;
         const lu=(ctx.lineup&&ctx.lineup[sd]||[]), av=k=>{ let t=0, n=0; lu.forEach(nm=>{ const a=atOf(sd,nm), r=rOf(sd,nm); if(a&&a[k]!=null&&r!=null){ t+=a[k]-r; n++ } }); return n?t/n:0 };
         const C=tnDeal({seed:ctx.seed,side:sd,cur:X.app,known:O.ans===ans,L:lead(sd),raw:{pull:av("pow")*2-d("stf")*0.4,patient:av("eye")*2-d("ctl")*0.4,contact:av("con")*2-d("stf")*0.4}}); if(!C)return; (st.tn=st.tn||{})[sd]=C; O.ans=ans; O.prepd=false;
         queueCall(sd,tnCard(C,"They've changed how they pitch you",X.app==="pull"?`You've pulled ${T.pull} of the ${T.bip} balls you've put in play.`:X.app==="patient"?`You've made them throw ${T.pa?(T.pit/T.pa).toFixed(1):0} pitches to a hitter.`:`You've put ${T.bip} balls in play, and struck out ${T.k} time${T.k===1?"":"s"}.`)) });
       if(st.queue.length)return st.next() }
     // the inning
-    if(!D){ D={seg:st.seg,h:0,a:0,sh:st.h,sa:st.a,ev:[]}; if(st.plog)D.pl=[]; st.k26=0; startHalf("away") }
+    if(!D){ D={seg:st.seg,h:0,a:0,sh:st.h,sa:st.a,ev:[]}; if(st.plog)D.pl=[]; st.k26=0; startHalf("away"); if(pxE.length)H.ev.push(...pxE.splice(0)) }
     let guard=0;
     while(guard++<200){
       if(!st.hold){ if(callsDue())return st.next();
@@ -847,7 +862,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     }
     D.sh=st.h; D.sa=st.a; D.ev=H.ev; D.hits=[st.lines.h.h,st.lines.a.h]; if(bsErrV()){ const E9=st.errs||{home:0,away:0}; D.hits.push(E9.home,E9.away) } /* and each side's errors */
     const walked=H.bat==="home"&&H.outs<3&&walkoff(), lo=st.lastOut; st.lastOut=null;
-    st.drives.push(D); const out=D; D=null; H=null; st.seg++;
+    pxSeg(D); st.drives.push(D); const out=D; D=null; H=null; st.seg++;
     if(st.seg>=SEGS&&st.h!==st.a){ st.done=true; if(lo&&!walked)out.last=lo }   // the out that ended it (round 70: the highlights' last moment)
     else if(st.seg>=SEGS){ st.ot=st.seg-SEGS+1 }
     if(st.seg>=30){ st.done=true }   // never, in practice

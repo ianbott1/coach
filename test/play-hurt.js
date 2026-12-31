@@ -4,14 +4,16 @@
    weeks after and is so after a reload, and that every word can be read. */
 const path=require('path'), {load}=require('./harness.js'), D=process.env.DIST?path.resolve(process.env.DIST):path.join(__dirname,'../dist'), G=+(process.argv[3]||200);
 const PG=['basketball-coach-pro','basketball-coach','soccer-coach','baseball-coach-pro','hockey-coach-pro','football-coach-pro','football-coach'], L=(process.argv[2]||'all')==='all'?PG:[process.argv[2].replace(/\.html$/,'')]; let bad=0;
+const NAMED={ basketball:(d,sd,X)=>(d.nm||[]).some(t=>String(t).split(' ').some(k=>k[0]===sd[0]&&/^.[a-z]+\d+$/.test(k)&&+k.replace(/^.[a-z]+/,'')===X.i)), soccer:(d,sd,X)=>(d.ev||[]).some(e=>e.side===sd&&(e.nm===X.n||e.as===X.n)&&e.k!=='hurt')||(d.ch||[]).some(q=>q.a.some(z=>z[1]===X.i&&z[3]===X.n)),
+  baseball:(d,sd,X)=>(d.ev||[]).some(e=>e.k!=='hurt'&&e.side===sd&&(e.nm===X.n||e.k==='ph'&&e.was===X.n))||(d.pl||[]).some(q=>q.nm===X.n), hockey:()=>false, football:()=>false };
 for(const p of L){ const n={}, c=(k,ok,m)=>{ const x=n[k]=n[k]||[0,0]; x[0]++; if(!ok){ x[1]++; if(x[1]<3)console.log('  FAIL',p,k,m||'') } };
-  const A=load({file:path.join(D,p+'.html'),expose:['newDynasty','SEA','S','RNG','makeLiveGame','gameCtx','NAMES','PH','PH_S','phStar','phOut','phSay','phTop','phDesc','phAfter','phSeason','phPick','tnRead','staffTake','readText','readPickLabel','impactDefault','SPORT','ENGINE_V','LEAGUE']});
-  if(!A.PH||typeof A.phPick!=='function'){ console.log(p,'FAIL: nobody is ever asked about a hurt star'); bad++; continue }
-  A.newDynasty(A.NAMES[0],5,'T'); const N=A.NAMES, stay=!!A.PH[A.SPORT.id].stay; let games=0, came=0, asked=0, mine=0, broke={on:0,late:0,off:0}, picks={on:0,late:0,off:0}, w0=0, w1=0;
+  const A=load({file:path.join(D,p+'.html'),expose:['newDynasty','SEA','S','RNG','makeLiveGame','gameCtx','NAMES','PH','PH_S','phStar','phOut','phSay','phTop','phDesc','phAfter','phSeason','phMan','tnRead','staffTake','readText','readPickLabel','impactDefault','SPORT','ENGINE_V','LEAGUE']});
+  if(!A.PH||typeof A.phMan!=='function'){ console.log(p,'FAIL: nobody is ever asked about a hurt star'); bad++; continue }
+  A.newDynasty(A.NAMES[0],5,'T'); const N=A.NAMES, stay=!!A.PH[A.SPORT.id].stay; let games=0, came=0, asked=0, mine=0, broke={on:0,late:0,off:0}, picks={on:0,late:0,off:0}, w0=0, w1=0, named=0;
   const clean=(k,t)=>c(k,typeof t==='string'&&t.length>3&&!/undefined|NaN|null|\[object/.test(t),t);
-  const play=(i,o)=>{ const h=N[(i*7)%N.length], a=N[(i*13+1)%N.length], x=A.gameCtx(h,a,A.SEA.year,i%10,A.SEA); if(!o.small)x.star={home:A.phStar(h),away:A.phStar(a)}; if(o.mom)x.mom=1; x.starP=1;
-    const hu=o.sim?{home:false,away:false}:o.two?{home:true,away:true}:{home:i%2===0,away:i%2===1}, e=A.makeLiveGame(new A.RNG(77+i*37),1500,1500,'balanced','balanced',hu,null,x); let z,g=0; const as=[], ev=[];
-    while(!(z=e.next()).done&&g++<3000){ if(z.drive){ (z.drive.ev||[]).filter(q=>q.k==='ph').forEach(q=>ev.push(Object.assign({at:e.drives.length},q))); if(o.drive)o.drive(z.drive,e,h,a); continue } if(!z.ask)continue; const v=o.ans?o.ans[as.length]:o.pick(z.ask,e,z,h,a); as.push(v); e.reply(v) } return {z,e,as,ev,h,a,sc:z.h+'-'+z.a+JSON.stringify(e.ph&&[e.ph.st,e.ph.k])} };
+  const play=(i,o)=>{ const h=N[(i*7)%N.length], a=N[(i*13+1)%N.length], x=A.gameCtx(h,a,A.SEA.year,i%10,A.SEA); if(!o.small)x.star={home:A.phStar(h,x,'home'),away:A.phStar(a,x,'away')}; if(o.mom)x.mom=1; x.starP=1;
+    const hu=o.sim?{home:false,away:false}:o.two?{home:true,away:true}:{home:i%2===0,away:i%2===1}, e=A.makeLiveGame(new A.RNG(77+i*37),1500,1500,'balanced','balanced',hu,null,x); e.plog=true; let z,g=0; const as=[], ev=[];
+    while(!(z=e.next()).done&&g++<3000){ if(z.drive){ (z.drive.ev||[]).filter(q=>q.k==='hurt').forEach(q=>ev.push(Object.assign({at:e.drives.length},q))); if(o.drive)o.drive(z.drive,e,h,a); continue } if(!z.ask)continue; const v=o.ans?o.ans[as.length]:o.pick(z.ask,e,z,h,a); as.push(v); e.reply(v) } return {z,e,as,ev,h,a,sc:z.h+'-'+z.a+JSON.stringify(e.ph&&[e.ph.st,e.ph.k])} };
   const eng=e=>e.ph&&e.ph.st?e.ph:null;
   for(let i=0;i<G;i++){ if(N[(i*7)%N.length]===N[(i*13+1)%N.length])continue; games++; let Q=null, at=0, miss=0, pick=null;
     const R=play(i,{pick:(q,e,z)=>{ if(q.k!=='hurt')return A.impactDefault(q); Q=q; at=e.drives.length; c('your own man',e.ph.side===z.side); const os=q.opts.slice(0,-1).map(o=>o[0]); pick=os[i%os.length];
@@ -26,8 +28,8 @@ for(const p of L){ const n={}, c=(k,ok,m)=>{ const x=n[k]=n[k]||[0,0]; x[0]++; i
     if(i%4===0)c('same answers, same game',play(i,{ans:R.as}).sc===R.sc);
     if(i%4===0)for(const o of [{sim:1},{mom:1},{two:1},{small:1}]){ const r=play(i,Object.assign({pick:q=>A.impactDefault(q)},o)); c('never in a simmed or small game, The Moment or with two people',!eng(r.e)&&!r.ev.length,JSON.stringify(o)) }
     if(i%4===1&&Q){ const r=play(i,{pick:q=>A.impactDefault(q)}); c('left to him, not on the card',!r.e.log.some(e=>e.k==='hurt')) }
-    if(typeof PHX!=='undefined'&&PHX[A.SPORT.id])PHX[A.SPORT.id](A,R,c,X) }
+    /* nobody who is off has a line of his own */ { let off=false; const sd=X.side, seen=stay?/^(off|broke)$/:/^(down|wait|off|broke)$/; R.e.drives.forEach(d=>{ const E=(d.ev||[]).filter(e=>e.k==='hurt'), E1=E.filter(e=>e.w==='stay'||e.w==='off'||e.w==='back'||e.w==='wait'); if(E1.length)off=!/^(stay|back)$/.test(E1[E1.length-1].w); if(!off&&NAMED[A.SPORT.id](d,sd,X))named++; if(off)c('off means off',!NAMED[A.SPORT.id](d,sd,X),JSON.stringify(d.ev).slice(0,300)); E.forEach(e=>{ if(e.w==='down'&&!stay||e.w==='broke')off=true }) }) } }
   const b0=bad, need=(k,ok)=>{ if(!ok){ bad++; console.log('  FAIL',p,k) } }; for(const k in n)if(n[k][1])bad++;
-  need('it comes when the game is in reach: '+came+' of '+games,came/games>0.35); need('as often theirs as yours: '+mine+' of '+came,Math.abs(mine/came-0.5)<0.15); need('asked '+asked,asked>=10); need('each answer given '+JSON.stringify(picks),picks.on&&picks.off&&(stay||A.SPORT.id==='football'||picks.late));
+  need('it comes when the game is in reach: '+came+' of '+games,came/games>0.35); need('as often theirs as yours: '+mine+' of '+came,Math.abs(mine/came-0.5)<0.15); need('he is named while he plays: '+named,named>came); need('asked '+asked,asked>=10); need('each answer given '+JSON.stringify(picks),picks.on&&picks.off&&(stay||A.SPORT.id==='football'||picks.late));
   console.log(p.padEnd(22),games,'games, dealt in every one | he went down',came,'yours',mine,'asked',asked,JSON.stringify(picks),'| went again',JSON.stringify(broke),'steps out',w1?(w0/w1).toFixed(1):0,'| '+Object.keys(n).map(k=>k+' '+(n[k][0]-n[k][1])+'/'+n[k][0]).join(', '),bad===b0?'':'<--') }
 console.log(bad?'MISMATCH':'MATCH'); process.exit(bad?1:0);

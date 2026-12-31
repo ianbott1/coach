@@ -11,7 +11,7 @@ const PH={ basketball:{p:0.45,at:[2,4,5],gap:1,late:6,reach:12},
   hockey:{p:0.45,at:[2,3,6],gap:1,reach:2}, football:{p:0.45,at:[1,2,3],gap:1,reach:17} };
 /* how bad it is, 0 to 2: how often, the part of his worth over the next man that he loses, how likely it goes again over what is left */
 const PH_S={mix:[0.35,0.75],lose:[0.2,0.45,0.75],again:[0.08,0.2,0.4]};
-const PH_WK=[2,2,3,3,4,4,5,6];
+const PH_WK=[1,2,2,2,3,3,4,5];
 function phLive(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=PH_V }
 function phDice(seed,tag){ return mulberry32(strHash("hurt|"+(seed||0)+"|"+tag)>>>0) }
 /* what tonight holds, or null. n: how many stretches he could still play after coming back is worked out by the sport */
@@ -24,7 +24,7 @@ const phOut=X=>!!X&&(X.st==="down"||X.st==="off"||X.st==="wait"||X.st==="broke")
 const phLose=X=>X&&X.st==="on"?PH_S.lose[X.sev]:0;
 /* one more stretch on it (n: how many there would be in all): does it go again? */
 function phAgain(X,n){ if(!X||X.st!=="on")return false; const p=1-Math.pow(1-PH_S.again[X.sev],1/Math.max(1,n||4)); return X.u[X.k++%24]<p }
-function phEv(X,w,x){ return Object.assign({side:X.side,k:"ph",w,n:X.n,b:X.b,bk:X.bk||null,u:X.h%100},x||{}) }
+function phEv(X,w,x){ return Object.assign({side:X.side,k:"hurt",w,n:X.n,b:X.b,bk:X.bk||null,u:X.h%100},x||{}) }
 /* down he goes; dn: how many stretches there have been, for the picture */
 function phDown(X,dn){ X.st=X.stay?"ask":"down"; X.see.push({n:dn,st:X.stay?"quest":"doubt"}); return phEv(X,"down",X.stay?{stay:1}:null) }
 function phBreak(X,dn){ X.st="broke"; X.see.push({n:dn,st:"out"}); return phEv(X,"broke") }
@@ -44,11 +44,11 @@ function phAfter(E){ const X=E&&E.ph; if(!X||X.st!=="broke")return null; return 
 function phSeason(sea){ const L=sea.phHurt; if(!L)return; sea.phHurt=null; const T=sea.talent; if(!T||!T.roster)return; L.forEach(z=>{ const R=T.roster[z.t], p=R&&R[z.i], I=T.inj[z.t]; if(!p||p.n!==z.n||!I)return; const had=I.find(e=>e.idx===z.i); if(had){ had.w=Math.max(had.w,z.w); return }
   I.push(Object.assign({m:Math.max(-injTune25().cap,injuryCost(R,z.i,I)),w:z.w,k:p.p,idx:z.i,who:p.n,rating:p.r},sea.step>=LEAGUE.weeks?{ps:sea.step-1}:null)); T.log[z.t].push({wk:sea.step,kind:"injury",what:p.p,who:p.n,mag:Math.round(injuryCost(R,z.i,I)),weeks:z.w}) }) }
 /* ---- the match itself: whose man, and is it a big one ---- */
-function phStar(t){ const R=SEA.roster&&SEA.roster[t]; if(!R)return null; const h=new Set((SEA.talent?SEA.talent.active(t):[]).map(e=>e.idx)); return typeof phPick==="function"?phPick(t,R,h):null }
+function phStar(t,ctx,sd){ const R=SEA.roster&&SEA.roster[t]; if(!R)return null; const h=new Set((SEA.talent?SEA.talent.active(t):[]).map(e=>e.idx)); return typeof phMan==="function"?phMan(t,R,h,ctx,sd):null }
 /* the biggest games only: the postseason, a rivalry with a name, two of the best against each other, a cup tie from the last eight. Two such nights a season at most */
 function phBig(g,step){ if(SEA.phase!=="week")return true; const o=opponentOf(g); if(typeof rivalryName==="function"&&rivalryName(S.myTeam,o))return true; if(typeof rivTop==="function"){ try{ if(rivTop(o))return true }catch(e){} }
   let M=null; try{ M=SEA.rankMap() }catch(e){} const top=Math.max(4,Math.round(NAMES.length*0.13)); return !!M&&(M[S.myTeam]||999)<=top&&(M[o]||999)<=top&&step>=LEAGUE.weeks*0.2 }
-function phSet(ctx,g,step,key){ if(!ctx||ctx.mom||!phLive()||!PH[SPORT.id])return; const Q=S.phn&&S.phn.y===SEA.year?S.phn.k:[]; if(Q.length>=2&&Q.indexOf(key)<0||!phBig(g,step))return; const h=phStar(g.home), a=phStar(g.away); if(h&&a)ctx.star={home:h,away:a} }
+function phSet(ctx,g,step,key){ if(!ctx||ctx.mom||!phLive()||!PH[SPORT.id])return; const Q=S.phn&&S.phn.y===SEA.year?S.phn.k:[]; if(Q.length>=2&&Q.indexOf(key)<0||!phBig(g,step))return; const h=phStar(g.home,ctx,"home"), a=phStar(g.away,ctx,"away"); if(h&&a)ctx.star={home:h,away:a} }
 function phKeep(L){ const X=L&&L.eng&&L.eng.ph; if(!X||!X.st||!X.asked)return; const Q=S.phn&&S.phn.y===SEA.year?S.phn:(S.phn={y:SEA.year,k:[]}); if(Q.k.indexOf(L.ckey)<0)Q.k.push(L.ckey) }
 /* ---- on the screen ---- */
 function phSay(e){ const p=((typeof IJ_W!=="undefined"&&IJ_W[e.b])||"Knee").toLowerCase(), n=e.n, night=SPORT.id==="hockey"||SPORT.id==="basketball"?"night":"day";

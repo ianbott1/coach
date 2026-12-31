@@ -38,6 +38,7 @@ function bsEventText(g,e){
   if(e.k==="bk")return {team:tm,tag:e.n?"RUN":"",text:e.n?`${e.r1} scores on a balk by ${who}`:`move up on a balk by ${who}`};
   if(e.k==="d3")return {team:tm,tag:e.n?"RUN":"",text:e.n?`strike three gets away: ${who} reaches first and ${e.r1||"a run"} scores`:`${who} strikes out but reaches first: the ball got away`};
   if(e.k==="sh")return {team:tm,tag:"",text:`${who} lays down a sacrifice bunt`};
+  if(e.k==="hurt")return {team:tm,tag:"INJURY",text:phSay(e)};
   if(e.k==="ph")return {team:tm,tag:"",text:e.nm?`${e.nm} pinch-hits${e.was?" for "+e.was:""}`:`send up a pinch hitter`};
   // engine 26: the pitching change and the intentional walk
   if(e.k==="pc"&&e.role==="pos")return {team:tm,tag:"",text:`${e.nm} comes off the bench to pitch. He is not a pitcher: the game is gone, and the bullpen gets a rest`};
@@ -361,3 +362,5 @@ function bsPenCardHTML(my){ if(typeof bsV26!=="function"||!bsV26())return ""; co
     return `<div class="prow2" style="align-items:center"><div class="pmain"><div class="pname"><span style="color:var(--muted);font-size:12px;display:inline-block;min-width:78px">${esc(BS26_ROLE[role]||"relief")}</span>${plSafe(my,n)} <span style="color:var(--muted)">${l?"LHP":"RHP"}</span></div>
       <div class="psub">${esc(rest)} &middot; ${esc(line)}${OWN[n]?` &middot; age ${OWN[n].age} &middot; ${money2(OWN[n].k.sal)} a year, ${OWN[n].k.yrs} year${OWN[n].k.yrs===1?"":"s"} left${OWN[n].car&&OWN[n].car.g?` &middot; career ${OWN[n].car.g} G, ${(OWN[n].car.er*27/Math.max(1,OWN[n].car.outs)).toFixed(2)} ERA`:""}`:""}</div></div><span class="prate">${r}</span></div>` }).join("");
   return `<div class="grouphead">Bullpen today</div><div class="card" style="padding:6px 12px">${rows}</div>` }
+/* the man a big game may lose (core 59_playhurt): the best bat in the day's nine, the catcher aside */
+function phMan(t,R,h,ctx,sd){ const L=ctx&&ctx.lineup&&ctx.lineup[sd]||[], c=ctx&&ctx.catcher&&ctx.catcher[sd]; let b=-1; L.forEach(n=>{ if(n===c)return; const i=R.findIndex(p=>p&&p.n===n); if(i>=0&&!h.has(i)&&(b<0||R[i].r>R[b].r))b=i }); return b<0?null:{i:b,n:R[b].n,bk:null} }

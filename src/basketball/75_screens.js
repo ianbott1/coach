@@ -30,7 +30,7 @@ function bbStar(team){ const R=SEA.roster&&SEA.roster[team]; if(!R)return "his s
   const hurt=new Set(SEA.talent?SEA.talent.active(team).map(x=>x.idx):[]);
   let best=-1; for(let i=0;i<5;i++)if(R[i]&&!hurt.has(i)&&(best<0||R[i].r>R[best].r))best=i; return best>=0?R[best].n:"his star" }
 /* the man a big game may lose (core 59_playhurt): the one the engine's star is */
-function phPick(t,R,h){ let b=-1; for(let i=0;i<5;i++)if(R[i]&&!h.has(i)&&(b<0||R[i].r>R[b].r))b=i; if(b<0)return null; const k=R[BK(b)]; return {i:b,n:R[b].n,bk:k&&!h.has(BK(b))?k.n:null} }
+function phMan(t,R,h){ let b=-1; for(let i=0;i<5;i++)if(R[i]&&!h.has(i)&&(b<0||R[i].r>R[b].r))b=i; if(b<0)return null; const k=R[BK(b)]; return {i:b,n:R[b].n,bk:k&&!h.has(BK(b))?k.n:null} }
 // a surname shared on the ice or pitch gets its initial ("Sissoko scored on Sissoko": Instinct)
 const surname=n=>{ if(!n)return ""; const L=n.split(" ").slice(-1)[0]; try{ const g=typeof live!=="undefined"&&live&&live.g; if(g&&typeof surnameIn==="function")return surnameIn(n,g) }catch(e){} return L };
 const ordw=n=>["","first","second","third","fourth","fifth","sixth"][n]||n+"th";
@@ -49,7 +49,7 @@ function bbEventText(g,e,d){
   if(e.k==="foul"){ const n=bbStar(tm); return {team:tm,tag:e.f>=BB.foulOut-2?"FOULS":"",text:`${n} picks up his ${ordw(e.f)} foul`} }
   if(e.k==="sit"){ return {team:tm,tag:"BENCH",text:e.again?`${bbStar(tm)} stays on the bench to start the half, still on ${e.f} fouls`:`${bbStar(tm)} heads to the bench with ${e.f} fouls`} }   // review round: the second sit on the same fouls read as a repeat
   if(e.k==="out"){ return {team:tm,tag:"FOULED OUT",text:`${bbStar(tm)} has fouled out`} }
-  if(e.k==="ph")return {team:tm,tag:"INJURY",text:phSay(e)};
+  if(e.k==="hurt")return {team:tm,tag:"INJURY",text:phSay(e)};
   if(e.k==="to")return {team:tm,tag:"TIMEOUT",text:`${e.mine||e.late?"Timeout":"Timeout to stop the run"}${e.left!=null?` (${e.left} left)`:""}`};
   if(e.k==="rot")return {team:tm,tag:"BENCH",text:e.rot==="tight"?"Tighten the rotation: the starters play heavy minutes":e.rot==="deep"?"Go deep into the bench: fresh legs, more minutes for the second unit":"Back to the usual rotation"};
   if(e.k==="cue")return {team:tm,tag:"",text:fillTok(pickOf(BB_CUE[e.cue],u),"t",tm),cue:true};

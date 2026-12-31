@@ -108,6 +108,8 @@ function scFinish(s,u,used){ const L=ENGINE_V>=60.95&&FINISH95[s.unit]||FINISH[s
   const k=s.unit+"|"+s.n, S=used[k]=used[k]||new Set(); if(S.size>=L.length)S.clear();
   const n=L.length, i0=((u>>2)%n+n)%n; for(let j=0;j<n;j++){ const i=(i0+j)%n; if(!S.has(i)){ S.add(i); return L[i] } } return L[i0] }
 /* the words for one event as the match has them so far: every earlier goal counted, so a row and its clip agree */
+/* the man a big game may lose (core 59_playhurt): the best of those who start, the goalkeeper aside */
+function phMan(t,R,h,ctx,sd){ const Q=ctx&&ctx.xi&&ctx.xi[sd]; if(!Q||Q.v!==30&&ctx.xi.v!==30)return null; let b=-1; Q.u.forEach((q,u)=>{ if(u&&Array.isArray(q.on))q.on.forEach(j=>{ if(R[j]&&!h.has(j)&&(b<0||R[j].r>R[b].r))b=j }) }); return b<0?null:{i:b,n:R[b].n,bk:null} }
 function scEventTextIn(g,drives,e){ const used={__D:drives}; for(const d of drives||[])for(const x of d.ev||[]){ if(x===e)return scEventText(g,x,used); if(x.k==="goal")scEventText(g,x,used) }
   return scEventText(g,e) }
 function scEventText(g,e,used){
@@ -132,6 +134,7 @@ function scEventText(g,e,used){
   if(e.k==="cue"){ const line=fillTok(fillTok(fillTok(pickOf(CUE[e.cue],u),"t",tm),"o",opp),"s",u%2?"left":"right");
     return {team:tm,tag:"",text:line,cue:true} }
   // engine 26: a change (the names the engine kept when it was made) and a change of approach
+  if(e.k==="hurt")return {team:tm,tag:"INJURY",text:phSay(e)};
   if(e.k==="sub")return {team:tm,tag:"SUB",text:`${surname(e.pin||"")} on for ${surname(e.pout||"")}${e.u!=null&&SC_UNITW[e.u]?" ("+SC_UNITW[e.u]+")":""}`};
   if(e.k==="shift")return {team:tm,tag:"",text:`${tm} ${SC_SHIFT[e.app]||"change their approach"}`};
   return {team:tm,tag:"",text:""};
