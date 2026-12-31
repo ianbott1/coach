@@ -452,7 +452,7 @@ function hlEvDraw(x,W,H){
    each frame; textures come from a seeded generator, never Math.random, so a frame is the same every time. */
 const HLK={surf:null, key:"", t:0, now:0};
 function hlPitch(x,W,H,dpr){
-  const k=W+"x"+H+"@"+dpr;
+  const k=W+"x"+H+"@"+dpr+(HL_SPORT.park&&HL_SPORT.park.id?"|"+HL_SPORT.park.id():"");   /* each ballpark is its own surface */
   if(HLK.key!==k||!HLK.surf){ let c=null; try{ c=document.createElement("canvas") }catch(e){}
     if(c&&c.getContext){ c.width=Math.round(W*dpr); c.height=Math.round(H*dpr); const g=c.getContext("2d");
       if(g){ g.setTransform(dpr,0,0,dpr,0,0); HL_SPORT.pitch(g,W,H); HLK.surf=c; HLK.key=k } } }
