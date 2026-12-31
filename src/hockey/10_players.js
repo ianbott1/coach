@@ -63,7 +63,8 @@ function hkIce(c,tm,H,dep,L){ const me=c.side==="home"?0:1, D=c.drives, last=D[D
   const pp=D.filter(d=>d.pp&&d.pp[me]).length*1.7, pk=D.filter(d=>d.pp&&d.pp[1-me]).length*1.7, ot=D.some(d=>d.ot)?3.5:0, key=D.map(d=>(d.sh||0)+"."+(d.sa||0)).join("");
   ["C","LW","RW","D","D2"].forEach(u=>{ const M=hkMen(c.R,HK_UNIT[u],H,dep), fw=u[0]!=="D", ev=Math.max(20,60-pp-pk), kl=fw?pk*2/3:pk, W=(f,pool)=>{ const w=M.map(f), t=w.reduce((a,b)=>a+b,0)||1; return w.map(x=>x/t*pool) };
     const E=W(o=>o.s*(1+chase*([0.1,0.03,-0.06,-0.16][o.k]||0))*(0.93+0.14*((strHash(o.p.n+"|"+key)>>>0)%1000)/1000),ev), P=W(o=>[0.62,0.36,0.02,0][o.k]||0,pp), Q=W(o=>(fw?[0.16,0.38,0.36,0.1]:[0.52,0.36,0.12])[o.k]||0,kl), O=W(o=>[0.7,0.28,0.02,0][o.k]||0,fw?ot*0.67:ot*0.5);
-    M.forEach((o,i)=>{ if(L[o.p.n])L[o.p.n].toi=Math.round((E[i]+P[i]+Q[i]+O[i])*10)/10 }) }) }
+    const off=D.filter(d=>d.phx&&d.phx[0]===tm&&!d.ot).length/Math.max(1,D.filter(d=>!d.ot).length), px=off?(D.find(d=>d.phx&&d.phx[0]===tm)||{}).phx[1]:-1, j0=M.findIndex(o=>o.j===px), T=M.map((o,i)=>E[i]+P[i]+Q[i]+O[i]); if(j0>=0&&M.length>1){ const c0=T[j0]*off, r=T.reduce((a,b)=>a+b,0)-T[j0]; T[j0]-=c0; T.forEach((v,i)=>{ if(i!==j0)T[i]+=c0*v/(r||1) }) }   /* 60.993: off hurt for part of it, and the others have his shifts */
+    M.forEach((o,i)=>{ if(L[o.p.n])L[o.p.n].toi=Math.round(T[i]*10)/10 }) }) }
 /* round 74 (engV 4): a team's lines from the game's own record. Every goal and assist to the men the log names
    (hkGoalNames), the shots on goal the game had (its goals from shots and the other goalie's saves) shared among the
    ten skaters dressed, the goalie's saves and goals against as the game played them (an empty-net goal isn't his).
