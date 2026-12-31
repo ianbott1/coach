@@ -21,7 +21,7 @@ const SEL="[data-speed],[data-whl],[data-hlm],.wbtn,[data-midplan],[data-midsub]
 const ran={blocked:0,label:0,second:0,right:0,plain:0}, hurt={blocked:0,label:0,second:0,right:0,plain:0};
 let bad=0; const ok=(k,c,m)=>{ran[k]++; if(!c){bad++; hurt[k]++; if(bad<=14)console.log('  FAIL '+m)}};
 (async()=>{ const b=await chromium.launch(); let hot=0, plain=0;
- for(const [id,f,team] of GAMES){
+ for(const [id,f,team] of GAMES){ if(process.env.ONLY&&process.env.ONLY!==id)continue;
   const ctx=await b.newContext({...devices['iPhone 13']}); const pg=await ctx.newPage();
   const errs=[]; pg.on('pageerror',e=>errs.push(e.message));
   await pg.goto('file://'+path.resolve(DIST,f)); await pg.waitForTimeout(250);
@@ -86,9 +86,10 @@ let bad=0; const ok=(k,c,m)=>{ran[k]++; if(!c){bad++; hurt[k]++; if(bad<=14)cons
         return {call:String(b.dataset.call||''),x:x,y:y,on:r.bottom>0&&r.top<innerHeight,
           at:t&&t.dataset?String(t.dataset.call||''):'',
           hot:ps.some(p=>p.x>=r.left&&p.x<=r.right&&p.y>=r.top&&p.y<=r.bottom)} },[pick.cold[0].i,mem]);
-      if(c&&c.on&&!c.hot&&c.at===c.call){ didPlain=true; plain++;
+      if(c&&c.on&&!c.hot&&c.at===c.call){ didPlain=true; plain++; const q0=await pg.evaluate(()=>live.ask.dp.q);
         await pg.mouse.click(c.x,c.y); await pg.waitForTimeout(260);
-        const r=await pg.evaluate(()=>({ask:!!(live&&live.ask)}));
+        /* another call may follow at once (baseball: the plan, then a pitch to challenge): it is this one that has to be gone */
+        const r=await pg.evaluate(q0=>({ask:!!(live&&live.ask&&live.ask.dp.q===q0)}),q0);
         ok('plain',!r.ask,`${id}: the option "${c.call}" sat clear of every control, and one tap on it did not answer the call: a call that should be one tap has become two`);
         notes.push(`"${c.call}", clear of every control, answered on one tap`) }
     } else { await pg.evaluate(()=>{ if(live&&live.ask)answerLive(live.ask.dp.opts[0][0]) }); await pg.waitForTimeout(150); mem=[]; continue }
