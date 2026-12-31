@@ -162,6 +162,7 @@ function staffTake(dp, ctx){
     return R;
   }
   /* 60.95: the last corner (56_lastcorner.js) */
+  if(dp.k==="cha"||dp.k==="chd")return cldStaff(dp,seed);
   if(dp.k==="corner"){ const dn=dp.lead<0;
     R.push({who:"bears", pick:"up", line:["EVERYBODY IN THE BOX. YES, YOU TOO, WITH THE GLOVES.","SEND THE GOALIE. SEND THE PHYSIO. SEND ME."][Math.abs(seed)%2]});
     R.push({who:"pearl", pick:SCL_BEST[dp.look], line:pearlSay({pack:"They're all standing on their own line! Take it short and find somebody on the edge!",man:"They've each got a man, so who's got our goalkeeper? Nobody!",out:"There's hardly anyone at the back post! Put it there!"}[dp.look],seed)});

@@ -746,6 +746,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knockout, ctx){
     const LF=(typeof lenF==="number"&&lenF>0)?lenF:1;   /* round 154: a short stretch makes proportionally fewer chances */
     let lamH=G0/SEGS*LF*Math.exp(e/2)*rateOf("home")*fH;
     let lamA=G0/SEGS*LF*Math.exp(-e/2)*rateOf("away")*fA;
+    if(cldOn(ctx)&&s>=CLD.from.soccer){ lamH*=CLD.quiet.soccer; lamA*=CLD.quiet.soccer }
     if(s>=12&&st.h!==st.a){ if(st.h<st.a){lamH*=1+SC.chase;lamA*=1+SC.exposed} else {lamA*=1+SC.chase;lamH*=1+SC.exposed} }
     const C42=scV42()&&D30;   // engine 42: the stretch as possessions by named men (sc42Stretch)
     const t0=s*5;
@@ -757,13 +758,18 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knockout, ctx){
         if(rng.r()<p*(scXV()?SCX.yel:1)){ const bu=X.bookedJ==null?-1:X.on.findIndex(J=>J&&J.indexOf(X.bookedJ)>=0);   // (a booked man taken off sees no second)
           const red=!!(X.booked&&!X.red&&bu>=0&&rng.r()<0.42*(scXV()?SCX.second:1)); K[sd]={red:red,bu:bu,at:rng.r()*(red?0.6:1)} } if(scXV()&&!K[sd]&&XI[sd]&&XI[sd].u[0].m[0]&&XI[sd].u[0].m[0].L){ const q=scStraight(rng,X,XI[sd],p/SC.yellow); if(q)K[sd]=q } }); st.c43=K }
     if(C42)st.m43=m;
-    if(C42){ const r=sc42Stretch(rng,s,st,XI,{home:lamH,away:lamA},{home:fH,away:fA},ev); gH=r.h; gA=r.a; ch42=r; st.h+=gH; st.a+=gA;
+    if(C42){ const r=sc42Stretch(rng,s,st,XI,{home:lamH,away:lamA},{home:fH,away:fA},ev);
+      if(st.cld&&st.cld.s===s&&!st.cld.done){ const C=st.cld, a=C.att?C.w2:other(C.w2), o=other(a), [p,as]=cldPlay(C), X=st.S[a], Q=XI[a], man=(q,L)=>{ for(const k of [L[rng.int(L.length)],3,4,5,2,1]){ const z=sc42Man(rng,X,q,k); if(z)return z } return null }; C.done=1; const sh=man(Q,{wing:[5,5,4],through:[5,5,4],distance:[3,3,4],far:[1,1,5],near:[5,1,4],edge:[3,3,4]}[as]), kp=sc42Man(rng,st.S[o],XI[o],0);
+        if(sh){ let am=null; for(let t=0;t<5&&!am;t++){ const z=man(Q,{wing:[4,2],through:[3,4],distance:[3,4],far:[3,4],near:[3,4],edge:[3,4]}[as]); if(z&&z.j!==sh.j)am=z } const pg=p*Math.exp((a==="home"?e:-e)/2), go=rng.r()<pg?"g":rng.r()<0.52?"v":"x", A=[]; const w=man(Q,[3,2]); if(w&&!/far|near|edge/.test(as))A.push([w.u,w.j,"p",w.n]); if(am)A.push([am.u,am.j,"a",am.n]); A.push([sh.u,sh.j,"s",sh.n]); if(go==="v"&&kp)A.push([0,kp.j,"v",kp.n]);
+          r.ch.unshift({sd:a,m:t0+1,st:"won",a:A,o:go,cp:as}); if(go==="g")r[a==="home"?"h":"a"]++;
+          ev.unshift(Object.assign({m:t0+1,side:a,k:go==="g"?"goal":go==="v"?"save":"miss",u:rng.int(100),nm:sh.n,un:POS[sh.u].p,cp:as},go==="g"&&am?{as:am.n}:null,go==="v"&&kp?{gk:kp.n}:null)) } }
+      gH=r.h; gA=r.a; ch42=r; st.h+=gH; st.a+=gA;
       // shots and the chances the commentary calls, from the chains: every shot a shot, every save on target
       ["home","away"].forEach(sd=>{ const X=st.S[sd], C=r.ch.filter(c=>c.sd===sd), shots=C.filter(c=>c.o!=="t"&&c.o!=="out").length, sot=C.filter(c=>c.o==="g"||c.o==="v").length;
         X.sh+=shots; X.sot+=sot; st.lines[sd==="home"?"h":"a"].sog+=sot;
         // the big chances read out: engine 41 called about 0.9 a unit of chance, 55% saves; here each save the chains made
         // is read out at 0.9 x 0.55 / sotK and each miss at 0.9 x 0.45 / (shotK - sotK), the same counts
-        C.filter(c=>c.o==="v"||c.o==="x").forEach(c=>{ if(!(rng.r()<(c.o==="v"?0.9*0.55/SC42.sotK:0.9*0.45/(SC42.shotK-SC42.sotK)))&&c.x9!=="pen")return; const shm=c.a.find(z=>z[2]==="s"); const gk=c.a.find(z=>z[2]==="v"); ev.push(Object.assign({m:c.m,side:sd,k:c.o==="v"?"save":"miss",u:rng.int(100),nm:shm?shm[3]:undefined,un:shm?POS[shm[0]].p:undefined,gk:gk?gk[3]:undefined},c.x9?{x9:c.x9}:null)) }) }) }
+        C.filter(c=>(c.o==="v"||c.o==="x")&&!c.cp).forEach(c=>{ if(!(rng.r()<(c.o==="v"?0.9*0.55/SC42.sotK:0.9*0.45/(SC42.shotK-SC42.sotK)))&&c.x9!=="pen")return; const shm=c.a.find(z=>z[2]==="s"); const gk=c.a.find(z=>z[2]==="v"); ev.push(Object.assign({m:c.m,side:sd,k:c.o==="v"?"save":"miss",u:rng.int(100),nm:shm?shm[3]:undefined,un:shm?POS[shm[0]].p:undefined,gk:gk?gk[3]:undefined},c.x9?{x9:c.x9}:null)) }) }) }
     else{ gH=poisson(rng,lamH); gA=poisson(rng,lamA);
     for(let i=0;i<gH;i++)ev.push({m:minute(),side:"home",k:"goal",u:rng.int(100)});
     for(let i=0;i<gA;i++)ev.push({m:minute(),side:"away",k:"goal",u:rng.int(100)});
@@ -878,6 +884,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knockout, ctx){
       st.log.push({side:side,h:dp.h,k:"flank",pick:v,truth:t,right:v===t,unclear:near}) }
     if(dp.k==="flank"){ if(v==="left"||v==="right")X.aim=v; else aimIt(side); return }
     if(dp.k==="read"){ if(v&&COUNTERS[v]){ if(v!==X.ctr)X.prepd=false; X.ctr=v; X.ctrMine=true } else { const was=X.ctr; assistantRead(side,dp.stage); st.autoDid=X.ctr!==was&&COUNTERS[X.ctr]?"read them himself and switched to "+COUNTERS[X.ctr].l.split(":")[0].toLowerCase():"read them himself and left the setup as it was" } return }
+    if(dp.k==="cha"||dp.k==="chd"){ const e=cldLog(st.cld,dp,v); st.cld.v=e?v:null; if(e)st.log.push(Object.assign({side},e)); else st.autoDid=dp.k==="cha"?"let them play it as they saw it":"left them to it"; return }
     if(dp.k==="corner"||dp.k==="cornerd"){ const C=st.lc, e=sclLog(C,dp,v); C.v=e?v:null; if(e)st.log.push(Object.assign({side},e)); else st.autoDid=dp.k==="cornerd"?"left the marking as it was":C.kp?"sent the goalkeeper up, with nothing left to lose":"kept the goalkeeper at home"; return }
     if(dp.k==="subs"){
       if(v==="wait"){ st.waitSub=st.waitSub||{}; st.waitSub[side]=true; return }
@@ -929,6 +936,8 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knockout, ctx){
         queueCall(sd,koWords(finalCall18(lead(sd),st.playoff,{mine:rd(st.S[sd]),theirs:rd(st.S[other(sd)])}))) }
       else queueCall(sd,koWords(finalCall(lead(sd),st.playoff))) }); if(st.queue.length)return st.next()}
     if(s===LATE_SEG&&!st.lt){st.lt=true; ["home","away"].forEach(sd=>{ if(Math.abs(lead(sd))<=1)queueCall(sd,koWords(lateCall(lead(sd),st.playoff))) }); if(st.queue.length)return st.next()}   // at 75', within one goal: 2.4 points a call (test/call-weight.js); at 70' with the modes below sharpened: 5.5. Two up or down, nothing either way
+    /* 60.97: in The Moment, one chance in every five minutes is yours to call (core 57_called.js) */
+    if(cldOn(ctx)&&s>=CLD.from.soccer&&s<SEGS&&(humans.home!==humans.away)&&st.cldS!==s){ st.cldS=s; const w=humans.home?"home":"away"; st.cld=cldDeal(ctx.seed,s,lead(w),st.cldN=(st.cldN||0)+1); st.cld.w2=w; st.queue.push({side:w,dp:cldCard(st.cld,lead(w))}); return st.next() }
     /* Round 154, engine 54: added time, played before anything is settled, because a goal in it changes the result.
        One stretch scaled to its own minutes, so three added minutes make three minutes' worth of chances and not a
        whole five. The drive carries add:<minutes> so the board can read 90+n and the box can tell it apart from

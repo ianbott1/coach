@@ -190,6 +190,7 @@ function staffTake(dp, ctx){
     R.push({who:"capy", pick:"sit", line:up?`I would suggest the trap. Five minutes is, I find, a long time to be adventurous.`:(dp.ko?`Overtime, it seems to me, is better than a goal against now.`:`One point in the hand, it seems to me, is worth considering.`)});
   }
   /* 60.95: the last minute (56_lastminute.js) */
+  else if(dp.k==="cha"||dp.k==="chd")R.push(...cldStaff(dp,seed));
   else if(dp.k==="draw"){
     R.push({who:"bears", pick:"net", line:["PUT IT ON NET. EVERYBODY GO TO THE NET.","THROW IT IN THERE AND FALL ON IT."][Math.abs(seed)%2]});
     R.push({who:"pearl", pick:HKL_BEST[dp.look], line:pearlSay({tight:"They're all squished in front! Nobody is on our big shot at the blue line!",press:"If they run out at our points, somebody's all alone behind them!",lanes:"They're guarding passes, not people! Get in front of that goalie!"}[dp.look],seed)});

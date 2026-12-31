@@ -462,8 +462,10 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
           // power-play goal, and the shots it would have had after it aren't taken
           if(pp&&ENGINE_V>=27&&(pmL===2||pmL===4&&++g4>1))break } }
       return g };
-    const sH=shotsIn(rng,lamH), sA=shotsIn(rng,lamA);
+    if(cldOn(ctx)&&s>=CLD.from.hockey){ lamH*=CLD.quiet.hockey; lamA*=CLD.quiet.hockey }
+    let sH=shotsIn(rng,lamH), sA=shotsIn(rng,lamA);
     let gH=shoot("home",sH,pH,false,kH), gA=shoot("away",sA,pA,false,kA);
+    if(st.cld&&st.cld.s===s&&!st.cld.done){ const C=st.cld, a=C.att?C.w2:other(C.w2), [p,as]=cldPlay(C); C.done=1; const n0=sv.length, g=shoot(a,1,p*(1+(a==="home"?e:-e)*HK.finishEdge),false,1,t0+0.3,{cp:as}); if(a==="home"){ sH++; gH+=g } else { sA++; gA+=g } if(!g&&sv.length>n0){ const x=sv[sv.length-1]; ev.push({m:x.m,side:x.side,k:"save",u:x.u%100,cp:as,sk:x}) } }
     const Lh=st.lines.h, La=st.lines.a; let ppH=0,ppA=0;
     const penAt=(sd,m)=>{ (st.penAt=st.penAt||{})[sd]=m; return m };
     /* engine 60.95 (30 December 2026, the realism audit): not every penalty is two minutes. High-sticking that draws blood is a double minor, four; a check from behind or a cross-check to the face can be five, and the power
@@ -589,6 +591,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     // right, then "Cooper Vann comes in for K. Igwe" at the next intermission with no call put to you)
     if(dp.k==="goalie"){ if(v==="keep")X.kept=true; if(v==="swap")swapGoalie(side); else if(v==="normal"){ if(!(ENGINE_V>=2&&X.kept))cpuGoalie(side); st.autoDid=ENGINE_V>=2&&X.kept?"kept him in, as you had":"made the computer's goalie call" } return }
     if(dp.k==="push"||dp.k==="lock"){ st.late[side]=v==="push"?"push":v==="sit"?"sit":v==="keep"?st.mode[side]:"auto"; if(st.late[side]==="auto")st.autoDid="managed it by the score, as every computer coach does"; return }
+    if(dp.k==="cha"||dp.k==="chd"){ const e=cldLog(st.cld,dp,v); st.cld.v=e?v:null; if(e)st.log.push(Object.assign({side},e)); else st.autoDid=dp.k==="cha"?"let them play it as they saw it":"left them to it"; return }
     if(dp.k==="draw"||dp.k==="drawd"){ const e=hklLog(st.lmC,dp,v); st.lmC.v=e?v:null; if(e)st.log.push(Object.assign({side},e)); else st.autoDid=dp.k==="draw"?"let the six play it as they saw it":"left the five to it"; return }
     if(dp.k==="pull"){ st.late[side+"pull"]=v==="early"?"early":"normal"; if(GD)st.late[side+"pullT"]=PULL_AT[v]||0 }
     if(dp.k==="ot"){ st.late[side+"ot"]=v==="attack"||v==="hold"?v:null; return }
@@ -656,6 +659,8 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
       if(st.queue.length)return st.next()}
     if(s===11&&!st.pl){st.pl=true; ["home","away"].forEach(sd=>{ const L=lead(sd); if(HK_FINAL&&(L===1||L===0))queueCall(sd,finalCall(L,st.playoff)); if(GD?(L===-1||L===-2)&&!st.pullOn[sd]:L===-1){   /* down two, early or normal moved nothing (0.0 points: test/call-weight.js); engine 26: down two is asked again, the choice now reaching five minutes */ const p=st.penAt&&st.penAt[sd]; const X=st.S[sd]; queueCall(sd,Object.assign(pullCall(L,p!==undefined&&p+2>s*5?p+2:0),{gn:{ga:X.ga,sa:X.sa,xga:X.xga,bk:!!X.backupIn}})) }   /* his night, on the card (round 47, Muse: the pull is a coin flip about a stranger) */ });
       if(st.queue.length)return st.next()}
+    /* 60.97: in The Moment, one chance in every five minutes is yours to call (core 57_called.js) */
+    if(cldOn(ctx)&&s>=CLD.from.hockey&&s<SEGS-1&&(humans.home!==humans.away)&&st.cldS!==s){ st.cldS=s; const w=humans.home?"home":"away"; st.cld=cldDeal(ctx.seed,s,lead(w),st.cldN=(st.cldN||0)+1); st.cld.w2=w; st.queue.push({side:w,dp:cldCard(st.cld,lead(w))}); return st.next() }
     if(st.lmF){ const d=lastMinute(); if(!d)return st.next(); return {drive:d,h:st.h,a:st.a} }
     if(s>=SEGS&&HK_OTQ&&st.h===st.a&&!st.playoff&&!st.otq){ st.otq=true; ["home","away"].forEach(sd=>queueCall(sd,otCall())); if(st.queue.length)return st.next() }
     if(s>=SEGS){ if(st.h===st.a)overtime(); st.done=true; return fin() }

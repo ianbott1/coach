@@ -118,6 +118,7 @@ function scEventText(g,e,used){
   if(e.k==="goal"&&e.og){ const s=scGoalBy(tm,e,on).n, o=surname(e.og), of=s+(/s$/.test(s)?"'":"'s");   // his side's goal, so it is his row; never his goal
     return {team:tm,tag:"OWN GOAL",text:[`${of} cross is turned into his own net by ${o}`,`${of} shot goes in off ${o}, an own goal`,`${of} low ball across goal comes off ${o} and in, an own goal`,`${of} shot is on its way past the post until ${o} puts it into his own net`][u%4]} }
   if(e.lc&&(e.k==="goal"||e.k==="save"||e.k==="miss")){ const gk=e.gk||scPlayer(opp,"GK",u,onO)||"the keeper"; return {team:e.k==="save"?opp:tm,tag:e.k==="goal"?"GOAL":"",text:sclText(e,e.k==="save"?surname(e.nm):e.nm,surname(gk))} }
+  if(e.cp&&e.nm&&(e.k==="goal"||e.k==="save"||e.k==="miss")){ const sv=e.k==="save", gk=e.gk||scPlayer(opp,"GK",u,onO)||"the keeper"; return {team:sv?opp:tm,tag:e.k==="goal"?"GOAL":"",text:cldText(e,sv?surname(e.nm):e.nm,surname(gk))} }
   if(e.x9&&e.nm&&SC_X9W[e.x9]){ const W=SC_X9W[e.x9], sv=e.k==="save", gk=e.gk||scPlayer(opp,"GK",u,onO)||"the keeper", t=W[e.k][u%W[e.k].length]; return {team:sv?opp:tm,tag:e.k==="goal"?"GOAL":"",text:sv?`${surname(gk)} ${t} ${surname(e.nm)}`:`${e.nm} ${t}`} }
   if(e.k==="goal"){ const s=scGoalBy(tm,e,on); return {team:tm,tag:"GOAL",text:`${s.n} ${scFinish(s,u,used)}`} }
   if(e.k==="save"){ const s=e.nm?{n:e.nm,unit:e.un||"ST"}:scScorer(tm,u,on), gk=e.gk||scPlayer(opp,"GK",u,onO)||"the keeper";   // engine 42: the chain's shooter and keeper
@@ -422,7 +423,7 @@ function readTextBase(e){
   if(e.k==="prep")return e.right?`Your preparation was right: they came out ${APPROACH[e.truth].l}.`
     :`You set up for the wrong thing: they came out ${APPROACH[e.truth].l}.`;
   // "Right flank:" meant "correct" and read as the right-hand flank, naming the wrong side beside a tick (Muse)
-  if(e.k==="corner"||e.k==="cornerd")return sclRead(e);
+  if(e.k==="corner"||e.k==="cornerd")return sclRead(e); if(e.k==="cha"||e.k==="chd")return cldRead(e);
   if(e.k==="flank")return e.right?`You read it correctly: the ${e.truth} flank was their weak one.`
     :`Their weak side was the ${e.truth} flank, not the ${e.pick}.`;
   return "";

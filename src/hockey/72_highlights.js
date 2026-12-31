@@ -78,7 +78,7 @@ const HL_SPORT=(function(){
     if(hkOT(d)&&!d.so){ const gm=(d.ev||[]).find(e=>e.k==="goal"); hkOTChances(L,d,gm?gm.m:65).forEach(e=>{ const c=mk(L,e,"save",rows,d); c.base=2000; c.otSv=true; out.push(c) }) }
     ev.forEach(e=>{
       if(e.k==="goal"){ const c=mk(L,e,"goal",rows,d); if(e.side==="home")sh++; else sa++; c.after=[sh,sa]; out.push(c); return }
-      if((mode==="key"&&chance<2&&Math.abs(sh-sa)<=3||all&&chance<4)&&((e.u||0)%HL_CM===0)){ chance++; out.push(mk(L,e,"save",rows,d)) } });
+      if((mode==="key"&&chance<2&&Math.abs(sh-sa)<=3||all&&chance<4||e.cp)&&((e.u||0)%HL_CM===0||e.cp)){ chance++; out.push(mk(L,e,"save",rows,d)) } });
     return hlTrim(out,mode==="all"||mode==="full"?5:3);
   }
   /* the score as the stretch began. Overtime is kept with no goals of its own (h and a 0) and a score that has the winner in it, so the board counted him twice: 4-2 on it as the winner went in, in a match that ended 3-2 (27 December 2026) */
@@ -102,20 +102,20 @@ const HL_SPORT=(function(){
   function mk(L,e,kind,rows,d){ d=d||{};
     const g=L.g, attSide=kind==="goal"?e.side:(e.side==="home"?"away":"home"), tm=attSide==="home"?g.home:g.away, u=e.u||0;
     const r=mulberry32(((e.m||0)*7919+u*131+(attSide==="home"?17:29))>>>0);
-    const GN=kind==="goal"&&!(e.so&&e.sn&&!e.last)?hkGoalNames(tm,e):null, shooter=GN?GN.n:(kind==="save"&&e._sv&&typeof hkV43==="function"&&hkV43()?hkShotName(tm,e._sv):hkSkater(tm,e.so&&e.sn?(u*7+e.sn*13)%100:u));   // engine 43: a stop's shooter is the box's
+    const GN=kind==="goal"&&!(e.so&&e.sn&&!e.last)?hkGoalNames(tm,e):null, shooter=GN?GN.n:(kind==="save"&&(e._sv||e.cp)&&typeof hkV43==="function"&&hkV43()?hkShotName(tm,e._sv||{m:e.m,u:e.u}):hkSkater(tm,e.so&&e.sn?(u*7+e.sn*13)%100:u));   // engine 43: a stop's shooter is the box's
     // round 80: line changes (Ian): the men on the ice are the line and pair the scorer and his assist play on, the
     // first or the second, and in a chance the shift the clock and your ice time give; a fourth-line goal has no names.
     // The scorer is the dot that shoots (it was a slot by draw, wearing the first line's numbers).
     const R0=(SEA.roster&&SEA.roster[tm])||[], ix=n=>{ if(!n)return -1; for(let i=0;i<R0.length;i++)if(R0[i]&&R0[i].n===n)return i; return -1 };
     const si=ix(shooter), ai=GN?ix(GN.a):-1, nP=typeof POS!=="undefined"?POS.length:6, posOf=i=>i<0?-1:i%nP, DEEP=hkDeep(SEA.roster&&SEA.roster[tm]), lineOf=i=>i<0?-1:DEEP?hkLineOf(i):(i>=nP?1:0);   // engine 28: four lines
-    const NS=!!GN||kind==="save"&&!!e._sv&&typeof hkV43==="function"&&hkV43();   // engine 43: a stop's named shooter plays on his own line, as a scorer does
+    const NS=!!GN||kind==="save"&&!!(e._sv||e.cp)&&typeof hkV43==="function"&&hkV43();   // engine 43: a stop's named shooter plays on his own line, as a scorer does
     let unit=unitOf(u); if(NS&&si>=0&&posOf(si)<5)unit=["C","LW","RW","D","D2"][posOf(si)];
     // round 136 (engine 44): a goal's words are its own side's (a goal at the same minute by the other side gave its words), and
     // a stop's are written from the stop itself (below: the shot's man first, the goalie in net), under the shooter's club as the
     // feed shows it (Muse: names under the wrong club; a stop took any big save's words at its minute, either side's)
     const V44=hkV44(), row=V44&&kind!=="goal"?null:rows.find(x=>x.m===hkEvClk(e,L&&L.drives)&&(!V44||x.team===tm)&&(kind==="goal"?/GOAL|EMPTY/.test(x.tag):!x.tag&&/save|robs|denied|gloves|stretches/i.test(x.text)));
     let text=row?row.text:"", T=text.toLowerCase(); if(V44&&kind==="save"&&!e.so)try{ const o=attSide==="home"?g.away:g.home, Q=(SEA.roster&&SEA.roster[o])||[]; T=hkSaveText44(Q[hkNetIdx(g,L.drives,d,attSide==="home"?"away":"home",L)],shooter,u,g).toLowerCase() }catch(er){}
-    let plan=e.so?"so":e.en?"en":e.pp?"pp":/tips|point/.test(T)?"point":/two-on-one|walks in alone/.test(T)?"rush":/jams|crease|loose puck|bats|skate/.test(T)?"cycle":/one-times|circle/.test(T)?"pp"
+    let plan=e.cp?e.cp:e.so?"so":e.en?"en":e.pp?"pp":/tips|point/.test(T)?"point":/two-on-one|walks in alone/.test(T)?"rush":/jams|crease|loose puck|bats|skate/.test(T)?"cycle":/one-times|circle/.test(T)?"pp"
       :["rush","cycle","point","pp"][Math.floor(r()*4)];
     const s=r()<0.5?0:1, sy=s?0.72:0.28;
     let W;
@@ -127,7 +127,7 @@ const HL_SPORT=(function(){
     else W=[[0.35,0.5],[0.55,0.5+(r()-0.5)*0.3]];   // empty net: from anywhere
     /* a penalty shot: a man in alone is hauled down from behind, now and then (about one in twenty games, as in the NHL). The shot and what came of it are the engine's own; what is different is that the rest of them stand and watch */
     const ps=V44&&!e.so&&!e.en&&!e.pp&&/in alone|goes in alone/.test(T)&&!hkOT(d)&&!hkShort(L,"home",e.m||0)&&!hkShort(L,"away",e.m||0)&&HKU("ps",e.m||0,u,g.home,g.away)<(kind==="goal"?0.06:0.006); if(ps){ plan="so"; W=[[0.5,0.5],[0.7,0.5+(r()-0.5)*0.25],[0.86,0.5+(r()-0.5)*0.14]] }
-    let own=0, tip=0, lookK=""; if(V44&&plan!=="so"&&plan!=="en"){ const q=mulberry32(strHash("look|"+(e.m||0)+"|"+u+"|"+attSide+"|"+tm)>>>0), A=hkLooks(T,!!e.pp), K=HK_LOOK[lookK=A[Math.floor(q()*A.length)%A.length]], up=q()<0.5;
+    let own=0, tip=0, lookK=""; if(V44&&plan!=="so"&&plan!=="en"){ const q=mulberry32(strHash("look|"+(e.m||0)+"|"+u+"|"+attSide+"|"+tm)>>>0), A=e.cp?{rush:["wide","drop","trail"],cycle:["behind","wrap","walk"],point:["point","tip","dd","jam"],pp:["seam","bump","umb"]}[e.cp]:hkLooks(T,!!e.pp), K=HK_LOOK[lookK=A[Math.floor(q()*A.length)%A.length]], up=q()<0.5;
       W=K[0].map(([a,y],i,Z)=>{ const z=i===Z.length-1?0.6:1, y1=y+(q()-0.5)*0.1*z; return [Math.min(0.97,a+(a>0.92?0:(q()-0.5)*0.04*z)),Math.max(0.05,Math.min(0.95,up?y1:1-y1))] }); own=K[1]; tip=K[2]; plan=K[3] }
     // round 104: a side short a man (a penalty in the last two minutes) has no sixth skater on the ice
     const penA=e.so?null:hkShort(L,attSide,e.m||0), penD=e.so?null:hkShort(L,attSide==="home"?"away":"home",e.m||0), ot=hkOT(d);

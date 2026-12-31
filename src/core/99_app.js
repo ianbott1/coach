@@ -212,7 +212,7 @@ function startLive(g,step,slot){
   /* round 174 (Muse: "a reload loses the match"): the calls were kept and the same match was played, but from the first
      whistle, with nothing said. Reopened, it goes straight to the stretch you left (liveMark, written as each one starts,
      because a save is too heavy for that). */
-  if(MOM){ live.back=Math.max(1,MOM.m.at); live.kicked=true }   /* taken over where it stands, as a match you come back to is */
+  if(MOM){ live.back=Math.max(1,MOM.from||MOM.m.at); live.kicked=true }   /* taken over where it stands, as a match you come back to is */
   else if(!h2h){ if(S.liveAt===live.ckey){ live.back=Math.max(1,liveMark()); if(live.back>1||live.replay.length)live.kicked=true; else live.back=0 } else { S.liveAt=live.ckey; liveMark(0); try{ save() }catch(e){} } }
   reveal=null; watch=null;
   liveTick();
@@ -587,7 +587,7 @@ function answerLive(v){
   const k=live.ckey||callKey(live.step);
   S.calls[k]=(S.calls[k]||[]).concat([v]); S.liveAt=k;
   live.replay.push(v); live.ri=live.replay.length;
-  if(MOM){ const o=(live.ask.dp.opts||[]).find(x=>x[0]===v); MOM.calls.push({h:String(live.ask.dp.h||""),l:o?String(o[1]):"",asst:v===impactDefault(live.ask.dp)?1:0}); momTried() }
+  if(MOM){ const o=(live.ask.dp.opts||[]).find(x=>x[0]===v); MOM.calls.push({h:String(live.ask.dp.h||""),l:o?String(o[1]):"",v:v,k:live.ask.dp.k}) }
   if(v==="rest"&&live.ask.dp&&live.ask.dp.k==="rest")live.restAt=(live.drives||[]).length;   // round 99: the clips put the backups on from here
   if(typeof m3PfAsk==="function")m3PfAsk(live.ask.dp,v);
   live.eng.reply(v);
@@ -1080,7 +1080,7 @@ function backupNagHTML(){ if(!S||!S.myTeam||S.h2h||S.backedUp===SEA.year||(S.his
 function staleTabHTML(){ return newerHTML()+saveFailHTML()+(staleTab?`<div class="staletab" id="staletab" role="alert">This career was changed in another tab or window, so this one has stopped saving.
   <button class="skip small" id="stalego">Reload to pick up where it is now</button></div>`:"") }
 function save(){
-  if(MOM)return Promise.resolve(false);   /* The Moment is no career: nothing of it goes near a slot */
+  if(MOM){ momKeep(); return Promise.resolve(false) }   /* The Moment is no career: nothing of it goes near a slot. Its own go is kept (98_moment) */
   if(typeof memSync==="function")memSync(); if(typeof rivSync==="function")rivSync();   /* (and the other clubs' coaches, 94_rivals) */   /* what your players will remember of the games since the last save (core 94_memory) */
   if(savePending)return savePending;
   savePending=(async()=>{
@@ -1489,7 +1489,7 @@ let seatPick=null;   /* round 172 (engine 63): the slot whose "someone else here
 if(typeof document!=="undefined"&&document.addEventListener)document.addEventListener("click",e=>{ const x=e.target&&e.target.closest?e.target.closest("[data-lsp]"):null; if(!x||!live||live.done||MOM)return;
   const [tm,sn]=x.dataset.lsp.split("|"), R=(SEA.roster&&SEA.roster[tm])||[], p=x.dataset.lsn?R.find(q=>q&&q.n===x.dataset.lsn):R.find(q=>q&&String(q.n).split(" ").slice(-1)[0]===sn); if(!p)return;   /* round 136: by his full name where the panel gives it (hockey 44: a goalie's surname opened a skater's page) */
   leaveLive(); try{ window.scrollTo(0,0) }catch(e2){} playerSel={team:tm,name:p.n}; render(); try{ window.scrollTo(0,0) }catch(e2){} atTopNext(); });   // round 121: the team page (sportTacticsView); round 137: at the top before the draw as well as after
-function leaveLive(){ if(!live||live.done)return; if(MOM){ momDrop(); MOM.scr="menu"; MOM.pick=MOM.id; render(); return } live.leavePause=!live.paused; if(!live.paused)live.hlStop=true; live.paused=true; if(live.timer){clearTimeout(live.timer);live.timer=null} if(live.pb&&live.pb.frozen==null)live.pb.frozen=mNow()-live.pb.at;
+function leaveLive(){ if(!live||live.done)return; if(MOM){ momKeep(); momDrop(); MOM.scr="menu"; MOM.pick=MOM.id; render(); return } live.leavePause=!live.paused; if(!live.paused)live.hlStop=true; live.paused=true; if(live.timer){clearTimeout(live.timer);live.timer=null} if(live.pb&&live.pb.frozen==null)live.pb.frozen=mNow()-live.pb.at;
   liveAway=true; if(view!=="team"&&view!=="stand"&&view!=="scores")view="team"; render(); try{ window.scrollTo(0,0) }catch(e){} }
 if(typeof document!=="undefined"&&document.addEventListener)document.addEventListener("keydown",e=>{ if((e.key==="Enter"||e.key===" ")&&e.target&&e.target.classList&&e.target.classList.contains("lsp")){ e.preventDefault(); e.target.click() } });
 /* round 152 (Ian, item 3: "leave the game and come back"). Leaving pauses the match, which is what the button

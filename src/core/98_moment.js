@@ -1,138 +1,132 @@
-/* ============ The Moment (28 December 2026; Ian: "1 2 and 4 sounds good") ============
-   The end of a tight game, outside any career: you take the bench with the game already on, make every call that is left, and watch it finish. One a day, the same for everybody, and a set of twenty in each sport.
+/* ============ The Moment (28 December 2026; the format is Ian's of 30 December) ============
+   One situation a day in each sport, outside any career and the same for everybody: the end of a tight game, with every call that is left yours to make. Your first go is the one that counts and gives a score out of 1,000: 600 for the result, 400
+   for the calls. Your best five days make your week, and the week has a leaderboard for each sport (98_momboard.js). After it is scored it can be played again as often as you like, for nothing.
 
    It is the match engine itself, nothing written for it: a world made from one fixed seed, one game with one fixed seed, played by the assistant up to the moment (as a match you come back to is played up to where you left it) and by
    you from there. The dice are fixed too, so the same calls always end the same way and different ones may not: every one in MOMENTS (src/leagues/<lg>/98_mdata.js, made by tools/moments.js) is lost if it is all left to the assistant, and
-   can be won. The numbers in it hold for the engine they were found on: make them again whenever ENGINE_NOW moves (test/moment.js says so).
+   somebody guessing wins between a fifth and two thirds of the time. The numbers in it hold for the engine they were found on: make them again whenever ENGINE_NOW moves (test/moment.js says so).
 
-   MOM is the whole of its state. While it is on, nothing is saved: the career slots are not read, written or marked. What is kept is one small record of its own (coach_moment_<lg>). */
+   MOM is the whole of its state. While it is on, nothing is saved: the career slots are not read, written or marked. What is kept is one small record of its own (coach_moment_<lg>), and in it the scored go while it is on, so that a page that
+   closes halfway takes nobody's go away. */
 let MOM=null;
 function momOn(){ return !!MOM }
 function momHas(){ return typeof MOMENTS!=="undefined"&&!!MOMENTS&&MOMENTS.day.length>0 }
-/* a row: [home, away, side you have (0 home, 1 away), seed, stretches played when you take over, score home, away, clock (football: seconds left), whose ball (football: 1 yours), how many in 100 sets of calls win it, how it ends if it is left alone: yours, theirs] */
-function momRow(id){ const r=id.k==="d"?MOMENTS.day[((id.n%MOMENTS.day.length)+MOMENTS.day.length)%MOMENTS.day.length]:MOMENTS.set[id.n]; if(!r)return null;
-  const [h,a,sd,seed,at,sh,sa,clk,ball,odds,dm,dt]=r;
-  return {id:id, g:{home:NAMES[h],away:NAMES[a],w:0}, me:NAMES[sd?a:h], opp:NAMES[sd?h:a], side:sd, seed:seed, at:at, mine:sd?sa:sh, theirs:sd?sh:sa, clk:clk, ball:ball, odds:odds, alone:[dm,dt]} }
+/* a row: [home, away, side you have (0 home, 1 away), seed, stretches played when you take over, score home, away, clock (football: seconds left), whose ball (football: 1 yours), how many in 100 sets of calls win it, how it ends if it is left alone: yours, theirs; about how many calls there are] */
+function momRow(id){ const L=MOMENTS.day.length, r=MOMENTS.day[((id.n%L)+L)%L]; if(!r)return null;
+  const [h,a,sd,seed,at,sh,sa,clk,ball,odds,dm,dt,nc]=r;
+  return {id:id, g:{home:NAMES[h],away:NAMES[a],w:0}, me:NAMES[sd?a:h], opp:NAMES[sd?h:a], side:sd, seed:seed, at:at, mine:sd?sa:sh, theirs:sd?sh:sa, clk:clk, ball:ball, odds:odds, alone:[dm,dt], nc:nc||8} }
 function momToday(){ const d=new Date(); return Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2026,11,1))/864e5) }
 function momDate(n){ return new Date(Date.UTC(2026,11,1)+n*864e5).toLocaleDateString(undefined,{month:"long",day:"numeric",timeZone:"UTC"}) }
-function momKey(id){ return id.k+id.n }
-/* what you have done: {won: {d28:[tries, mine, theirs, marks]}, tries: {d28: 2}} */
+function momKey(id){ return "d"+id.n }
+/* the weeks run from Monday to Sunday: day 6 is Monday 7 December 2026 */
+function momWeek(n){ return Math.floor((n+1)/7) }
+function momWeekDays(w){ return Array.from({length:7},(x,i)=>w*7-1+i) }
+/* what you have done: {day: {30: {s:score, r:the result's part, c:the calls' part, m, t:the final score, k:[marks], a:your answers}}, fun: {30:[goes for nothing, won]}, go: the scored one while it is on}. won and tries are the format before this one: kept, and only
+   read for the days in a row */
 const MOM_STORE="coach_moment_"+LEAGUE.id;
-function momRead(){ try{ const v=JSON.parse(localStorage.getItem(MOM_STORE)||"null"); if(v&&v.won&&v.tries)return v }catch(e){} return {won:{},tries:{}} }
+function momRead(){ let v=null; try{ v=JSON.parse(localStorage.getItem(MOM_STORE)||"null") }catch(e){} v=v&&typeof v==="object"?v:{}; ["day","fun","won"].forEach(k=>{ if(!v[k]||typeof v[k]!=="object")v[k]={} }); return v }
 function momWrite(v){ try{ localStorage.setItem(MOM_STORE,JSON.stringify(v)) }catch(e){} }
-/* days in a row, up to today, or to yesterday while today's is still to be won */
-function momStreak(v){ let n=momToday(), k=0; if(!v.won["d"+n])n--; while(v.won["d"+n]){ k++; n-- } return k }
+/* days in a row that you have played, up to today, or to yesterday while today's is still to come */
+function momStreak(v){ const h=n=>v.day[n]||v.won["d"+n]; let n=momToday(), k=0; if(!h(n))n--; while(h(n)){ k++; n-- } return k }
+/* your week: the best five days added up */
+const MOM_BEST=5;
+function momTotal(v,w){ const D=momWeekDays(w).map(n=>v.day[n]).filter(Boolean).map(x=>x.s).sort((a,b)=>b-a); return {t:D.slice(0,MOM_BEST).reduce((a,x)=>a+x,0),n:D.length} }
 
 /* ---- in words ---- */
 function momClock(m){ const s=SPORT.id;
   if(s==="football")return `${Math.floor(m.clk/60)}:${String(m.clk%60).padStart(2,"0")} left`;
-  if(s==="baseball")return m.at>=8?"into the 9th":"into the 8th";
+  if(s==="baseball")return "into the "+(["7th","8th","9th"][m.at-6]||"9th");
   if(s==="soccer")return `${m.at*5} minutes gone`;
   const min=(LEAGUE.id==="nba"?6:5)*(SEGS-m.at); return `${min}:00 left` }
 function momScore(m){ const d=m.mine-m.theirs; return d?(d<0?"Down ":"Up ")+Math.abs(d):"Level" }
 function momBall(m){ return SPORT.id==="football"?(m.ball?", your ball":", their ball"):"" }
 function momSit(m){ return `${momScore(m)}, ${momClock(m)}${momBall(m)}` }
 /* how hard, in words: never the number */
-function momHard(m){ return m.odds>=45?"Fair chance":m.odds>=28?"Hard":m.odds>=14?"Very hard":"Next to nothing" }
+function momHard(m){ return m.odds>=50?"Fair chance":m.odds>=33?"Hard":"Very hard" }
 function momWant(m){ const d=m.mine-m.theirs; return d>0?"They are coming. Leave it to your assistant and this one gets away.":d<0?"Leave it to your assistant and this one is lost.":"Leave it to your assistant and they win it." }
 
 /* ---- in and out ---- */
 function momOpen(id){ MOM={scr:"menu"}; if(id)MOM.pick=id; render(); try{ window.scrollTo(0,0) }catch(e){} }
 function momQuit(){ momDrop(); MOM=null; try{ if(/^#moment/.test(location.hash))history.replaceState(null,"",location.pathname+location.search) }catch(e){} toTitle(); S._slots=null; render() }
 function momDrop(){ if(typeof live!=="undefined"&&live){ if(live.timer)clearTimeout(live.timer); live.done=true; live=null } liveAway=false; PLAN_ARM=null; try{ if(typeof hlSkip==="function"&&typeof HL!=="undefined"&&HL.cur)hlSkip() }catch(e){} try{ if(typeof voxHush==="function")voxHush() }catch(e){} }
-function momWarm(m){ MOM.id=m.id; MOM.m=m; MOM.calls=[]; MOM.res=null; MOM.cmp=null; MOM.tried=0; MOM.scr="load"; render(); const M=MOM;
+/* is this the go that counts? Today's, or the one begun before midnight, once */
+function momCounts(id,v){ v=v||momRead(); return !v.day[id.n]&&(id.n===momToday()||!!momHeld(id.n,v)) }
+function momHeld(n,v){ const g=(v||momRead()).go; return g&&g.n===n&&n>=momToday()-1&&g.e===MOMENTS.e&&g.seed===momRow({k:"d",n}).seed&&(g.calls||[]).length?g:null }
+function momWarm(m){ MOM.id=m.id; MOM.m=m; MOM.calls=[]; MOM.res=null; MOM.from=0; MOM.counts=momCounts(m.id); MOM.go=MOM.counts?momHeld(m.id.n):null; MOM.scr="load"; render(); const M=MOM;
   /* two pictures first, so that the screen says what it is doing while the world is made */
   const go=()=>{ if(MOM===M&&M.m===m)momPlay(m) }; if(typeof requestAnimationFrame==="function")requestAnimationFrame(()=>setTimeout(go,30)); else setTimeout(go,30) }
 function momWorld(team){ const keep=S&&{sound:S.sound,music:S.music,highlights:S.highlights,watchSpeed:S.watchSpeed,liveWP:S.liveWP,caller:S.caller};
   newDynasty(team,MOMENTS.w,"You"); if(keep)Object.keys(keep).forEach(k=>{ if(keep[k]!==undefined)S[k]=keep[k] }); S.guide=false; if(S.highlights!=="off")S.highlights="full" /* every play you call is seen (31 December 2026) */ }
-function momPlay(m){ momDrop(); momWorld(m.me); plan="balanced"; MOM.scr="live"; MOM.calls=[]; startLive(m.g,SEA.step,0) }
+function momPlay(m){ momDrop(); momWorld(m.me); plan="balanced"; MOM.scr="live"; MOM.calls=[]; momBack(); startLive(m.g,SEA.step,0) }
+/* the scored go, kept as it goes (core 99 save and answerLive come here): a page that closes halfway, or a way out to the menu, is picked up at the call it had reached, with the calls already made */
+function momKeep(){ if(!MOM||!MOM.counts||!live||live.done||!MOM.calls.length)return; const k=live.ckey, v=momRead(); if(v.day[MOM.id.n])return;
+  v.go={n:MOM.id.n,e:MOMENTS.e,seed:MOM.m.seed,at:Math.max(MOM.m.at,live.drives.length),calls:(S.calls||{})[k]||[],auto:(S.callAuto||{})[k]||[],mid:(S.planMid||{})[k]||null,list:MOM.calls}; momWrite(v) }
+function momBack(){ const g=MOM.go, k=callKey(SEA.step); if(!g)return; S.calls={[k]:g.calls.slice()}; S.callAuto={[k]:g.auto.slice()}; if(g.mid)S.planMid={[k]:g.mid}; MOM.calls=g.list.slice(); MOM.from=g.at }
 
-/* a try counts from its first call, so that walking out of one that is going wrong is a try too (30 December 2026) */
-function momTried(){ if(MOM.tried)return; MOM.tried=1; const id=MOM.id||(MOM.m&&MOM.m.id); if(!id)return; const v=momRead(), k=momKey(id); if(!v.won[k]){ v.tries[k]=(v.tries[k]||0)+1; momWrite(v) } }
-
-/* ---- against everybody else (30 December 2026; Ian: "Yes let's do those") ----
-   After today's: "You did better than 72% of coaches today." The service is tools/moment-worker, apart from the play counter: it keeps how many coaches won each day's on which try, and answers with that. What is said is worked out here.
-   What goes: a random number made for this one Moment and never used again (it can't be tied to another day, or to the play counter), the game, the day, and the try it was won on, 0 if it has not been won. "Don't count me" sends none of it, and
-   only reads the totals. Better means won in fewer tries; the score doesn't count. The published site alone asks (tallyOn), and an answer that is late, wrong or never comes leaves the screen as it is without it. */
-/* off since 31 December 2026: Ian wants a new format first, and the service was never made. Nothing is asked, sent or shown while it is */
-const MOMC={on:false,url:"https://coach-moment.limitless-game.workers.dev/r",few:20,wait:5000,got:{}};
-function momCmpDay(id){ return MOMC.on&&!!id&&id.k==="d"&&id.n>=momToday()-1&&id.n<=momToday()+1 }
-/* the try it was won on (ten is ten or more), 0 tried and not won, null not tried */
-function momBin(id){ const v=momRead(), k=momKey(id); return v.won[k]?Math.min(10,Math.max(1,v.won[k][0]|0)):v.tries[k]?0:null }
-/* c: how many won it on each try, c[0] have not. me: which of them is this browser, -1 none. b: how this browser did. Returns the words, and the share it beat when there is one to tell */
-function momCmpSay(c,me,b,today){ const o=c.slice(); if(me>=0&&o[me]>0)o[me]--; const n=o.reduce((a,x)=>a+x,0), when=today?" today":" so far"; if(n<MOMC.few)return {t:today?"Too few coaches have finished today's to compare yet. Look again later.":"",pct:0};
-  const won=n-o[0], share=100*won/n, W=won===n?"Every other coach":share<1?"Fewer than 1% of coaches":Math.floor(share)+"% of coaches";
-  if(!b)return {t:won?`${W} ${won===n?"has":"have"} won it${when}.`:`Nobody has won it${today?" yet today":" so far"}.`,pct:0};
-  const less=o[0]+o.slice(b+1).reduce((a,x)=>a+x,0), pct=Math.floor(100*less/n);
-  if(less===n)return {t:`You did better than every other coach${when}.`,pct:100};
-  if(pct<1)return {t:b===1?`Nobody has done better${when}: nearly everybody won it on the first try.`:`${W} ${won===n?"has":"have"} won it${when}, and so have you.`,pct:0};
-  return {t:`You did better than ${pct}% of coaches${when}.${b===1?" The rest won it on the first try too.":""}`,pct:pct} }
-async function momCmpAsk(id){ try{ if(!tallyOn()||!momCmpDay(id))return null; const b=momBin(id), k=momKey(id), h=MOMC.got[k]; if(b==null)return null; if(h&&h.b===b&&Date.now()-h.at<60000)return h.p;
-    const p=(async()=>{ let v=momRead(), q=(v.cmp||{})[k]; const say=!localStorage.getItem(TALLY.off)&&!(q&&q.b===b);
-      if(say&&!q){ v.cmp=Object.keys(v.cmp||{}).filter(x=>+x.slice(1)>=momToday()-2).reduce((a,x)=>(a[x]=v.cmp[x],a),{}); v.cmp[k]=q={id:Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,"0")).join(""),me:-1}; momWrite(v) }
-      const kept=say&&((momRead().cmp||{})[k]||{}).id===q.id;   /* a browser that keeps nothing would be somebody new every time: it reads, and is not counted */
-      const A=new AbortController(), T=setTimeout(()=>A.abort(),MOMC.wait); let j; try{ const r=await fetch(MOMC.url+(kept?"":"?g="+LEAGUE.id+"&n="+id.n),Object.assign({credentials:"omit",referrerPolicy:"no-referrer",signal:A.signal},kept?{method:"POST",body:[q.id,LEAGUE.id,id.n,b].join(" ")}:{})); if(!r.ok)return null; j=await r.json() }finally{ clearTimeout(T) }
-      if(!j||!Array.isArray(j.c)||j.c.length!==11||!j.c.every(x=>Number.isInteger(x)&&x>=0))return null;
-      if(kept){ v=momRead(); if(v.cmp&&v.cmp[k]){ const me=Number.isInteger(j.me)&&j.me>=-1&&j.me<=10?j.me:-1; v.cmp[k].me=me; if(me===b)v.cmp[k].b=b; momWrite(v); q=v.cmp[k] } }
-      return momCmpSay(j.c,q?q.me:-1,b,id.n===momToday()) })().catch(()=>null);
-    MOMC.got[k]={b:b,at:Date.now(),p:p}; const z=await p; if(!z&&MOMC.got[k]&&MOMC.got[k].p===p)delete MOMC.got[k]; return z }catch(e){ return null } }
-/* its line on a screen: the room is kept from the start, so nothing moves under a thumb when the words arrive */
-function momCmpHTML(id){ return tallyOn()&&momCmpDay(id)&&momBin(id)!=null?`<p class="mcmp" id="mcmp" data-k="${momKey(id)}" role="status">${MOM.cmp&&MOM.cmp.k===momKey(id)?esc(MOM.cmp.t):""}</p>`:"" }
-function momCmpFill(id){ if(!el("mcmp"))return; const M=MOM, k=momKey(id); momCmpAsk(id).then(z=>{ if(!z||MOM!==M||M.scr==="live"||M.scr==="load")return; M.cmp={k:k,t:z.t,pct:z.pct}; const o=el("mcmp"); if(o&&o.dataset.k===k&&o.textContent!==z.t)o.textContent=z.t }).catch(()=>{}) }
 
 /* ---- the end of it (core 99 finishLive hands over here in place of the season) ---- */
-function momMarks(P){ const near=(L,h)=>L.find(x=>x&&x.h===h&&!x._m&&(x._m=1)), R=(P.reads||[]).map(x=>Object.assign({},x)), I=(P.impact||[]).map(x=>Object.assign({},x));
-  return MOM.calls.map(c=>{ if(c.asst)return 0; const r=near(R,c.h); if(r&&readGraded(r))return r.right?1:readFair(r)?0:-1;
-    const i=near(I,c.h); if(i){ const k=callClarity(i); return k>3?1:k<-3?-1:0 }
-    if(r&&r.rk&&r.pick!=null){ const v=Object.values(r.rk), me=r.rk[r.pk!==undefined?r.pk:r.pick]; if(me!=null){ const mx=Math.max(...v); return mx-Math.min(...v)<=3?0:mx-me<=3?1:mx-me>7?-1:0 } }
+/* what each call was: 2 right, 1 right for what they showed and they fooled you, 0 level, -1 costly, 9 handed to the assistant */
+const MOM_PTS={"2":1,"1":0.75,"0":0.5,"-1":0,"9":0.25};
+function momMarks(P){ const near=(L,h,c)=>L.find(x=>x&&(x.h===h||c&&c.k===x.k&&x.pick===c.v&&/^snapd?$/.test(x.k))&&!x._m&&(x._m=1)) /* (football heads a play with the clock on its record, with the spot on its card) */, R=(P.reads||[]).map(x=>Object.assign({},x)), I=(P.impact||[]).map(x=>Object.assign({},x));
+  return MOM.calls.map(c=>{ if(c.v==="normal")return 9; const r=near(R,c.h,c), i=near(I,c.h); if(r&&r.unclear&&!r.right&&!/^(prep|read|call)$/.test(r.k)&&!r.waited)return !r.v97||r.fl?1:0; if(r&&readGraded(r))return r.right?2:readFair(r)?0:-1;
+    if(i){ const k=callClarity(i); return k>3?2:k<-3?-1:0 }
+    if(r&&r.rk&&r.pick!=null){ const v=Object.values(r.rk), me=r.rk[r.pk!==undefined?r.pk:r.pick]; if(me!=null){ const mx=Math.max(...v); return mx-Math.min(...v)<=3?0:mx-me<=3?2:mx-me>7?-1:0 } }
     return 0 }) }
+/* the score: 600 for a win, 300 level, 100 for a loss by one score; and up to 400 for the calls, on average. Handing the game back after two good calls is no way to 400: at least seven in ten of the calls there usually are have to be yours */
+const MOM_NEAR={football:8,basketball:3,hockey:1,soccer:1,baseball:1};
+function momScoreOf(won,level,m,t,marks,nc){ const r=won?600:level?300:t-m<=MOM_NEAR[SPORT.id]?100:0, n=Math.max(marks.length,Math.ceil(0.7*(nc||0)),1), c=Math.round(400*marks.reduce((a,x)=>a+MOM_PTS[x],0)/n); return {s:r+c,r,c} }
 /* how far past the end it went, in the sport's own words, from what was played: football's overtime was on no record the card read, so 39-41 looked like a wrong score (Instinct, 30 December 2026) */
 function momOver(D){ const L=(D||[]).filter(Boolean), last=L[L.length-1]||{}, n=LEAGUE.id==="mlb"?0:LEAGUE.id==="epl"?+L.some(d=>d.ot):LEAGUE.id==="cfb"?Math.ceil(L.filter(d=>d.ot).length/2):LEAGUE.id==="nfl"?+L.some(d=>d.ot):typeof SEGS!=="undefined"?L.filter(d=>d.seg>=SEGS&&!d.so).length:0;
   if(LEAGUE.id==="mlb")return last.seg>=SEGS?`${last.seg+1} innings`:""; return !n?"":LEAGUE.id==="epl"?"extra time":n>1&&LEAGUE.id!=="nhl"?`${n<10?["","","two","three","four","five","six","seven","eight","nine"][n]:n} overtimes`:"overtime" }
-function momEnd(P){ const m=MOM.m, k=momKey(m.id), v=momRead(), won=P.mine>P.theirs||(P.mine===P.theirs&&P.pens==="mine");
-  const marks=momMarks(P); if(!v.won[k]&&!MOM.tried)v.tries[k]=(v.tries[k]||0)+1; const tries=v.won[k]?v.won[k][0]:v.tries[k], first=won&&!v.won[k];
-  if(first){ v.won[k]=[tries,P.mine,P.theirs,marks]; delete v.tries[k] } momWrite(v);
-  MOM.res={won:won,mine:P.mine,theirs:P.theirs,ot:P.ot,over:momOver(P.drives),so:P.so||(P.pens?1:0),pens:P.pens,marks:marks,tries:tries,first:first,streak:momStreak(v)}; MOM.scr="result"; live=null; liveAway=false; render(); try{ window.scrollTo(0,0) }catch(e){} }
-const MOM_SQ={"1":"\u{1F7E9}","0":"\u2B1C","-1":"\u{1F7E5}"};
-function momNth(n){ return n===1?"first try":n===2?"second try":n===3?"third try":"try "+n }
-function momLink(id){ let b="https://ianbott1.github.io/coach/"+momPage(); try{ if(/^https?:/.test(location.protocol))b=location.origin+location.pathname }catch(e){} return b+"?from=friend#moment-"+(id.k==="s"?"s"+(id.n+1):id.n) }
+function momEnd(P){ const m=MOM.m, n=m.id.n, v=momRead(), pens=P.pens==="mine", won=P.mine>P.theirs||(P.mine===P.theirs&&pens), level=P.mine===P.theirs&&!P.pens;
+  const marks=momMarks(P), z=momScoreOf(won,level,P.mine,P.theirs,marks,m.nc), first=MOM.counts&&!v.day[n], k=live&&live.ckey;
+  if(first){ v.day[n]={s:z.s,r:z.r,c:z.c,m:P.mine,t:P.theirs,k:marks,a:JSON.stringify([(S.calls||{})[k]||[],(S.planMid||{})[k]||[]])}; Object.keys(v.day).forEach(d=>{ if(+d<n-7)delete v.day[d].a }) } else { const f=v.fun[n]||[0,0]; v.fun[n]=[f[0]+1,f[1]||won?1:0] }
+  if(v.go&&v.go.n===n)delete v.go; momWrite(v);
+  MOM.res={won,level,mine:P.mine,theirs:P.theirs,ot:P.ot,over:momOver(P.drives),so:P.so||(P.pens?1:0),pens:P.pens,marks,s:z.s,r:z.r,c:z.c,first,day:v.day[n]||null,streak:momStreak(v)}; MOM.scr="result"; live=null; liveAway=false; render(); if(first)momSend(n); try{ window.scrollTo(0,0) }catch(e){} }
+const MOM_SQ={"2":"\u{1F7E9}","1":"\u{1F7E8}","0":"\u2B1C","9":"\u2B1C","-1":"\u{1F7E5}"}, MOM_W={"2":["Good call","g"],"1":["Fooled","f"],"0":["Level",""],"9":["Handed over",""],"-1":["Costly","b"]};
+function momLink(id){ let b="https://ianbott1.github.io/coach/"+momPage(); try{ if(/^https?:/.test(location.protocol))b=location.origin+location.pathname }catch(e){} return b+"?from=friend#moment-"+id.n }
 function momPage(){ return {cfb:"football-coach.html",nfl:"football-coach-pro.html",ncaab:"basketball-coach.html",nba:"basketball-coach-pro.html",nhl:"hockey-coach-pro.html",epl:"soccer-coach.html",mlb:"baseball-coach-pro.html"}[LEAGUE.id]||"" }
-function momShareText(){ const m=MOM.m, r=MOM.res; return [`The Moment: ${LEAGUE.text.gameName||LEAGUE.text.eyebrow||SPORT.word}, ${m.id.k==="d"?momDate(m.id.n):"No. "+(m.id.n+1)}`,
-  `${m.me}. ${momSit(m)}.`, `${r.won?"Won":"Lost"} ${r.mine}-${r.theirs}${r.over&&!r.pens&&!r.so?(/innings/.test(r.over)?" in ":" after ")+r.over:""}${r.won?", "+momNth(r.tries):""} ${r.marks.map(x=>MOM_SQ[x]).join("")}`.trim(), ...(r.won&&MOM.cmp&&MOM.cmp.k===momKey(m.id)&&MOM.cmp.pct?[MOM.cmp.pct===100?"Better than every other coach so far":`Better than ${MOM.cmp.pct}% of coaches so far`]:[]), momLink(m.id)].join("\n") }
+function momShareText(){ const m=MOM.m, r=MOM.res, d=r.day&&!r.first?r.day:null, won=d?d.r===600:r.won, over=!d&&r.over&&!r.pens&&!r.so?(/innings/.test(r.over)?" in ":" after ")+r.over:""; return [`The Moment: ${LEAGUE.text.gameName||LEAGUE.text.eyebrow||SPORT.word}, ${momDate(m.id.n)}`,
+  `${m.me}. ${momSit(m)}.`, `${won?"Won":(d?d.r===300:r.level)?"Drew":"Lost"} ${d?d.m:r.mine}-${d?d.t:r.theirs}${over}${r.first||d?`: ${d?d.s:r.s} points`:""}`, (d?d.k:r.marks).map(x=>MOM_SQ[x]).join(""), momLink(m.id)].join("\n") }
 async function momShare(){ const t=momShareText(); try{ if(navigator.share&&(navigator.maxTouchPoints||0)>0){ await navigator.share({text:t}); return "Shared" } }catch(e){ if(e&&e.name==="AbortError")return "Not shared" }
   try{ await navigator.clipboard.writeText(t); return "Copied: paste it anywhere" }catch(e){ return "The clipboard is blocked here" } }
 
 /* ---- the screens: the menu, the wait, the result. The game itself is the live screen as it always is ---- */
-function momTitleHTML(){ if(!momHas())return ""; const m=momRow({k:"d",n:momToday()}), v=momRead(), w=v.won["d"+m.id.n], s=momStreak(v);
-  return `<button class="momcard" id="momopen"><span class="mk">The Moment ${s>1?`&middot; ${s} days running`:"&middot; today"}</span><span class="mt">${esc(m.me)}. ${esc(momSit(m))}.</span><span class="ms">${w?`You won it ${w[1]}-${w[2]}. A new one tomorrow.`:"Every call left is yours. Win it."}</span></button>` }
+function momTitleHTML(){ if(!momHas())return ""; const n=momToday(), m=momRow({k:"d",n}), v=momRead(), d=v.day[n], s=momStreak(v), T=momTotal(v,momWeek(n));
+  return `<button class="momcard" id="momopen"><span class="mk">The Moment ${s>1?`&middot; ${s} days running`:"&middot; today"}</span><span class="mt">${esc(m.me)}. ${esc(momSit(m))}.</span><span class="ms">${d?`${d.s} points today${T.n>1?`, ${T.t.toLocaleString()} this week`:""}. A new one tomorrow.`:momHeld(n,v)?"Your go is waiting where you left it.":"About "+m.nc+" calls, one go, a score out of 1,000."}</span></button>` }
 function momBoard(m,mine,theirs){ return `<div class="mboard"><span style="color:${teamInk(m.me)}">${esc(m.me)}<b>${mine}</b></span><span style="color:${teamInk(m.opp)}">${esc(m.opp)}<b>${theirs}</b></span></div>` }
-function momCard(m,v,head){ const w=v.won[momKey(m.id)], t=v.tries[momKey(m.id)]||0;
+function momCard(m,v,head){ const n=m.id.n, d=v.day[n], f=v.fun[n]||[0,0], held=momHeld(n,v), counts=momCounts(m.id,v);
   return `<div class="mcard"><div class="mk">${head}</div>${momBoard(m,m.mine,m.theirs)}<div class="msit">${esc(momSit(m))}</div><p>You coach ${esc(m.me)}${m.side?", on the road":", at home"}. ${momWant(m)}</p>
-    <div class="mk">${momHard(m)}${w?` &middot; won ${w[1]}-${w[2]}, ${momNth(w[0])}`:t?` &middot; ${t} ${t===1?"try":"tries"} so far`:""}</div>${momCmpHTML(m.id)}
-    <button class="advance" data-momgo="${m.id.k}${m.id.n}">${w?"Play it again":t?"Try again":"Take over"}</button></div>` }
-function momId(s){ return s==null?null:{k:s[0],n:+s.slice(1)} }
+    <div class="mk">${momHard(m)} &middot; about ${m.nc} calls</div>
+    ${d?`<div class="mpts"><b>${d.s}</b><span>points. ${d.r===600?"Won":d.r===300?"Level at":"Lost"} ${d.m}-${d.t}. ${momSq(d.k)}</span></div>`:""}
+    <button class="${d?"introskip wide":"advance"}" data-momgo="${n}">${d?"Play it again, not scored":held?"Carry on with your go":counts?"Take over":f[0]?"Play it again":"Play it, not scored"}</button></div>` }
+function momSq(k){ return `<i class="msq" aria-label="${k.filter(x=>x===2).length} good calls of ${k.length}">${k.map(x=>`<i class="${MOM_W[x][1]||"n"}"></i>`).join("")}</i>` }
+/* the week: seven days, what each was worth, and the best five of them */
+function momWeekHTML(v,w){ const D=momWeekDays(w), now=momToday(), T=momTotal(v,w), best=D.filter(n=>v.day[n]).sort((a,b)=>v.day[b].s-v.day[a].s).slice(0,MOM_BEST), sel=MOM.pick?MOM.pick.n:now;
+  return `<div class="grouphead" style="padding-left:0">Your week</div><div class="mweek">${D.map((n,i)=>{ const d=v.day[n]; return `<button data-mompick="${n}"${n>now?" disabled":""}${n===sel?' aria-current="true"':""} class="${d?best.includes(n)?"in":"out":""}" aria-label="${momDate(n)}${d?": "+d.s+" points"+(best.includes(n)?"":", not one of your best five"):n>now?", to come":", not played"}"><small>${["Mon","Tue","Wed","Thu","Fri","Sat","Sun"][i]}</small><b>${d?d.s:n>now?"&nbsp;":"&ndash;"}</b></button>` }).join("")}</div>
+    <p class="mtot"><b>${T.t.toLocaleString()}</b> ${T.n?`from ${Math.min(T.n,MOM_BEST)} ${T.n===1?"day":"days"}. `:""}Your best five days count, up to 5,000. A new week starts on Monday.</p>` }
+function momId(s){ return s==null||s===""?null:{k:"d",n:+s} }
+function momRules(){ return `<details class="mrules"><summary>How it is scored</summary><p>Your first go is the one that counts, out of 1,000. Winning is worth 600, finishing level 300, and losing by one score 100. The other 400 is for your calls: a good call earns all of its share, being fooled by what they showed you most of it, a level one half, a costly one nothing. A call you hand to your assistant earns a quarter.</p><p>The bounces are the same for everybody, so the same calls end the same way for all. Once you have your score you can play it again as often as you like.</p></details>` }
 function momView(){
   if(!MOM)return false; if(MOM.scr==="live")return !(live&&!live.done);   /* (between the whistle and the result nothing is drawn: the last picture stays) */
-  const app=el("app"), v=momRead(), shell=(k,b)=>{ app.innerHTML=`<div class="momwrap"><button class="skip small" id="mback">&larr; ${MOM.scr==="menu"?"Title screen":"All the moments"}</button><div class="kicker">${k}</div>${b}</div>`; const x=el("mback"); if(x)x.onclick=()=>{ if(MOM.scr==="menu")momQuit(); else { MOM.scr="menu"; MOM.pick=null; render() } };
+  const app=el("app"), v=momRead(), shell=(k,b)=>{ app.innerHTML=`<div class="momwrap"><button class="skip small" id="mback">&larr; ${MOM.scr==="menu"?"Title screen":"The Moment"}</button><div class="kicker">${k}</div>${b}</div>`; const x=el("mback"); if(x)x.onclick=()=>{ if(MOM.scr==="menu")momQuit(); else { MOM.scr="menu"; MOM.pick=null; render() } };
     document.querySelectorAll("[data-momgo]").forEach(q=>q.onclick=()=>{ const m=momRow(momId(q.dataset.momgo)); if(m)momWarm(m) });
-    document.querySelectorAll("[data-mompick]").forEach(q=>q.onclick=()=>{ MOM.pick=momId(q.dataset.mompick); MOM.scr="menu"; render(); try{ window.scrollTo(0,0) }catch(e){} }) };
-  const m=MOM.m;
-  if(MOM.scr==="load"){ shell("The Moment",`${momBoard(m,m.mine,m.theirs)}<div class="msit">${esc(momSit(m))}</div><p class="mwait" role="status">Getting to the ground&hellip;</p>`); return true }
-  if(MOM.scr==="result"){ const r=MOM.res, next=m.id.k==="s"&&m.id.n+1<MOMENTS.set.length?m.id.n+1:null, cmp=r.first||!r.won&&!momRead().won[momKey(m.id)], W={"1":["Good call","g"],"0":["Level",""],"-1":["Costly","b"]};
-    shell(m.id.k==="d"?"The Moment &middot; "+momDate(m.id.n):"The Moment &middot; No. "+(m.id.n+1),`<h2 class="mres ${r.won?"w":"l"}">${r.won?"You won it.":r.mine===r.theirs&&!r.pens?"It finished level.":"It got away."}</h2>${momBoard(m,r.mine,r.theirs)}
+    document.querySelectorAll("[data-mompick]").forEach(q=>q.onclick=()=>{ MOM.pick=momId(q.dataset.mompick); MOM.scr="menu"; render() }); momBoardWire() };
+  const m=MOM.m, today=momToday();
+  if(MOM.scr==="load"){ shell("The Moment",`${momBoard(m,m.mine,m.theirs)}<div class="msit">${esc(momSit(m))}</div><p class="mwait" role="status">${MOM.go?"Back to where you left it":"Getting to the ground"}&hellip;</p>`); return true }
+  if(MOM.scr==="result"){ const r=MOM.res, T=momTotal(v,momWeek(m.id.n));
+    shell("The Moment &middot; "+momDate(m.id.n),`<h2 class="mres ${r.won?"w":"l"}">${r.won?"You won it.":r.level?"It finished level.":"It got away."}</h2>${momBoard(m,r.mine,r.theirs)}
       <div class="msit">${esc(momSit(m))}, when you took over${r.pens?`. ${r.pens==="mine"?"Won":"Lost"} on penalties`:r.so?". It went to a shootout":r.over?`. It went to ${r.over}`:r.ot?". It went to overtime":""}</div>
-      ${r.won?`<p>${r.first?`Won on the ${momNth(r.tries).replace(/^try (\d+)$/,"$1th try")}. `:""}Left alone, your assistant loses it ${m.alone[0]}-${m.alone[1]}.${r.first&&r.streak>1?` That is ${r.streak} days running.`:""}</p>`:`<p>The bounces are the same every time, for everybody. The calls are yours: other calls, another ending. There is a way to win it.</p>`}${cmp?momCmpHTML(m.id):""}
-      ${MOM.calls.length?`<div class="mcalls">${MOM.calls.map((c,i)=>`<div><span class="mcm ${W[r.marks[i]][1]}">${W[r.marks[i]][0]}</span><span>${esc(c.h)}<small>${esc(c.l)}</small></span></div>`).join("")}</div>`:""}
-      ${(A=>r.won?A[1]+A[0]:A[0]+A[1])([`<button class="${r.won?"introskip wide":"advance"}" data-momgo="${momKey(m.id)}">${r.won?"Play it again":"Try again"}</button>`,`<button class="${r.won?"advance":"introskip wide"}" id="mshare">Share it</button>`])}
-      ${next!=null?`<button class="introskip wide" data-mompick="s${next}">Next: ${esc(momSit(momRow({k:"s",n:next})))}</button>`:""}<div class="mk" id="msaid" role="status"></div>`);
-    if(cmp)momCmpFill(m.id); const sh=el("mshare"); if(sh)sh.onclick=async()=>{ const s=await momShare(), o=el("msaid"); if(o)o.textContent=s }; return true }
-  const today=momToday(), n=MOMENTS.set.filter((x,i)=>v.won["s"+i]).length, s=momStreak(v), P=MOM.pick&&momRow(MOM.pick)&&!(MOM.pick.k==="d"&&MOM.pick.n===today)?momRow(MOM.pick):null;
-  shell(esc(String(LEAGUE.text.gameName||SPORT.word).replace(/ Coach$/,"")),`<h2 class="introh">The Moment</h2><p>The end of a tight game, with every call that is left yours to make. Nothing here touches a career.</p>
-    ${P?momCard(P,v,P.id.k==="d"?momDate(P.id.n):"No. "+(P.id.n+1)):momCard(momRow({k:"d",n:today}),v,`Today, ${momDate(today)}${s>1?` &middot; ${s} days running`:""}`)}
-    ${P?`<button class="introskip wide" data-mompick="d${today}">Today's</button>`:""}
-    <div class="grouphead" style="padding-left:0">The twenty${n?` &middot; ${n} won`:""}</div><p>From a fair chance to next to nothing. Any order.</p>
-    <div class="mlist">${MOMENTS.set.map((x,i)=>{ const q=momRow({k:"s",n:i}), w=v.won["s"+i]; return `<button class="mrow${w?" won":""}" data-mompick="s${i}"${P&&P.id.k==="s"&&P.id.n===i?' aria-current="true"':""}><span class="mn">${w?"&#10003;":i+1}</span><span>${esc(momSit(q))}<small>${esc(q.me)} ${q.side?"at":"v"} ${esc(q.opp)} &middot; ${w?`won ${w[1]}-${w[2]}, ${momNth(w[0])}`:momHard(q)}</small></span></button>` }).join("")}</div>`); momCmpFill(P?P.id:{k:"d",n:today});
+      ${r.first?`<div class="mpts big"><b>${r.s}</b><span>points: ${r.r} for the result, ${r.c} for your calls</span></div><p>${r.won?`Left alone, your assistant loses it ${m.alone[0]}-${m.alone[1]}. `:""}${T.n>1?`That makes ${T.t.toLocaleString()} for the week. `:""}${r.streak>1?`${r.streak} days running.`:""}</p>`
+        :`<p>${r.day?`Not scored: your first go, ${r.day.s} points, is the one that counts.`:"Not scored: a day counts only on the day."} ${r.won?`Left alone, your assistant loses it ${m.alone[0]}-${m.alone[1]}.`:"The bounces are the same every time, for everybody. Other calls, another ending: there is a way to win it."}</p>`}
+      ${r.first?momBoardHTML(momWeek(m.id.n)):""}
+      ${MOM.calls.length?`<div class="mcalls">${MOM.calls.map((c,i)=>`<div><span class="mcm ${MOM_W[r.marks[i]][1]}">${MOM_W[r.marks[i]][0]}</span><span>${esc(c.h)}<small>${esc(c.l)}</small></span></div>`).join("")}</div>`:""}
+      <button class="advance" id="mshare">Share it</button><button class="introskip wide" data-momgo="${m.id.n}">Play it again, not scored</button>${momRules()}<div class="mk" id="msaid" role="status"></div>`);
+    if(r.first)momBoardFill(momWeek(m.id.n)); const sh=el("mshare"); if(sh)sh.onclick=async()=>{ const s=await momShare(), o=el("msaid"); if(o)o.textContent=s }; return true }
+  const s=momStreak(v), n=MOM.pick&&MOM.pick.n<=today?MOM.pick.n:today, w=momWeek(n);
+  shell(esc(String(LEAGUE.text.gameName||SPORT.word).replace(/ Coach$/,"")),`<h2 class="introh">The Moment</h2><p>One situation a day, the same for everybody: the end of a tight game, with every call that is left yours to make. Your first go counts.</p>
+    ${momCard(momRow({k:"d",n}),v,n===today?`Today, ${momDate(today)}${s>1?` &middot; ${s} days running`:""}`:momDate(n))}
+    ${momWeekHTML(v,w)}${momBoardHTML(momWeek(today))}${momRules()}`); momBoardFill(momWeek(today));
   return true }
-/* a link opens the moment it names: #moment, #moment-28 (a day), #moment-s7 (one of the twenty) */
-function momHash(){ try{ const q=/^#moment(?:-(s?)(\d+))?$/.exec(location.hash||""); if(!q||!momHas())return false; let id=null;
-  if(q[2]!==undefined){ id=q[1]?{k:"s",n:+q[2]-1}:{k:"d",n:+q[2]}; if(q[1]?!MOMENTS.set[id.n]:id.n>momToday()+1)id=null } momOpen(id); return true }catch(e){ return false } }
+/* a link opens the moment it names: #moment, #moment-28 (a day) */
+function momHash(){ try{ const q=/^#moment(?:-s?(\d+))?$/.exec(location.hash||""); if(!q||!momHas())return false; const n=q[1]!==undefined&&!/-s/.test(location.hash)?+q[1]:null; momOpen(n!=null&&n<=momToday()?{k:"d",n}:null); return true }catch(e){ return false } }

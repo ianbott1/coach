@@ -1,6 +1,7 @@
--- One row for each browser and Moment: n the day's number, b the try it was won on (10 is ten or more), 0 not won. id is a random number made for that one Moment.
-CREATE TABLE IF NOT EXISTS res(n INTEGER NOT NULL, game TEXT NOT NULL, id TEXT NOT NULL, b INTEGER NOT NULL, PRIMARY KEY(n,game,id)) WITHOUT ROWID;
--- How many of each, kept by the two triggers, so that an answer reads eleven rows however many have played.
-CREATE TABLE IF NOT EXISTS tot(n INTEGER NOT NULL, game TEXT NOT NULL, b INTEGER NOT NULL, c INTEGER NOT NULL, PRIMARY KEY(n,game,b)) WITHOUT ROWID;
-CREATE TRIGGER IF NOT EXISTS res_new AFTER INSERT ON res BEGIN INSERT INTO tot(n,game,b,c) VALUES(NEW.n,NEW.game,NEW.b,1) ON CONFLICT(n,game,b) DO UPDATE SET c=c+1; END;
-CREATE TRIGGER IF NOT EXISTS res_won AFTER UPDATE OF b ON res BEGIN UPDATE tot SET c=c-1 WHERE n=OLD.n AND game=OLD.game AND b=OLD.b; INSERT INTO tot(n,game,b,c) VALUES(NEW.n,NEW.game,NEW.b,1) ON CONFLICT(n,game,b) DO UPDATE SET c=c+1; END;
+-- The Moment's weekly leaderboard. who: one line for each browser that chose a nickname. id is a random number only that browser and this table know; sk is the nickname with its case, accents, digits-for-letters and doubles taken off, so that two people can't look alike.
+-- bad: 1 hides somebody from every board (set by hand: README).
+CREATE TABLE IF NOT EXISTS who(id TEXT PRIMARY KEY, name TEXT NOT NULL, sk TEXT NOT NULL UNIQUE, bad INTEGER NOT NULL DEFAULT 0, at INTEGER NOT NULL) WITHOUT ROWID;
+-- One line for each scored day. n the day's number, r and c the two parts of the score (the result's, the calls'), a the answers given, so that it can be played through again (check.js).
+CREATE TABLE IF NOT EXISTS score(id TEXT NOT NULL, g TEXT NOT NULL, w INTEGER NOT NULL, n INTEGER NOT NULL, r INTEGER NOT NULL, c INTEGER NOT NULL, a TEXT, PRIMARY KEY(id,g,w,n)) WITHOUT ROWID;
+-- Each coach's week in one game: the best five days added up, how many days there were and how many were won. Kept as scores come in, so that a board reads its own lines and no others.
+CREATE TABLE IF NOT EXISTS week(g TEXT NOT NULL, w INTEGER NOT NULL, id TEXT NOT NULL, t INTEGER NOT NULL, d INTEGER NOT NULL, x INTEGER NOT NULL, at INTEGER NOT NULL, PRIMARY KEY(g,w,id)) WITHOUT ROWID;

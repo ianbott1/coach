@@ -182,6 +182,7 @@ function hkEventText(g,e,swapped,used){
     // a re-worded goal changes the words (w), never the scorer (Muse: a two-goal scorer at 0-0-0)
     const N=hkGoalNames(tm,e), n=N.n, a1=N.a, gk=hkGoalie(opp,swapped&&swapped[e.side==="home"?"away":"home"]);
     if(e.en)return {team:tm,tag:"EMPTY NET",text:`${n} into the empty net`};
+    if(e.cp)return {team:tm,tag:"GOAL",text:`${cldText(e,n,"")}${a1?` (from ${surname(a1)})`:""}`};
     if(e.extra)return {team:tm,tag:"GOAL",text:`${n} scores with the extra attacker`};
     let how=pickFresh(hkFinish(),w>>2,"fin",used); const ast=a1?` (from ${surname(a1)})`:"";
     // engine 44: a goalie who leaves rebounds gives up more goals off them (his Rebound control; the words only)
@@ -192,6 +193,7 @@ function hkEventText(g,e,swapped,used){
     return {team:tm,tag:e.pp?"PP GOAL":"GOAL",text:`${n} ${how}${ast}.${after?" "+after:""}`};
   }
   if(e.k==="pen"){ const n=hkSkater(tm,u); return {team:tm,tag:"PENALTY",text:`${n} ${hkPenSay(e)}`} }
+  if(e.k==="save"&&e.cp)return {team:tm,tag:"",text:cldText(e,surname(hkShotName(opp,{m:e.m,u:u})),surname(hkGoalie(tm,swapped&&swapped[e.side])))};
   if(e.k==="save"){ const gk=hkGoalie(tm,swapped&&swapped[e.side]); return {team:tm,tag:"",text:fillTok(fillTok(pickFresh(HK_SAVE,u,"save",used),"g",surname(gk)),"s",surname(hkSkater(opp,u)))} }
   if(e.k==="pull")return {team:tm,tag:"",text:`pull the goalie for an extra attacker`};
   if(e.k==="gback")return {team:tm,tag:"",text:`put the goalie back in`};
@@ -491,7 +493,7 @@ function readPickLabel(e){ if(e.waited)return "Wait and see"; const o=ANSWERS[e.
 function readText(e){ return readTextBase(e)+readNote(e) }
 function readTextBase(e){
   if(e.waited)return e.unclear?`You waited and saw: the report was split, so there was nothing to set up for. They came out playing ${SYSTEM[e.truth].l}.`:e.right?`You waited, and it paid: the report pointed to ${SYSTEM[e.fav].l}, and they came out playing ${SYSTEM[e.truth].l}.`:`You waited, and it cost you: the report was right, they came out playing ${SYSTEM[e.truth].l}.`;
-  if(e.k==="draw"||e.k==="drawd")return hklRead(e);
+  if(e.k==="draw"||e.k==="drawd")return hklRead(e); if(e.k==="cha"||e.k==="chd")return cldRead(e);
   if(e.k==="read")return e.right?`Your read was right: they were playing ${SYSTEM[e.truth].l}.`
     :`They were playing ${SYSTEM[e.truth].l}: the answer was "${ANSWERS[SYSTEM[e.truth].counter].l}".`;
   if(e.k==="prep")return e.right?`Your preparation was right: they came out playing ${SYSTEM[e.truth].l}.`

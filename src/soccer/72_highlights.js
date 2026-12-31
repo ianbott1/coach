@@ -53,7 +53,7 @@ const HL_SPORT=(function(){
     // the move follows the commentary's words where they say how ("heads in at the near post", "from the penalty spot",
     // "blazes over"), else the event's draw
     const T=text.toLowerCase();
-    let plan=red?"through":e.lc==="d"?"through":e.lc?"corner":/penalty/.test(T)?"pen":/free kick/.test(T)?"fk":kind==="goal"&&e.og?(/cross|across/.test(T)?"wing":"distance"):/corner|set piece/.test(T)?"corner":/distance|deflected/.test(T)?"distance":/head|back post|tip/.test(T)?"wing"
+    let plan=red?"through":e.cp?(/far|near|edge/.test(e.cp)?"corner":e.cp):e.lc==="d"?"through":e.lc?"corner":/penalty/.test(T)?"pen":/free kick/.test(T)?"fk":kind==="goal"&&e.og?(/cross|across/.test(T)?"wing":"distance"):/corner|set piece/.test(T)?"corner":/distance|deflected/.test(T)?"distance":/head|back post|tip/.test(T)?"wing"
       :/rounds|first time|slots|cuts inside|drills|overlaps/.test(T)?"through":["wing","through","distance"][Math.floor(r()*3)];
     const how=kind==="miss"?(/offside/.test(T)?"dis":/into the wall|off the wall/.test(T)?"wall":/post/.test(T)?"post":/over/.test(T)?"over":/line/.test(T)?"blocked":"wide"):kind;
     const side=r()<0.5?0:1;   // which flank
@@ -66,7 +66,7 @@ const HL_SPORT=(function(){
     // a penalty: the move that won it, ending with the foul in the box (round 66: Ian, the build-up, not just the kick)
     else if(plan==="fk"){ /* a free kick in range: the run that won it, then the wall, the wait and the kick */ W=[start,[0.58+r()*0.05,0.3+r()*0.4],[0.765+r()*0.062,0.3+r()*0.4]] }
     else if(plan==="pen"){ W=[start,[0.6+r()*0.06,0.3+r()*0.4],[0.88+r()*0.03,0.36+r()*0.28]] }
-    else { const cy=side?0.995:0.005; W=[[0.995,cy],[0.9+r()*0.04,0.42+r()*0.16]] }
+    else { const cy=side?0.995:0.005; W=[[0.995,cy],[0.9+r()*0.04,0.42+r()*0.16]]; /* the corner you called goes where you sent it */ if(e.cp==="near")W[1]=[0.945+r()*0.015,side?0.58:0.42]; else if(e.cp==="far")W[1]=[0.925+r()*0.02,side?0.4:0.6]; else if(e.cp==="edge")W[1]=[0.835+r()*0.015,0.44+r()*0.12] }
     /* clean through (24 December 2026, Ian: "only the keeper to beat" said of a shot from 30 yards with defenders in front): the words pick the move, he is inside the box when he hits it and the defenders are behind him.
        Goals and saves have it too, so it never gives away how the shot ends */
     const solo=SP34()&&!red&&!(kind==="goal"&&e.og)&&(/keeper to beat/.test(T)||plan==="through"&&(/rounds|slots|spreads/.test(T)||(strHash("solo|"+(e.m||0)+"|"+u+"|"+e.side)>>>0)%4===0)); if(solo){ const hz=strHash("so2|"+(e.m||0)+"|"+u+"|"+e.side)>>>0, y=0.42+(hz%100)/100*0.16; plan="through"; W=[start,[0.54+(hz>>>8)%60/1000,0.36+(hz>>>14)%28/100],[0.72,hlLerp(y,0.5,0.3)],[0.878+(hz>>>20)%22/1000,y]] }
