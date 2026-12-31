@@ -192,6 +192,9 @@ function startLive(g,step,slot){
   /* engine 60.97: baseball, whose pitches you call: the choice you last made, from the first pitch */
   if(!h2h&&fresh&&!MOM&&typeof bpOn==="function"&&bpOn()&&S.pbpPref&&S.pbpPref!=="off"){ const side=userIsHome?"home":"away";
     pm.push([0,side,"act:pbp:"+S.pbpPref,"pref"]); S.planMid=S.planMid||{}; S.planMid[ckey0]=pm.map(x=>x.slice()) }
+  /* football, whose plays you call (football/59_every.js): the same */
+  if(!h2h&&fresh&&!MOM&&typeof fbeOn==="function"&&fbeOn()&&S.snapPref&&S.snapPref!=="none"){ const side=userIsHome?"home":"away";
+    pm.push([0,side,"act:snaps:"+S.snapPref,"pref"]); S.planMid=S.planMid||{}; S.planMid[ckey0]=pm.map(x=>x.slice()) }
   live={pm:pm,g:g, step:step, slot:slot||0, ckey:callKey(step)+(slot?"#"+slot:""), hurt0:(()=>{ const o={}; try{ [g.home,g.away].forEach(t=>{ o[t]=new Set(SEA.talent.active(t).map(x=>x.idx)) }) }catch(e){} return o })(),   // round 121: who was hurt for this game (a clip drawn after the week turns names that day's men)
         eng:makeLiveGame(rng,e.h,e.a,
               userIsHome?plan:oppPlan, userIsHome?oppPlan:plan,
@@ -532,7 +535,7 @@ function pressActMidGame(id){ if(!liveActsOn()||live.ask||liveActPend(id))return
 function setActMidGame(id){ if(!liveActsOn())return; const side=live.userIsHome?"home":"away", n=live.drives.length, A=live.eng.actsFor(side,!!live.pb).find(a=>a.id===id)||(typeof live.eng.actOk==="function"&&live.eng.actOk(side,id)?{}:null);   // round 121: a named change from the team page
   if(!A||(A.left!=null&&!(A.left>0))||A.on||liveActPend(id))return;
   if(A.now&&live.pb&&actNow(side,id))return;
-  live.pm.push([n,side,"act:"+id]); if(id.indexOf("rot:")===0)S.rotPref=id.slice(4); if(id.indexOf("cm:")===0)S.subMode=id.slice(3); if(id.indexOf("pbp:")===0)S.pbpPref=id.slice(4);   // round 120: remembered for your next game
+  live.pm.push([n,side,"act:"+id]); if(id.indexOf("rot:")===0)S.rotPref=id.slice(4); if(id.indexOf("cm:")===0)S.subMode=id.slice(3); if(id.indexOf("pbp:")===0)S.pbpPref=id.slice(4); if(id.indexOf("snaps:")===0)S.snapPref=id.slice(6);   // round 120: remembered for your next game
   S.planMid=S.planMid||{}; S.planMid[live.ckey]=live.pm.map(x=>x.slice()); save(); render() }
 /* 31 December 2026: something of yours in the middle of a stretch that is being watched (basketball's timeout). The stretch was played out before it was shown, so the game is played again to the trip on the screen with
    the call in it (the same seed, the same answers: everything already seen is the same, and that is checked), and what follows is played with what you change. False: it waits for the next stretch, as before */
