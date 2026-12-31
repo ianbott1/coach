@@ -1,0 +1,17 @@
+{
+  "id": "/coach/",
+  "name": "Coach",
+  "short_name": "Coach",
+  "description": "Seven sports management games. Take over a team and build a dynasty.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#10131C",
+  "theme_color": "#10131C",
+  "categories": ["games", "sports"],
+  "icons": [
+    {"src": "media/app/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "media/app/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "media/app/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

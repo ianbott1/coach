@@ -1572,6 +1572,8 @@ function simPostOn(ph){
 }
 /* an old copy (round 48): the site's version.json names every game's current build; a page whose own stamp differs
    was served from the browser's cache, and says so once, with a reload that asks for the new one */
+/* opened from the home screen there is no address bar, so the first screen has the way back to the other games */
+function onHomeScreen(){ try{ return /^https?:/.test(location.protocol)&&(navigator.standalone===true||matchMedia("(display-mode: standalone)").matches) }catch(e){ return false } }
 function versionCheck(){
   try{ if(typeof fetch!=="function"||!/^https?:/.test(location.protocol))return;
     const me=(location.pathname.split("/").pop()||"").split("?")[0]; if(!me)return;
@@ -5754,7 +5756,7 @@ function renderTitle(){
            <button class="introskip wide" id="tnewx">Cancel</button>`
         : `<button class="introskip wide" id="tnew">Start a new career</button>` })()}
     <label class="introskip wide restorelbl">Restore a career from a backup file<input type="file" id="restorefile" accept=".coach,.txt,text/plain" hidden></label>
-    <a class="tellme" href="mailto:ianlawrencebott@gmail.com?subject=Coach">Played a season? Tell me what you think.</a>
+    <a class="tellme" href="mailto:ianlawrencebott@gmail.com?subject=Coach">Played a season? Tell me what you think.</a>${onHomeScreen()?`<a class="tellme" href="./">All the games</a>`:""}
     <div class="buildid">Build ${typeof BUILD_ID!=="undefined"?BUILD_ID:"dev"}</div>
   </div>`;
   // Erase is its own button beside the slot (it was text inside the slot's button: anything that

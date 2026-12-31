@@ -25,6 +25,15 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SRC  = os.path.join(HERE, "src")
 OUTNAME = {"cfb": "football-coach.html", "nfl": "football-coach-pro.html", "ncaab": "basketball-coach.html", "nba": "basketball-coach-pro.html", "nhl": "hockey-coach-pro.html", "epl": "soccer-coach.html", "mlb": "baseball-coach-pro.html"}
 
+APP = "on"   # the pages kept on a phone: "off" here, or in the live version.json, switches it off for everybody (docs/APP.md)
+
+def app_head(page):
+    """The home screen icon, name and the few lines that keep an opened page (src/app/head.html), at the end of the head."""
+    tags = open(os.path.join(SRC, "app", "head.html"), encoding="utf-8").read().strip()
+    if "</head>" not in page or "<script>" in tags:   # the tests find a game's code by its bare <script>
+        sys.exit("src/app/head.html can't go into this page")
+    return page.replace("</head>", tags + "\n</head>", 1)
+
 def build(league="cfb"):
     ldir = os.path.join(SRC, "leagues", league)
     if not os.path.isdir(ldir):
@@ -39,6 +48,7 @@ def build(league="cfb"):
         import re
         title = open(tfile, encoding="utf-8").read().strip()
         head = re.sub(r"<title>.*?</title>", lambda m: "<title>" + title + "</title>", head, count=1)   # a function: no escapes
+    head = app_head(head)
     tail = open(os.path.join(SRC, "_tail.html"), encoding="utf-8").read()
     files = [f for d in (os.path.join(SRC, "core"), gdir, ldir)
              for f in glob.glob(os.path.join(d, "*.js"))]
@@ -98,9 +108,13 @@ def site():
     # pro football page two builds old for a whole review, and a college page with the last build's stamp on first load)
     import json
     with open(os.path.join(out, "version.json"), "w", encoding="utf-8") as f:
-        json.dump({OUTNAME[lg]: st for lg, st in zip(OUTNAME, stamps)}, f)
+        json.dump(dict({OUTNAME[lg]: st for lg, st in zip(OUTNAME, stamps)}, app=APP), f)
+    sw = open(os.path.join(SRC, "app", "sw.js" if APP == "on" else "sw-off.js"), encoding="utf-8").read()
+    with open(os.path.join(out, "sw.js"), "w", encoding="utf-8") as f:
+        f.write(sw.replace("/*PAGES*/[]", json.dumps(list(OUTNAME.values()))))
+    shutil.copy(os.path.join(SRC, "app", "app.webmanifest"), out)
     with open(os.path.join(out, "index.html"), "w", encoding="utf-8") as f:
-        f.write(page)
+        f.write(app_head(page))
     print("site: %s" % ", ".join(sorted(os.listdir(out))))
 
 if __name__ == "__main__":
