@@ -1581,6 +1581,7 @@ function doAdvance(){
   /* signing day never wedges a career or a test walk: any advance closes it. The screen is
      a moment, not a gate. */
   try{ if(S&&S.sign&&!S.sign.done)S.sign.done=true }catch(e){}
+  try{ prDone() }catch(e){}   /* every answer was given in the press room: they count, whether you got up or not */
   if(S&&S.sel&&typeof selClose==="function")selClose();   /* the selection show, the same: a moment, not a gate */
   /* round 151: senior night comes BEFORE the last home game, so it does not pre-empt the
      result card. It returns true when it fires, and then this advance does not happen:
@@ -5073,7 +5074,7 @@ function miniBarShow(){ try{ const m=document.getElementById("minibar"), top=doc
   m.classList.toggle("on",on) }catch(e){} }   /* round 140: once the score it copies is actually gone, not when 60% of it is. The old threshold (sb+60% of the row) left up to 40% of the real scoreboard showing UNDER an opaque fixed bar, which sliced the team names and clock through the middle: that is the "mini scoreboard cut by the panel's top edge" of round 138's phone read, measured at 390px with the bar 128px over a 151px scoreboard. With no sticky header above it (sb=0, which is the live screen) the strip now simply scrolls away as any row does. */
 function finalIntoView(){ try{ if(typeof live==="undefined"||!live||!live.done||live._seen)return; live._seen=true;
   const t=document.querySelector(".wtop"); if(t&&t.getBoundingClientRect().top<0)t.scrollIntoView({block:"start",behavior:"auto"}) }catch(e){} }
-function render(){ SHEETS={}; WATCHG={}; if(typeof M3!=="undefined")M3.endk=null; try{ return render0() }finally{ bindSheets(); bindWatchG(); fitBar(); miniBar(); try{ lgMount() }catch(e){} try{ hofBind() }catch(e){} try{ if(typeof marchMount==="function")marchMount() }catch(e){} try{ wchMount(); wchBar() }catch(e){} try{ pvMount() }catch(e){ PVW.err=String(e&&e.stack||e) } try{ if(typeof bsDugMount==="function")bsDugMount() }catch(e){} try{ if(typeof iceMount==="function")iceMount() }catch(e){ hkIceTally.err=String(e&&e.stack||e) } try{ bkMount() }catch(e){ if(typeof BKP!=="undefined")BKP.err=String(e&&e.stack||e) } try{ stfMount(); rivMount(); cphMount() }catch(e){ if(typeof YOU_P!=="undefined")YOU_P.err=String(e&&e.stack||e) } try{ youMount() }catch(e){ if(typeof YOU_P!=="undefined")YOU_P.err=String(e&&e.stack||e) } finalIntoView(); if(typeof facePhotos==="function")facePhotos(); if(typeof m3EndMount==="function")try{ m3EndMount(); m3OneMount(); m3TitleMount() }catch(e){} } }
+function render(){ SHEETS={}; WATCHG={}; if(typeof M3!=="undefined")M3.endk=null; try{ return render0() }finally{ bindSheets(); bindWatchG(); fitBar(); miniBar(); try{ lgMount() }catch(e){} try{ hofBind() }catch(e){} try{ if(typeof marchMount==="function")marchMount() }catch(e){} try{ wchMount(); wchBar() }catch(e){} try{ pvMount() }catch(e){ PVW.err=String(e&&e.stack||e) } try{ if(typeof bsDugMount==="function")bsDugMount() }catch(e){} try{ if(typeof iceMount==="function")iceMount() }catch(e){ hkIceTally.err=String(e&&e.stack||e) } try{ bkMount() }catch(e){ if(typeof BKP!=="undefined")BKP.err=String(e&&e.stack||e) } try{ stfMount(); rivMount(); cphMount() }catch(e){ if(typeof YOU_P!=="undefined")YOU_P.err=String(e&&e.stack||e) } try{ youMount() }catch(e){ if(typeof YOU_P!=="undefined")YOU_P.err=String(e&&e.stack||e) } finalIntoView(); if(typeof facePhotos==="function")facePhotos(); if(typeof m3EndMount==="function")try{ m3EndMount(); m3OneMount(); m3TitleMount() }catch(e){} try{ prMount() }catch(e){ PRM.err=String(e&&e.stack||e) } } }
 function bindWatchG(){ try{ document.querySelectorAll("[data-watchg]").forEach(b=>b.onclick=(ev)=>{ if(ev&&ev.stopPropagation)ev.stopPropagation(); const x=WATCHG[b.dataset.watchg]; if(!x)return;
   const g=x[2]?x[0]:replayGame(x[0],x[1]); if(!g){ b.textContent="Can't replay this one"; b.disabled=true; return } startWatch(g); if(watch){ watch.step=x[1];
     /* round 137 (Ian: "a replay of another game should open on the key moments by default"). The game page's own
@@ -5529,7 +5530,7 @@ function render0(){
   if(typeof reelButtons==="function")reelButtons();
   document.querySelectorAll("[data-role]").forEach(b=>b.onclick=(ev)=>{ ev.stopPropagation(); const i=+b.dataset.role;
     if(ROLE_SEL===null){ ROLE_SEL=i; render() } else if(ROLE_SEL===i){ ROLE_SEL=null; render() } else { const a=ROLE_SEL; ROLE_SEL=null; swapRoles(a,i) } });
-  document.querySelectorAll("[data-pc]").forEach(b=>b.onclick=()=>pcSay(b.dataset.pc));
+  document.querySelectorAll("[data-pc]").forEach(b=>b.onclick=()=>pcSay(b.dataset.pc)); document.querySelectorAll("[data-press]").forEach(b=>b.onclick=prTap);
   document.querySelectorAll("[data-talk]").forEach(b=>b.onclick=()=>{ if(typeof answerTalk==="function")answerTalk(b.dataset.talk) });   // round 111
   if(el("wback"))el("wback").onclick=()=>backToLive();
   document.querySelectorAll("[data-tactics]").forEach(b=>b.onclick=(ev)=>{ ev.stopPropagation(); tacticsOpen=true; gameSel=null; playerSel=null; render(); try{ window.scrollTo(0,0) }catch(e){} });
@@ -5972,6 +5973,7 @@ window.addEventListener("keydown",e=>{
     else if(e.key===" "||e.key==="Enter")e.preventDefault();
     return;
   }
+  if(document.querySelector("[data-press]"))return;   /* you are in the press room: no key plays a game behind it */
   const tag=(e.target&&e.target.tagName)||"";
   if(tag==="INPUT"||tag==="TEXTAREA")return;
   // round 78: Space and Enter on a focused button, link or toggle press that control, not "advance" (Enter on the
