@@ -9799,3 +9799,14 @@ a tile starts that game's download. Links to the page now carry a picture and a 
 page with the published address served locally: the counter is sent the same lines (`site visit twitter`, then
 `cfb open twitter`), `#moment` links open The Moment, Back clears the loading screen, and "Don't count me" works.
 Loading times and the fixes for the game pages: docs/LOADING-2026-12-31.md.
+
+### Players' faces, second pass (31 December 2026; display only, not published)
+Players and officials only (`L.np`, set in `m3Vary`; it reaches the shader as a flip of 2 in place of 1, `nw`). The analysts, the coaches and your own
+coach have `L.np=0` and are drawn as they were: the same picture to the byte in pro basketball and soccer.
+- **What was wrong up close:** eyes whiter than the light allowed, so they glared; brows a solid block; noses with a box for a tip (all of it from `nbulb` under
+  about -0.1); ears like handles; salt on the forehead, from pores finer than the picture's own dots; coily hair in hard squares, and its shadow a straight
+  bar across the forehead; freckles in little triangles; a side parting that stood off the temple (`M3_COMB.side`, coaches' too); one orange patch under a fair beard.
+- **Same man, same face:** the seven shape weights checked are the same at 22, 28 and 34. Existing players keep their own face with these limits on it (`M3.oldFc` puts back the shapes and
+  the shading, not the two hair changes).
+- Seen only drawn in software. A wall of faces: `tools/measure/m3-faces.js`. In the cloud, open the page with `?3d=soft`, then set `M3.soft=0; M3PH.gl=null` to see the full hair.
+- Still open: a big afro is a little blurred in front; long loose hair shows the scalp at its parting; buzz cuts still read as paint.
