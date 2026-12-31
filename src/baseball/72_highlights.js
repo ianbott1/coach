@@ -136,12 +136,12 @@ const HL_SPORT=(function(){
   }
   /* the ground of the 3D park, in metres from the plate (26 December 2026: it was the map stretched over the ground, a park with its wall 290 feet away all round and 400 written on it). The dirt is the
      rule book's: 95 feet round the middle of the mound; the grass is mown in stripes, the track is five metres wide, the wall stands where bsWall has it */
-  const BS_FLR=[234,145,130.5];   /* how wide and deep the painted ground is, and how far down it the plate is */
-  function parkFloor(x,W,H){ const u=W/BS_FLR[0], A=0.822 /* the lines go over the bags as they are placed */, ring=(k,a1)=>{ x.beginPath(); x.moveTo(0,0); const n=60; for(let i=0;i<=n;i++){ const a=-a1+2*a1*i/n, r=bsWall(a)+k; x.lineTo(Math.sin(a)*r,-Math.cos(a)*r) } x.closePath() }, disc=(X,Y,r,c)=>{ x.beginPath(); x.arc(X,Y,r,0,Math.PI*2); x.fillStyle=c; x.fill() }, D="#B98656";
+  const BS_FLR=[250,155,140];   /* how wide and deep the painted ground is, and how far down it the plate is */
+  function parkFloor(x,W,H){ const u=W/BS_FLR[0], A=0.822 /* the lines go over the bags as they are placed */, ring=(k,a1,F)=>{ x.beginPath(); x.moveTo(0,0); const n=240; for(let i=0;i<=n;i++){ const a=-a1+2*a1*i/n, r=(F||bsWall)(a)+k; x.lineTo(Math.sin(a)*r,-Math.cos(a)*r) } x.closePath() }, disc=(X,Y,r,c)=>{ x.beginPath(); x.arc(X,Y,r,0,Math.PI*2); x.fillStyle=c; x.fill() }, D="#B98656";
     const px=u, gr=(o)=>{ x.save(); x.scale(1/px,1/px); hlGrass(x,-W/2,-BS_FLR[2]*px,W,H,o); x.restore() }, sp=(X,Y,w,h,n,sd,al)=>{ x.save(); x.scale(1/px,1/px); hlSpeckle(x,X*px,Y*px,w*px,h*px,n,sd,al); x.restore() };
     x.save(); x.translate(W/2,H*BS_FLR[2]/BS_FLR[1]); x.scale(u,u); gr({bands:16,base:"#2C7A37",alt:"#33873F",seed:31});
-    x.save(); x.beginPath(); x.rect(-117,-BS_FLR[2],234,BS_FLR[2]-66); x.clip(); ring(6,A+0.045); x.fillStyle="#1E2A36"; x.fill(); x.restore(); ring(0,A+0.045); x.fillStyle="#A9784C"; x.fill(); sp(-90,-124,180,124,2600,47,0.08);
-    x.save(); ring(-5,A+0.045); x.clip(); gr({bands:20,base:"#2C7A37",alt:"#33873F",seed:31}); x.fillStyle="rgba(0,0,0,.05)"; for(let i=0;i<20;i+=2)x.fillRect(-117,-BS_FLR[2]+i*7.25,234,7.25); x.restore();
+    x.save(); x.beginPath(); x.rect(-125,-BS_FLR[2],250,BS_FLR[2]-60); x.clip(); ring(6,A+0.045,bsSeats); x.fillStyle="#1E2A36"; x.fill(); x.restore(); ring(0,A+0.045); x.fillStyle="#A9784C"; x.fill(); sp(-95,-130,190,130,2600,47,0.08);
+    x.save(); ring(-5,A+0.045); x.clip(); gr({bands:20,base:"#2C7A37",alt:"#33873F",seed:31}); x.fillStyle="rgba(0,0,0,.05)"; for(let i=0;i<20;i+=2)x.fillRect(-125,-BS_FLR[2]+i*7.25,250,7.25); x.restore();
     x.save(); x.beginPath(); x.moveTo(0,3); x.lineTo(-64.4,-57); x.lineTo(0,-70); x.lineTo(64.4,-57); x.closePath(); x.clip(); disc(0,-18.44,28.96,D); sp(-30,-48,60,50,1500,41,0.12); x.restore();
     x.save(); x.beginPath(); [[0,-3.4],[16.2,-19.4],[0,-35.4],[-16.2,-19.4]].forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])); x.closePath(); x.clip(); gr({bands:22,vertical:false,base:"#2E7E39",alt:"#358B41",seed:33}); x.restore();
     BASES.slice(1,4).forEach(b=>{ const p=bsXY(b); disc(p[0]*0.985,-p[1],3.6,D) }); disc(0,-18.63,2.74,"#C08E5E"); x.fillStyle="#F4F1E8"; x.fillRect(-0.3,-18.7,0.6,0.15); disc(0,0,5.6,D); sp(-5,-5,10,10,220,43,0.1);
@@ -151,17 +151,17 @@ const HL_SPORT=(function(){
   function pitch(x,W,H){ if(M3.paint){ parkFloor(x,W,H); return }
     const bg=x.createLinearGradient(0,0,0,H); bg.addColorStop(0,"#121722"); bg.addColorStop(1,"#0D1118"); x.fillStyle=bg; x.fillRect(0,0,W,H);
     const P=(a,b)=>[a*W,b*H], [hx,hy]=P(HOME[0],HOME[1]), R=H*0.86, a0=-Math.PI/2-0.82, a1=-Math.PI/2+0.82;
-    const fan=(rad)=>{ x.beginPath(); x.moveTo(hx,hy); x.arc(hx,hy,rad,a0,a1); x.closePath() };
+    const fan=k=>{ x.beginPath(); x.moveTo(hx,hy); bsParkPath(x,hx,hy,H,k,1); x.closePath() }, wallL=()=>{ x.beginPath(); bsParkPath(x,hx,hy,H,0) };
     // the stands' edge, the warning track, the outfield grass mown in a checkerboard
-    fan(R*1.035); x.fillStyle="#1E2A36"; x.fill();
-    fan(R); x.fillStyle="#A9784C"; x.fill();
-    x.save(); fan(R*0.955); x.clip(); hlGrass(x,0,0,W,H,{bands:16,base:"#2C7A37",alt:"#33873F",seed:31});
+    fan(0.03); x.fillStyle="#1E2A36"; x.fill();
+    fan(0); x.fillStyle="#A9784C"; x.fill();
+    x.save(); fan(-0.039); x.clip(); hlGrass(x,0,0,W,H,{bands:16,base:"#2C7A37",alt:"#33873F",seed:31});
     { const n=16; for(let i=0;i<n;i++){ if(i%2)continue; x.fillStyle="rgba(0,0,0,.05)"; x.fillRect(0,i*H/n,W,H/n) } } x.restore();
     // the outfield wall, padded, with the distances
-    x.beginPath(); x.arc(hx,hy,R,a0,a1); x.strokeStyle="#16324A"; x.lineWidth=Math.max(3,W/180); x.stroke();
-    x.beginPath(); x.arc(hx,hy,R*1.0,a0,a1); x.strokeStyle="#F2C14E"; x.lineWidth=1; x.stroke();
+    wallL(); x.strokeStyle="#16324A"; x.lineWidth=Math.max(3,W/180); x.stroke();
+    wallL(); x.strokeStyle="#F2C14E"; x.lineWidth=1; x.stroke();
     x.font=`700 ${Math.max(8,Math.round(W/60))}px 'Barlow Condensed',Impact,sans-serif`; x.fillStyle="rgba(246,250,242,.75)"; x.textAlign="center"; x.textBaseline="middle";
-    [[a0+0.06,"330"],[-Math.PI/2-0.42,"375"],[-Math.PI/2,"400"],[-Math.PI/2+0.42,"375"],[a1-0.06,"330"]].forEach(([a,tx])=>x.fillText(tx,hx+Math.cos(a)*R*1.018,hy+Math.sin(a)*R*1.018));
+    bsParkSigns(bsPark()).forEach(([b,tx])=>{ const a=-Math.PI/2+Math.max(-0.76,Math.min(0.76,b)), r=bsMapR(a+Math.PI/2)/88.5*R*0.978; x.fillText(String(tx),hx+Math.cos(a)*r,hy+Math.sin(a)*r) });
     // the infield dirt: the arc behind the bases, then the grass diamond inside it
     const base=[[0.5,0.9],[0.62,0.72],[0.5,0.54],[0.38,0.72]].map(([a,b])=>P(a,b));
     x.save(); x.beginPath(); x.moveTo(hx,hy); x.arc(hx,hy,H*0.6,-Math.PI/2-0.82,-Math.PI/2+0.82); x.closePath(); x.clip(); x.beginPath(); x.arc(W*0.5,H*0.722,H*0.28,0,Math.PI*2); x.moveTo(hx,hy); x.arc(hx,hy,H*0.18,0,Math.PI*2); x.clip();
@@ -173,7 +173,7 @@ const HL_SPORT=(function(){
     const [mx,my]=P(0.5,0.72); x.beginPath(); x.arc(mx,my,H*0.035,0,Math.PI*2); x.fillStyle="#C08E5E"; x.fill(); x.fillStyle="#F4F1E8"; x.fillRect(mx-3,my-0.8,6,1.6);
     x.beginPath(); x.arc(hx,hy,H*0.045,0,Math.PI*2); x.fillStyle="#B98656"; x.fill();
     // the foul lines and the boxes at the plate
-    hlLines(x,Math.max(1,W/500),()=>{ [a0,a1].forEach(a=>{ x.beginPath(); x.moveTo(hx,hy); x.lineTo(hx+Math.cos(a)*R,hy+Math.sin(a)*R); x.stroke() });
+    hlLines(x,Math.max(1,W/500),()=>{ [a0,a1].forEach(a=>{ const r=bsMapR(a+Math.PI/2)/88.5*R; x.beginPath(); x.moveTo(hx,hy); x.lineTo(hx+Math.cos(a)*r,hy+Math.sin(a)*r); x.stroke() });
       x.strokeRect(hx-H*0.035,hy-H*0.02,H*0.022,H*0.04); x.strokeRect(hx+H*0.013,hy-H*0.02,H*0.022,H*0.04) });
     // bases and the plate
     base.forEach(([px,py],i)=>{ x.save(); x.translate(px,py); x.rotate(Math.PI/4); x.fillStyle="#F4F1E8"; const b=i?4:3.4; x.fillRect(-b,-b,2*b,2*b); x.restore() });
@@ -205,9 +205,9 @@ const HL_SPORT=(function(){
   const PLATE=[0.5,0.905], MOUND=[0.5,0.72], MITT=[0.5,0.93];
   /* 26 December 2026: the park at its real size. The plot (0 to 1 each way) stays the map it was, true to scale out to 50 m from the plate; past that it is drawn in, and these two
      turn a spot on it into metres from the plate (across, out) and back. The wall is where its own signs say: 330 feet down the lines, 375 in the gaps, 400 in centre */
-  const BS_R0=50, BS_RW=88.5, bsWall=a=>100.6+21.3*(Math.abs(a)<Math.PI/4?Math.cos(2*a):0);
-  const bsXY=p=>{ const x=(p[0]-0.5)*BS_MX, y=(0.9-p[1])*BS_MY, r=Math.hypot(x,y); if(r<=BS_R0)return [x,y]; const k=(BS_R0+(r-BS_R0)*(bsWall(Math.atan2(x,y))-BS_R0)/(BS_RW-BS_R0))/r; return [x*k,y*k] };
-  const bsPt=(x,y)=>{ const r=Math.hypot(x,y); if(r>BS_R0){ const k=(BS_R0+(r-BS_R0)*(BS_RW-BS_R0)/(bsWall(Math.atan2(x,y))-BS_R0))/r; x*=k; y*=k } return [0.5+x/BS_MX,0.9-y/BS_MY] };
+  const BS_R0=50;   /* 31 December 2026: the wall is the home club's own (71_parks.js: bsWall, and bsMapR, where the flat map has it) */
+  const bsXY=p=>{ const x=(p[0]-0.5)*BS_MX, y=(0.9-p[1])*BS_MY, r=Math.hypot(x,y); if(r<=BS_R0)return [x,y]; const a=Math.atan2(x,y), k=(BS_R0+(r-BS_R0)*(bsWall(a)-BS_R0)/(bsMapR(a)-BS_R0))/r; return [x*k,y*k] };
+  const bsPt=(x,y)=>{ const r=Math.hypot(x,y); if(r>BS_R0){ const a=Math.atan2(x,y), k=(BS_R0+(r-BS_R0)*(bsMapR(a)-BS_R0)/(bsWall(a)-BS_R0))/r; x*=k; y*=k } return [0.5+x/BS_MX,0.9-y/BS_MY] };
   const bsM=(a,b)=>{ const p=bsXY(a), q=bsXY(b); return Math.hypot(q[0]-p[0],q[1]-p[1]) };
   const bsL=(a,b,t)=>{ t=Math.max(0,Math.min(1,t)); const p=bsXY(a), q=bsXY(b); return bsPt(hlLerp(p[0],q[0],t),hlLerp(p[1],q[1],t)) };
   const bsTo=(a,b,m)=>{ const D=bsM(a,b); return D<1e-6?a.slice():bsL(a,b,m/D) };   // m metres from a toward b
@@ -305,13 +305,16 @@ const HL_SPORT=(function(){
       /* nobody on and the inning still going: the catcher sends it round the infield, third to short to second and back to the mound (30 December 2026) */
       if(typeof BSU==="function"&&!G.d3&&!q.ibb&&q.outs<3&&!pre[0]&&!pre[1]&&!pre[2]&&BSU("hn",q.nm,z)<0.24){ G.horn=1; let t=0.95, a=MITT; [[1,5],[5,4],[4,3],[3,0]].forEach(([i,j])=>{ t=thr(t,i,a,F[j],j?0.86:0.62)+0.5; a=F[j] }); G.tDur=t+0.2 } }
     else if(o==="bb"||o==="hbp"){ G.tEnd=0.4; G.bat={from:0,dest:1,t0:0.6,v:4.2}; G.tDur=bsBatGo(G.bat).at(1)+0.8; R.forEach(r=>{ if(r.dest>r.from)runFrom(r,0.6,4.2); else r.hold=1 }) }
-    else if(o==="hr"&&!itp){ let ang=(-0.75+rr()*1.5)*0.72; const ft=365+strHash(String(q.nm)+"|"+q.h+"|"+q.a)%75, D=ft*0.3048, c=(D-107)/21.3; if(Math.cos(2*ang)>c)ang=(ang<0?-1:1)*Math.min(0.755,Math.acos(Math.max(-0.05,Math.min(1,c)))/2);   /* a short one is down the line: it has to go over the wall */
-      const f=bsAim(D,bsPc(hh("la"),24,29,36),0), wl=bsWall(ang), seat=x=>x<wl+3.6?0:1.9+(x-wl-3.6)*0.6; let n=f.X.length-1; while(n>5&&f.Y[n-1]<=seat(f.X[n-1]))n--;
+    else if(o==="hr"&&!itp){ let ang=(-0.75+rr()*1.5)*0.72, ft=365+strHash(String(q.nm)+"|"+q.h+"|"+q.a)%75;
+      if(!bsPark().P.plain&&hh("pl")<0.45){ const b=bsBats(q.nm), t=b==="S"?(q.p&&q.p!=="bullpen"&&bsThrows(q.p)==="L"?"R":"L"):b; ang=Math.abs(ang)*(t==="L"?1:-1) }   /* seven in ten are pulled */
+      /* it has to go over the wall of this park, and over the top of it: a short one goes where the fence is near, nearest to where it was going and on that side if there is a way; a higher one, or one hit further, where there is none */
+      let la=bsPc(hh("la"),24,29,36), f=null; for(let k=0;k<14&&!f;k++){ const F1=bsAim(ft*0.3048,la,0), D=F1.D, ok=a=>D>bsWall(a)+1.5&&bsHt(F1,bsWall(a))>bsWallH(a)+0.3; if(ok(ang))f=F1; else for(let sg=0;sg<2&&!f;sg++)for(let u=0.02;u<1.5&&!f;u+=0.02)for(const a of [ang+u,ang-u])if(Math.abs(a)<=0.77&&(a<0)===(sg?ang>=0:ang<0)&&ok(a)){ f=F1; ang=a; break } if(!f){ if(la<33)la+=3; else ft+=7 } }
+      if(!f)f=bsAim(ft*0.3048,la,0); const wl=bsWall(ang), seat=x=>bsSeatY(ang,x); let n=5; while(n<f.X.length-1&&!(f.X[n]>=wl&&f.Y[n]<=seat(f.X[n])))n++;
       const th=n*f.dt, P=bsPo(ang,f.X[n]), fi=of(ang), tv=Math.max(4.25,Math.min(5.5,4.88+(vb/0.3048-27.5)*0.16)); G.ev=f.ev; G.la=f.la; G.top=f.top; G.kind="hr"; G.ft=ft; G.h1=f.Y[n]; leg(0,th,PLATE,P,f.top/BS_MX,0,{X:f.X,Y:f.Y,n});
       { const W0=bsPo(ang,wl-1.6), D0=bsM(F[fi],W0), m=reach(fi,th-0.3-Wf[fi].re); mv(fi,Wf[fi].re,th-0.3,F[fi],D0>m?bsTo(F[fi],W0,m):W0,1) } G.tEnd=th;
       G.bat={from:0,dest:4,t0:bsReal()&&bsFlip(q)?th+1.45:0/* he stands and watches it go, and the bat goes up when it has: the picture cuts to him as it lands */,v:tv}; G.tA=bsBatGo(G.bat).at(4); R.forEach(r=>runFrom(r,0.6,tv)); G.tDur=G.tA+3.6 }   // the last of it is the greeting at the plate
     else if(hitN===2&&typeof BSU==="function"&&R.every(r=>r.dest===Math.min(4,r.from+2))&&BSU("grd",q.nm,z)<0.08){ /* a ground-rule double: it lands short of the track and hops the wall, everybody stops where the rule puts them (only where the men on moved up exactly two) */
-      const sd=hh("gs")<0.5?1:-1, ang=sd*(0.28+hh("ga")*0.36), wl=bsWall(ang), fi=of(ang), f=bsAim(wl-10,25,0), Lp=air(f,ang,0), tb=G.legs[0][1], P2=bsPo(ang,wl+7), W1=bsPo(ang,wl-2.5); G.kind="fb"; G.hop=1; leg(tb,tb+1.5,Lp,P2,5.4/BS_MX,0);
+      const s0=hh("gs")<0.5?1:-1, a0=0.28+hh("ga")*0.36, sd=bsWallH(s0*a0)>bsWallH(-s0*a0)+0.5&&bsWallH(s0*a0)>3.2?-s0:s0, ang=sd*a0, wl=bsWall(ang), fi=of(ang), f=bsAim(wl-10,25,0), Lp=air(f,ang,0), tb=G.legs[0][1], P2=bsPo(ang,wl+7), W1=bsPo(ang,wl-2.5); G.kind="fb"; G.hop=1; leg(tb,tb+1.5,Lp,P2,Math.max(5.4,bsWallH(ang)*1.35)/BS_MX,0);
       G.tF=tb+1.5; mv(fi,Wf[fi].re,tb+1.7,F[fi],W1,1); R.forEach(r=>runFrom(r,0.1)); G.bat={from:0,dest:2,t0:0,v:vb*0.94,round:1}; G.tEnd=Math.max(tb+1.1,bsBatGo(G.bat).at(2)); G.tDur=G.tEnd+1.8 }
     else if(hitN>1){ /* one double in five is on the ground, down the line past the man at the corner (35 of 173 real ones) */
       /* 23 December 2026 (Ian: "on a triple it doesn't actually look like a triple ... the outfield had it before he was even close to second. Same for some doubles"): the ball was
@@ -321,7 +324,7 @@ const HL_SPORT=(function(){
       let la=tri?bsPc(hh("la"),14,20,29):bsPc(hh("la"),9,15,23), Lr=wl*((off?0.8:0.7)+rr()*0.1), gd=gd0, f=bsAim(Lr,la,0); for(let k=0;k<14;k++){ const T=f.T, dd=bsM(F[fi],bsPo(ang,f.D)); if(f.ev<=112&&Wf[fi].re+bsRunT(dd,Wf[fi].v,0)>T+0.12)break; if(f.ev>112)Lr-=2.5; else la=Math.max(7,la-1.2); if(k>8)Lr-=2; f=bsAim(Lr,la,0) }
       if(f.la>21)G.kind="fb"; const gv=bsPc(hh("gv"),92,99,107)*0.447*0.74, gT=gd?(gv-Math.sqrt(gv*gv-9*62))/4.5:0; if(gd){ G.kind="gb"; G.ev=gv/0.447/0.74; G.la=-bsPc(hh("la"),1,5,12); leg(0,gT,PLATE,bsPo(ang,62),0,1,null,slow(62,gT)) }
       const Lp=gd?bsPo(ang,62):air(f,ang,0), tb=G.legs[0][1], u0=gd?gv-4.5*gT:0.52*(f.X[f.X.length-1]-f.X[f.X.length-6])/0.1, Bt={from:0,dest:hitN,t0:0,v:vb,round:1}, tB=bsBatGo(Bt).at(hitN);
-      let Wp=null, Q, tQ; if(off){ Wp=bsPo(ang,wl-0.4); let a2=ang-sd*(line?0.1:-0.07)*(1+rr()*0.5); if(itp){ const fr=a=>Math.min(...[6,7,8].map(i=>bsM(F[i],bsPo(a,wl-13)))); a2=[-0.24,-0.12,0.12,0.24].map(u=>ang+u).filter(a=>Math.abs(a)<0.74).sort((a,b)=>fr(b)-fr(a))[0] } Q=bsPo(a2,wl-(itp?13:tri?9:5)); tQ=tb+bsM(Lp,Wp)/Math.max(6,u0*0.75)+bsM(Wp,Q)/4 } else { Q=bsPo(ang,wl-(2+rr()*7)); tQ=tb+bsM(Lp,Q)/Math.max(5,u0*0.6) }
+      let Wp=null, Q, tQ; if(off){ Wp=bsPo(ang,wl-0.4); let a2=ang-sd*(line?0.1:-0.07)*(1+rr()*0.5); if(itp){ const fr=a=>Math.min(...[6,7,8].map(i=>bsM(F[i],bsPo(a,wl-13)))); a2=[-0.24,-0.12,0.12,0.24].map(u=>ang+u).filter(a=>Math.abs(a)<0.74).sort((a,b)=>fr(b)-fr(a))[0] } Q=bsPo(a2,Math.min(wl,bsWall(a2))-(itp?13:tri?9:5)); tQ=tb+bsM(Lp,Wp)/Math.max(6,u0*0.75)+bsM(Wp,Q)/4 } else { Q=bsPo(ang,wl-(2+rr()*7)); tQ=tb+bsM(Lp,Q)/Math.max(5,u0*0.6) }
       const T=itp?MITT:B(hitN), cut=bsL(T,Q,tri?0.5:0.42), cm=Q[0]>0.5?3:4, D=bsM(F[fi],Q), w1=thrT(fi,Q,cut), w2=thrT(cm,cut,T); let tF=Math.max(tQ,Wf[fi].re+bsRunT(D,Wf[fi].v*0.95,1)+0.1); const late=tB+0.3+rr()*0.5-(tF+0.95+w1+0.55+w2); if(late>0)tF+=late; G.tF=tF;
       if(Wp){ const tw=Math.min(tb+bsM(Lp,Wp)/Math.max(6,u0*0.75),tF-0.6); leg(tb,tw,Lp,Wp,0,1,null,0.25); leg(tw,tF,Wp,Q,0,1,null,0.8) } else leg(tb,tF,Lp,Q,0,1,null,0.85);
       /* his way to it: he cuts for the ball where it might be stopped, it is by him, and he goes back after it; how far he goes for it is what makes him get there when he does, at a run */
@@ -356,7 +359,7 @@ const HL_SPORT=(function(){
       let ang=(-0.75+rr()*1.5)*0.72; rr(); const fi=of(ang), u=hh("d"); let r=Math.min(bsWall(ang)-2,q.sf?bsPc(u,87.5,98.8,111.3):bsPc(u,71,92.5,112)), la=q.sf?bsPc(hh("la"),24,33,43):bsPc(hh("la"),26,36,51), f=bsAim(r,la,1.9); if(f.ev>111)f=bsAim(r,30,1.9);
       G.kind="fb"; G.fi=fi; for(let k=0;k<6;k++){ const m=reach(fi,bsDown(f,1.9)*f.dt-0.4-Wf[fi].re), P=bsPo(ang,r); if(bsM(F[fi],P)<=m+0.05)break; const Z=bsTo(F[fi],P,m*0.97); ang=bsAng(Z); r=bsRad(Z); f=bsAim(r,f.la,1.9) }
       /* a home run taken back (30 December 2026): once in ten games or so it was going over, and the man in the outfield goes up the wall for it */
-      if(bsReal()&&!q.sf&&typeof BSU==="function"&&BSU("rob",q.nm,z)<0.02*Math.max(0.4,Math.min(2.2,1+(Wf[fi].v-8)*0.8))){ const sd=hh("rs")<0.5?-1:1; let a1=bsAng(F[fi])+sd*hh("ra")*0.16; a1=Math.max(-0.7,Math.min(0.7,a1)); const r1=bsWall(a1)-0.55, f1=bsAim(r1,bsPc(hh("la"),28,31,35),2.95); if(f1.ev<113&&bsM(F[fi],bsPo(a1,r1))<=reach(fi,bsDown(f1,2.95)*f1.dt-0.45-Wf[fi].re)){ ang=a1; r=r1; f=f1; G.rb={i:fi,t:0,p:bsPo(a1,r1),ft:Math.round((r1+3.5)/0.3048)} } }
+      if(bsReal()&&!q.sf&&typeof BSU==="function"&&BSU("rob",q.nm,z)<0.02*Math.max(0.4,Math.min(2.2,1+(Wf[fi].v-8)*0.8))){ const sd=hh("rs")<0.5?-1:1; let a1=bsAng(F[fi])+sd*hh("ra")*0.16; a1=Math.max(-0.7,Math.min(0.7,a1)); const r1=bsWallH(a1)>3.2?999:bsWall(a1)-0.55, f1=r1>900?{ev:999}:bsAim(r1,bsPc(hh("la"),28,31,35),2.95); if(f1.ev<113&&bsM(F[fi],bsPo(a1,r1))<=reach(fi,bsDown(f1,2.95)*f1.dt-0.45-Wf[fi].re)){ ang=a1; r=r1; f=f1; G.rb={i:fi,t:0,p:bsPo(a1,r1),ft:Math.round((r1+3.5)/0.3048)} } }
       /* two catches of their own (30 December 2026, Ian: "amazing catches"): one hit hard over his head, run down and taken over his shoulder with his back to the plate, about every other game; and one run down at the wall, caught, and into it he goes */
       if(bsReal()&&!G.rb&&!R.some(r=>r.dest>r.from)&&typeof BSU==="function"&&BSU("osc",q.nm,z)<0.025){ const a0=bsAng(F[fi])+(hh("oa")-0.5)*0.07, rF=bsRad(F[fi]), la1=bsPc(hh("la"),20,23,26); for(let b=24;b>=9;b-=1){ const r1=rF+b; if(r1>bsWall(a0)-4.5)continue; const f1=bsAim(r1,la1,1.35), T=bsDown(f1,1.35)*f1.dt; if(f1.ev<113&&b<=reach(fi,T-0.05-Wf[fi].re)){ ang=a0; r=r1; f=f1; G.os={i:fi,t:0}; break } } }
       const Ld=air(f,ang,G.rb?2.95:G.os?1.35:1.9), th=G.legs[0][1]; if(G.rb)G.rb.t=th; if(G.os){ G.os.t=th; mv(fi,Wf[fi].re,th,F[fi],Ld,1); mv(fi,th,th+1.1,Ld,bsPo(ang,Math.min(bsWall(ang)-1.2,r+4)),0) } else mv(fi,Wf[fi].re,th-0.35,F[fi],Ld,1,0.62); G.tEnd=th;
@@ -522,7 +525,8 @@ const HL_SPORT=(function(){
     return Math.round(it.tot*1000*(typeof fullRT==="function"?fullRT():0.5)) }
   /* where the nine stand: the majors' own averages for 2026 (Baseball Savant): first 111.5 feet from the plate, second and short 147.5, third 119, left and right 296, centre 323. The shortstop
      had been at 107, in front of the line between the bases */
-  const F0=[[0.5,0.72],[0.5,0.95]].concat([[111.5,35],[147.5,12.3],[147.5,-11.6],[118.9,-31.4],[296.6,-27.1],[323.1,-0.2],[295.5,27.1]].map(([f,a])=>bsPo(a*Math.PI/180,f*0.3048))); let F=F0;
+  const F0at=()=>[[0.5,0.72],[0.5,0.95]].concat([[111.5,35],[147.5,12.3],[147.5,-11.6],[118.9,-31.4],[296.6,-27.1],[323.1,-0.2],[295.5,27.1]].map(([f,a],i)=>{ let r=f*0.3048; const b=a*Math.PI/180; if(i>3&&!bsPark().P.plain){ const w=bsWall(b), w0=100.6+21.3*Math.cos(2*b); r=Math.min(w-15,r+(w-w0)*0.4) } return bsPo(b,r) })), F0=F0at(); let F=F0;
+  BSP.on=()=>F0at().forEach((p,i)=>{ F0[i][0]=p[0]; F0[i][1]=p[1] });   /* the outfield plays the park: in a little where the fence is near, back where it is far */
   /* 24 December 2026: the nine stood on the same nine spots for every man who came up. They set up as a side does now: the first baseman holds a runner on and comes off the bag with the pitch,
      the middle men cheat in and over with a double play to be had, the infield comes in from the fifth on with a run on third that matters, the lines are guarded to save a one-run lead, and the outfield goes
      back for a man with power, in for one without, and round to the side he pulls. Metres from the plate, across and out. Where they stand is where the play starts from; who fields what is as it was */
@@ -942,5 +946,5 @@ const HL_SPORT=(function(){
     const TT={}; [g.home,g.away].forEach(tm=>{ const R=Object.values(rows).filter(r=>r.tm===tm&&!r.pit), P=Object.values(rows).filter(r=>r.tm===tm&&r.pit), s=(A,k)=>A.reduce((t,r)=>t+(r[k]||0),0);
       TT[tm]=[["Hits",s(R,"h")],["Home runs",s(R,"hr")],["Walks",s(R,"bb")],["Strikeouts (pitchers)",s(P,"k")]] });   // round 121: team totals
     const T=lsOut(rows,(a,b)=>(b.pit||0)-(a.pit||0)||(a.pit?b.outs-a.outs:b.h-a.h||b.rbi-a.rbi||b.bb-a.bb),r=>r.pit?"P: "+bsPitLine(r):r.ab+r.bb?bsBatLine(r):""); T.__team=TT; return T }
-  return {ballAt:bsBallAt, geoms:d=>pbItems(d,0).P.filter(C=>C.G).map(C=>({q:C.q,G:C.G})), park:{at:(px,py)=>bsXY([px,py]),pt:bsPt,wall:bsWall,floor:BS_FLR}, liveStats, bsRows, bsShownPA, bsPitches, bsLocP, bsWhen:(PB,k,o)=>{ const it=pbItems(PB.d,PB.from||0,PB.to), w=bsWarp(it), C=it.P.find(c=>c.i===k&&(!o||c.k===o)); if(!C)return 0; const T=C.at+(o?0:Math.max(0,C.w-14)), P=w.P; let b=1; while(b<P.length-1&&P[b][1]<T)b++; return P[b-1][0]/Math.max(1e-6,w.u)*PB.ms },   /* when a play of the inning comes up, in milliseconds (the checks jump to it) */ bsWarm, bsTake, bsBatDay, bsSeasonBat, sfOf:()=>F.kind, drawPos:()=>pbDraw.pos||null, reveal:0.72, collapseIdle:true, ambient:true, m3:"baseball", field9:()=>[[0.5,0.72],[0.5,0.95],[0.6,0.66],[0.56,0.6],[0.44,0.6],[0.4,0.66],[0.25,0.38],[0.5,0.25],[0.75,0.38]], aspect:0.62, clips, pitch, idle, frame, sound, headClock, playback, gameAt:el=>{ const P=live.pb; return bsAtT(pbItems(P.d,P.from||0,P.to),el/Math.max(1,P.ms)) }, allLabel:"Every big hit", fullLabel:"Full game", goalsLabel:"Big home runs", bsPitches, bsCount};
+  return {ballAt:bsBallAt, geoms:d=>pbItems(d,0).P.filter(C=>C.G).map(C=>({q:C.q,G:C.G})), park:{at:(px,py)=>bsXY([px,py]),pt:bsPt,wall:bsWall,seats:bsSeats,wallH:bsWallH,fence:bsParkFence,id:()=>bsPark().P.plain?"":BSP.g.home,open:()=>bsPark().P.o||0,beyond:bsParkBeyond,floor:BS_FLR}, liveStats, bsRows, bsShownPA, bsPitches, bsLocP, bsWhen:(PB,k,o)=>{ const it=pbItems(PB.d,PB.from||0,PB.to), w=bsWarp(it), C=it.P.find(c=>c.i===k&&(!o||c.k===o)); if(!C)return 0; const T=C.at+(o?0:Math.max(0,C.w-14)), P=w.P; let b=1; while(b<P.length-1&&P[b][1]<T)b++; return P[b-1][0]/Math.max(1e-6,w.u)*PB.ms },   /* when a play of the inning comes up, in milliseconds (the checks jump to it) */ bsWarm, bsTake, bsBatDay, bsSeasonBat, sfOf:()=>F.kind, drawPos:()=>pbDraw.pos||null, reveal:0.72, collapseIdle:true, ambient:true, m3:"baseball", field9:()=>[[0.5,0.72],[0.5,0.95],[0.6,0.66],[0.56,0.6],[0.44,0.6],[0.4,0.66],[0.25,0.38],[0.5,0.25],[0.75,0.38]], aspect:0.62, clips, pitch, idle, frame, sound, headClock, playback, gameAt:el=>{ const P=live.pb; return bsAtT(pbItems(P.d,P.from||0,P.to),el/Math.max(1,P.ms)) }, allLabel:"Every big hit", fullLabel:"Full game", goalsLabel:"Big home runs", bsPitches, bsCount};
 })();
