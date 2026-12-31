@@ -3456,6 +3456,7 @@ function planScoutHTML(){ if(!PLANS.safe||!PLANS.aggressive)return null; const C
      as well as the man who spent three years at it is what both reviewers noticed and called a ghost */
   const fresh=(typeof stV49==="function"&&stV49()&&U&&U.oc&&U.oc[my]&&!(U.oc[my].t>0))?", new to your system":"";
   const asst=pick?`<div class="scoutasst"><b>${esc(who)}</b>, your assistant${fresh}: ${pick==="balanced"?"I'd keep it balanced tonight.":`I'd go with ${esc(PLANS[pick].l)}.`}</div>`:"";
+  if(opnStage()===1)return "";   /* not the first thing a new coach reads (98_opening) */
   return `<div class="pland planfit scout"><div class="scouthead">Scouting tonight</div>${rows}${asst}</div>` }
 /* round 95 (Grokbot's point 3: after the game, what the plan did): the plan you started on, its worth as the card
    showed it before the game, and why: kept with the game when it starts (doAdvance), so the line after the game reads the

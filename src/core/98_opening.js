@@ -37,7 +37,7 @@ function opnStart(slotN){ OPN_TRY=0; for(;;){ const r=opnRow(); slot=slotN; save
     if(opnBegin())break;
     if(++OPN_TRY>2||opnRows().length<2){ S.open=null; save(); render(); break }
     OPN_PICK=(OPN_PICK+1)%opnRows().length }
-  try{ window.scrollTo(0,0) }catch(e){} }
+  OPN_TRY=0; try{ window.scrollTo(0,0) }catch(e){} }
 /* newDynasty saves and draws once before it returns: with this set the career has its opening from its first save, and that first drawing is left out */
 let OPN_NEXT=null;
 /* the game up to the moment, on the career's own dice; false if it is not the game it should be */
@@ -82,7 +82,7 @@ function opnHub(my,rk,co,inj){ const st=opnStage(); if(!st)return null; const g=
   if(!wide)h+=teamCardHTML(my,rk,co); if(reveal==="half")return [top,h];
   if(st>1)h+=attentionHTML(my)+injuryHTML(inj,my);
   if(!wide)h+=nextUpHTML(my,rk);
-  if(st>1)h+=starsHTML(my);
+  if(st>1||wide)h+=starsHTML(my);
   return [top,h+`<div class="opnmore"><button class="introskip wide" id="opnall">Show everything</button></div>`] }
 function opnLast(my){ for(let i=SEA.weeks.length-1;i>=0;i--){ const g=SEA.weeks[i]&&SEA.weeks[i].games.find(x=>x.home===my||x.away===my); if(g)return g.home===my?[g.hp,g.ap]:[g.ap,g.hp] } return null }
 if(typeof document!=="undefined"&&document.addEventListener)document.addEventListener("click",e=>{ if(e.target&&e.target.id==="opnall"&&S&&S.open){ S.open.all=1; save(); render() } });

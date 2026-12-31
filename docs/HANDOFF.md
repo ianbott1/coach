@@ -19,6 +19,9 @@ The 3D fixes, the game screens, The Moment with the playbooks, and the match sho
 ## Opponents who change their plan, and the analysts' new faces, are LIVE (31 December, Ian's yes)
 Engine 60.98: the end of ARCHITECTURE.md. New goldens need Ian's yes. Not built: football's opponents changing how they attack your defense, and a spoken line for any of it (the analysts' voices are recorded on the Mac).
 
+## Play now (31 December): built, NOT live, needs Ian's yes
+New players open in the last minutes of a close first game: the end of ARCHITECTURE.md. When ENGINE_NOW moves, run `test/opening.js` and, where it says so, `tools/openings.js`. Seen in the cloud as stills in 2D; the opening game in 3D has not been seen.
+
 ## What Round 183 has
 Ian's 91 notes of 27 December and the two tester reports, item by item in `docs/FEEDBACK-2026-12-27-ian.md`: crowds and bands, coaches reacting, injuries, spoken analysts, passes batted down, the game preview from the schedule, and more. Engine 60.5 is on.
 
