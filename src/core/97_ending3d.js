@@ -6,6 +6,7 @@
    Three parts: 0 the winners (none in a draw), 1 the hands, 2 the ground from above and the score. */
 function m3Close(){ if(typeof live==="undefined"||!live||!live.g||!live.eng||live.ff||live.closed||live.paused||!shwOn())return 0;
   if(!HL.cv||!HL.cv.isConnected||!M3.world)return 0;
+  { const bb=bthBest({n:"end",end:1,per:9,of:9,t:"FULL TIME"}); if(bb)return bb }   /* the plays that mattered, once more, before the hands are shaken (31 December 2026) */ if(live.closed)return 0;
   live.closed=1; if(HL.cur){ HL.cur=null; HL.clips=[]; hlNextOff("raf") } live.pb=null; const g=live.g, E=live.eng, h=liveH(), a=liveA(), K=m3Kind(), pk=E.pens||null, w=h>a?0:a>h?1:pk==="home"?0:pk==="away"?1:-1, sd=["home","away"];
   try{ const A=[m3Starters(g.home,"home"),m3Starters(g.away,"away")], more=(s,n)=>{ const R=SEA.roster[[g.home,g.away][s]]||[], H=new Set(SEA.talent&&SEA.talent.active?SEA.talent.active([g.home,g.away][s]).map(x=>x.idx):[]), L=A[s].slice(); for(let i=0;i<R.length&&L.length<n;i++)if(R[i]&&!H.has(i)&&L.indexOf(i)<0)L.push(i); return L };
     const how=K==="baseball"?"five":K==="hockey"?(E.playoff||g.series!=null?"line":"goalie"):"mix", W=w<0?0:w, st=m3FinStars(K,[g.home,g.away]);
@@ -15,7 +16,7 @@ function m3Close(){ if(typeof live==="undefined"||!live||!live.g||!live.eng||liv
   const lp=()=>{ if(!m3OpOn())return; if(HL.cv&&HL.cv.isConnected)hlDraw(null,0); requestAnimationFrame(lp) }; requestAnimationFrame(lp); return M3.op.ms }
 /* a quarter, a half or a period over (23 December): a watched game ran straight from one into the next with nothing said. The men come off,
    the ground from above, and the card with the score by period. Baseball's card between half innings is its own (its clips). */
-function m3BreakAt(){ const D=live.drives, n=D.length, d=D[n-1], K=m3Kind(); if(!d||K==="baseball"||d.ot||d.so)return null; let per=0, of=4;
+function m3BreakAt(){ const D=live.drives, n=D.length, d=D[n-1], K=m3Kind(); if(!d||d.ot||d.so)return null; if(K==="baseball"){ /* nine innings have no half-time: once, after the fifth, the desk for a minute (31 December 2026) */ return +d.seg===4&&SEGS===9&&n===5?{n,per:5,of:9,long:1,t:"AFTER FIVE INNINGS",b:"END 5TH"}:null } let per=0, of=4;
   if(d.q!==undefined&&typeof fbFinV==="function"&&fbFinV()){ if(d.q>4||d.left!==1800&&d.left!==0)return null; per=d.left?2:4 }   /* the end of the first and the third come in the middle of a drive (72_highlights, fbStand) */
   else if(d.q!==undefined){ const T=DRIVES_PER_TEAM*2, q=Math.min(4,Math.floor(n/(T/4))+1); if(d.q>4||n>=T||q<=d.q)return null; per=d.q }
   else { const P=GP_PER[LEAGUE.id], pp=P&&SEGS/P[0], sg=+d.seg; if(!pp||!(sg>=0)||(sg+1)%pp||sg+1>SEGS)return null; per=(sg+1)/pp; of=P[0] }
@@ -24,7 +25,7 @@ function m3BreakAt(){ const D=live.drives, n=D.length, d=D[n-1], K=m3Kind(); if(
   return {n,per,of,long,t:per>=of?"END OF REGULATION":half?(K==="soccer"?"HALF TIME":"HALFTIME"):"END OF THE "+["1ST","2ND","3RD","4TH"][per-1]+" "+wd,b:half?"HALF":per>=of?"END "+(K==="hockey"?"3RD":of===2?"2ND":"4TH"):"END "+["1ST","2ND","3RD","4TH"][per-1]} }
 function m3Break(){ if(typeof live==="undefined"||!live||!live.g||!live.eng||live.ff||live.back||live.closed||live.paused||live.ask||live.h2h||!live.drives.length||!shwOn())return 0;
   if(!HL.cv||!HL.cv.isConnected||!M3.world)return 0;
-  try{ const B=m3BreakAt(); if(!B||live.brk&&live.brk[B.n]||!B.long&&shwOn()<2)return 0; if(B.long&&shwOn()>1){ const bb=bthBest(B); if(bb)return bb }   /* the half again first */ (live.brk=live.brk||{})[B.n]=1; if(HL.cur){ HL.cur=null; HL.clips=[]; hlNextOff("raf") } live.pb=null; const g=live.g, K=m3Kind(), b0=B.long?2700:0, c0=B.long?5400:3800;
+  try{ const B=m3BreakAt(); if(!B||live.brk&&live.brk[B.n]||!B.long&&shwOn()<2)return 0; if(B.long){ const bb=bthBest(B); if(bb)return bb }   /* the half again first */ (live.brk=live.brk||{})[B.n]=1; if(HL.cur){ HL.cur=null; HL.clips=[]; hlNextOff("raf") } live.pb=null; const g=live.g, K=m3Kind(), b0=B.long&&K!=="baseball"?2700:0, c0=B.long?5400:3800;
     M3.op={L:live,t0:Date.now(),a:0,b:b0,A:[m3Starters(g.home,"home"),m3Starters(g.away,"away")],ms:b0+c0,fin:{w:-1,how:"off",h:liveH(),a:liveA(),K,st:m3FinStars(K,[g.home,g.away]),ln:gpLineCols(live.drives),per:B.per,brk:B.t,bug:B.b,ot:""}}; if(B.long&&m3TvHas(m3TvSet(M3.op.fin))){ M3.op.fin.c1=4000; M3.op.ms+=5200 } bthBreak(M3.op,B) }catch(e){ return 0 }
   const lp=()=>{ if(!m3OpOn())return; if(HL.cv&&HL.cv.isConnected)hlDraw(null,0); requestAnimationFrame(lp) }; requestAnimationFrame(lp); return M3.op.ms }
 /* each side's best line of the night, from the panel the live screen shows; a man it cannot place is left out */

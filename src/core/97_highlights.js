@@ -47,7 +47,7 @@ function hlMount(){ hlViewSw(); if(typeof m3AskMount==="function")m3AskMount();
   if(!hlCan())return; const box=document.getElementById&&document.getElementById("hlpitch"); if(!box)return;
   if(!HL.rs&&typeof window!=="undefined"&&window.addEventListener){ HL.rs=1; let t=0; window.addEventListener("resize",()=>{ clearTimeout(t); t=setTimeout(()=>{ if(document.getElementById("hlpitch"))hlMount() },120) }) }   // the picture follows the window (22 December: it kept its old size until the next play)
   if(!HL.cv){ const c=document.createElement("canvas"); if(!c||!c.getContext)return; HL.cv=c; HL.x=c.getContext("2d",typeof m3Cpu==="function"&&(M3.soft||M3.pref==="soft")?{willReadFrequently:true}:undefined); if(!HL.x){ HL.cv=null; return }
-    c.className="hlcv"; c.onclick=()=>{ if(typeof M3!=="undefined"&&M3.op&&m3OpSkip())return; if(typeof M3!=="undefined"&&M3.rp){ if(M3.rp.man&&(M3FC.mv>=0.012||m3FreeUp()))return; m3HoldEnd(true) } else hlSkip() }; }
+    c.className="hlcv"; c.onclick=()=>{ if(typeof M3!=="undefined"&&M3.op&&(M3.op.ij?m3OpSkip():m3ShNext()))return; if(typeof M3!=="undefined"&&M3.rp){ if(M3.rp.man&&(M3FC.mv>=0.012||m3FreeUp()))return; m3HoldEnd(true) } else hlSkip() }; }
   if(HL.cv.parentNode!==box){ try{ box.appendChild(HL.cv) }catch(e){ return } }
   if(!HL.leg&&document.createElement){ HL.leg=document.createElement("div"); HL.leg.className="hlleg"; HL.leg.setAttribute("style","font:500 11px/1.5 'Barlow',system-ui,sans-serif;color:#C9CEDA;padding:4px 2px 0") }
   if(HL.leg){ if(HL.leg.parentNode!==box){ try{ box.appendChild(HL.leg) }catch(e){} } HL.leg.innerHTML=HL.cur&&HL.cur.legend?hlLegendHTML(HL.cur.legend):""; hlLegShow(HL.cur) }
@@ -306,13 +306,13 @@ function hlSkip(){
   if(typeof watch!=="undefined"&&watch&&watch.hlWait&&watch.timer){ clearTimeout(watch.timer); watch.timer=setTimeout(()=>{ watch.hlWait=false; watch.i++; tickWatch() },300) }
 }
 function hlDraw(c,t){
-  const cv=HL.cv, x=HL.x; if(!cv||!x)return; if(typeof M3!=="undefined"&&M3.ask&&!cv.isConnected)return; const dpr=cv.width/(parseFloat(cv.style.width)||cv.width);
+  const cv=HL.cv, x=HL.x; if(!cv||!x)return; if(typeof M3!=="undefined"&&M3.ask&&!cv.isConnected)return; if(typeof AWY!=="undefined"&&!AWY.on){ shwBar(); if(!c&&M3.op&&M3.op.P&&m3On()&&awyDraw())return } const dpr=cv.width/(parseFloat(cv.style.width)||cv.width);
   x.setTransform(dpr,0,0,dpr,0,0); const W=cv.width/dpr, H=cv.height/dpr;
   HLK.t=t; if(!(typeof live!=="undefined"&&live&&(live.pb&&live.pb.frozen!=null||hlStopped())&&HLK.now))HLK.now=mNow();   // round 103: a full match paused mid-stretch holds still (the ring round the man on the ball stops pulsing too); stepping plays on
   if(typeof M3!=="undefined"&&M3.errC!==undefined&&(M3.errC!==(HL.cur||null)||!M3.errC&&Date.now()-(M3.errT||0)>4000)&&M3.errN<=5&&M3.gl&&!M3.gl.isContextLost()){ M3.errC=undefined; M3.ok=true; M3.err=null; M3.camS=null; hlViewSw() }   /* one clip that would not draw does not cost him the 3D picture for the rest of the game: the next one tries again; a full match, which has no clips, tries again after four seconds */
   /* drawn by the processor, a picture holds the page up for as long as it takes: the buttons get a turn after each one (24 December 2026, Muse: clicks timed out) */
   const sf=typeof m3On==="function"&&M3.soft&&M3.gl, s0=sf?performance.now():0; if(sf&&s0<(M3.nx||0)&&s0>(M3.nx||0)-400)return; const rest=()=>{ if(sf){ const n=performance.now(); M3.nx=n+Math.max(6,Math.min(300,(n-s0)*0.6)); M3.sc=M3.sc==null?n-s0:M3.sc+(Math.min(600,n-s0)-M3.sc)*0.1; if(n-(M3.sa||(M3.sa=n))>3000){ M3.sa=n; const w=M3.sw||600; M3.sw=M3.sc>95?Math.max(400,Math.round(w*0.82)):M3.sc<48?Math.min(1000,Math.round(w*1.18)):w } } };   /* as sharp as this processor can keep up with */
-  if(typeof m3On==="function"&&m3On()){ if(typeof reelSee==="function")reelSee(); try{ m3Hold(); m3Frame(x,W,H,dpr,q=>{ if(c)HL_SPORT.frame(q,W,H,c,t); else if(M3.op&&m3OpOn()){ m3OpDraw(q,W,H); return } else HL_SPORT.idle(q,W,H); m3Between(W,H) },c||(M3.op?"open":"live")); rest(); return }catch(e){ M3.err=String(e&&e.stack||e); M3.errs=(M3.errs||[]).concat(M3.err).slice(-6); M3.ok=false; M3.rec=false; M3.errC=HL.cur||null; M3.errT=Date.now(); M3.errN=(M3.errN||0)+1; hlViewSw() } }
+  if(typeof m3On==="function"&&m3On()){ if(typeof reelSee==="function")reelSee(); try{ m3Hold(); m3Frame(x,W,H,dpr,q=>{ if(c){ HL_SPORT.frame(q,W,H,c,t); if(AWY.on)awyHud() } else if(M3.op&&m3OpOn()){ m3OpDraw(q,W,H); return } else HL_SPORT.idle(q,W,H); m3Between(W,H) },c||(M3.op?"open":"live")); rest(); return }catch(e){ if(typeof AWY!=="undefined"&&AWY.on){ AWY.err=String(e&&e.stack||e); AWY.on.fail=1; M3.rec=false; return } /* a play from another match that would not draw: on to the next part, and yours keeps its picture */ M3.err=String(e&&e.stack||e); M3.errs=(M3.errs||[]).concat(M3.err).slice(-6); M3.ok=false; M3.rec=false; M3.errC=HL.cur||null; M3.errT=Date.now(); M3.errN=(M3.errN||0)+1; hlViewSw() } }
   try{ hlPitch(x,W,H,dpr);
     /* round 154: the weather. The tint sits between the surface and the players, so a side is drawn ON the
        wet pitch rather than under the rain; the falling goes over everything at the end, because rain between
@@ -344,7 +344,7 @@ const FULL_W={slow:1,normal:1,fast:1,rapid:1};
    the breaks and the huddles run at life speed. */
 const MATCH_X={slow:1,normal:1,fast:2,rapid:4}, MCK={w:0,v:0,r:1,in:0};
 function m3Ff(){ return typeof m3On==="function"&&hlMode()==="full"&&(typeof live!=="undefined"&&!!live&&!live.done||typeof watch!=="undefined"&&!!watch&&!!watch.hl)&&!!m3On() }
-function mRate(){ const x=MATCH_X[(typeof S!=="undefined"&&S&&S.watchSpeed)||"normal"]||1; if(x===1||MCK.in)return MCK.in?MCK.r:1; MCK.in=1; try{ return !m3Ff()||M3.op||M3.ask||M3.rp&&M3.rp.man||typeof live!=="undefined"&&live&&live.ask?1:x }catch(e){ return 1 }finally{ MCK.in=0 } }
+function mRate(){ const x=MATCH_X[(typeof S!=="undefined"&&S&&S.watchSpeed)||"normal"]||1; if(x===1||MCK.in)return MCK.in?MCK.r:1; MCK.in=1; try{ return !m3Ff()||M3.op||M3.ask||M3.rp&&(M3.rp.man||M3.rp.show)||typeof live!=="undefined"&&live&&live.ask?1:x }catch(e){ return 1 }finally{ MCK.in=0 } }
 function mNow(){ const w=Date.now(); if(!MCK.w){ MCK.w=w; MCK.v=w } MCK.v+=(w-MCK.w)*MCK.r; MCK.w=w; MCK.r=mRate(); return MCK.v }
 function mWait(ms){ return ms/mRate() }
 /* what of the match is shown at this speed: in 3D Fast and Very fast show what Normal does */

@@ -339,7 +339,7 @@ function liveTick(){
     return;
   }
   const W0=live.weigh||null; live.weigh=null;
-  if(!W0){ const im=typeof ijTick==="function"?ijTick():0; if(im){ render(); live.timer=setTimeout(liveTick,im); return }   /* a man down (97_hurt) */ const bm=typeof m3Break==="function"?m3Break():0; if(bm){ render(); live.timer=setTimeout(liveTick,bm); return } }   /* the full match in 3D: a quarter, half or period that has just ended says so (97_ending3d) */
+  if(!W0){ const im=typeof ijTick==="function"&&!(live.bbq&&live.bbq.i>0&&live.bbq.i<live.bbq.q.length&&!(live.brk&&live.brk[live.bbq.n]))/* not between two of the plays being shown again */?ijTick():0; if(im){ render(); live.timer=setTimeout(liveTick,im); return }   /* a man down (97_hurt) */ const bm=typeof m3Break==="function"?m3Break():0; if(bm){ render(); live.timer=setTimeout(liveTick,bm); return } }   /* the full match in 3D: a quarter, half or period that has just ended says so (97_ending3d) */
   let guard=0, fresh=null;
   while(guard++<(live.ff||live.back?4000:200)){
     const r=W0&&guard===1?W0.r:live.eng.next();
@@ -466,7 +466,7 @@ let PLAN_ARM=null; const PLAN_ARM_MS=4000;
    PLAN_ARM_MS is referenced nowhere (planArmed has no clock at all, since round 120 took the expiry out), so a plan
    stays armed until the next press, and there is no measured moment at which a reach is safely over. The cost is one
    extra tap on an option that happens to sit where a control was, and it is paid only there. */
-const CALL_HOT_SEL="[data-speed],[data-whl],[data-hlm],.wbtn,[data-midplan],[data-midsub],[data-midact],#wleave,#wtactics";
+const CALL_HOT_SEL="[data-speed],[data-shw],[data-whl],[data-hlm],.wbtn,[data-midplan],[data-midsub],[data-midact],#wleave,#wtactics";
 const CALL_ARM_FLOOR=250;             // a floor, as a plan change has, so one quick double tap of the same reach cannot confirm
 function callHotZones(){ const out=[]; try{ if(!document.querySelectorAll)return out;
   document.querySelectorAll(CALL_HOT_SEL).forEach(e=>{ if(!e.getBoundingClientRect)return; const r=e.getBoundingClientRect();
@@ -571,7 +571,7 @@ function livePlanBarHTML(){
   return `<div class="liveplan" style="margin:8px 16px 2px">${guideNote("live",GUIDE_LIVE)}${live.h2h?"":`<div class="fnote" style="margin-bottom:4px">Game plan from here${(live.pm||[]).some(x=>String(x[2]).indexOf("act:")!==0)?" (changed in this game)":""}</div>
     <div class="wspeed">${Object.keys(PLANS).concat(Object.keys(liveExtra())).map(k=>`<button class="spbtn${planArmed(k)?" armed":""}" id="mp-${k}" data-midplan="${k}" aria-pressed="${cur===k}">${planArmed(k)?"Tap again: ":""}${esc(livePlanLabel(k))}</button>`).join("")}</div>${liveSubsHTML()}${liveActsHTML()}`}
     ${typeof hlCan==="function"&&hlCan()?`<div class="fnote" style="margin:6px 0 4px">Highlights</div>
-    <div class="wspeed">${HLM.filter(([v])=>v!=="full"||(typeof HL_SPORT!=="undefined"&&HL_SPORT.ambient)).map(([v,l])=>`<button class="spbtn" id="hl-${v}" data-hlm="${v}" aria-pressed="${hlMode()===v}">${l}</button>`).join("")}</div>`:""}</div>` }
+    <div class="wspeed">${HLM.filter(([v])=>v!=="full"||(typeof HL_SPORT!=="undefined"&&HL_SPORT.ambient)).map(([v,l])=>`<button class="spbtn" id="hl-${v}" data-hlm="${v}" aria-pressed="${hlMode()===v}">${l}</button>`).join("")}</div>${typeof shwMuch==="function"&&typeof m3Kind==="function"&&m3Kind()?`<div class="fnote" style="margin:8px 0 4px">Shows before, at the break and after</div><div class="wspeed">${[["","Whole show"],["short","Short"],["off","None"]].map(([v,l])=>`<button class="spbtn" data-shw="${v}" aria-pressed="${shwMuch()===v}">${l}</button>`).join("")}</div>`:""}`:""}</div>` }
 function liveGap(){
   // a full match: the pitch keeps playing between the moments, so each stretch takes long enough to watch (round 68)
   if(typeof hlMode==="function"&&hlMode()==="full"&&typeof HL_SPORT!=="undefined"&&HL_SPORT.ambient&&typeof hlCan==="function"&&hlCan())return Math.round(Math.max(1200,(HL_SPORT.fullMs||4200)/Math.sqrt(speedMult())));   // round 99: each sport its own length (Ian: "Full match is not showing the full match")
@@ -5231,6 +5231,7 @@ function render0(){
       document.querySelectorAll("[data-pbp]").forEach(x=>onPress(x,()=>{ S.pbpOpen=!S.pbpOpen; save(); render() }));
       document.querySelectorAll("[data-lsall]").forEach(x=>onPress(x,()=>{ S.lsAll=!S.lsAll; save(); render() }));
       document.querySelectorAll("[data-hlm]").forEach(x=>onPress(x,()=>{ PLAN_ARM=null; S.highlights=x.dataset.hlm; save(); render(); if(typeof hlMount==="function")hlMount() }));
+      document.querySelectorAll("[data-shw]").forEach(x=>onPress(x,()=>{ shwSet(x.dataset.shw); if(x.dataset.shw==="off")m3ShAll(); render() }));
       document.querySelectorAll("[data-speed]").forEach(x=>onPress(x,()=>{
         S.watchSpeed=x.dataset.speed;pbRescale();save();render()}));
     }
