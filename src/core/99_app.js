@@ -3259,7 +3259,7 @@ function teamCardHTML(my,rk,co){
 const ANNOUNCE_KINDS={fouls:1,gstart:1};
 function autoNoteIn(h){
   const N=live&&live.autoNote, wp=typeof liveWPHTML==="function"?liveWPHTML():"";
-  const note=wp+(N&&live.drives.length-N.at<=3?`<div class="autonote"><b>${esc(N.h)}.</b> Your assistant's call: ${esc(N.l.toLowerCase())}. Nothing much between the options tonight, so it wasn't put to you.${N.rule?" "+esc(N.rule):""}</div>`:"");
+  const note=wp+(N&&live.drives.length-N.at<=3?`<div class="autonote"><b>${esc(N.h)}.</b> Your assistant's call: ${esc(N.l.slice(0,1).toLowerCase()+N.l.slice(1))}. Nothing much between the options tonight, so it wasn't put to you.${N.rule?" "+esc(N.rule):""}</div>`:"");
   if(!note)return h;
   const i=h.indexOf('<div class="watchwrap">'); return i<0?note+h:h.slice(0,i+23)+note+h.slice(i+23);
 }
@@ -4478,7 +4478,7 @@ function teamCard(t){
           <span class="sts">${esc(U.oc[t].s)}</span></div>
         <div class="stline"><span class="stlab">${SPORT.staff.dc.short}</span><span class="stn">${esc(U.dc[t].n)}</span>
           <span class="sts">${esc(U.dc[t].s)}</span></div></div>`:""}`:""}
-    <div class="progline" title="How the ${esc(LEAGUE.text.org)}'s long-run strength has moved since ${base}: with results, ${LEAGUE.classes&&LEAGUE.classes.length?"recruiting":"the draft and signings"}, and the staff">${LEAGUE.text.org} since ${base}:
+    <div class="progline" title="How the ${esc(LEAGUE.text.org)}'s long-run strength has moved since ${base}: with results, ${LEAGUE.classes&&LEAGUE.classes.length?"recruiting":SPORT.id==="soccer"?"transfers":"the draft and signings"}, and the staff">${LEAGUE.text.org} since ${base}:
       <b class="${d>=25?'up':d<=-25?'dn':''}">${strengthWords(d)}</b>
       ${A.coach?` &middot; ${A.coach} coaching change${A.coach>1?"s":""}`:""}</div>${payrollLine(t)}</div>`;
   // round 79: the season's games first, a tap from the standings (Ian: "team click should show schedule"; it sat under the roster)
@@ -5868,7 +5868,7 @@ function helpPanel(){
     ${typeof staffReal==="function"?`<div class="grouphead">Pearl, the Bears and the Capybara</div>
     <div class="setrow">${[["cast","Keep them"],["real","Take them out"]].map(([k,l])=>`<button class="setbtn" data-staffreal="${k}"
       aria-pressed="${(staffReal()?"real":"cast")===k}">${l}</button>`).join("")}</div>
-    <div class="helpcard"><div class="cdesc">Take them out and they leave the touchline and the staff room, in this game: a working staff with names and
+    <div class="helpcard"><div class="cdesc">Take them out and they leave the ${{soccer:"touchline",baseball:"dugout",hockey:"bench"}[SPORT.id]||"sideline"} and the staff room, in this game: a working staff with names and
       jobs gives you the same advice, said straight.</div></div>`:""}
     <div class="grouphead">Coach's notes</div>
     <div class="setrow">${[[true,"On"],[false,"Off"]].map(([v,l])=>`<button class="setbtn" data-guide="${v}" aria-pressed="${(S.guide===true)===v}">${l}</button>`).join("")}</div>
@@ -5877,14 +5877,14 @@ function helpPanel(){
     <div class="setrow">${[[true,"On"],[false,"Off"]].map(([v,l])=>`<button class="setbtn" data-sound="${v}"
       aria-pressed="${soundOn()===v}">${l}</button>`).join("")}</div>
     <div class="helpcard"><div class="cdesc">The crowd when you score, the whistle, a fanfare when you win.
-      Phones also buzz for your goals. The &#9834; button in the top bar switches it too.</div></div>
+      Phones also buzz when you score. The &#9834; button in the top bar switches it too.</div></div>
     <div class="grouphead">Commentary</div>
     <div class="setrow">${[[true,"On"],[false,"Off"]].map(([v,l])=>`<button class="setbtn" data-voice="${v}" aria-pressed="${callerOn()===v}">${l}</button>`).join("")}</div>
     <div class="helpcard"><div class="cdesc">A commentator calls the match by name while you watch at Normal or slower. He knows only what the picture has shown.</div></div>
     ${typeof HL_SPORT!=="undefined"?`<div class="grouphead">Highlights</div>
     <div class="setrow">${[["goals",hlGoalsLabel()],["key","Key moments"],["all",hlAllLabel()]].concat(typeof HL_SPORT!=="undefined"&&HL_SPORT.ambient?[["full",hlFullLabel()]]:[]).concat([["off","Off"]]).map(([v,l])=>`<button class="setbtn" data-hl="${v}"
       aria-pressed="${((S&&S.highlights)||"key")===v}">${l}</button>`).join("")}</div>
-    <div class="note">In a game you watch, the moments play out on a pitch above the run of play. Tap the pitch to skip one.</div>${typeof m3Pref==="function"&&m3Kind()?`
+    <div class="note">In a game you watch, the moments play out on a ${{soccer:"pitch",hockey:"rink",basketball:"court"}[SPORT.id]||"field"} above the run of play. Tap the ${{soccer:"pitch",hockey:"rink",basketball:"court"}[SPORT.id]||"field"} to skip one.</div>${typeof m3Pref==="function"&&m3Kind()?`
     <div class="grouphead">Match picture</div>
     <div class="setrow">${[["flat","2D"],["3d","3D"],["soft","3D without a graphics chip"]].map(([v,l])=>`<button class="setbtn" data-m3pref="${v}"
       aria-pressed="${m3Pref()===v}">${l}</button>`).join("")}</div>
@@ -5905,7 +5905,7 @@ function helpPanel(){
     <div class="grouphead">Staff advice on reads</div>
     <div class="setrow">${[["hints","Hints only"],["full","Full"]].map(([k,l])=>`<button class="setbtn" data-advice="${k}"
       aria-pressed="${(S.advice==="full"?"full":"hints")===k}">${l}</button>`).join("")}</div>
-    <div class="helpcard"><div class="cdesc">Hints only (the default): ${typeof staffNameOf==="function"?esc(staffNameOf("pearl")):"Pearl"} points at the number to watch and leaves the answer to you.
+    <div class="helpcard"><div class="cdesc">Hints only (the default): ${typeof staffNameOf==="function"?esc(staffNameOf("pearl"))+(staffReal()?",":""):"Pearl"} points at the number to watch and leaves the answer to you.
       Full: you hear what they see and what to do about it.</div></div>
     
     <div class="grouphead">Playback speed</div>

@@ -113,7 +113,7 @@ function gpvMan(t,m){ if(!m)return `<div class="gpvman"><span class="gpvsub">Nob
 
 /* ---- words ---- */
 /* a soccer club, and a club that shares its city and goes by its nickname (NY Jets, LA Rams, Chicago Cubs), is "they" */
-function gpvMany(t){ return SPORT.id==="soccer"||/^(NY|LA|New York|Los Angeles|Chicago) .+s$/.test(t) }
+function gpvMany(t){ return SPORT.id==="soccer"||/^(NY|LA|New York|Los Angeles|Chicago) .+(s|Sox)$/.test(t) }
 function gpvPoss(t){ return `<b>${esc(t)}</b>${/s$/.test(t)?"'":"'s"}` }
 function gpvForm(t,n){ const L=[]; SEA.weeks.forEach((W,w)=>(W.games||[]).forEach(g=>{ if((g.home===t||g.away===t)&&g.hp!==undefined)L.push({g:g,w:w}) }));
   postGames().forEach(g=>{ if(g.home===t||g.away===t)L.push({g:g,w:SEA.weeks.length,po:1}) }); return n?L.slice(-n):L }

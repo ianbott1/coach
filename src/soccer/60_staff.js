@@ -157,7 +157,7 @@ function staffTake(dp, ctx){ if(dp.k==="turn")return tnStaff(dp,(ctx.mine||0)*7+
   if(dp.k==="prep"){
     const top=dp.pearl, p=top&&APPROACH[top]?APPROACH[top].counter:"normal";
     R.push({who:"bears", pick:"long", line:bearYell("read",seed)});
-    R.push({who:"pearl", pick:p, line:pearlSay(`${(function(){ var P=(typeof scoutPrior==="function")?scoutPrior(dp.gp):{full:true}, L=APP_TO[top]; return P.full?"They were "+APP_ING[top]+" in "+dp.report[top]+" of their last "+dp.n+"!" : P.none?"They have not played yet, but this side is built to be "+L+"!" : "Only "+P.few+" game"+(P.few>1?"s":"")+" on them, but this side is built to be "+L+"!"; })()} Let's get ready for that!`,seed)});
+    R.push({who:"pearl", pick:p, line:pearlSay(`${(function(){ var P=(typeof scoutPrior==="function")?scoutPrior(dp.gp):{full:true}, L=APP_TO[top]; return P.full?"They were "+APP_ING[top]+" in "+dp.report[top]+" of their last "+dp.n+"!" : P.none?"They have not played yet, but this side is built to "+L+"!" : "Only "+P.few+" game"+(P.few>1?"s":"")+" on them, but this side is built to "+L+"!"; })()} Let's get ready for that!`,seed)});
     R.push({who:"capy", pick:"normal", line:"I'd rather see them first, myself. Twenty-five minutes of watching never hurt anybody. Well. Rarely."});
     return R;
   }

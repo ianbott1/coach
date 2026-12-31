@@ -16,9 +16,9 @@ const HR_WORD=["a solo home run","a two-run homer","a three-run homer","a grand 
 const HR_HOW=["to left","to right","to centre","over the wall in left-centre","into the second deck","just inside the foul pole"];
 function pickOf(a,u){return a[u%a.length]}
 /* round 61: more ways to say the same things (the log's filler "on loop": Muse), and how far a homer went (Instinct) */
-const KK_LINE=[on=>`strike out the side's best chance: ${on}, nothing across`,on=>`leave ${on} stranded with a strikeout`,
+const KK_LINE=[on=>`strike out the side's best chance: ${on}, nothing across`,on=>`strand ${on} with a strikeout`,
   on=>`get the big strikeout with ${on}`,on=>`escape: ${on}, and the inning ends on a swing and a miss`,on=>`strand ${on}; the threat dies on strike three`];
-const DP_LINE=["turn the double play to end the threat","get two on one ground ball","turn two, and the inning's over","a 6-4-3 double play kills the rally"];
+const DP_LINE=["turn the double play to end the threat","get two on one ground ball","turn two, and the inning's over","turn a 6-4-3 double play to kill the rally"];
 const QUIET_LINE=["Both sides go quietly","Three up, three down, both ways","The pitchers trade zeroes","A quick inning","Nothing doing"];
 function hrFeet(e){ return 355+(strHash("ft|"+(e.u||0)+"|"+(e.nm||"")+"|"+(e.n||1))%11)*10+(e.n===4?10:0) }
 /* one event as a line of commentary */

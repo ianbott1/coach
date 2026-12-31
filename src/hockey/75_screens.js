@@ -170,8 +170,8 @@ function pickFresh(a,u,key,used){
 // again", of her own Toronto): the cue's side can be yours
 const HK_CUE={
   forecheck:["{t} two men in deep on the forecheck again; {o} can't get it out","{t} hem {o} in their own end: another giveaway","{t} pressure the puck carrier behind {o}'s net","{t} on {o}'s D before he can turn: iced it again"],
-  trap:["{t} sit back in a 1-3-1; {o} can't get through the middle","Another failed zone entry against {t}'s trap","{t} clog up the neutral zone and wait","{o} dump it in again; {t} won't let them carry it"],
-  cycle:["{t} cycle it low below {o}'s goal line for a whole shift","{t} grind down the boards and won't give it up","{t} work it low-to-high and get it to the point","{t} win another battle along the wall and keep it in"]
+  trap:["{t} sit back in a 1-3-1; {o} can't get through the middle","Another failed zone entry against {t}'s trap","{t} clog up the neutral zone, waiting","{o} dump it in again; {t} won't let them carry it"],
+  cycle:["{t} cycle it low below {o}'s goal line for a whole shift","{t} grind down the boards and won't give it up","{t} work it low-to-high, back to the point","{t} win another battle along the wall, keeping it in"]
 };
 function pickOf(a,u){return a[u%a.length]}
 function hkEventText(g,e,swapped,used){
