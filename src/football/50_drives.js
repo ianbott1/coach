@@ -1048,12 +1048,12 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
         // "leave it to your assistant": the plan stays as it is, as for the computer's offense (round 43)
         else if(dp.tn){ st.ans[side]=null }   /* 60.98: they have stopped what your plan was for, so he goes back to the usual one */
         // fall through and play the drive
-      } else if(stage==="atk"){   /* 60.995: how you answer their new way of attacking (61_attack.js) */
-        st.stage=null; { const e=fbaTake(st.atk,P.dp,choice); if(e)st.log.push(Object.assign({side:st.atk.me},e)) }
       } else if(stage==="hurt"){
         st.stage=null; const R=phTake(PX,P.dp,choice,mine-theirs,17); pxEv.push(phEv(PX,R.to==="on"?"back":R.to==="late"?"wait":"off"));
         if(R.log)st.log.push(Object.assign({side},R.log)); else st.autoDid=R.did; offE=(home?eloH:eloA)-pxO(side);
         // fall through and play the drive
+      } else if(stage==="atk"){   /* 60.995: how you answer their new way of attacking (61_attack.js) */
+        st.stage=null; { const e=fbaTake(st.atk,P.dp,choice); if(e)st.log.push(Object.assign({side:st.atk.me},e)) }
       } else if(stage==="rest"){
         st.stage=null;
         if(choice==="rest"){ st.rest=st.rest||{}; st.rest[side]=true; if(home)st.aggrH="sit"; else st.aggrA="sit" }
@@ -1155,14 +1155,14 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
       else if(!D.asked.r2&&D.half&&D.T2.n>=2&&callMatters(q,mine-theirs)){ D.asked.r2=true; dp=fbReadCall(2,D.T,D.T2,D.last,st.ans[side],q); if(D.tnQ)tnTell(dp,D.tnQ) }
       if(dp){ st.stage="fbread"; st.pend={q:q,dp:dp}; st.startHold=start; return {ask:dp,mine:mine,theirs:theirs,q:q,side:side} } }
 
-    /* 60.995: their first possession after the half: they change how they attack you, and say so (61_attack.js) */
-    if(F&&!st.stage&&othUser&&!isUser&&F.half===2&&!st.atkAsk&&!fbeEnd(F)&&fbaOn(ctx,humans)){ st.atkAsk=1; const T=st.drives.filter(d=>d.home===home&&d.start!=null&&d.kind!=="END"), sh=ctx.sh&&ctx.sh[oth]&&ctx.sh[side]?{d:ctx.sh[oth].d,o:ctx.sh[side].o}:null;
-      const C=fbaDeal({seed:ctx.seed,side,L:mine-theirs,S:{n:T.length,sc:T.filter(d=>d.pts>0).length},sh}); if(C){ st.atk=C; C.me=oth;
-        if(F.all&&fbeSide(st,false))C.own=1; else { const dp=fbaCard(C); st.stage="atk"; st.pend={q:q,dp:dp}; st.startHold=start; return {ask:dp,mine:theirs,theirs:mine,q:q,side:oth} } } }
     /* 60.993: a star hurt in a big game: is he going back out? (core 59_playhurt.js) */
     if(isUser&&!st.stage&&PX&&PX.side===side&&PX.st==="down"&&PX.miss>=1){ PX.st="ask1"; PX.asked=1; PX.left=Math.max(1,12-PX.own);
       const dp=phCard(PX,{late:q<4,at:`They have had him in the tent, and he has tried it out on the sideline. ${PX.bk||"The next man"} has had his snaps.`});
       st.stage="hurt"; st.pend={q:q,dp}; st.startHold=start; return {ask:dp,mine,theirs,q,side} }
+    /* 60.995: their first possession after the half: they change how they attack you, and say so (61_attack.js) */
+    if(F&&!st.stage&&othUser&&!isUser&&F.half===2&&!st.atkAsk&&!fbeEnd(F)&&fbaOn(ctx,humans)){ st.atkAsk=1; const T=st.drives.filter(d=>d.home===home&&d.start!=null&&d.kind!=="END"), sh=ctx.sh&&ctx.sh[oth]&&ctx.sh[side]?{d:ctx.sh[oth].d,o:ctx.sh[side].o}:null;
+      const C=fbaDeal({seed:ctx.seed,side,L:mine-theirs,S:{n:T.length,sc:T.filter(d=>d.pts>0).length},sh}); if(C){ st.atk=C; C.me=oth;
+        if(F.all&&fbeSide(st,false))C.own=1; else { const dp=fbaCard(C); st.stage="atk"; st.pend={q:q,dp:dp}; st.startHold=start; return {ask:dp,mine:theirs,theirs:mine,q:q,side:oth} } } }
 
     // ---- a decided game, your ball: rest the starters? (Muse: a 24-point fourth-quarter lead asked nothing) ----
     // round 136 (Ian): it says the time left, not the possessions left

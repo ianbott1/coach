@@ -42,7 +42,7 @@ function fbtTurn(D,rng){ const C=D.ck, row=C.row, S=D.sec, n=D.plays.length; let
   if(v==="set"&&S<=41){ fbfTick(D,rng,row,C.o,2); return again() }
   if(v==="staff"){ fbfTick(D,rng,row,C.o,0); if(D.plays.length>n){ D.auto=0; D.do4=null; again() } return true }
   if(!C.off){ fbfTick(D,rng,row,C.o,2); if(D.plays.length>n)again(); return true }
-  fbtRun(D,row,S,fbtGoes({ck:C,sec:S},v)); if(v==="kick"&&D.kNow)D.kickNext=1; return true }
+  { const g=fbtGoes({ck:C,sec:S},v); fbtRun(D,row,S,v==="kick"||v==="punt"?Math.min(g,S-4):g) } /* a kick you order gets off */ if(v==="kick"&&D.kNow)D.kickNext=1; return true }
 /* your answer, where it is about the clock. True when that is all of it */
 function fbtAnswer(D,v){ const C=D.ck; if(v==="kick"&&D.down<4){ D.kNow=1; D.lk=null; if(C)C.v="kick"; else D.kickNext=1; return true }
   if(v==="to"||v==="spike"||v==="run"){ if(C)C.v=v; D.c4=null; return true }
