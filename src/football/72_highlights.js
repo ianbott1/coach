@@ -588,9 +588,9 @@ const HL_SPORT=(function(){
     const rcv=r()<0.6?2:3; let len=Math.round(8+r()*Math.min(25,100-los-2)); if(Z)len=Math.max(3,Math.min(99-los,Z[2]));
     let ret=null; const rtp=retTo(L,d); if(rtp!=null){ const end=d.rtd?0:100-rtp; if(!Z)len=Math.max(3,Math.min(len,Math.round(4+r()*10))); if(d.rtd&&d.ry)len=Math.max(0,Math.min(99-los,d.ry-los)); if(end>los+len)len=Math.min(99-los,end-los+1); ret=Math.max(0,Math.min(99,los+len)-end) }   // round 94: from where he catches it (a pick past 99 is caught at 99: the return ran 4 yards long)
     if(ret!=null){ const m=/intercepted by (.*)$/.exec(rowText(L,d)), fO=d.dbl?0.46:ret>3?0.6:0.86, bO=3400+(fO<0.86?1200+40*ret:0)+(d.dbl?2600:0), run9=on3()&&!d.dbl&&ret>3 /* the run back takes as long as a man takes to run it (31 December 2026): 25 yards in under three seconds left him three yards behind his own play, and the tackle was made without him */, pS=bO*fO, rS=run9?((ret+(d.rtd?6:0))/7.9+0.75)*1000/1.6/(d.rtd?1:0.82):0, f=run9?pS/(pS+Math.max(rS,bO*(1-fO))):fO;
-      return fbWho(Object.assign(base(L,d),{_cl:Z&&Z[9]||null,kind:"int",who:m?surname(m[1]):"",tight:true,pass:true,los,rcv,len,catchY:Math.min(99,los+len),lane:(rcv===2?0.18:0.82)+(r()-0.5)*0.1,base:run9?Math.round(pS/f):bO,reveal:f,f,ret,rn9:run9?1:0,retEnd:100-rtp,rtd:d.rtd||0,dbl:d.dbl||0}),rcv===2?7:8) }
+      return fbWho(Object.assign(base(L,d),{_cl:Z&&Z[9]||null,kind:"int",who:m?surname(m[1]):"",pkN:m?m[1]:"",tight:true,pass:true,los,rcv,len,catchY:Math.min(99,los+len),lane:(rcv===2?0.18:0.82)+(r()-0.5)*0.1,base:run9?Math.round(pS/f):bO,reveal:f,f,ret,rn9:run9?1:0,retEnd:100-rtp,rtd:d.rtd||0,dbl:d.dbl||0}),rcv===2?7:8) }
     const m=/intercepted by (.*)$/.exec(rowText(L,d));
-    return fbWho(Object.assign(base(L,d),{_cl:Z&&Z[9]||null,kind:"int",who:m?surname(m[1]):"",tight:true,pass:true,los,rcv,len,catchY:Math.min(99,los+len),lane:(rcv===2?0.18:0.82)+(r()-0.5)*0.1,base:3400,reveal:0.86}),rcv===2?7:8) }
+    return fbWho(Object.assign(base(L,d),{_cl:Z&&Z[9]||null,kind:"int",who:m?surname(m[1]):"",pkN:m?m[1]:"",tight:true,pass:true,los,rcv,len,catchY:Math.min(99,los+len),lane:(rcv===2?0.18:0.82)+(r()-0.5)*0.1,base:3400,reveal:0.86}),rcv===2?7:8) }
   /* the run of play's line for this drive (driveScript draws its words in drive order from the game's seed, so the
      prefix up to this drive gives the same line the page shows): the clip plays what it says (round 70: Ian, "who
      scored it"; the clip had picked its own pass or run and length) */
@@ -1022,7 +1022,7 @@ const HL_SPORT=(function(){
             const dfi=p=>{ if(typeof ENGINE_V==="undefined"||ENGINE_V<51||!p||p.t!=="sack")return -1;
               const q=B.dri&&B.dri[p.by||0]; return q==null?-1:q };
         const rec=P.plays.filter(p=>p.t!=="pen").map(p=>{ const e=[K[p.t],p.spk||p.hail?-1:p.alt?B.rb2:(B.ori&&B.ori[p.rc]!=null?B.ori[p.rc]:-1),p.g,qi,mri(p),dfi(p)]; if(typeof ENGINE_V!=="undefined"&&ENGINE_V>=59.5&&B.dri)fbTkl(B,p,P.plays.indexOf(p)).forEach(k=>e.push(k<0||B.dri[k]==null?-1:B.dri[k])); p._r=e; return e });
-      out.forEach(c=>{ if(c.kind==="td")rec.push([c.pass?5:6,at(c.whoN),c.len,qi,mri({_mk:c.mk})]); else if(c.kind==="int"){ const j=c.rcv===2?7:8, q=(typeof ENGINE_V!=="undefined"&&ENGINE_V>=51&&B.dri)?B.dri[j]:null;   /* the man who took it: the back the pitch puts on that route */
+      out.forEach(c=>{ if(c.kind==="td")rec.push([c.pass?5:6,at(c.whoN),c.len,qi,mri({_mk:c.mk})]); else if(c.kind==="int"){ const j=c.rcv===2?7:8, pn=c.pkN&&SEA.roster&&SEA.roster[B.opp]?SEA.roster[B.opp].findIndex(p=>p&&p.n===c.pkN):-1 /* the man the line under the play and the box score name (31 December 2026: the live list gave the pick to whoever had that side) */, q=(typeof ENGINE_V!=="undefined"&&ENGINE_V>=51&&B.dri)?pn>=0?pn:B.dri[j]:null;   /* the man who took it: the back the pitch puts on that route */
           rec.push([7,-1,0,qi,-1,q==null?-1:q]) } else if(c.kind==="fum"||c.kind==="downs")rec.push([0,B.ori?B.ori[1]:-1,c.len||0,qi]) });
       return rec }
     const rec=P.plays.filter(p=>p.t!=="pen").map(p=>[K[p.t],p.alt?B.rb2:(B.ori&&B.ori[p.rc]!=null?B.ori[p.rc]:-1),p.g]);
@@ -1677,7 +1677,7 @@ const HL_SPORT=(function(){
         else if(pl.t==="inc")add(D,incBy(c,pl),"pd",1);
         if(pl._mk!=null&&pl._mk>=0)add(D,nmD(pl._mk),"mt",1);
       }) };
-    const dc=d=>{ if(FB_LS.has(d))return FB_LS.get(d); let c=null, td=null; try{ const cs=clips(L,d,"full")||[]; c=cs.find(x=>x.kind==="drive")||null; td=d.kind==="TD"?cs.find(x=>x.kind==="td")||null:null }catch(e){} const v={c,td}; FB_LS.set(d,v); return v };   // kept off the drive (it is saved with the game)
+    const dc=d=>{ if(FB_LS.has(d))return FB_LS.get(d); let c=null, td=null, rec=null; try{ const cs=clips(L,d,"full")||[]; c=cs.find(x=>x.kind==="drive")||null; rec=c?c.rec:Array.isArray(d.tp)&&cs.rec||null; /* a drive of one play that ended it has no drive clip: its record is with the clips, as recAll reads it */ td=d.kind==="TD"?cs.find(x=>x.kind==="td")||null:null }catch(e){} const v={c,td,rec}; FB_LS.set(d,v); return v };   // kept off the drive (it is saved with the game)
     // round 113 (Muse: "a quarterback displayed 17-of-32 for 98 yards despite touchdown passes of 25, 49 and 32"): the
     // scoring play is its own clip, and it counts too
     const tdAdd=t=>{ if(!t||!t.len)return; const qb=t.onm&&t.onm[0]; if(t.pass){ add(t.tm,qb,"cmp",1); add(t.tm,qb,"att",1); add(t.tm,qb,"py",t.len); add(t.tm,t.who,"rec",1); add(t.tm,t.who,"cy",t.len); add(t.tm,qb,"ptd",1); add(t.tm,t.who,"ctd",1) } else { const w=t.qbRun?qb:t.who; add(t.tm,w,"car",1); add(t.tm,w,"ry",t.len); add(t.tm,w,"rtd",1) } };
@@ -1706,11 +1706,11 @@ const HL_SPORT=(function(){
          if(opp){ const dmt=e[4], dsk=e[5];
            if(dmt!=null&&dmt>=0)add4(opp,nm(opp,dmt),"mt",1);
            if(dsk!=null&&dsk>=0)add4(opp,nm(opp,dsk),t===7?"ints":"sck",1);
-           [e[6],e[7]].forEach(k=>{ if(k!=null&&k>=0){ add4(opp,nm(opp,k),"tk",1); if((t===0||t===4)&&y<0)add4(opp,nm(opp,k),"tfl",1) } }) }
+           [e[6],e[7]].forEach(k=>{ if(k!=null&&k>=0)add4(opp,nm(opp,k),"tk",1) }); /* a loss as the box score has it: the first man in, on a sack or a run stopped behind the line, and only where the box has a column for it */ const k=e[6]; if(k!=null&&k>=0&&(t===3||t===0&&y<0)&&(STAT_KEYS[POS[k%POS.length].p]||[]).indexOf("tfl")>=0)add4(opp,nm(opp,k),"tfl",1) }
         if(t===1||t===5){ add4(tm,Q,"cmp",1); add4(tm,Q,"att",1); add4(tm,Q,"py",y); add4(tm,M,"rec",1); add4(tm,M,"cy",y);
           if(t===5){ add4(tm,Q,"ptd",1); add4(tm,M,"ctd",1) } } else if(t===2||t===7){ add4(tm,Q,"att",1); if(t===7)add4(tm,Q,"pint",1) }
         else if(t===0||t===4||t===6){ add4(tm,M,"car",1); add4(tm,M,"ry",y); if(t===6)add4(tm,M,"rtd",1) } };
-      (typeof liveShown==="function"?liveShown():L.drives).forEach(d=>{ const tm=d.home?L.g.home:L.g.away, opp=d.home?L.g.away:L.g.home, R=Array.isArray(d._pb)?d._pb:Array.isArray(d.pn)?d.pn:(dc(d).c||{}).rec; REC.push({d,tm,op:opp,R:R||[]}); (R||[]).forEach(e=>tally(tm,e,opp)) });
+      (typeof liveShown==="function"?liveShown():L.drives).forEach(d=>{ const tm=d.home?L.g.home:L.g.away, opp=d.home?L.g.away:L.g.home, R=Array.isArray(d._pb)?d._pb:Array.isArray(d.pn)?d.pn:dc(d).rec; REC.push({d,tm,op:opp,R:R||[]}); (R||[]).forEach(e=>tally(tm,e,opp)) });
       /* round 137 (Grokbot: "live stats went backwards once"). A drive is held out of liveShown() while it plays, so
          its plays are credited from the clip on screen. That only ever covered the drive clip, and every drive ends
          with a clip of its own (td, fg, miss, punt, int, fum), so for the length of that clip the drive counted
@@ -1725,7 +1725,7 @@ const HL_SPORT=(function(){
          Only a real outcome clip means every play of the drive has been seen. */
       if(held&&cur.pre){ const tm=held.home?L.g.home:L.g.away, opp=held.home?L.g.away:L.g.home; cur.pre.concat(cur.kind==="drive"&&cur._shownI!=null?cur.plays.slice(0,cur._shownI):[]).forEach(pl=>{ if(pl._r)tally(tm,pl._r,opp) }) }
       else if(held&&cur.kind==="drive"){ if(cur._shownI!=null)cur.plays.slice(0,cur._shownI).forEach(pl=>{ if(pl._r)tally(cur.tm,pl._r,cur.opp) }) }
-      else if(held){ const tm=held.home?L.g.home:L.g.away, opp=held.home?L.g.away:L.g.home, R=Array.isArray(held._pb)?held._pb:Array.isArray(held.pn)?held.pn:(dc(held).c||{}).rec;
+      else if(held){ const tm=held.home?L.g.home:L.g.away, opp=held.home?L.g.away:L.g.home, R=Array.isArray(held._pb)?held._pb:Array.isArray(held.pn)?held.pn:dc(held).rec;
         (R||[]).forEach(e=>{ if(cur.xp||e[0]!==5&&e[0]!==6&&e[0]!==7)tally /* nor the interception: its card came up four seconds before the ball was thrown (30 December 2026) */(tm,e,opp) }) } }
     else { (typeof liveShown==="function"?liveShown():L.drives).forEach(d=>{ const v=dc(d); if(v.c)one(v.c,v.c.plays.length); tdAdd(v.td) });
     /* the same hole on the engines before 44, and the same fix: on the outcome clip the drive's own plays, without

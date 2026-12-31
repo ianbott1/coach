@@ -127,6 +127,12 @@ const STAT_KEYS={
 /* engine 26 (stats): the keys a season begun before didn't keep (a quarterback's runs, a linebacker's picks), so its
    lines replay as they were */
 const FB_KEYS26={QB:["car","ryd","rtd"],LB:["ints"]};
+/* what a game's log keeps of a man past his position's own keys: a receiver's runs (the jet sweep, the end-around). The panel of a live game counted them and the box score had no place for them (31 December 2026). In the row's spare
+   places, so no other reader of the log sees a change; not in STAT_KEYS, which season lines, player pages and what position a line belongs to all read */
+const FB_RUNK=["car","ryd","rtd"], fbCatcher=pos=>pos==="WR"||pos==="WR2"||pos==="TE";
+function logMore(pos){ return fbCatcher(pos)?FB_RUNK:[] }
+/* any game's sheet: the receivers' columns grow those three only where one of them ran it */
+function logMoreCols(pos,side){ return fbCatcher(pos)&&side.some(x=>fbCatcher(x.pos)&&FB_RUNK.some(k=>x.s[k]))?FB_RUNK.map(k=>[(typeof STAT_ABBR!=="undefined"&&STAT_ABBR[k])||k.toUpperCase(),s=>String(s[k]||0)]):[] }
 function blankStats(pos){
   const o={g:0}, old=typeof ENGINE_V!=="undefined"&&ENGINE_V<26?FB_KEYS26[pos]||[]:[];
   (STAT_KEYS[pos]||[]).forEach(k=>{ if(old.indexOf(k)<0)o[k]=0 });
