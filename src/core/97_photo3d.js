@@ -45,7 +45,9 @@ function m3Who(w,q){ if(!w.teams)return null; if(!w.who){ w.who={}; w.teams.forE
 const m3Gk=(a,b,nm)=>a&&b&&nm&&!String(a.n).endsWith(nm)&&String(b.n).endsWith(nm)?b:a||b;
 /* ---- the photo ---- */
 const M3PH={S:264,by:new Map(),reg:new Map(),q:[],busy:0,n:0,ms:0};
-function m3Ready(){ if(M3.ok===null){ try{ M3.ok=m3Init() }catch(e){ M3.ok=false; M3.err=String(e&&e.message||e) } } return !!M3.ok }
+/* on the published pages the heads, the crowds and the real men's runs follow the page in a file of their own (tools/slim.js). Anything that can wait for them asks here first; anything that can't gets them on the spot */
+function hvIn(){ return typeof HV==="undefined"||HV.in }
+function m3Ready(){ if(M3.ok===null){ if(!hvIn())return false; try{ M3.ok=m3Init() }catch(e){ M3.ok=false; M3.err=String(e&&e.message||e) } } return !!M3.ok }
 function m3PhotoInit(){ const g=M3.gl, N=M3.soft?288:448, mk=(f,s)=>{ const b=g.createRenderbuffer(); g.bindRenderbuffer(g.RENDERBUFFER,b); if(s)g.renderbufferStorageMultisample(g.RENDERBUFFER,s,f,N,N); else g.renderbufferStorage(g.RENDERBUFFER,f,N,N); return b }, fb=(c,d)=>{ const f=g.createFramebuffer(); g.bindFramebuffer(g.FRAMEBUFFER,f); g.framebufferRenderbuffer(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.RENDERBUFFER,c); if(d)g.framebufferRenderbuffer(g.FRAMEBUFFER,g.DEPTH_ATTACHMENT,g.RENDERBUFFER,d); return f };
   const s=Math.min(4,g.getParameter(g.MAX_SAMPLES)); M3PH.gl=g; M3PH.N=N; M3PH.a=fb(mk(g.RGBA8,s),mk(g.DEPTH_COMPONENT24,s)); M3PH.b=fb(mk(g.RGBA8,0)); g.bindFramebuffer(g.FRAMEBUFFER,null);
   M3PH.cv=document.createElement("canvas"); M3PH.cv.width=M3PH.cv.height=N; M3PH.x=M3PH.cv.getContext("2d",{willReadFrequently:true}); M3PH.out=document.createElement("canvas"); M3PH.out.width=M3PH.out.height=M3PH.S; M3PH.ox=M3PH.out.getContext("2d") }

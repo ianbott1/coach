@@ -77,6 +77,13 @@ def voice(out):
         if os.path.isdir(src):
             shutil.copytree(src, os.path.join(out, d), dirs_exist_ok=True)
 
+def slim(out):
+    """The published pages are the tested ones with the comments out and the heavy data in data/ (tools/slim.js). SLIM=0 leaves them whole."""
+    import subprocess
+    if os.environ.get("SLIM") == "0":
+        return
+    subprocess.run(["node", os.path.join(HERE, "tools", "slim.js"), out] + [OUTNAME[lg] for lg in OUTNAME], check=True)
+
 def site():
     """Every game, and src/landing.html as index.html, in dist/site/."""
     import re, shutil
@@ -85,6 +92,7 @@ def site():
     for lg in OUTNAME:
         build(lg)
         shutil.copy(os.path.join(HERE, "dist", OUTNAME[lg]), os.path.join(out, OUTNAME[lg]))
+    slim(out)
     head = open(os.path.join(SRC, "_head.html"), encoding="utf-8").read()
     icon = re.search(r'<link rel="icon" href="([^"]*)">', head).group(1)
     page = open(os.path.join(SRC, "landing.html"), encoding="utf-8").read()
