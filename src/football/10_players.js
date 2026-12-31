@@ -533,7 +533,7 @@ function statProd(pos,s){
   if(pos==="TE")  return s.cyd*0.056 + s.ctd*4.4 + s.rec*0.30;
   if(fbLineP(pos))return s.pan*0.55 - s.ska*0.9;
   /* 60.998: the front and the safeties make fewer tackles, and a lineman who rests now and then fewer sacks (11_deep.js), so each is worth more: who is hot or cold, the draft and the awards judge him as before */
-  if(fbRot8()){ if(pos==="EDGE")return s.sck*6.4+s.tfl*2.3+s.tkl*0.38; if(pos==="DT")return s.sck*6.2+s.tfl*2.3+s.tkl*0.40; if(pos==="LB")return s.tkl*0.62+s.tfl*2.2+s.pd*1.1+(s.ints||0)*6; if(pos==="S")return s.ints*7.2+s.pd*1.7+s.tkl*0.49 }
+  if(fbRot8()){ if(pos==="EDGE")return s.sck*6.4+s.tfl*2.3+s.tkl*0.32; if(pos==="DT")return s.sck*6.2+s.tfl*2.3+s.tkl*0.40; if(pos==="LB")return s.tkl*0.66+s.tfl*2.2+s.pd*1.1+(s.ints||0)*6; if(pos==="S")return s.ints*7.2+s.pd*1.7+s.tkl*0.49 }
   if(pos==="EDGE")return s.sck*5.2 + s.tfl*1.9 + s.tkl*0.30;
   if(pos==="DT")  return s.sck*4.6 + s.tfl*1.7 + s.tkl*0.28;
   if(pos==="LB")  return s.tkl*0.55 + s.tfl*2.1 + s.pd*1.1 + (s.ints||0)*6;

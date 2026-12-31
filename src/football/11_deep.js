@@ -273,10 +273,10 @@ function fbRotOn(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=FB99_V }
 function fbRotMen(team,vs,d,fit){ const u=k=>((strHash("rot|"+team+"|"+vs+"|"+((SEA&&SEA.year)||0)+"|"+(d.n||0)+"|"+(d.start||0)+"|"+k)>>>0)%9973)/9973, C=fit(8), B=fit(7), F=fit(9), out=[];
   if(d.kind==="INT"||d.kind==="FUM")return out; const late=d.q>=4&&Math.abs((d.h||0)-(d.a||0))<=8, bk=fbBookOf(SEA,team).dbook, nk=bk==="nick"?0.88:bk==="own"||bk==="two"?FB99.nick:0.35;
   const X8=fbRot8(), E8=X8?fit(5):[], T8=X8?fit(6):[], sit=X8?Object.assign({},FB99.sit,FB998.sit):FB99.sit, on={7:C[0],8:C[1],5:B[0],4:B[1],6:B[2],9:F[0],10:F[1]}; if(X8)Object.assign(on,{0:E8[0],3:E8[1],1:T8[0],2:T8[1]}); const was=Object.assign({},on); if(C[2]!=null&&u("n")<nk)on[6]=C[2];
-  if(!late)[[7,C],[8,C],[5,B],[4,B],[9,F],[10,F]].concat(X8?[[0,E8],[3,E8],[1,T8],[2,T8]]:[]).forEach(([k,L])=>{ if(!(u("s"+k)<sit[k]))return; const W=L.slice(2); if(!(X8&&u("t"+k)*100<FB998.third))W.reverse(); const j=W.find(x=>!Object.values(on).includes(x)); if(j!=null)on[k]=j });
+  if(!late)[[7,C],[8,C],[5,B],[4,B],[9,F],[10,F]].concat(X8?[[0,E8],[3,E8],[1,T8],[2,T8]].concat(on[6]===B[2]?[[6,B]]:[]):[]).forEach(([k,L])=>{ if(!(u("s"+k)<sit[k]))return; const W=L.slice(2); if(!(X8&&u("t"+k)*100<(L===B?FB998.thirdB:FB998.third)))W.reverse(); const j=W.find(x=>!Object.values(on).includes(x)); if(j!=null)on[k]=j });
   Object.keys(on).forEach(k=>{ if(on[k]!=null&&on[k]!==was[k])out.push([+k,on[k]]) }); return out }
 /* ============ engine 60.998 (31 December 2026, waits for Ian; off until the number moves): the front rotates too, and fewer tackles are shared ============
    After the corners, a club's busiest linebacker, safety and lineman still made a fifth to a half more tackles than real ones (15_real.js, 2025), and a third lineman made three or six a season. Two causes: the four linemen
    played every down, and one longer catch in three was given to a safety as well as to the man who made the tackle. sit: how often each place sits a drive out. as: how many in a hundred have a second man in on them, by the kind of play. */
-const FB998_V=60.998, FB998={sit:{0:0.2,3:0.38,1:0.32,2:0.44,5:0.18,4:0.36,9:0.09,10:0.42}, as:{run:38,far:12,other:9}, third:62};
+const FB998_V=60.998, FB998={sit:{0:0.2,3:0.38,1:0.32,2:0.44,5:0.18,4:0.46,6:0.4,9:0.09,10:0.42}, as:{run:38,far:12,other:9}, third:62, thirdB:25};
 function fbRot8(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=FB998_V }

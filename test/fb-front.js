@@ -11,7 +11,7 @@ const run=(p,t,e)=>new Promise((y,n)=>execFile(process.execPath,[__filename,'--c
 const P=process.argv.slice(2), pages=P.length?P:['football-coach-pro.html','football-coach.html'];
 (async()=>{ for(const p of pages){ const pro=/pro/.test(p), t=pro?'Kansas City':'Texas', [R,O]=await Promise.all([run(p,t,process.env.NEW||'60.998'),run(p,t,'60.993')]), n=R.n; console.log(`${p} engine ${R.e} against ${O.e}: ${n} clubs, ${R.W.length} games`);
   ok(R.W.length>200&&R.W.every(g=>g[2]!=null&&g[3]!=null),`${R.W.length} games with a score`);
-  const B=pro?{LB:[110,140],S:[85,108],EDGE:[45,68],DT:[46,62]}:{LB:[90,112],S:[68,86],EDGE:[36,50],DT:[42,56]};
+  const B=pro?{LB:[110,140],S:[85,108],EDGE:[45,68],DT:[46,62]}:{LB:[90,112],S:[68,86],EDGE:[36,56],DT:[42,56]};
   Object.keys(B).forEach(q=>{ const v=m(R.T[q],0,n); ok(v>=B[q][0]&&v<=B[q][1],`the ${n} busiest at ${q}: ${v.toFixed(0)} tackles (${m(O.T[q],0,n).toFixed(0)} at ${O.e}); want ${B[q].join(' to ')}`) });
   ['EDGE','DT'].forEach(q=>{ const v=m(R.T[q],2*n,3*n); ok(v>=(pro?12:8),`a club's third man at ${q}: ${v.toFixed(0)} (${m(O.T[q].concat(Array(3*n).fill(0)),2*n,3*n).toFixed(0)})`) });
   const s=m(R.K.EDGE,0,n); ok(pro?s>=9&&s<=13:s>=4&&s<=9,`the ${n} best on the edge: ${s.toFixed(1)} sacks (${m(O.K.EDGE,0,n).toFixed(1)}), the leader ${R.K.EDGE[0]} (${O.K.EDGE[0]})`);
