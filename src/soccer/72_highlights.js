@@ -19,6 +19,7 @@ const HL_SPORT=(function(){
       if(e.k==="goal"){ const c=mk(L,e,"goal",sh,sa); if(e.side==="home")sh++; else sa++; c.after=[sh,sa]; out.push(c); return }
       if(e.k==="red"){ if(mode!=="goals")out.push(mk(L,e,"red",sh,sa)); return }   // round 66: a sending-off is a moment too
       // a big chance: one a stretch at most, in a game still within a goal, when asked for
+      if(e.cp){ out.push(mk(L,e,e.k,sh,sa)); return }   /* the one you called: always seen */
       if(mode==="key"&&!chance&&Math.abs(sh-sa)<=2&&((e.u||0)%HL_CM===0)){ chance=mk(L,e,e.k,sh,sa); out.push(chance) }
       else if((mode==="all"||mode==="full")&&out.filter(c=>c.kind!=="goal").length<3)out.push(mk(L,e,e.k,sh,sa)) });   // round 68: every chance
     return hlTrim(out,mode==="all"||mode==="full"?5:3);

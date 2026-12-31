@@ -275,7 +275,7 @@ function legsHTML(dp){ const L=dp&&dp.legs; if(!L)return "";
   return `<div class="legs"><div class="legh">Legs at the back, as the staff read them</div>${bar("Theirs",L.theirs)}${bar("Yours",L.mine)}<div class="legn">Going at them pays against tired legs, and opens you up against fresh ones. The read is a few points off either way.</div></div>` }
 /* the table, beside the late calls (round 44): a point against three, in places. A league game in the season only. */
 function tableStakesHTML(g,my){
-  if(!SEA||SEA.phase!=="week"||g.cup||typeof LEAGUE.points!=="function"||!CONF[my])return "";
+  if(MOM||!SEA||SEA.phase!=="week"||g.cup||typeof LEAGUE.points!=="function"||!CONF[my])return "";
   const div=NAMES.filter(t=>CONF[t]===CONF[my]), P=t=>LEAGUE.points(t,SEA), me=P(my);
   const left=SEA.sched.filter(x=>x.week>SEA.step&&!x.cup&&(x.home===my||x.away===my)).length;
   const place=pts=>1+div.filter(t=>t!==my&&P(t)>pts).length, tied=pts=>div.filter(t=>t!==my&&P(t)===pts);

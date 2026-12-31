@@ -212,7 +212,7 @@ function startLive(g,step,slot){
   /* round 174 (Muse: "a reload loses the match"): the calls were kept and the same match was played, but from the first
      whistle, with nothing said. Reopened, it goes straight to the stretch you left (liveMark, written as each one starts,
      because a save is too heavy for that). */
-  if(MOM){ live.back=Math.max(1,MOM.from||MOM.m.at); live.kicked=true }   /* taken over where it stands, as a match you come back to is */
+  if(MOM){ live.back=Math.max(1,MOM.from||MOM.m.at)+1; live.kicked=true }   /* taken over where it stands: straight to the first call, not the stretch before it (five minutes of soccer to sit through) */
   else if(!h2h){ if(S.liveAt===live.ckey){ live.back=Math.max(1,liveMark()); if(live.back>1||live.replay.length)live.kicked=true; else live.back=0 } else { S.liveAt=live.ckey; liveMark(0); try{ save() }catch(e){} } }
   reveal=null; watch=null;
   liveTick();
@@ -286,6 +286,7 @@ function pbPartialStart(r,floorCall){
   if(!pbOn()||live.paused||!live.eng||typeof live.eng.partial!=="function")return false;
   const D=live.eng.partial(); if(!D||!Array.isArray(D.pl))return false;
   const from=pbFrom(D), to=D.pl.length; if(to<=from)return false;
+  if(MOM){ const c=live.momCall; if(!c||c.n!==live.drives.length||/^(close|chase|timeout|fouls|tied)$/.test(c.k)){ live.pbSeen={seg:D.seg,n:to}; return false } }   /* The Moment: straight to the first play you call in a stretch, and from there every one is seen */
   const d=Object.assign({},D,{pl:D.pl.slice(0,to),partial:true}), [h0,a0]=pbBase(d,from,...pbScoreAt(d,from,live.lastH||0,live.lastA||0));
   const ms=HL_SPORT.playback(live,d,from,to); if(!ms)return false;
   /* it stops at the call, and starts where the last one stopped */
@@ -587,7 +588,7 @@ function answerLive(v){
   const k=live.ckey||callKey(live.step);
   S.calls[k]=(S.calls[k]||[]).concat([v]); S.liveAt=k;
   live.replay.push(v); live.ri=live.replay.length;
-  if(MOM){ const o=(live.ask.dp.opts||[]).find(x=>x[0]===v); MOM.calls.push({h:String(live.ask.dp.h||""),l:o?String(o[1]):"",v:v,k:live.ask.dp.k}) }
+  if(MOM){ const o=(live.ask.dp.opts||[]).find(x=>x[0]===v); MOM.calls.push({h:String(live.ask.dp.h||""),l:o?String(o[1]):"",v:v,k:live.ask.dp.k}); live.momCall={n:live.drives.length,k:live.ask.dp.k} }
   if(v==="rest"&&live.ask.dp&&live.ask.dp.k==="rest")live.restAt=(live.drives||[]).length;   // round 99: the clips put the backups on from here
   if(typeof m3PfAsk==="function")m3PfAsk(live.ask.dp,v);
   live.eng.reply(v);

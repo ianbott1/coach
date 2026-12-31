@@ -15,7 +15,7 @@ const now=()=>Math.floor((Date.now()-Date.UTC(2026,11,1))/864e5), week=n=>Math.f
 
 async function name(q,D){ const nm=typeof q.name==="string"?q.name.normalize("NFC").trim().replace(/\s+/g," "):""; if(!shape(nm))return {no:"shape"}; if(rude(nm))return {no:"rude"}; const sk=skel(nm);
   const o=await D.prepare("SELECT id FROM who WHERE sk=?").bind(sk).first(); if(o&&o.id!==q.id)return {no:"taken"};
-  try{ await D.prepare("INSERT INTO who(id,name,sk,at) VALUES(?,?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,sk=excluded.sk").bind(q.id,nm,sk,Math.floor(Date.now()/1000)).run() }catch(e){ return {no:"taken"} }   /* two at once */
+  try{ await D.prepare("INSERT INTO who(id,name,sk,at) VALUES(?,?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,sk=excluded.sk").bind(q.id,nm,sk,Date.now()).run() }catch(e){ return {no:"taken"} }   /* two at once */
   return {ok:1,name:nm} }
 
 async function score(q,D){ const t=now(); if(!GAMES.has(q.g)||![600,300,100,0].includes(q.r)||!int(q.c,0,400)||!Number.isInteger(q.n)||typeof q.a!=="string"||q.a.length>3000)return null; if(q.n<t-8||q.n>t+1)return {no:"late"};
@@ -23,7 +23,7 @@ async function score(q,D){ const t=now(); if(!GAMES.has(q.g)||![600,300,100,0].i
   if(!await D.prepare("SELECT 1 x FROM week WHERE g=? AND w=? AND id=?").bind(q.g,w,q.id).first()&&(await D.prepare("SELECT count(*) c FROM week WHERE g=? AND w=?").bind(q.g,w).first()).c>=MOST)return {no:"full"};
   await D.prepare("INSERT OR IGNORE INTO score(id,g,w,n,r,c,a) VALUES(?,?,?,?,?,?,?)").bind(q.id,q.g,w,q.n,q.r,q.c,q.a).run();
   const S=(await D.prepare("SELECT r,c FROM score WHERE id=? AND g=? AND w=?").bind(q.id,q.g,w).all()).results, B=S.map(x=>x.r+x.c).sort((a,b)=>b-a).slice(0,BEST).reduce((a,x)=>a+x,0);
-  await D.prepare("INSERT INTO week(g,w,id,t,d,x,at) VALUES(?,?,?,?,?,?,?) ON CONFLICT(g,w,id) DO UPDATE SET t=excluded.t,d=excluded.d,x=excluded.x,at=CASE WHEN t<>excluded.t THEN excluded.at ELSE at END").bind(q.g,w,q.id,B,S.length,S.filter(x=>x.r===600).length,Math.floor(Date.now()/1000)).run();
+  await D.prepare("INSERT INTO week(g,w,id,t,d,x,at) VALUES(?,?,?,?,?,?,?) ON CONFLICT(g,w,id) DO UPDATE SET t=excluded.t,d=excluded.d,x=excluded.x,at=CASE WHEN t<>excluded.t THEN excluded.at ELSE at END").bind(q.g,w,q.id,B,S.length,S.filter(x=>x.r===600).length,Date.now()).run();
   return {ok:1} }
 
 async function board(q,D){ const w=week(now()); if(!GAMES.has(q.g)||!int(q.w,w-2,w+1))return null;
