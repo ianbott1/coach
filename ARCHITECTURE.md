@@ -9797,3 +9797,5 @@ The second half of the corners' work (60.99). `FB998` in `11_deep.js`; measured 
 - One season is the same score for score in both games (`test/fb-front.js`, which fails at 60.993).
 - Still off: the second and third linebackers make more than real ones (97 and 72 against 71 and 27).
 - To switch it on: the number in `20_engine.js`, the stamp in `src/leagues/*/98_mdata.js`, `momHeld` in `98_moment.js`, then `moment.js` and `carry-on.js`: none of that has been run.
+- Seven pro seasons, two careers each, at 60.993 and 60.998: 23.1 and 22.9 points a side, spread of wins 2.86 and 2.87, `longrun` MATCH on both. At 60.993 both footballs' short fingerprints equal those of the build before.
+- At 60.998: `fb-corners`, `fb-live-3d`, `fb-tackles`, `fb-numbers`, `fb-ledger`, `fb-topperf`, `statsum nfl` pass; `fb-trench` fails the same three as without it; `fb-miss` ran out of time with no verdict. Not seen on a real screen.
