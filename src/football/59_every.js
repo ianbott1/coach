@@ -4,8 +4,10 @@
    While it is on, every possession of the game, yours and theirs, is played a snap at a time by the engine that already played the end of each half (53_finish.js), so the clock, the downs and the box score are the plays'
    own. The plays and the defenses are the playbook's (58_snaps.js). A game that never turns it on doesn't come here at all: nothing it draws or plays is different.
    FBE.k and FBE.e hold a game played this way at the scoring of one that is not (tools/measure/fb-every.js); m is how much of the table's worth a call is over a whole game, where a coach who reads well has sixty of them. */
-const FBE={ m:+(FB14_ENV("FBE_M")||0.5), wise:0.32, burn:0,
-  g:{nfl:{},cfb:{}} };
+const FBE={ m:+(FB14_ENV("FBE_M")||0.42), wise:0.32, burn:0,
+  /* burn: seconds more between snaps; run, c, it, p: a run's yards, the catch, the pick, how often it is thrown; of, dfa: called plays as a whole, with the ball and without it; kf, df: each kind of play and each defense */
+  g:{nfl:{burn:8,run:1.1,c:0.05,it:0.8,y:1.03,p:0,of:-0.05,dfa:-0.1,kf:{qi:-0.12,ri:0.15,ro:0.12,dp:0.25,qo:0.08,sm:0.05},df:{ab:0.1,zb:-0.15,pv:0.15,c4:0.05}},cfb:{burn:2,run:1.7,c:0.045,it:0.9,y:1.13,p:-0.07,of:0,dfa:-0.15,kf:{qi:-0.12,ri:0.15,ro:0.12,dp:0.25,qo:0.08,sm:0.05},df:{ab:0.1,zb:-0.15,pv:0.15,c4:0.05}}} }, FBE0={burn:0,run:0,c:0,it:1,y:1,p:0,of:0,dfa:0,kf:{},df:{}};
+const fbeG=D=>fbeEarly(D)?FBE.g[LEAGUE.id]||FBE.g.cfb:FBE0;
 function fbeOn(){ return fbkOn()&&fbFinV() }
 /* where the game stands, on the old count of possessions, read off the clock */
 function fbeIdx(F){ const H=fbfH(); return (F.half-1)*H+(H-Math.max(1,Math.min(H,Math.ceil(F.sec/(1800/H))))) }

@@ -76,8 +76,8 @@ function fbkSet(rng,D,off){ const r=fblDice(rng,D); D.ldr=1; if(off){ const [t,s
 /* the same place seen again, with what you could not know dealt again */
 function fbkAgain(D,rng){ if(!D||!D.lk)return; const r=()=>rng.r(); if(D.lk[0]!=="off"){ if(FBK_D[D.lk[1]])D.lk=[fbkLook(D,r,D.lk[1]),D.lk[1],D.lk[2]] } else { const f=D.lk[1][2]; let c=null; for(let i=0;i<60;i++){ c=fbkOff(D,r); if(c[2]===f)break; c=null } if(c){ D.oc=c; D.lk=["off",c,D.lk[2]] } } }
 /* the plays put in front of you first: one of each kind that has a place here, from your own book, and not the last one again if there is another */
-function fbkSheet(D){ const aim=fbfAim(D), room=100-D.yd, u=k=>((strHash("sheet|"+(D.tm||"")+"|"+D.yd+"|"+D.down+"|"+D.togo+"|"+D.plays.length+"|"+k)>>>0)%997)/997, B=fbBook(D.tm||"",D.bk||null), last=D.plays.filter(p=>p[9]).map(p=>p[9].o);
-  const K=aim==="kill"||aim==="kick"?["ri","ro","qi","qo","sc","mid"]:room<=12?["ri","qi","qo","sm","mid","ro"]:D.togo<=2?["qo","qi","ri","sm","dp","mid"]:["qo","qi","mid","sm","dp","sc"];
+function fbkSheet(D){ const aim=fbfAim(D), E9=fbeEarly(D)&&aim!=="kill", room=100-D.yd, u=k=>((strHash("sheet|"+(D.tm||"")+"|"+D.yd+"|"+D.down+"|"+D.togo+"|"+D.plays.length+"|"+k)>>>0)%997)/997, B=fbBook(D.tm||"",D.bk||null), last=D.plays.filter(p=>p[9]).map(p=>p[9].o);
+  const K=aim==="kill"||aim==="kick"?["ri","ro","qi","qo","sc","mid"]:room<=12?["ri","qi","qo","sm","mid","ro"]:D.togo<=2?(E9?["ri","ro","qi","qo","sm","dp"]:["qo","qi","ri","sm","dp","mid"]):E9&&(D.down<3&&D.togo<=12||D.togo<=4)?["ri","ro","qi",["qo","sc"][(D.yd+D.togo+D.down)%2],["mid","sm"][(D.yd+D.down)%2],"dp"]:["qo","qi","mid","sm","dp","sc"];
   return K.map(k=>{ const P=FBK_PL.filter(o=>FBK_C[o][0]===k&&(o!=="QB sneak"||D.togo<=1)), w=P.map(n=>{ if(n==="QB sneak")return 12; const i=FB_PASS.indexOf(n), j=FB_RUNS.indexOf(n); return ((i>=0?B.pw[i]:j>=0?B.rw[j]:3)+1.5)*(last.slice(-1)[0]===n?0.15:last.indexOf(n)>=0?0.6:1) }); return fbkW(P,w,u(k)) }) }
 const FBK_ORD=n=>["","First","Second","Third","Fourth"][n];
 function fbkCard(D,off){ if(D.all&&D.mine)return fbeCard(D,off); const y=D.yd, goal=y+D.togo>=100, first=!D.ldn, n=Math.max(0,off?D.toO:D.toD), aim=fbfAim(D), d=off?D.diff:-D.diff; D.ldn=1;
@@ -93,17 +93,17 @@ const fbkName=o=>o[0].toUpperCase()+o.slice(1);
 function fbkPast(D){ const P=D.plays.filter(p=>p[9]&&p[1]!=="k"&&p[1]!=="s"); if(P.length<3)return ""; const c={}; P.forEach(p=>{ const k=FBK_C[p[9].o][0]; const g=k==="ri"||k==="ro"?"run it":k==="dp"||k==="sm"||k==="mid"?"thrown it down the field":"thrown it short"; c[g]=(c[g]||0)+1 }); const b=Object.keys(c).sort((x,y)=>c[y]-c[x])[0]; return ` They've ${b} on ${c[b]===P.length?`all ${c[b]}`:`${c[b]} of ${P.length}`} so far.` }
 function fbkAnswer(D,v){ if(D.all&&fbeAnswer(D,v))return; if(FBK_C[v]||FBK_D[v]||v==="set")D.doS=v; else D.noS=1 }
 /* one snap with both calls known */
-function fbkSnap(D,rng,o,d,f){ const L=D.sec, room=100-D.yd, k=FBK_C[o][0], K=FBK_K[k], M=fbkM(o,d)*(D.all?FBE.m:1), P={from:D.yd,down:D.down,togo:D.togo,sec:L,x:"",g:0}, e=D.e+(FBK.kf[k]||0)+(FBK.df[d]||0); P.call={o,d,fam:f?f[0]:0,sub:f?f[1]:"Spread"};
+function fbkSnap(D,rng,o,d,f){ const L=D.sec, room=100-D.yd, k=FBK_C[o][0], K=FBK_K[k], M=fbkM(o,d)*(D.all?FBE.m:1), P={from:D.yd,down:D.down,togo:D.togo,sec:L,x:"",g:0}, G9=fbeG(D), e=D.e+(D.all?(G9.kf[k]||0)+(G9.df[d]||0)+(D.lk&&D.lk[0]!=="off"?G9.of:G9.dfa):(FBK.kf[k]||0)+(FBK.df[d]||0)); P.call={o,d,fam:f?f[0]:0,sub:f?f[1]:"Spread"};
   if(K.run||o==="draw"){ const R=K.run?K:{z:0.14,m:4.6,b:0.03,o:0.1}, u=rng.r(), st=Math.max(0.03,R.z-FBK.stf*M-0.02*D.e); P.t="run";
     if(o==="QB sneak"){ P.x="q"; P.g=rng.r()<0.8+0.05*D.e+0.03*M?Math.max(1,Math.min(3,Math.round(rng.range(0.6,2.4)))):0 }
-    else { let g=u<st?-Math.round(rng.range(0,3)):Math.round(0.6-Math.log(1-rng.r()*0.999)*(R.m+0.75*e)*(1+FBK.run*M)); if(rng.r()<R.b*(1+0.4*M))g+=Math.round(rng.range(8,34)); if(D.togo<=1&&D.down>=3&&g<1&&rng.r()<0.4)g=1; P.g=Math.max(-5,g); if(P.g<room&&P.g>0&&rng.r()<R.o)P.x="o" }
+    else { let g=u<st?-Math.round(rng.range(0,3)):Math.round(0.6-Math.log(1-rng.r()*0.999)*(R.m+G9.run+0.75*e)*(1+FBK.run*M)); if(rng.r()<R.b*(1+0.4*M))g+=Math.round(rng.range(8,34)); if(D.togo<=1&&D.down>=3&&g<1&&rng.r()<0.4)g=1; P.g=Math.max(-5,g); if(P.g<room&&P.g>0&&rng.r()<R.o)P.x="o" }
     P.live=4.6+Math.min(6,Math.max(0,P.g)/8); if(rng.r()<FBF.fum*D.tf)P.t="fum"; return P }
-  P.live=5.5; const hot=d==="ab"?1.5:d==="zb"?1.25:d==="pv"?0.45:d==="c4"?0.85:1, u=rng.r(), sk=K.s*hot*Math.exp(-0.22*e)*(1-FBK.sk*M), it=K.i*D.tf*(1-FBK.it*M);
+  P.live=5.5; const hot=d==="ab"?1.5:d==="zb"?1.25:d==="pv"?0.45:d==="c4"?0.85:1, u=rng.r(), sk=K.s*hot*Math.exp(-0.22*e)*(1-FBK.sk*M), it=K.i*G9.it*D.tf*(1-FBK.it*M);
   if(u<sk){ P.t="sack"; P.g=-Math.round(rng.range(3,10)); P.live=5; if(rng.r()<0.09*D.tf)P.t="fum"; return P }
   if(u<sk+it){ P.t="int"; P.g=Math.min(room-1,Math.round(rng.range(4,k==="dp"?38:20))); return P }
   const pf=k==="sc"?0.004:k==="dp"?0.05:0.022; if(u<sk+it+pf){ P.t="pen"; const pi=k==="dp"&&room>14||rng.r()<0.4&&room>14; P.g=pi?Math.min(room-1,Math.round(LEAGUE.id==="nfl"?(k==="dp"?rng.range(14,36):rng.range(6,18)):15)):Math.min(5,room-1); P.x=pi?"Defensive pass interference":"Defensive holding"; P.live=5; return P }
   const short=room<K.a+8?(room<8?0.12:0.06)*(k==="dp"?1.7:1):0; if(rng.r()>K.c+FBK.cat*M+0.05*e-short){ P.t="inc"; return P }
-  P.t="pass"; const g=K.a-Math.log(1-rng.r()*0.998)*K.m*(1+FBK.yd*M)*(1+0.09*e); P.g=Math.max(-4,Math.round(Math.min(K.x,g))); P.live=5.5+Math.min(7,Math.max(0,P.g)/7); if(P.g<room&&rng.r()<K.o)P.x="o"; if(rng.r()<FBF.fum*0.6*D.tf)P.t="fum"; return P }
+  P.t="pass"; const g=K.a-Math.log(1-rng.r()*0.998)*K.m*(1+FBK.yd*M)*(1+0.09*e)*G9.y; P.g=Math.max(-4,Math.round(Math.min(K.x,g))); P.live=5.5+Math.min(7,Math.max(0,P.g)/7); if(P.g<room&&rng.r()<K.o)P.x="o"; if(rng.r()<FBF.fum*0.6*D.tf)P.t="fum"; return P }
 /* the snap somebody has called. your: your answer (a play of yours, or a defense of yours against theirs) */
 function fbkPlay(D,rng,your){ const r=fblDice(rng,D); if(FBK_C[your]){ const f=fbkForm(D.tm,your,r); return fbkSnap(D,rng,your,D.lk[0],f) } return fbkSnap(D,rng,D.oc[0],your,D.oc.slice(1)) }
 /* how a call is remembered: was it a play for the defense they were in, a defense for the play they ran */
