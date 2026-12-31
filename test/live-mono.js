@@ -50,7 +50,7 @@ const SOFT=/^(yds|pm)$/i, SOFTLAB=/yards/i;
       window.__m={falls:[],soft:[],ticks:0,cmp:0,men:{},keys:{},last:{},rows:0,clips:{},outcome:0};
       /* a line to {word: number}. A word seen twice in the line is dropped: "1 car, 5 yds; 1 rec, 3 yds" */
       window.__nums=(s)=>{ const out={}, dup={};
-        String(s).replace(/(\d+(?:\.\d+)?)\s*\/\s*(\d+)/g,(m,a,bb)=>{ add('_made',+a); add('_att',+bb); return ' ' })
+        String(s).replace(/[\d.]+ yards a run/g,'') /* a lineman's average: it falls for real */.replace(/(\d+(?:\.\d+)?)\s*\/\s*(\d+)/g,(m,a,bb)=>{ add('_made',+a); add('_att',+bb); return ' ' })
                  .replace(/(\d+)\s+for\s+(\d+)/g,(m,a,bb)=>{ add('_h',+a); add('_ab',+bb); return ' ' })
                  .replace(/(\d+(?:\.\d+)?)\s*([A-Za-z][A-Za-z.]*)/g,(m,a,w)=>{ add(w.toLowerCase(),+a); return ' ' });
         function add(k,v){ if(out[k]!==undefined){dup[k]=1} else out[k]=v }
@@ -91,7 +91,7 @@ const SOFT=/^(yds|pm)$/i, SOFTLAB=/yards/i;
     for(let i=0;i<lim;i++){ await p.waitForTimeout(100);
       const st=await p.evaluate(()=>{ if(!live||live.done)return null;
         window.__sample();                                  /* sample first: a call is where a user sits reading it */
-        if(live.ask)answerLive(live.ask.dp.opts[0][0]);
+        if(live.ask){ /* he sits and reads: the panel is read again half a second on, when the clip behind the call has gone */ const a=live.ask; if(window.__ask!==a){ window.__ask=a; window.__at=Date.now() } if(Date.now()-window.__at<500)return {ok:1}; answerLive(a.dp.opts[0][0]) }
         return {ok:1} });
       if(!st)break; n++ }
     const M=await p.evaluate(()=>({falls:window.__m.falls,soft:window.__m.soft,ticks:window.__m.ticks,cmp:window.__m.cmp,

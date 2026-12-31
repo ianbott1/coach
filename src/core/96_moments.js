@@ -70,6 +70,7 @@ function liveStatsHTML(){
   /* round 152: the box can be empty with men already on the page. Baseball in Full match does exactly this,
      because liveShown() holds back the play being narrated and its line score needs something to draw: returning
      "" there dropped the men as well, and live-both caught it (baseball/full, team stats NO, player stats NO). */
+  if(typeof lvBox==="function")b=lvBox(b);
   if(!b&&!men)return "";
   /* round 152: the men sit OUTSIDE the panel, which is where Full match always drew them, and the collapsible
      panel keeps the team table alone. They cannot go inside it: a closed <details> hides its children through the
@@ -94,7 +95,7 @@ function liveBoxPatch(){ try{ /* round 152: in Full match the live screen patche
     const A=document.getElementById("app"), h=liveStatsHTML(); if(A&&h)A.insertAdjacentHTML("beforeend",h) }
   if(typeof document==="undefined"||typeof HL_SPORT==="undefined"||typeof HL_SPORT.liveLines!=="function"||typeof live==="undefined"||!live||live.done||typeof sportBox!=="function")return;
   const d=document.querySelector("details.livestats"); if(!d||!d.querySelector)return; const Hd=live.hold&&!live.ask?live.hold:null, H=Hd?Hd.h:liveH(), A=Hd?Hd.a:liveA();
-  const b=sportBox(Object.assign({},live.g,{drives:typeof liveShownNow==="function"?liveShownNow():live.drives.slice(),h:H,a:A,hp:H,ap:A,live:true}))||""; if(!b||(b===liveBoxK&&d.querySelector("table")))return; liveBoxK=b;
+  let b=sportBox(Object.assign({},live.g,{drives:typeof liveShownNow==="function"?liveShownNow():live.drives.slice(),h:H,a:A,hp:H,ap:A,live:true}))||"";if(b&&typeof lvBox==="function")b=lvBox(b); if(!b||(b===liveBoxK&&d.querySelector("table")))return; liveBoxK=b;
   /* round 152: write ONLY the team table's own container. This used to set the whole panel's innerHTML to the
      summary plus the table, which wiped the men's lines beside it: measured in basketball's Full match, the one
      game whose court patches a box as it plays. */
@@ -281,7 +282,7 @@ function boxLines(g,step,all){
    What a man's line was worth (the sport's ratingRaw) against the usual for his place (RATE_AV: the mean and the spread, measured over a few hundred games), with a little for the result. An ordinary game
    is about 6.4, a good one 7.5, one in fifty is a 9, and nobody is ever given his number for who he is: the same line earns the same mark */
 function rate10(x,g,sd){ if(!x||!x.s||typeof ratingRaw!=="function")return null; const f=sd==="home"?g.hp:g.ap, a=sd==="home"?g.ap:g.hp, M=RATE_AV(x.pos), v=ratingRaw(x,f,a); if(!M||!isFinite(v))return null; const z=(v-M[0])/M[1]+(f>a?0.12:f<a?-0.12:0); return Math.max(1,Math.min(10,6.4+(z>=0?3.85*(1-Math.exp(-z/2.3)):-3.6*(1-Math.exp(z/2))))) }
-function rateCell(x,g,sd){ const r=rate10(x,g,sd); return r==null?"":`<b style="color:${r>=8?"#7CF2A0":r>=6?"var(--bone)":r>=5?"#F4C95D":"#FF7A6B"}">${r.toFixed(1)}</b>` }
+function rateCell(x,g,sd){ const k=x&&g&&typeof lvKept==="function"&&SEA?lvKept(lvKey(SEA.year,g.home,g.away,g.hp,g.ap),sd,x.n):null, r=k!=null?k:rate10(x,g,sd); return r==null?"":`<b style="color:${r>=8?"#7CF2A0":r>=6?"var(--bone)":r>=5?"#F4C95D":"#FF7A6B"}">${r.toFixed(1)}</b>` }
 /* "J. Smith": a name short enough for a box score's column */
 function boxName(n){ const w=String(n||"").split(" "); return w.length>1?w[0][0]+". "+w.slice(1).join(" "):String(n||"") }
 /* one side's table under its name */

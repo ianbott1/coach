@@ -626,7 +626,7 @@ function finishLive(){ liveEndedAt=Date.now(); try{ document.querySelectorAll(".
         S.callAuto=S.callAuto||{}; S.callAuto[k]=(S.callAuto[k]||[]).concat([(S.calls[k]||[]).length]); S.calls[k]=(S.calls[k]||[]).concat([v]); continue }
       if(r.drive)live.drives.push(r.drive) }
     live.engDone=true; live.done=true; if(typeof console!=="undefined")console.warn("finishLive before the final whistle: played out") }
-  live.finished=true; if(typeof reelKeep==="function")reelKeep(live);   /* the best of what you saw, for the season's reel (core 94_reel) */
+  live.finished=true; if(typeof lvKeep==="function")lvKeep(live); if(typeof reelKeep==="function")reelKeep(live);   /* the best of what you saw, for the season's reel (core 94_reel) */
   const g=live.g;
   feelFinal(live);
   const meHome=(g.home===S.myTeam);
@@ -3162,7 +3162,7 @@ function goTo(k){ const my=S.myTeam; flash=null; playerSel=null; gameSel=null; a
   if(k==="team"||k==="record"){ openTeam(my); return }
   if(k==="group"){ view="stand"; standTab="table"; if(LEAGUE.conf.order.length>4&&!LEAGUE.groupFilter)stConf=CONF[my] }
   else if(k==="rank"){ view="poll" }
-  else if(k==="coach"){ view="dyn"; dynTab="coaches"; dynCoach=my }
+  else if(k==="coach"){ view="dyn"; dynTab="coaches"; dynCoach=my; coachFrom=null }
     /* round 147: "cup:<tab>" opens a competition from the hub's Cups panel. It PRESSES the league's own subtab
        handler rather than assigning its module state, because a view resets its tab to one of its own list and a
        direct assignment renders whatever the view prefers (CLAUDE.md records this costing a measurement). */
@@ -4154,7 +4154,7 @@ function standingsView(){
 let standSort=null;   // round 120: {k, dir}
 let dynTab="program", dynTeam=null, dynQ="", league=null, leagueMsg="";
 let lgConfirm=false, lgNameDraft=null;   /* round 137: the public-post panel, and the name being typed on it */
-let dynCoach=null, coachQ="";
+let dynCoach=null, coachQ="", coachFrom=null;
 
 function coachRows(){
   if(!U||!U.coach)return [];
@@ -4183,7 +4183,7 @@ function coachCard(c){
   const grade=coachGrade(c.q);
   // soccer: draws count as games (it showed 22-16-8 as "22-8, .733")
   const dd=LEAGUE.draws?(c.d||0):0, pct=(c.w+c.l+dd)?(c.w/(c.w+c.l+dd)).toFixed(3).replace(/^0/,""):"\u2013";
-  let h=`<div class="idcard" style="border-left:4px solid ${c.you?"var(--vote)":teamInk(c.team)}">
+  let h=`<div class="idcard" data-cphbig="${esc(c.team)}" style="border-left:4px solid ${c.you?"var(--vote)":teamInk(c.team)}">
     <div class="iname" style="color:${c.you?"var(--vote)":teamInk(c.team)}">${esc(c.n)}</div>
     <div class="imeta">${c.you?"You &middot; ":""}${bossWord()}, ${esc(c.team)} &middot; year ${coachYear(c)}
       &middot; ${esc(grade)}</div>
@@ -4210,7 +4210,7 @@ function coachesView(){
   const my=S.myTeam;
   if(dynCoach){
     const c=coachRows().find(x=>x.team===dynCoach);
-    if(c)return `<button class="backbtn" id="cback">&larr; All coaches</button>`+coachCard(c)+rivCard(c.team);
+    if(c)return `<button class="backbtn" id="cback">&larr; ${coachFrom?esc(coachFrom):"All coaches"}</button>`+coachCard(c)+rivCard(c.team);
     dynCoach=null;
   }
   const ql=coachQ.trim().toLowerCase();
@@ -5066,7 +5066,7 @@ function miniBarShow(){ try{ const m=document.getElementById("minibar"), top=doc
   m.classList.toggle("on",on) }catch(e){} }   /* round 140: once the score it copies is actually gone, not when 60% of it is. The old threshold (sb+60% of the row) left up to 40% of the real scoreboard showing UNDER an opaque fixed bar, which sliced the team names and clock through the middle: that is the "mini scoreboard cut by the panel's top edge" of round 138's phone read, measured at 390px with the bar 128px over a 151px scoreboard. With no sticky header above it (sb=0, which is the live screen) the strip now simply scrolls away as any row does. */
 function finalIntoView(){ try{ if(typeof live==="undefined"||!live||!live.done||live._seen)return; live._seen=true;
   const t=document.querySelector(".wtop"); if(t&&t.getBoundingClientRect().top<0)t.scrollIntoView({block:"start",behavior:"auto"}) }catch(e){} }
-function render(){ SHEETS={}; WATCHG={}; if(typeof M3!=="undefined")M3.endk=null; try{ return render0() }finally{ bindSheets(); bindWatchG(); fitBar(); miniBar(); try{ lgMount() }catch(e){} try{ hofBind() }catch(e){} try{ if(typeof marchMount==="function")marchMount() }catch(e){} try{ wchMount(); wchBar() }catch(e){} try{ pvMount() }catch(e){ PVW.err=String(e&&e.stack||e) } try{ if(typeof bsDugMount==="function")bsDugMount() }catch(e){} try{ if(typeof iceMount==="function")iceMount() }catch(e){ hkIceTally.err=String(e&&e.stack||e) } try{ bkMount() }catch(e){ if(typeof BKP!=="undefined")BKP.err=String(e&&e.stack||e) } try{ stfMount(); rivMount() }catch(e){ if(typeof YOU_P!=="undefined")YOU_P.err=String(e&&e.stack||e) } try{ youMount() }catch(e){ if(typeof YOU_P!=="undefined")YOU_P.err=String(e&&e.stack||e) } finalIntoView(); if(typeof facePhotos==="function")facePhotos(); if(typeof m3EndMount==="function")try{ m3EndMount(); m3OneMount(); m3TitleMount() }catch(e){} } }
+function render(){ SHEETS={}; WATCHG={}; if(typeof M3!=="undefined")M3.endk=null; try{ return render0() }finally{ bindSheets(); bindWatchG(); fitBar(); miniBar(); try{ lgMount() }catch(e){} try{ hofBind() }catch(e){} try{ if(typeof marchMount==="function")marchMount() }catch(e){} try{ wchMount(); wchBar() }catch(e){} try{ pvMount() }catch(e){ PVW.err=String(e&&e.stack||e) } try{ if(typeof bsDugMount==="function")bsDugMount() }catch(e){} try{ if(typeof iceMount==="function")iceMount() }catch(e){ hkIceTally.err=String(e&&e.stack||e) } try{ bkMount() }catch(e){ if(typeof BKP!=="undefined")BKP.err=String(e&&e.stack||e) } try{ stfMount(); rivMount(); cphMount() }catch(e){ if(typeof YOU_P!=="undefined")YOU_P.err=String(e&&e.stack||e) } try{ youMount() }catch(e){ if(typeof YOU_P!=="undefined")YOU_P.err=String(e&&e.stack||e) } finalIntoView(); if(typeof facePhotos==="function")facePhotos(); if(typeof m3EndMount==="function")try{ m3EndMount(); m3OneMount(); m3TitleMount() }catch(e){} } }
 function bindWatchG(){ try{ document.querySelectorAll("[data-watchg]").forEach(b=>b.onclick=(ev)=>{ if(ev&&ev.stopPropagation)ev.stopPropagation(); const x=WATCHG[b.dataset.watchg]; if(!x)return;
   const g=x[2]?x[0]:replayGame(x[0],x[1]); if(!g){ b.textContent="Can't replay this one"; b.disabled=true; return } startWatch(g); if(watch){ watch.step=x[1];
     /* round 137 (Ian: "a replay of another game should open on the key moments by default"). The game page's own
@@ -5385,7 +5385,7 @@ function render0(){
   document.querySelectorAll("[data-ssort]").forEach(x=>x.onclick=()=>{ const k=x.dataset.ssort; standSort=k==="pos"?null:standSort&&standSort.k===k?{k:k,dir:-standSort.dir}:{k:k,dir:1}; render() });
   document.querySelectorAll("[data-lead]").forEach(x=>x.onclick=()=>{ leadCat=+x.dataset.lead; render() });
   document.querySelectorAll(".subtab").forEach(b=>b.onclick=()=>{
-    if(b.dataset.d){dynTab=b.dataset.d; dynTeam=null; dynCoach=null; HOFV={m:null,vote:0,fresh:0}}
+    if(b.dataset.d){dynTab=b.dataset.d; dynTeam=null; dynCoach=null; coachFrom=null; HOFV={m:null,vote:0,fresh:0}}
     else if(b.dataset.grp){grpTab=b.dataset.grp}
     else if(b.dataset.m){teamTab=b.dataset.m}
     else if(b.dataset.sttab){standTab=b.dataset.sttab}   // round 69
@@ -5409,8 +5409,8 @@ function render0(){
   const db=el("dback"); if(db)db.onclick=()=>{dynTeam=null;render()};
   document.querySelectorAll("[data-go]").forEach(b=>{ b.onclick=e=>{ e.stopPropagation(); goTo(b.dataset.go) }; b.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); e.stopPropagation(); goTo(b.dataset.go) } } });
   document.querySelectorAll("[data-coach]").forEach(b=>b.onclick=()=>{
-    dynCoach=b.dataset.coach; save(); render();});
-  const cb=el("cback"); if(cb)cb.onclick=()=>{dynCoach=null;render()};
+    /* from a club's page this set the coach behind a page that kept the screen, so the tap did nothing (31 December 2026) */ coachFrom=dynTab==="teams"&&dynTeam?dynTeam:null; view="dyn"; dynTab="coaches"; dynCoach=b.dataset.coach; save(); render(); window.scrollTo({top:0});});
+  const cb=el("cback"); if(cb)cb.onclick=()=>{ dynCoach=null; if(coachFrom){ const t=coachFrom; coachFrom=null; openTeam(t); return } render() };
   const scf=el("stconf"); if(scf)scf.onchange=()=>{stConf=scf.value||null; render()};
   const sg=el("stalego"); if(sg)sg.onclick=()=>{ try{location.reload()}catch(e){} };
   const sfb=el("savefailbk"); if(sfb)sfb.onclick=()=>downloadBackup();

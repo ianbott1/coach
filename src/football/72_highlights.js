@@ -1052,7 +1052,7 @@ const HL_SPORT=(function(){
   const mkCall=(L,d,p)=>p.sl?mkSl(L,d,Object.assign({},p,{g:p.sl})):mkRv(L,d,p);
   function mkRev(L,d,p){ const c=mkCall(L,d,p); return Object.assign(c,{kind:"rev",of:c.kind,b0:c.base,base:3400}) }
   /* a drive's one clip made into its parts, from play k0 on. shown: the look at it has been seen */
-  function rvParts(L,d,dc,ri,k0,shown){ const part=a=>{ const c=Object.assign({},dc,{plays:a}); ["_reel","_k3","_m3k","_m3s","_shownI"].forEach(k=>delete c[k]); fbTimes(c); c.base=Math.min(16500,Math.max(1,a.length)*1100); return c }, all=dc.plays, A=all.slice(k0,ri), B=all.slice(Math.max(k0,ri+1)), out=[]; if(A.length)out.push(part(A)); if(ri>=k0)out.push(mkCall(L,d,all[ri])); if(d.rv.flag&&!shown)out.push(mkRev(L,d,all[ri])); if(B.length)out.push(part(B)); return out }
+  function rvParts(L,d,dc,ri,k0,shown){ /* pre: the plays of the drive that came before this clip. The panel counts them with it; without them a review took a quarterback from 7 of 11 to 4 of 6 */ const part=(a,n)=>{ const c=Object.assign({},dc,{plays:a,pre:dc.plays.slice(0,n)}); ["_reel","_k3","_m3k","_m3s","_shownI"].forEach(k=>delete c[k]); fbTimes(c); c.base=Math.min(16500,Math.max(1,a.length)*1100); return c }, all=dc.plays, A=all.slice(k0,ri), B=all.slice(Math.max(k0,ri+1)), out=[]; if(A.length)out.push(part(A,k0)); if(ri>=k0)out.push(Object.assign(mkCall(L,d,all[ri]),{pre:all.slice(0,ri)})); if(d.rv.flag&&!shown)out.push(Object.assign(mkRev(L,d,all[ri]),{pre:all.slice(0,ri+1)})); if(B.length)out.push(part(B,Math.max(k0,ri+1))); return out }
   function afterLead(L,d,next,LS){ fbProtSet(L,d); const r=mulberry32(((d.n||1)*104729+(d.start||0)*131+(d.home?7:13)+977)>>>0), k=d.kind, fail=k==="PUNT"||k==="FG"||k==="MISS"||k==="DOWNS";
     const plays=LS.plays.slice(); let end=LS.end, left=LS.left, conv=false, forced=!!LS.forced;
     if(!LS.all&&d.cv){ const e0=LS.end, tg4=LS.left||d.cv[1], nx=(next||[]).find(c=>c.kind!=="conv"); let p4;
@@ -1648,8 +1648,8 @@ const HL_SPORT=(function(){
     return false }
   /* round 111: live player stats from the drives as far as the screen has shown: passing, rushing, receiving */
   const lsOut=(rows,key,line)=>{ const T={}; Object.values(rows).forEach(r=>{ (T[r.tm]=T[r.tm]||[]).push(r) }); Object.keys(T).forEach(tm=>{ T[tm]=T[tm].sort(key).map(r=>Object.assign(r.full?{nm:r.nm,r,full:r.full,line:line(r)}:{nm:r.nm,r,line:line(r)},{dfn:!!(r.sck||r.ints||r.mt||r.tk)})).filter(r=>r.line) }); return T };
-  const FB_LS=new WeakMap();
-  function liveStats(L){ const rows={}, add=(tm,nm,k,v)=>{ if(!nm||/#|^the /.test(nm))return; const key=tm+"|"+nm, r=rows[key]=rows[key]||{tm,nm,cmp:0,att:0,py:0,car:0,ry:0,rec:0,cy:0,ptd:0,rtd:0,ctd:0,sck:0,ints:0,pd:0,mt:0}; r[k]+=v };
+  const FB_LS=new WeakMap(), FB_LAST=new WeakMap();
+  function liveStats(L){ const REC=[], rows={}, add=(tm,nm,k,v)=>{ if(!nm||/#|^the /.test(nm))return; const key=tm+"|"+nm, r=rows[key]=rows[key]||{tm,nm,cmp:0,att:0,py:0,car:0,ry:0,rec:0,cy:0,ptd:0,rtd:0,ctd:0,sck:0,ints:0,pd:0,mt:0}; r[k]+=v };
     const one=(c,upto)=>{ const qb=c.onm&&c.onm[0]; c.plays.slice(0,upto).forEach(pl=>{ const g0=pl.g||0;
       if(pl.t==="pass"){ add(c.tm,qb,"cmp",1); add(c.tm,qb,"att",1); add(c.tm,qb,"py",g0); const w=who(c,pl); add(c.tm,w,"rec",1); add(c.tm,w,"cy",g0) } else if(pl.t==="inc")add(c.tm,qb,"att",1);
       else if(pl.t==="run"){ const w=who(c,pl); add(c.tm,w,"car",1); add(c.tm,w,"ry",g0) } else if(pl.t==="scr"){ add(c.tm,qb,"car",1); add(c.tm,qb,"ry",g0) } 
@@ -1669,12 +1669,16 @@ const HL_SPORT=(function(){
     // round 113 (Muse: "a quarterback displayed 17-of-32 for 98 yards despite touchdown passes of 25, 49 and 32"): the
     // scoring play is its own clip, and it counts too
     const tdAdd=t=>{ if(!t||!t.len)return; const qb=t.onm&&t.onm[0]; if(t.pass){ add(t.tm,qb,"cmp",1); add(t.tm,qb,"att",1); add(t.tm,qb,"py",t.len); add(t.tm,t.who,"rec",1); add(t.tm,t.who,"cy",t.len); add(t.tm,qb,"ptd",1); add(t.tm,t.who,"ctd",1) } else { const w=t.qbRun?qb:t.who; add(t.tm,w,"car",1); add(t.tm,w,"ry",t.len); add(t.tm,w,"rtd",1) } };
-    const cur=typeof HL!=="undefined"&&HL.cur;
+    let cur=typeof HL!=="undefined"&&HL.cur;
+    /* 31 December 2026: a call in the middle of a drive takes the clip down a quarter of a second after it comes up, and with
+       it went every play of that drive (3 of 4 for 30 yards fell to 0 of 0 while you were deciding). So the last clip of a
+       drive still counts until its drive is in the book or the next clip is up. */
+    const shN=typeof liveShown==="function"?liveShown().length:0; if(cur&&cur.kind==="drive")FB_LAST.set(L,{c:cur,n:shN}); else if(!cur&&!L.done){ const z=FB_LAST.get(L); if(z&&z.n===shN)cur=z.c }
     if(ENGINE_V>=44){ /* round 136 (engine 44): one ledger. The plays the box score credits (each man by his roster place, the passer's
          too: record), as the page keeps them for the box (d._pb; a drive not shown, its plays as they'd show): the panel,
          the box score and the season line are one count. A man is told by his place, shown by his surname */
       const nm=(tm,i)=>{ const R=(SEA.roster&&SEA.roster[tm])||[]; return i!=null&&i>=0&&R[i]?R[i].n:null };
-      const add4=(tm,n,k,v)=>{ if(!n)return; const key=tm+"|"+n, r=rows[key]=rows[key]||{tm,nm:surname(n),full:n,cmp:0,att:0,py:0,car:0,ry:0,rec:0,cy:0,ptd:0,rtd:0,ctd:0,sck:0,ints:0,mt:0,tk:0,tfl:0}; r[k]+=v };
+      const add4=(tm,n,k,v)=>{ if(!n)return; const key=tm+"|"+n, r=rows[key]=rows[key]||{tm,nm:surname(n),full:n,cmp:0,att:0,py:0,car:0,ry:0,rec:0,cy:0,ptd:0,rtd:0,ctd:0,sck:0,ints:0,mt:0,tk:0,tfl:0,pint:0}; r[k]+=v };
       /* round 137 (Ian: "no touchdowns in the player lines ... the stat a fan looks for first should be on the
          line"). record()'s codes: 5 is the touchdown pass and 6 the touchdown run, so they are already counted as a
          completion and a carry; this adds the score itself. 7 is a pick, counted as an attempt, and the team row
@@ -1692,9 +1696,9 @@ const HL_SPORT=(function(){
            if(dsk!=null&&dsk>=0)add4(opp,nm(opp,dsk),t===7?"ints":"sck",1);
            [e[6],e[7]].forEach(k=>{ if(k!=null&&k>=0){ add4(opp,nm(opp,k),"tk",1); if((t===0||t===4)&&y<0)add4(opp,nm(opp,k),"tfl",1) } }) }
         if(t===1||t===5){ add4(tm,Q,"cmp",1); add4(tm,Q,"att",1); add4(tm,Q,"py",y); add4(tm,M,"rec",1); add4(tm,M,"cy",y);
-          if(t===5){ add4(tm,Q,"ptd",1); add4(tm,M,"ctd",1) } } else if(t===2||t===7)add4(tm,Q,"att",1);
+          if(t===5){ add4(tm,Q,"ptd",1); add4(tm,M,"ctd",1) } } else if(t===2||t===7){ add4(tm,Q,"att",1); if(t===7)add4(tm,Q,"pint",1) }
         else if(t===0||t===4||t===6){ add4(tm,M,"car",1); add4(tm,M,"ry",y); if(t===6)add4(tm,M,"rtd",1) } };
-      (typeof liveShown==="function"?liveShown():L.drives).forEach(d=>{ const tm=d.home?L.g.home:L.g.away, opp=d.home?L.g.away:L.g.home, R=Array.isArray(d._pb)?d._pb:Array.isArray(d.pn)?d.pn:(dc(d).c||{}).rec; (R||[]).forEach(e=>tally(tm,e,opp)) });
+      (typeof liveShown==="function"?liveShown():L.drives).forEach(d=>{ const tm=d.home?L.g.home:L.g.away, opp=d.home?L.g.away:L.g.home, R=Array.isArray(d._pb)?d._pb:Array.isArray(d.pn)?d.pn:(dc(d).c||{}).rec; REC.push({d,tm,op:opp,R:R||[]}); (R||[]).forEach(e=>tally(tm,e,opp)) });
       /* round 137 (Grokbot: "live stats went backwards once"). A drive is held out of liveShown() while it plays, so
          its plays are credited from the clip on screen. That only ever covered the drive clip, and every drive ends
          with a clip of its own (td, fg, miss, punt, int, fum), so for the length of that clip the drive counted
@@ -1707,7 +1711,8 @@ const HL_SPORT=(function(){
       /* the opening kickoff (open) comes before the drive it belongs to, so it credits nothing either */
       /* the drive clip itself decides by _shownI, null included: a clip that has shown nothing credits nothing.
          Only a real outcome clip means every play of the drive has been seen. */
-      if(held&&cur.kind==="drive"){ if(cur._shownI!=null)cur.plays.slice(0,cur._shownI).forEach(pl=>{ if(pl._r)tally(cur.tm,pl._r,cur.opp) }) }
+      if(held&&cur.pre){ const tm=held.home?L.g.home:L.g.away, opp=held.home?L.g.away:L.g.home; cur.pre.concat(cur.kind==="drive"&&cur._shownI!=null?cur.plays.slice(0,cur._shownI):[]).forEach(pl=>{ if(pl._r)tally(tm,pl._r,opp) }) }
+      else if(held&&cur.kind==="drive"){ if(cur._shownI!=null)cur.plays.slice(0,cur._shownI).forEach(pl=>{ if(pl._r)tally(cur.tm,pl._r,cur.opp) }) }
       else if(held){ const tm=held.home?L.g.home:L.g.away, opp=held.home?L.g.away:L.g.home, R=Array.isArray(held._pb)?held._pb:Array.isArray(held.pn)?held.pn:(dc(held).c||{}).rec;
         (R||[]).forEach(e=>{ if(cur.xp||e[0]!==5&&e[0]!==6&&e[0]!==7)tally /* nor the interception: its card came up four seconds before the ball was thrown (30 December 2026) */(tm,e,opp) }) } }
     else { (typeof liveShown==="function"?liveShown():L.drives).forEach(d=>{ const v=dc(d); if(v.c)one(v.c,v.c.plays.length); tdAdd(v.td) });
@@ -1739,7 +1744,7 @@ const HL_SPORT=(function(){
        while he is watching it happen. */
     Object.keys(T).forEach(tm=>{ const R=T[tm]||[], off=R.filter(r=>!r.dfn), dfn=R.filter(r=>r.dfn);
       if(dfn.length)T[tm]=off.slice(0,2).concat(dfn.slice(0,2),off.slice(2),dfn.slice(2)) });
-    T.__team=TT; return T }
+    T.__team=TT; T.__rec=REC; return T }
   /* round 136 (engine 44): what a live game keeps of each drive for the box score: what the page showed (d._pb), or for a
      drive it didn't show, its plays as the full match draws them */
   const recAll=(L,d)=>{ if(Array.isArray(d._pb))return d._pb; if(!d||d.start==null)return null; try{ const X=clips(L,d,"full")||[], c=X.find(x=>x.kind==="drive"); return c?c.rec:Array.isArray(d.tp)&&X.rec||null }catch(e){ return null } };

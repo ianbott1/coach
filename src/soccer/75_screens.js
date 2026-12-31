@@ -315,7 +315,6 @@ function liveView(){
   return `<div class="watchwrap">
     ${liveScoreboard()}
     ${typeof hlBox==="function"?hlBox():""}
-    ${statStrip(g,last)}
     <div class="grouphead">Run of play</div>
     <div class="plays">${playsHTML(liveShownNow(),my,g)||`<div class="empty">${owlMark(40)}<span>Kick-off at ${esc(venue)}&hellip;</span></div>`}</div>
     ${typeof hlFeedHTML==="function"?hlFeedHTML():""}<div class="actionbar">

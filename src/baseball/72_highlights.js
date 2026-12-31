@@ -66,10 +66,10 @@ const HL_SPORT=(function(){
     const s=bat==="home"?0:1; let at=-1; d.pl.forEach((q,i)=>{ if(at>=0&&e.k!=="end"||q.t!=="pa"||q.s!==s||q.nm!==nm)return; if((e.k==="hr")!==(q.o==="hr")&&e.k!=="end")return; if((e.k==="hr"||e.k==="rbi")&&(q.runs||0)!==(e.n||0))return; if(e.k==="kk"&&q.o!=="k"||e.k==="dp"&&!q.dp)return; at=i });
     for(let i=0;i<at;i++)out.push(d.pl[i]); return out }
   function bsRows(L,list){ const g=L.g, rows={};
-    const add=q=>{ if(!q||q.t!=="pa")return; const tm=q.s===0?g.home:g.away, key=tm+"|"+q.nm, r=rows[key]=rows[key]||{tm,nm:sur(q.nm),ab:0,h:0,hr:0,rbi:0,bb:0,k:0}, o=q.o;
+    const add=q=>{ if(!q||q.t!=="pa")return; const tm=q.s===0?g.home:g.away, key=tm+"|"+q.nm, r=rows[key]=rows[key]||{tm,nm:sur(q.nm),full:q.nm,ab:0,h:0,hr:0,rbi:0,bb:0,k:0}, o=q.o;
       if(o==="bb"||o==="hbp")r.bb++; else if(!q.sf)r.ab++; if(o==="s1"||o==="s2"||o==="s3"||o==="hr")r.h++; if(o==="hr")r.hr++; if(o==="k")r.k++; if(o!=="e1")r.rbi+=q.runs||0
       // round 120 (Ian: "you should also see the pitchers' strikeouts"): the man on the mound, from the same log
-      if(q.p&&q.p!=="bullpen"){ const pt=q.s===0?g.away:g.home, pk=pt+"|P|"+q.p, P=rows[pk]=rows[pk]||{tm:pt,nm:sur(q.p),pit:1,outs:0,k:0,h:0,r:0,bb:0};
+      if(q.p&&q.p!=="bullpen"){ const pt=q.s===0?g.away:g.home, pk=pt+"|P|"+q.p, P=rows[pk]=rows[pk]||{tm:pt,nm:sur(q.p),full:q.p,pit:1,outs:0,k:0,h:0,r:0,bb:0};
         P.outs+=Math.max(0,(q.outs||0)-(q.out0||0)); if(o==="k")P.k++; if(o==="s1"||o==="s2"||o==="s3"||o==="hr")P.h++; if(o==="bb"||o==="hbp")P.bb++; P.r+=q.runs||0 } };
     (list||bsShownPA(L)).forEach(add);
     return rows }

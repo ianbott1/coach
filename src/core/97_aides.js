@@ -22,7 +22,7 @@ function stfLook(c){ let v=STF_L.get(c.n); if(v)return v; const n="aide|"+c.n, h
 function stfBoss(tm,side,fill){ const c=typeof SEA!=="undefined"&&SEA&&(side==="oc"?SEA.oc:SEA.dc), m=c&&c[tm]; if(!m||m.interim)return null; try{ fill=teamColor(tm)||fill }catch(e){} const v=stfLook(m), L=youMan(v); return L?{lk:L,w:youWear(v,fill)}:null }
 /* ---- on the pages: a small picture beside each name, and the name opens his page. Put in after the page is drawn ---- */
 function stfFill(tm){ try{ return teamColor(tm)||"#2A4B8D" }catch(e){ return "#2A4B8D" } }
-function stfPut(el,c,tm,size,again){ el.innerHTML=youPic(stfLook(c),stfFill(tm),size); if(!el.querySelector("img")&&!M3PH.off&&!m3PhNo()){ let n=0; const go=()=>{ try{ if(!el.isConnected)return; if(youShot(stfLook(c),stfFill(tm)))el.innerHTML=youPic(stfLook(c),stfFill(tm),size); else if(++n<40)setTimeout(go,220) }catch(e){} }; setTimeout(go,150+(again||0)*90) } }
+function stfPut(el,c,tm,size){ cphPut(el,stfLook(c),stfFill(tm),size) }
 function stfOf(tm,side){ const a=typeof SEA!=="undefined"&&SEA&&SEA[side]&&SEA[side][tm], b=typeof U!=="undefined"&&U&&U[side]&&U[side][tm]; return a||b||null }
 function stfMount(){ if(typeof document==="undefined"||!document.querySelectorAll||typeof S==="undefined"||!S||!S.myTeam)return;
   document.querySelectorAll(".staffbar").forEach(bar=>{ if(bar.dataset.stf)return; const pl=bar.classList.contains("plain"), prev=pl?bar.parentNode&&bar.parentNode.querySelector("[data-coach]"):null, tm=pl?prev&&prev.dataset.coach:S.myTeam; if(!tm)return; bar.dataset.stf=1;

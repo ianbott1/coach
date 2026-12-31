@@ -1,7 +1,7 @@
 /* 25 December 2026 (Ian: "what stats are typical" in hockey): the rest of a real hockey box. Goals, assists, points, shots and ice time were there; plus/minus,
    faceoffs, hits, blocked shots, takeaways, giveaways and penalty minutes were not. They are counted off the match as the picture plays it (hpPlan: who took
    the draw, who made the hit, who stood in front of it), so what the table says is what a man watching would have counted. Nothing here is stored or decides anything. */
-function hkIceTally(g,upto){ const PL=typeof HL_SPORT!=="undefined"&&HL_SPORT.planOf; if(!PL||!g||!g.drives||!g.drives.length||typeof SEA==="undefined"||!SEA)return null; const L={g,drives:g.drives,eng:null,done:true}, T=[{},{}];
+function hkIceTally(g,upto,L0){ const PL=typeof HL_SPORT!=="undefined"&&HL_SPORT.planOf; if(!PL||!g||!g.drives||!g.drives.length||typeof SEA==="undefined"||!SEA)return null; const L=L0||{g,drives:g.drives,eng:null,done:true}, T=[{},{}];
   const key=(s,M)=>{ if(!M)return null; const k=M[0]+"|"+M[1]; return T[s][k]=T[s][k]||{no:M[0],sn:M[1],pm:0,fw:0,fl:0,hit:0,blk:0,tk:0,gv:0,pim:0} }, man=(s,S,i)=>S&&S.an&&S.an[i]?key(s,S.an[i]):null;
   g.drives.forEach((d,di)=>{ if(di>=(upto==null?1e9:upto)||!d||typeof d.seg!=="number"||typeof SEGS!=="undefined"&&d.seg>=SEGS)return; let P=null; try{ P=PL(L,d) }catch(e){ hkIceTally.err=String(e&&e.stack||e) } if(!P)return;
     P.moves.forEach((m,j)=>{ const s=m.side, o=1-s, t0=m.T[0], z=m.T[m.T.length-1], G=m.end==="clip"&&m.m.c&&m.m.c.kind==="goal"?m.m.c:null;

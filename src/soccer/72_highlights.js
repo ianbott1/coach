@@ -1239,7 +1239,7 @@ const HL_SPORT=(function(){
     // the panel), and the keeper is the one the sheet had on, as in the box. Display only, so every engine (engine 43's box
     // counts regulation's saves, and its extra time shows none)
     const V44=true, SV={}, OW={};   /* OW: own goals put in for a side: nobody's goal, and the keeper has still let it in */
-    const one=(d,fl)=>{ if(!d||typeof d.seg!=="number"||d.so&&!V44)return; let E=null; try{ E=hlEvPlan(L,d) }catch(e){ return } (E.clips||[]).forEach(c=>{ if(c.f>=fl||!c.tm||c.kind==="red"||c.so)return; if(V44&&c.kind==="save")SV[c.tm]=(SV[c.tm]||0)+1; if(!c.who)return; const key=c.tm+"|"+c.who, r=rows[key]=rows[key]||{tm:c.tm,nm:sur(c.who),g:0,s:0}; r.s++; if(c.kind==="goal"){ if(c.e&&c.e.og)OW[c.tm]=(OW[c.tm]||0)+1; else r.g++ } }) };
+    const one=(d,fl)=>{ if(!d||typeof d.seg!=="number"||d.so&&!V44)return; let E=null; try{ E=hlEvPlan(L,d) }catch(e){ return } (E.clips||[]).forEach(c=>{ if(c.f>=fl||!c.tm||c.kind==="red"||c.so)return; if(V44&&c.kind==="save")SV[c.tm]=(SV[c.tm]||0)+1; if(!c.who)return; const key=c.tm+"|"+c.who, r=rows[key]=rows[key]||{tm:c.tm,nm:sur(c.who),full:c.who,g:0,s:0,on:0}; r.s++; if(c.kind==="goal"||c.kind==="save")r.on++; if(c.kind==="goal"){ if(c.e&&c.e.og)OW[c.tm]=(OW[c.tm]||0)+1; else r.g++ } }) };
     (typeof liveShownNow==="function"?liveShownNow():L.drives).forEach(d=>one(d.part||d,d.part?(L.pb&&L.pb.d===d.part?0:hlPartF(L,d)):9));
     const P=L.pb; if(P&&P.d&&!L.done)one(P.d,hlEvCurF(P.d));
     // round 121 (Ian: team stats; goalies' saves): each side's goals and shots from the same clips, and its goalie's saves

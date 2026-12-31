@@ -2,7 +2,7 @@
    29 December 2026 (note 25: "It would be cool if you could see player ratings in real time. Like right now when you show players it doesn't show everyone or all the stats and how they are performing"). Beside every man in the match's own stats, how he
    is doing out of ten, the way a paper marks a side the next morning: six is a man doing his job, and what he does moves it. Show more players lists everybody who started, not only the ones who have done something.
    Worked out from the lines on the page and nothing else, so it never knows a goal before you have seen it, and nothing in a match, a season or a rating reads it. */
-function lrMark(r,tm){ const n=k=>+(r&&r[k])||0, sp=SPORT.id; let v=6; if(r){
+function lrMark(r,tm){ const n=k=>+(r&&r[k])||0, sp=SPORT.id; let v=6; if(r&&r.mk!=null)return r.mk; if(r){
     if(sp==="soccer")v+=r.gk?n("sv")*0.3-n("ga")*0.6+(n("ga")?0:0.2):n("g")*1.2+n("s")*0.12;
     else if(sp==="hockey")v+=r.gk?n("sv")*0.075-n("ga")*0.55:n("g")*1.1+n("a")*0.7+n("s")*0.12;
     else if(sp==="basketball")v+=n("pts")*0.068+n("reb")*0.07+n("ast")*0.12+(n("stl")+n("blk"))*0.2+n("tpm")*0.04-(n("fta")-n("ftm"))*0.12;
