@@ -9792,3 +9792,40 @@ A setting, off by default: "Call every play" on offense, defense or both, on the
 - **Faults in the game, fixed.** In highlights the pitch after a home run or a foul came from where that ball lay in the seats (8 of 19 pitches in three games; `m3BallAt`). A throw to second stopped in the pitcher's hand for three pictures (`1.3` in the owner test). Both pictures only: a season is the same score for score. And at 60.994, not in The Moment, the man the ninth-inning card asked about is the man who bats (`cpuPinch`): a steal after the card could bring up a pinch hitter in his place, 2 in 900 games.
 - **Checks put right.** `bs-swing` and `bs-legs` needed a Mac's chip and saw nothing elsewhere: `tools/_chip.js` lets a check that only measures run on any machine (about thirty others still ask for `metal`). `bs-swing` counted the same picture twice and now checks where a pitch starts; `bs-legs` leaves out a man sliding and the last picture before a cut; `bs-plays` a double into the seats; `bs-manager` the newer buttons; `bs-ninth` runs at 60.994; `bs-watch` runs its two games at once on a clock four times as fast (80 seconds, from about ten minutes).
 - All of them MATCH. Seen only in numbers, not on a real screen.
+
+- Checked merged with the ballparks and every play called (`S.snapPref="both"` too): `play-hurt`, `play-hurt-live`, `fb-every`, `call-phone`, `turn`, `moment`, and `carry-on` from the live pages of 60.98 in all seven. Failing alike on the build before (068e8a3f): `hurt` (13), `live-stats`, `live-now`, `bb-gameday`, `bb-reads`, `march` (one count), `cfb-kicker-bands`, and `hk-` and `sc-` tests that load an engine alone. Not finished in the cloud: `boxscores`, `statsum` (out of time on both builds, no failure up to then), `fb-live-names`, `hk-ot`.
+
+### Front page: every game on the first screen (31 December 2026)
+
+`src/landing.html`, no engine change; the seven game pages build byte for byte as published. On the live page the first
+phone screen was the name, seven 49px owls and the trailer, with the real buttons from 533px down. Now seven picture
+tiles and The Moment fit the first screen at 390x664, 360x560 and 1366x768. The pictures (`media/front/`) are cuts from
+our own trailer. A tap is answered with a loading screen at once, because a game page is blank until all of it is in; a mouse resting on
+a tile starts that game's download. Links to the page now carry a picture and a description. Checked against the live
+page with the published address served locally: the counter is sent the same lines (`site visit twitter`, then
+`cfb open twitter`), `#moment` links open The Moment, Back clears the loading screen, and "Don't count me" works.
+Loading times and the fixes for the game pages: docs/LOADING-2026-12-31.md.
+
+### Football opponents change how they attack your defense (31 December 2026, a cloud thread, branch `claude/project-thread-mmcbl1`, on top of "every play called"; engine 60.995, off until `ENGINE_NOW` moves)
+`src/football/61_attack.js`, both football games: the other half of `58_turn.js`. Once a game, at their first possession after the half, a club whose drives weren't getting points (`FBA.held`, else `FBA.hot`) goes to the ground, to quick throws, or deep, and says so (card `atk`). You stay as you were, load the box, crowd the receivers, keep two deep, or leave it to the assistant.
+- **It is so.** Their drives from there carry `d.atk`: the drawn plays, and the box score made of them, follow it (`fbaDraw`), and so do the plays called when each snap is played (`fbaOffW`, `fbfSnap`). Counted over 240 games a league, share of runs before: pro 37 in 100, college 43; after going to the ground 58 and 65, quick 30 and 33, deep 24 and 31.
+- **What an answer is worth** is how you are set up for it plus whose men are better at it (`FBA.v`, `FBA.fit`), on each of their drives left. The best answer is staying 38 times in 100, being set up for it 34, something else 28 (pro). Same games with everything else left to the assistant, 14,000 a row (`tools/measure/fb-attack.js`): always the best answer wins 51 pro and 52.5 college, always the worst 43 and 45 (these rows before the last trim of `FBA.cost`, worth about half a point); leaving it to the assistant 48.9 against 49.0 at 60.99, and 50.0 against 50.2.
+- With "Call every play" on for your defense nothing is asked: the first card says they have changed, their calls lean that way, and the play you call is the answer. `FBA.own` holds its level.
+- Never in a simmed game, The Moment or with two people on one device. At 60.99 1,500 scripted live games a league (every kind of seat) are identical to the build before, questions and drives.
+- `ENGINE_NOW`, the Moment's rows and `momHeld` are at 60.995 since the merge, which also turns the ballparks (60.994) on.
+- New: `test/fb-attack.js` (needs `ENGINE_NOW=60.995` until then; fails at 60.99). Not built: a spoken line for it, new formations or your defense standing differently in the picture. Never watched on a real screen in 3D.
+- Checked: at 60.99 both short fingerprints match the build before in every field; at 60.995 a simmed season is the same score for score; `carry-on` from the live pages, `turn`, `fb-every`, `fb-snaps`, `fb-reads`, `fb-verdicts`, `confirm-taps` and `fb-live-names` MATCH. Failing, and failing the same on the build before: `fb-playbook`, `fb-leadup`, `live-stats` (college), `call-phone` (pro, the called defense at 375 by 553). `fb-returns` needs a graphics chip.
+
+
+## Play now: the opening (31 December 2026, no engine change)
+A new coach's first screen offers **Play now** (`src/core/98_opening.js`): the last minutes of a close home game, the head coach has just walked out, every call that is left is theirs. It is game one of a real career on that career's own dice: the assistant calls it up to there as he would anyway (`S.callAuto`), so the engine knows nothing of it, no engine number moves, and the result counts. "Coach it from the start instead" and "Or start a season at ..." keep the old ways in.
+- `OPENINGS` (`src/leagues/<lg>/98_odata.js`): club, seed, stretch, score, clock. Made by `node tools/openings.js <page>` (one to three minutes a sport; the colleges are slow, so `MORE=1`, `MORE=2` add other draws side by side). Guessing at every call wins 40 to 85 in 100 of them. **Run it again when ENGINE_NOW moves**; try `KEEP=1 node tools/openings.js <page>` first: it keeps the rows that are still the same game and stamps them, in seconds. `test/opening.js` says which. A stale row is safe: the card shows the game's own score, another row is tried if it is no longer close, and after three the season starts at the first whistle.
+- Afterwards the hub comes in over two games (`opnStage`): the result, the team and the next game; then the press, injuries and squad news; then all of it. "Show everything" ends it.
+- Calls and reads from before you took over are not on your record. Highlights are Full in basketball and every play elsewhere for that game only.
+- The counter: `career` when the card comes up, `play` on Take over, `g1` at the end. Hockey counted `play` at the start of every career, because the days off before its first game were played through (`tallyWeek`); fixed, so hockey's "played" before this release is too high.
+- Measured on 60.99: `test/opening.js` MATCH in all seven, including a page closed after the first call and opened again to the same score. Fast fingerprints against the build before (068e8a3f): all seven IDENTICAL, every field. In a browser on a phone size: a first call within a second of Take over, and one to two minutes from there to the end.
+
+
+
+
+
