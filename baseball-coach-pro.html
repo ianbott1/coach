@@ -1395,7 +1395,7 @@ details.audit{margin:12px 0 4px;text-align:left}details.audit>summary{cursor:poi
   .tacman.tpoop{ box-shadow:inset 0 0 0 2px var(--warn,#c98a00) }
   .tacsub .tpoopw{ color:var(--warn,#c98a00) }
 </style>
-<script>const BUILD_ID="94732e5";
+<script>const BUILD_ID="89abc51";
 /* ============ league: pro baseball ============ */
 /* Thirty clubs, named by city (two cities have two), in two leagues of three divisions. Players are fictional. The
    structure is the real league's: the balanced 162-game schedule, a twelve-team postseason (three division winners
@@ -21920,7 +21920,7 @@ function mbBody(j,w,now){ const me=mbMe(), named=me&&me.name, wk=w===now?"This w
     ${rows.length?`<table class="mtab"><tbody>${rows.join("")}${j.me&&!shown?`<tr class="me"><td>${j.me[0]}</td><td>${esc(named||"You")}</td><td>${j.me[2]} ${j.me[2]===1?"day":"days"}</td><td>${j.me[1].toLocaleString()}</td></tr>`:""}</tbody></table>`:`<p>${w===now?"Nobody is on it yet this week. The first name on it could be yours.":"Nobody was on it last week."}</p>`}
     ${j.me?`<p>You ${w===now?"are":"finished"} ${mbOrd(j.me[0])} of ${j.n.toLocaleString()}.</p>`:j.n>rows.length?`<p>${j.n.toLocaleString()} coaches ${w===now?"so far":"in all"}.</p>`:""}
     ${named&&!MOMC.edit?`<p>You are on it as <b>${esc(named)}</b>, in all seven games. <button class="mlink" id="mbedit">Change it</button> &middot; <button class="mlink" id="mbbye">${MOMC.sure?"Tap again to take every score away":"Leave the board"}</button></p>`
-      :`<p>${named?"Your new nickname:":"Put your week on the board. Pick a nickname, not your real name: everybody can see it."}</p><form class="mjoin" id="mbform"><input id="mbname" maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false" aria-label="Nickname" value="${esc(named||"")}"><button class="advance" style="width:auto;margin:0;padding:10px 16px">${named?"Save":"Join"}</button></form>`}
+      :`<p>${named?"Your new nickname:":"Put your week on the board. Pick a nickname. Everybody can see it."}</p><form class="mjoin" id="mbform"><input id="mbname" maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false" aria-label="Nickname" value="${esc(named||"")}"><button class="advance" style="width:auto;margin:0;padding:10px 16px">${named?"Save":"Join"}</button></form>`}
     <p id="mbsaid" role="status" style="color:var(--bone)">${esc(MOMC.said||"")}</p>` }
 function momBoardFill(w,quiet){ const o=el("mboardbox"); if(!o||!mbOn())return; const M=MOM; if(MOMC.week!=null&&quiet)w=MOMC.week; else MOMC.week=w;
   mbGet(w).then(j=>{ const q=el("mboardbox"); if(!q||MOM!==M||MOMC.week!==w)return; if(!j){ q.innerHTML=`<div class="mbhead"><div class="grouphead">Leaderboard</div></div><p>The board can't be reached just now. Your score is kept, and goes on it later.</p>`; return } q.innerHTML=mbBody(j,w,momWeek(momToday())); mbWire(w); if(!quiet){ const me=mbMe(); if(me&&me.name)mbSendAll().then(()=>{ if(!MOMC.got[w]&&MOM===M)momBoardFill(w,1) }).catch(()=>{}) } }).catch(()=>{}) }
