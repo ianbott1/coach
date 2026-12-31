@@ -1,7 +1,7 @@
 # Two tester reviews, 30 December 2026 (the live build, engine 60.95): Instinct and Muse
 
 Instinct: one simmed season in each game, 7.4 (soccer) to 8.4 (college football). Muse: one season and one watched match in each, 7.5 (hockey) to 8.5 (both footballs, soccer). Parts of both were pressed by a script.
-Every fault below was reproduced first. "Off until Ian says yes" means it changes results and sits at engine 60.96; nothing here is live.
+Every fault below was reproduced first. All of it went live on 31 December 2026, the two that change results at engine 60.96.
 
 ## Fixed: words and pictures, no result moves
 - [x] Muse 1, hockey and soccer: the panel and the play by play were behind the score. Hockey on key moments: 16 seconds of a match wrong, now 0; the full match 216 seconds, now 0. Soccer key moments: 5 seconds, now 0. `test/live-now.js`.
@@ -19,7 +19,7 @@ Every fault below was reproduced first. "Off until Ian says yes" means it change
 - [x] Instinct, soccer: 50, then "scouts say ~44", then 46. Signing night showed his real rating as a scout's guess. It says "rated 44 after the summer", the number on the squad page. Ageing between seasons still moves it.
 - [x] Instinct, hockey and soccer: a name tag over the caption. Hockey: 216 tags on the words in four minutes, now 2. Soccer: 1 before and 1 after, so its case was not seen here.
 
-## Fixed: changes results, off until Ian says yes (engine 60.96)
+## Fixed: changes results (engine 60.96; a career picks them up at its next summer)
 - [x] Muse, soccer: a level EFL Trophy group game went to extra time. The Trophy and the Carabao Cup go straight to penalties in every round but the final, as in life; the FA Cup is unchanged. The calls and the staff say penalties there too. `test/sc-straight-pens.js`: 191 of 720 coached ties ended level, none with extra time.
 - [x] Instinct, soccer and pro football: retirement ages. In soccer one rating bar served all seven divisions, so in the lower ones 14 to 28 percent of 30-year-olds stopped every summer, against 3 percent in the Premier League. Now 0 to 1 percent at 30 and 0 to 7 at 31, in every division. Linemen last a year longer: none in 56 at 31, 2 percent at 32 (it was 7 percent at 30 and 18 at 32).
 

@@ -54,8 +54,9 @@ function momTried(){ if(MOM.tried)return; MOM.tried=1; const id=MOM.id||(MOM.m&&
    After today's: "You did better than 72% of coaches today." The service is tools/moment-worker, apart from the play counter: it keeps how many coaches won each day's on which try, and answers with that. What is said is worked out here.
    What goes: a random number made for this one Moment and never used again (it can't be tied to another day, or to the play counter), the game, the day, and the try it was won on, 0 if it has not been won. "Don't count me" sends none of it, and
    only reads the totals. Better means won in fewer tries; the score doesn't count. The published site alone asks (tallyOn), and an answer that is late, wrong or never comes leaves the screen as it is without it. */
-const MOMC={url:"https://coach-moment.limitless-game.workers.dev/r",few:20,wait:5000,got:{}};
-function momCmpDay(id){ return !!id&&id.k==="d"&&id.n>=momToday()-1&&id.n<=momToday()+1 }
+/* off since 31 December 2026: Ian wants a new format first, and the service was never made. Nothing is asked, sent or shown while it is */
+const MOMC={on:false,url:"https://coach-moment.limitless-game.workers.dev/r",few:20,wait:5000,got:{}};
+function momCmpDay(id){ return MOMC.on&&!!id&&id.k==="d"&&id.n>=momToday()-1&&id.n<=momToday()+1 }
 /* the try it was won on (ten is ten or more), 0 tried and not won, null not tried */
 function momBin(id){ const v=momRead(), k=momKey(id); return v.won[k]?Math.min(10,Math.max(1,v.won[k][0]|0)):v.tries[k]?0:null }
 /* c: how many won it on each try, c[0] have not. me: which of them is this browser, -1 none. b: how this browser did. Returns the words, and the share it beat when there is one to tell */

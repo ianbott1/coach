@@ -13,6 +13,7 @@ After today's Moment: "You did better than 72% of coaches today", and the same l
 Check: `DIST=<folder> node test/moment-compare.js` (half a minute; it runs this Worker's code against a database in memory).
 
 ## To switch on, in this order, after Ian's yes
+0. Off on the pages since 31 December 2026 (Ian wants a new format first): set `on:true` in `MOMC` (`98_moment.js`).
 1. Make a D1 database `coach-moment`, put its id in `wrangler.toml`, run `schema.sql` on it.
 2. Deploy `worker.js` as the Worker `coach-moment` with the bindings in `wrangler.toml`. No secret. `coach-counts` is not touched.
 3. Publish the pages. Pages that go out before the Worker does are safe: no line appears.

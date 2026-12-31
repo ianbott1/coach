@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#10131C;--panel:#191E2C;--panel2:#141928;--line:#2A3145;--bone:#E9E5DA;
- --muted:#7F89A0;--sodium:#F4A63A;--flag:#E45B4E;--turf:#46B583;--vote:#8B9FE8;
+ --muted:#98A2B8;--sodium:#F4A63A;--flag:#E45B4E;--turf:#46B583;--vote:#8B9FE8;
  --cond:'Barlow Condensed',Impact,sans-serif;--body:'Barlow',system-ui,sans-serif;
  --mono:'IBM Plex Mono',ui-monospace,monospace}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -675,7 +675,7 @@ details.livestats .lsbox table{font:13px/1.5 'Barlow',system-ui,sans-serif;font-
 .msit{font-size:15px;color:var(--bone);margin:6px 0}
 .mlist{display:grid;gap:6px;margin-top:8px}.mrow{display:flex;gap:12px;align-items:center;text-align:left;background:none;border:1px solid var(--line);border-radius:6px;color:var(--bone);padding:9px 12px;font:inherit;font-size:14px;cursor:pointer;min-height:48px}
 .mrow:hover,.mrow:focus-visible,.mrow[aria-current]{border-color:var(--sodium)}.mrow small,.mcalls small{display:block;font-size:12px;color:var(--muted);margin-top:2px}.mrow .mn{flex:0 0 24px;font-family:var(--mono);color:var(--muted);text-align:center}.mrow.won .mn{color:#5CC98A}
-.mres{font-size:28px;margin:8px 0 4px}.mres.w{color:#5CC98A}.mcalls{border-top:1px solid var(--line);margin:12px 0}.mcalls>div{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}.mcm{flex:0 0 78px;font-family:var(--mono);font-size:11px;padding-top:2px;color:var(--muted)}.mcm.g{color:#5CC98A}.mcm.b{color:#E47B6E}
+.momwrap .mcmp{color:var(--bone);font-size:16px;line-height:1.35;min-height:2.7em;margin:12px 0}.mres{font-size:28px;margin:8px 0 4px}.mres.w{color:#5CC98A}.mcalls{border-top:1px solid var(--line);margin:12px 0}.mcalls>div{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}.mcm{flex:0 0 78px;font-family:var(--mono);font-size:11px;padding-top:2px;color:var(--muted)}.mcm.g{color:#5CC98A}.mcm.b{color:#E47B6E}
 #msaid{margin-top:10px;text-align:center}
 /* the post asks players to say where they stopped, and the title screen is where they are when they do */
 .tellme{display:block;margin-top:16px;text-align:center;font-family:var(--mono);font-size:11px;line-height:1.6;color:var(--sodium);text-decoration:underline;text-decoration-color:rgba(244,166,58,.38);text-underline-offset:3px}
@@ -977,6 +977,7 @@ details.livestats .lsbox table{font:13px/1.5 'Barlow',system-ui,sans-serif;font-
 .bgame{border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--panel)}
 .lotto{border:1px solid var(--line);border-radius:6px;padding:4px 10px;margin:4px 0 12px;font-size:12px}.lotto .lrow{display:flex;gap:8px;padding:2px 0}.lotto .lrow.me{font-weight:700}
 .lotto .lseed{width:36px;color:var(--mute,#9aa);font:11px var(--mono)}.lotto .lteam{flex:1;min-width:0}.lotto .lodds,.lotto .lpick{font:11px var(--mono);width:52px;text-align:right}
+.bsgame{font:inherit;color:var(--bone);background:none;border:0;padding:7px 2px;text-decoration:underline;text-decoration-color:var(--muted);text-underline-offset:3px;cursor:pointer}
 .bscores{display:flex;flex-wrap:wrap;gap:2px 8px;padding:4px 8px;border-top:1px solid var(--line);font:10px var(--mono);color:var(--mute,#9aa)}
 .oroad{border:1px solid var(--line);border-radius:6px;padding:6px 10px;margin:4px 0 12px}.oroad .orow{padding:5px 0;font-size:13px}.oroad .orow+.orow{border-top:1px solid var(--line)}
 .oroad .og{font:11px var(--mono);margin-top:3px;display:flex;flex-wrap:wrap;gap:4px 10px}.oroad .og .w{color:var(--good,#4caf50)}.oroad .og .l{color:var(--mute,#9aa)}
@@ -1364,7 +1365,7 @@ details.audit{margin:12px 0 4px;text-align:left}details.audit>summary{cursor:poi
   .tacman.tpoop{ box-shadow:inset 0 0 0 2px var(--warn,#c98a00) }
   .tacsub .tpoopw{ color:var(--warn,#c98a00) }
 </style>
-<script>const BUILD_ID="b9160de";
+<script>const BUILD_ID="4a3f7a2";
 /* ============ league: English football ============ */
 /* The Premier League (20 clubs, 38 games) and the Championship (24 clubs, 46
    games), with promotion and relegation between them: three down, two up
@@ -2693,7 +2694,7 @@ function nOf(n,w,ws){ return n+" "+(+String(n).replace(/,/g,"")===1?w:(ws||w+"s"
 let SCHED_V=1;
 /* round 71: the engine's version for a season, kept in the universe (u.engV) so a season begun on an older engine replays
    on it (a mid-season save would otherwise re-simulate its played weeks differently). 2: football's kicks (KICK2). */
-let ENGINE_V=1; const ENGINE_NOW=+((typeof process!=="undefined"&&process.env&&process.env.ENGINE_NOW)||60.95);   // 60.95 (30 December 2026, Ian: "Yes"): everything that was waiting: the football linemen and penalties, challenges, press conferences and manager ratings, the late-game calls, basketball's whistles, hockey's majors, soccer's cards and penalties, baseball's errors, returns for touchdowns, free agents who age. 60.5 (round 183): the last two minutes are managed: football and basketball stop the clock, foul, kneel, spike and hold for one as the real games do. 54 (round 154): the match record carries WHO PLAYED by stable id, so a transfer cannot rewrite a past box. 53 (round 153): weather in the four outdoor games, generated purely so a replay and a reload get the same sky (core 16_weather.js). // 48 (round 148): the moment budget: three staged moments a game, lifting a stretch the player's own mode left empty, the one that changed the lead first. 47 (round 147): cup prize money into the transfer kitty, both domestic cups, every club. 45 (round 138): college football's transfer portal, a paid star's pull to a bigger program counts half instead of a third (core 92_market pxUpPaid, the league knob upPaid45; Group of Six all-conference movement 47.2% to 59.7% against the real 70.5% and a 50-85% band). cfb only: every other league leaves upPaid45 null and plays as on 44;   // 44 (round 136): one ledger (live panel, box score and season table from one source; each club plays its own roster), about 20 attributes for every position group (football, baseball, hockey and soccer keepers);   // 43 (round 130): soccer's chains carry the man sent off, the fouls, corners and offsides, and name each booking (50_game SC43);   // 42 (round 129): soccer's stretches played as possessions by named men (50_game sc42Stretch);   // 41 (round 128): soccer's Football League (Championship, League One, League Two) real too, from EA SPORTS FC 27; one scale across divisions; the other six as on 40   // 40 (round 127): baseball is the real league under invented names (leagues/mlb 15_real; the six relievers beside the roster generated); the other six as on 39   // 39 (round 126): soccer's Premier League is the real one under invented names (leagues/epl 15_real; the pyramid below generated); the other six as on 38   // 38 (round 125): college basketball and college football are the real game under invented names (leagues/{ncaab,cfb} 15_real; a class, not an age; ratings by depth); the other five as on 37   // 37 (round 124): pro hockey's league is the real one under invented names (leagues/nhl 15_real); the other six as on 36   // 36 (round 123): pro football's league is the real one under invented names (core 21_real, leagues/nfl 15_real); the other six as on 35   // 35 (round 122): soccer, who makes your changes (SC_CM: your assistant and you on top by default); the other six as on 34   // 34 (round 120): college retention: a player paid his ask mostly stays (core 92_market pxEnterP); the others as on 33   // 33 (round 119): college football four deep (forty, classes sized to fill it: football 11_deep, leagues/cfb)   // 32 (round 119): pro football four deep (forty men, the backups get hurt and the next fit man plays: football 11_deep); the other six as on 31   // 31 (round 118): baseball's bullpen made real (the six relievers are the club's own men: baseball 11_deep) and names by origin; the other six as on 30   // 30 (round 117): soccer's full squads (four deep, the formation's eleven by name: soccer 11_deep); the other six as on 29   // 29 (round 116): basketball's full squads (both games: the third man plays) and names by origin; the other five as on 28   // 28 (round 115): hockey's full squad (four lines, three pairs and spares, four goalies: hockey 11_deep) and names by origin (core 21_nat); the other games play as on 27   // 27 (round 113): a minor ends on the first power-play goal; baseball's starters go five or more and the closer closes; soccer's red card sits the next match; basketball's in-season strength pulled to the roster   // 26: hockey game day (the goalie pull as real benches pull, lines and legs, the timeout: HK_GD_V); soccer's matchday (the team sheet and formation, five changes in three windows, condition and rotation); the college roster economy (revenue sharing, NIL, the transfer portal: core 92_market); box scores, leaders and awards a stats fan believes (stats lines in all seven, MVP and Heisman by slot, baseball's walks); long-career integrity (ratings held to the opening league, ceilings, aging by position, the summer's own dice); baseball's dugout (handedness and platoons, a named bullpen with roles and rest, pitch counts and times through the order, the lineup card, holds, the call is who: BS_V26); 25: the review round: game day as coaching (basketball timeouts and runs: BB_GD_V), results like the real leagues (board targets from expected wins, in-season drift and injuries by league, shown chances refit), the people; 24: round 110, the opponent counts double against your fit (planVsK) and your assistant reads the plan as well as your staff (assistantPlan); 23: round 109, a person's plan is worth what his roster suits it over the opponent's (planVs); 3: round 72, football's defenses keep to their usual scheme more (FB_FAVW3)
+let ENGINE_V=1; const ENGINE_NOW=+((typeof process!=="undefined"&&process.env&&process.env.ENGINE_NOW)||60.96);   // 60.96 (31 December 2026, waits for Ian): soccer and pro football retirements follow the division and the position, and soccer's two league cups go straight to penalties after ninety. 60.95 (30 December 2026, Ian: "Yes"): everything that was waiting: the football linemen and penalties, challenges, press conferences and manager ratings, the late-game calls, basketball's whistles, hockey's majors, soccer's cards and penalties, baseball's errors, returns for touchdowns, free agents who age. 60.5 (round 183): the last two minutes are managed: football and basketball stop the clock, foul, kneel, spike and hold for one as the real games do. 54 (round 154): the match record carries WHO PLAYED by stable id, so a transfer cannot rewrite a past box. 53 (round 153): weather in the four outdoor games, generated purely so a replay and a reload get the same sky (core 16_weather.js). // 48 (round 148): the moment budget: three staged moments a game, lifting a stretch the player's own mode left empty, the one that changed the lead first. 47 (round 147): cup prize money into the transfer kitty, both domestic cups, every club. 45 (round 138): college football's transfer portal, a paid star's pull to a bigger program counts half instead of a third (core 92_market pxUpPaid, the league knob upPaid45; Group of Six all-conference movement 47.2% to 59.7% against the real 70.5% and a 50-85% band). cfb only: every other league leaves upPaid45 null and plays as on 44;   // 44 (round 136): one ledger (live panel, box score and season table from one source; each club plays its own roster), about 20 attributes for every position group (football, baseball, hockey and soccer keepers);   // 43 (round 130): soccer's chains carry the man sent off, the fouls, corners and offsides, and name each booking (50_game SC43);   // 42 (round 129): soccer's stretches played as possessions by named men (50_game sc42Stretch);   // 41 (round 128): soccer's Football League (Championship, League One, League Two) real too, from EA SPORTS FC 27; one scale across divisions; the other six as on 40   // 40 (round 127): baseball is the real league under invented names (leagues/mlb 15_real; the six relievers beside the roster generated); the other six as on 39   // 39 (round 126): soccer's Premier League is the real one under invented names (leagues/epl 15_real; the pyramid below generated); the other six as on 38   // 38 (round 125): college basketball and college football are the real game under invented names (leagues/{ncaab,cfb} 15_real; a class, not an age; ratings by depth); the other five as on 37   // 37 (round 124): pro hockey's league is the real one under invented names (leagues/nhl 15_real); the other six as on 36   // 36 (round 123): pro football's league is the real one under invented names (core 21_real, leagues/nfl 15_real); the other six as on 35   // 35 (round 122): soccer, who makes your changes (SC_CM: your assistant and you on top by default); the other six as on 34   // 34 (round 120): college retention: a player paid his ask mostly stays (core 92_market pxEnterP); the others as on 33   // 33 (round 119): college football four deep (forty, classes sized to fill it: football 11_deep, leagues/cfb)   // 32 (round 119): pro football four deep (forty men, the backups get hurt and the next fit man plays: football 11_deep); the other six as on 31   // 31 (round 118): baseball's bullpen made real (the six relievers are the club's own men: baseball 11_deep) and names by origin; the other six as on 30   // 30 (round 117): soccer's full squads (four deep, the formation's eleven by name: soccer 11_deep); the other six as on 29   // 29 (round 116): basketball's full squads (both games: the third man plays) and names by origin; the other five as on 28   // 28 (round 115): hockey's full squad (four lines, three pairs and spares, four goalies: hockey 11_deep) and names by origin (core 21_nat); the other games play as on 27   // 27 (round 113): a minor ends on the first power-play goal; baseball's starters go five or more and the closer closes; soccer's red card sits the next match; basketball's in-season strength pulled to the roster   // 26: hockey game day (the goalie pull as real benches pull, lines and legs, the timeout: HK_GD_V); soccer's matchday (the team sheet and formation, five changes in three windows, condition and rotation); the college roster economy (revenue sharing, NIL, the transfer portal: core 92_market); box scores, leaders and awards a stats fan believes (stats lines in all seven, MVP and Heisman by slot, baseball's walks); long-career integrity (ratings held to the opening league, ceilings, aging by position, the summer's own dice); baseball's dugout (handedness and platoons, a named bullpen with roles and rest, pitch counts and times through the order, the lineup card, holds, the call is who: BS_V26); 25: the review round: game day as coaching (basketball timeouts and runs: BB_GD_V), results like the real leagues (board targets from expected wins, in-season drift and injuries by league, shown chances refit), the people; 24: round 110, the opponent counts double against your fit (planVsK) and your assistant reads the plan as well as your staff (assistantPlan); 23: round 109, a person's plan is worth what his roster suits it over the opponent's (planVs); 3: round 72, football's defenses keep to their usual scheme more (FB_FAVW3)
 
 /* ===== engine 60: the acting man decides the event =====================================================
    Measured first (docs/DRAW-CENSUS.md): the five game engines hold 189 draws, 132 of which decide what happens,
@@ -4576,8 +4577,7 @@ function nflRun(u,rng,healthy,elo,rec,choices){
     R.forEach((p,i)=>{
       if(!p)return;
       const a=p.age-(E26?age26(p):(AGE_SHIFT[p.p]||0));
-      const odds=a>=36?0.9:a>=35?0.6:a>=34?0.35:a>=33?0.18:a>=32?0.08:0;
-      if(rng.r()<odds+(p.r<55&&a>=29?0.3:0)){R[i]=null;rep.retired[t].push({n:p.n,p:p.p,age:p.age,r:p.r,sal:(p.k&&p.k.sal)||0});leave(t,p,"retired")}
+      if(rng.r()<retireOdds(p,a,t)){R[i]=null;rep.retired[t].push({n:p.n,p:p.p,age:p.age,r:p.r,sal:(p.k&&p.k.sal)||0});leave(t,p,"retired")}
     });
     // a starter's empty spot goes to his backup first
     if(scDeepRoster(R))POS.forEach((_,i)=>scUpUnit(R,i)); else
@@ -5851,7 +5851,10 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knockout, ctx){
     if(ch42){ Object.defineProperty(d,"ch",{value:ch42.ch,enumerable:false,writable:true}); d.cz=sc42Pack(ch42.ch) }   // engine 42: the chains, and packed (kept with your games)
     st.drives.push(d); return d;
   };
+  const koWords=c=>{ if(ctx&&ctx.np&&c&&c.ko){ const z=s=>s.replace("take it to extra time","take it to penalties").replace("for extra time","for penalties").replace("extra time if it comes","penalties if it comes to that"); c.np=1; c.q=z(c.q); c.opts=c.opts.map(o=>[o[0],z(o[1])]) } return c };   /* no extra time in this tie, so nobody offers it */
   const extraTime=()=>{
+    if(ctx&&ctx.np){ const e=(gap+(XI?(xiE("home")-xiE("away"))*GS:0))*SC.edge, p=0.5+Math.tanh(e)*SC.penEdge; st.so=true; st.pens=rng.r()<p?"home":"away";   /* 60.96: level after ninety, and straight to the shoot-out */
+      st.drives.push({seg:SEGS,sh:st.h,sa:st.a,so:true,pens:st.pens,h:0,a:0,shots:[0,0],pp:[false,false],ev:[]}); return }
     if(XI)["home","away"].forEach(sd=>{ if(humans[sd]&&benchMine(sd))return; st.seg=SEGS; autoSubs(sd,1) });   // engine 26: one more change, in its own window
     const e=(gap+(XI?(xiE("home")-xiE("away"))*GS:0))*SC.edge; st.ot=1;
     const G0=(scV12()?SC.goals*SC12.g:SC.goals)*(XI&&XI.gf||1)*scWxMul();   /* round 153: the weather */
@@ -5885,8 +5888,8 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knockout, ctx){
       } else if(v!==undefined&&dp.report){ const t=st.S[other(side)].app, ks=Object.keys(dp.report).sort((a,b)=>dp.report[b]-dp.report[a]);
         // waiting is a decision too, graded on whether the report's favourite was right (Muse, round 39: no trace on the card)
         st.log.push({side:side,h:dp.h,k:"prep",pick:"wait",waited:true,fav:ks[0],truth:t,right:ks[0]!==t,unclear:dp.report[ks[0]]===dp.report[ks[1]]}) } return }
-    if(dp.k==="read"&&v==="keep"&&COUNTERS[X.ctr]){ const t=st.S[other(side)].app; st.log.push({side:side,h:dp.h,k:"read",pick:X.ctr,truth:t,right:COUNTERS[X.ctr].beats===t,evid:dp.best,fe:COUNTERS[X.ctr].beats===dp.best||(ENGINE_V>=21&&readFlags(dp).includes(COUNTERS[X.ctr].beats))}); return }
-    if(dp.k==="read"&&COUNTERS[v]){ const t=st.S[other(side)].app; st.log.push({side:side,h:dp.h,k:"read",pick:v,truth:t,right:COUNTERS[v].beats===t,evid:dp.best,fe:COUNTERS[v].beats===dp.best||(ENGINE_V>=21&&readFlags(dp).includes(COUNTERS[v].beats))}) }
+    if(dp.k==="read"&&v==="keep"&&COUNTERS[X.ctr]){ const t=st.S[other(side)].app; st.log.push({side:side,h:dp.h,k:"read",pick:X.ctr,truth:t,right:COUNTERS[X.ctr].beats===t,evid:dp.best,sig:readSig(dp),fe:COUNTERS[X.ctr].beats===dp.best||(ENGINE_V>=21&&readFlags(dp).includes(COUNTERS[X.ctr].beats))}); return }
+    if(dp.k==="read"&&COUNTERS[v]){ const t=st.S[other(side)].app; st.log.push({side:side,h:dp.h,k:"read",pick:v,truth:t,right:COUNTERS[v].beats===t,evid:dp.best,sig:readSig(dp),fe:COUNTERS[v].beats===dp.best||(ENGINE_V>=21&&readFlags(dp).includes(COUNTERS[v].beats))}) }
     // a near-even count is a coin flip: not graded (Grokbot: Left 10, Right 9, graded on the truth behind it)
     if(dp.k==="flank"&&(v==="left"||v==="right")){ const t=st.S[other(side)].weak, F=dp.flank||[0,0], near=Math.abs(F[0]-F[1])<=Math.max(1,0.12*(F[0]+F[1]));
       st.log.push({side:side,h:dp.h,k:"flank",pick:v,truth:t,right:v===t,unclear:near}) }
@@ -5940,9 +5943,9 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knockout, ctx){
       const X=st.S[sd], n=D30&&s===16?((lead(sd)<=0||Math.min(...X.E)<SC30_LEGS80?1:0)+(lead(sd)<=-2||(lead(sd)<0&&Math.min(...X.E)<SC30_LEGS80)?1:0)):SC26.auto[s]+(s===16&&(lead(sd)<0||Math.min(...X.E)<0.55)?1:0); autoSubs(sd,n) }) }
     if(SC_FINAL&&s===16&&!st.fn){st.fn=true; ["home","away"].forEach(sd=>{ if(Math.abs(lead(sd))>1)return;
       if(scV18()&&humans[sd]){ const rd=X=>Math.round(Math.max(5,Math.min(95,65-25*scLegsZ(X)+rng.gauss(0,SC18.noise))));   // the staff's read of each back line's legs, 0-100; drawn only for a person's side
-        queueCall(sd,finalCall18(lead(sd),st.playoff,{mine:rd(st.S[sd]),theirs:rd(st.S[other(sd)])})) }
-      else queueCall(sd,finalCall(lead(sd),st.playoff)) }); if(st.queue.length)return st.next()}
-    if(s===LATE_SEG&&!st.lt){st.lt=true; ["home","away"].forEach(sd=>{ if(Math.abs(lead(sd))<=1)queueCall(sd,lateCall(lead(sd),st.playoff)) }); if(st.queue.length)return st.next()}   // at 75', within one goal: 2.4 points a call (test/call-weight.js); at 70' with the modes below sharpened: 5.5. Two up or down, nothing either way
+        queueCall(sd,koWords(finalCall18(lead(sd),st.playoff,{mine:rd(st.S[sd]),theirs:rd(st.S[other(sd)])}))) }
+      else queueCall(sd,koWords(finalCall(lead(sd),st.playoff))) }); if(st.queue.length)return st.next()}
+    if(s===LATE_SEG&&!st.lt){st.lt=true; ["home","away"].forEach(sd=>{ if(Math.abs(lead(sd))<=1)queueCall(sd,koWords(lateCall(lead(sd),st.playoff))) }); if(st.queue.length)return st.next()}   // at 75', within one goal: 2.4 points a call (test/call-weight.js); at 70' with the modes below sharpened: 5.5. Two up or down, nothing either way
     /* Round 154, engine 54: added time, played before anything is settled, because a goal in it changes the result.
        One stretch scaled to its own minutes, so three added minutes make three minutes' worth of chances and not a
        whole five. The drive carries add:<minutes> so the board can read 90+n and the box can tell it apart from
@@ -6021,7 +6024,8 @@ function scWxMul(){
 
 function gameCtx(h,a,year,step,sea){ const _S=(typeof sea!=="undefined"&&sea)||(typeof SEA!=="undefined"?SEA:null), _gp={home:gamesPlayedBy(_S,h),away:gamesPlayedBy(_S,a)};  /* round 154: the opponent's real games, for the scouting prior */
    const _lg=_S&&typeof etroV==="function"&&etroV()&&LEAGUE.cup&&LEAGUE.cup.knockFor&&(_S.sched||[]).some(g=>g.week===step&&g.cup&&g.home===h&&g.away===a&&LEAGUE.cup.knockFor(g)===false);   /* 60.95: simmed too, a leg or a league night may end level, as it does when you watch it */
-   return {...(_lg?{leg:1}:{}),tm:{home:h,away:a}, gp:_gp,   /* round 154: makeLiveGame never knew which clubs were playing, which is why the XI could only ever hold roster slots */
+   const _np=_S&&typeof straightPens==="function"&&(_S.sched||[]).some(g=>g.week===step&&g.cup&&g.home===h&&g.away===a&&straightPens(g));   /* 60.96: no extra time in this tie */
+   return {...(_lg?{leg:1}:{}),...(_np?{np:1}:{}),tm:{home:h,away:a}, gp:_gp,   /* round 154: makeLiveGame never knew which clubs were playing, which is why the XI could only ever hold roster slots */
     fav:{home:clubStyle(h,year),away:clubStyle(a,year)}, seed:strHash(h+"|"+a+"|"+year+"|"+step),
   sh:scV12()?{home:scShapeT(h),away:scShapeT(a)}:undefined, xi:typeof scXiCtx==="function"?scXiCtx(h,a,sea,step):undefined} }   // engine 26: the team sheets (55_squad)
 function playGame(rng, eloH, eloA, planH, planA, opts){
@@ -6743,15 +6747,15 @@ function staffTake(dp, ctx){
     const pp=gone?"press":fresh?(ahead&&o.indexOf("sit")>=0?"sit":"probe"):(o.indexOf("probe")>=0?"probe":"normal");
     R.push({who:"bears", pick:o.indexOf("press")>=0?"press":"probe", line:bearYell(behind?"push":ahead?"lock":"level",seed)});
     R.push({who:"pearl", pick:pp, line:pearlSay(gone?`Look at their back line! They've got nothing left. Go at them!`:fresh?`They've still got legs at the back. Don't run into them: ${pp==="sit"?"let's see it out":"keep the ball and make them chase"}!`:`Their legs are in between. Keep the ball and make them work for it!`,seed)});
-    R.push({who:"capy", pick:o.indexOf("sit")>=0?"sit":o.indexOf("point")>=0?"point":"probe", line:behind?"Chasing a game, one finds, mostly concedes on the break.":ahead?"I would suggest keeping what we have.":(dp.ko?"Extra time, I do believe, is no disgrace.":"A point, I do believe, is a point.")});
+    R.push({who:"capy", pick:o.indexOf("sit")>=0?"sit":o.indexOf("point")>=0?"point":"probe", line:behind?"Chasing a game, one finds, mostly concedes on the break.":ahead?"I would suggest keeping what we have.":(dp.ko?dp.np?"Penalties, I do believe, are no disgrace.":"Extra time, I do believe, is no disgrace.":"A point, I do believe, is a point.")});
     return R }
   const bold=o.indexOf("push")>=0?"push":o.indexOf("win")>=0?"win":"normal";
   const safe=o.indexOf("sit")>=0?"sit":o.indexOf("point")>=0?"point":o.indexOf("keep")>=0?"keep":"normal";
   R.push({who:"bears", pick:bold, line:bearYell(behind?"push":ahead?"lock":"level",seed)});
   R.push({who:"pearl", pick: behind?(diff<=-2||dp.k==="late"?"push":"normal"):ahead?(diff>=2?"sit":"normal"):(o.indexOf("win")>=0?"win":"normal"),
-    line:pearlSay((dp.k==="half"?pearlRecall(dp,seed):"")+(behind?"We need a goal! Let's go and get it.":ahead?"Let's be sensible and see this out!":(dp.ko?"Win it now and there's no extra time! Let's be brave.":"A draw's a point, but a win's three! Let's be brave.")),seed)});
+    line:pearlSay((dp.k==="half"?pearlRecall(dp,seed):"")+(behind?"We need a goal! Let's go and get it.":ahead?"Let's be sensible and see this out!":(dp.ko?dp.np?"Win it now and there's no shoot-out! Let's be brave.":"Win it now and there's no extra time! Let's be brave.":"A draw's a point, but a win's three! Let's be brave.")),seed)});
   R.push({who:"capy", pick:safe, line:behind?"Chasing a game, one finds, mostly concedes on the break.":
-    ahead?"I would suggest keeping what we have.":(dp.ko?"Extra time, I do believe, is no disgrace.":"A point, I do believe, is a point.")});
+    ahead?"I would suggest keeping what we have.":(dp.ko?dp.np?"Penalties, I do believe, are no disgrace.":"Extra time, I do believe, is no disgrace.":"A point, I do believe, is a point.")});
   return R;
 }
 
@@ -7312,7 +7316,7 @@ const HL_SPORT=(function(){
     /* 27 December 2026 (Ian, 28 and 49: a team manages the clock as it does in real life). From the eightieth minute the side a goal or two up takes its time over a dead ball and the side that is behind has it back in play at once.
        The score at that moment, the goals of this stretch in it as they come; the picture's own, no counted event moves: 1 slow, -1 quick, 0 as ever */
     const h9=(L.drives||[]).slice(0,di<0?nD:di).reduce((q,x)=>[q[0]+(x&&x.h||0),q[1]+(x&&x.a||0)],[0,0]);
-    const twAt=(s,f)=>{ if(!SP34()||spDraw.old||d.ot||!(d.seg>=16))return 0; const q=h9.slice(); (EP.clips||[]).forEach(c=>{ if(c.kind==="goal"&&c.f<f)q[c.home?0:1]++ }); const v=q[s]-q[1-s]; return v>=1&&v<=2?1:v<0&&v>=-3?-1:0 };
+    const twAt=(s,f)=>{ if(!SP34()||spDraw.old||d.ot||d.so||!(d.seg>=16))return 0; const q=h9.slice(); (EP.clips||[]).forEach(c=>{ if(c.kind==="goal"&&c.f<f)q[c.home?0:1]++ }); const v=q[s]-q[1-s]; return v>=1&&v<=2?1:v<0&&v>=-3?-1:0 };
     // the stretch's numbers
     const dl=(sd,k)=>{ const a=d.TA&&d.TA[sd], b=pv&&pv.TA&&pv.TA[sd]; return a?Math.max(0,Math.round((a[k]||0)-(b?b[k]||0:0))):null };
     const N={}; ["home","away"].forEach(sd=>{ const a=d.TA&&d.TA[sd], b=pv&&pv.TA&&pv.TA[sd], posL=a?((a.pos||0)-(b?b.pos||0:0))/Math.max(1,(a.n||0)-(b?b.n||0:0)):0;
@@ -7516,7 +7520,7 @@ const HL_SPORT=(function(){
   // round 103: the match's numbers so far, as the screen has shown them: every stretch before this one whole, this one up
   // to the clock (possession from the engine's lean, the read's own figure)
   function spTally(L,upto,d,f){ if(!(upto>=0))upto=(L.drives||[]).length;   /* round 107: a stretch still being played (a partial, not yet among the drives) counts every stretch before it: it read 0-0 for that stretch (measured, 37 times in two soccer matches) */
-    const o=[{sh:0,sot:0,corner:0,foul:0,off:0},{sh:0,sot:0,corner:0,foul:0,off:0}], D=(L.drives||[]).filter(x=>x&&typeof x.seg==="number"&&!x.ot);
+    const o=[{sh:0,sot:0,corner:0,foul:0,off:0},{sh:0,sot:0,corner:0,foul:0,off:0}], D=(L.drives||[]).filter(x=>x&&typeof x.seg==="number"&&!x.ot&&!x.so);
     let last=null; const shown=[]; D.forEach((x,k)=>{ const di=L.drives.indexOf(x); if(di>=upto)return; last=x; shown.push(x); let c=null; try{ c=spCounts(L,x) }catch(e){} if(c)[0,1].forEach(s=>{ o[s].corner+=c[s].corner; o[s].foul+=c[s].foul; o[s].off+=c[s].off }) });
     if(last&&last.st)[["home",0],["away",1]].forEach(([sd,s])=>{ o[s].sh=last.st[sd][0]; o[s].sot=last.st[sd][1] });
     // engine 44: extra time played keeps its shots on its stretch (d.st), so the strip counts them as the box does
@@ -7936,7 +7940,7 @@ const HL_SPORT=(function(){
   const spMS=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(Math.floor(s%60)).padStart(2,"0"), spK={};
   const spClk=(d,f)=>{ const g=live.g, k=g.home+"|"+g.away+"|"+(d.seg<9?1:d.seg<18?2:3), s=Math.min(d.seg>=18?7200:5400,(d.seg+f)*300); const ds=Math.max(0,Math.min(0.5,s-(spK.r==null?s:spK.r))); spK.r=s; if(spK.k!==k||s<spK.s-240){ spK.k=k; spK.s=s } else spK.s=Math.max(s,Math.min(spK.s+ds,s+80)); spK.c=null; return spMS(spK.s) };   /* where a chance's clock has run past the play's it runs on from there; it used to stand still until the play caught up, twenty seconds after a goal in the first minute */
   const spClkC=c=>{ const now=HLK.now/1000, lo=(c.m-1)*60, ok=spK.k&&typeof live!=="undefined"&&live&&live.g&&spK.k.indexOf(live.g.home+"|"+live.g.away+"|")===0&&Math.abs(spK.s-lo)<300; if(spK.c!==c){ spK.c=c; spK.t=now; spK.b=ok?Math.max(spK.s,Math.min(lo,spK.s+90)):lo+20 } const s=Math.max(ok?spK.s:0,Math.min(c.m*60-1,spK.b+Math.max(0,Math.min(75,now-spK.t)))); if(ok)spK.s=Math.max(spK.s,s); return spMS(s) };
-  const evPB={beats, mode:"pb", rt:true, t0:d=>d.seg*5, span:d=>5, ms:d=>(SP2()?40000:20000),   /* round 108: forty seconds a stretch at the base (Normal plays about 65s: a match in about twenty minutes, every pass at a pace you can follow; Ian: "I would watch full 90 minute matches in Football Manager") */   /* round 103: twenty seconds a stretch at Normal (was twelve), room for the touches */ clock:(d,f)=>Math.min(d.seg>=18?120:90,Math.max(1,Math.floor(d.seg*5+f*5)+1))+"'", skip:d=>!!d.ot};
+  const evPB={beats, mode:"pb", rt:true, t0:d=>d.seg*5, span:d=>5, ms:d=>(SP2()?40000:20000),   /* round 108: forty seconds a stretch at the base (Normal plays about 65s: a match in about twenty minutes, every pass at a pace you can follow; Ian: "I would watch full 90 minute matches in Football Manager") */   /* round 103: twenty seconds a stretch at Normal (was twelve), room for the touches */ clock:(d,f)=>Math.min(d.seg>=18?120:90,Math.max(1,Math.floor(d.seg*5+f*5)+1))+"'", skip:d=>!!d.ot||!!d.so};
   const NUM=[1,2,5,6,3,7,4,8,11,9,10];
   /* penalties and red cards: an open-play move first, played in the first part of the clip (pre), then the set piece */
   const setK=c=>c.plan==="pen"||c.plan==="fk";   /* a penalty or a free kick at goal: the ball is dead before the shot */
@@ -8230,7 +8234,7 @@ const HL_SPORT=(function(){
     // counts regulation's saves, and its extra time shows none)
     const V44=true, SV={}, OW={};   /* OW: own goals put in for a side: nobody's goal, and the keeper has still let it in */
     const one=(d,fl)=>{ if(!d||typeof d.seg!=="number"||d.so&&!V44)return; let E=null; try{ E=hlEvPlan(L,d) }catch(e){ return } (E.clips||[]).forEach(c=>{ if(c.f>=fl||!c.tm||c.kind==="red"||c.so)return; if(V44&&c.kind==="save")SV[c.tm]=(SV[c.tm]||0)+1; if(!c.who)return; const key=c.tm+"|"+c.who, r=rows[key]=rows[key]||{tm:c.tm,nm:sur(c.who),g:0,s:0}; r.s++; if(c.kind==="goal"){ if(c.e&&c.e.og)OW[c.tm]=(OW[c.tm]||0)+1; else r.g++ } }) };
-    (typeof liveShown==="function"?liveShown():L.drives).forEach(d=>one(d,9));
+    (typeof liveShownNow==="function"?liveShownNow():L.drives).forEach(d=>one(d.part||d,d.part?(L.pb&&L.pb.d===d.part?0:hlPartF(L,d)):9));
     const P=L.pb; if(P&&P.d&&!L.done)one(P.d,hlEvCurF(P.d));
     // round 121 (Ian: team stats; goalies' saves): each side's goals and shots from the same clips, and its goalie's saves
     let TLY=null; try{ if(typeof spTally==="function")TLY=spTally(L) }catch(e){ TLY=null }   /* round 151: the strip's own numbers, for the panel */
@@ -8241,7 +8245,7 @@ const HL_SPORT=(function(){
     const T=lsOut(rows,(a,b)=>(a.gk||0)-(b.gk||0)||b.g-a.g||b.s-a.s,r=>r.gk?`${r.sv} saves, ${r.ga} against`:`${r.g?(r.g>1?r.g+" goals, ":"goal, "):""}${r.s} shot${r.s>1?"s":""}`); T.__team=TT; return T }
   /* where everybody stands with the ball at a place, for the playbook on the team page: the match's own table */
   const shapeAt=(bx,by,has,ap)=>{ const c0=spCtx; spCtx={ap:ap||["",""],pl:["balanced","balanced"]}; try{ return spShape2(bx,by,has) }finally{ spCtx=c0 } };
-  return {shapeAt, liveStats, planOf:spPlan, spText, reveal:0.85, ambient:true, whole:true, m3:"soccer", spHow, clipLife:{L:105,W:68,v:7.6,b:27,join:0.5,shot:spShot3,least:(c,u,du)=>(c.plan==='pen'||c.plan==='fk')&&c.pre&&u+du>c.pre&&u<0.7?(u<0.655?800:640):0}, k3log:c=>{ const K=spShot3(c); return K&&Object.assign({},K,{ball:null,body:null}) }, aspect:0.62, clips, pitch, idle, frame, headClock, evPB, amb:(x,W,H,d,f)=>d&&f!=null&&d.seg!=null&&!d.ot?spDraw(x,W,H,d,f):ambient(x,W,H), playback:(L,d)=>hlEvPlayback(L,d), gameAt:hlEvAt, spPlan, spCounts, spShape, spCtxSet:c=>{ spCtx=c }, spDrawPos:()=>spDraw.pos||null, frameDbg:()=>frame.dbg||null, spDrawDbg:()=>spDraw.dbg, spXI, spTally, spTallyHTML};
+  return {shapeAt, liveStats, planOf:spPlan, spText, reveal:0.85, ambient:true, whole:true, m3:"soccer", spHow, clipLife:{L:105,W:68,v:7.6,b:27,join:0.5,shot:spShot3,least:(c,u,du)=>(c.plan==='pen'||c.plan==='fk')&&c.pre&&u+du>c.pre&&u<0.7?(u<0.655?800:640):0}, k3log:c=>{ const K=spShot3(c); return K&&Object.assign({},K,{ball:null,body:null}) }, aspect:0.62, clips, pitch, idle, frame, headClock, evPB, amb:(x,W,H,d,f)=>d&&f!=null&&d.seg!=null&&!d.ot&&!d.so?spDraw(x,W,H,d,f):ambient(x,W,H), playback:(L,d)=>hlEvPlayback(L,d), gameAt:hlEvAt, spPlan, spCounts, spShape, spCtxSet:c=>{ spCtx=c }, spDrawPos:()=>spDraw.pos||null, frameDbg:()=>frame.dbg||null, spDrawDbg:()=>spDraw.dbg, spXI, spTally, spTallyHTML};
 })();
 /* Soccer's big moments (round 73, core 96_moments): a hat-trick, and a late winner. From the game's own events, the
    same ones the run of play and the box score name. */
@@ -8458,6 +8462,7 @@ function gameScript(g,rosterHome,rosterAway,seed){
     if(rng.r()<0.25)ev.push({m:s*5+1+rng.int(5),side:rng.r()<0.5?"home":"away",k:rng.r()<0.5?"save":"miss",u:rng.int(100)});
     ev.sort((x,y)=>x.m-y.m);
     out.push({seg:s,h:hs[s],a:as[s],sh:sh,sa:sa,ev:ev}) }
+  if(reg===null&&g.pens)out.push({seg:SEGS,sh:g.hp,sa:g.ap,so:true,pens:g.pens===g.home?"home":"away",h:0,a:0,ev:[]});   /* a shoot-out straight after ninety */
   if(reg!==null)out.push({seg:SEGS,sh:g.hp,sa:g.ap,ot:1,so:!!g.so,pens:g.pens?(g.pens===g.home?"home":"away"):null,h:g.hp-reg,a:g.ap-reg,ev:[]});
   return driveScript(g,out);
 }
@@ -8608,7 +8613,7 @@ function liveView(){
     ${typeof hlBox==="function"?hlBox():""}
     ${statStrip(g,last)}
     <div class="grouphead">Run of play</div>
-    <div class="plays">${playsHTML(liveShown(),my,g)||`<div class="empty">${owlMark(40)}<span>Kick-off at ${esc(venue)}&hellip;</span></div>`}</div>
+    <div class="plays">${playsHTML(liveShownNow(),my,g)||`<div class="empty">${owlMark(40)}<span>Kick-off at ${esc(venue)}&hellip;</span></div>`}</div>
     ${typeof hlFeedHTML==="function"?hlFeedHTML():""}<div class="actionbar">
       <div class="wspeed">${SPEEDS.map(s=>`<button class="spbtn" data-speed="${s[0]}"
         aria-pressed="${(S.watchSpeed||"normal")===s[0]}">${s[2]}</button>`).join("")}</div>
@@ -8695,6 +8700,7 @@ function watchView(){
    got wrong is a noisy sample, not a coin flip, and the verdict says so */
 function readNote(e){
   if(e.k==="flank"&&e.unclear)return " The count was nearly level, a coin flip, so it isn't graded either way.";
+  if(sigOff(e))return sigNote(e);
   if(e.k==="read"&&e.evid&&e.evid!==e.truth&&APPROACH[e.evid])
     return e.right?` The numbers pointed to ${APPROACH[e.evid].l}; your read was better than they were.`
       :` The numbers at the time pointed to ${APPROACH[e.evid].l}: a short stretch can mislead.`;
@@ -9089,7 +9095,10 @@ class Season{
      It is isolated for the same fairness reason as the injuries: only the USER's ties are played, so morale
      from Europe would reach the user's squad and none of their AI rivals'. Europe moving morale is a real
      feature and it belongs to every club at once, which is Ian's call, not a side effect of this one. */
-  _noted(r){ if(r&&(r.euro!==undefined||r.lcup!==undefined))return r;
+  _noted(r){ if(r&&this.phase!=="week")try{ Object.defineProperty(r,"_st",{value:this.step,enumerable:false,configurable:true});
+      /* and your own simmed game keeps its plays, as it does in the season (_week): your playoff series had no box score, alone in the bracket (Muse, 30 December 2026) */
+      if((this.userTeam===r.home||this.userTeam===r.away)&&!r.drives&&this._userDrives){ r.drives=this._userDrives; this._ledger(r) } }catch(e){}   /* the day it was played, for its page: the postseason is on no week list */
+    if(r&&(r.euro!==undefined||r.lcup!==undefined))return r;
     if(this.ppl&&typeof pplNote==="function")pplNote(this,r); return r }
   /* round 111: a step closes with the people's reckoning: morale, the fans, the room, and perhaps the next question
      (core 93_morale). An open question is settled as your club's next game starts (_resolve) */
@@ -9215,7 +9224,8 @@ class Season{
     if(dom.length||part!=="cup")this.talent.advance(w+1);
     out.sort((a,b)=>Math.min(a.hrank,a.arank)-Math.min(b.hrank,b.arank));
     this.weeks.push({label:LEAGUE.stepLabel?LEAGUE.stepLabel(w):`Week ${w+1}`,date:LEAGUE.dates[w],games:out,
-      poll:this.top25(prev),standings:this.standings(prev)});
+      poll:this.top25(prev),standings:null});
+    this.weeks[this.weeks.length-1].standings=this.standings(prev);   /* once the week is in: soccer counts goal difference off the weeks, so the table was a round behind (Instinct, 30 December 2026: +1 above +5) */
     if(part!=="league"&&LEAGUE.afterWeek)LEAGUE.afterWeek(this,w);   // a league's own between-weeks business (soccer: the next cup draw)
   }
   /* every game a team has in a step (a cup week can bring two). On the
@@ -9358,10 +9368,10 @@ extendSeason({
   },
   pts(t){return LEAGUE.points(t,this)},
   gfga(t){
-    if(this._gAt!==this.step){ this._gg={}; NAMES.forEach(x=>this._gg[x]=[0,0]);
+    const gk=this.step+"."+this.weeks.length; if(this._gAt!==gk){ this._gg={}; NAMES.forEach(x=>this._gg[x]=[0,0]);
       this.weeks.slice(0,LEAGUE.weeks).forEach(w=>w.games.forEach(g=>{ if(g.cup)return;   // the table is league games only
         this._gg[g.home][0]+=g.hp; this._gg[g.home][1]+=g.ap; this._gg[g.away][0]+=g.ap; this._gg[g.away][1]+=g.hp }));
-      this._gAt=this.step }
+      this._gAt=gk }
     return this._gg[t];
   },
   _tb(x,y){ const X=this.gfga(x), Y=this.gfga(y), E=this.regElo||this.elo;
@@ -11092,7 +11102,7 @@ LEAGUE.afterWeek=function(sea,w){ if(_lcupAfter)_lcupAfter.call(this,sea,w);
   const prevTag=LEAGUE.cup.tagFor, prevRule=LEAGUE.cup.ruleFor, prevRounds=LEAGUE.cup.roundsFor, prevName=LEAGUE.cup.nameFor;
   LEAGUE.cup.tagFor=function(g){ if(isL(g))return "CARABAO CUP"; return prevTag?prevTag.call(this,g):null };
   LEAGUE.cup.ruleFor=function(g){ if(isL(g)){ const R=(typeof LCUP_ROUNDS!=="undefined")&&LCUP_ROUNDS[g.round];
-      return (R&&/^semi-final/.test(R.name))?"Two legs. Level on aggregate: penalties.":"Level after ninety: extra time, then penalties." }
+      return (R&&/^semi-final/.test(R.name))?"Two legs. Level on aggregate: penalties.":typeof straightPens==="function"&&straightPens(g)?"Level after ninety: straight to penalties.":"Level after ninety: extra time, then penalties." }
     return prevRule?prevRule.call(this,g):null };
   LEAGUE.cup.roundsFor=function(g){ if(isL(g)&&typeof LCUP_ROUNDS!=="undefined")return LCUP_ROUNDS;
     return prevRounds?prevRounds.call(this,g):null };
@@ -11104,6 +11114,8 @@ LEAGUE.afterWeek=function(sea,w){ if(_lcupAfter)_lcupAfter.call(this,sea,w);
    lcup:100+round, so every place that already keeps a league-cup tie apart (core's Season, the FA Cup's harvest, Europe) keeps this one apart too.
    2026-27 is the real draw (fanbanter.co.uk, June 2026); prize money is the 2025-26 schedule. */
 const ETRO_V=60.95, etroV=()=>typeof ENGINE_V==="number"&&ENGINE_V>=ETRO_V;
+/* 60.96 (Muse: a level Trophy group game went to extra time): both cups go straight to penalties after ninety in every round but the final, as in life (Cardiff's 2025-26 Trophy page; the League Cup since 2018-19) */
+const straightPens=g=>typeof ENGINE_V==="number"&&ENGINE_V>=60.96&&!!g&&(g.lcup>=0&&g.lcup<LCUP_ROUNDS.length-1&&g.lcup!==5&&g.lcup!==6||g.lcup>=100&&g.lcup<107);
 const ETRO_ROUNDS=[
   {k:"g1", name:"group stage, first match",  short:"G1",  week:4},
   {k:"g2", name:"group stage, second match", short:"G2",  week:9},
@@ -11165,7 +11177,7 @@ function etroWeek(u,sea,w){ const C=sea.etro; if(!C)return; const i=ETRO_WEEKS[w
 function etroFate(sea,t){ const C=sea&&sea.etro; if(!C)return null; if(C.winner===t)return "winners"; const i=C.out[t]; return i===undefined?null:i===2?"group stage":ETRO_ROUNDS[i].name }
 const etroIn=t=>{ const n=lcupTier(t); return n===3||n===4 };
 { const C=LEAGUE.cup, is=g=>!!(g&&g.lcup>=100), wrap=(k,f)=>{ const p=C[k]; C[k]=function(g){ return is(g)?f(g):p?p.apply(this,arguments):null } };
-  wrap("tagFor",()=>"EFL TROPHY"); wrap("ruleFor",g=>g.lcup<103?"Level after ninety: extra time, then penalties for the extra point.":"Level after ninety: extra time, then penalties."); wrap("roundsFor",()=>ETRO_ROUNDS); wrap("nameFor",()=>"EFL Trophy"); wrap("inPhrase",()=>"in the EFL Trophy");
+  wrap("tagFor",()=>"EFL TROPHY"); wrap("ruleFor",g=>g.lcup<103?straightPens(g)?"Level after ninety: a point each, and penalties for the extra one.":"Level after ninety: extra time, then penalties for the extra point.":straightPens(g)?"Level after ninety: straight to penalties.":"Level after ninety: extra time, then penalties."); wrap("roundsFor",()=>ETRO_ROUNDS); wrap("nameFor",()=>"EFL Trophy"); wrap("inPhrase",()=>"in the EFL Trophy");
   /* a leg of the Carabao semi-final settles nothing by itself, and nor does it go to penalties (it did: a level first leg had a shoot-out nobody needed) */
   const k0=C.knockFor; C.knockFor=function(g){ return etroV()&&g&&(g.lcup===5||g.lcup===6)?false:k0?k0.apply(this,arguments):null };
   const s0=C.stake; C.stake=function(my,opp,g){ if(!is(g))return s0.apply(this,arguments); if(etroIsU(opp))return `${esc(etroPar(opp))}'s young players. They have nothing to lose and plenty to show.`; const i=g.round; return i===7?"The final. Wembley, and the biggest day some of these players will have.":i===6?"One more win and you are going to Wembley.":i<3?"Two of the four go through from the group.":"Win or out." };
@@ -12750,9 +12762,9 @@ function signingHTML(){
     const quiet=done&&!sen&&!fw&&!mkt&&G.men.length>8?G.men.filter((m,k)=>k!==G.at-1&&!signingSay(G,k)):[], group=quiet.length>3?quiet:[];
     h+=shown.map((m,k)=>group.indexOf(m)>=0?"":`<div class="sgrow${k===G.at-1?" sgnew":""}${m.out?" sgout":""}">`
       + `<div class="fmain"><div class="fname">${m.out?`<span class="sgtag">OUT</span> `:""}${m.out&&!fw?plSafe("",m.n):plSafe(G.team,m.n)} <span class="dpos">${esc(m.p)}</span></div>`
-      + `<div class="fnote">${fw?`${m.age}, and ${m.r} overall`:sen?`${m.r} overall, final year`:m.out?"leaves the club":`scouts say ~${m.r}`}</div>${signingSay(G,k)}</div></div>`).join("");
+      + `<div class="fnote">${fw?`${m.age}, and ${m.r} overall`:sen?`${m.r} overall, final year`:m.out?"leaves the club":mkt||fre?`rated ${m.r} after the summer`:`rated ${m.r}`}</div>${signingSay(G,k)}</div></div>`).join("");
     if(group.length){ const P=[]; group.forEach(m=>{ const p=String(m.p||"").replace(/\d+$/,""), g=P.find(x=>x.p===p); if(g)g.L.push(m); else P.push({p,L:[m]}) });
-      h+=`<div class="grouphead">And with them</div>`+P.map(g=>`<div class="sgrow sggrp"><span class="dpos">${esc(g.p)}</span> <span>${g.L.sort((a,b)=>b.r-a.r).map(m=>`${plSafe(G.team,m.n)} <span class="sgr">~${m.r}</span>`).join(", ")}</span></div>`).join("") }
+      h+=`<div class="grouphead">And with them</div>`+P.map(g=>`<div class="sgrow sggrp"><span class="dpos">${esc(g.p)}</span> <span>${g.L.sort((a,b)=>b.r-a.r).map(m=>`${plSafe(G.team,m.n)} <span class="sgr">${m.r}</span>`).join(", ")}</span></div>`).join("") }
   }
   if(!done){
     h+=`<button class="skip" data-sgnext="1">Next name</button>`;
@@ -13371,11 +13383,13 @@ function traitsOf(p){
 function ageOf(p){ return pplCollege()?18+(p.c||0):(p.age||p.c||27) }
 function isVet(p){ return pplCollege()?(p.c||0)>=3:ageOf(p)>=30 }
 function isYoung(p){ return pplCollege()?(p.c||0)===0:ageOf(p)<=22 }
-/* his personality in a few words, the strongest traits first (the evidence a conversation is answered on) */
+/* what the man in charge is called: a manager in soccer and baseball (Instinct, 30 December 2026) */
+function bossWord(up){ const w=SPORT.id==="soccer"||SPORT.id==="baseball"?"manager":"head coach"; return up?w[0].toUpperCase()+w.slice(1):w }
+/* (each phrase has to follow "He's": "He's cuts corners", Instinct, 30 December 2026) his personality in a few words, the strongest traits first (the evidence a conversation is answered on) */
 function traitWords(p){
   const t=traitsOf(p), out=[];
-  const W={am:["driven","content with his lot"],lo:["loyal to the "+clubWord(),"a mercenary streak"],te:["unflappable","a short fuse"],
-    pr:["a model professional","cuts corners"],le:["a leader in the room","keeps to himself"]};
+  const W={am:["driven","content with his lot"],lo:["loyal to the "+clubWord(),"a bit of a mercenary"],te:["unflappable","short-tempered"],
+    pr:["a model professional","one to cut corners"],le:["a leader in the room","one who keeps to himself"]};
   TRAIT_KEYS.map(([k])=>[k,t[k]]).sort((a,b)=>Math.abs(b[1]-10.5)-Math.abs(a[1]-10.5)).forEach(([k,v])=>{
     if(v>=14)out.push(W[k][0]); else if(v<=6)out.push(W[k][1]) });
   return out.slice(0,3) }
@@ -14345,11 +14359,13 @@ function lastYear(pl){
   if(LEAGUE.classes&&LEAGUE.classes.length)return pl.c>=LEAGUE.classes.length-1?"senior":null;
   return pl.k&&pl.k.yrs<=1?"contract":null;
 }
-/* how he seems, from what's true of him */
+/* how he seems, from what's true of him 
+   "wants to start" only for the man next in line who is rated above the starter (Instinct, 30 December 2026): within two points either way, a
+   swap made the other man ask next, and round it went; and the third man at a spot is behind the backup, so there was no start to give him. */
 function moodOf(pl,i,team){
   const R=SEA.roster[team], P=POS[i%POS.length].p, backup=i>=POS.length&&!(typeof sportStarts==="function"&&sportStarts(i));
   const st=backup?R[i-POS.length]:null, f=formOf(pl,P), ly=lastYear(pl), run=streakOf(team);
-  if(backup&&st&&pl.r>=st.r-2)return {t:"wants to start",tone:"no"};
+  if(backup&&st&&i<2*POS.length&&pl.r>st.r)return {t:"wants to start",tone:"no"};
   // round 111: his morale, where the season keeps one (core 93_morale): the extremes are news, the middle reads as before
   if(SEA.ppl&&pl.mo!=null&&(pl.mo<38||pl.mo>=82))return {t:moWord(pl.mo),tone:moTone(pl.mo)};
   if(f==="hot")return {t:"flying",tone:"ok"};
@@ -14535,6 +14551,10 @@ function findPl(team,name){
   if(String(team||"").charAt(0)==="#")return findPool(team,name);
   const at=t=>{ const R=SEA.roster&&SEA.roster[t]; const i=R?R.findIndex(p=>p&&p.n===name):-1; return i>=0?{p:R[i],team:t,i:i}:null };
   return at(team)||NAMES.map(at).find(Boolean)||(typeof sportFindPl==="function"?sportFindPl(team,name):null) }   // round 120: baseball's bullpen six
+/* what the call's screen said for the read the log keeps (31 December 2026): its own mark was lit, only others were, or none was. The card after the game says "the numbers pointed to" only of a mark the player could see */
+function readSig(dp){ try{ const f=readFlags(dp); return f.includes(dp.best)?"own":f.length?"mixed":"flat" }catch(e){ return "own" } }
+function sigNote(e){ return e.sig==="flat"?(e.right?" Nothing on the screen stood out at the time; you read it anyway.":" Nothing on the screen stood out at the time: a short stretch can mislead."):e.right?" The numbers on the screen were mixed; your read was better than they were.":" The numbers on the screen were mixed: a short stretch can mislead." }
+function sigOff(e){ return e.k==="read"&&(e.sig==="flat"||e.sig==="mixed")&&e.evid!==e.truth }
 function tAb(t){ return (LEAGUE.abbr&&LEAGUE.abbr[t])||String(t) }
 function statCols(pos){ const keys=STAT_KEYS[pos]||[], ab=typeof STAT_ABBR!=="undefined"?STAT_ABBR:{}, fm=typeof STAT_FMT!=="undefined"?STAT_FMT:{};
   return keys.map(k=>[ab[k]||k.toUpperCase(),s=>fm[k]?fm[k](s[k]||0):String(Math.round((s[k]||0)*10)/10)]).concat(typeof STAT_EXTRA==="function"?STAT_EXTRA(pos):[]) }
@@ -14600,7 +14620,7 @@ function playerView(){
   const SR=st.g&&typeof sportBankStats==="function"&&sportBankStats(p)||null, cs=SR||st;
   if(cs.g)rows.push(line(`${SEA.year} ${tAb(F.team)}`,cs,true));
   if(SR&&st.g>SR.g){ const po={}; Object.keys(st).forEach(k=>{ if(typeof st[k]==="number")po[k]=st[k]-(SR[k]||0) }); rows.push(line(`${SEA.year} playoffs`,po,true)) }
-  if(rows.length){ const tot=Object.assign({},car||blankStats(pos)); if(cs.g)Object.keys(cs).forEach(k=>{ if(typeof cs[k]==="number")tot[k]=(tot[k]||0)+cs[k] }); rows.push({c:["<b>Career</b>"].concat(line("",tot).c.slice(1).map(v=>"<b>"+v+"</b>"))});
+  if(rows.length){ const tot=Object.assign({},car||blankStats(pos)); if(cs.g)Object.keys(cs).forEach(k=>{ if(typeof cs[k]==="number")tot[k]=(tot[k]||0)+cs[k] }); if(typeof sportCareerTot==="function")sportCareerTot(tot,H.map(x=>x.s).concat(cs.g?[cs]:[])); rows.push({c:["<b>Career</b>"].concat(line("",tot).c.slice(1).map(v=>"<b>"+v+"</b>"))});
     h+=`<div class="grouphead">Season by season</div>`+statTable(heads,rows) }
   // this season's games, the latest first
   const gl=[], G0=p.gl||[], w=typeof glStride==="function"?glStride():0;
@@ -16855,11 +16875,18 @@ if(typeof makeLiveGame==="function"){ const _mlg=makeLiveGame;
 /* round 120 (testers: a man re-signed in the summer retired before he played a game, with no warning): the re-sign
    row says how likely he is to retire this summer, kept or not. The same odds as the summer's step 3 (each pro game's
    26_offseason), at next season's age; his rating after the summer isn't known yet, so it reads "about" */
+/* 60.96 (Instinct: soccer and pro football men go at 29 to 31 as a matter of course; measured, 24-31% of a National League club's thirty-year-olds every summer against 3% in the Premier League). The extra odds for a man
+   who is no longer good enough asked one rating of every division, so half of a lower-division squad met it at 29. Now the bar is the division's own bottom quarter or so and the odds grow with age. The same one draw as ever.
+   A lineman lasts a year longer than his position's decline says (real guards and centres start at 32) */
+const RET_BAR=[55,55,47,41,36,29,26,26];
+function retireOdds(p,a,t){ const V=typeof ENGINE_V!=="undefined"&&ENGINE_V>=60.96&&(LEAGUE.id==="epl"||LEAGUE.id==="nfl"), b=V&&LEAGUE.id==="nfl"&&/^(OT|OG|C)$/.test(p.p)?a-1:a;
+  const odds=b>=36?0.9:b>=35?0.6:b>=34?0.35:b>=33?0.18:b>=32?0.08:0;
+  if(!V)return odds+(p.r<55&&a>=29?0.3:0);
+  const bar=typeof lcupTier==="function"&&t?RET_BAR[lcupTier(t)]||55:55; return odds+(p.r<bar?b>=33?0.3:b>=32?0.2:b>=31?0.1:b>=30?0.04:0:0) }
 function retireRiskP(p){
   if(!p||typeof age26==="undefined"||typeof AGE_SHIFT==="undefined")return 0;
   const q=Object.assign({},p,{age:p.age+1}), E26=typeof eng26==="function"&&eng26(), a=q.age-(E26?age26(q):(AGE_SHIFT[q.p]||0));
-  const odds=a>=36?0.9:a>=35?0.6:a>=34?0.35:a>=33?0.18:a>=32?0.08:0;
-  return Math.min(1,odds+(p.r<55&&a>=29?0.3:0)) }
+  return Math.min(1,retireOdds(p,a,typeof S!=="undefined"&&S?S.myTeam:null)) }
 function retireRiskNote(p){ const r=retireRiskP(p); return r>=0.05?` &middot; <b>about ${Math.round(r*100)}% likely to retire this summer</b>, re-signed or not`:"" }
 /* ============ the season card ============ */
 /* A single square image you can actually send to someone. Drawn as plain SVG
@@ -17793,7 +17820,7 @@ function liveStatsHTML(){
      put a goal in the box before the board showed it: measured, 753 frames in hockey and 1338 in baseball where
      the box led the scoreboard, in a mode where the published build drew no box at all. That was mine, from
      opening this panel in every mode. */
-  const DR=(typeof liveShown==="function")?liveShown():live.drives.slice();
+  const DR=(typeof liveShownNow==="function")?liveShownNow():live.drives.slice();
   let b=""; try{ b=sportBox(Object.assign({},live.g,{drives:DR,h:H,a:A,hp:H,ap:A,live:true}))||"" }catch(e){ b="" }
   /* round 152 (Ian, Tier 1 item 3): "At breaks in the game (like end of quarter, half time) you should always be
      able to see not only team stats but also player stats." The men's lines existed and were drawn only inside
@@ -17829,7 +17856,7 @@ function liveBoxPatch(){ try{ /* round 152: in Full match the live screen patche
     const A=document.getElementById("app"), h=liveStatsHTML(); if(A&&h)A.insertAdjacentHTML("beforeend",h) }
   if(typeof document==="undefined"||typeof HL_SPORT==="undefined"||typeof HL_SPORT.liveLines!=="function"||typeof live==="undefined"||!live||live.done||typeof sportBox!=="function")return;
   const d=document.querySelector("details.livestats"); if(!d||!d.querySelector)return; const Hd=live.hold&&!live.ask?live.hold:null, H=Hd?Hd.h:liveH(), A=Hd?Hd.a:liveA();
-  const b=sportBox(Object.assign({},live.g,{drives:typeof liveShown==="function"?liveShown():live.drives.slice(),h:H,a:A,hp:H,ap:A,live:true}))||""; if(!b||(b===liveBoxK&&d.querySelector("table")))return; liveBoxK=b;
+  const b=sportBox(Object.assign({},live.g,{drives:typeof liveShownNow==="function"?liveShownNow():live.drives.slice(),h:H,a:A,hp:H,ap:A,live:true}))||""; if(!b||(b===liveBoxK&&d.querySelector("table")))return; liveBoxK=b;
   /* round 152: write ONLY the team table's own container. This used to set the whole panel's innerHTML to the
      summary plus the table, which wiped the men's lines beside it: measured in basketball's Full match, the one
      game whose court patches a box as it plays. */
@@ -20300,7 +20327,7 @@ function hlBanner(x,W,H,text,kit,s){
   if(typeof M3!=="undefined"&&M3.rec){ M3.hud.push(q=>hlBanner(q,W,H,text,kit,s)); return }
   if(!text)return; if(typeof voxHear==="function")voxHear("B",text); const e=hlEase(Math.min(1,s*4)), fs=Math.max(15,Math.round(W/27)), bh=fs*1.6, y=H-bh-10+(1-e)*(bh+14);
   x.save(); x.globalAlpha=e; x.font=`800 ${fs}px 'Barlow Condensed',Impact,sans-serif`; const tw=Math.min(W-24,x.measureText(text).width+fs*1.6), l=(W-tw)/2;
-  x.fillStyle="rgba(10,12,18,.86)"; hlRound(x,l,y,tw,bh,6); x.fill();
+  HLK.boxB=[l,y,tw,bh,HLK.now]; x.fillStyle="rgba(10,12,18,.86)"; hlRound(x,l,y,tw,bh,6); x.fill();
   if(kit){ x.fillStyle=kit.fill; x.fillRect(l,y,6,bh); x.fillRect(l+tw-6,y,6,bh) }
   x.textAlign="center"; x.textBaseline="middle"; x.fillStyle="#fff"; x.fillText(text,W/2,y+bh/2+1,tw-fs); x.restore() }
 /* the key: each side's named players by number. L: [{team, kit:{fill}, list:[[no,name],...]}] */
@@ -20341,7 +20368,7 @@ function hlTicker(x,W,H,text,top){
   if(!text)return; if(typeof voxHear==="function")voxHear("T",text); if(/^(1st|2nd|3rd|OT|SO|Q\d|\d)?\s*\d+:\d\d$/.test(text)&&typeof M3!=="undefined"&&M3.bugged&&top<=8&&HLK.bugN&&Math.abs(HLK.now-HLK.bugN)<400)return;   /* the clock is in the bug already */ const fs=Math.max(10,Math.round(W/52)); x.save(); x.font=`500 ${fs}px 'Barlow',system-ui,sans-serif`; x.textBaseline="middle"; x.textAlign="left";
   let tt=text; while(tt.length>8&&x.measureText(tt).width>W-24)tt=tt.slice(0,-2); if(tt!==text)tt=tt.replace(/\s*\S*$/,"")+"\u2026";
   const h=fs*1.7, tw=x.measureText(tt).width+16, rt=top<=8&&typeof M3!=="undefined"&&M3.bugged&&HLK.bugN&&Math.abs(HLK.now-HLK.bugN)<400, ft=rt&&HLK.bugR+6+tw<W-8, l=top>8?W-tw-8:ft?HLK.bugR+6:8, y=rt?(ft?8:HLK.bugB+5):top>8&&HLK.bugN&&Math.abs(HLK.now-HLK.bugN)<400&&l<HLK.bugR+6?Math.max(top,HLK.bugB+5):top||8;   // long words go under the score, never over it
-   x.fillStyle="rgba(10,12,18,.7)"; hlRound(x,l,y,tw,h,4); x.fill(); x.fillStyle="#E9ECF2"; x.fillText(tt,l+8,y+h/2+1); x.restore() }
+   HLK.boxT=[l,y,tw,h,HLK.now]; x.fillStyle="rgba(10,12,18,.7)"; hlRound(x,l,y,tw,h,4); x.fill(); x.fillStyle="#E9ECF2"; x.fillText(tt,l+8,y+h/2+1); x.restore() }
 /* shared drawing */
 /* round 114 (Ian: celebrations): a burst around the scorer as his team-mates reach him, in his side's colour, growing and
    fading over u 0..1. Drawing only. */
@@ -20405,6 +20432,8 @@ let hlStatT=0;
 /* round 136: the panel and the live box score's team table patched now (basketball calls it as a basket drops, a board
    is taken, a free throw goes in: the stats moved a second after the score) */
 function hlStatNow(){ if(typeof live==="undefined"||!live)return; hlStatT=Date.now(); hlShown(()=>{ try{ const el=document.getElementById("lstats"); if(el){ const h=hlStatRows(false);   /* round 152: the team summary stays. It is not the box: measured, the two share only Turnovers and Drives, while the summary alone carries total yards, passing, rushing and possession. */   /* round 152: the panel's flag, or the second-by-second patch puts the duplicated team totals straight back */ if(h!==el.innerHTML)el.innerHTML=h } }catch(e){} if(typeof liveBoxPatch==="function")liveBoxPatch() }) }
+/* how far into a stretch the last goal the board has is (liveShownNow): its clips up to there have been shown */
+function hlPartF(L,p){ try{ const c=hlEvPlan(L,p.part).clips.find(c=>c.e===p.upTo); return c?c.f+1e-6:0 }catch(e){ return 0 } }
 function hlEvCurF(d){ try{ const P=live.pb; if(!P||P.d!==d)return 1; const E=hlEvPlan(live,d), el=P.frozen!=null?P.frozen:mNow()-P.at; let i=E.seg.findIndex(q=>el<q.at+q.ms+(q.k==="clip"?250:0)); if(i<0)return 1; const q=E.seg[i];
   return q.k==="clip"?q.f-0.0001:q.f0+(q.f1-q.f0)*Math.min(1,(el-q.at)/Math.max(1,q.ms)) }catch(e){ return 1 } }
 function hlStatRows(noTeam){ if(typeof live==="undefined"||!live||typeof HL_SPORT==="undefined"||typeof HL_SPORT.liveStats!=="function")return "";
@@ -21783,7 +21812,7 @@ function m3BallAt(w,T,dt,own,men){ const b=m3Ball(T); if(!b)return null; const K
    Football: before the snap everybody who could be handed or thrown the ball, so nobody is given away; in the play only the man who has it; when he is down, whoever brought him down. */
 function m3FbTag(w,q,own,hn,T){ const o=q.o, t=o.label||o.sub; if(/^(P|K|H|PR|KR)$/.test(t||""))return m3Name(w,q,t); const v=m3Who(w,q), nm=v&&v.n?String(v.n).split(" ").slice(1).join(" ")||v.n:null; if(hn.pre)return v&&/^(QB|RB|FB|WR2?|TE)$/.test(v.pos)?nm:null; if(q.id===own||q.id===M3.tgO)return t&&/[a-z]/.test(t)?t:nm||t||null;
   if(M3.tgO&&(M3.evs||[]).some(e=>{ if(e.kind!=="tackle"||e.id!==q.id||T<e.t||T-e.t>5)return false; const a=m3Pos(q.id,e.t), b=m3Pos(M3.tgO,e.t); return !!a&&!!b&&Math.hypot(a[0]-b[0],a[1]-b[1])<2.6 }))return nm; /* the one who got there, not one who dived at him ten yards back */ return hn.sig&&hn.sig.k==="inc"?t||null:null }
-function m3Tags(x,W,H,pr,w,K,men,bl,own,SF,T){ if(SF.hint&&SF.hint.chn)return; const hn=SF.hint||{}, small=W<480, fs=Math.max(small?11:12,Math.round(W/60)), L0=M3.tgS||{}, L={}, used=[], P=Math.round(fs*0.32); if(K==="football"){ if(hn.pre)M3.tgO=null; if(own)M3.tgO=own }
+function m3Tags(x,W,H,pr,w,K,men,bl,own,SF,T){ if(SF.hint&&SF.hint.chn)return; const hn=SF.hint||{}, small=W<480, fs=Math.max(small?11:12,Math.round(W/60)), L0=M3.tgS||{}, L={}, used=[HLK.boxT,HLK.boxB].filter(b=>b&&Math.abs(HLK.now-b[4])<250) /* the words on the picture (Instinct: a name tag sat on the caption): a tag goes above them, or waits */, P=Math.round(fs*0.32); if(K==="football"){ if(hn.pre)M3.tgO=null; if(own)M3.tgO=own }
   const most=small?(K==="baseball"?2:K==="football"?3:2):K==="baseball"?12:K==="football"?(hn.pre?7:4):4, near=small?1:K==="baseball"?12:K==="football"?9:3; let n=0, nn=0;
   const A=men.filter(q=>q.head).map(q=>{ const o=q.o, t=K==="football"?m3FbTag(w,q,own,hn,T):m3Name(w,q,o.label||o.sub), me=q.id===own, big=me||!!o.label||!!o.hot, d=bl?Math.hypot(q.x-bl[0],q.z-bl[2]):0; return {q,o,t,me,big,d:d-(L0[q.id]!=null?1.6:0)-(big?4:0)-(o.hot?50:0)-(me?100:0)} }).sort((a,b)=>a.d-b.d);
   x.save(); x.textAlign="center"; x.textBaseline="alphabetic"; A.forEach(({q,o,t,me,big},i)=>{ if(!t&&!o.hot&&o.legs==null&&!o.card)return; if(M3.party&&!me&&!o.hot&&!(M3.mob&&M3.mob.id===q.id))return; /* a celebration is the scorer's: only his name */ if(!me&&!o.hot&&(n>=most||!big&&nn>=near))return; const s=pr(q.head); if(!s||s[0]<8||s[0]>W-8||s[1]<20)return; if(!big)nn++;
@@ -23448,7 +23477,7 @@ function m3TvRows(){ const L=typeof live!=="undefined"?live:null; if(!L||!L.g||t
 /* which, and in what order: the live list's own and the box score's (the made and the missed) */
 const M3TV_W={basketball:["FG%","Threes","Free throws","Rebounds","Turnovers","Steals","Offensive rebounds"],hockey:["Shots on goal","Power plays","Penalties","Saves","Assists"],football:["Total yards","Passing","Rushing","Turnovers","Possession, by plays","Drives"]};
 /* the box score's team table so far, as the page beside the picture has it: [label, away, home] */
-function m3TvBox(L){ if(typeof sportBox!=="function")return []; try{ const Hd=L.hold&&!L.ask?L.hold:null, H=Hd?Hd.h:liveH(), A=Hd?Hd.a:liveA(), h=sportBox(Object.assign({},L.g,{drives:liveShown(),h:H,a:A,hp:H,ap:A,live:true}))||"", t=h.slice(0,h.indexOf("</table>")), o=[]; if(m3Kind()!=="basketball"&&m3Kind()!=="hockey")return [];
+function m3TvBox(L){ if(typeof sportBox!=="function")return []; try{ const Hd=L.hold&&!L.ask?L.hold:null, H=Hd?Hd.h:liveH(), A=Hd?Hd.a:liveA(), h=sportBox(Object.assign({},L.g,{drives:liveShownNow(),h:H,a:A,hp:H,ap:A,live:true}))||"", t=h.slice(0,h.indexOf("</table>")), o=[]; if(m3Kind()!=="basketball"&&m3Kind()!=="hockey")return [];
   t.replace(/<tr[^>]*><td[^>]*>([^<]*)<\/td><td[^>]*>([^<]*)<\/td><td[^>]*>([^<]*)<\/td><\/tr>/g,(z,k,a,b)=>{ o.push([k,a,b]); return z }); const pp=o.find(r=>r[0]==="Power plays"), n=v=>(/of (\d+)/.exec(v)||[])[1]; if(pp&&n(pp[1]))o.push(["Penalties",n(pp[2]),n(pp[1])]); /* one side's power plays are the other's penalties */ return o }catch(e){ return [] } }
 /* the two clubs' colours, told apart: two greens and the visitors take the shirt they are playing in */
 function m3TvInk(w){ const c=w.ink.map(k=>k.fill), n=h=>[1,3,5].map(i=>parseInt(String(h).slice(i,i+2),16)), d=(a,b)=>{ const p=n(a), q=n(b); return Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2]) }; if(!(d(c[0],c[1])<105))return c; const k=w.kits&&w.kits[1]&&w.kits[1].fill; return [c[0],k&&d(c[0],k)>=105?k:hlLum(c[0])>0.45?"#2A3040":"#D5DAE3"] }
@@ -23990,7 +24019,7 @@ function m3HatMesh(k){ const M={v:[],i:[]}, C=[-0.006,0,0.19], NU=56, dir=(a,e)=
   else { /* a visor: a band round the head, open on top; its peak is a cap's */ const ed=a=>0.2035-0.024*back(a); [1,0].forEach(s=>m3Sheet(M,NU,5,(u,v)=>{ const a=A(u), hh=0.036-0.014*back(a), b=ed(a)+hh*v; return P(a,E(a,b),s?0.0075+0.003*Math.sin(v*Math.PI):0.004) },s?C:[C[0],0,C[2]])) }
   return M }
 /* The Moment's games: made by tools/moments.js, never by hand. One row: home, away, your side, seed, stretches played, score, clock, ball, how often a set of calls wins it, how it ends left alone */
-const MOMENTS={e:"60.95",w:2026,
+const MOMENTS={e:"60.96",w:2026,
  day:[[37,4,0,1649077743,13,1,2,0,0,4,1,3],[37,23,0,943576134,13,0,0,0,0,61,2,3],[36,37,1,2119525752,11,1,1,0,0,33,1,2],[20,37,1,1936778866,13,1,0,0,0,34,0,1],[37,41,0,1977713763,11,1,2,0,0,20,2,3],[39,37,1,1399737104,13,0,0,0,0,16,0,0],[2,37,1,215745852,13,1,0,0,0,15,1,2],[36,37,1,1104940706,11,1,1,0,0,13,1,2],[63,37,1,1226815919,13,0,1,0,0,61,1,2],[23,37,1,1179946178,11,0,0,0,0,26,0,1],[6,20,1,1964527473,11,0,1,0,0,51,1,3],[20,35,0,43639801,11,1,1,0,0,10,2,2],[1,20,1,2029424977,13,0,0,0,0,15,0,1],[43,20,1,1565012740,13,2,1,0,0,6,1,2],[23,20,1,769946571,13,1,1,0,0,63,1,2],[66,20,1,1665899205,11,2,1,0,0,24,1,5],[8,20,1,739268389,13,1,1,0,0,15,1,2],[19,20,1,1843002155,13,0,0,0,0,15,1,1],[15,20,1,1488863895,11,0,0,0,0,19,0,2],[20,41,0,1259524085,11,0,1,0,0,25,0,1],[6,19,0,339706118,11,2,2,0,0,66,2,3],[52,6,1,1259426138,13,1,2,0,0,34,3,4],[6,41,0,609181496,13,1,2,0,0,20,2,2],[66,6,1,984681642,13,2,2,0,0,20,2,3],[52,6,1,460983780,13,1,0,0,0,6,0,1],[6,20,0,1318067891,13,2,2,0,0,28,2,3],[6,53,0,351193277,13,1,1,0,0,19,2,4],[63,6,1,1667126536,13,0,0,0,0,36,0,1],[36,6,1,1116513548,13,1,1,0,0,6,1,2],[20,42,0,45197231,11,0,0,0,0,20,0,1],[20,29,0,916604898,13,1,1,0,0,6,1,1],[20,16,0,2033571027,13,0,1,0,0,33,0,1],[30,20,1,349266982,11,1,0,0,0,20,0,1],[24,20,1,1723895409,11,0,0,0,0,11,0,1],[20,62,0,1524396831,11,1,1,0,0,39,1,1],[23,20,1,1152002635,13,2,2,0,0,14,2,3],[57,20,1,1345709488,11,0,0,0,0,3,0,2],[20,1,0,521610035,13,0,1,0,0,14,1,1],[12,4,1,1566983885,11,0,0,0,0,41,0,0],[40,4,1,929195045,11,1,1,0,0,10,1,2],[4,38,0,1042291808,11,0,0,0,0,35,2,3],[4,37,0,1990099113,11,0,1,0,0,11,0,1],[42,4,1,66305429,11,0,0,0,0,25,0,1],[20,4,1,1871346875,11,0,0,0,0,50,0,2],[3,4,1,1763145716,13,0,1,0,0,29,1,1],[4,38,0,1968017429,13,0,1,0,0,14,0,1],[8,4,1,318925103,11,1,0,0,0,9,0,3],[36,11,0,915264784,11,0,0,0,0,19,0,1],[19,36,1,691512722,11,1,0,0,0,18,0,2],[36,12,0,778855266,13,0,1,0,0,66,1,1],[39,36,1,347326651,11,1,0,0,0,8,1,2],[18,36,1,1163734210,13,0,0,0,0,40,0,1],[63,36,1,75301078,11,0,0,0,0,4,0,1],[36,7,0,1822786368,13,0,0,0,0,24,0,1],[36,5,0,73815535,11,0,1,0,0,4,0,1],[57,36,1,1330391856,11,1,1,0,0,9,1,3],[7,0,0,1731049394,13,0,1,0,0,10,0,1],[12,7,1,459924708,13,0,0,0,0,51,0,1],[7,63,0,733971639,13,0,0,0,0,28,0,1],[7,9,0,335041955,13,0,0,0,0,55,0,0],[17,7,1,1630957204,11,1,1,0,0,41,1,2],[11,7,1,2061817015,11,2,1,0,0,8,1,3],[15,7,1,1555842633,11,0,0,0,0,16,0,1],[7,19,0,1881607278,13,0,1,0,0,10,1,2],[41,7,1,1329428107,13,0,1,0,0,61,1,2],[9,15,1,1306706275,11,1,0,0,0,10,0,1],[15,8,0,1770245806,13,1,1,0,0,39,1,2],[13,15,1,1742570400,13,1,1,0,0,56,1,2],[15,42,0,1089653091,13,0,0,0,0,34,2,3],[66,29,0,37186556,11,0,1,0,0,64,2,3],[66,53,0,2109161276,11,2,2,0,0,11,2,3],[38,66,1,905088531,11,0,0,0,0,4,0,1],[66,38,0,646150953,11,0,0,0,0,55,0,0],[40,66,1,1408293955,13,1,0,0,0,11,0,1],[23,66,1,1960899401,11,1,0,0,0,4,1,3],[1,66,1,770072200,11,2,2,0,0,8,2,5],[66,6,0,1304151763,11,0,1,0,0,16,0,2],[16,66,1,341375021,13,1,1,0,0,14,1,3],[16,42,1,644615664,11,0,1,0,0,68,1,1],[42,40,0,1197858108,13,0,1,0,0,21,2,2],[35,42,1,2082213416,11,0,1,0,0,64,2,2],[42,12,0,4011077,11,2,2,0,0,3,3,4],[18,42,1,1713314230,11,1,2,0,0,69,2,3],[3,42,1,1427350020,13,0,1,0,0,16,2,2],[38,42,1,489120789,11,1,1,0,0,18,2,2],[62,42,1,1490194423,13,1,2,0,0,66,2,3],[42,41,0,1530367977,13,0,0,0,0,16,0,1],[41,2,1,588425019,11,0,0,0,0,70,0,0],[43,2,1,460964314,13,1,2,0,0,40,2,3],[2,6,0,1329695576,13,1,2,0,0,25,2,2],[2,24,0,1259038841,11,1,1,0,0,16,2,3],[20,2,1,995775103,11,2,1,0,0,24,1,2],[42,2,1,882404571,11,1,0,0,0,33,1,2],[2,52,0,183524757,11,0,1,0,0,41,1,2],[11,2,1,114516632,13,0,1,0,0,15,1,2],[2,40,0,557147169,11,0,1,0,0,28,0,1],[40,30,0,2137516077,13,0,1,0,0,45,0,1],[40,57,0,1317793136,13,2,1,0,0,25,2,3],[40,42,0,140703107,13,0,1,0,0,5,0,1],[53,5,0,267278396,11,1,2,0,0,8,1,3],[30,53,1,251613753,11,1,0,0,0,63,0,3],[2,53,1,1485448125,11,2,1,0,0,53,3,4],[20,53,1,679210896,13,2,1,0,0,44,2,3],[62,37,1,1046381295,11,1,0,0,0,10,1,1],[37,3,0,343962360,11,0,1,0,0,4,0,1],[18,37,1,363439478,11,2,1,0,0,6,1,3],[37,17,0,2108135799,13,1,2,0,0,8,1,2],[30,37,1,731478782,11,2,1,0,0,60,2,3],[13,37,1,1422711323,13,1,0,0,0,6,1,2],[41,57,0,764534229,11,0,1,0,0,45,1,2],[41,35,0,1744710137,13,1,0,0,0,56,1,2],[41,52,0,51491618,11,1,2,0,0,66,1,3],[20,41,1,640350656,11,0,1,0,0,69,1,2],[5,41,1,1204790946,11,0,1,0,0,24,1,2],[24,41,1,1976626034,13,1,0,0,0,10,0,1],[41,6,0,417051642,11,0,1,0,0,33,1,2],[41,4,0,2103579005,13,0,1,0,0,34,1,2],[15,1,0,360395914,13,0,1,0,0,6,0,1],[15,1,0,1598378879,13,3,2,0,0,68,3,3],[7,38,0,1695565064,11,1,2,0,0,14,2,3],[7,53,0,2128241907,11,0,1,0,0,8,0,1],[41,7,1,409424134,13,1,2,0,0,61,3,4],[9,7,1,1485007357,11,1,0,0,0,16,0,1],[31,5,0,220251799,11,1,0,0,0,41,1,1],[52,31,1,1478638577,13,2,1,0,0,60,2,3],[31,53,0,1415813594,11,0,1,0,0,66,0,1],[31,0,0,1974101527,13,0,1,0,0,15,0,1],[19,31,1,79360296,11,1,0,0,0,5,0,1],[4,36,1,1505865757,11,1,0,0,0,8,1,2],[36,30,0,968027770,11,0,1,0,0,63,1,2],[36,62,0,1740381584,11,1,2,0,0,25,1,2],[31,36,1,1263421947,13,3,2,0,0,20,3,4],[2,57,1,213346074,13,1,0,0,0,28,0,1],[57,18,0,951185261,13,1,2,0,0,54,1,3],[40,57,1,1701571622,11,1,0,0,0,40,2,3],[57,31,0,836165732,13,1,2,0,0,63,2,2],[37,57,1,1881946965,11,1,0,0,0,23,0,1],[5,19,1,1014675691,11,0,1,0,0,48,1,2],[19,20,0,69202673,13,1,0,0,0,43,1,2],[4,19,1,787196073,11,1,2,0,0,44,2,3],[9,19,1,1784161964,13,1,0,0,0,23,0,1],[42,24,0,856451526,11,0,1,0,0,8,0,1],[42,8,0,705986976,13,1,2,0,0,26,2,3],[30,42,1,353586727,11,1,0,0,0,26,1,3],[42,12,0,77359704,13,0,1,0,0,15,0,1],[39,42,1,1987922916,13,1,0,0,0,38,1,2],[17,42,1,636049739,13,1,0,0,0,13,0,2],[30,42,1,679604766,11,1,0,0,0,48,1,3],[19,30,0,1905376530,13,1,0,0,0,56,1,1],[3,19,1,960534653,11,1,0,0,0,24,0,1],[12,1,1,840855300,11,0,1,0,0,66,1,1],[52,1,1,242524523,11,1,0,0,0,46,0,1],[63,1,1,2141405989,11,1,0,0,0,43,1,2],[1,41,0,581164653,13,1,2,0,0,48,3,3],[5,42,0,755486894,11,1,0,0,0,46,1,1],[57,5,1,1439381584,13,2,1,0,0,25,1,2],[3,5,1,1811044584,11,1,0,0,0,11,0,1],[20,5,1,1165947621,11,1,0,0,0,5,0,2],[14,24,1,411906240,13,2,1,0,0,36,1,3],[43,24,1,1764457115,11,0,1,0,0,57,1,3],[43,24,1,512181101,11,1,0,0,0,31,0,2],[63,5,0,1646099918,13,0,1,0,0,26,0,1],[63,36,0,1346573018,11,1,0,0,0,34,1,1],[4,41,0,1947259160,11,1,2,0,0,5,1,2],[8,4,1,328192280,13,2,1,0,0,18,2,2],[36,4,1,1217032040,13,2,1,0,0,46,1,3],[36,4,1,237701411,11,1,0,0,0,30,2,2],[4,1,0,1777375159,11,0,1,0,0,46,2,3],[37,4,1,177518936,11,0,1,0,0,50,1,1],[4,8,0,2008215299,11,0,1,0,0,40,1,2],[4,17,0,1979031158,11,0,1,0,0,30,1,2],[63,31,1,391175318,11,1,0,0,0,9,0,1],[31,9,0,931797002,13,0,1,0,0,9,0,1],[31,9,0,523675045,13,0,1,0,0,65,1,2],[31,57,0,1566152060,11,0,1,0,0,14,0,2],[31,15,0,116816186,13,1,2,0,0,28,2,2],[40,24,0,766200091,13,1,0,0,0,19,1,1],[40,5,0,1204282024,13,1,2,0,0,25,2,4],[18,40,1,469101884,11,2,1,0,0,4,2,3],[40,18,0,1134336820,13,1,2,0,0,6,1,2]],
  set:[[4,43,0,2143417946,11,0,0,0,0,57,0,1],[17,7,1,1372935151,11,1,1,0,0,55,1,1],[36,43,0,22821868,13,1,0,0,0,53,1,2],[11,18,0,2006092955,11,1,2,0,0,49,1,2],[20,37,1,280881362,11,0,1,0,0,46,1,1],[42,24,0,1073359649,13,1,0,0,0,44,1,1],[8,2,1,947106074,11,0,0,0,0,41,0,2],[1,14,0,431826137,11,1,0,0,0,38,1,1],[20,15,0,1545649600,11,0,0,0,0,35,0,2],[53,24,0,611450272,13,1,0,0,0,33,1,1],[52,40,1,1778618909,11,0,1,0,0,30,1,2],[57,41,1,144601345,13,1,0,0,0,26,1,3],[6,23,0,1198756068,13,0,0,0,0,24,0,1],[15,17,0,983650213,13,0,0,0,0,21,0,0],[19,1,0,1086971015,11,0,1,0,0,19,2,3],[66,5,0,1941824654,11,0,0,0,0,15,0,1],[62,7,0,1931227498,13,0,1,0,0,13,2,2],[24,5,1,171163053,11,0,1,0,0,10,1,3],[39,40,0,413108607,11,0,1,0,0,6,0,1],[3,24,1,884648456,13,3,2,0,0,4,2,3]]};
 /* ============ The Moment (28 December 2026; Ian: "1 2 and 4 sounds good") ============
@@ -24035,12 +24064,45 @@ function momWant(m){ const d=m.mine-m.theirs; return d>0?"They are coming. Leave
 function momOpen(id){ MOM={scr:"menu"}; if(id)MOM.pick=id; render(); try{ window.scrollTo(0,0) }catch(e){} }
 function momQuit(){ momDrop(); MOM=null; try{ if(/^#moment/.test(location.hash))history.replaceState(null,"",location.pathname+location.search) }catch(e){} toTitle(); S._slots=null; render() }
 function momDrop(){ if(typeof live!=="undefined"&&live){ if(live.timer)clearTimeout(live.timer); live.done=true; live=null } liveAway=false; PLAN_ARM=null; try{ if(typeof hlSkip==="function"&&typeof HL!=="undefined"&&HL.cur)hlSkip() }catch(e){} try{ if(typeof voxHush==="function")voxHush() }catch(e){} }
-function momWarm(m){ MOM.id=m.id; MOM.m=m; MOM.calls=[]; MOM.res=null; MOM.scr="load"; render(); const M=MOM;
+function momWarm(m){ MOM.id=m.id; MOM.m=m; MOM.calls=[]; MOM.res=null; MOM.cmp=null; MOM.tried=0; MOM.scr="load"; render(); const M=MOM;
   /* two pictures first, so that the screen says what it is doing while the world is made */
   const go=()=>{ if(MOM===M&&M.m===m)momPlay(m) }; if(typeof requestAnimationFrame==="function")requestAnimationFrame(()=>setTimeout(go,30)); else setTimeout(go,30) }
 function momWorld(team){ const keep=S&&{sound:S.sound,music:S.music,highlights:S.highlights,watchSpeed:S.watchSpeed,liveWP:S.liveWP,caller:S.caller};
   newDynasty(team,MOMENTS.w,"You"); if(keep)Object.keys(keep).forEach(k=>{ if(keep[k]!==undefined)S[k]=keep[k] }); S.guide=false }
 function momPlay(m){ momDrop(); momWorld(m.me); plan="balanced"; MOM.scr="live"; MOM.calls=[]; startLive(m.g,SEA.step,0) }
+
+/* a try counts from its first call, so that walking out of one that is going wrong is a try too (30 December 2026) */
+function momTried(){ if(MOM.tried)return; MOM.tried=1; const id=MOM.id||(MOM.m&&MOM.m.id); if(!id)return; const v=momRead(), k=momKey(id); if(!v.won[k]){ v.tries[k]=(v.tries[k]||0)+1; momWrite(v) } }
+
+/* ---- against everybody else (30 December 2026; Ian: "Yes let's do those") ----
+   After today's: "You did better than 72% of coaches today." The service is tools/moment-worker, apart from the play counter: it keeps how many coaches won each day's on which try, and answers with that. What is said is worked out here.
+   What goes: a random number made for this one Moment and never used again (it can't be tied to another day, or to the play counter), the game, the day, and the try it was won on, 0 if it has not been won. "Don't count me" sends none of it, and
+   only reads the totals. Better means won in fewer tries; the score doesn't count. The published site alone asks (tallyOn), and an answer that is late, wrong or never comes leaves the screen as it is without it. */
+/* off since 31 December 2026: Ian wants a new format first, and the service was never made. Nothing is asked, sent or shown while it is */
+const MOMC={on:false,url:"https://coach-moment.limitless-game.workers.dev/r",few:20,wait:5000,got:{}};
+function momCmpDay(id){ return MOMC.on&&!!id&&id.k==="d"&&id.n>=momToday()-1&&id.n<=momToday()+1 }
+/* the try it was won on (ten is ten or more), 0 tried and not won, null not tried */
+function momBin(id){ const v=momRead(), k=momKey(id); return v.won[k]?Math.min(10,Math.max(1,v.won[k][0]|0)):v.tries[k]?0:null }
+/* c: how many won it on each try, c[0] have not. me: which of them is this browser, -1 none. b: how this browser did. Returns the words, and the share it beat when there is one to tell */
+function momCmpSay(c,me,b,today){ const o=c.slice(); if(me>=0&&o[me]>0)o[me]--; const n=o.reduce((a,x)=>a+x,0), when=today?" today":" so far"; if(n<MOMC.few)return {t:today?"Too few coaches have finished today's to compare yet. Look again later.":"",pct:0};
+  const won=n-o[0], share=100*won/n, W=won===n?"Every other coach":share<1?"Fewer than 1% of coaches":Math.floor(share)+"% of coaches";
+  if(!b)return {t:won?`${W} ${won===n?"has":"have"} won it${when}.`:`Nobody has won it${today?" yet today":" so far"}.`,pct:0};
+  const less=o[0]+o.slice(b+1).reduce((a,x)=>a+x,0), pct=Math.floor(100*less/n);
+  if(less===n)return {t:`You did better than every other coach${when}.`,pct:100};
+  if(pct<1)return {t:b===1?`Nobody has done better${when}: nearly everybody won it on the first try.`:`${W} ${won===n?"has":"have"} won it${when}, and so have you.`,pct:0};
+  return {t:`You did better than ${pct}% of coaches${when}.${b===1?" The rest won it on the first try too.":""}`,pct:pct} }
+async function momCmpAsk(id){ try{ if(!tallyOn()||!momCmpDay(id))return null; const b=momBin(id), k=momKey(id), h=MOMC.got[k]; if(b==null)return null; if(h&&h.b===b&&Date.now()-h.at<60000)return h.p;
+    const p=(async()=>{ let v=momRead(), q=(v.cmp||{})[k]; const say=!localStorage.getItem(TALLY.off)&&!(q&&q.b===b);
+      if(say&&!q){ v.cmp=Object.keys(v.cmp||{}).filter(x=>+x.slice(1)>=momToday()-2).reduce((a,x)=>(a[x]=v.cmp[x],a),{}); v.cmp[k]=q={id:Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,"0")).join(""),me:-1}; momWrite(v) }
+      const kept=say&&((momRead().cmp||{})[k]||{}).id===q.id;   /* a browser that keeps nothing would be somebody new every time: it reads, and is not counted */
+      const A=new AbortController(), T=setTimeout(()=>A.abort(),MOMC.wait); let j; try{ const r=await fetch(MOMC.url+(kept?"":"?g="+LEAGUE.id+"&n="+id.n),Object.assign({credentials:"omit",referrerPolicy:"no-referrer",signal:A.signal},kept?{method:"POST",body:[q.id,LEAGUE.id,id.n,b].join(" ")}:{})); if(!r.ok)return null; j=await r.json() }finally{ clearTimeout(T) }
+      if(!j||!Array.isArray(j.c)||j.c.length!==11||!j.c.every(x=>Number.isInteger(x)&&x>=0))return null;
+      if(kept){ v=momRead(); if(v.cmp&&v.cmp[k]){ const me=Number.isInteger(j.me)&&j.me>=-1&&j.me<=10?j.me:-1; v.cmp[k].me=me; if(me===b)v.cmp[k].b=b; momWrite(v); q=v.cmp[k] } }
+      return momCmpSay(j.c,q?q.me:-1,b,id.n===momToday()) })().catch(()=>null);
+    MOMC.got[k]={b:b,at:Date.now(),p:p}; const z=await p; if(!z&&MOMC.got[k]&&MOMC.got[k].p===p)delete MOMC.got[k]; return z }catch(e){ return null } }
+/* its line on a screen: the room is kept from the start, so nothing moves under a thumb when the words arrive */
+function momCmpHTML(id){ return tallyOn()&&momCmpDay(id)&&momBin(id)!=null?`<p class="mcmp" id="mcmp" data-k="${momKey(id)}" role="status">${MOM.cmp&&MOM.cmp.k===momKey(id)?esc(MOM.cmp.t):""}</p>`:"" }
+function momCmpFill(id){ if(!el("mcmp"))return; const M=MOM, k=momKey(id); momCmpAsk(id).then(z=>{ if(!z||MOM!==M||M.scr==="live"||M.scr==="load")return; M.cmp={k:k,t:z.t,pct:z.pct}; const o=el("mcmp"); if(o&&o.dataset.k===k&&o.textContent!==z.t)o.textContent=z.t }).catch(()=>{}) }
 
 /* ---- the end of it (core 99 finishLive hands over here in place of the season) ---- */
 function momMarks(P){ const near=(L,h)=>L.find(x=>x&&x.h===h&&!x._m&&(x._m=1)), R=(P.reads||[]).map(x=>Object.assign({},x)), I=(P.impact||[]).map(x=>Object.assign({},x));
@@ -24048,16 +24110,19 @@ function momMarks(P){ const near=(L,h)=>L.find(x=>x&&x.h===h&&!x._m&&(x._m=1)), 
     const i=near(I,c.h); if(i){ const k=callClarity(i); return k>3?1:k<-3?-1:0 }
     if(r&&r.rk&&r.pick!=null){ const v=Object.values(r.rk), me=r.rk[r.pk!==undefined?r.pk:r.pick]; if(me!=null){ const mx=Math.max(...v); return mx-Math.min(...v)<=3?0:mx-me<=3?1:mx-me>7?-1:0 } }
     return 0 }) }
+/* how far past the end it went, in the sport's own words, from what was played: football's overtime was on no record the card read, so 39-41 looked like a wrong score (Instinct, 30 December 2026) */
+function momOver(D){ const L=(D||[]).filter(Boolean), last=L[L.length-1]||{}, n=LEAGUE.id==="mlb"?0:LEAGUE.id==="epl"?+L.some(d=>d.ot):LEAGUE.id==="cfb"?Math.ceil(L.filter(d=>d.ot).length/2):LEAGUE.id==="nfl"?+L.some(d=>d.ot):typeof SEGS!=="undefined"?L.filter(d=>d.seg>=SEGS&&!d.so).length:0;
+  if(LEAGUE.id==="mlb")return last.seg>=SEGS?`${last.seg+1} innings`:""; return !n?"":LEAGUE.id==="epl"?"extra time":n>1&&LEAGUE.id!=="nhl"?`${n<10?["","","two","three","four","five","six","seven","eight","nine"][n]:n} overtimes`:"overtime" }
 function momEnd(P){ const m=MOM.m, k=momKey(m.id), v=momRead(), won=P.mine>P.theirs||(P.mine===P.theirs&&P.pens==="mine");
-  const marks=momMarks(P); if(!v.won[k])v.tries[k]=(v.tries[k]||0)+1; const tries=v.won[k]?v.won[k][0]:v.tries[k], first=won&&!v.won[k];
+  const marks=momMarks(P); if(!v.won[k]&&!MOM.tried)v.tries[k]=(v.tries[k]||0)+1; const tries=v.won[k]?v.won[k][0]:v.tries[k], first=won&&!v.won[k];
   if(first){ v.won[k]=[tries,P.mine,P.theirs,marks]; delete v.tries[k] } momWrite(v);
-  MOM.res={won:won,mine:P.mine,theirs:P.theirs,ot:P.ot,so:P.so||(P.pens?1:0),pens:P.pens,marks:marks,tries:tries,first:first,streak:momStreak(v)}; MOM.scr="result"; live=null; liveAway=false; render(); try{ window.scrollTo(0,0) }catch(e){} }
+  MOM.res={won:won,mine:P.mine,theirs:P.theirs,ot:P.ot,over:momOver(P.drives),so:P.so||(P.pens?1:0),pens:P.pens,marks:marks,tries:tries,first:first,streak:momStreak(v)}; MOM.scr="result"; live=null; liveAway=false; render(); try{ window.scrollTo(0,0) }catch(e){} }
 const MOM_SQ={"1":"\u{1F7E9}","0":"\u2B1C","-1":"\u{1F7E5}"};
 function momNth(n){ return n===1?"first try":n===2?"second try":n===3?"third try":"try "+n }
 function momLink(id){ let b="https://ianbott1.github.io/coach/"+momPage(); try{ if(/^https?:/.test(location.protocol))b=location.origin+location.pathname }catch(e){} return b+"?from=friend#moment-"+(id.k==="s"?"s"+(id.n+1):id.n) }
 function momPage(){ return {cfb:"football-coach.html",nfl:"football-coach-pro.html",ncaab:"basketball-coach.html",nba:"basketball-coach-pro.html",nhl:"hockey-coach-pro.html",epl:"soccer-coach.html",mlb:"baseball-coach-pro.html"}[LEAGUE.id]||"" }
 function momShareText(){ const m=MOM.m, r=MOM.res; return [`The Moment: ${LEAGUE.text.gameName||LEAGUE.text.eyebrow||SPORT.word}, ${m.id.k==="d"?momDate(m.id.n):"No. "+(m.id.n+1)}`,
-  `${m.me}. ${momSit(m)}.`, `${r.won?"Won":"Lost"} ${r.mine}-${r.theirs}${r.won?", "+momNth(r.tries):""} ${r.marks.map(x=>MOM_SQ[x]).join("")}`.trim(), momLink(m.id)].join("\n") }
+  `${m.me}. ${momSit(m)}.`, `${r.won?"Won":"Lost"} ${r.mine}-${r.theirs}${r.over&&!r.pens&&!r.so?(/innings/.test(r.over)?" in ":" after ")+r.over:""}${r.won?", "+momNth(r.tries):""} ${r.marks.map(x=>MOM_SQ[x]).join("")}`.trim(), ...(r.won&&MOM.cmp&&MOM.cmp.k===momKey(m.id)&&MOM.cmp.pct?[MOM.cmp.pct===100?"Better than every other coach so far":`Better than ${MOM.cmp.pct}% of coaches so far`]:[]), momLink(m.id)].join("\n") }
 async function momShare(){ const t=momShareText(); try{ if(navigator.share&&(navigator.maxTouchPoints||0)>0){ await navigator.share({text:t}); return "Shared" } }catch(e){ if(e&&e.name==="AbortError")return "Not shared" }
   try{ await navigator.clipboard.writeText(t); return "Copied: paste it anywhere" }catch(e){ return "The clipboard is blocked here" } }
 
@@ -24067,7 +24132,7 @@ function momTitleHTML(){ if(!momHas())return ""; const m=momRow({k:"d",n:momToda
 function momBoard(m,mine,theirs){ return `<div class="mboard"><span style="color:${teamInk(m.me)}">${esc(m.me)}<b>${mine}</b></span><span style="color:${teamInk(m.opp)}">${esc(m.opp)}<b>${theirs}</b></span></div>` }
 function momCard(m,v,head){ const w=v.won[momKey(m.id)], t=v.tries[momKey(m.id)]||0;
   return `<div class="mcard"><div class="mk">${head}</div>${momBoard(m,m.mine,m.theirs)}<div class="msit">${esc(momSit(m))}</div><p>You coach ${esc(m.me)}${m.side?", on the road":", at home"}. ${momWant(m)}</p>
-    <div class="mk">${momHard(m)}${w?` &middot; won ${w[1]}-${w[2]}, ${momNth(w[0])}`:t?` &middot; ${t} ${t===1?"try":"tries"} so far`:""}</div>
+    <div class="mk">${momHard(m)}${w?` &middot; won ${w[1]}-${w[2]}, ${momNth(w[0])}`:t?` &middot; ${t} ${t===1?"try":"tries"} so far`:""}</div>${momCmpHTML(m.id)}
     <button class="advance" data-momgo="${m.id.k}${m.id.n}">${w?"Play it again":t?"Try again":"Take over"}</button></div>` }
 function momId(s){ return s==null?null:{k:s[0],n:+s.slice(1)} }
 function momView(){
@@ -24077,20 +24142,20 @@ function momView(){
     document.querySelectorAll("[data-mompick]").forEach(q=>q.onclick=()=>{ MOM.pick=momId(q.dataset.mompick); MOM.scr="menu"; render(); try{ window.scrollTo(0,0) }catch(e){} }) };
   const m=MOM.m;
   if(MOM.scr==="load"){ shell("The Moment",`${momBoard(m,m.mine,m.theirs)}<div class="msit">${esc(momSit(m))}</div><p class="mwait" role="status">Getting to the ground&hellip;</p>`); return true }
-  if(MOM.scr==="result"){ const r=MOM.res, next=m.id.k==="s"&&m.id.n+1<MOMENTS.set.length?m.id.n+1:null, W={"1":["Good call","g"],"0":["Level",""],"-1":["Costly","b"]};
+  if(MOM.scr==="result"){ const r=MOM.res, next=m.id.k==="s"&&m.id.n+1<MOMENTS.set.length?m.id.n+1:null, cmp=r.first||!r.won&&!momRead().won[momKey(m.id)], W={"1":["Good call","g"],"0":["Level",""],"-1":["Costly","b"]};
     shell(m.id.k==="d"?"The Moment &middot; "+momDate(m.id.n):"The Moment &middot; No. "+(m.id.n+1),`<h2 class="mres ${r.won?"w":"l"}">${r.won?"You won it.":r.mine===r.theirs&&!r.pens?"It finished level.":"It got away."}</h2>${momBoard(m,r.mine,r.theirs)}
-      <div class="msit">${esc(momSit(m))}, when you took over${r.pens?`. ${r.pens==="mine"?"Won":"Lost"} on penalties`:r.so?". It went to a shootout":r.ot?". It went to overtime":""}</div>
-      ${r.won?`<p>${r.first?`Won on the ${momNth(r.tries).replace(/^try (\d+)$/,"$1th try")}. `:""}Left alone, your assistant loses it ${m.alone[0]}-${m.alone[1]}.${r.first&&r.streak>1?` That is ${r.streak} days running.`:""}</p>`:`<p>The bounces are the same every time, for everybody. The calls are yours: other calls, another ending. There is a way to win it.</p>`}
+      <div class="msit">${esc(momSit(m))}, when you took over${r.pens?`. ${r.pens==="mine"?"Won":"Lost"} on penalties`:r.so?". It went to a shootout":r.over?`. It went to ${r.over}`:r.ot?". It went to overtime":""}</div>
+      ${r.won?`<p>${r.first?`Won on the ${momNth(r.tries).replace(/^try (\d+)$/,"$1th try")}. `:""}Left alone, your assistant loses it ${m.alone[0]}-${m.alone[1]}.${r.first&&r.streak>1?` That is ${r.streak} days running.`:""}</p>`:`<p>The bounces are the same every time, for everybody. The calls are yours: other calls, another ending. There is a way to win it.</p>`}${cmp?momCmpHTML(m.id):""}
       ${MOM.calls.length?`<div class="mcalls">${MOM.calls.map((c,i)=>`<div><span class="mcm ${W[r.marks[i]][1]}">${W[r.marks[i]][0]}</span><span>${esc(c.h)}<small>${esc(c.l)}</small></span></div>`).join("")}</div>`:""}
       ${(A=>r.won?A[1]+A[0]:A[0]+A[1])([`<button class="${r.won?"introskip wide":"advance"}" data-momgo="${momKey(m.id)}">${r.won?"Play it again":"Try again"}</button>`,`<button class="${r.won?"advance":"introskip wide"}" id="mshare">Share it</button>`])}
       ${next!=null?`<button class="introskip wide" data-mompick="s${next}">Next: ${esc(momSit(momRow({k:"s",n:next})))}</button>`:""}<div class="mk" id="msaid" role="status"></div>`);
-    const sh=el("mshare"); if(sh)sh.onclick=async()=>{ const s=await momShare(), o=el("msaid"); if(o)o.textContent=s }; return true }
+    if(cmp)momCmpFill(m.id); const sh=el("mshare"); if(sh)sh.onclick=async()=>{ const s=await momShare(), o=el("msaid"); if(o)o.textContent=s }; return true }
   const today=momToday(), n=MOMENTS.set.filter((x,i)=>v.won["s"+i]).length, s=momStreak(v), P=MOM.pick&&momRow(MOM.pick)&&!(MOM.pick.k==="d"&&MOM.pick.n===today)?momRow(MOM.pick):null;
   shell(esc(String(LEAGUE.text.gameName||SPORT.word).replace(/ Coach$/,"")),`<h2 class="introh">The Moment</h2><p>The end of a tight game, with every call that is left yours to make. Nothing here touches a career.</p>
     ${P?momCard(P,v,P.id.k==="d"?momDate(P.id.n):"No. "+(P.id.n+1)):momCard(momRow({k:"d",n:today}),v,`Today, ${momDate(today)}${s>1?` &middot; ${s} days running`:""}`)}
     ${P?`<button class="introskip wide" data-mompick="d${today}">Today's</button>`:""}
     <div class="grouphead" style="padding-left:0">The twenty${n?` &middot; ${n} won`:""}</div><p>From a fair chance to next to nothing. Any order.</p>
-    <div class="mlist">${MOMENTS.set.map((x,i)=>{ const q=momRow({k:"s",n:i}), w=v.won["s"+i]; return `<button class="mrow${w?" won":""}" data-mompick="s${i}"${P&&P.id.k==="s"&&P.id.n===i?' aria-current="true"':""}><span class="mn">${w?"&#10003;":i+1}</span><span>${esc(momSit(q))}<small>${esc(q.me)} ${q.side?"at":"v"} ${esc(q.opp)} &middot; ${w?`won ${w[1]}-${w[2]}, ${momNth(w[0])}`:momHard(q)}</small></span></button>` }).join("")}</div>`);
+    <div class="mlist">${MOMENTS.set.map((x,i)=>{ const q=momRow({k:"s",n:i}), w=v.won["s"+i]; return `<button class="mrow${w?" won":""}" data-mompick="s${i}"${P&&P.id.k==="s"&&P.id.n===i?' aria-current="true"':""}><span class="mn">${w?"&#10003;":i+1}</span><span>${esc(momSit(q))}<small>${esc(q.me)} ${q.side?"at":"v"} ${esc(q.opp)} &middot; ${w?`won ${w[1]}-${w[2]}, ${momNth(w[0])}`:momHard(q)}</small></span></button>` }).join("")}</div>`); momCmpFill(P?P.id:{k:"d",n:today});
   return true }
 /* a link opens the moment it names: #moment, #moment-28 (a day), #moment-s7 (one of the twenty) */
 function momHash(){ try{ const q=/^#moment(?:-(s?)(\d+))?$/.exec(location.hash||""); if(!q||!momHas())return false; let id=null;
@@ -24263,8 +24328,8 @@ function offseasonBanner(){
   if(myPoach)news=`<div class="bnews flag"><b>${esc(myPoach.name)} left for
     ${esc(myPoach.to)}.</b> ${myHire?esc(myHire.name)+" takes over.":""}</div>`;
   else if(last.coaching.fired&&myHire)news=`<div class="bnews flag"><b>Coaching change.</b>
-    ${myHire.name===(S.career&&S.career.name)?"You take over as head coach.":esc(myHire.name)+" is your new head coach."}</div>`;
-  else if(myHire)news=myHire.name===(S.career&&S.career.name)?`<div class="bnews"><b>You</b> take over as head coach.</div>`:`<div class="bnews"><b>${esc(myHire.name)}</b> hired as head coach.</div>`;
+    ${myHire.name===(S.career&&S.career.name)?"You take over as manager.":esc(myHire.name)+" is your new manager."}</div>`;
+  else if(myHire)news=myHire.name===(S.career&&S.career.name)?`<div class="bnews"><b>You</b> take over as manager.</div>`:`<div class="bnews"><b>${esc(myHire.name)}</b> hired as manager.</div>`;
   const X=last.league||{};
   const list=(a,f)=>a.map(f).join(", ");
   let rec="";
@@ -24309,7 +24374,7 @@ function offseasonBanner(){
     cm.map(m=>esc(m.name)+" ("+((typeof SPORT!=="undefined"&&SPORT.staff&&SPORT.staff[m.side])?SPORT.staff[m.side].short:m.side.toUpperCase())+") takes the head job at "+esc(m.to)).join("; ")}.</div>`:"";
   const cmo=(last.coaching.coordMoves||[]).filter(m=>m.from!==my).slice(0,2).map(m=>
     `<div class="bnews small">${esc(m.name)}, ${esc(m.from)} ${((typeof SPORT!=="undefined"&&SPORT.staff&&SPORT.staff[m.side])?SPORT.staff[m.side].short:m.side.toUpperCase())},
-      hired as head coach at ${esc(m.to)}.</div>`).join("");
+      hired as manager at ${esc(m.to)}.</div>`).join("");
   const bigMoves=(last.coaching.poached||[]).slice(0,3).map(p=>
     `<div class="bnews small">${esc(p.name)} leaves ${esc(p.from)} for ${esc(p.to)}.</div>`).join("");
   return `<div class="banner"><div class="bkick">${last.year} in the books</div>
@@ -25136,6 +25201,16 @@ function pbRescale(){ if(typeof M3!=="undefined"&&M3.rp)m3HoldEnd(true); if(type
 function liveShown(){ if(typeof live==="undefined"||!live)return []; let n=live.drives.length;
   if(!live.done){ if(live.pb&&live.pb.d){ const i=live.drives.indexOf(live.pb.d); if(i>=0)n=Math.min(n,i) } if(live.hold&&typeof live.hold.n==="number")n=Math.min(n,live.hold.n) }
   return live.drives.slice(0,n) }
+/* 31 December 2026 (Muse: the live screen contradicted its own score). The header moves when a goal goes in; the run of play and the stats waited for the end of its stretch, five minutes of play later. These are
+   the stretches shown, and of the one being shown the part up to its last goal the board has: never one the board has not. Its `part` is the stretch itself */
+function liveShownNow(){ const D=liveShown(), H=typeof live!=="undefined"&&live&&!live.ask&&!live.done?live.hold:null, d=H&&(live.drives[H.n]||live.cutD);   /* cutD: the page is drawn with the stretch left out (render0) */
+  if(!d||D.length!==H.n||!Array.isArray(d.ev)||d.so||d.sh==null)return D;
+  const w={home:H.h-(d.sh-(d.h||0)),away:H.a-(d.sa-(d.a||0))}; if(!(w.home>0||w.away>0))return D;
+  let k=-1; const n={home:0,away:0}; for(let i=0;i<d.ev.length;i++){ const e=d.ev[i]; if(e.k!=="goal")continue; if(n[e.side]>=w[e.side])break; n[e.side]++; k=i; if(n.home>=w.home&&n.away>=w.away)break }
+  if(k<0)return D; const at=d.ev[k], p=Object.assign({},d,{ev:d.ev.slice(0,k+1),part:d,upTo:at});
+  if(Array.isArray(d.sv))p.sv=d.sv.filter(s=>s.m<at.m||s.m===at.m&&typeof hkEvT==="function"&&hkEvT(s)<hkEvT(at,live.drives));
+  if(d.st){ const q=D.filter(x=>x.st).slice(-1)[0], z=sd=>{ const o=q?q.st[sd]:[0,0], g=p.ev.filter(e=>e.k==="goal"&&e.side===sd&&!e.og).length; return [o[0]+g,o[1]+g] }; p.st={home:z("home"),away:z("away")} }
+  return D.concat([p]) }
 function pbOn(){ return typeof hlMode==="function"&&hlMode()==="full"&&typeof HL_SPORT!=="undefined"&&typeof HL_SPORT.playback==="function"&&typeof hlCan==="function"&&hlCan() }
 function pbFrom(d){ const S0=live.pbSeen; return S0&&S0.seg===d.seg?S0.n:0 }
 function pbScoreAt(d,i,h,a){ const q=i>0&&d.pl&&d.pl[i-1]; return q&&q.h!=null?[q.h,q.a]:[h,a] }
@@ -25434,7 +25509,7 @@ function answerLive(v){
   const k=live.ckey||callKey(live.step);
   S.calls[k]=(S.calls[k]||[]).concat([v]); S.liveAt=k;
   live.replay.push(v); live.ri=live.replay.length;
-  if(MOM){ const o=(live.ask.dp.opts||[]).find(x=>x[0]===v); MOM.calls.push({h:String(live.ask.dp.h||""),l:o?String(o[1]):"",asst:v===impactDefault(live.ask.dp)?1:0}) }
+  if(MOM){ const o=(live.ask.dp.opts||[]).find(x=>x[0]===v); MOM.calls.push({h:String(live.ask.dp.h||""),l:o?String(o[1]):"",asst:v===impactDefault(live.ask.dp)?1:0}); momTried() }
   if(v==="rest"&&live.ask.dp&&live.ask.dp.k==="rest")live.restAt=(live.drives||[]).length;   // round 99: the clips put the backups on from here
   if(typeof m3PfAsk==="function")m3PfAsk(live.ask.dp,v);
   live.eng.reply(v);
@@ -27148,6 +27223,9 @@ function gpKeyFor(g,step,open,pool){ const ser=g.series!=null&&g.gameNo!=null, s
 function gpKey(g,step){ return gpKeyFor(g,step,s=>{ const k=gameSel; gameSel=s; try{ const r=gamePageGame(); return r&&r.g }finally{ gameSel=k } },postGames()) }
 function gpButton(g,step,lab){ if(step===undefined||step===null||g.hp===undefined)return "";
   return `<button class="rewatch gplink" data-gamepage="${gpKey(g,step)}">${esc(lab||"Game page")}</button>` }
+/* a playoff series, game by game, each to its own page with the box score (Muse, 30 December 2026: "simmed series keep no box score"; the lines were kept, and nothing in the bracket opened them) */
+function seriesGamesHTML(x){ const G=(x&&x.games||[]).filter(g=>g&&g.winner); if(!G.length)return "";
+  return `<div class="bscores">${G.map((g,i)=>{ const t=`G${i+1} ${tAb(g.winner)} ${Math.max(g.hp,g.ap)}-${Math.min(g.hp,g.ap)}`; return g._st==null?`<span>${esc(t)}</span>`:`<button class="bsgame" data-gamepage="${gpKey(g,g._st)}" aria-label="Game ${i+1}: ${esc(g.winner)} ${Math.max(g.hp,g.ap)}-${Math.min(g.hp,g.ap)}, box score">${esc(t)}</button>` }).join("")}</div>` }
 function gameSheetHTML(g,mine,step){ if(step===undefined||step===null||g.hp===undefined||typeof boxHTML!=="function")return "";
   return gpButton(g,step);
   let b=""; try{ b=g.drives&&g.drives.length?boxHTML(g,false,step):"" }catch(e){ b="" }
@@ -28032,7 +28110,7 @@ function teamCardHTML(my,rk,co){
       <div title="${/Power/.test(LEAGUE.text.rank)?"The power ranking: how strong each team is playing now, not only its record":""}">${GO("rank",`<b>${reveal==="half"?"&mdash;":standTag(my,rk)}</b><span>${LEAGUE.text.rank}</span>`)}</div>
     </div>${typeof roomLineHTML==="function"?roomLineHTML(my):""}${co?`<div class="coachbar">
       <div class="cleft"><div class="cname">${GO("coach",esc(co.n),"Your coaching record")}${co.you?' <span class="youtag">YOU</span>':""}</div>
-        <div class="cmeta">Head coach &middot; ${coachYear(co)<=1?"first season":"year "+coachYear(co)}
+        <div class="cmeta">${bossWord(1)} &middot; ${coachYear(co)<=1?"first season":"year "+coachYear(co)}
         &middot; coaching ${coachGrade(co.q)}</div></div>
       ${seatBadge()}</div>`:""}
     ${(()=>{const O=(SEA.oc&&SEA.oc[my])||(U.oc&&U.oc[my]);
@@ -29031,7 +29109,7 @@ function coachCard(c){
   const dd=LEAGUE.draws?(c.d||0):0, pct=(c.w+c.l+dd)?(c.w/(c.w+c.l+dd)).toFixed(3).replace(/^0/,""):"\u2013";
   let h=`<div class="idcard" style="border-left:4px solid ${c.you?"var(--vote)":teamInk(c.team)}">
     <div class="iname" style="color:${c.you?"var(--vote)":teamInk(c.team)}">${esc(c.n)}</div>
-    <div class="imeta">${c.you?"You &middot; ":""}head coach, ${esc(c.team)} &middot; year ${coachYear(c)}
+    <div class="imeta">${c.you?"You &middot; ":""}${bossWord()}, ${esc(c.team)} &middot; year ${coachYear(c)}
       &middot; ${esc(grade)}</div>
     <div class="stats">
       <div><b>${LEAGUE.draws?`${c.w}-${dd}-${c.l}`:(c.you&&bankedRec(c.w,c.l))||`${c.w}-${c.l}`}</b><span>Career</span></div>
@@ -29065,7 +29143,7 @@ function coachesView(){
   let h=`<div class="seedrow"><input id="cfind" class="seedbox findbox"
     placeholder="Search coaches or ${LEAGUE.text.orgs}..." value="${esc(coachQ)}"></div>`;
   if(!ql)h+=rivTable();
-  h+=`<div class="grouphead">${rows.length} head coaches &middot; ranked by what they've won</div>`;
+  h+=`<div class="grouphead">${rows.length} ${bossWord()}${bossWord()==="manager"?"s":"es"} &middot; ranked by what they've won</div>`;
   h+=rows.slice(0,60).map(c=>`<div class="frow cpick ${c.you?'mine':''}" data-coach="${esc(c.team)}">
     <span class="dot" style="background:${teamColor(c.team)}"></span>
     <div class="fmain"><div class="fname">${esc(c.n)}${c.you?' <span class="youtag">YOU</span>':''}</div>
@@ -29305,7 +29383,7 @@ function teamCard(t){
     </div>
     ${U&&U.coach&&U.coach[t]?`<div class="coachbar plain cpick" data-coach="${esc(t)}">
       <div class="cleft"><div class="cname">${esc(U.coach[t].n)}</div>
-      <div class="cmeta">Head coach &middot; ${coachYear(U.coach[t])<=1?"first season":"year "+coachYear(U.coach[t])}
+      <div class="cmeta">${bossWord(1)} &middot; ${coachYear(U.coach[t])<=1?"first season":"year "+coachYear(U.coach[t])}
       &middot; ${coachGrade(U.coach[t].q)}</div></div></div>
       ${U.oc&&U.oc[t]?`<div class="staffbar plain">
         <div class="stline"><span class="stlab">${SPORT.staff.oc.short}</span><span class="stn">${esc(U.oc[t].n)}</span>
@@ -29419,7 +29497,7 @@ function dynastyView(){
     const C=S.career;
     h+=`<div class="idcard careercard">
       <div class="iname">${esc(C.name)}</div>
-      <div class="imeta">You &middot; head coach &middot; ${esc(repGrade(C.rep))}</div>
+      <div class="imeta">You &middot; ${bossWord()} &middot; ${esc(repGrade(C.rep))}</div>
       <div class="stats">
         <div><b>${careerRec(careerNow(C))}</b><span>Career</span></div>
         <div><b>${C.titles}</b><span>Titles</span></div>
@@ -30000,7 +30078,7 @@ function render0(){
   if(live&&S.myTeam&&!live.done&&!liveAway){
     // a highlight still playing: the page as it stood before its stretch (round 66)
     const AQ=live.ask&&live.askScore&&live.askScore.n===live.drives.length&&live.askScore.h>=live.eng.h&&live.askScore.a>=live.eng.a?live.askScore:null, Hd=live.hold&&!live.ask?live.hold:AQ /* a call inside a stretch: the score it is asked at */, sv=Hd?[live.drives,live.eng.h,live.eng.a]:null;
-    if(Hd){ live.drives=sv[0].slice(0,Hd.n); live.eng.h=Hd.h; live.eng.a=Hd.a }
+    if(Hd){ live.cutD=sv[0][Hd.n]||null; live.drives=sv[0].slice(0,Hd.n); live.eng.h=Hd.h; live.eng.a=Hd.a }
     try{
     el("app").innerHTML=live.ask?liveCallView().replace('<div class="callbox">',(typeof liveWPHTML==="function"?liveWPHTML(true):"")+guideForCall(live.ask.dp)+(typeof filmMemoryHTML==="function"?filmMemoryHTML(live.ask.dp):"")+'<div class="callbox">'):autoNoteIn(liveView()).replace('<div class="actionbar">',livePlanBarHTML()+'<div class="actionbar">');
       el("app").innerHTML+=liveStatsHTML();
@@ -30029,7 +30107,7 @@ function render0(){
           const go=()=>{ PLAN_ARM=null; fn() };
           b.onpointerdown=e=>{ if(e.button>0)return; PA[id]=Date.now(); go() };
           b.onclick=()=>{ if(Date.now()-(PA[id]||0)>600)go() } }) }
-    }finally{ if(sv){ live.drives=sv[0]; live.eng.h=sv[1]; live.eng.a=sv[2] } }
+    }finally{ if(sv){ live.drives=sv[0]; live.cutD=null; live.eng.h=sv[1]; live.eng.a=sv[2] } }
     { const d=document.querySelector("details.livestats"); if(d)d.ontoggle=()=>{ liveStatsOpen=d.open } }
     bindGuide();
     if(typeof hlMount==="function")hlMount();
