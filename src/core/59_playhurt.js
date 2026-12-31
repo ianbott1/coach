@@ -1,0 +1,69 @@
+/* ============ engine 60.993 (31 December 2026): play him hurt? ============
+   Ian said yes to "in a big game your star is hurt, and you decide whether to send him back out at less than his best, with a risk of losing him for weeks", with a gap before anybody comes back. Now and then, in a
+   big game that is still in reach, the best man of one side goes down: yours as often as theirs, so watching costs nothing that simming does not. He misses the next stretch at least, and then it is your call (the
+   computer settles its own man's by the rule your assistant uses). The sport's own law on coming back holds: in basketball, hockey and football he can; in soccer and baseball a man who goes off stays off, so there
+   the choice is at once, leave him on or take him off. Played hurt he is worth part of himself and it can go again, and then he is gone for weeks (Season.advance puts him on the list). Kept out of it, he is fit for the next one.
+   Its dice are the game's own seed's: the same answers play the same game. Never in a simmed game, The Moment, or with two people on one device (ctx.star is set by startLive alone). */
+const PH_V=60.993;
+/* p: how often in a big game. at: the stretches he can go down after. gap: stretches missed before he can be back. late: the stretch "save him for the finish" means. reach: how far apart it can be. top: he comes back or stays */
+const PH={ basketball:{p:0.45,at:[2,4,5],gap:1,late:6,reach:12},
+  soccer:{p:0.45,at:[5,7,8,10,11],stay:1,reach:2}, baseball:{p:0.45,at:[4,5,6],stay:1,reach:4},
+  hockey:{p:0.45,at:[2,3,6],gap:1,reach:2}, football:{p:0.45,at:[1,2,3],gap:1,reach:17} };
+/* how bad it is, 0 to 2: how often, the part of his worth over the next man that he loses, how likely it goes again over what is left */
+const PH_S={mix:[0.35,0.75],lose:[0.2,0.45,0.75],again:[0.08,0.2,0.4]};
+const PH_WK=[2,2,3,3,4,4,5,6];
+function phLive(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=PH_V }
+function phDice(seed,tag){ return mulberry32(strHash("hurt|"+(seed||0)+"|"+tag)>>>0) }
+/* what tonight holds, or null. n: how many stretches he could still play after coming back is worked out by the sport */
+function phDeal(ctx,humans){ const T=PH[SPORT.id], M=ctx&&ctx.star; if(!phLive()||!T||!M||ctx.mom||!humans||!!humans.home===!!humans.away)return null;
+  const r=phDice(ctx.seed,"a"), x=r(), sd=r()<0.5?"home":"away", at=T.at[Math.floor(r()*T.at.length)%T.at.length], s=r(), b=r(), w=r(), u=[]; for(let i=0;i<24;i++)u.push(r()); if(!M[sd]||!(ctx.starP?x<ctx.starP:x<T.p))return null;
+  const B=(typeof IJ_B!=="undefined"&&IJ_B[SPORT.id])||["knee"]; return {side:sd,at,i:M[sd].i,n:M[sd].n,bk:M[sd].bk,sev:s<PH_S.mix[0]?0:s<PH_S.mix[1]?1:2,b:B[Math.floor(b*B.length)%B.length],w:PH_WK[Math.floor(w*8)%8],u,k:0,st:"",h:Math.floor(w*1e6),stay:T.stay||0,see:[]} }
+const phMine=(X,humans)=>!!humans[X.side];
+/* is he out of it now? */
+const phOut=X=>!!X&&(X.st==="down"||X.st==="off"||X.st==="wait"||X.st==="broke");
+const phLose=X=>X&&X.st==="on"?PH_S.lose[X.sev]:0;
+/* one more stretch on it (n: how many there would be in all): does it go again? */
+function phAgain(X,n){ if(!X||X.st!=="on")return false; const p=1-Math.pow(1-PH_S.again[X.sev],1/Math.max(1,n||4)); return X.u[X.k++%24]<p }
+function phEv(X,w,x){ return Object.assign({side:X.side,k:"ph",w,n:X.n,b:X.b,bk:X.bk||null,u:X.h%100},x||{}) }
+/* down he goes; dn: how many stretches there have been, for the picture */
+function phDown(X,dn){ X.st=X.stay?"ask":"down"; X.see.push({n:dn,st:X.stay?"quest":"doubt"}); return phEv(X,"down",X.stay?{stay:1}:null) }
+function phBreak(X,dn){ X.st="broke"; X.see.push({n:dn,st:"out"}); return phEv(X,"broke") }
+/* the rule: your assistant's, and the computer's for its own man. Close to right, he plays; short of it he plays only if the game needs him; the doctor's no is a no */
+function phRule(X,L,big){ return X.sev===0?"on":X.sev===1&&Math.abs(L)<=(big||8)?"on":"off" }
+function phCard(X,o){ const nm=X.n, sn=String(nm).split(" ").slice(-1)[0], bp=((typeof IJ_W!=="undefined"&&IJ_W[X.b])||"Knee").toLowerCase(), bk=X.bk?String(X.bk):"the next man";
+  const say=X.stay?["The physio says he can run it off.","He can carry on, but he is not moving like himself.","The physio wants him off. He says he is staying on."][X.sev]:["The doctor has had a good look and is happy enough. He wants to play.","He can go, but he is not moving like himself. The doctor says it could go again.","The doctor does not like it. He says he is going back out there."][X.sev];
+  const law=X.stay?(SPORT.id==="baseball"?" Once he comes out he can't come back in.":" Take him off and he can't come back on."):"";
+  return {k:"hurt",sev:X.sev,n:nm,bk,part:X.b,stay:X.stay?1:0,h:`${nm} is hurt`,q:`${o.at} ${say}${law}`,b:`${o.at} ${say}${law}`,late:!!o.late,
+    opts:(X.stay?[["on",`Leave ${sn} on`],["off",`Take ${sn} off`]]:[["on",`Send ${sn} back out`]].concat(o.late?[["late",`Save ${sn} for the finish`]]:[]).concat([["off",`${sn} is done for the ${SPORT.id==="hockey"||SPORT.id==="basketball"?"night":"day"}`]])).concat([typeof ASSIST!=="undefined"?ASSIST:["normal","Leave it to your assistant"]])} }
+/* the answer: what he does now, and the line for the card. A name that is not one of the three is the assistant's */
+function phTake(X,dp,v,L,big){ const own=v==="on"||v==="off"||v==="late"&&dp&&dp.late, w=own?v:phRule(X,L,big); X.st=w==="on"?"on":w==="late"?"wait":"off"; X.pick=w; const sn=String(X.n).split(" ").slice(-1)[0];
+  if(!own)return {to:w,did:w==="on"?(X.stay?`left ${sn} on`:`sent ${sn} back out`):(X.stay?`took ${sn} off`:`kept ${sn} out of it`)};
+  return {to:w,log:{h:dp.h,k:"hurt",pick:w,lab:(dp.opts.find(o=>o[0]===v)||["",""])[1],unclear:true,n:X.n,sev:X.sev,ref:X.ref=Math.floor(X.u[23]*1e6)}} }
+/* the end of it, for the season: out how long, in the league's own steps */
+function phAfter(E){ const X=E&&E.ph; if(!X||X.st!=="broke")return null; return {side:X.side,i:X.i,n:X.n,w:Math.max(1,Math.round(X.w/(typeof talentScale==="function"?talentScale():1)))} }
+function phSeason(sea){ const L=sea.phHurt; if(!L)return; sea.phHurt=null; const T=sea.talent; if(!T||!T.roster)return; L.forEach(z=>{ const R=T.roster[z.t], p=R&&R[z.i], I=T.inj[z.t]; if(!p||p.n!==z.n||!I)return; const had=I.find(e=>e.idx===z.i); if(had){ had.w=Math.max(had.w,z.w); return }
+  I.push(Object.assign({m:Math.max(-injTune25().cap,injuryCost(R,z.i,I)),w:z.w,k:p.p,idx:z.i,who:p.n,rating:p.r},sea.step>=LEAGUE.weeks?{ps:sea.step-1}:null)); T.log[z.t].push({wk:sea.step,kind:"injury",what:p.p,who:p.n,mag:Math.round(injuryCost(R,z.i,I)),weeks:z.w}) }) }
+/* ---- the match itself: whose man, and is it a big one ---- */
+function phStar(t){ const R=SEA.roster&&SEA.roster[t]; if(!R)return null; const h=new Set((SEA.talent?SEA.talent.active(t):[]).map(e=>e.idx)); return typeof phPick==="function"?phPick(t,R,h):null }
+/* the biggest games only: the postseason, a rivalry with a name, two of the best against each other, a cup tie from the last eight. Two such nights a season at most */
+function phBig(g,step){ if(SEA.phase!=="week")return true; const o=opponentOf(g); if(typeof rivalryName==="function"&&rivalryName(S.myTeam,o))return true; if(typeof rivTop==="function"){ try{ if(rivTop(o))return true }catch(e){} }
+  let M=null; try{ M=SEA.rankMap() }catch(e){} const top=Math.max(4,Math.round(NAMES.length*0.13)); return !!M&&(M[S.myTeam]||999)<=top&&(M[o]||999)<=top&&step>=LEAGUE.weeks*0.2 }
+function phSet(ctx,g,step,key){ if(!ctx||ctx.mom||!phLive()||!PH[SPORT.id])return; const Q=S.phn&&S.phn.y===SEA.year?S.phn.k:[]; if(Q.length>=2&&Q.indexOf(key)<0||!phBig(g,step))return; const h=phStar(g.home), a=phStar(g.away); if(h&&a)ctx.star={home:h,away:a} }
+function phKeep(L){ const X=L&&L.eng&&L.eng.ph; if(!X||!X.st||!X.asked)return; const Q=S.phn&&S.phn.y===SEA.year?S.phn:(S.phn={y:SEA.year,k:[]}); if(Q.k.indexOf(L.ckey)<0)Q.k.push(L.ckey) }
+/* ---- on the screen ---- */
+function phSay(e){ const p=((typeof IJ_W!=="undefined"&&IJ_W[e.b])||"Knee").toLowerCase(), n=e.n, night=SPORT.id==="hockey"||SPORT.id==="basketball"?"night":"day";
+  return e.w==="down"?(e.stay?`${n} is down, and it's his ${p}. They're having a look at him`:`${n} is down (${p}) and has to be helped off: doubtful to return`):e.w==="back"?`${n} is back out there, and he is feeling it`:e.w==="stay"?`${n} is staying on. He is feeling it`:e.w==="wait"?`${n} is on the bench. They are saving him for the finish`:e.w==="off"?(e.stay?`${n} comes off hurt${e.bk?`, and ${e.bk} is on for him`:""}`:`${n} is done for the ${night}${e.bk?`. ${e.bk} takes his place`:""}`):e.w==="broke"?`${n} is down again, the same ${p}, and this time he is not coming back`:"" }
+const PH_LOOK=["Close to right","A step short","Well short of his best"], PH_RISK=["It should hold up","It could go again, and that is weeks out","It may well go again, and that is weeks out"];
+function phTop(dp){ if(!dp||dp.k!=="hurt")return ""; const r=(a,b)=>`<div class="evr"><span class="evk">${esc(a)}</span><span class="evv">${esc(b)}</span></div>`;
+  return `<div class="evid phev"><div class="evh">${esc(dp.n)}: ${esc(((typeof IJ_W!=="undefined"&&IJ_W[dp.part])||"Knee").toLowerCase())}</div>${r("How he looks",PH_LOOK[dp.sev])}${r("If he plays",PH_RISK[dp.sev])}${r("If he doesn't",`${dp.bk==="the next man"?"The next man":dp.bk} plays, and he is fit for the next one`)}</div>` }
+function phDesc(dp,o){ return {on:["Close to his best","Most of what he gives you, for the risk","Some of what he gives you, for a big risk"][dp.sev],late:"Rest it now, and have him when it matters",off:"No risk. You finish without him"}[o]||"" }
+function phRead(e){ const E=e.end, n=e.n; return e.pick==="off"?`You kept ${n} out of it, and he is fit for the next one.`:E==="broke"?`You played ${n} hurt, and it went again: he is out for a while.`:E==="gone"?`You were saving ${n} for a finish that never needed him.`:e.pick==="late"?`You saved ${n} for the finish, and he came through it.`:`You played ${n} hurt, and he came through it.` }
+/* once it is over, the card's line knows how it went */
+function phEnd(L){ const X=L&&L.eng&&L.eng.ph; if(!X||!L.eng.log)return; L.eng.log.forEach(e=>{ if(e.k==="hurt")e.end=X.st==="broke"?"broke":X.st==="wait"?"gone":"ok" }) }
+function phStaff(dp,seed){ const i=Math.abs(seed||0), sn=String(dp.n).split(" ").slice(-1)[0], say=typeof pearlSay==="function"?t=>pearlSay(t,seed):t=>t, cp=dp.sev===0?"on":dp.sev===2?"off":dp.late?"late":i%2?"on":"off";
+  return [{who:"bears",pick:"on",line:["PAIN IS INFORMATION. IGNORE IT.",`${sn.toUpperCase()} HAS ANOTHER ONE OF THOSE. SEND HIM.`][i%2]},
+    {who:"pearl",pick:dp.sev===2?"off":"on",line:say(dp.sev===2?`Look at his face! Give ${sn} a rest!`:`${sn} says he's fine! He told me so twice!`)},
+    {who:"capy",pick:cp,line:{on:`He looks all right to me. The doctor thinks so too, more or less.`,late:`There's a while to go yet. I'd keep him warm.`,off:`There will be other games. There is only one ${sn}.`}[cp]}] }
+/* the picture (97_hurt's own): null when nobody is hurt in this match, so its own knocks go on; else how long it takes. While this one is on, no other knock is made up */
+function phPic(){ const X=live&&live.eng&&live.eng.ph; if(!X)return null; const n=live.drives.length, z=X.see.find(q=>!q.done&&q.n<=n); if(!z)return X.st?0:null; z.done=1; if(z.n<n)return 0;
+  const s=X.side==="home"?0:1, p=SEA.roster[ijTm(s)][X.i]; if(!p||p.n!==X.n)return 0; return ijShow({s,ix:X.i,st:z.st,b:X.b,h:X.h,wk:X.w},p,z.st) }

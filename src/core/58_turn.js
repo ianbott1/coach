@@ -65,14 +65,14 @@ function tnQuit(o){ const T=TN[SPORT.id], W=TN_T[SPORT.id]; if(!o.right||Math.ab
 function tnTell(dp,Q){ const w=TN_T[SPORT.id][Q.was]; dp.tn={was:Q.was,look:Q.look}; dp.best=dp.pearl=Q.look; dp.h="They've changed it"; const t=`${w.quit} You had an answer for it. ${SPORT.id==="football"?"How do you go at them now?":"How do you play them now?"}`; if(dp.q!=null)dp.q=t; if(dp.b!=null)dp.b=t; return dp }
 /* ---- on the screen ---- */
 function tnMen(z){ return z>0.45?"your men are better":z<-0.45?"theirs are better":"even" }
-function tnTop(g,my,dp){ if(!dp)return ""; const W=TN_T[SPORT.id], opp=g.home===my?g.away:g.home, boss=typeof rivBoss==="function"&&rivBoss(opp);
+function tnTop(g,my,dp){ if(!dp)return ""; if(dp.k==="hurt")return phTop(dp); const W=TN_T[SPORT.id], opp=g.home===my?g.away:g.home, boss=typeof rivBoss==="function"&&rivBoss(opp);
   if(dp.k!=="turn")return dp.tn?`<div class="evid tnlk"><div class="evh">${esc(opp)}, since they changed</div><div class="evr hi"><span class="evk">Mostly</span><span class="evv">${esc(W[dp.tn.look].now)}</span></div><div class="evn">A few minutes is not much to go on. They may be showing you one thing and meaning another.</div></div>`:"";
   const row=k=>`<div class="evr"><span class="evk">${esc(k===dp.cur?W[k].stay:W[k].go)}</span><span class="evv">${TN_GAP[tnGap(dp.cur,k)]}; ${tnMen(dp.z[k])}</span></div>`;
   return `<div class="evid tnev"><div class="evh">${boss?esc(boss)+", ":""}${esc(opp)}: ${dp.known?"the plan against you":"the new plan"}</div>${[dp.cur].concat(tnKeys(dp.cur)).map(row).join("")}<div class="evn">How they set up is one half of it, and whose men are better at it is the other. You keep this until you change it yourself.</div></div>` }
-function tnDesc(dp,o){ if(dp.k!=="turn")return ""; const W=TN_T[SPORT.id]; return W[o]?W[o].d:o==="stay"?"Back your men to do it anyway":"" }
-function tnRead(e){ const W=TN_T[SPORT.id], t=`They'd moved to stop ${W[e.was].nm}`; return e.right?`${t}. "${e.lab}" was the best way to play it.`:e.unclear?`${t}. "${e.lab}" was about as good as anything: not graded.`:e.truth===e.was?`${t}, but your men were good enough to stay with it.`:`${t}, and "${W[e.truth].go}" had more in it.` }
+function tnDesc(dp,o){ if(dp.k==="hurt")return phDesc(dp,o); if(dp.k!=="turn")return ""; const W=TN_T[SPORT.id]; return W[o]?W[o].d:o==="stay"?"Back your men to do it anyway":"" }
+function tnRead(e){ if(e.k==="hurt")return phRead(e); const W=TN_T[SPORT.id], t=`They'd moved to stop ${W[e.was].nm}`; return e.right?`${t}. "${e.lab}" was the best way to play it.`:e.unclear?`${t}. "${e.lab}" was about as good as anything: not graded.`:e.truth===e.was?`${t}, but your men were good enough to stay with it.`:`${t}, and "${W[e.truth].go}" had more in it.` }
 /* the staff: the bears never change, Pearl looks at where the room is, Capy at the men */
-function tnStaff(dp,seed){ const W=TN_T[SPORT.id], o=W[dp.cur].open, i=Math.abs(seed||0), m=Object.keys(W).reduce((a,k)=>dp.z[k]>dp.z[a]?k:a,dp.cur), say=typeof pearlSay==="function"?t=>pearlSay(t,seed):t=>t;
+function tnStaff(dp,seed){ if(dp.k==="hurt")return phStaff(dp,seed); const W=TN_T[SPORT.id], o=W[dp.cur].open, i=Math.abs(seed||0), m=Object.keys(W).reduce((a,k)=>dp.z[k]>dp.z[a]?k:a,dp.cur), say=typeof pearlSay==="function"?t=>pearlSay(t,seed):t=>t;
   return [{who:"bears",pick:"stay",line:["THEY CHANGED BECAUSE THEY ARE SCARED. DO IT AGAIN.","SAME THING. HARDER."][i%2]},
     {who:"pearl",pick:o,line:say(`They've moved, so there's room! ${W[o].go}!`)},
     {who:"capy",pick:m===dp.cur?"stay":m,line:[`I'd look at who we have out there. ${m===dp.cur?W[m].stay:W[m].go}, perhaps.`,`Plans come and go. Our men are best at one thing: ${m===dp.cur?W[m].stay.toLowerCase():W[m].go.toLowerCase()}.`][i%2]}] }
