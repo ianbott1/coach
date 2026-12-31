@@ -87,6 +87,7 @@ add("The Players: the men alone, at least five a side, everybody on a tap, shots
 add("Every head coach and assistant has a 3D photograph, on all three pages; tie, shirt and trousers (browser)",['coach-photos.js'],{fast:true,timeout:300000});
 add("a call on a phone: the answers and the number on the first screen (all seven, browser)",['call-phone.js'],{fast:true,timeout:600000});
 add("football: linebackers', safeties' and linemen's tackles against real ones (engine 60.998)",['fb-front.js'],{fast:true,timeout:600000});
+['nfl','cfb','nba','ncaab','nhl','epl','mlb'].forEach(lg=>add(lg+': injuries of its own in every career, college classes, hurt starters (engine 60.999)',['plain-faults.js',lg],{fast:true,timeout:600000}));
 add("the score stays on screen where a match leaves the page on a phone (browser)",['score-phone.js'],{fast:true,timeout:300000});
 add("the phone's live screen: the mini scoreboard clear of the one it copies, the celebration over the field (390px, browser)",['phone-live.js'],{fast:true,timeout:1200000});
 /* round 142: a hometown on every player page, the same one every time (read from the name by hash, never
