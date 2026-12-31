@@ -9787,12 +9787,6 @@ A setting, off by default: "Call every play" on offense, defense or both, on the
 - **Names and pictures**: a stretch he missed carries `d.phx=[club, place]` (events `px`); `Talent.active` and football's `hurt0` answer by it, so nobody off has a play, a line in the record or a place in the picture.
 - The Moment's rows are restamped, not remade (`moment.js` MATCH). At 60.99 the short fingerprints equal the build before.
 - New: `test/play-hurt.js` (the engine, 200 games a sport; fails on the build before) and `test/play-hurt-live.js` (the real screens at phone size, to the injury list, a save and a reload).
-
-### The baseball checks that failed everywhere (31 December 2026, branch `claude/project-thread-weyv92`; not released)
-- **Faults in the game, fixed.** In highlights the pitch after a home run or a foul came from where that ball lay in the seats (8 of 19 pitches in three games; `m3BallAt`). A throw to second stopped in the pitcher's hand for three pictures (`1.3` in the owner test). Both pictures only: a season is the same score for score. And at 60.994, not in The Moment, the man the ninth-inning card asked about is the man who bats (`cpuPinch`): a steal after the card could bring up a pinch hitter in his place, 2 in 900 games.
-- **Checks put right.** `bs-swing` and `bs-legs` needed a Mac's chip and saw nothing elsewhere: `tools/_chip.js` lets a check that only measures run on any machine (about thirty others still ask for `metal`). `bs-swing` counted the same picture twice and now checks where a pitch starts; `bs-legs` leaves out a man sliding and the last picture before a cut; `bs-plays` a double into the seats; `bs-manager` the newer buttons; `bs-ninth` runs at 60.994; `bs-watch` runs its two games at once on a clock four times as fast (80 seconds, from about ten minutes).
-- All of them MATCH. Seen only in numbers, not on a real screen.
-
 - Checked merged with the ballparks and every play called (`S.snapPref="both"` too): `play-hurt`, `play-hurt-live`, `fb-every`, `call-phone`, `turn`, `moment`, and `carry-on` from the live pages of 60.98 in all seven. Failing alike on the build before (068e8a3f): `hurt` (13), `live-stats`, `live-now`, `bb-gameday`, `bb-reads`, `march` (one count), `cfb-kicker-bands`, and `hk-` and `sc-` tests that load an engine alone. Not finished in the cloud: `boxscores`, `statsum` (out of time on both builds, no failure up to then), `fb-live-names`, `hk-ot`.
 
 ### Front page: every game on the first screen (31 December 2026)
@@ -9829,3 +9823,15 @@ A new coach's first screen offers **Play now** (`src/core/98_opening.js`): the l
 
 
 
+
+### Baseball scores that ran away (31 December 2026, engine 60.985)
+- A game on the live site ended 1-221. The man off the bench who pitches when a game is gone (60.95) was charged a tired arm for every pitch past 30 and nobody ever relieved him, so the more he was hit the easier he was to hit. Proved by taking one thing out at a time: without him, or without his tiredness, the same seasons top out at 20 to 26.
+- Now (`BSL9`, `baseball/50_game.js`): he does not tire, a real arm comes in after seven runs if there is one left, and a reliever left out there for want of anybody else is no more tired after 40 pitches over. 32 seasons, same seeds: the highest score 221 before and 31 after; seasons with a side on 32 or more 6 and 0; runs a game, both sides together, 9.07 and 9.06. He still pitches in about 113 games a season (4.7%), now for 10 to 13 runs per nine innings.
+- A season already begun on 60.95 to 60.98 gets it from the day after this build first opens it (`S.lob`, set in `rebuild`); the days already played replay as they were. `test/carry-on.js` therefore may not end baseball's season as the old build does; `test/bs-lob.js` checks the days before and after.
+- Off in The Moment (`ctx.mom`): 180 games by 13 sets of calls come out the same as the page before. Take the test out when its games are next remade.
+- The other six games only change their engine number.
+
+### The baseball checks that failed everywhere (31 December 2026, branch `claude/project-thread-weyv92`; not released)
+- **Faults in the game, fixed.** In highlights the pitch after a home run or a foul came from where that ball lay in the seats (8 of 19 pitches in three games; `m3BallAt`). A throw to second stopped in the pitcher's hand for three pictures (`1.3` in the owner test). Both pictures only: a season is the same score for score. And at 60.994, not in The Moment, the man the ninth-inning card asked about is the man who bats (`cpuPinch`): a steal after the card could bring up a pinch hitter in his place, 2 in 900 games.
+- **Checks put right.** `bs-swing` and `bs-legs` needed a Mac's chip and saw nothing elsewhere: `tools/_chip.js` lets a check that only measures run on any machine (about thirty others still ask for `metal`). `bs-swing` counted the same picture twice and now checks where a pitch starts; `bs-legs` leaves out a man sliding and the last picture before a cut; `bs-plays` a double into the seats; `bs-manager` the newer buttons; `bs-ninth` runs at 60.994; `bs-watch` runs its two games at once on a clock four times as fast (80 seconds, from about ten minutes).
+- All of them MATCH. Seen only in numbers, not on a real screen.

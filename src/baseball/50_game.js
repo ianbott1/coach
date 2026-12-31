@@ -406,8 +406,9 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
   let pNow=null;   // engine 10: who is pitching this plate appearance (set by pitEdge)
   // engine 26: a reliever by his own rating and rest, and how many pitches he has thrown today; the starter by times
   // through the order and his pitch count
+  const lobV=bsLobV(ctx);
   const pitEdge26=X=>{ const C=X.cur; if(C){ pNow=C.n; const long=C.role==="lr"||C.role==="mop";
-      return BS26.rp0+(C.r-BS6_RP)*BS26.rq-C.fat-Math.max(0,C.np-(long?55:30))*BS26.fat }
+      return BS26.rp0+(C.r-BS6_RP)*BS26.rq-C.fat-(lobV?C.role==="pos"?0:Math.min(BSL9.cap,Math.max(0,C.np-(long?55:30))):Math.max(0,C.np-(long?55:30)))*BS26.fat }
     const P=X.sp; pNow=P.n; return P.q+P.form+BS26.sp0-BS26.tto*Math.min(3,Math.floor(P.bf/9))*(P.mx||1)-Math.max(0,P.np-BS26.p0)*BS26.fat*(P.tm||1) };
   const pitEdge=fs=>{ const X=st.S[fs]; pNow=null; if(X.v26)return pitEdge26(X); if(X.closer)return BS.closer; if(X.pen){ const R=bsV6()?relief(fs):null; if(R&&R.n!=="bullpen")pNow=R.n; return bsPen()+(R?R.q:0) }
     pNow=X.sp.n;
@@ -598,7 +599,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
   const stay26=X=>{ X.holdTo=X.bfAll+3; if(!X.cur){ const P=X.sp; P.stamP=Math.max(P.stamP,P.np+12); P.stayBf=P.bf; P.stayRa=P.ra } };
   /* 60.95: a game that is gone: down eight or more going out for the last time (the ninth at home, the eighth away), a man off the bench who has never pitched is sent out to save the arms, lobs it in and finishes the game. By the day, no draw. The majors: about one game in twenty */
   const posPit=fs=>{ if(!bsErrV()||humans[fs]||!halfStart()||lead(fs)>-8||inn()<8)return null; const X=st.S[fs]; if(X.posp||strHash("posp|"+(ctx.seed||0)+"|"+fs)%100>=(inn()>8||fs==="away"?70:20))return null; const n=bench26(fs).slice(-1)[0]; return n?{n,r:BS6_RP-22,th:bsThrows(n),role:"pos",py:0,p2:0}:null };
-  const cpu26=fs=>{ const X=st.S[fs]; if(X.posp)return; if(X.v26&&H){ const m=posPit(fs); if(m&&bringIn(fs,m)){ X.posp=m.n; return } } if(humans[fs]&&X.holdTo>X.bfAll)return; const c=penPlan26(fs); if(c)bringIn(fs,c) };
+  const cpu26=fs=>{ const X=st.S[fs]; if(X.posp&&!(lobV&&(!X.cur||X.cur.n!==X.posp||X.cur.ra>=BSL9.ra)))return; if(X.v26&&H){ const m=posPit(fs); if(m&&bringIn(fs,m)){ X.posp=m.n; return } } if(humans[fs]&&X.holdTo>X.bfAll)return; const c=penPlan26(fs); if(c)bringIn(fs,c) };
   st.actsFor=function(side){ const X=st.S[side]; if(!X||!X.v26||!humans[side]||st.done)return [];
     const left=(X.pen26||[]).filter(c=>!X.used[c.n]).length, A=left?[{id:"pen",l:"Go to the bullpen",on:X.want?true:undefined,pend:"Called: when you next take the field"}]:[]; if(!bpOn())return A;
     if(visLeft(side)>0)A.push({id:"visit",l:"Go out to the mound",left:visLeft(side),on:X.wantV?true:undefined,pend:"Called: when you next take the field"});
@@ -957,7 +958,7 @@ function gameCtx(h,a,year,step){ const _S=(typeof sea!=="undefined"&&sea)||(type
   const LH=K26&&K26[0]?K26[0].lu:lineupOf(h), LA=K26&&K26[1]?K26[1].lu:lineupOf(a), BH=benchBat(h), BA=benchBat(a);
   // engine 26: each bullpen by name with its rest, and each bench
   const G26=bsV26()?{ph:bsPen26(h,step),pa:bsPen26(a,step),bh:bsBench26(h,LH),ba:bsBench26(a,LA)}:null; if(G26&&!G26.ph&&!G26.pa)G26.ph=G26.pa=undefined;
-  return {tm:TM, gp:_gp, lz:planAmpV()?{home:Math.round(bsLeanZ(h)*1000)/1000,away:Math.round(bsLeanZ(a)*1000)/1000}:undefined, spz:planVsV()?{home:bsSpZ(h,step),away:bsSpZ(a,step)}:undefined, fav:{home:clubStyle(h,year),away:clubStyle(a,year)}, sp:{home:spCtx(h,step),away:spCtx(a,step)},
+  return {lob:bsLobDay(year,step)||undefined, tm:TM, gp:_gp, lz:planAmpV()?{home:Math.round(bsLeanZ(h)*1000)/1000,away:Math.round(bsLeanZ(a)*1000)/1000}:undefined, spz:planVsV()?{home:bsSpZ(h,step),away:bsSpZ(a,step)}:undefined, fav:{home:clubStyle(h,year),away:clubStyle(a,year)}, sp:{home:spCtx(h,step),away:spCtx(a,step)},
   lineup:{home:LH,away:LA}, bench:{home:BH,away:BA}, team:{home:h,away:a}, catcher:{home:K26&&K26[0]?K26[0].c:catcherName(h),away:K26&&K26[1]?K26[1].c:catcherName(a)},
   rate:{home:ratesOf(h),away:ratesOf(a)}, pen:{home:penCtx(h),away:penCtx(a)}, seed:strHash(h+"|"+a+"|"+year+"|"+step), at:bsV10()?{home:bsAttrs(h,step,LH,BH,G26&&G26.bh),away:bsAttrs(a,step,LA,BA,G26&&G26.ba)}:undefined,
   pen26:G26?{home:G26.ph,away:G26.pa}:undefined, bench26:G26?{home:G26.bh,away:G26.ba}:undefined} }
@@ -1049,6 +1050,14 @@ function bsCountLoose(st,bat,fs,nm,pn,earned,half){ const B=bsBoxSide(st,bat), F
 const BSE={p:0.0275,hands:0.045,who:[[4,0.36],[5,0.66],[3,0.88],[2,1]],home:0.35,s1:0.95};
 /* 60.95: a chance for each. The majors, a side a game: catcher's interference about 0.02, a balk 0.03, a man on first after a third strike 0.03, a sacrifice bunt 0.1; the force at second is about three in ten of the outs with a man on first */
 const BSX={ci:0.0011,d3:0.0045,sh:0.4,sq:0.07,tp:0.035,fc:0.3,bk:0.0021};
+/* engine 60.985 (31 December 2026): a game that is gone stays a ball game. The man off the bench was charged a tired arm for every pitch past 30, as a reliever is, and nobody ever came to get him: the more he was hit the
+   longer he threw and the easier he was to hit, so 8 seasons in 32 had a side on 28 or more, and two games ended 1-221 and 1-207. He lobs it in, so he does not tire; after `ra` runs a real arm comes in to finish it if there is one
+   left; and a reliever who has to stay because nobody is left is no more tired after `cap` pitches over. A season begun on 60.95 to 60.98 has it from the day after this build first opens it (S.lob, by step, so the days already
+   played replay as they were). Not in The Moment: its games and its table were made without it (1 set of calls in 2,340 came out another way, 4-2 for 5-3), so take the ctx.mom test out when tools/moments.js next remakes them */
+const BSL9={ra:7,cap:40};
+function bsLobV(ctx){ return typeof ENGINE_V!=="undefined"&&!(ctx&&ctx.mom)&&(ENGINE_V>=60.985||!!(ctx&&ctx.lob)) }
+function bsLobDay(year,step){ return bsErrV()&&ENGINE_V<60.985&&typeof S!=="undefined"&&!!S&&!!S.lob&&S.lob.y===year&&step>=S.lob.s }
+function bsLobMark(){ if(S&&SEA&&U&&U.engV>=60.95&&U.engV<60.985&&!(S.lob&&S.lob.y===SEA.year))S.lob={y:SEA.year,s:SEA.step+1} }
 function bsErrV(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=60.95 }
 /* the rates, a chance with men on (engine 59.5): the majors' about 0.35 wild pitches, 0.05 passed balls and 0.07 pickoffs a side a game */
 const BSL={wp:0.0196,pb:0.0034,home:0.62,po:0.0095,s3:0.11,hit:0.985,burn:0.16,fast:0.27,avg:0.25};
