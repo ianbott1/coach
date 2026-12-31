@@ -867,7 +867,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
 
   /* 60.5: the last possessions of a half, a snap at a time (53_finish.js). Your fourth down is asked where it comes, with the seconds left on it */
   function drill(D,home,q,start,aggr,do4,his){ if(fbkOn()&&D.tm===undefined){ const T=ctx&&ctx.tm; D.tm=T?T[home?0:1]:""; D.mom=ctx&&ctx.mom?1:0; D.bk=null; try{ D.bk=fbBookOf(typeof SEA!=="undefined"?SEA:null,D.tm).book }catch(e){} if(D.bk==="own")D.bk=null } const F=st.F, isUser=home?humans.home:humans.away, used=home?st.usedH:st.usedA, calls=home?st.callsH:st.callsA; if(do4)D.do4=do4;
-    const mine=home?st.h:st.a, theirs=home?st.a:st.h, offE=home?eloH:eloA, defE=home?eloA:eloH; let dp=null;
+    const mine=home?st.h:st.a, theirs=home?st.a:st.h, offE=(home?eloH:eloA)-pxO(home?"home":"away"), defE=home?eloA:eloH; let dp=null;
     const res=fbfRun(D,rng,isUser&&calls<MAX_CALLS?(d,rolled)=>{ if((used.fourth||0)>=4||!callMatters(q,mine-theirs))return false; const z=fourthDownCall(d.yd,d.togo,offE,defE); if(!z||!z.opts.some(o=>o[0]===rolled))return false; z.rolled=rolled; z.sec=d.sec+(d.half===1?1800:0); z.b+=` ${fbSecSay(d.sec)} left in the ${d.half===1?"half":"game"}.`; dp=z; return true }:null,isUser,!isUser&&(home?humans.away:humans.home));
     if(res.askD){ st.stage="snapd"; st.pend={q,start,aggr,home,D}; st.startHold=undefined; return {ask:fbkCard(D,false),mine:theirs,theirs:mine,q,side:home?"away":"home"} }
     if(res.askS){ st.stage="snap"; st.pend={q,start,aggr,home,D}; st.startHold=undefined; return {ask:fbkOn()?fbkCard(D,true):fblCard(D),mine,theirs,q,side:home?"home":"away"} }
