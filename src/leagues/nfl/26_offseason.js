@@ -341,10 +341,9 @@ function nflRun(u,rng,healthy,elo,rec,choices){
     R.forEach((p,i)=>{
       if(!p)return;
       const a=p.age-(E26?age26(p):(AGE_SHIFT[p.p]||0));
-      const odds=a>=36?0.9:a>=35?0.6:a>=34?0.35:a>=33?0.18:a>=32?0.08:0;
       // round 123 (engine 36): the real league brings men to 41 (Flacco); nobody plays past 40 (the same draw)
       const old41=u.engV>=REAL_V&&p.age>40;
-      if(rng.r()<odds+(p.r<55&&a>=29?0.3:0)||old41){R[i]=null;p._ret=1;rep.retired[t].push({n:p.n,p:p.p,age:p.age,r:p.r});leave(t,p,"retired")}
+      if(rng.r()<retireOdds(p,a,t)||old41){R[i]=null;p._ret=1;rep.retired[t].push({n:p.n,p:p.p,age:p.age,r:p.r});leave(t,p,"retired")}
     });
     // a starter's empty spot goes to his backup first (four deep: the men behind move up)
     if(fbDeepRoster(R))POS.forEach((_,i)=>fbUpUnit(R,i)); else POS.forEach((_,i)=>{if(!R[i]&&R[BK(i)]){R[i]=R[BK(i)];R[BK(i)]=null}});

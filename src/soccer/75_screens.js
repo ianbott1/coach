@@ -166,6 +166,7 @@ function gameScript(g,rosterHome,rosterAway,seed){
     if(rng.r()<0.25)ev.push({m:s*5+1+rng.int(5),side:rng.r()<0.5?"home":"away",k:rng.r()<0.5?"save":"miss",u:rng.int(100)});
     ev.sort((x,y)=>x.m-y.m);
     out.push({seg:s,h:hs[s],a:as[s],sh:sh,sa:sa,ev:ev}) }
+  if(reg===null&&g.pens)out.push({seg:SEGS,sh:g.hp,sa:g.ap,so:true,pens:g.pens===g.home?"home":"away",h:0,a:0,ev:[]});   /* a shoot-out straight after ninety */
   if(reg!==null)out.push({seg:SEGS,sh:g.hp,sa:g.ap,ot:1,so:!!g.so,pens:g.pens?(g.pens===g.home?"home":"away"):null,h:g.hp-reg,a:g.ap-reg,ev:[]});
   return driveScript(g,out);
 }

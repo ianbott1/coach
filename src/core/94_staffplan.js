@@ -524,9 +524,16 @@ if(typeof makeLiveGame==="function"){ const _mlg=makeLiveGame;
 /* round 120 (testers: a man re-signed in the summer retired before he played a game, with no warning): the re-sign
    row says how likely he is to retire this summer, kept or not. The same odds as the summer's step 3 (each pro game's
    26_offseason), at next season's age; his rating after the summer isn't known yet, so it reads "about" */
+/* 60.96 (Instinct: soccer and pro football men go at 29 to 31 as a matter of course; measured, 24-31% of a National League club's thirty-year-olds every summer against 3% in the Premier League). The extra odds for a man
+   who is no longer good enough asked one rating of every division, so half of a lower-division squad met it at 29. Now the bar is the division's own bottom quarter or so and the odds grow with age. The same one draw as ever.
+   A lineman lasts a year longer than his position's decline says (real guards and centres start at 32) */
+const RET_BAR=[55,55,47,41,36,29,26,26];
+function retireOdds(p,a,t){ const V=typeof ENGINE_V!=="undefined"&&ENGINE_V>=60.96&&(LEAGUE.id==="epl"||LEAGUE.id==="nfl"), b=V&&LEAGUE.id==="nfl"&&/^(OT|OG|C)$/.test(p.p)?a-1:a;
+  const odds=b>=36?0.9:b>=35?0.6:b>=34?0.35:b>=33?0.18:b>=32?0.08:0;
+  if(!V)return odds+(p.r<55&&a>=29?0.3:0);
+  const bar=typeof lcupTier==="function"&&t?RET_BAR[lcupTier(t)]||55:55; return odds+(p.r<bar?b>=33?0.3:b>=32?0.2:b>=31?0.1:b>=30?0.04:0:0) }
 function retireRiskP(p){
   if(!p||typeof age26==="undefined"||typeof AGE_SHIFT==="undefined")return 0;
   const q=Object.assign({},p,{age:p.age+1}), E26=typeof eng26==="function"&&eng26(), a=q.age-(E26?age26(q):(AGE_SHIFT[q.p]||0));
-  const odds=a>=36?0.9:a>=35?0.6:a>=34?0.35:a>=33?0.18:a>=32?0.08:0;
-  return Math.min(1,odds+(p.r<55&&a>=29?0.3:0)) }
+  return Math.min(1,retireOdds(p,a,typeof S!=="undefined"&&S?S.myTeam:null)) }
 function retireRiskNote(p){ const r=retireRiskP(p); return r>=0.05?` &middot; <b>about ${Math.round(r*100)}% likely to retire this summer</b>, re-signed or not`:"" }

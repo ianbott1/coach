@@ -4,6 +4,8 @@
    lcup:100+round, so every place that already keeps a league-cup tie apart (core's Season, the FA Cup's harvest, Europe) keeps this one apart too.
    2026-27 is the real draw (fanbanter.co.uk, June 2026); prize money is the 2025-26 schedule. */
 const ETRO_V=60.95, etroV=()=>typeof ENGINE_V==="number"&&ENGINE_V>=ETRO_V;
+/* 60.96 (Muse: a level Trophy group game went to extra time): both cups go straight to penalties after ninety in every round but the final, as in life (Cardiff's 2025-26 Trophy page; the League Cup since 2018-19) */
+const straightPens=g=>typeof ENGINE_V==="number"&&ENGINE_V>=60.96&&!!g&&(g.lcup>=0&&g.lcup<LCUP_ROUNDS.length-1&&g.lcup!==5&&g.lcup!==6||g.lcup>=100&&g.lcup<107);
 const ETRO_ROUNDS=[
   {k:"g1", name:"group stage, first match",  short:"G1",  week:4},
   {k:"g2", name:"group stage, second match", short:"G2",  week:9},
@@ -65,7 +67,7 @@ function etroWeek(u,sea,w){ const C=sea.etro; if(!C)return; const i=ETRO_WEEKS[w
 function etroFate(sea,t){ const C=sea&&sea.etro; if(!C)return null; if(C.winner===t)return "winners"; const i=C.out[t]; return i===undefined?null:i===2?"group stage":ETRO_ROUNDS[i].name }
 const etroIn=t=>{ const n=lcupTier(t); return n===3||n===4 };
 { const C=LEAGUE.cup, is=g=>!!(g&&g.lcup>=100), wrap=(k,f)=>{ const p=C[k]; C[k]=function(g){ return is(g)?f(g):p?p.apply(this,arguments):null } };
-  wrap("tagFor",()=>"EFL TROPHY"); wrap("ruleFor",g=>g.lcup<103?"Level after ninety: extra time, then penalties for the extra point.":"Level after ninety: extra time, then penalties."); wrap("roundsFor",()=>ETRO_ROUNDS); wrap("nameFor",()=>"EFL Trophy"); wrap("inPhrase",()=>"in the EFL Trophy");
+  wrap("tagFor",()=>"EFL TROPHY"); wrap("ruleFor",g=>g.lcup<103?straightPens(g)?"Level after ninety: a point each, and penalties for the extra one.":"Level after ninety: extra time, then penalties for the extra point.":straightPens(g)?"Level after ninety: straight to penalties.":"Level after ninety: extra time, then penalties."); wrap("roundsFor",()=>ETRO_ROUNDS); wrap("nameFor",()=>"EFL Trophy"); wrap("inPhrase",()=>"in the EFL Trophy");
   /* a leg of the Carabao semi-final settles nothing by itself, and nor does it go to penalties (it did: a level first leg had a shoot-out nobody needed) */
   const k0=C.knockFor; C.knockFor=function(g){ return etroV()&&g&&(g.lcup===5||g.lcup===6)?false:k0?k0.apply(this,arguments):null };
   const s0=C.stake; C.stake=function(my,opp,g){ if(!is(g))return s0.apply(this,arguments); if(etroIsU(opp))return `${esc(etroPar(opp))}'s young players. They have nothing to lose and plenty to show.`; const i=g.round; return i===7?"The final. Wembley, and the biggest day some of these players will have.":i===6?"One more win and you are going to Wembley.":i<3?"Two of the four go through from the group.":"Win or out." };

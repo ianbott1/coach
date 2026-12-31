@@ -834,7 +834,10 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knockout, ctx){
     if(ch42){ Object.defineProperty(d,"ch",{value:ch42.ch,enumerable:false,writable:true}); d.cz=sc42Pack(ch42.ch) }   // engine 42: the chains, and packed (kept with your games)
     st.drives.push(d); return d;
   };
+  const koWords=c=>{ if(ctx&&ctx.np&&c&&c.ko){ const z=s=>s.replace("take it to extra time","take it to penalties").replace("for extra time","for penalties").replace("extra time if it comes","penalties if it comes to that"); c.np=1; c.q=z(c.q); c.opts=c.opts.map(o=>[o[0],z(o[1])]) } return c };   /* no extra time in this tie, so nobody offers it */
   const extraTime=()=>{
+    if(ctx&&ctx.np){ const e=(gap+(XI?(xiE("home")-xiE("away"))*GS:0))*SC.edge, p=0.5+Math.tanh(e)*SC.penEdge; st.so=true; st.pens=rng.r()<p?"home":"away";   /* 60.96: level after ninety, and straight to the shoot-out */
+      st.drives.push({seg:SEGS,sh:st.h,sa:st.a,so:true,pens:st.pens,h:0,a:0,shots:[0,0],pp:[false,false],ev:[]}); return }
     if(XI)["home","away"].forEach(sd=>{ if(humans[sd]&&benchMine(sd))return; st.seg=SEGS; autoSubs(sd,1) });   // engine 26: one more change, in its own window
     const e=(gap+(XI?(xiE("home")-xiE("away"))*GS:0))*SC.edge; st.ot=1;
     const G0=(scV12()?SC.goals*SC12.g:SC.goals)*(XI&&XI.gf||1)*scWxMul();   /* round 153: the weather */
@@ -923,9 +926,9 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knockout, ctx){
       const X=st.S[sd], n=D30&&s===16?((lead(sd)<=0||Math.min(...X.E)<SC30_LEGS80?1:0)+(lead(sd)<=-2||(lead(sd)<0&&Math.min(...X.E)<SC30_LEGS80)?1:0)):SC26.auto[s]+(s===16&&(lead(sd)<0||Math.min(...X.E)<0.55)?1:0); autoSubs(sd,n) }) }
     if(SC_FINAL&&s===16&&!st.fn){st.fn=true; ["home","away"].forEach(sd=>{ if(Math.abs(lead(sd))>1)return;
       if(scV18()&&humans[sd]){ const rd=X=>Math.round(Math.max(5,Math.min(95,65-25*scLegsZ(X)+rng.gauss(0,SC18.noise))));   // the staff's read of each back line's legs, 0-100; drawn only for a person's side
-        queueCall(sd,finalCall18(lead(sd),st.playoff,{mine:rd(st.S[sd]),theirs:rd(st.S[other(sd)])})) }
-      else queueCall(sd,finalCall(lead(sd),st.playoff)) }); if(st.queue.length)return st.next()}
-    if(s===LATE_SEG&&!st.lt){st.lt=true; ["home","away"].forEach(sd=>{ if(Math.abs(lead(sd))<=1)queueCall(sd,lateCall(lead(sd),st.playoff)) }); if(st.queue.length)return st.next()}   // at 75', within one goal: 2.4 points a call (test/call-weight.js); at 70' with the modes below sharpened: 5.5. Two up or down, nothing either way
+        queueCall(sd,koWords(finalCall18(lead(sd),st.playoff,{mine:rd(st.S[sd]),theirs:rd(st.S[other(sd)])}))) }
+      else queueCall(sd,koWords(finalCall(lead(sd),st.playoff))) }); if(st.queue.length)return st.next()}
+    if(s===LATE_SEG&&!st.lt){st.lt=true; ["home","away"].forEach(sd=>{ if(Math.abs(lead(sd))<=1)queueCall(sd,koWords(lateCall(lead(sd),st.playoff))) }); if(st.queue.length)return st.next()}   // at 75', within one goal: 2.4 points a call (test/call-weight.js); at 70' with the modes below sharpened: 5.5. Two up or down, nothing either way
     /* Round 154, engine 54: added time, played before anything is settled, because a goal in it changes the result.
        One stretch scaled to its own minutes, so three added minutes make three minutes' worth of chances and not a
        whole five. The drive carries add:<minutes> so the board can read 90+n and the box can tell it apart from
@@ -1004,7 +1007,8 @@ function scWxMul(){
 
 function gameCtx(h,a,year,step,sea){ const _S=(typeof sea!=="undefined"&&sea)||(typeof SEA!=="undefined"?SEA:null), _gp={home:gamesPlayedBy(_S,h),away:gamesPlayedBy(_S,a)};  /* round 154: the opponent's real games, for the scouting prior */
    const _lg=_S&&typeof etroV==="function"&&etroV()&&LEAGUE.cup&&LEAGUE.cup.knockFor&&(_S.sched||[]).some(g=>g.week===step&&g.cup&&g.home===h&&g.away===a&&LEAGUE.cup.knockFor(g)===false);   /* 60.95: simmed too, a leg or a league night may end level, as it does when you watch it */
-   return {...(_lg?{leg:1}:{}),tm:{home:h,away:a}, gp:_gp,   /* round 154: makeLiveGame never knew which clubs were playing, which is why the XI could only ever hold roster slots */
+   const _np=_S&&typeof straightPens==="function"&&(_S.sched||[]).some(g=>g.week===step&&g.cup&&g.home===h&&g.away===a&&straightPens(g));   /* 60.96: no extra time in this tie */
+   return {...(_lg?{leg:1}:{}),...(_np?{np:1}:{}),tm:{home:h,away:a}, gp:_gp,   /* round 154: makeLiveGame never knew which clubs were playing, which is why the XI could only ever hold roster slots */
     fav:{home:clubStyle(h,year),away:clubStyle(a,year)}, seed:strHash(h+"|"+a+"|"+year+"|"+step),
   sh:scV12()?{home:scShapeT(h),away:scShapeT(a)}:undefined, xi:typeof scXiCtx==="function"?scXiCtx(h,a,sea,step):undefined} }   // engine 26: the team sheets (55_squad)
 function playGame(rng, eloH, eloA, planH, planA, opts){

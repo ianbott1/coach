@@ -33,7 +33,7 @@ extendSeason({
     return P(y)-P(x)||this.rw(y)-this.rw(x)||E[y]-E[x] },
   /* regulation wins, the NHL's first tiebreak: wins without overtime or a shootout */
   rw(t){
-    const at=Math.min(this.step,LEAGUE.weeks);
+    const at=Math.min(this.weeks.length,LEAGUE.weeks);   /* by the weeks played, not the step: a week's own table is made before the step moves on, and it counted the wins of the round before */
     if(this._rwAt!==at){ this._rw={}; NAMES.forEach(x=>this._rw[x]=0);
       this.weeks.slice(0,LEAGUE.weeks).forEach(w=>w.games.forEach(g=>{if(!g.ot)this._rw[g.winner]++})); this._rwAt=at }
     return this._rw[t]||0;

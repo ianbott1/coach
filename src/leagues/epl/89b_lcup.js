@@ -237,7 +237,7 @@ LEAGUE.afterWeek=function(sea,w){ if(_lcupAfter)_lcupAfter.call(this,sea,w);
   const prevTag=LEAGUE.cup.tagFor, prevRule=LEAGUE.cup.ruleFor, prevRounds=LEAGUE.cup.roundsFor, prevName=LEAGUE.cup.nameFor;
   LEAGUE.cup.tagFor=function(g){ if(isL(g))return "CARABAO CUP"; return prevTag?prevTag.call(this,g):null };
   LEAGUE.cup.ruleFor=function(g){ if(isL(g)){ const R=(typeof LCUP_ROUNDS!=="undefined")&&LCUP_ROUNDS[g.round];
-      return (R&&/^semi-final/.test(R.name))?"Two legs. Level on aggregate: penalties.":"Level after ninety: extra time, then penalties." }
+      return (R&&/^semi-final/.test(R.name))?"Two legs. Level on aggregate: penalties.":typeof straightPens==="function"&&straightPens(g)?"Level after ninety: straight to penalties.":"Level after ninety: extra time, then penalties." }
     return prevRule?prevRule.call(this,g):null };
   LEAGUE.cup.roundsFor=function(g){ if(isL(g)&&typeof LCUP_ROUNDS!=="undefined")return LCUP_ROUNDS;
     return prevRounds?prevRounds.call(this,g):null };
