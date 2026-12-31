@@ -259,7 +259,7 @@ function hlStart(c){ if(c&&typeof c.onStart==="function"){ try{ c.onStart() }cat
     if(HL_SPORT.headLive){ try{ const e=document.querySelector(".wlabel"); if(e)HL_SPORT.headLive(e,k) }catch(x){} }
     else if(!first&&typeof render==="function")render() } }
   // round 107: the line under the field follows the clip (HL_SPORT.footText: football's drive on the field)
-  try{ const ft=HL_SPORT.footText&&HL_SPORT.footText(c); if(ft){ HL.foot=ft; HL.footG=typeof live!=="undefined"&&live?live.g:null; const e=document.querySelector(".fpos"); if(e&&e.textContent!==ft)e.textContent=ft } }catch(e){}
+  try{ const ft=HL_SPORT.footText&&HL_SPORT.footText(c); if(ft){ HL.foot=ft; const on=typeof live!=="undefined"&&live&&!live.done; HL.footG=on?live.g:typeof watch!=="undefined"&&watch?watch.g:null; HL.footN=on?live.drives.length:0; const e=document.querySelector(".fpos"); if(e&&e.textContent!==ft)e.textContent=ft } }catch(e){}
   // ...and the header's clock, when the sport sets it in place, with no held score too (your own drive's lead-up)
   if(HL_SPORT.headLive&&typeof live!=="undefined"&&live&&!live.done&&!(live.hold)){ const k=hlHeadClock(c); if(k){ try{ const e=document.querySelector(".wlabel"); if(e)HL_SPORT.headLive(e,k) }catch(x){} } }
   // the rewatch's header follows the clip's time too (round 73)
