@@ -175,6 +175,15 @@ function staffTake(dp, ctx){
     R.push({who:"pearl", pick:BS9_BEST[dp.look], line:pearlSay({fast:"It's going to be another fastball! Be ready for it!",break:"He can't stop throwing that curvy one! Wait for it!",edge:"He doesn't want to throw a strike! So don't swing at the bad ones!"}[dp.look],seed)});
     R.push({who:"capy", pick:"take", line:"I find that if one waits, somebody else usually makes the mistake."});
   }
+  /* 60.97 (57_pitches.js) */
+  else if(dp.k==="abs"){ const K=dp.call==="K", v=dp.see*(K?1:-1), sure=v>0.6;
+    R.push({who:"bears", pick:"chal", line:["THAT WAS WRONG. TELL HIM IT WAS WRONG.","CHALLENGE. CHALLENGE THE NEXT ONE TOO."][Math.abs(seed)%2]});
+    R.push({who:"pearl", pick:sure?"chal":"let", line:pearlSay(sure?(K?"No way was that a strike! Get them to look at it!":"That was a strike! I saw it! Challenge!"):"Ooh, I really couldn't tell! We might want it later!",seed)});
+    R.push({who:"capy", pick:dp.left>1&&sure?"chal":"let", line:dp.left>1?"There are two of these, and one gets the first one back if one is right.":"It is the last one. I should want to be rather sure."}); }
+  else if(dp.k==="visit"){
+    R.push({who:"bears", pick:"fire", line:["SHOUT AT HIM. SHOUTING HELPS.","TELL HIM TO THROW IT HARDER."][Math.abs(seed)%2]});
+    R.push({who:"pearl", pick:VIS_BEST[dp.look], line:pearlSay({wild:"He's going so fast! Tell him to take a breath!",mad:"He's so cross with the umpire! Go and calm him down!",hit:"They know what's coming! Go and mix it up!",flat:"He looks half asleep! Go and wake him up!"}[dp.look],seed)});
+    R.push({who:"capy", pick:"let", line:"There are only four of these walks in a game. I like to keep one for the ninth."}); }
   else if(dp.k==="pitchto"){
     R.push({who:"bears", pick:"fast", line:"THROW IT PAST HIM. THEN THROW IT PAST HIM AGAIN."});
     R.push({who:"pearl", pick:BS9_STOP[dp.look], line:pearlSay({heat:"He wants a fastball so badly! Give him the curvy one!",bend:"He's waiting for something soft! Stay on the edges and make him reach!",take:"He's not even going to swing! Throw it right down the middle!"}[dp.look],seed)});

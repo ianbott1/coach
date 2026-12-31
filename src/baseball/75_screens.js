@@ -42,6 +42,8 @@ function bsEventText(g,e){
   // engine 26: the pitching change and the intentional walk
   if(e.k==="pc"&&e.role==="pos")return {team:tm,tag:"",text:`${e.nm} comes off the bench to pitch. He is not a pitcher: the game is gone, and the bullpen gets a rest`};
   if(e.k==="pc")return {team:tm,tag:"",text:`Pitching change: ${e.nm} (${BS26_ROLE[e.role]||"relief"}, ${e.th==="L"?"left":"right"}-handed)${e.was?" replaces "+e.was:""}`};
+  if(e.k==="visit")return {team:tm,tag:"",text:`go out to the mound to talk to ${e.nm||"the pitcher"}`};
+  if(e.k==="abs")return {team:tm,tag:"",text:e.c==="K"?`challenge strike three on ${e.nm}: ${e.ok?"overturned, it missed the zone":"the call stands"}`:`challenge ball four to ${e.nm}: ${e.ok?"overturned, it caught the zone":"the call stands"}`};
   if(e.k==="ibb")return {team:tm,tag:"",text:`walk ${e.nm||"him"} intentionally`};
   return {team:tm,tag:"",text:""};
 }
@@ -145,6 +147,7 @@ function evidenceHTML(g,my,d,dp){
     return `<div class="evid"><div class="evh">Your bullpen</div>${now}
       ${(dp.pen||[]).map(c=>`<div class="evr ${c.py>0&&c.p2>0||c.py>=BS26.heavy?'lo':''}"><span class="evk">${esc(c.n)}: ${esc(BS26_ROLE[c.role]||"relief")}, ${c.th==="L"?"left":"right"}-handed</span><span class="evv">${esc(rest(c))}; ${esc(sl(c.n))}</span></div>`).join("")}
       <div class="evn">Hitters do better each time through the order (MLB starters 2016-25: .713 OPS the first time, .747 the second, .780 the third), and a starter loses a little with every pitch past about ${BS26.p0}. A reliever who pitched yesterday is a shade slower, and much slower on a third day running. Left-handed hitters hit left-handed pitchers worst. A new pitcher must face three batters or finish the inning.</div></div>` }
+  if(dp.k==="abs")return absEvid(dp); if(dp.k==="visit")return visEvid(dp);
   if(dp.k==="ibb"){ const line=nm=>{ const P=dp.team?bsPlayer(dp.team,nm):null, L=P&&P.st2; return L&&L.ab?`${(L.h/L.ab).toFixed(3).replace(/^0/,"")}, ${L.hr||0} HR`:"no at-bats yet" };
     return `<div class="evid"><div class="evh">The intentional walk</div>
       <div class="evr hi"><span class="evk">Up: ${esc(dp.up||"their hitter")}</span><span class="evv">${esc(line(dp.up))}</span></div>
@@ -249,13 +252,13 @@ function liveCallView(){
       <div class="callsub">${esc(dp.q||"")}</div>
     </div>
     ${evidenceHTML(g,my,last,dp)}
-    <div class="grouphead staffhead">The staff room</div>
+    ${dp.k==="pitch"||dp.k==="swing"?"":`<div class="grouphead staffhead">The staff room</div>
     <div class="staffroom">${staffAdvice(dp,{mine:mine,theirs:theirs,q:live.drives.length}).map(s=>
       `<div class="say"><span class="facewrap ${s.who}">${staffFaceOf(s.who)}</span>
         <div class="saybody"><span class="sayname">${esc(staffNameOf(s.who))}</span>
-        <span class="saytext">${esc(staffLineOf(s.who,s.line))}</span></div></div>`).join("")}</div>
-    <div class="callopts">${dp.opts.map(o=>
-      `<button class="advance callbtn" data-call="${esc(o[0])}">${esc(o[1])}${desc(o[0])?`<small>${esc(desc(o[0]))}</small>`:""}</button>`).join("")}</div>
+        <span class="saytext">${esc(staffLineOf(s.who,s.line))}</span></div></div>`).join("")}</div>`}
+    ${dp.k==="pitch"||dp.k==="swing"?bpCards(dp):dp.k==="abs"?absCards(dp):`<div class="callopts">${dp.opts.map(o=>
+      `<button class="advance callbtn" data-call="${esc(o[0])}">${esc(o[1])}${desc(o[0])?`<small>${esc(desc(o[0]))}</small>`:""}</button>`).join("")}</div>`}
     <div class="grouphead">Run of play</div>
     <div class="plays">${playsHTML(live.drives,my,g,5)}</div>
   </div>`;
@@ -326,7 +329,7 @@ function readText(e){ return readTextBase(e)+readNote(e) }
 function readTextBase(e){
   const A=k=>APPROACH[k]?APPROACH[k].l.toLowerCase():k;
   if(e.waited)return e.unclear?`You waited and saw: the report was split. Their hitters were ${A(e.truth)}.`:e.right?`You waited, and it paid: the report pointed to ${A(e.fav)}, and they weren't.`:`The report was right: they were ${A(e.truth)}. Setting up for it would have helped from the first pitch.`;
-  if(e.k==="atbat"||e.k==="pitchto")return bs9Read(e);
+  if(e.k==="atbat"||e.k==="pitchto")return bs9Read(e); if(e.k==="pitch"||e.k==="swing")return bpRead(e); if(e.k==="abs")return absRead(e); if(e.k==="visit")return visRead(e);
   if(e.k==="read")return e.right?`Your read was right: their hitters were ${A(e.truth)}.`
     :`Their hitters were ${A(e.truth)}: the plan was "${ANSWERS[APPROACH[e.truth].counter].l}".`;
   if(e.k==="prep")return e.right?`Your plan was right: they came out ${A(e.truth)}.`

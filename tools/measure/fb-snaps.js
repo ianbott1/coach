@@ -1,0 +1,15 @@
+/* The playbook at the end of a game (football/58_snaps.js), called every way there is, from the same starts with the same dice.
+   With the ball: each kind of play every snap, a coin, the look believed, the coordinator. Without it: each defense every snap, a coin, the coordinator. How often the side with the ball gets what it needs.
+     DIST=<dir> [CELL=0..5] [ONLY=off|def] node tools/measure/fb-snaps.js [page] [drives] */
+const path=require('path'),{load}=require('../../test/harness'); const N=+(process.argv[3]||3000), PG=process.argv[2]||'football-coach-pro';
+const A=load({file:path.join(path.resolve(process.env.DIST||'dist'),PG+'.html'),expose:['fbfDrill','fbfRun','fbfNew','RNG','fbkAnswer','fbkCard','newDynasty','FBK_K','FBK_D','FBK_C','fbkM','FBK_DS','FBK_KS','FBK']}); A.newDynasty(PG==='football-coach'?'Penn State':'Denver',3,'T');
+if(process.env.FBK)Object.assign(A.FBK,JSON.parse(process.env.FBK));
+const kind=k=>(c,r)=>{ const S=c.opts.filter(o=>A.FBK_C[o[0]]&&A.FBK_C[o[0]][0]===k&&o[0]!=='QB sneak').map(o=>o[0]); return S[Math.floor(r()*S.length)] }, pl=c=>c.opts.map(o=>o[0]).filter(o=>A.FBK_C[o]||A.FBK_D[o]);
+const bestOf=(c,s)=>{ const L=c.sheet; return L.reduce((a,o)=>A.fbkM(o,c.look)*s>A.fbkM(a,c.look)*s?o:a,L[0]) };
+const OFF={coordinator:()=>'normal','a coin (the sheet)':(c,r)=>c.sheet[Math.floor(r()*c.sheet.length)],'reads the look':c=>bestOf(c,1),'against the look':c=>bestOf(c,-1)}; A.FBK_KS.forEach(k=>OFF[k]=kind(k));
+const DEF={coordinator:()=>'normal','a coin':(c,r)=>A.FBK_DS[Math.floor(r()*8)]}; A.FBK_DS.forEach(k=>DEF[k]=()=>k);
+const CELLS=[['needs a touchdown',[-7,-6,-4],90,150],['needs a touchdown',[-7,-6,-4],35,80],['needs a field goal',[-3,-2,-1,0],90,150],['needs a field goal',[-3,-2,-1,0],35,80],['needs a touchdown',[-7,-6,-4],160,260],['is ahead',[1,3,4,6],110,200]];
+const out=[]; CELLS.forEach(([nm,df,lo,hi],ci)=>{ if(process.env.CELL&&!process.env.CELL.split(',').includes(String(ci)))return; console.log(`${nm}, ${lo} to ${hi} seconds`);
+  for(const [side,POL] of [['off',OFF],['def',DEF]]){ if(process.env.ONLY&&process.env.ONLY!==side)continue; for(const k in POL){ let w=0,win=0,asks=0,snaps=0; for(let i=0;i<N;i++){ const R=new A.RNG(31+i*7919), F=A.fbfNew(R); let q=(i*2654435761)>>>0; const r=()=>(q=(q*1664525+1013904223)>>>0)/4294967296; F.half=2; F.k=99; F.sec=Math.round(lo+r()*(hi-lo)); F.toH=1+Math.floor(r()*3); F.toA=1+Math.floor(r()*3); F.tw=F.sec<120?1:0; const d=df[Math.floor(r()*df.length)], st=Math.round(20+r()*25);
+      const D=A.fbfDrill(R,F,true,st,d,1500,1500,"balanced",null,null); D.tm='T'+(i%40); D.mom=1; let z, g=0; while((z=A.fbfRun(D,R,null,side==='off',side==='def'))&&(z.askS||z.askD)&&g++<60){ asks++; A.fbkAnswer(D,POL[k](A.fbkCard(D,side==='off'),r)) } snaps+=D.plays.length; const m=d+z.pts; if(d>0){ if(z.kind==='END'||z.pts>0)w++; } else { if(m>=0)w++; if(m>0)win++ } }
+    console.log('  '+side+' '+k.padEnd(20),(d=>d)('gets it'),(100*w/N).toFixed(1).padStart(5)+'%',' ahead',(100*win/N).toFixed(1).padStart(5)+'%','asked',(asks/N).toFixed(1),'snaps',(snaps/N).toFixed(1)) } } });

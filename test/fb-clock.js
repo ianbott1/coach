@@ -26,7 +26,7 @@ const r=JSON.parse(ev(`(function(){
     while(guard++<90){
       let r; try{ r=G.next() }catch(e){ break }
       if(!r)break; last=r;
-      if(r.ask&&r.ask.b&&/left\\./.test(String(r.ask.b)))said.push(String(r.ask.b).match(/[0-9]+:[0-9][0-9] left\\./)[0]);
+      if(r.ask&&r.ask.b&&/[0-9]:[0-9][0-9] left\\./.test(String(r.ask.b)))said.push(String(r.ask.b).match(/[0-9]+:[0-9][0-9] left\\./)[0]);
       if(r.ask&&r.ask.b&&/Possessions left/.test(String(r.ask.b)))said.push("POSSESSIONS");
       if(r.done||r.final)break;
     }

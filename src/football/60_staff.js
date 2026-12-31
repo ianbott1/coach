@@ -232,6 +232,16 @@ function staffTake(dp, ctx){
       : `They're ${SCHEMES[eyes].l}, and the numbers agree! ${FB_ANSWERS[SCHEMES[eyes].counter].l}!`,seed)});
     R.push({who:"capy", pick:"run", line:`It seems to me running the ball rarely hurts. I haven't, I confess, looked at the numbers.`});
   }
+  else if(dp.k==="snap"&&dp.v97){ const has=o=>dp.opts.some(x=>x[0]===o), i=Math.abs(seed+(dp.sec||0))%2, blitz=dp.look==="ab"||dp.look==="zb", deep=dp.look==="c4"||dp.look==="pv"||dp.look==="c2";
+    R.push({who:"bears", pick:has("four verticals")?"four verticals":"normal", line:["EVERYBODY GO DEEP. ALL OF THEM. EVEN YOU.","THE LONG ONE. ALWAYS THE LONG ONE."][i]});
+    R.push({who:"pearl", pick:dp.sheet[i], line:pearlSay(blitz?[`Look how many might be coming! Somebody has to be open behind them!`,`They're leaning in! Have an answer ready before they get here!`][i]:deep?[`They're all so far back! What are they leaving us?`,`Look at the space in front of them!`][i]:[`Look where their safeties are standing! Then pick!`,`Find the man with nobody helping! There's always one!`][i],seed)});
+    R.push({who:"capy", pick:dp.sheet[(i+1)%dp.sheet.length], line:["They've been known to show one thing and play another. I'd keep the clock in mind.","One glances at the sideline, and at the clock, and then one decides."][i]});
+  }
+  else if(dp.k==="snapd"){ const i=Math.abs(seed+(dp.sec||0))%2;
+    R.push({who:"bears", pick:"ab", line:["SEND EVERYONE. SEND THE KICKER.","EAT THE QUARTERBACK."][i]});
+    R.push({who:"pearl", pick:i?"m1":"c3", line:pearlSay([`Look how they're lined up! What do they usually do from there?`,`Watch what they keep going back to! They'll do it again!`][i],seed)});
+    R.push({who:"capy", pick:i?"c4":"c2", line:["The big play is the one that keeps me awake. Though a run up the middle would be rather embarrassing, too.","I'd think about how far they need to go, and whether they've the time."][i]});
+  }
   else if(dp.k==="snap"){
     const w=dp.look, i=Math.abs(seed+(dp.sec||0))%2;
     R.push({who:"bears", pick:"deep", line:["THROW IT AS FAR AS IT GOES.","END ZONE. NOW. WHY ARE WE STILL TALKING."][i]});

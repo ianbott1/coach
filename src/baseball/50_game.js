@@ -390,6 +390,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
   // who comes in late, and the intentional walk, are asked only where a choice gains on your assistant (core 94's gate,
   // as the starter's pull is); the bullpen you call for yourself (penu) is always asked
   if(bsV26()&&typeof SPREAD_KINDS!=="undefined"){ SPREAD_KINDS.pen=1; SPREAD_KINDS.ibb=1 }
+  const MO9=!!(ctx&&ctx.mom)&&bpOn();   /* The Moment is shorter, and asks from the seventh */
   st.k26=0;   // the at-bat's place in the inning's log (the full match's index: its pitches are drawn from it)
   const lead=side=>side==="home"?st.h-st.a:st.a-st.h;
   const queueCall=(side,dp)=>{ const key=dp.k+(dp.h||"")+side; if(!humans[side]||st.asked[key])return false;
@@ -423,7 +424,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
   const bsTacG=(sd)=>{ try{ return (typeof bsTacGo==="function"&&ctx&&ctx.tm)?bsTacGo(sd==="home"?ctx.tm[0]:ctx.tm[1]):1 }catch(e){ return 1 } };
   let paNm=null;   // engine 26: the batter, for the platoon
   const thOf=(fs,n)=>{ const X=st.S[fs]; return X.th&&X.th[n]||bsThrows(n) };
-  function pa(bat,fs,extra,hx){
+  function pa(bat,fs,extra,hx,raw){
     const e=(bat==="home"?gap26:-gap26)*BS.edge, pe=pitEdge(fs), re=readEdge(bat,fs), M0=modeMul(bat), M=bsTacM(M0,bat,ctx);
     const x=e-pe+re+(extra||0)+(st.S[fs].v26?bsPlat(bsBats(paNm),thOf(fs,pNow)):0)+(bsV5()?BS5.x:0)+(bsV6()?BS6.x:0)+(bsV26()?BS26R.x:0)+(AT&&bsV44()?lean44x(bat,fs):0), up=Math.exp(x*2.2), dn=Math.exp(-x*1.6);
     const p={k:BS.k*dn*M.k, bb:(bsV26()?BS26R.bb:BS.bb)*up*M.bb, hbp:BS.hbp, s1:BS.s1*up*M.s1, s2:BS.s2*up, s3:BS.s3, hr:BS.hr*up*M.hr};
@@ -446,7 +447,10 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
         p.k*=Math.exp(sx-vs); p.s1*=Math.exp(-0.5*sx-0.25*vs); p.s2*=Math.exp(-0.6*sx-0.36*vs); p.bb*=Math.exp(-cx-vc); p.hr*=Math.exp(-0.6*sx-0.3*cx-0.36*vs-0.09*vc) }
       p.s1*=Math.exp(-BS10.fld*(fldDev[fs]||0));
       if(bsV44())lean44p(p,bat,fs); if(bsErrV())p.s1*=BSE.s1 }
+    if(bpOn())st.p9=p;   /* 60.97: kept for a call that is overturned */ if(raw)return p;
     let u=rng.r(), o="out"; for(const k of ["k","bb","hbp","s1","s2","s3","hr"]){ if(u<p[k]){ o=k; break } u-=p[k] }
+    return paSeen(bat,fs,o) }
+  function paSeen(bat,fs,o){
     // the evidence their approach leaves (for your read): pitches seen, pulled balls in play, strikeouts
     const T=st.S[bat].tell, tl=BS_TELL[st.S[bat].app]; T.pa++; T.pit+=Math.max(1,Math.round(rng.gauss(tl[1],BS_TELL_SD.pit)));
     T.wh=(T.wh||0)+Math.max(0,Math.round(rng.gauss(tl[2],BS_TELL_SD.wh)));
@@ -582,23 +586,56 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
   const posPit=fs=>{ if(!bsErrV()||humans[fs]||!halfStart()||lead(fs)>-8||inn()<8)return null; const X=st.S[fs]; if(X.posp||strHash("posp|"+(ctx.seed||0)+"|"+fs)%100>=(inn()>8||fs==="away"?70:20))return null; const n=bench26(fs).slice(-1)[0]; return n?{n,r:BS6_RP-22,th:bsThrows(n),role:"pos",py:0,p2:0}:null };
   const cpu26=fs=>{ const X=st.S[fs]; if(X.posp)return; if(X.v26&&H){ const m=posPit(fs); if(m&&bringIn(fs,m)){ X.posp=m.n; return } } if(humans[fs]&&X.holdTo>X.bfAll)return; const c=penPlan26(fs); if(c)bringIn(fs,c) };
   st.actsFor=function(side){ const X=st.S[side]; if(!X||!X.v26||!humans[side]||st.done)return [];
-    const left=(X.pen26||[]).filter(c=>!X.used[c.n]).length; if(!left)return [];
-    return [{id:"pen",l:"Go to the bullpen",on:X.want?true:undefined,pend:"Called: when you next take the field"}] };
-  st.act=function(side,id){ const X=st.S[side]; if(!X||!X.v26||!humans[side]||st.done||id!=="pen")return false; X.want=true; return true };
+    const left=(X.pen26||[]).filter(c=>!X.used[c.n]).length, A=left?[{id:"pen",l:"Go to the bullpen",on:X.want?true:undefined,pend:"Called: when you next take the field"}]:[]; if(!bpOn())return A;
+    if(visLeft(side)>0)A.push({id:"visit",l:"Go out to the mound",left:visLeft(side),on:X.wantV?true:undefined,pend:"Called: when you next take the field"});
+    if(!(humans.home&&humans.away))[["","Off"],["pit","Your pitcher"],["hit","Your hitters"],["both","Both"]].forEach(([k,l])=>A.push({id:"pbp:"+(k||"off"),l,grp:"Call every pitch",on:(st.pbp||"")===k,pend:l+": from the next inning"}));
+    return A };
+  st.act=function(side,id){ const X=st.S[side]; if(!X||!X.v26||!humans[side]||st.done)return false; if(bpOn()&&id==="visit"){ X.wantV=true; return true } if(bpOn()&&id.indexOf("pbp:")===0){ st.pbp=id.slice(4)==="off"?"":id.slice(4); return true } if(id!=="pen")return false; X.want=true; return true };
+  /* 60.97: the challenges and the visits each side has left */
+  st.abs9={home:BP.chN,away:BP.chN}; st.vis={home:0,away:0};
+  const absLeft=sd=>st.abs9[sd]||(st.seg>=SEGS&&st["absx"+sd]!==st.seg?(st["absx"+sd]=st.seg,st.abs9[sd]=1):0), visLeft=sd=>BP.visN-st.vis[sd];
+  /* a visit is worth asking about: a close game, men on, runs in or more coming, and nobody has been out to him this inning */
+  const visDue=fs=>{ const X=st.S[fs], n=H.b.filter(Boolean).length; if(X.posp||visLeft(fs)<1||st.asked["vis"+st.seg+fs]||H.outs>=3)return false; if(X.wantV)return true;
+    return !st.visA&&!pullDue26(fs)&&!(X.cur&&penPlan26(fs))&&inn()>=(ctx&&ctx.mom?1:3)&&Math.abs(lead(fs))<=4&&(n>=2&&(H.runs>0||H.outs<2)&&H.n>=3||n>=1&&H.runs>=2) };
+  /* 60.97 (57_pitches.js): who is calling the pitches of this at-bat, if anybody; and the visit to the mound that is still in his ears */
+  const pbSide=(bat,fs)=>{ if(!bpOn()||!st.S[fs].v26||humans[bat]&&humans[fs])return null; const w=humans[fs]&&/pit|both/.test(st.pbp||"")?fs:humans[bat]&&/hit|both/.test(st.pbp||"")?bat:null; return w&&st.pbOff!==st.seg+bat?w:null };
+  const visNow=fs=>{ const v=st.vis9; if(!v||v.fs!==fs||v.key!==st.seg+H.bat||v.pn!==pitN(fs)||v.n>=BP.visBat)return 0; v.n++; return v.x };
+  /* the pitches of an at-bat that is thrown one at a time, until somebody has to be asked: null then, else what came of it */
+  const throwOn=(R,bat,fs)=>{ const p=R.p, K=ctx&&ctx.mom?BP.kMom:BP.k; for(let g=0;g<40;g++){
+      if(R.w&&!R.auto){ if(R.v===undefined){ R.deal=bpDeal(ctx&&ctx.seed,[st.seg,bat,H.n,R.sq.length,st.h,st.a].join(),R,R.att);
+          const lw=lead(R.w); st.queue.push({side:R.w,dp:bpCard(R,{att:R.att,inn:inn(),pn:pitN(fs),on:onDesc(),bats:bsBats(R.nm),outs:H.outs,on3:H.b.slice(),lead:lw})}); return null } }
+      const v=R.v, D=R.deal; R.v=undefined; const pt=v?(R.att?D.t:v):bpPick(bpMix(R.b,R.s,"",R.pt),rng.r()), lk=v?(R.att?v:D.t):null, m=v?bpM(pt,lk,K):null, c=bpThrow(R.rt,R.b,R.s,m,rng.r()); R.pt.push(pt);
+      if(c==="B"){ if(rng.r()<R.rt.h){ R.sq.push("HBP"); return "hbp" } if(++R.b===4){ R.sq.push("B4"); return "bb" } R.sq.push("B"); continue }
+      if(c==="F"){ R.sq.push("F"); if(R.s<2)R.s++; continue }
+      if(c==="S"){ const look=lk==="take"||rng.r()<(R.s===2?0.24:0.55)&&lk!=="prot"; if(++R.s===3){ R.sq.push(look?"KC":"KS"); return "k" } R.sq.push(look?"C":"W"); continue }
+      R.sq.push("X"); return bpContact(p,m?m[4]:0,rng.r()) }
+    R.sq.push("X"); return "out" };
   const doAB=()=>{
-    const bat=H.bat, fs=H.fs, X=st.S[bat];
-    const slot=X.bat%9; X.bat++;
-    let extra=st.n9?bs9Edge(st.n9):0; if(st.late[bat+"pinch"]){ st.late[bat+"pinch"]=false; const was=who(bat,slot), ph=ctx&&ctx.bench&&ctx.bench[bat];
+    const bat=H.bat, fs=H.fs, X=st.S[bat], R9=st.hold; st.hold=null;
+    const slot=R9?R9.slot:X.bat%9; if(!R9)X.bat++;
+    let extra=st.n9?bs9Edge(st.n9):0; if(bpOn()&&!R9)extra+=visNow(fs); if(st.late[bat+"pinch"]){ st.late[bat+"pinch"]=false; const was=who(bat,slot), ph=ctx&&ctx.bench&&ctx.bench[bat];
       extra=bsV5()?extra:bsPinchEdge(rateOf(bat,was),rateOf(bat,ph));   // (engine 5: his own rating, below)
       if(ph)sub[bat][slot]=ph; H.ev.push({k:"ph",side:bat,u:rng.int(100),inn:inn(),slot:slot,nm:ph||null,was:was}) }
     if(st.late[bat+"ph"]){ const ph=st.late[bat+"ph"], was=who(bat,slot); st.late[bat+"ph"]=null;   // engine 26: the man you chose
       sub[bat][slot]=ph; H.ev.push({k:"ph",side:bat,u:rng.int(100),inn:inn(),slot:slot,nm:ph,was:was}) }
     const ibb=!!st.late[fs+"ibb"]; if(ibb)st.late[fs+"ibb"]=false;   // engine 26: the intentional walk (no pitches, no dice)
-    const nm=who(bat,slot), pre=H.bn.slice(), preB=H.b.slice(), ev0=H.ev.length, out0=H.outs;
+    const nm=who(bat,slot), pre=H.bn.slice(), preB=H.b.slice(), ev0=R9?R9.ev0:H.ev.length, out0=H.outs;
     const run0=bat==="home"?st.h:st.a;   // round 74: the box score, counted
     paNm=nm; if(ibb){ if(!st.S[fs].pen)st.S[fs].sp.bf++; H.ev.push({k:"ibb",side:fs,u:(slot*29+st.seg*13)%100,inn:inn(),slot:slot,nm:nm}) }
-    let o=ibb?"bb":bsV5()?pa(bat,fs,extra,hitEdge(bat,nm)):pa(bat,fs,extra-(slot>=6?0.02:slot<=3?-0.02:0)), L=st.lines[bat==="home"?"h":"a"];
-    st.n9=null;
+    const pbW=R9?R9.w:ibb?null:pbSide(bat,fs);
+    if(pbW&&!R9){ const p=pa(bat,fs,extra,hitEdge(bat,nm),1), att=pbW===bat; st.hold={kind:"pit",w:pbW,att,p,rt:bpSolve(p),b:0,s:0,sq:[],pt:[],slot,nm,ev0,zz:strHash("bs|"+st.seg+"|"+st.k26+"|"+(nm||"")),hab:bpHabit(ctx&&ctx.seed,att?pitN(fs):nm,att)}; st.n9=null; return doAB() }
+    let sq9=null, ab9=R9&&R9.ab||null; if(R9&&!R9.o){ const o1=throwOn(R9,bat,fs); if(o1==null){ st.hold=R9; return } R9.o=R9.seen?o1:paSeen(bat,fs,o1); R9.seen=1 }
+    let o=R9?R9.o:ibb?"bb":bsV5()?pa(bat,fs,extra,hitEdge(bat,nm)):pa(bat,fs,extra-(slot>=6?0.02:slot<=3?-0.02:0)), L=st.lines[bat==="home"?"h":"a"];
+    st.n9=null; if(R9)sq9=R9.sq;
+    /* 60.97: strike three looking, or ball four, and it was close: the man on the wrong end of it can have it looked at (absBall) */
+    if(bpOn()&&!ibb&&(o==="k"||o==="bb")&&!(R9&&R9.abs)&&st.S[fs].v26&&pNow!==st.S[fs].posp){ const z=strHash("bs|"+st.seg+"|"+st.k26+"|"+(nm||"")), Q=sq9||bsPitchSeq({o:o},z), last=Q[Q.length-1], side=last==="KC"?bat:last==="B4"?fs:null, A=side&&absLeft(side)>0?absBall(ctx&&ctx.seed,[st.seg,st.k26,nm].join(),last==="KC"?"K":"B"):null;
+      if(A){ A.k=last==="KC"?"K":"B"; A.side=side; const R=R9||{slot,nm,ev0,w:null,p:st.p9,pt:[],seen:1}; R.abs=A; R.o=o; R.sq=Q.slice(); const late=inn()>=8&&Math.abs(lead(side))<=2;
+        if(humans[side]&&!(ctx&&ctx.sim)){ st.hold=R; st.queue.push({side,dp:absCard(A,{inn:inn(),on:onDesc(),up:nm,left:absLeft(side)})}); return }
+        A.v=absWorth(A,late)?"chal":"let"; st.hold=R; return doAB() } }
+    if(R9&&R9.abs&&!R9.abs.done){ const A=R9.abs; A.done=1; if(A.v==="chal"){ const i=R9.sq.length-1; ab9={i,s:A.side===bat?"bat":"fld",ok:A.wrong?1:0,d:Math.round(A.d*10)/10,e:A.e,al:Math.round(A.al*100)/100,k:A.k,u:humans[A.side]?1:undefined}; st.abs9[A.side]-=A.wrong?0:1;
+        H.ev.push({k:"abs",side:A.side,ok:!!A.wrong,c:A.k,u:(slot*31+st.seg*7)%100,inn:inn(),nm,p:pNow});
+        if(A.wrong){ /* the count goes on from there */ let b1=0, s1=0; R9.sq.slice(0,i).forEach(c=>{ if(c==="B")b1++; else if(c!=="F"||s1<2)s1++ }); s1=Math.min(2,s1); b1=Math.min(3,b1); const now=A.k==="K"?(b1===3?"bb":null):(s1===2?"k":null); R9.sq[i]=A.k==="K"?(now?"B4":"B"):(now?"KC":"C"); if(R9.pt.length&&R9.pt.length<=i)while(R9.pt.length<=i)R9.pt.push("fe");
+          if(now){ o=now } else { R9.b=A.k==="K"?b1+1:3; R9.s=A.k==="K"?2:s1+1; R9.rt=R9.rt||bpSolve(R9.p); R9.o=null; R9.v=undefined; R9.ab=ab9; if(R9.w&&R9.auto===undefined)R9.auto=false; st.hold=R9; return doAB() } } } sq9=R9.sq }
     const b=H.b;
     let ef=0; if(o==="out"&&bsErrV()&&rng.r()<BSE.p*Math.exp(-BSE.hands*(fldDev[fs]||0))){ o="e1"; const u=rng.r(); ef=BSE.who.find(x=>u<=x[1])[0]; st.errs=st.errs||{home:0,away:0}; st.errs[fs]++; H.errs=(H.errs||0)+1 }
     /* engine 60.95 (30 December 2026, the realism audit): what else can happen to a man at the plate. The bat catches the catcher's mitt and he is given first; strike three gets away with first base open and he beats it
@@ -639,14 +676,14 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     bsCount(st,bat,fs,nm,o,run0,pre,preB,H.outs-out0,pn,H.ev.slice(ev0),inn()+bat);
     if(x9){ const Fr=bsBoxSide(st,fs).resp, bx=bsBoxSide(st,bat).bat[nm]; if(x9==="d3"&&Fr)Fr[nm]=pn; if(x9==="fc"&&Fr){ Fr[nm]=Fr[pre[0]]||pn; delete Fr[pre[0]] } if((x9==="sh"||x9==="sq")&&bx)bx.ab-- }
     H.n++;
-    if(Xf.v26){ const np=ibb?0:bsPitchSeq({o:o},strHash("bs|"+st.seg+"|"+st.k26+"|"+(nm||""))).length, Pp=bsBoxSide(st,fs).pit[pn];   // the full match's own pitches
+    if(Xf.v26){ const np=ibb?0:sq9?sq9.length:bsPitchSeq({o:o},strHash("bs|"+st.seg+"|"+st.k26+"|"+(nm||""))).length, Pp=bsBoxSide(st,fs).pit[pn];   // the full match's own pitches
       (Xf.cur||Xf.sp).np+=np; if(Pp){ Pp.np=(Pp.np||0)+np; Pp.bf=(Pp.bf||0)+1 } Xf.bfAll++; if(Xf.cur){ Xf.cur.bf++; Xf.cur.outs+=H.outs-out0 } }
     st.k26++;
     // round 101: the full match's at-bat log (the game on screen only; read off what just happened, no draws)
     if(D&&D.pl){ const E=H.ev.slice(ev0), ph=E.find(e=>e.k==="ph");
-      D.pl.push({t:"pa",s:bat==="home"?0:1,nm:nm,slot:slot,o:o,dp:dp,sf:E.some(e=>e.k==="rbi"&&e.hit===0),out0:out0,outs:H.outs,
+      D.pl.push(Object.assign({t:"pa",s:bat==="home"?0:1,nm:nm,slot:slot,o:o,dp:dp,sf:E.some(e=>e.k==="rbi"&&e.hit===0),out0:out0,outs:H.outs,
         pre:[preB[0]?pre[0]:null,preB[1]?pre[1]:null,preB[2]?pre[2]:null],post:[b[0]?H.bn[0]:null,b[1]?H.bn[1]:null,b[2]?H.bn[2]:null],
-        runs:(bat==="home"?st.h:st.a)-run0,p:pn,ph:ph?ph.was:null,h:st.h,a:st.a,ibb:ibb?1:undefined,ef:ef||undefined,x9:x9||undefined,tp:tp9||undefined}) }
+        runs:(bat==="home"?st.h:st.a)-run0,p:pn,ph:ph?ph.was:null,h:st.h,a:st.a,ibb:ibb?1:undefined,ef:ef||undefined,x9:x9||undefined,tp:tp9||undefined},sq9?{sq:sq9}:null,R9&&R9.w?{pk:R9.pt.slice(),pc:R9.w===bat?"bat":"fld"}:null,ab9?{ab:ab9}:null,st.vs9===st.seg+bat+(H.n-1)?{vs:1}:null)) }
     if(H.outs>out0&&st.seg>=SEGS-1)st.lastOut={k:"end",side:fs,bat:bat,nm:nm,slot:slot,how:o==="k"?"k":dp?"dp":(slot+st.seg)%2?"fly":"gb",r:[preB[0]?pre[0]:null,preB[1]?pre[1]:null,preB[2]?pre[2]:null],p:pn,outs:out0,u:(slot*37+st.seg*11)%100,inn:inn()};
   };
   const steal=(side)=>{ const ok=rng.r()<bsStealP(onFirst[side],catcherOf(other(side)),atOf(side,onFirst[side]),atOf(other(side),catcherOf(other(side))),atOf(other(side),pitN(other(side)))); const b=H.b; b[0]=0; if(ok){ b[1]=1; H.bn[1]=H.bn[0] } H.bn[0]=null; if(!ok){ H.outs++; st.lastOut=null } H.ev.push({k:ok?"sb":"cs",side:side,u:rng.int(100),inn:inn(),nm:onFirst[side]});
@@ -690,6 +727,9 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
       if(c){ bringIn(side,c); if(dp.k==="penu")X.want=false; return }
       if(v==="stay"||v==="keep"){ stay26(X); X.want=false; return }
       const w=penPlan26(side); if(w)bringIn(side,w); st.autoDid=w?`brought in ${w.n}`:X.cur?`left ${X.cur.n} in`:"left him in, by the computer's rule"; return }
+    if(dp.k==="pitch"||dp.k==="swing"){ const R=st.hold; if(!R)return; if(v==="rest"){ st.pbOff=st.seg+H.bat; R.auto=true; st.autoDid="took it from there for the inning" } else if(!BP_L[v]){ R.auto=true; st.autoDid=dp.k==="pitch"?"left it to the catcher":"let him hit his own way" } else { R.v=v; st.log.push(Object.assign({side},bpLog(R,dp,v))) } return }
+    if(dp.k==="abs"){ const A=st.hold&&st.hold.abs; if(!A)return; if(v==="chal"||v==="let"){ A.v=v; st.log.push(Object.assign({side},absLog(A,dp,v))) } else { A.v=absWorth(A,inn()>=8&&Math.abs(lead(side))<=2)?"chal":"let"; st.autoDid=A.v==="chal"?"challenged it":"let it go" } return }
+    if(dp.k==="visit"){ const D9=st.visD; if(!D9)return; const go=v==="calm"||v==="plan"||v==="fire"; if(go||v==="let")st.log.push(Object.assign({side},visLog(D9,dp,v))); if(go){ st.vis[side]++; st.vs9=st.seg+H.bat+H.n; st.vis9={fs:side,key:st.seg+H.bat,pn:pitN(side),n:0,x:visEdge(D9,v)}; H.ev.push({k:"visit",side,u:(H.n*17+st.seg*5)%100,inn:inn(),nm:pitN(side),v}) } else if(v!=="let")st.autoDid="stayed in the dugout"; return }
     if(dp.k==="atbat"||dp.k==="pitchto"){ const e=bs9Log(st.n9,dp,v); if(st.n9)st.n9.v=e?v:null; if(e)st.log.push(Object.assign({side},e)); else st.autoDid=dp.k==="atbat"?"let him hit his own way":"left it to the catcher"; return }
     if(dp.k==="ibb"){ const go=v==="walk"||(v==="normal"&&ibbWorth(side)); if(go)st.late[side+"ibb"]=true; if(v==="normal")st.autoDid=go?"put him on":"pitched to him"; return }
     if(dp.k==="pinch"&&st.S[side].v26&&ctx.bench26){ const ph=typeof v==="string"&&v.indexOf("ph:")===0?v.slice(3):v==="pinch"?(dp.best||null):v==="normal"?dp.pick:null;
@@ -704,6 +744,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     // engine 26: your bullpen. Who comes in when you call for him (the button), when your starter tires, and when your
     // reliever is done late in a close game; and the intentional walk
     if(humans[fs]&&st.S[fs].v26){ const X=st.S[fs], sc=lead(fs);
+      if(bpOn()&&visDue(fs)){ const mine=!!X.wantV; X.wantV=false; if(!mine)st.visA=true; st.asked["vis"+st.seg+fs]=true; st.visD=visDeal(ctx&&ctx.seed,[st.seg,fs,H.n,st.h,st.a].join()); st.queue.push({side:fs,dp:visCard(st.visD,{inn:inn(),mine,score:bsScoreH(inn(),sc),on:onDesc(),pn:pitN(fs),np:X.cur?X.cur.np:X.sp.np,left:visLeft(fs)})}); return true }
       if(X.want&&halfStart()&&!st.asked["penu"+inn()+fs]){ st.asked["penu"+inn()+fs]=true; X.want=false; const R=penRank(fs).slice(0,3);
         if(R.length&&queueCall(fs,penuCall(inn(),sc,X,R,penPlan26(fs))))return true }
       if(!(X.holdTo>X.bfAll)){
@@ -742,8 +783,8 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
         dp.p=bsStealP(rn,cn,atOf(bat,rn),atOf(other(bat),cn),atOf(other(bat),pitN(other(bat)))); dp.runner=rn; dp.catcher=cn; dp.speed=bsSpeed(rn,atOf(bat,rn))[0]; dp.arm=bsArm(cn,atOf(other(bat),cn))[0]; dp.team=ctx.team&&ctx.team[bat];
         if(queueCall(bat,dp))return true } }
     /* 60.95: the hitter, or how to pitch to him (56_ninth.js) */
-    if(bs9On()&&st.S[bat].v26&&inn()>=9&&H.outs<3&&!walkoff()&&(humans[bat]||humans[fs])&&!st.late[fs+"ibb"]&&st.n9k!==st.seg+bat+H.n){ st.n9k=st.seg+bat+H.n; const L=lead(bat), n=H.b.filter(Boolean).length, w=humans[bat]?bat:fs, hk=st.seg+bat, N=st.n9n=st.n9n||{all:0};
-      if(L<=0&&L>=-1-n&&(L<0||H.b[1]||H.b[2]||H.outs===2)&&(H.b[1]||H.b[2]||H.outs===2||L<0&&-L===1+n)&&(N[hk]||0)<BS9.half&&N.all<BS9.game){ cpu26(fs); if(!humans[fs]&&ibbWorth(fs))return false; N[hk]=(N[hk]||0)+1; N.all++; cpuPinch(bat); const C=bs9Look(ctx&&ctx.seed,[st.seg,bat,H.n,st.h,st.a].join(),w===bat), lw=lead(w); st.n9=C;
+    if(bs9On()&&st.S[bat].v26&&!pbSide(bat,fs)&&inn()>=(MO9?7:9)&&H.outs<3&&!walkoff()&&(humans[bat]||humans[fs])&&!st.late[fs+"ibb"]&&st.n9k!==st.seg+bat+H.n){ st.n9k=st.seg+bat+H.n; const L=lead(bat), n=H.b.filter(Boolean).length, w=humans[bat]?bat:fs, hk=st.seg+bat, N=st.n9n=st.n9n||{all:0};
+      if(L<=0&&L>=-1-n&&(L<0||H.b[1]||H.b[2]||H.outs===2)&&(H.b[1]||H.b[2]||H.outs===2||L<0&&-L===1+n)&&(N[hk]||0)<(MO9?4:BS9.half)&&N.all<(MO9?12:BS9.game)){ cpu26(fs); if(!humans[fs]&&ibbWorth(fs))return false; N[hk]=(N[hk]||0)+1; N.all++; cpuPinch(bat); const C=bs9Look(ctx&&ctx.seed,[st.seg,bat,H.n,st.h,st.a].join(),w===bat), lw=lead(w); st.n9=C;
         if(queueCall(w,bs9Card(C,{inn:inn(),lead:lw,score:bsScoreH(inn(),lw),up:st.late[bat+"ph"]||who(bat,st.S[bat].bat%9),pn:pitN(fs),on:onDesc()+(H.outs===2?", two out":H.outs===1?", one out":", nobody out"),walk:bat==="home"})))return true; st.n9=null } }
     return false;
   }
@@ -785,10 +826,11 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     if(!D){ D={seg:st.seg,h:0,a:0,sh:st.h,sa:st.a,ev:[]}; if(st.plog)D.pl=[]; st.k26=0; startHalf("away") }
     let guard=0;
     while(guard++<200){
-      if(callsDue())return st.next();
+      if(!st.hold){ if(callsDue())return st.next();
       cpuTurn();
-      if(H.outs<3)bsLoose();
+      if(H.outs<3)bsLoose() }
       if(H.outs<3&&!walkoff())doAB();
+      if(st.queue.length)return st.next();   /* 60.97: a pitch to call, or a call to challenge, in the middle of an at-bat */
       if(H.outs>=3||walkoff()){
         const wasBat=H.bat; const evs=H.ev; finishHalf();
         if(wasBat==="away"){

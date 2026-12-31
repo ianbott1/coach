@@ -44,7 +44,7 @@ function momWarm(m){ MOM.id=m.id; MOM.m=m; MOM.calls=[]; MOM.res=null; MOM.cmp=n
   /* two pictures first, so that the screen says what it is doing while the world is made */
   const go=()=>{ if(MOM===M&&M.m===m)momPlay(m) }; if(typeof requestAnimationFrame==="function")requestAnimationFrame(()=>setTimeout(go,30)); else setTimeout(go,30) }
 function momWorld(team){ const keep=S&&{sound:S.sound,music:S.music,highlights:S.highlights,watchSpeed:S.watchSpeed,liveWP:S.liveWP,caller:S.caller};
-  newDynasty(team,MOMENTS.w,"You"); if(keep)Object.keys(keep).forEach(k=>{ if(keep[k]!==undefined)S[k]=keep[k] }); S.guide=false }
+  newDynasty(team,MOMENTS.w,"You"); if(keep)Object.keys(keep).forEach(k=>{ if(keep[k]!==undefined)S[k]=keep[k] }); S.guide=false; if(S.highlights!=="off")S.highlights="full" /* every play you call is seen (31 December 2026) */ }
 function momPlay(m){ momDrop(); momWorld(m.me); plan="balanced"; MOM.scr="live"; MOM.calls=[]; startLive(m.g,SEA.step,0) }
 
 /* a try counts from its first call, so that walking out of one that is going wrong is a try too (30 December 2026) */

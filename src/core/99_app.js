@@ -173,7 +173,7 @@ function startLive(g,step,slot){
      14 first legs. A competition can now answer for its own game; returning null keeps the old rule exactly. */
   const knock=(()=>{ if(MOM)return true; const C=LEAGUE&&LEAGUE.cup;
     if(C&&C.knockFor){ const v=C.knockFor(g); if(v!=null)return !!v }
-    return SEA.phase!=="week"||!!g.cup })(), ctx=wxCtx(g,step,typeof gameCtx==="function"?gameCtx(g.home,g.away,SEA.year,step,SEA):undefined);
+    return SEA.phase!=="week"||!!g.cup })(), ctx=wxCtx(g,step,typeof gameCtx==="function"?gameCtx(g.home,g.away,SEA.year,step,SEA):undefined); if(MOM&&ctx)ctx.mom=1;
   const ckey0=callKey(step)+(slot?"#"+slot:"");
   let pm=((S.planMid&&S.planMid[ckey0])||[]).map(x=>x.slice());   // round 68: plan changes made in this game
   // round 100: the game starts on the plan its card shows. A change of your own made before the first possession of
@@ -189,6 +189,9 @@ function startLive(g,step,slot){
   // round 122 (engine 35): soccer, who makes your changes, from the first stretch and kept with the game's own moves
   if(!h2h&&fresh&&ENGINE_V>=35&&S.subMode&&S.subMode!=="asst"&&typeof SC_CM!=="undefined"&&SC_CM[S.subMode]){ const side=userIsHome?"home":"away";
     pm.push([0,side,"act:cm:"+S.subMode,"pref"]); S.planMid=S.planMid||{}; S.planMid[ckey0]=pm.map(x=>x.slice()) }
+  /* engine 60.97: baseball, whose pitches you call: the choice you last made, from the first pitch */
+  if(!h2h&&fresh&&!MOM&&typeof bpOn==="function"&&bpOn()&&S.pbpPref&&S.pbpPref!=="off"){ const side=userIsHome?"home":"away";
+    pm.push([0,side,"act:pbp:"+S.pbpPref,"pref"]); S.planMid=S.planMid||{}; S.planMid[ckey0]=pm.map(x=>x.slice()) }
   live={pm:pm,g:g, step:step, slot:slot||0, ckey:callKey(step)+(slot?"#"+slot:""), hurt0:(()=>{ const o={}; try{ [g.home,g.away].forEach(t=>{ o[t]=new Set(SEA.talent.active(t).map(x=>x.idx)) }) }catch(e){} return o })(),   // round 121: who was hurt for this game (a clip drawn after the week turns names that day's men)
         eng:makeLiveGame(rng,e.h,e.a,
               userIsHome?plan:oppPlan, userIsHome?oppPlan:plan,
@@ -294,8 +297,11 @@ function pbPartialStart(r,floorCall){
    asking it: the drive to its fourth down, or the drive and its touchdown before the two-point call (HL_SPORT.leadUp).
    The stretch, pushed after the answer, plays on from there. */
 function hlLeadUpStart(r,floorCall){
-  if(live.paused||typeof hlMode!=="function"||hlMode()!=="full"||typeof HL_SPORT==="undefined"||typeof HL_SPORT.leadUp!=="function"||typeof hlCan!=="function"||!hlCan()||typeof hlPlay!=="function")return false;
-  let U=null; try{ U=HL_SPORT.leadUp(live,r) }catch(e){ U=null } if(!U||!U.clips||!U.clips.length)return false;
+  if(live.paused||typeof hlMode!=="function"||typeof HL_SPORT==="undefined"||typeof HL_SPORT.leadUp!=="function"||typeof hlCan!=="function"||!hlCan()||typeof hlPlay!=="function")return false;
+  /* 31 December 2026 (Ian: "you currently don't see every play you call, which I think you should right?"): short of the full match, the plays you called yourself are shown all the same, and only those (HL_SPORT.called) */
+  const own=hlMode()!=="full"; if(own&&(hlMode()==="off"||typeof HL_SPORT.called!=="function"||!HL_SPORT.called(live,r)))return false;
+  let U=null; try{ U=HL_SPORT.leadUp(live,r) }catch(e){ U=null } if(own&&U&&U.key&&!HL_SPORT.called(live,r,U)){ live.leadShown=U.key; return false } if(!U||!U.clips||!U.clips.length)return false;
+  if(own)U.clips.forEach(c=>c.own=1);
   if(U.hold)live.hold={n:live.drives.length,h:live.lastH||0,a:live.lastA||0,clock:null};
   render();
   const tok={leadUp:true}; HL.pending={drive:tok,clips:U.clips}; const ms=hlPlay(live,tok);
@@ -524,7 +530,7 @@ function pressActMidGame(id){ if(!liveActsOn()||live.ask||liveActPend(id))return
 function setActMidGame(id){ if(!liveActsOn())return; const side=live.userIsHome?"home":"away", n=live.drives.length, A=live.eng.actsFor(side,!!live.pb).find(a=>a.id===id)||(typeof live.eng.actOk==="function"&&live.eng.actOk(side,id)?{}:null);   // round 121: a named change from the team page
   if(!A||(A.left!=null&&!(A.left>0))||A.on||liveActPend(id))return;
   if(A.now&&live.pb&&actNow(side,id))return;
-  live.pm.push([n,side,"act:"+id]); if(id.indexOf("rot:")===0)S.rotPref=id.slice(4); if(id.indexOf("cm:")===0)S.subMode=id.slice(3);   // round 120: remembered for your next game
+  live.pm.push([n,side,"act:"+id]); if(id.indexOf("rot:")===0)S.rotPref=id.slice(4); if(id.indexOf("cm:")===0)S.subMode=id.slice(3); if(id.indexOf("pbp:")===0)S.pbpPref=id.slice(4);   // round 120: remembered for your next game
   S.planMid=S.planMid||{}; S.planMid[live.ckey]=live.pm.map(x=>x.slice()); save(); render() }
 /* 31 December 2026: something of yours in the middle of a stretch that is being watched (basketball's timeout). The stretch was played out before it was shown, so the game is played again to the trip on the screen with
    the call in it (the same seed, the same answers: everything already seen is the same, and that is checked), and what follows is played with what you change. False: it waits for the next stretch, as before */
@@ -5199,7 +5205,7 @@ function render0(){
       // on a phone the answers can sit below the evidence: a pinned button says how many and jumps to them,
       // and goes once they're on screen (Grokbot: decision buttons below the fold at 390px)
       const co=document.querySelector(".callopts");
-      if(co&&typeof IntersectionObserver!=="undefined"&&!(document.querySelector(".callph")&&co.getBoundingClientRect().bottom+window.scrollY<=window.innerHeight)){ const n=co.querySelectorAll("[data-call]").length;
+      if(co&&typeof IntersectionObserver!=="undefined"&&!(document.querySelector(".callph")&&co.getBoundingClientRect().bottom+window.scrollY<=window.innerHeight)){ const n=+(co.dataset&&co.dataset.n)||co.querySelectorAll("[data-call]").length;
         const j=document.createElement("button"); j.id="tocall"; j.className="tocall"; j.textContent=`Your ${n} options \u2193`;
         j.onclick=()=>co.scrollIntoView({behavior:"smooth",block:"center"}); document.body.appendChild(j);
         const io=new IntersectionObserver(es=>{ es.forEach(e=>{ j.style.display=e.isIntersecting?"none":"" }) },{threshold:0.2}); io.observe(co); }

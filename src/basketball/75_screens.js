@@ -223,8 +223,8 @@ function liveCallView(){
       `<div class="say"><span class="facewrap ${s.who}">${staffFaceOf(s.who)}</span>
         <div class="saybody"><span class="sayname">${esc(staffNameOf(s.who))}</span>
         <span class="saytext">${esc(staffLineOf(s.who,s.line))}</span></div></div>`).join("")}</div>
-    <div class="callopts">${dp.opts.map(o=>
-      `<button class="advance callbtn" data-call="${esc(o[0])}">${esc(o[1])}${desc(o[0])?`<small>${esc(desc(o[0]))}</small>`:""}</button>`).join("")}</div>
+    ${dp.v97?bbkCards(dp,my):`<div class="callopts">${dp.opts.map(o=>
+      `<button class="advance callbtn" data-call="${esc(o[0])}">${esc(o[1])}${desc(o[0])?`<small>${esc(desc(o[0]))}</small>`:""}</button>`).join("")}</div>`}
     <div class="grouphead">Run of play</div>
     <div class="plays">${playsHTML(live.drives,my,g,5)}</div>
   </div>`;
@@ -294,7 +294,7 @@ function readTextBase(e){
     :`They were ${STYLE[e.truth].l}: the answer was "${DEFENSES[STYLE[e.truth].answer].l}".`;
   if(e.k==="prep")return e.right?`Your game plan was right: they came out ${STYLE[e.truth].l}.`
     :`You game-planned for the wrong thing: they came out ${STYLE[e.truth].l}.`;
-  if(e.k==="last2"||e.k==="guard")return bblRead(e);
+  if(e.v97)return bbkRead(e); if(e.k==="last2"||e.k==="guard")return bblRead(e);
   if(e.k==="rest")return e.pick==="rest"?"You rested your starters: the bench finished it, and the minutes they sat can't hurt them (half the chance of a knock this week).":"You kept your starters in until it was safe.";
   if(e.k==="close")return e.right?`Right at crunch time: they closed ${STYLE[e.truth].l}.`
     :`They closed ${STYLE[e.truth].l}: the answer was "${DEFENSES[STYLE[e.truth].answer].l}".`;

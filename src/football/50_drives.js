@@ -709,7 +709,7 @@ function gameCtx(h,a,year,step,sea){ const _S=(typeof sea!=="undefined"&&sea)||(
   gp:{home:(typeof gamesPlayedBy==="function")?gamesPlayedBy(_S,h):null, away:(typeof gamesPlayedBy==="function")?gamesPlayedBy(_S,a):null},
   post:(typeof ENGINE_V!=="undefined"&&ENGINE_V>=54&&sea&&sea.phase&&sea.phase!=="week")?true:undefined,
   sh:fbV14()?{home:fbShapeT(h),away:fbShapeT(a)}:undefined, fbn:ENGINE_V>=15&&typeof SEA!=="undefined"&&SEA&&SEA._styles?SEA._styles.norm:undefined,
-  kp:typeof fbKickCtx==="function"?fbKickCtx(h,a):undefined, pd:fbpCtx(h,a),
+  kp:typeof fbKickCtx==="function"?fbKickCtx(h,a):undefined, pd:fbpCtx(h,a), tm:fbkOn()?[h,a]:undefined,
   /* engine 61: the men, for the play engine (football/51_plays.js). Same shape and same guard as kp, and
      undefined below 61, so a career under the gate carries no pl at all and plays exactly as it did. */
   pl:typeof fbPlayCtx==="function"?fbPlayCtx(h,a):undefined} }
@@ -866,10 +866,11 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
   }
 
   /* 60.5: the last possessions of a half, a snap at a time (53_finish.js). Your fourth down is asked where it comes, with the seconds left on it */
-  function drill(D,home,q,start,aggr,do4,his){ const F=st.F, isUser=home?humans.home:humans.away, used=home?st.usedH:st.usedA, calls=home?st.callsH:st.callsA; if(do4)D.do4=do4;
+  function drill(D,home,q,start,aggr,do4,his){ if(fbkOn()&&D.tm===undefined){ const T=ctx&&ctx.tm; D.tm=T?T[home?0:1]:""; D.mom=ctx&&ctx.mom?1:0; D.bk=null; try{ D.bk=fbBookOf(typeof SEA!=="undefined"?SEA:null,D.tm).book }catch(e){} if(D.bk==="own")D.bk=null } const F=st.F, isUser=home?humans.home:humans.away, used=home?st.usedH:st.usedA, calls=home?st.callsH:st.callsA; if(do4)D.do4=do4;
     const mine=home?st.h:st.a, theirs=home?st.a:st.h, offE=home?eloH:eloA, defE=home?eloA:eloH; let dp=null;
-    const res=fbfRun(D,rng,isUser&&calls<MAX_CALLS?(d,rolled)=>{ if((used.fourth||0)>=4||!callMatters(q,mine-theirs))return false; const z=fourthDownCall(d.yd,d.togo,offE,defE); if(!z||!z.opts.some(o=>o[0]===rolled))return false; z.rolled=rolled; z.sec=d.sec+(d.half===1?1800:0); z.b+=` ${fbSecSay(d.sec)} left in the ${d.half===1?"half":"game"}.`; dp=z; return true }:null,isUser);
-    if(res.askS){ st.stage="snap"; st.pend={q,start,aggr,home,D}; st.startHold=undefined; return {ask:fblCard(D),mine,theirs,q,side:home?"home":"away"} }
+    const res=fbfRun(D,rng,isUser&&calls<MAX_CALLS?(d,rolled)=>{ if((used.fourth||0)>=4||!callMatters(q,mine-theirs))return false; const z=fourthDownCall(d.yd,d.togo,offE,defE); if(!z||!z.opts.some(o=>o[0]===rolled))return false; z.rolled=rolled; z.sec=d.sec+(d.half===1?1800:0); z.b+=` ${fbSecSay(d.sec)} left in the ${d.half===1?"half":"game"}.`; dp=z; return true }:null,isUser,!isUser&&(home?humans.away:humans.home));
+    if(res.askD){ st.stage="snapd"; st.pend={q,start,aggr,home,D}; st.startHold=undefined; return {ask:fbkCard(D,false),mine:theirs,theirs:mine,q,side:home?"away":"home"} }
+    if(res.askS){ st.stage="snap"; st.pend={q,start,aggr,home,D}; st.startHold=undefined; return {ask:fbkOn()?fbkCard(D,true):fblCard(D),mine,theirs,q,side:home?"home":"away"} }
     if(res.ask4){ used.fourth=(used.fourth||0)+1; if(home)st.callsH++; else st.callsA++; st.stage="fourth"; st.pend={q,start,aggr,home,D,rolled:res.rolled}; st.startHold=undefined;
       return {ask:dp,mine,theirs,q,side:home?"home":"away"} }
     fbfClose(F,D,home); res.tp=D.plays; const cv=D.cv; if(cv&&res.kind!=="DOWNS"){ res.cv=[cv[0],cv[1],1]; res.converted=true }
@@ -978,6 +979,8 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
       } else if(stage==="review"){
         st.stage=null; const flag=choice==="chal"||choice!=="let"&&P.R.eye;
         return endDrive(fbcSettle(st,home,P.res,P.R,flag&&fbcCan(st,fbcSide(P.R,home)),fbcOn(P.aggr)),P.aggr,P.start);
+      } else if(stage==="snapd"||stage==="snap"&&fbkOn()){ st.stage=null; { const e=fbkLog(P.D,choice), h=stage==="snap"?P.home:!P.home; if(e)st.log.push(Object.assign({side:h?"home":"away"},e)) } fbkAnswer(P.D,choice);
+        return drill(P.D,P.home,P.q,P.start,P.aggr,null);
       } else if(stage==="snap"){ st.stage=null; { const e=fblLog(P.D,choice); if(e)st.log.push(Object.assign({side:P.home?"home":"away"},e)) } fblAnswer(P.D,choice);
         return drill(P.D,P.home,P.q,P.start,P.aggr,null);
       } else if(stage==="fourth"&&P.D){
@@ -1096,7 +1099,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
         st.stage="clock"; st.pend={q:q};
         return {ask:clockCall(d,{sec:st.sec,toH:st.toH,toA:st.toA,cHome:!home}),mine:oMine,theirs:oTheirs,q:q,side:oth} }
       // their late drive, you ahead by a score or level
-      if(!oUsed.defend&&d>=0&&d<=8&&(F?F.half===2&&fbfWin(F):left<=3)){
+      if(!fbkOn()&&!oUsed.defend&&d>=0&&d<=8&&(F?F.half===2&&fbfWin(F):left<=3)){
         oUsed.defend=true; if(home)st.callsA++; else st.callsH++; st.lateAsked=true;
         st.stage="defend"; st.pend={q:q};
         return {ask:Object.assign(defendCall(d,left,{sec:st.sec,toH:st.toH,toA:st.toA,cHome:!home}),{sec:st.sec}),mine:oMine,theirs:oTheirs,q:q,side:oth} }

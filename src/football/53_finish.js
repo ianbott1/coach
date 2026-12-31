@@ -74,18 +74,19 @@ function fbfSnap(D,rng,aim){ const L=D.sec, y=D.yd, room=100-y, d=D.diff, hur=fb
   if(aim==="kill"||aim==="kick"||aim==="sit"){ const need=D.togo>=(D.down>=3?4:9); (aim==="kill"&&need&&D.down>=3&&(L>75||D.toD>0)&&D.togo<12&&rng.r()<0.55)||(D.down<3&&aim==="kill"&&L>150&&rng.r()<0.2)?pass():run(); return P }
   const p=(D.push?0.12:0)+(hur?(room<=5?0.62:L<45?0.97:0.84):D.togo<=2?0.42:D.down===3&&D.togo>4?0.9:0.58); if(D.togo<=1&&D.down>=3&&!(hur&&L<20)&&rng.r()<0.72){ run(); return P } if(rng.r()<p)pass(D.push&&rng.r()<0.4||hur&&aim==="td"&&L<40&&room>30&&rng.r()<0.45); else run(); return P }
 /* plays on until the possession is over (its result) or a fourth down somebody is to be asked about ({ask4}). do4: his answer */
-function fbfRun(D,rng,ask4,askS){ const out=(kind,pts,o)=>Object.assign({kind,pts,stall:D.yd,togo:D.togo},o||{});
+function fbfRun(D,rng,ask4,askS,askD){ const out=(kind,pts,o)=>Object.assign({kind,pts,stall:D.yd,togo:D.togo},o||{});
   for(let n=0;n<60;n++){ if(D.sec<=0)return out("END",0); const aim=fbfAim(D), L=D.sec, rg=fbfRange(D);
     /* the kick at the end: on any down, when the seconds only allow that */
     const wantK=(D.half===1||D.diff>=-3&&D.diff<=0)&&D.yd>=rg-3, kickNow=wantK&&(L<=8||D.kickNext); let c=null;
     if(kickNow)c="kick"; else if(D.down===4){ if(D.lk)c="go"; /* he has gone for it, and called the play */ else if(D.do4){ c=D.do4; D.do4=null } else { const kn=(aim==="kill"||aim==="sit")&&fbfKneels(D); c=kn?"go":fbf4th(D,rng); if(!kn&&ask4&&L>9&&ask4(D,c))return {ask4:true,rolled:c} } }
     if(c==="kick"){ const at=D.yd, g=rng.r()<fgOdds(at); D.plays.push(["fg","",0,D.down,D.togo,D.yd,L,1,Math.min(L,4)]); D.sec=Math.max(0,L-Math.min(L,4)); return g?out("FG",3):out("MISS",0) }
     if(c==="punt"){ D.sec=Math.max(0,L-9); return out("PUNT",0) }
-    /* 60.95: the last drive, a snap at a time (56_lastdrive.js) */ if(askS&&!D.doS&&!D.lk&&fblAsk(D,aim)){ fblLook(rng,D); return {askS:true} }
+    /* 60.95: the last drive, a snap at a time (56_lastdrive.js) */ if(!fbkOn()&&askS&&!D.doS&&!D.lk&&fblAsk(D,aim)){ fblLook(rng,D); return {askS:true} }
+    /* 60.97: the playbook, with the ball or without it (58_snaps.js) */ if((askS||askD)&&!D.doS&&!D.lk&&fbkAsk(D,aim)){ fbkSet(rng,D,!!askS); return askS?{askS:true}:{askD:true} }
     const myS=D.doS; D.doS=null;
     if(fbpOn()){ const q=fbpSnap(D,rng,aim); if(q){ const live=Math.min(L,q.pre?1:5); D.lk=null; D.plays.push(["pen",q.nm,q.g,D.down,D.togo,D.yd,L,1,live]); D.sec=L-live; D.yd+=q.g; D.togo-=q.g; if(q.first||D.togo<=0){ D.down=1; D.togo=10 } D.togo=Math.min(D.togo,100-D.yd); continue } }
-    const P=myS&&myS!=="set"?fblSnap(D,rng,myS):fbfSnap(D,rng,aim); if(D.fk){ D.fk=0; if((P.t==="pass"||P.t==="inc")&&!P.x)P.x="f" } const room=100-D.yd, g4=D.down===4; D.kickNext=0; if(P.t!=="int"&&P.t!=="inc")P.g=Math.max(1-D.yd,Math.min(room,P.g)); const td=(P.t==="run"||P.t==="pass")&&P.g>=room, live=Math.min(L,Math.max(1,Math.round(P.live)));
-    D.lk=null; const row=[P.t,P.x,P.g,P.down,P.togo,P.from,L,1,live]; D.plays.push(row); D.sec=L-live; D.last=row;
+    const P=myS&&myS!=="set"?(FBK_C[myS]||FBK_D[myS]?fbkPlay(D,rng,myS):fblSnap(D,rng,myS)):fbfSnap(D,rng,aim); if(D.fk){ D.fk=0; if((P.t==="pass"||P.t==="inc")&&!P.x)P.x="f" } const room=100-D.yd, g4=D.down===4; D.kickNext=0; if(P.t!=="int"&&P.t!=="inc")P.g=Math.max(1-D.yd,Math.min(room,P.g)); const td=(P.t==="run"||P.t==="pass")&&P.g>=room, live=Math.min(L,Math.max(1,Math.round(P.live)));
+    D.lk=null; const row=[P.t,P.x,P.g,P.down,P.togo,P.from,L,1,live]; if(P.call)row[9]=P.call; D.plays.push(row); D.sec=L-live; D.last=row;
     if(g4)D.cv=[D.yd,D.togo];
     if(td)return out("TD",7,{stall:100,los:D.yd,cv:D.cv&&!g4?D.cv:undefined});
     if(P.t==="int"||P.t==="fum"){ const at=Math.max(1,Math.min(97,D.yd+P.g)); return out(P.t==="int"?"INT":"FUM",0,{stall:at,los:D.yd}) }

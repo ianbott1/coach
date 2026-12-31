@@ -226,6 +226,16 @@ function staffTake(dp, ctx){
     R.push({who:"capy", pick:"defend", line:`Fouling, it seems to me, is mostly a way of giving away points on purpose. I'd rather play it out.`});
   }
   /* 60.95: the last shot (54_lastshot.js). The bear shoots threes; Pearl goes by what they are showing; the capybara keeps it simple */
+  else if(dp.k==="bset"){ const has=k=>dp.opts.some(o=>o[0]===k), i=Math.abs(seed+(dp.sec||0))%2, P=dp.sheet;
+    R.push({who:"bears", pick:has("pin")?"pin":"normal", line:["SHOOT THE THREE. ALWAYS SHOOT THE THREE.","BEHIND THE LINE. LET IT FLY."][i]});
+    R.push({who:"pearl", pick:P[(i*3+1)%P.length], line:pearlSay({drop:"Look where their big man is standing! What does that leave?",sw:"Watch who ends up guarding who! Somebody will be too small!",home:"There's so much room behind them! Do you see it?",trap:"If two go to the ball, somebody is all alone!",zone:"They're guarding spots, not people! Where are the gaps?"}[dp.look],seed)});
+    R.push({who:"capy", pick:has("pnr")?"pnr":"kick", line:["They've been known to show one thing and do another. I'd keep that in mind.","One looks at the clock, then at the floor, and then one decides."][i]});
+  }
+  else if(dp.k==="bsetd"){ const i=Math.abs(seed+(dp.sec||0))%2, f=dp.opts.some(o=>o[0]==="foul");
+    R.push({who:"bears", pick:f?"foul":"trap", line:f?"FOUL. FOUL. FOUL. MAKE THEM EARN IT AT THE LINE.":["TWO MEN ON THE BALL. THREE IF YOU HAVE THEM.","TAKE IT OFF THEM. IT'S OURS."][i]});
+    R.push({who:"pearl", pick:i?"sw":"home", line:pearlSay(["What do they keep going back to? They'll do it again!","They all have a favorite! Take it away!"][i],seed)});
+    R.push({who:"capy", pick:"normal", line:"I'd leave them to it. They have guarded people before, and they may still make it. People do."});
+  }
   else if(dp.k==="last2"){ const d3=dp.down===3, her=d3?{paint:"shoot",switch:"iso",deny:"kick",two:"kick"}:{paint:"shoot",switch:"iso",deny:"roll",two:"kick"};
     R.push({who:"bears", pick:"shoot", line:["SHOOT THE THREE. ALWAYS SHOOT THE THREE.","BEHIND THE LINE. LET IT FLY."][Math.abs(seed)%2]});
     R.push({who:"pearl", pick:her[dp.look], line:pearlSay({paint:"They're all in the paint! Somebody's going to be open outside!",switch:"If they switch, our star gets a big man all alone out there!",deny:d3?"Every one of them is out on the line! Drive it, and somebody will have to leave a shooter!":"They're so worried about the shooters. Go to the rim!",two:"They're sending two at our star! That means somebody is all alone!"}[dp.look],seed)});

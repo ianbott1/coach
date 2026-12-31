@@ -197,7 +197,7 @@ function hlPlayTail(L,drives){
 /* round 113 (Ian: "switching speeds goes into effect at the beginning of the next drive"): a speed change takes hold in
    the clip on screen. The clip keeps how far it has got, the rest of it and the clips queued behind it take the new pace,
    and the next stretch waits for what's left (the wait was set when the stretch began) */
-function hlDurOf(c){ const k=Math.sqrt(1/Math.max(0.2,hlMult())); return c.rtS&&hlMode()==="full"&&typeof fullRT==="function"?Math.round(c.rtS*1000*(hlReelOn()?hlReelShare(c):fullRT())):Math.round(c.base*Math.min(1.6,k)) }
+function hlDurOf(c){ const k=Math.sqrt(1/Math.max(0.2,hlMult())); return c.rtS&&(c.own||hlMode()==="full")&&typeof fullRT==="function"?Math.round(c.rtS*1000*(hlReelOn()?hlReelShare(c):fullRT())):Math.round(c.base*Math.min(1.6,k)) }
 function hlRescale(){ const c=HL.cur; if(!c||!c.dur||c.dur<=1||(c.base==null&&c.rtS==null))return; if(typeof live!=="undefined"&&live&&live.pb)return;   // a played stretch (pbRescale) keeps its own clock
   const t=Math.min(1,(mNow()-HL.t0)/c.dur); if(t>=1)return; const at=c.life?hlLifeT(c,t):t; hlClipDur(c); let t2=at;
   if(c.life){ const n=c.life[c.life.length-1], m=hlClipMs(c,0,at); c.l0=Math.min(c.l0,m); c.dur=Math.max(1,Math.round(n-c.l0)); t2=(m-c.l0)/(n-c.l0) } HL.t0=mNow()-t2*c.dur;   /* the move goes on from the same moment */

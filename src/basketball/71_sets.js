@@ -19,6 +19,7 @@ function bbSet(o){
     else if(w===0)nm=pick([["pnr",0.8*lean],["iso0",0.2]]);
     else if(w>=3)nm=three?pick([["pop",0.6*lean],["kick",0.3],["swing",0.2]]):rim?pick([["roll",0.55*lean],["cut",0.14],["post",0.3*post]]):"post";
     else nm=three?pick([["kick",0.42*lean],["pin",0.32],["swing",0.26*arc]]):rim?pick([["cut",0.36],["iso",0.5]]):pick([["iso",0.55],["pin",0.45]]);
+    if(o.set){ /* the set somebody called (57_sets.js), wherever what came of it allows it */ const q=o.set, z=q==="pnr"?(w===0?"pnr":w>=3&&!three?"roll":w>=3?"pop":three?"kick":rim?"cut":"pin"):q==="pop"?(w>=3?(three?"pop":"roll"):w===0?"pnr":three?"kick":rim?"cut":"pin"):q==="iso"?(w===0?"iso0":"iso"):q==="post"?(w===0?"iso0":three?"swing":w>=3?"post":"iso"):q==="pin"?(w?"pin":"iso0"):q==="kick"?(w===0?"pnr":three?"kick":w>=3?"roll":rim?"cut":"pin"):q==="cut"?(w===0?"iso0":three?"swing":rim?"cut":"pin"):q==="swing"?(w===0?"iso0":three?"swing":rim?"cut":"pin"):null; if(z)nm=z }
     const W1=1, W2=2, near=bs<0?W1:W2, far=bs<0?W2:W1;   /* the guard on the screener's side and the one away from it */
     const spread=(...free)=>{ [1,2,3,4].forEach(i=>{ if(free.indexOf(i)>=0)return; const low=i>=3; stay(i,low?hi4(sd(i)):corner(sd(i))) }) };
     if(nm==="pnr"||nm==="roll"||nm==="pop"||nm==="kick"){ /* the screen at the top: the ball comes off it to the screener's side */

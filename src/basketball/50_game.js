@@ -530,7 +530,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
       if(s<SEGS){ if(onH&&rng.r()<pStarH){ const u=rng.int(100); if(!H.out){ H.f++; ev.push({side:"home",k:"foul",f:H.f,u:u}); if(H.f>=BB.foulOut){H.out=true; H.outEv={side:"home",k:"out"}; ev.push(H.outEv)} } }
         if(onA&&rng.r()<pStarA){ const u=rng.int(100); if(!A.out){ A.f++; ev.push({side:"away",k:"foul",f:A.f,u:u}); if(A.f>=BB.foulOut){A.out=true; A.outEv={side:"away",k:"out"}; ev.push(A.outEv)} } } }
     }
-    if(FIN)R9=bbFinish(O9={rng,st,sec:span*(cnt9-dealt)/cnt9,first:st.flip?1:0,m:span/(2*cnt9),eh:ehH,ea:ehA,modH,modA,mode:[humans.home?st.mode.home:planH,humans.away?st.mode.away:planA],press:[pressH,pressA],dh,da,pl,rec:(i,L,b,late)=>plRec(i,L,b,late),ot:s>=SEGS,ev,
+    if(FIN)R9=bbFinish(O9={mom:ctx&&ctx.mom,tm:ctx&&ctx.tm,men:sd=>ctx&&ctx.tm?bbkMen(ctx.tm[sd==="home"?0:1],st.S[sd].out):null,rng,st,sec:span*(cnt9-dealt)/cnt9,first:st.flip?1:0,m:span/(2*cnt9),eh:ehH,ea:ehA,modH,modA,mode:[humans.home?st.mode.home:planH,humans.away?st.mode.away:planA],press:[pressH,pressA],dh,da,pl,rec:(i,L,b,late)=>plRec(i,L,b,late),ot:s>=SEGS,ev,
       lean:["home","away"].map((sd,i)=>ctx.tm?bbfLean(ctx.tm[i],ctx.tm[2]):BBF.up3),
       foul:i=>{ if(s>=SEGS)return; const X=i?A:H, on=i?onA:onH, q=i?pStarA:pStarH; if(on&&rng.r()<q){ const u=rng.int(100); if(!X.out){ X.f++; ev.push({side:i?"away":"home",k:"foul",f:X.f,u:u}); if(X.f>=BB.foulOut){ X.out=true; ev.push({side:i?"away":"home",k:"out",u:rng.int(100)}) } } } },want:()=>!!st.want&&callTO()});
     [["home",H],["away",A]].forEach(([sd,X])=>{ if(X.outEv&&X.outEv.u===undefined){ X.outEv.u=rng.int(100); delete X.outEv }   // drawn where it always was
@@ -595,6 +595,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     };
     /* on the clock: on to the horn, or to a call of yours, and on from it */
     if(R9){ const go=()=>{ const c=R9.run(); if(c&&c.k==="mine9"){ st.lpFinish=()=>{ remod(); return go() }; return null } if(c){ st.lpD=soFar(st.h+dh+R9.h,st.a+da+R9.a,{tp:{k:R9.k0,sec:Math.round(R9.sec0*10),r:R9.r.slice()},wh:R9.wh?R9.wh.slice():undefined}); st.lpFinish=go;
+          if(c.k==="bset"||c.k==="bsetd"){ st.F9=R9; const B=R9.bk, tm=c.k==="bset"?c.side:other(c.side), q=bbkCard(Object.assign(c,{SC:BBF.SC}),B,c.left,c.adv,ctx&&ctx.tm?bbkMen(ctx.tm[tm==="home"?0:1],st.S[tm].out):null); q.sec=Math.round(R9.sec); q.stage="#"+R9.n; queueCall(c.side,q); return null }
           const q=c.k==="last2"||c.k==="guard"?bblCard(c,c.left,c.adv&&c.k==="last2",R9.bl.nm=ctx.tm?(z=>bblMen(ctx.tm[z==="home"?0:1],st.S[z].out))(c.k==="last2"?c.side:other(c.side)):null):c.k==="defend"?defendCall(-c.down,c.ftm,c.fta):lastCall(c.left); q.sec=Math.round(R9.sec); if(c.k==="last2"||c.k==="guard")st.F9=R9; else if(c.k==="defend"){ q.h=`Down ${c.down}, ${q.sec} seconds left`; q.b="Foul now, stop the clock and send them to the line, or let them use it and get a stop?" } else q.h=`Down 2, ${q.sec} seconds left`; queueCall(c.side,q); return null }
         dh+=R9.h; da+=R9.a; return tail() }; return go() }
     const lh=GD&&lastSeg&&!st.lpAsked?(trail<0&&trail>=-8&&humans.home?"home":trail>0&&trail<=8&&humans.away?"away":null):null;
@@ -666,6 +667,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
       if(pick&&DEFENSES[pick]){ st.log.push({side:side,h:dp.h,k:"close",pick:pick,truth:t,right:DEFENSES[pick].beats===t}); if(pick!==X.def)X.prepd=false; X.def=pick }
       else { const was=X.def; readIt(side,0.45); st.autoDid=X.def!==was&&DEFENSES[X.def]?"read their finish himself and switched to "+DEFENSES[X.def].l.split(":")[0].toLowerCase():"read their finish himself and kept the defense as it was" }
       return }
+    if(dp.k==="bset"||dp.k==="bsetd"){ const F=st.F9, e=bbkLog(F,dp,v); if(e)st.log.push(Object.assign({side},e)); if(BBK_S[v]||BBK_D[v]||v==="quick"||v==="foul"||v==="foul3"){ if(F&&F.bk)F.bk.v=v } else { st.bkC[side].no=1; if(F)F.bk=null; st.autoDid="called the rest himself" } return }
     if(dp.k==="last2"||dp.k==="guard"){ const e=bblLog(st.F9,dp,v); if(e)st.log.push(Object.assign({side},e)); st.lsPick=v; if(v!=="foul3"&&!BBL_P[v]&&BBL_D.indexOf(v)<0)st.autoDid=dp.k==="guard"?"left the defense as it was":"drew one up for the best look they could get"; return }
     if(dp.k==="last"&&typeof bbFinV==="function"&&bbFinV()){ st.lastPick=v==="three"||v==="two"?v:null; if(!st.lastPick)st.autoDid="drew one up for the best look they could get"; return }
     if(dp.k==="last"){ lastShot(side,v==="three"?"three":"two"); st.lastDone=true }

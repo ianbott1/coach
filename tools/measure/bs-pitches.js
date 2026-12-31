@@ -1,0 +1,15 @@
+/* What each pitch and each look is worth, count by count: node tools/measure/bs-pitches.js
+   Runs a plate appearance in the pitching side's favor. "read": the value of answering what is shown, against the one best fixed answer and against leaving it alone. */
+const fs=require('fs'),path=require('path'); const src=fs.readFileSync(path.join(__dirname,'../../src/baseball/57_pitches.js'),'utf8');
+const ASSIST=["normal",""]; global.ENGINE_V=99; const P=new Function('ASSIST','strHash','mulberry32',src+';return {BP_P,BP_H,bpM,BP,bpAt,bpEnds,bpSolve,bpLooks,bpMix,BP_FAM,bpContact}')(ASSIST,()=>0,()=>()=>0);
+const KK=+(process.env.KK||1); const p={k:0.224,bb:0.075,hbp:0.011,s1:0.14,s2:0.043,s3:0.004,hr:0.03}, R=P.bpSolve(p), E=P.bpEnds(R); console.log('solved',R,'strikeouts',E[0].toFixed(3),'walks',E[1].toFixed(3));
+const val=q=>{ let v=0,t=0; const o=Math.max(0.05,1-p.k-p.bb-p.hbp-p.s1-p.s2-p.s3-p.hr), W=[[0.47,p.s1*Math.exp(q)],[0.78,p.s2*Math.exp(1.5*q)],[1.05,p.s3],[1.4,p.hr*Math.exp(2.4*q)],[-0.27,o]]; W.forEach(([a,w])=>{ v+=a*w; t+=w }); return v/t };
+const V={}; const at=(b,s,m,q,Vx)=>{ const w=P.bpAt(R,b,s).map((x,i)=>x*(m?Math.exp(m[i]):1)), T=w.reduce((a,x)=>a+x,0), nb=b===3?0.32:Vx[(b+1)+'|'+s], c=val(q||0); let B=w[0]/T,S=w[1]/T,F=w[2]/T,X=w[3]/T; if(s===2){ return (B*nb+S*-0.27+X*c)/(1-F) } const ns=Vx[b+'|'+(s+1)]; return B*nb+(S+F)*ns+X*c };
+for(let b=3;b>=0;b--)for(let s=2;s>=0;s--)V[b+'|'+s]=at(b,s,null,0,V);
+const hab=['fast','soft','take',''], ph=['f','b','e','']; let tot={}, N=0; const reach={}; 
+for(const [att,A,H] of [[false,P.BP_P,hab],[true,P.BP_H,ph]]){ console.log(att?'\nHITTING (runs gained)':'\nPITCHING (runs saved)'); const S={}; let rd=0, bestFix={}, n=0, mean=0;
+  for(let s=0;s<3;s++)for(let b=0;b<4;b++){ const row={}, wt=[1,.5,.35][s]*[1,.6,.35,.15][b]; let readv=0; H.forEach(h=>{ const W=att?P.bpMix(b,s,h,[]):P.bpLooks(b,s,h,[]), t=Object.values(W).reduce((a,x)=>a+x,0), ex={}; for(const a of A){ if(att&&a==='prot'&&s<2)continue; let e=0; for(const k in W){ if(!W[k])continue; const M=att?P.bpM(k,a,KK):P.bpM(a,k,KK); e+=W[k]/t*(at(b,s,M,M[4],V)-V[b+'|'+s])*(att?1:-1) } ex[a]=e; row[a]=(row[a]||0)+e/4 }
+      /* reading: shown the truth BP.show of the time, answer the best for the posterior */
+      const G=k=>att?P.BP_FAM[k]:k, ks=Object.keys(W).filter(k=>W[k]>0), shown=[...new Set(ks.map(G))]; for(const sh of shown){ let q=0, e={}; for(const k of ks){ const pr=W[k]/t*(G(k)===sh?P.BP.show:(1-P.BP.show)/(shown.length-1)); q+=pr; for(const a of A){ if(att&&a==='prot'&&s<2)continue; const M=att?P.bpM(k,a,KK):P.bpM(a,k,KK); e[a]=(e[a]||0)+pr*(at(b,s,M,M[4],V)-V[b+'|'+s])*(att?1:-1) } } readv+=Math.max(...Object.values(e))/4 } });
+    console.log(`${b}-${s}`,Object.entries(row).map(([k,v])=>`${k} ${(v*1000).toFixed(0).padStart(4)}`).join('  '),'| reading',(readv*1000).toFixed(0)); for(const a in row){ S[a]=S[a]||[0,0]; S[a][0]+=row[a]*wt; S[a][1]+=wt } rd+=readv*wt; n+=wt }
+  console.log('ALL ',Object.entries(S).map(([k,v])=>`${k} ${(v[0]/v[1]*1000).toFixed(0).padStart(4)}`).join('  '),'| reading',(rd/n*1000).toFixed(0),'(thousandths of a run a pitch)') }

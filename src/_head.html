@@ -664,6 +664,15 @@ details.livestats .lsbox table{font:13px/1.5 'Barlow',system-ui,sans-serif;font-
 .dgr.low i{background:#c9803a}.dgr.out i{background:#5b6070}.dgr.out{opacity:.6}.dgr.hot i{background:var(--sodium)}.dgr.hot .dgy{color:var(--sodium)}
 .dgj{color:var(--muted);font-size:12px}.dgy{margin-left:auto;color:var(--muted);font-size:12px;text-align:right}
 .luday{margin-left:auto;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.fbkg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 8px}
+.fbkc{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;width:100%;min-width:0;padding:0 0 5px;overflow:hidden;text-align:left;background:var(--panel,rgba(255,255,255,.04));border:1px solid var(--line);border-radius:7px;color:inherit;cursor:pointer;touch-action:manipulation}
+.fbkc b{display:block;padding:4px 6px 0;font-family:var(--cond);font-size:15px;line-height:1.1;font-weight:600}.fbkc small{display:block;padding:2px 6px 0;font-size:11px;line-height:1.25;color:var(--muted)}
+.fbkc:focus-visible,.fbkc.armed{outline:2px solid var(--gold,#F2C14E)}.fbkall{grid-column:1/-1;margin:6px 0}.fbkall summary{padding:10px 4px;cursor:pointer;font-family:var(--cond);font-size:17px}
+.fbkend{width:100%;min-height:44px;margin:4px 0 0}.fbkall summary{border:1px solid var(--line);border-radius:7px;padding:9px 10px}
+@media(max-width:620px){.fbkc small{display:none}.fbkc b{font-size:13.5px}}
+.bpcs{display:flex;gap:10px;align-items:stretch;margin:0 0 8px}.bpcz{width:34%;max-width:190px;flex:none;border:1px solid var(--line);border-radius:7px;overflow:hidden;align-self:flex-start}
+.bpcl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;justify-content:center;gap:4px;font-size:13.5px;line-height:1.25;min-width:0}.bpcl i{display:inline-block;width:18px;height:18px;line-height:18px;margin-right:6px;border-radius:50%;text-align:center;font-style:normal;font-size:11px;font-weight:700;color:#fff}.bpcn{color:var(--muted)}
+.absz{width:100%;max-width:260px;margin:0 auto 8px;border-radius:7px;overflow:hidden;background:#20252b;text-align:center}.absz small{display:block;padding:4px 6px 6px;font-size:12.5px;color:var(--muted)}
 .pbp{margin:4px 16px 10px;border:1px solid var(--line);border-radius:6px;overflow:hidden}
 .pbpl{display:flex;gap:10px;padding:6px 10px;border-top:1px solid var(--line);font-size:13.5px;line-height:1.35;color:var(--muted)}
 .pbpl:first-child{border-top:0}.pbpl b{color:var(--bone);font-weight:600}
