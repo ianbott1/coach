@@ -233,6 +233,11 @@ function staffTake(dp, ctx){ if(dp.k==="hurt")return tnStaff(dp,(ctx.mine||0)*7+
       : `They're ${SCHEMES[eyes].l}, and the numbers agree! ${FB_ANSWERS[SCHEMES[eyes].counter].l}!`,seed)});
     R.push({who:"capy", pick:"run", line:`It seems to me running the ball rarely hurts. I haven't, I confess, looked at the numbers.`});
   }
+  else if(dp.clk){ const i=Math.abs(seed+(dp.sec||0))%2, has=o=>dp.opts.some(x=>x[0]===o), stop=has("to")?"to":has("spike")?"spike":"run";   /* 62_clock.js: no time for another play unless it is stopped */
+    R.push({who:"bears", pick:"run", line:["NO STOPPING. BEARS DO NOT STOP.","LET IT GO. RUN AT THEM ANYWAY."][i]});
+    R.push({who:"pearl", pick:stop, line:pearlSay([`Stop it! Stop it! We can still do something with this!`,`Those seconds are ours! Don't let them go!`][i],seed)});
+    R.push({who:"capy", pick:stop, line:["A timeout is no use to anybody once the half is over.","I'd rather have the seconds than the timeout, I think."][i]});
+  }
   else if(dp.k==="snap"&&dp.v97){ const has=o=>dp.opts.some(x=>x[0]===o), i=Math.abs(seed+(dp.sec||0))%2, blitz=dp.look==="ab"||dp.look==="zb", deep=dp.look==="c4"||dp.look==="pv"||dp.look==="c2";
     R.push({who:"bears", pick:has("four verticals")?"four verticals":"normal", line:["EVERYBODY GO DEEP. ALL OF THEM. EVEN YOU.","THE LONG ONE. ALWAYS THE LONG ONE."][i]});
     R.push({who:"pearl", pick:dp.sheet[i], line:pearlSay(blitz?[`Look how many might be coming! Somebody has to be open behind them!`,`They're leaning in! Have an answer ready before they get here!`][i]:deep?[`They're all so far back! What are they leaving us?`,`Look at the space in front of them!`][i]:[`Look where their safeties are standing! Then pick!`,`Find the man with nobody helping! There's always one!`][i],seed)});

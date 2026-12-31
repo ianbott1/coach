@@ -226,8 +226,9 @@ class Season{
       let fm = fh-fa;
       // a level score: a draw (soccer), a shoot-out's winner, or (other sports) never
       let fdraw=false, fpens=F.pens?(a===F.team?(F.pens==="mine"?"home":"away"):(F.pens==="mine"?"away":"home")):null;
-      if(fm===0&&!(LEAGUE.draws&&(F.draw||fpens))){ if(this.rng.r()<0.5)fh+=3; else fa+=3; fm=fh-fa; }  // should never fire
-      if(fm===0&&LEAGUE.draws&&!fpens)fdraw=true;
+      const tie=fm===0&&LEAGUE.ties&&!LEAGUE.draws&&this.phase==="week"&&ENGINE_V>=60.995;   /* 60.995: pro football's ten minutes ran out level in a match you watched, and it stands: a coin gave one side a field goal it never kicked */
+      if(fm===0&&!tie&&!(LEAGUE.draws&&(F.draw||fpens))){ if(this.rng.r()<0.5)fh+=3; else fa+=3; fm=fh-fa; }  // should never fire
+      if(tie||fm===0&&LEAGUE.draws&&!fpens)fdraw=true;
       const win=fdraw?null:fpens?(fpens==="home"?a:b):(fm>0?a:b), lose=fdraw?null:(win===a?b:a);
       let fsh=0;
       if(fdraw)this._drawn(a,b,neutral);

@@ -867,7 +867,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
   }
 
   /* overtime with every play called (59_every.js): one series, a snap at a time and with no clock. d is the series as fbOTPlay would keep it */
-  function otDrill(D){ const home=D.home, d=D.od, me=home?humans.home:humans.away, th=home?humans.away:humans.home, mine=home?st.h:st.a, theirs=home?st.a:st.h, res=fbfRun(D,rng,null,me,!me&&th);
+  function otDrill(D){ if(D.try2&&!D.lk)fbkSet(rng,D,!!D.mo); const home=D.home, d=D.od, me=home?humans.home:humans.away, th=home?humans.away:humans.home, mine=home?st.h:st.a, theirs=home?st.a:st.h, res=D.try2?(D.tA?null:(D.tA=1,D.mo?{askS:true}:{askD:true})):fbfRun(D,rng,null,me,!me&&th); if(!res){ st.stage=null; st.pend=null; return otKeep(fbtTry(D,rng,D.doS)) }
     if(res.askD||res.askS){ st.stage=res.askS?"snap":"snapd"; st.pend={q:5,start:D.start,aggr:"aggressive",home,D}; st.startHold=undefined; return {ask:fbkCard(D,!!res.askS),mine:res.askS?mine:theirs,theirs:res.askS?theirs:mine,q:5,side:home===!!res.askS?"home":"away"} }
     st.stage=null; st.pend=null; Object.assign(d,{kind:res.kind,pts:res.pts,stall:res.stall,togo:res.togo||null,tp:D.plays}); if(res.los!=null)d.los=res.los; if(D.cv&&res.kind!=="DOWNS")d.cv=[D.cv[0],D.cv[1],1];
     if(FB_OT_STYLE==="pro"&&!d.pts&&d.start<=FB_OT_SAF_AT&&res.kind==="PUNT"&&rng.r()<FB_OT_SAF_P){ d.kind="SAF"; d.saf=2 }
@@ -922,6 +922,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
         const n=st.otGuard=n0+1;
         fbSpecSet(ctx,fbOTHome(n));
         if(F&&fbeOT(st,n)){ const D=fbeOTNew(st,rng,n,eloH-pxO("home"),eloA-pxO("away"),smOf(fbOTHome(n))), T=ctx&&ctx.tm; D.tm=T?T[D.home?0:1]:""; D.mom=0; try{ D.bk=fbBookOf(typeof SEA!=="undefined"?SEA:null,D.tm).book }catch(e){} if(D.bk==="own")D.bk=null; return otDrill(D) }
+        if(F&&fbtTryOn(st,n)){ const hm=fbOTHome(n), oH=eloH-pxO("home"), oA=eloA-pxO("away"), D=fbtTryNew(st,rng,n,hm?oH:oA,hm?oA:oH,smOf(hm)), T=ctx&&ctx.tm; D.tm=T?T[hm?0:1]:""; return otDrill(D) }   /* 62_clock.js: the two-point tries */
         return otKeep(fbOTPlay(n,rng,eloH-pxO("home"),eloA-pxO("away"),{home:smOf(true),away:smOf(false)},st.total,st.prev,st.at,post));
       }
       if(st.h!==st.a||st.otGuard>24){
