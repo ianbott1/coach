@@ -6,9 +6,9 @@
    Its dice are the game's own seed's: the same answers play the same game. Never in a simmed game, The Moment, or with two people on one device (ctx.star is set by startLive alone). */
 const PH_V=60.993;
 /* p: how often in a big game. at: the stretches he can go down after. gap: stretches missed before he can be back. late: the stretch "save him for the finish" means. reach: how far apart it can be. top: he comes back or stays */
-const PH={ basketball:{p:0.45,at:[2,4,5],gap:1,late:6,reach:12},
-  soccer:{p:0.45,at:[5,7,8,10,11],stay:1,reach:2}, baseball:{p:0.45,at:[4,5,6],stay:1,reach:4},
-  hockey:{p:0.45,at:[2,3,6],gap:1,reach:2}, football:{p:0.45,at:[2,3,4],gap:1,reach:17} };
+const PH={ basketball:{p:0.8,run:0.1,at:[2,4,5],gap:1,late:6,reach:12},
+  soccer:{p:0.8,run:0.2,at:[5,7,8,10,11],stay:1,reach:2}, baseball:{p:0.8,run:0.08,at:[4,5,6],stay:1,reach:4},
+  hockey:{p:0.8,run:0.1,at:[2,3,6],gap:1,reach:2}, football:{p:0.8,run:0.6,at:[2,3,4],gap:1,reach:17} };
 /* how bad it is, 0 to 2: how often, the part of his worth over the next man that he loses, how likely it goes again over what is left */
 const PH_S={mix:[0.35,0.75],lose:[0.2,0.45,0.75],again:[0.08,0.2,0.4]};
 const PH_WK=[1,2,2,2,3,3,4,5];
@@ -56,11 +56,13 @@ function phStamp(X,d,tm,out){ const z=out?[tm,X.i]:0; if(z)d.phx=z; [d.ev,d.sv].
 function phWorth(t,i){ try{ return Math.max(8,-injuryCost(SEA.roster[t],i,[])) }catch(e){ return 25 } }
 /* ---- the match itself: whose man, and is it a big one ---- */
 function phStar(t,ctx,sd){ const R=SEA.roster&&SEA.roster[t]; if(!R)return null; const h=new Set((SEA.talent?SEA.talent.active(t):[]).map(e=>e.idx)); return typeof phMan==="function"?(z=>z&&Object.assign(z,{c:phWorth(t,z.i)}))(phMan(t,R,h,ctx,sd)):null }
-/* the biggest games only: the postseason, a rivalry with a name, two of the best against each other, a cup tie from the last eight. Two such nights a season at most */
-function phBig(g,step){ if(SEA.phase!=="week")return true; const o=opponentOf(g); if(typeof rivalryName==="function"&&rivalryName(S.myTeam,o))return true; if(typeof rivTop==="function"){ try{ if(rivTop(o))return true }catch(e){} }
-  let M=null; try{ M=SEA.rankMap() }catch(e){} const top=Math.max(4,Math.round(NAMES.length*0.13)); return !!M&&(M[S.myTeam]||999)<=top&&(M[o]||999)<=top&&step>=LEAGUE.weeks*0.2 }
-function phSet(ctx,g,step,key){ if(!ctx||ctx.mom||!phLive()||!PH[SPORT.id])return; const Q=S.phn&&S.phn.y===SEA.year?S.phn.k:[]; if(Q.length>=2&&Q.indexOf(key)<0||!phBig(g,step))return; const h=phStar(g.home,ctx,"home"), a=phStar(g.away,ctx,"away"); if(h&&a)ctx.star={home:h,away:a} }
-function phKeep(L){ const X=L&&L.eng&&L.eng.ph; if(!X||!X.st||!X.asked)return; const Q=S.phn&&S.phn.y===SEA.year?S.phn:(S.phn={y:SEA.year,k:[]}); if(Q.k.indexOf(L.ckey)<0)Q.k.push(L.ckey) }
+/* the biggest games: the postseason, a rivalry with a name, two of the best against each other, a cup tie from the last eight. Then the run in, when both of you are still in it: how likely by how many such
+   games the sport plays (late). The odds that a star goes down in it, or 0. Two such nights a season at most, and four with theirs */
+function phBig(g,step){ const T=PH[SPORT.id], p=T.p; if(SEA.phase!=="week")return LEAGUE.weeks>60||/basketball|hockey|baseball/.test(SPORT.id)&&NAMES.length<60?0.3:p; /* a series is many nights */ const o=opponentOf(g); if(typeof rivalryName==="function"&&rivalryName(S.myTeam,o))return p; if(typeof rivTop==="function"){ try{ if(rivTop(o))return p }catch(e){} }
+  let M=null; try{ M=SEA.rankMap() }catch(e){} const top=Math.max(4,Math.round(NAMES.length*0.13)); if(!M)return 0; const a=M[S.myTeam]||999, b=M[o]||999, n=NAMES.length; if(a<=top&&b<=top&&step>=LEAGUE.weeks*0.2)return p;
+  return step>=LEAGUE.weeks*0.6&&a<=n*0.5&&b<=n*0.5?T.run*(NAMES.length>100&&SPORT.id==="basketball"?3:1):0 }
+function phSet(ctx,g,step,key){ if(!ctx||ctx.mom||!phLive()||!PH[SPORT.id])return; const Q=S.phn&&S.phn.y===SEA.year?S.phn:{k:[]}, A=Q.all||Q.k; if((Q.k.length>=2||A.length>=4)&&A.indexOf(key)<0)return; const p=+phBig(g,step); if(!p)return; const h=phStar(g.home,ctx,"home"), a=phStar(g.away,ctx,"away"); if(h&&a){ ctx.star={home:h,away:a}; ctx.starP=p } }
+function phKeep(L){ const X=L&&L.eng&&L.eng.ph; if(!X||!X.st)return; const Q=S.phn&&S.phn.y===SEA.year?S.phn:(S.phn={y:SEA.year,k:[],all:[]}); if(X.asked&&Q.k.indexOf(L.ckey)<0)Q.k.push(L.ckey); if((Q.all=Q.all||[]).indexOf(L.ckey)<0)Q.all.push(L.ckey) }
 /* ---- on the screen ---- */
 function phSay(e){ const p=((typeof IJ_W!=="undefined"&&IJ_W[e.b])||"Knee").toLowerCase(), n=e.n, night=SPORT.id==="hockey"||SPORT.id==="basketball"?"night":"day";
   return e.w==="down"?(e.stay?`${n} is down, and it's his ${p}. They're having a look at him`:`${n} is down (${p}) and has to be helped off: doubtful to return`):e.w==="back"?`${n} is back out there, and he is feeling it`:e.w==="stay"?`${n} is staying on. He is feeling it`:e.w==="wait"?`${n} is on the bench. They are saving him for the finish`:e.w==="off"?(e.stay?`${n} comes off hurt${e.bk?`, and ${e.bk} is on for him`:""}`:`${n} is done for the ${night}${e.bk?`. ${e.bk} takes his place`:""}`):e.w==="broke"?`${n} is down again, the same ${p}, and this time he is not coming back`:"" }
