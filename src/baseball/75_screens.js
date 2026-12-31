@@ -318,8 +318,8 @@ function readNote(e){ const t=readNote0(e);
 function readNote0(e){
   if(sigOff(e))return sigNote(e).replace("a short stretch","three innings");
   if(e.k==="read"&&e.evid&&e.evid!==e.truth&&APPROACH[e.evid])
-    return e.right?` The numbers pointed to ${APPROACH[e.evid].l.toLowerCase()}; your read was better than they were.`
-      :` The numbers at the time pointed to ${APPROACH[e.evid].l.toLowerCase()}: three innings can mislead.`;
+    return e.right?` The numbers pointed to ${APP_ING[e.evid]}; your read was better than they were.`
+      :` The numbers at the time pointed to ${APP_ING[e.evid]}: three innings can mislead.`;
   if(e.k==="prep"&&e.split){ const by=typeof e.split==="string"?" "+e.split:"";
     return ` The report was split${by}, a coin flip, so it isn't graded either way.` }
   return "";
@@ -327,7 +327,7 @@ function readNote0(e){
 function readPickLabel(e){ if(e.k==="turn")return e.lab; if(e.waited)return "Wait and see"; const o=ANSWERS[e.pick]; return o?o.l:"" }
 function readText(e){ return readTextBase(e)+readNote(e) }
 function readTextBase(e){ if(e.k==="turn")return tnRead(e);
-  const A=k=>APPROACH[k]?APPROACH[k].l.toLowerCase():k;
+  const A=k=>APP_ING[k]||k;
   if(e.waited)return e.unclear?`You waited and saw: the report was split. Their hitters were ${A(e.truth)}.`:e.right?`You waited, and it paid: the report pointed to ${A(e.fav)}, and they weren't.`:`The report was right: they were ${A(e.truth)}. Setting up for it would have helped from the first pitch.`;
   if(e.k==="atbat"||e.k==="pitchto")return bs9Read(e); if(e.k==="pitch"||e.k==="swing")return bpRead(e); if(e.k==="abs")return absRead(e); if(e.k==="visit")return visRead(e);
   if(e.k==="read")return e.right?`Your read was right: their hitters were ${A(e.truth)}.`

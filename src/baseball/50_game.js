@@ -107,6 +107,8 @@ const APPROACH={
   patient:{l:"Patient: working counts, taking walks", counter:"zone"},
   contact:{l:"Contact: putting everything in play", counter:"spin"}
 };
+/* the same three inside a sentence: "they came out putting everything in play", "built to put everything in play" */
+const APP_ING={pull:"sitting on the fastball and pulling it",patient:"working counts and taking walks",contact:"putting everything in play"}, APP_TO={pull:"sit on the fastball and pull it",patient:"work counts and take walks",contact:"put everything in play"};
 const APPROACH_KEYS=["pull","patient","contact"];
 const ANSWERS={
   away:{beats:"pull",   l:"Pitch them away: soft stuff on the outer edge", d:"Live on the outside corner and make them go the other way"},
@@ -470,7 +472,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     if(st.S[H.fs].pen===false&&!st.S[H.fs].closer)st.S[H.fs].sp.ra+=n; else if(st.S[H.fs].cur)st.S[H.fs].cur.ra+=n };
   const walkoff=()=>H.bat==="home"&&st.seg>=SEGS-1&&st.h>st.a;
   const onDesc=()=>{ const b=H.b; const n=b.filter(Boolean).length; if(!n)return "Bases empty";
-    if(n===3)return "Bases loaded"; return (b[0]&&b[1]?"Men on first and second":b[0]&&b[2]?"Men on first and third":b[1]&&b[2]?"Men on second and third":b[0]?"A man on first":b[1]?"A man on second":"A man on third")+(H.outs?`, ${H.outs} out`:", nobody out") };
+    if(n===3)return "Bases loaded"; return (b[0]&&b[1]?"Men on first and second":b[0]&&b[2]?"Men on first and third":b[1]&&b[2]?"Men on second and third":b[0]?"A man on first":b[1]?"A man on second":"A man on third")+(H.outs===2?", two out":H.outs===1?", one out":", nobody out") };
   // the computer's manager: the bullpen when the starter is spent or hit hard; the closer for a save
   const cpuPen=fs=>{ const X=st.S[fs], P=X.sp; if(X.pen)return; if(P.bf>=P.stam||P.ra>=5||(P.bf>=18&&P.ra>=4))X.pen=true };
   // engine 5: the closer is rested one night in four (by the day, no draw): a set-up man takes that save (one man had
@@ -786,7 +788,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     /* 60.95: the hitter, or how to pitch to him (56_ninth.js) */
     if(bs9On()&&st.S[bat].v26&&!pbSide(bat,fs)&&inn()>=(MO9?7:9)&&H.outs<3&&!walkoff()&&(humans[bat]||humans[fs])&&!st.late[fs+"ibb"]&&st.n9k!==st.seg+bat+H.n){ st.n9k=st.seg+bat+H.n; const L=lead(bat), n=H.b.filter(Boolean).length, w=humans[bat]?bat:fs, hk=st.seg+bat, N=st.n9n=st.n9n||{all:0};
       if(L<=0&&L>=-1-n&&(L<0||H.b[1]||H.b[2]||H.outs===2)&&(H.b[1]||H.b[2]||H.outs===2||L<0&&-L===1+n)&&(N[hk]||0)<(MO9?4:BS9.half)&&N.all<(MO9?12:BS9.game)){ cpu26(fs); if(!humans[fs]&&ibbWorth(fs))return false; N[hk]=(N[hk]||0)+1; N.all++; cpuPinch(bat); const C=bs9Look(ctx&&ctx.seed,[st.seg,bat,H.n,st.h,st.a].join(),w===bat), lw=lead(w); st.n9=C;
-        if(queueCall(w,bs9Card(C,{inn:inn(),lead:lw,score:bsScoreH(inn(),lw),up:st.late[bat+"ph"]||who(bat,st.S[bat].bat%9),pn:pitN(fs),on:onDesc()+(H.outs===2?", two out":H.outs===1?", one out":", nobody out"),walk:bat==="home"})))return true; st.n9=null } }
+        if(queueCall(w,bs9Card(C,{inn:inn(),lead:lw,score:bsScoreH(inn(),lw),up:st.late[bat+"ph"]||who(bat,st.S[bat].bat%9),pn:pitN(fs),on:onDesc()+(H.b.some(Boolean)?"":H.outs===2?", two out":H.outs===1?", one out":", nobody out"),walk:bat==="home"&&inn()>=SEGS})))return true; st.n9=null } }
     return false;
   }
   function cpuTurn(){

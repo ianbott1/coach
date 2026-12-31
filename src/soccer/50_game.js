@@ -218,6 +218,8 @@ const APPROACH = {
   wing:  {l:"overloading the flanks", own:1.05, opp:1.01, legs:[1.0,1.0,1.15],  counter:"double"},
   direct:{l:"going direct",           own:1.00, opp:1.02, legs:[1.0,0.85,1.1],  counter:"second"}
 };
+/* the same four inside a sentence: "they came out pressing high", "built to press high" */
+const APP_ING={press:"pressing high",block:"sitting in a low block",wing:"overloading the flanks",direct:"going direct"}, APP_TO={press:"press high",block:"sit in a low block",wing:"overload the flanks",direct:"go direct"};
 const APPROACH_KEYS=["press","block","wing","direct"];
 const COUNTERS = {
   long:  {beats:"press",  l:"Go long over the press", d:"Skip midfield and turn their high line"},

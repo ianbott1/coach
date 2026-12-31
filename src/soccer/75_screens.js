@@ -417,11 +417,11 @@ function readNote(e){
 function readPickLabel(e){ if(e.k==="turn")return e.lab; if(e.waited)return "Wait and see"; const o=COUNTERS[e.pick]; return o?o.l:e.k==="flank"?`Overload the ${e.pick}`:"" }
 function readText(e){ return readTextBase(e)+readNote(e) }
 function readTextBase(e){ if(e.k==="turn")return tnRead(e);
-  if(e.waited)return e.unclear?`You waited and saw: the report was split, so there was nothing to set up for. They came out ${APPROACH[e.truth].l}.`:e.right?`You waited, and it paid: the report pointed to ${APPROACH[e.fav].l}, and they came out ${APPROACH[e.truth].l}.`:`You waited, and it cost you: the report was right, they came out ${APPROACH[e.truth].l}.`;
-  if(e.k==="read")return e.right?`Your read was right: they were ${APPROACH[e.truth].l}.`
-    :`They were ${APPROACH[e.truth].l}: the answer was "${COUNTERS[APPROACH[e.truth].counter].l}".`;
-  if(e.k==="prep")return e.right?`Your preparation was right: they came out ${APPROACH[e.truth].l}.`
-    :`You set up for the wrong thing: they came out ${APPROACH[e.truth].l}.`;
+  if(e.waited)return e.unclear?`You waited and saw: the report was split, so there was nothing to set up for. They came out ${APP_ING[e.truth]}.`:e.right?`You waited, and it paid: the report pointed to ${APPROACH[e.fav].l}, and they came out ${APP_ING[e.truth]}.`:`You waited, and it cost you: the report was right, they came out ${APP_ING[e.truth]}.`;
+  if(e.k==="read")return e.right?`Your read was right: they were ${APP_ING[e.truth]}.`
+    :`They were ${APP_ING[e.truth]}: the answer was "${COUNTERS[APPROACH[e.truth].counter].l}".`;
+  if(e.k==="prep")return e.right?`Your preparation was right: they came out ${APP_ING[e.truth]}.`
+    :`You set up for the wrong thing: they came out ${APP_ING[e.truth]}.`;
   // "Right flank:" meant "correct" and read as the right-hand flank, naming the wrong side beside a tick (Muse)
   if(e.k==="corner"||e.k==="cornerd")return sclRead(e); if(e.k==="cha"||e.k==="chd")return cldRead(e);
   if(e.k==="flank")return e.right?`You read it correctly: the ${e.truth} flank was their weak one.`
