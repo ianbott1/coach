@@ -72,6 +72,8 @@ function attrSync(u,focus,summer){
    in each group, goes back to where a fresh league has it (the generation's lean, ATTRS.lean); a man keeps how he
    leans against the others. Rounded by his own hash (a shift of 0.03 a summer moves the league, not nobody), and his
    attributes still sum to his rating (attrFix). No dice. */
+/* the Premier League starters' mean lean as a career opens, by group (sixteen universes) */
+const LEAN_PL={GK:{ref:-0.1,han:1.5,pos:-1,div:-1.2,ooo:-0.1,cmd:0.4,air:0.7,agi:-0.2,ant:0.3,cnc:-0.4,kck:0.3,pun:0,rsh:-0.2,bra:-0.7,cmp:1.5,com:0.5,dec:-0.7,thr:0.7,fwk:-0.6,str:-0.4},CB:{tck:-0.5,mrk:0,hed:-0.3,pos:2.2,ant:-1.7,str:0.5,pac:-0.4,pas:0.4,cmp:0.4,fto:-0.9,wrk:0.3,sta:-1.2,vis:0.8,dri:-0.4,crs:0.3,set:-0.4,fin:1.1,lsh:-0.7,agg:-2.1},FB:{pac:-0.3,tck:0.2,crs:1.9,sta:-1.4,mrk:-0.5,pos:-0.4,wrk:0.2,pas:1.3,ant:-0.2,dri:-1.2,fto:-0.8,hed:-0.3,str:0.2,vis:1.1,cmp:0.1,set:1.8,fin:-0.3,lsh:-0.5,agg:-0.7},CM:{pas:1.8,vis:1.9,fto:-0.9,tck:-2.9,sta:-2.7,wrk:0,pos:-1.2,ant:0.1,cmp:0.8,dri:-1,lsh:0.1,pac:0.3,str:-0.5,fin:-0.2,set:5.3,mrk:-0.1,crs:-1.3,hed:-0.6,agg:-1.4},W:{pac:0.5,dri:-1,crs:0.8,fin:0.8,pas:0.6,fto:-0.6,vis:0.8,sta:-1.1,wrk:-1,lsh:-1.2,cmp:1.5,ant:-1,set:3.2,pos:-1.9,str:-1.4,tck:-2.8,mrk:-1.5,hed:-0.4,agg:-0.4},ST:{fin:2.4,hed:0.4,pac:-0.1,fto:0.5,cmp:3.1,pos:-3.3,dri:-1,str:-0.2,lsh:-0.8,ant:-3.7,pas:-1.2,vis:-1.9,wrk:-3.7,sta:-2,set:-1,crs:-1.1,tck:-3,mrk:-1.4,agg:-1.2}};
 function attrRecentre26(u){
   const by={};
   /* round 145: the league's own clubs, not every key in u.roster. This reads a GROUP-WIDE shift over the men it
@@ -82,13 +84,17 @@ function attrRecentre26(u){
      Second of this family, after styleTable in this same file. A no-op wherever the roster map holds exactly
      NAMES, which is every sport but soccer on engine 46, and the goldens are the proof. */
   const own=(typeof NAMES==="undefined")?null:NAMES;
+  /* engine 60.996, soccer: each division on its own, its starters apart from the men behind them, and the Premier League's starters to the shape they open with (LEAN_PL). They are modelled on real men, who pass better and defend less than
+     they are rated; held to the middle of the whole pyramid instead, that faded as they retired and men who had risen on their pace took over: the managers went from keeping the ball to sitting deep, and goals fell from 2.96 a match
+     to 2.54 in ten seasons (31 December 2026, six careers) */
+  const dv=LEAGUE.id==="epl"&&typeof ENGINE_V!=="undefined"&&ENGINE_V>=60.996&&u.conf;
   (own||Object.keys(u.roster)).forEach(t=>{ const R=u.roster[t]; if(!Array.isArray(R))return;
-    R.forEach(p=>{ if(!p||p.r==null||!Array.isArray(p.at))return; const g=attrGrp(p), K=attrKeys(g); if(!K.length||p.at.length!==K.length)return;
-      (by[g]=by[g]||[]).push(p) }) });
+    R.forEach((p,i)=>{ if(!p||p.r==null||!Array.isArray(p.at))return; const g=attrGrp(p), K=attrKeys(g); if(!K.length||p.at.length!==K.length)return;
+      const q=dv&&u.conf[t]?g+"|"+u.conf[t]+(i<POS.length?"|1":"|2"):g; (by[q]=by[q]||[]).push(p) }) });
   // round 112: the shift read from the other clubs only (as recentre26), and made to every man
   const mine=new Set(); if(typeof humanTeams26==="function")humanTeams26().forEach(t=>{ if(Array.isArray(u.roster[t]))u.roster[t].forEach(p=>{ if(p)mine.add(p) }) });
-  Object.keys(by).forEach(g=>{
-    const K=attrKeys(g), W=ATTRS.w[g], M=(ATTRS.lean&&ATTRS.lean[g])||{}, P=by[g]; if(P.length<8)return;
+  Object.keys(by).forEach(q=>{ const [g,dq,sq]=q.split("|");
+    const K=attrKeys(g), W=ATTRS.w[g], M=dv&&sq==="1"&&dq===LEAGUE.conf.order[0]&&LEAN_PL[g]||(ATTRS.lean&&ATTRS.lean[g])||{}, P=by[q]; if(P.length<8)return;
     const O=P.filter(p=>!mine.has(p)); if(O.length<8)return;
     const mw=K.reduce((s,k)=>s+W[k]*(M[k]||0),0), sh=K.map((k,j)=>O.reduce((s,p)=>s+p.at[j]-p.r,0)/O.length-((M[k]||0)-mw));
     if(sh.every(x=>Math.abs(x)<0.02))return;
