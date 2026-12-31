@@ -33,4 +33,4 @@ Every fault below was reproduced first. "Off until Ian says yes" means it change
 Penalties by player and type (football), pinning a call's options to the first screen, opponents who change plan (both already agreed as the next builds), line matching, personnel groups, staff carousel, cloud saves, "show me" beside grades (dropped 29 December), shorter grade cards, trades across positions.
 
 ## Needs a real screen
-The lighter grey text and the G1, G2 buttons at 390px; the name tags in hockey moving off the caption.
+The lighter grey text on a phone (the G1, G2 buttons were seen at 390px and fit); the name tags in hockey moving off the caption.
