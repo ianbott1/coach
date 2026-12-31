@@ -51,3 +51,7 @@ function fbeText(e){ const p=(R,w,x)=>R[0]?`${w}: ${R[0]} call${R[0]===1?"":"s"}
 function fbeActs(st,humans,ctx){ if(!st.F||!fbeOn()||ctx&&ctx.mom||humans.home&&humans.away)return;
   st.actsFor=side=>!humans[side]||st.F.half>2?[]:[["","Off"],["off","Your offense"],["def","Your defense"],["both","Both"]].map(([k,l])=>({id:"snaps:"+(k||"none"),l,grp:"Call every play",on:(st.evAll||"")===k,pend:l+": from the next possession"}));
   st.act=(side,id)=>{ if(!humans[side]||id.indexOf("snaps:")!==0)return false; const v=id.slice(6); st.evAll=v==="none"?"":v; return true } }
+/* and on the team page, with your standing order: the setting your next game starts on */
+function fbeRow(){ if(!fbeOn()||typeof isHotSeat==="function"&&isHotSeat())return ""; const v=S.snapPref||"none", on=typeof live!=="undefined"&&live&&!live.done;
+  return `<div class="grouphead">Call every play</div><div class="fnote">Pick the play yourself on every snap, from the first one: about 75 calls a game on offense, 75 on defense. Off, you are asked at the big moments and your coordinators call the rest.${on?" This is for your next game: for the one being played, use the buttons under it.":""}</div>`
+    +`<div class="setrow">${[["none","Off"],["off","Offense"],["def","Defense"],["both","Both"]].map(([k,l])=>`<button class="skip small${v===k?" on":""}" data-snaps="${k}" aria-pressed="${v===k}">${l}</button>`).join("")}</div>` }
