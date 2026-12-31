@@ -9749,7 +9749,7 @@ Display only: no result moves, engine still 60.97.
 - `miniBarShow` (99_app.js) now uses the strip's own height, and shows it where all that is left of a cut score is behind it. `hlFit` (97_highlights.js) follows the picture when the rows above it grow or shrink after its one scroll, unless the player has scrolled. Display only: no engine change and nothing a golden draws.
 - `test/score-phone.js` fails on the pages before (hockey 55 of 60 looks with no score, pro football 43 cut off) and passes now. The strip covers part of the 2D and 3D switch while the page rests at the picture; it is a small scroll up.
 
-### Front page: every game on the first screen (31 December 2026, not live)
+### Front page: every game on the first screen (31 December 2026)
 
 `src/landing.html`, no engine change; the seven game pages build byte for byte as published. On the live page the first
 phone screen was the name, seven 49px owls and the trailer, with the real buttons from 533px down. Now seven picture
