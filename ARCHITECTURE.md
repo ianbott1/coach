@@ -9823,3 +9823,14 @@ A new coach's first screen offers **Play now** (`src/core/98_opening.js`): the l
 
 
 
+
+### Three plain faults from the check against real seasons (31 December 2026, engine 60.999, OFF, waits for Ian)
+Branch `claude/project-thread-olzbox`, on after-184 at 53e5c69. `ENGINE_NOW` stays 60.995. The check itself: project files, realism-check-31-dec/realism-list.md.
+- **The same injuries in every career, all seven games, live since 60.5.** `injRng` (`97_hurt.js`) took its dice from club, year and week only. From 60.999 the career's seed is in them (`injSeed`), and in the knocks of a watched match, pro and college football's backups (`fb32`) and soccer's choice of man. The watched match and the week still use the same dice.
+- **College newcomers aged before they had played, and some men never aged.** `developRoster` changes the roster as it walks it. In the summer that starts a 60.999 season everyone who was there goes up one class, once (`ageOnce`, both colleges; the gate is `ENGINE_NOW`, as for `bbDeepNext`).
+- **Baseball's hurt starters made every start.** `spCtx` now turns the fit ones. The day's man is measured against the men who are fit, because `Talent` already charges the club for the injury. Not built: a spot starter, so the others start more often while one is out: the busiest man made 37 to 42 starts a season in one six-season career, against 36 with it off and 34 in real life. Worth building before it goes on. Runs, spread of wins and ratings did not move beyond the usual swing.
+- Test: `ENGINE_NOW=60.999 node test/plain-faults.js <lg>`: MATCH in all seven.
+- Measured, one career each, on and off. College basketball, 5 seasons: freshmen 12 to 21% of rosters after the first summer (6 to 7% before; 26% in season 1), starters' mean 61.9 both ways, 72.3 points against 72.7, spread of wins 5.8 against 5.7. College football, one summer: freshmen 23% (3 to 4% before), starters' mean unchanged at 61.2.
+- With it off, whole seasons are byte-identical to 53e5c69 in hockey, both basketballs, baseball, soccer and pro football (scores, records, player lines, injuries).
+- A season begun on 60.995 and played on a 60.999 build is identical in pro basketball, hockey and baseball (all scores, champion, every man's season line).
+- Left for whoever turns it on: The Moment's rows and the openings restamped, `carry-on` in the browser, longer college careers, goldens (Ian's yes).
