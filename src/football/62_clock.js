@@ -50,7 +50,7 @@ function fbtAnswer(D,v){ const C=D.ck; if(v==="kick"&&D.down<4){ D.kNow=1; D.lk=
   if(C)C.v=FBK_C[v]||FBK_D[v]||v==="kick"||v==="punt"||v==="set"?v:"staff"; return false }
 const fbtKneel=D=>({from:D.yd,down:D.down,togo:D.togo,sec:D.sec,t:"run",x:"k",g:D.yd>1?-1:0,live:2});
 /* the words and the buttons */
-function fbtSay(D,off){ if(D.ot||fbeEarly(D))return ""; if(!D.ck)return D.plays.length?" The clock is stopped.":""; const g=Math.min(D.sec,fbtGoes(D)); return ` The clock is running: about ${g} seconds to the next snap.` }
+function fbtSay(D,off){ if(D.ot||fbeEarly(D))return ""; if(!D.ck){ const p=D.plays[D.plays.length-1]; return !p?"":p[7]===4?` ${LEAGUE.id==="nfl"?"The two-minute warning":"The two-minute timeout"}.`:p[7]===2||p[7]===3?((p[7]===2)===off?" You called timeout.":" They called timeout."):p[1]==="s"?(off?" You spiked it.":" They spiked it."):p[7]===1?" The clock is stopped.":"" } const g=Math.min(D.sec,fbtGoes(D)); return ` The clock is running: about ${g} seconds to the next snap.` }
 function fbtOpts(D,off){ const n=fbtTo(D), R=[]; if(n>0)R.push(["to",`Timeout \u00b7 ${n} left`]); if(off&&fbtSpike(D))R.push(["spike","Spike it"]); if(off&&fbtKneeOk(D))R.push(["knee","Take a knee"]); return R }
 /* too late for another snap: stop it or let it go */
 function fbtCard(D,base,need){ const n=D.toO, R=fbtOpts(D,true).filter(o=>o[0]!=="knee"); return Object.assign(base,{clk:1,b:`${need}, ${fbSecSay(D.sec)} left in the ${D.half===1?"half":"game"}, ${fbTOSay(n)}. The clock is running, and there is no time for another play unless you stop it.`,opts:R.concat([["run","Let it run"],["auto","Do what your coordinator would"]])}) }
