@@ -9794,6 +9794,7 @@ A setting, off by default: "Call every play" on offense, defense or both, on the
 - The Moment's rows are restamped, not remade (`moment.js` MATCH). At 60.99 the short fingerprints equal the build before.
 - New: `test/play-hurt.js` (the engine, 200 games a sport; fails on the build before) and `test/play-hurt-live.js` (the real screens at phone size, to the injury list, a save and a reload).
 - Fixed the same day after a joint test (`test/play-hurt-faults.js`): the injury is found by name if he was moved or traded before the match is recorded; no late basketball play for a man who is off; hockey names only men who dressed, overtime too; soccer takes a man off when it goes again, and doesn't ask once you have changed him; resting the starters rests him; baseball pictures it, names who came on and doesn't send him to third. Open: football's lead-up to his first drive back shows his backup; baseball's fielders and batting order name him until his place comes round, and the steal card's assistant sends him; hockey can draw him in a shootout; playing hurt costs nothing in soccer's extra time.
+
 - Checked merged with the ballparks and every play called (`S.snapPref="both"` too): `play-hurt`, `play-hurt-live`, `fb-every`, `call-phone`, `turn`, `moment`, and `carry-on` from the live pages of 60.98 in all seven. Failing alike on the build before (068e8a3f): `hurt` (13), `live-stats`, `live-now`, `bb-gameday`, `bb-reads`, `march` (one count), `cfb-kicker-bands`, and `hk-` and `sc-` tests that load an engine alone. Not finished in the cloud: `boxscores`, `statsum` (out of time on both builds, no failure up to then), `fb-live-names`, `hk-ot`.
 
 ### Front page: every game on the first screen (31 December 2026)
@@ -9835,6 +9836,13 @@ A new coach's first screen offers **Play now** (`src/core/98_opening.js`): the l
 
 
 
+
+### Baseball scores that ran away (31 December 2026, engine 60.985)
+- A game on the live site ended 1-221. The man off the bench who pitches when a game is gone (60.95) was charged a tired arm for every pitch past 30 and nobody ever relieved him, so the more he was hit the easier he was to hit. Proved by taking one thing out at a time: without him, or without his tiredness, the same seasons top out at 20 to 26.
+- Now (`BSL9`, `baseball/50_game.js`): he does not tire, a real arm comes in after seven runs if there is one left, and a reliever left out there for want of anybody else is no more tired after 40 pitches over. 32 seasons, same seeds: the highest score 221 before and 31 after; seasons with a side on 32 or more 6 and 0; runs a game, both sides together, 9.07 and 9.06. He still pitches in about 113 games a season (4.7%), now for 10 to 13 runs per nine innings.
+- A season already begun on 60.95 to 60.98 gets it from the day after this build first opens it (`S.lob`, set in `rebuild`); the days already played replay as they were. `test/carry-on.js` therefore may not end baseball's season as the old build does; `test/bs-lob.js` checks the days before and after.
+- Off in The Moment (`ctx.mom`): 180 games by 13 sets of calls come out the same as the page before. Take the test out when its games are next remade.
+- The other six games only change their engine number.
 
 ### The baseball checks that failed everywhere (31 December 2026, branch `claude/project-thread-weyv92`; not released)
 - **Faults in the game, fixed.** In highlights the pitch after a home run or a foul came from where that ball lay in the seats (8 of 19 pitches in three games; `m3BallAt`). A throw to second stopped in the pitcher's hand for three pictures (`1.3` in the owner test). Both pictures only: a season is the same score for score. And at 60.994, not in The Moment, the man the ninth-inning card asked about is the man who bats (`cpuPinch`): a steal after the card could bring up a pinch hitter in his place, 2 in 900 games.
@@ -9915,3 +9923,6 @@ Shared 3D only (97_match3d.js, 97_touch3d.js), engine-free, `M3.oldTu=1` draws i
 - Open: a three in a short possession flies 0.9 s where a real one takes about 1.2 (its fall is near 18 m/s each second); the act is too short to hold it. Results untouched.
 
 - Soccer play test (31 December 2026, on 37cc13c; findings in project files, play-tests-31-dec/soccer.md): a tie that goes straight to penalties no longer says "Level after extra time" in its box (`test/sc-boxpens.js` fails on the build before). Words only, no result moves. Reported, not fixed here: the beaten side leaps 5 to 15 m in every goal replay (`B.F` in 97_match3d.js) and soccer's top speed is multiplied by the men's drawn size (`m3Stride`). Never seen on a real screen.
+
+- **Careers played on this branch merged with `after-184` and the runaway score fix** (`tools/measure/bs-soak.js`, engine 60.995): 88 seasons, 213,840 games in ten careers, highest score 30, every screen drawn each season; 135 games watched with random answers. Without the fix (`after-184` at 53e5c69c) one season had 213-2 and 61-0.
+- **Open, on the live page too: a hurt starting pitcher still starts.** `spCtx` takes the rotation by rating and day and never reads `SEA.talent.inj`: about 90 starts a season across the league by a man listed as out. Hitters are replaced as they should be, but for about 1 in 400. A fix moves results (a new engine number), and `spCtx` is probably read again for games already played, so the day's man has to stay the same after he heals.
