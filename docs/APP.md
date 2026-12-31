@@ -1,6 +1,6 @@
 # Coach on the home screen, and opened games kept on the phone (31 December 2026)
 
-Built, not released. Source: `src/app/`; `build.py` puts `head.html` into every page's head (before the build stamp is
+Live since 31 December 2026 (Ian: "they should be able to add coach to Home Screen"). Source: `src/app/`; `build.py` puts `head.html` into every page's head (before the build stamp is
 worked out) and writes `sw.js` and `app.webmanifest` into dist/site. Icons: `media/app/`, drawn by `tools/app-icons.js`.
 
 ## What a player gets

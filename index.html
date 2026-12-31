@@ -57,7 +57,37 @@ footer .say:hover,footer .say:focus-visible{border-bottom-color:var(--sodium);ou
 @media (max-width:760px){.hero{padding:22px 0 14px}.grid{grid-template-columns:1fr 1fr;gap:9px}a.game{aspect-ratio:auto;height:clamp(92px,calc((100svh - 212px)/4),124px)}
  .lede{font-size:16.5px;margin-top:12px}.nm{left:10px;bottom:6px}.nm i{font-size:14px}.nm b{font-size:26px}.pch{width:38px;height:38px;right:5px;bottom:5px}.mot .clk{left:10px;top:8px;font-size:44px}}
 @media (prefers-reduced-motion:reduce){a.game{transition:none}a.game:hover{transform:none}#ld .art svg{animation:none}}
-</style></head>
+</style><link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="media/app/icon-180.png"><meta name="apple-mobile-web-app-title" content="Coach"><meta name="theme-color" content="#10131C">
+<script id="appkeep">/* the home screen and the kept pages (src/app, docs/APP.md). Nothing in the game waits for this or reads it. */
+(function(){ try{
+  if(!/^https?:$/.test(location.protocol))return;
+  var N=navigator, ask=null, front=!/\.html$/.test(location.pathname)||/\/index\.html$/.test(location.pathname);
+  var app=N.standalone===true||matchMedia("(display-mode: standalone)").matches;
+  var ios=/iPhone|iPad|iPod/.test(N.userAgent)||(N.platform==="MacIntel"&&N.maxTouchPoints>1);
+  /* no install bar over a game: the front page has its own button, and the browser's menu still offers it */
+  addEventListener("beforeinstallprompt",function(e){ e.preventDefault(); ask=e; if(front)button() });
+  addEventListener("appinstalled",function(){ var b=document.getElementById("appadd"); if(b)b.remove() });
+  function box(id,html,before){ var m=document.querySelector(before); if(!m||document.getElementById(id))return null; var d=document.createElement("div"); d.id=id;
+    d.style.cssText="margin:18px 0;padding:14px 16px;border:1px solid #2A3145;border-radius:10px;background:#191E2C;color:#E9E5DA;font-size:15px;line-height:1.5"; d.innerHTML=html; m.parentNode.insertBefore(d,m); return d }
+  var B='style="font:inherit;font-weight:600;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid #F4A63A;background:none;color:#F4A63A;cursor:pointer"';
+  function button(){ if(app)return; var d=box("appadd",'<button type="button" '+B+'>Add Coach to your home screen</button>',"footer"); if(!d)return;
+    d.firstChild.onclick=function(){ if(ask){ ask.prompt(); ask=null; d.remove() }
+      else d.innerHTML="Tap the <b>Share</b> button in Safari, then <b>Add to Home Screen</b>.<br>Careers you've already started stay in Safari. To bring one over, press <b>Back up</b> beside it on that game's first screen, then choose <b>Restore a career from a backup file</b> in the app." } }
+  function show(){ if(!front)return;
+    if(ios&&app){ try{ if(localStorage.getItem("coach_app_note"))return }catch(e){}
+      var d=box("appnote","Looking for a career you started in Safari? It's still there. Press <b>Back up</b> beside it on that game's first screen in Safari, then open the game here and choose <b>Restore a career from a backup file</b>.<p style='margin:12px 0 0'><button type=\"button\" "+B+">Got it</button></p>",".grid");
+      if(d)d.querySelector("button").onclick=function(){ try{ localStorage.setItem("coach_app_note","1") }catch(e){} d.remove() } }
+    else if(ios&&/Safari\//.test(N.userAgent)&&!/CriOS|FxiOS|EdgiOS|GSA|Twitter|FBAN|Instagram/.test(N.userAgent))button() }
+  function mine(){ return N.serviceWorker.getRegistration("./").then(function(r){ if(r&&r.scope===new URL("./",location.href).href)return r.unregister() })
+    .then(function(){ return window.caches?caches.keys():[] }).then(function(k){ return Promise.all(k.filter(function(x){ return /^coach-app-/.test(x) }).map(function(x){ return caches.delete(x) })) }) }
+  function go(){ show(); if(!("serviceWorker" in N)||!window.isSecureContext)return;
+    fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){ return r.ok?r.json():r.status===404?{}:null }).then(function(V){ if(!V)return;
+      if(V.app!=="on")return mine();
+      return N.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(){ return N.serviceWorker.ready }).then(function(r){ if(r.active)r.active.postMessage({keep:location.pathname+location.search}) })
+    }).catch(function(){}) }
+  addEventListener("load",function(){ setTimeout(go,2500) });
+}catch(e){} })();</script>
+</head>
 <body><main>
 <header class="hero">
   <h1>Coach<span>.</span></h1>
@@ -85,7 +115,7 @@ footer .say:hover,footer .say:focus-visible{border-bottom-color:var(--sodium);ou
 <section class="mo" id="the-moment"><h2>The Moment</h2><p>No career, no setup. You take over in the last minutes of a tight game and make every call that is left. A new one every day in each sport, the same for everybody.</p>
 <div><a href="football-coach-pro.html#moment" data-n="Pro Football">Pro Football</a><a href="football-coach.html#moment" data-n="College Football">College Football</a><a href="basketball-coach-pro.html#moment" data-n="Pro Basketball">Pro Basketball</a><a href="basketball-coach.html#moment" data-n="College Basketball">College Basketball</a><a href="hockey-coach-pro.html#moment" data-n="Pro Hockey">Pro Hockey</a><a href="soccer-coach.html#moment" data-n="Soccer">Soccer</a><a href="baseball-coach-pro.html#moment" data-n="Pro Baseball">Pro Baseball</a></div></section>
 <p class="about">More about each game: <a href="college-football/">College Football</a>, <a href="pro-football/">Pro Football</a>, <a href="college-basketball/">College Basketball</a>, <a href="pro-basketball/">Pro Basketball</a>, <a href="pro-hockey/">Pro Hockey</a>, <a href="soccer/">Soccer</a>, <a href="pro-baseball/">Pro Baseball</a></p>
-<footer><a class="say" href="mailto:ianlawrencebott@gmail.com?subject=Coach">Played a season? Tell me what you think.</a><br>Source: github.com/ianbott1/coach<br><span id="cnt">Visits, plays and the site you came from are counted under a random number, never a name or an email. Join the leaderboard in The Moment and it keeps your nickname and scores until you leave it. <button id="cntb" type="button">Don't count me</button></span><br>Builds: a4c258a &middot; 85531fa &middot; 4338f84 &middot; fde695c &middot; 8ead298 &middot; 6fa55c8 &middot; d794a1a</footer>
+<footer><a class="say" href="mailto:ianlawrencebott@gmail.com?subject=Coach">Played a season? Tell me what you think.</a><br>Source: github.com/ianbott1/coach<br><span id="cnt">Visits, plays and the site you came from are counted under a random number, never a name or an email. Join the leaderboard in The Moment and it keeps your nickname and scores until you leave it. <button id="cntb" type="button">Don't count me</button></span><br>Builds: 3aeb9b2 &middot; 8169ff7 &middot; f84bf34 &middot; 9b9493b &middot; 5735c8a &middot; c960316 &middot; ea106d8</footer>
 </main>
 <div id="ld" role="status"><span class="art"></span><b></b><p>Loading. The first time can take a few seconds.</p></div>
 <script>
