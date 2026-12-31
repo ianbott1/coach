@@ -17,7 +17,7 @@ function phDice(seed,tag){ return mulberry32(strHash("hurt|"+(seed||0)+"|"+tag)>
 /* what tonight holds, or null. n: how many stretches he could still play after coming back is worked out by the sport */
 function phDeal(ctx,humans){ const T=PH[SPORT.id], M=ctx&&ctx.star; if(!phLive()||!T||!M||ctx.mom||!humans||!!humans.home===!!humans.away)return null;
   const r=phDice(ctx.seed,"a"), x=r(), sd=r()<0.5?"home":"away", at=T.at[Math.floor(r()*T.at.length)%T.at.length], s=r(), b=r(), w=r(), u=[]; for(let i=0;i<24;i++)u.push(r()); if(!M[sd]||!(ctx.starP?x<ctx.starP:x<T.p))return null;
-  const B=(typeof IJ_B!=="undefined"&&IJ_B[SPORT.id])||["knee"]; return {side:sd,at,i:M[sd].i,n:M[sd].n,bk:M[sd].bk,sev:s<PH_S.mix[0]?0:s<PH_S.mix[1]?1:2,b:B[Math.floor(b*B.length)%B.length],w:PH_WK[Math.floor(w*8)%8],u,k:0,st:"",h:Math.floor(w*1e6),stay:T.stay||0,see:[]} }
+  const B=(typeof IJ_B!=="undefined"&&IJ_B[SPORT.id])||["knee"]; return {side:sd,at,i:M[sd].i,n:M[sd].n,bk:M[sd].bk,c:M[sd].c||25,sev:s<PH_S.mix[0]?0:s<PH_S.mix[1]?1:2,b:B[Math.floor(b*B.length)%B.length],w:PH_WK[Math.floor(w*8)%8],u,k:0,st:"",h:Math.floor(w*1e6),stay:T.stay||0,see:[]} }
 const phMine=(X,humans)=>!!humans[X.side];
 /* is he out of it now? */
 const phOut=X=>!!X&&(X.st==="down"||X.st==="off"||X.st==="wait"||X.st==="broke");
@@ -43,8 +43,16 @@ function phTake(X,dp,v,L,big){ const own=v==="on"||v==="off"||v==="late"&&dp&&dp
 function phAfter(E){ const X=E&&E.ph; if(!X||X.st!=="broke")return null; return {side:X.side,i:X.i,n:X.n,w:Math.max(1,Math.round(X.w/(typeof talentScale==="function"?talentScale():1)))} }
 function phSeason(sea){ const L=sea.phHurt; if(!L)return; sea.phHurt=null; const T=sea.talent; if(!T||!T.roster)return; L.forEach(z=>{ const R=T.roster[z.t], p=R&&R[z.i], I=T.inj[z.t]; if(!p||p.n!==z.n||!I)return; const had=I.find(e=>e.idx===z.i); if(had){ had.w=Math.max(had.w,z.w); return }
   I.push(Object.assign({m:Math.max(-injTune25().cap,injuryCost(R,z.i,I)),w:z.w,k:p.p,idx:z.i,who:p.n,rating:p.r},sea.step>=LEAGUE.weeks?{ps:sea.step-1}:null)); T.log[z.t].push({wk:sea.step,kind:"injury",what:p.p,who:p.n,mag:Math.round(injuryCost(R,z.i,I)),weeks:z.w}) }) }
+/* who is off hurt just now, for the names and the pictures that ask the club's list who can play: the last stretch shown says so (d.phx: [club, place]). PH_NOW, while it is set, answers instead: null for nobody */
+let PH_NOW;
+function phGone(T,t){ let z=PH_NOW; if(z===undefined){ if(typeof live==="undefined"||!live||live.done||live.finished||!live.eng||!live.eng.ph||!live.drives.length)return null; const d=live.drives[live.drives.length-1]; z=d&&d.phx } if(!z||z[0]!==t||!T.roster)return null; const p=T.roster[t]&&T.roster[t][z[1]]; return p?{m:0,w:1,k:p.p,idx:z[1],who:p.n,rating:p.r,ph:1}:null }
+function phWith(z,fn){ const k=PH_NOW; PH_NOW=z||null; try{ return fn() }finally{ PH_NOW=k } }
+/* a stretch he missed says so, and so does each line of it */
+function phStamp(X,d,tm,out){ const z=out?[tm,X.i]:0; if(z)d.phx=z; [d.ev,d.sv].forEach(L=>(L||[]).forEach(e=>{ if(e&&typeof e==="object")e.px=z })) }
+/* what he is worth over the men behind him, in the league's own points */
+function phWorth(t,i){ try{ return Math.max(8,-injuryCost(SEA.roster[t],i,[])) }catch(e){ return 25 } }
 /* ---- the match itself: whose man, and is it a big one ---- */
-function phStar(t,ctx,sd){ const R=SEA.roster&&SEA.roster[t]; if(!R)return null; const h=new Set((SEA.talent?SEA.talent.active(t):[]).map(e=>e.idx)); return typeof phMan==="function"?phMan(t,R,h,ctx,sd):null }
+function phStar(t,ctx,sd){ const R=SEA.roster&&SEA.roster[t]; if(!R)return null; const h=new Set((SEA.talent?SEA.talent.active(t):[]).map(e=>e.idx)); return typeof phMan==="function"?(z=>z&&Object.assign(z,{c:phWorth(t,z.i)}))(phMan(t,R,h,ctx,sd)):null }
 /* the biggest games only: the postseason, a rivalry with a name, two of the best against each other, a cup tie from the last eight. Two such nights a season at most */
 function phBig(g,step){ if(SEA.phase!=="week")return true; const o=opponentOf(g); if(typeof rivalryName==="function"&&rivalryName(S.myTeam,o))return true; if(typeof rivTop==="function"){ try{ if(rivTop(o))return true }catch(e){} }
   let M=null; try{ M=SEA.rankMap() }catch(e){} const top=Math.max(4,Math.round(NAMES.length*0.13)); return !!M&&(M[S.myTeam]||999)<=top&&(M[o]||999)<=top&&step>=LEAGUE.weeks*0.2 }

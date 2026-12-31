@@ -419,6 +419,17 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     st.lines.h.sog+=out.sh.home; st.lines.a.sog+=out.sh.away;
     st.wasOut={home:st.out.home,away:st.out.away}; st.out={home:false,away:false};
     return out };
+  /* 60.993: a star hurt in a big game (core 59_playhurt.js). He goes down at the end of a stretch and can be back after the next intermission */
+  const PX=st.ph=typeof phDeal==="function"?phDeal(ctx,humans):null, pxT=PX?(PX.side==="home"?0:1):0, PXG=typeof GAP_SCALE!=="undefined"?GAP_SCALE:1, pxEv=(w,s,x)=>(st.pendEv=st.pendEv||[]).push(Object.assign({m:s*5},phEv(PX,w,x)));
+  const pxE=()=>{ if(!PX||!PX.st)return 0; const c=PX.c*PXG*(phOut(PX)?1:phLose(PX)); return PX.side==="home"?-c:c };
+  const pxSeg=d=>{ if(!PX||!d)return d; d.ev=d.ev||[]; phStamp(PX,d,ctx.tm&&ctx.tm[pxT],phOut(PX)); const s=typeof d.seg==="number"?d.seg:SEGS; if(d.sp||d.ot)return d;
+    if(!PX.st){ if(s+1===PX.at&&Math.abs(st.h-st.a)<=PH.hockey.reach)d.ev.push(Object.assign({m:s*5+4.9},phDown(PX,st.drives.length))); else if(s+1>=PX.at)PX.at=-1 }
+    else if(PX.st==="on"&&s+1<SEGS-1&&phAgain(PX,PX.left))d.ev.push(Object.assign({m:s*5+4.9},phBreak(PX,st.drives.length)));
+    return d };
+  const pxDue=s=>{ if(!PX||s>=SEGS)return false; const sd=PX.side, L=lead(sd); if(PX.st==="wait"&&s>=8){ PX.st="on"; PX.left=SEGS-s; pxEv("back",s) }
+    if(PX.st!=="down"||s<(PX.at<4?4:8))return false; PX.left=SEGS-s; if(Math.abs(L)>=4){ PX.st="off"; pxEv("off",s); return false }
+    if(!humans[sd]){ PX.st=phRule(PX,L,1); pxEv(PX.st==="on"?"back":"off",s); return false }
+    PX.st="ask1"; PX.asked=1; queueCall(sd,phCard(PX,{late:s<8,at:`He has been in the room since he went down, and ${PX.bk||"the next man"} has had his shifts.`})); return st.queue.length>0 };
   const segment=(s)=>{
     // engine 26: the minutes of this stretch played the usual way (span); the rest ten seconds at a time (tailPlay):
     // the last stretch's last three minutes always (a goal there can bring a pull), longer when a bench pulls earlier,
@@ -429,7 +440,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
       else if(s===SEGS-1)span=5-Math.max(HK_GD.tail,pullT("home",-lead("home")),pullT("away",-lead("away"))) }
     const mH=modeOf(s,"home"), mA=modeOf(s,"away");
     const AH=AGGR[mH]||AGGR.balanced, AA=AGGR[mA]||AGGR.balanced;
-    const e=gap+lnAdj("home")-lnAdj("away"), ev=(st.pendEv||[]).splice(0);
+    const e=gap+lnAdj("home")-lnAdj("away")+pxE(), ev=(st.pendEv||[]).splice(0);
     const sysF=(side)=>{ const X=st.S[side], O=st.S[other(side)]; let f=SYSTEM[X.sys].own*SYSTEM[O.sys].opp;
       if(X.ans&&!(st.tn&&st.tn[other(side)])){ if(ANSWERS[X.ans].beats===O.sys)f*=HK.counter.own; else f*=HK.misread }
       if(st.tn&&st.tn[side])f*=1+tnWorth(st,side,X.sys); else   /* 60.98: they have changed how they stop you (core 58_turn.js) */
@@ -550,7 +561,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     const d=Object.assign({},pv,{h:st.h-b.h,a:st.a-b.a,sh:st.h,sa:st.a,shots:[Z.T.sh.home,Z.T.sh.away],pp:[false,false],en:Z.T.en,ev,sv:Z.sv,mom:tr==="home"?0.75:tr==="away"?0.25:pv.mom,sog:[st.lines.h.sog,st.lines.a.sog],t0:59,sp:1}); if(tr)d.lm={w:tr==="home"?0:1,d:tr==="home"?1:0}; else d.lm={w:st.h%2,d:st.a%2}; delete d._ev; delete d._hp;
     Object.defineProperty(d,"_sys",{value:[st.S.home.sys,st.S.away.sys],enumerable:false}); st.drives.push(d); return d };
   const overtime=()=>{
-    const e=gap+lnAdj("home")-lnAdj("away"), pH=0.5+e*HK.finishEdge*2.2, ev=[];
+    const e=gap+lnAdj("home")-lnAdj("away")+pxE(), pH=0.5+e*HK.finishEdge*2.2, ev=[];
     if(st.playoff){                                          // sudden death: 20-minute periods until a goal
       let k=0; while(k++<8){ st.ot=k;
         const lamH=HK.shots/3*(1+e*HK.shotEdge)*shotF("home","balanced","balanced"), lamA=HK.shots/3*(1-e*HK.shotEdge)*shotF("away","balanced","balanced");
@@ -571,6 +582,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
   st.log=[];            // the person's reads, and what was true (for the result screen)
   const apply=(side,dp,v)=>{
     const X=st.S[side];
+    if(dp.k==="hurt"){ const R=phTake(PX,dp,v,lead(side),1); pxEv(R.to==="on"?"back":R.to==="late"?"wait":"off",st.seg); if(R.to==="late")PX.left=SEGS-8; if(R.log)st.log.push(Object.assign({side},R.log)); else st.autoDid=R.did; return }
     if(dp.k==="turn"){ const R=tnTake(st.tn[side],dp,v); X.sys=R.to; if(R.log)st.log.push(Object.assign({side},R.log)); else st.autoDid=R.did; return }
     if(dp.k==="prep"){ if(ANSWERS[v]){ const t=st.S[other(side)].sys; X.ans=v; X.prepd=true;
       st.log.push({side:side,h:dp.h,k:"prep",pick:v,truth:t,right:ANSWERS[v].beats===t,split:(()=>{const a=Object.values(dp.report).sort((x,y)=>y-x);return a[0]===a[1]?a.filter(x=>x>0).join("-"):false})()}); { const L=st.log[st.log.length-1]; if(L.split)L.unclear=true } { const L=st.log[st.log.length-1], ks=Object.keys(dp.report).sort((a,b)=>dp.report[b]-dp.report[a]); if(!L.split&&ANSWERS[v]&&ANSWERS[v].beats===ks[0]){ L.followed=true; L.fav=ks[0] } }   /* round 71: set up for what the report said most */   // a split report is a coin flip: not graded either way (Grokbot: 3-3 graded "right")
@@ -637,6 +649,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     if(typeof ENGINE_V!=="undefined"&&ENGINE_V>=52&&(s===4||s===8)){ ["home","away"].forEach(sd=>{ if(!humans[sd])return;
       const own=(typeof hkTacSys==="function"&&ctx&&ctx.tm)?hkTacSys(sd==="home"?ctx.tm[0]:ctx.tm[1]):null;
       if(own&&own!==st.S[sd].sys&&!(st.tn&&st.tn[sd]))st.S[sd].sys=own }) }
+    if(pxDue(s))return st.next();
     if(s===4&&!st.i1){st.i1=true; ["home","away"].forEach(sd=>{ const X=st.S[sd], O=st.S[other(sd)];
         if(!humans[sd]){ readIt(sd,0.45); cpuGoalie(sd); return }
         if(!(st.r1e||{})[sd])queueCall(sd,readCall(O.tell,O.lastCue));
@@ -668,10 +681,10 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
       if(st.queue.length)return st.next()}
     /* 60.97: in The Moment, one chance in every five minutes is yours to call (core 57_called.js) */
     if(cldOn(ctx)&&s>=CLD.from.hockey&&s<SEGS-1&&(humans.home!==humans.away)&&st.cldS!==s){ st.cldS=s; const w=humans.home?"home":"away"; st.cld=cldDeal(ctx.seed,s,lead(w),st.cldN=(st.cldN||0)+1); st.cld.w2=w; st.queue.push({side:w,dp:cldCard(st.cld,lead(w))}); return st.next() }
-    if(st.lmF){ const d=lastMinute(); if(!d)return st.next(); return {drive:d,h:st.h,a:st.a} }
+    if(st.lmF){ const d=pxSeg(lastMinute()); if(!d)return st.next(); return {drive:d,h:st.h,a:st.a} }
     if(s>=SEGS&&HK_OTQ&&st.h===st.a&&!st.playoff&&!st.otq){ st.otq=true; ["home","away"].forEach(sd=>queueCall(sd,otCall())); if(st.queue.length)return st.next() }
-    if(s>=SEGS){ if(st.h===st.a)overtime(); st.done=true; return fin() }
-    const d=segment(s); st.seg++;
+    if(s>=SEGS){ if(st.h===st.a){ overtime(); pxSeg(st.drives[st.drives.length-1]) } st.done=true; return fin() }
+    const d=pxSeg(segment(s)); st.seg++;
     return {drive:d,h:st.h,a:st.a};
   };
   st.reply=function(v){ st.answer=v; st.waiting=null };

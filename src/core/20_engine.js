@@ -351,7 +351,7 @@ class Talent{
      to Bayern Munich by name, in the roster, not in NAMES, continental.
      Inert for every club in NAMES, where this.inj[t] always exists, so no engine gate: an engine-45 career has
      no continental clubs and never reaches the guard. */
-  active(t){ const L=this.inj[t]; return L?L.filter(e=>e.w>0):[] }
+  active(t){ const L=this.inj[t], A=L?L.filter(e=>e.w>0):[], z=typeof phGone==="function"?phGone(this,t):null; if(z&&!A.some(e=>e.idx===z.idx))A.push(z); return A }   /* 60.993: and a man who has gone off hurt in the match on screen (59_playhurt) */
   /* round 146: enrol a club this system does not model, WITHOUT touching this.rng. The constructor draws a
      development slope per club (NAMES.forEach with rng.gauss), so enrolling there would move every league
      result in every career. An enrolled club gets slope 0 and ar 0, and advance() iterates NAMES, so it never

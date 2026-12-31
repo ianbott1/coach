@@ -5,6 +5,8 @@
 
 /* ---- names ---- */
 const HK_UNIT={C:0,LW:1,RW:2,D:3,D2:4,G:5};
+/* the man a big game may lose (core 59_playhurt): the best skater of the first line and pair */
+function phMan(t,R,h){ let b=-1; for(let i=0;i<5;i++)if(R[i]&&!h.has(i)&&(b<0||R[i].r>R[b].r))b=i; if(b<0)return null; const k=R[BK(b)]; return {i:b,n:R[b].n,bk:k&&!h.has(BK(b))?k.n:null} }
 function hkPlayer(team,unit,u){
   const R=SEA.roster&&SEA.roster[team]; if(!R)return null;
   const i=HK_UNIT[unit], hurt=new Set(SEA.talent?SEA.talent.active(team).map(x=>x.idx):[]);
@@ -40,7 +42,7 @@ function hkOTSv(g,d){ if(!d||typeof SEGS==="undefined"||d.seg<SEGS)return []; if
 // (shots are less bunched than goals: each man's weight to the HK43_SP power, 0.6: the leader 330-420 at 0.5-0.7; at the goals' own weights the shots leader
 // took 488 a season against the NHL's 330-405)
 const HK43_SP=+((typeof process!=="undefined"&&process.env&&process.env.HK43_SP)||0.6);
-function hkShotName(tm,e){ if(e.nm)return e.nm; const D=hkDressed(tm,HK_SW,"sht").map(o=>Object.assign({},o,{w:Math.pow(o.w,HK43_SP)})); return hkWPick(D,((strHash(tm+"|sv|"+(e.m||0)+"|"+(e.u||0)+"|"+(e.pp?1:0))>>>0)%1000+0.5)/1000)||"a forward" }   // (a hash of the save: its minute and number alone bunched on a few men)
+function hkShotName(tm,e){ if(e.nm)return e.nm; if(e.px!==undefined&&PH_NOW===undefined)return phWith(e.px,()=>hkShotName(tm,e)); const D=hkDressed(tm,HK_SW,"sht").map(o=>Object.assign({},o,{w:Math.pow(o.w,HK43_SP)})); return hkWPick(D,((strHash(tm+"|sv|"+(e.m||0)+"|"+(e.u||0)+"|"+(e.pp?1:0))>>>0)%1000+0.5)/1000)||"a forward" }   // (a hash of the save: its minute and number alone bunched on a few men)
 function hkSkater(team,u){
   const x=u%100, unit=x<30?"C":x<52?"LW":x<74?"RW":x<88?"D":"D2";
   return hkPlayer(team,unit,u)||"a forward";
@@ -99,7 +101,7 @@ function hkWPick(L,x,not){ const T=L.reduce((t,o)=>t+(o.n===not?0:o.w),0); if(!(
   for(const o of L){ if(o.n===not)continue; v-=o.w; if(v<0)return o.n } const r=L.filter(o=>o.n!==not); return r.length?r[r.length-1].n:null }
 /* the men the roster doesn't carry (the bottom six, the third pair) score about one goal in six: the log says which line */
 const HK_UNNAMED=0.17, HK_DEPTH_WHO=["The fourth line","The third line","A depth forward","The third pair"];
-function hkGoalNames(tm,e){ if(e.nm)return {n:e.nm, a:e.an||null, a2:e.an2||null, depth:!!e.dp};
+function hkGoalNames(tm,e){ if(e.nm)return {n:e.nm, a:e.an||null, a2:e.an2||null, depth:!!e.dp}; if(e.px!==undefined&&PH_NOW===undefined)return phWith(e.px,()=>hkGoalNames(tm,e));   /* 60.993: not a man who was off hurt */
   if(typeof ENGINE_V!=="undefined"&&ENGINE_V<4){ const u=e.u||0, n=hkSkater(tm,u), a=hkSkater(tm,(u*7+3)%100);   // a season begun before round 74 names as it did
     return {n:n, a:(e.en||e.extra||!a||a===n||a==="a forward")?null:a} }
   const u=e.u||0, D=hkDressed(tm,HK_GW,"sht"), T=D.reduce((t,o)=>t+o.w,0), x=(u+0.5)/100;
@@ -174,7 +176,7 @@ const HK_CUE={
   cycle:["{t} cycle it low below {o}'s goal line for a whole shift","{t} grind down the boards and won't give it up","{t} work it low-to-high and get it to the point","{t} win another battle along the wall and keep it in"]
 };
 function pickOf(a,u){return a[u%a.length]}
-function hkEventText(g,e,swapped,used){
+function hkEventText(g,e,swapped,used){ if(e.px!==undefined&&PH_NOW===undefined)return phWith(e.px,()=>hkEventText(g,e,swapped,used)); if(e.k==="hurt")return {team:e.side==="home"?g.home:g.away,tag:"INJURY",text:phSay(e)};
   const surname=n=>surnameIn(n,g);   // an initial when both sides have the surname
   const tm=e.side==="home"?g.home:g.away, opp=e.side==="home"?g.away:g.home, u=e.u||0, w=e.w!==undefined?e.w:u;
   if(e.k==="goal"){
