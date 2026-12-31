@@ -9730,3 +9730,6 @@ Display only: no result moves, engine still 60.97.
 ### Release of 31 December 2026 (the four sections above, engine 60.97, Ian's yes)
 - The weekly leaderboard is on: `MOMC.on`, Worker and D1 `coach-moment`. `test/moment-board.js` turns it off itself for the case without it.
 - Checked on the root pages: `moment`, `tally`, `confirm-taps`, `carry-on` from the live pages, 28 phone shots, and `regressions-parts`. It fails cases 9, 48 and 66 as Round 183 does, and 76 (soccer, 56 of 57 read lines), where the test is at fault. Cases 42 and 78 failed for the test's own reasons and are corrected: 42 left out a safety's two points, 78 did not look for a club's first match when it comes in the second week.
+
+### The women analysts' faces (31 December 2026; display only, not released)
+- `L.wo` marks a woman at the desk or in the press room: shorter neck, lower shoulders. `YOU_FAIR` and `YOU_FVAR` (`97_you3d.js`) shape the face, `L.grin` the mouth, and the hair starts at the parting.
