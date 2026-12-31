@@ -104,4 +104,4 @@ function scPlace30(R,p){ const S=scSlots(p.i), L=S.map(j=>R[j]).filter(Boolean).
   S.forEach((j,k)=>R[j]=L[k]||null); return out===p?p:out }
 /* a knock in unit u (core Talent.advance picks the unit as before): four deep, one of the men the usual shape starts
    there, by hash (no die moves) */
-function sportInjSlot(R,t,u,w){ if(!scDeep(R))return u; const n=SC30_NREF[u%POS.length]; return u+(strHash(t+"|"+w+"|inj")%n)*POS.length }
+function sportInjSlot(R,t,u,w){ if(!scDeep(R))return u; const n=SC30_NREF[u%POS.length]; return u+(strHash(t+"|"+w+"|inj"+injSeed())%n)*POS.length }

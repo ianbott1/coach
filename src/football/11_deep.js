@@ -64,7 +64,7 @@ const FB32_INJ=+(FB32_ENV("FB32_INJ")||3);
 const FB32_OFF=+(FB32_ENV("FB32_OFF")||((typeof LEAGUE!=="undefined"&&LEAGUE.id==="cfb")?1.30:1.17));   // college: 48.1 against 16.5 a week, 31.5 Elo
 function sportInjMul(t,w){ return typeof SEA!=="undefined"&&SEA&&SEA.roster&&fbDeep(SEA.roster[t])?FB32_INJ:1 }
 function sportInjExtra(T,t,w,haz){ const R=T.roster&&T.roster[t]; if(!fbDeep(R))return; haz*=FB32_INJ;
-  const y=(typeof SEA!=="undefined"&&SEA&&SEA.talent===T)?SEA.year:(T._y||0), r=new RNG(strHash("fb32|"+t+"|"+y+"|"+w)>>>0);
+  const y=(typeof SEA!=="undefined"&&SEA&&SEA.talent===T)?SEA.year:(T._y||0), r=new RNG(strHash("fb32|"+t+"|"+y+"|"+w+injSeed())>>>0);
   if(r.r()>=haz*FB32_BKHZ)return;
   const i=pickInjuredPos(r), idx=BK(i), pl=R[idx]; if(!pl||T.inj[t].some(e=>e.idx===idx))return;
   const wk=Math.max(1,r.pick([1,2,2,3,4,5,6])), m=injuryCost32(R,idx,T.inj[t]);
