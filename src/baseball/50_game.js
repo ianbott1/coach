@@ -500,8 +500,8 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
   const pxOff=()=>{ const i=pxSlot(), z=pxIn(); if(i<0||!z)return; sub[PX.side][i]=z; PX.bk=z; if(onFirst[PX.side]===PX.n)onFirst[PX.side]=null };
   const pxLame=(sd,nm)=>!!PX&&PX.st==="on"&&PX.side===sd&&PX.n===nm;
   const pxSeg=d=>{ if(!PX||!d)return d; const s=d.seg; d.ev=d.ev||[];
-    if(!PX.st){ if(s+1===PX.at&&pxSlot()>=0&&pxIn()&&Math.abs(st.h-st.a)<=PH.baseball.reach){ PX.bk=pxIn(); d.ev.push(Object.assign({inn:s+1},phDown(PX,st.drives.length))) } else if(s+1>=PX.at)PX.at=-1 }
-    else if(PX.st==="on"){ if(pxSlot()<0)PX.st="ok"; else if(s+1<SEGS&&pxIn()&&phAgain(PX,PX.left)){ d.ev.push(Object.assign({inn:s+1},phBreak(PX,st.drives.length))); pxOff() } }
+    if(!PX.st){ if(s+1===PX.at&&pxSlot()>=0&&pxIn()&&Math.abs(st.h-st.a)<=PH.baseball.reach){ PX.bk=pxIn(); d.ev.push(Object.assign({inn:s+1},phDown(PX,st.drives.length+1))) } else if(s+1>=PX.at)PX.at=-1 }
+    else if(PX.st==="on"){ if(pxSlot()<0)PX.st="ok"; else if(s+1<SEGS&&pxIn()&&phAgain(PX,PX.left)){ pxOff(); d.ev.push(Object.assign({inn:s+1},phBreak(PX,st.drives.length+1))) } }
     return d };
   const pxDue=s=>{ if(!PX||PX.st!=="ask"||PX.asked)return false; const sd=PX.side; PX.left=SEGS-s;
     if(!humans[sd]){ PX.st=phRule(PX,lead(sd),2); if(PX.st==="off")pxOff(); pxE.push(Object.assign({inn:s+1},phEv(PX,PX.st==="on"?"stay":"off",{stay:1}))); return false }
@@ -717,7 +717,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     if(bsErrV()&&rng.r()<BSX.bk*Math.exp(-0.2*Z(pa_.ctl))){ const sc=b[2]?H.bn[2]:null; b[2]=0; H.bn[2]=null; if(b[1]){ b[2]=1; H.bn[2]=H.bn[1]; b[1]=0; H.bn[1]=null } if(b[0]){ b[1]=1; H.bn[1]=H.bn[0]; b[0]=0; H.bn[0]=null }
       if(sc){ score(1); bsCountLoose(st,bat,fs,sc,pn,!(H.errs&&H.outs+H.errs>=3),inn()+bat) } H.ev.push({k:"bk",side:bat,u:rng.int(100),inn:inn(),nm:pn,n:sc?1:0,r1:sc}); log({t:"bk",nm:sc||pre[1]||pre[0]}); return }
     /* second to third */
-    if(b[1]&&!b[2]&&H.outs<2){ const nm=H.bn[1], ar=atOf(bat,nm), k=bsSpeed(nm,ar)[2], pr=(k==="burn"?BSL.s3:k==="fast"?BSL.s3*0.45:0)*bsTacG(bat);
+    if(b[1]&&!b[2]&&H.outs<2){ const nm=H.bn[1], ar=atOf(bat,nm), k=bsSpeed(nm,ar)[2], pr=pxLame(bat,nm)?0:(k==="burn"?BSL.s3:k==="fast"?BSL.s3*0.45:0)*bsTacG(bat);
       if(pr>0&&rng.r()<pr){ const ok=rng.r()<Math.min(0.93,bsStealP(nm,cn,ar,ca,pa_)+0.03); b[1]=0; H.bn[1]=null; if(ok){ b[2]=1; H.bn[2]=nm }else outBy(); H.ev.push({k:ok?"sb":"cs",to:3,side:bat,u:rng.int(100),inn:inn(),nm}); log({t:ok?"sb":"cs",to:3,nm}); bsCountSteal(st,bat,ok,nm); return } }
     /* the one that gets away */
     const wp=BSL.wp*Math.exp(-0.32*Z(pa_.ctl)-0.03*(cd.blk||0)-0.12*Z(ca.fld)), pb=BSL.pb*Math.exp(-0.05*(cd.blk||0)-0.3*Z(ca.fld)), u=rng.r(); if(u>=wp+pb)return;

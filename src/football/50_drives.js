@@ -1055,7 +1055,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
         st.stage=null; { const e=fbaTake(st.atk,P.dp,choice); if(e)st.log.push(Object.assign({side:st.atk.me},e)) }
       } else if(stage==="rest"){
         st.stage=null;
-        if(choice==="rest"){ st.rest=st.rest||{}; st.rest[side]=true; if(home)st.aggrH="sit"; else st.aggrA="sit" }
+        if(choice==="rest"){ if(PX&&PX.side===side&&/^(on|wait)$/.test(PX.st))PX.st="ok"; /* he sits with the rest of them */ st.rest=st.rest||{}; st.rest[side]=true; if(home)st.aggrH="sit"; else st.aggrA="sit" }
         st.log.push({side:side,k:"rest",pick:choice==="rest"?"rest":"keep",unclear:true});
         // fall through and play the drive
       } else if(stage==="onside"){
