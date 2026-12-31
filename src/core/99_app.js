@@ -682,7 +682,7 @@ function finishLive(){ liveEndedAt=Date.now(); try{ document.querySelectorAll(".
       I.forEach(c=>{Y.n++; Y.worth=Math.round((Y.worth+c.worth)*1000)/1000; if(Number.isFinite(c.worth)){ C.n++; C.w=Math.round((C.w+c.worth)*1000)/1000 } });
       Object.keys(L).forEach(y=>{ if(+y<SEA.year-1)delete L[y] }) } }
   // your reads, and whether they were right (sports whose engines keep a log)
-  if(live.eng.log){ const side=meHome?"home":"away", R=live.eng.log.filter(x=>x.side===side);
+  if(live.eng.log){ const side=meHome?"home":"away", R=opnMine(live.eng.log).filter(x=>x.side===side);
     if(R.length){ played.reads=R.map(x=>{ const y=Object.assign({},x); delete y.side; return y });
       const T=S.readTally=S.readTally||{n:0,right:0,yr:{},v:110}, Y=T.yr[SEA.year]=T.yr[SEA.year]||{n:0,right:0,fair:0,v:110};
       if(!T.v)T.v=110;   // round 110: counted under the three outcomes from here
@@ -1552,7 +1552,7 @@ function advLabel(){
   /* 31 December 2026 (Ian, soccer: "It said no games this week but then still let me click play game without showing my game"): with no game of yours the button said Play and the day. The Premier League starts a week after the Football League, so an Arsenal's first press went to the next week and played nothing; a week of cup ties
      alone said it too. It says what the press does */
   if(SEA.phase==="week"&&LEAGUE.dates&&!isHotSeat()&&!SEA.nextGame(S.myTeam)){ const mine=x=>x.home===S.myTeam||x.away===S.myTeam, nx=SEA.sched.filter(x=>x.week>SEA.step&&mine(x)).sort((x,y)=>x.week-y.week)[0];
-    if(LEAGUE.splitCup&&!SEA.half&&SEA.sched.some(x=>x.week===SEA.step&&x.cup&&mine(x)))return "On to your cup tie"; if(SEA.step===0&&nx&&LEAGUE.dates[nx.week])return `Go to ${LEAGUE.dates[nx.week]}`; return SEA.buttonLabel().replace(/^Play /,"Sim ") }
+    if(LEAGUE.splitCup&&!SEA.half&&SEA.sched.some(x=>x.week===SEA.step&&x.cup&&mine(x)))return "On to your cup tie"; if(SEA.step===0&&nx&&LEAGUE.dates[nx.week])return `Play ${LEAGUE.dates[nx.week]}`;   /* the same press plays through to it and opens it (skipIdleDays): "Go to" read as if it did not */ return SEA.buttonLabel().replace(/^Play /,"Sim ") }
   return SEA.buttonLabel();
 }
 function simPostOn(ph){
@@ -2637,7 +2637,7 @@ function readsHTML(step){
   // a game you watched with no call in it gets a line, not silence (Instinct: a 34-23 win moved on without a word)
   const au=((S.callAuto||{})[callKey(step)]||[]).length, asked=Math.max(0,((S.calls||{})[callKey(step)]||[]).length-au);
   // the calls your assistant took while the game wasn't in the balance: said, not graded (Grokbot: "graded separately")
-  const auLine=au?`<div class="readnone">Your assistant took ${au===1?"one call":au+" calls"} that couldn't change much tonight (the game out of reach, or the options too close to matter); ${au===1?"it isn't":"they aren't"} graded.</div>`:"";
+  const auLine=opnGame(step)?`<div class="readnone">Your assistant called it until you took over. Only your own calls are graded.</div>`:au?`<div class="readnone">Your assistant took ${au===1?"one call":au+" calls"} that couldn't change much tonight (the game out of reach, or the options too close to matter); ${au===1?"it isn't":"they aren't"} graded.</div>`:"";
   if(P0.length&&!P.length){
     // every call shown and left to the assistant: "none of the moments came up" was false (round 39)
     if(asked&&P0.some(p=>(p.impact||[]).length))return auLine?`<div class="reads">${auLine}</div>`:"";   // yours are judged above, against the assistant
@@ -3157,7 +3157,7 @@ function myTeamView(){
   const nextNarrow=()=>!wide&&reveal!=="half"?nextUpHTML(my,rk):"";
   if(teamTab==="roster")return h+nextNarrow()+rosterView();
   if(teamTab==="trades"&&LEAGUE.trade&&SEA.roster)return h+nextNarrow()+tradesView();
-  { const o=opnHub(my,rk,co,inj); if(o)return h+o }   /* a career from the opening: the job comes in over its first games */
+  { const o=opnHub(my,rk,co,inj); if(o)return o[0]+h+o[1] }   /* a career from the opening: the job comes in over its first games */
   if(!wide){h+=teamCardHTML(my,rk,co)+(reveal==="half"?"":attentionHTML(my))+injuryHTML(inj,my)+
     (reveal==="half"?"":taleHTML()+changedHTML(my)+rivNews()+nextUpHTML(my,rk)+(typeof cupsAheadHTML==="function"?cupsAheadHTML():"")+objectivesHTML(my)+(typeof whatIfHTML==="function"?whatIfHTML():"")+(typeof peopleSeasonHTML==="function"?peopleSeasonHTML():"")+starsHTML(my))}
   else if(reveal!=="half")h+=taleHTML()+rivNews()+(typeof cupsAheadHTML==="function"?cupsAheadHTML():"")+objectivesHTML(my)+(typeof whatIfHTML==="function"?whatIfHTML():"")+(typeof peopleSeasonHTML==="function"?peopleSeasonHTML():"")+starsHTML(my);
@@ -3326,7 +3326,7 @@ function guideNote(key,text){
     <span class="markx">Got it</span> <span class="markx guideoff" data-guideoff="1">Skip the guide</span></div>`;
 }
 const GUIDE_CALL={
-  prep:"Before the game: their last few games, by how they played. Pick the answer to what they did most, or wait and see. After the game you'll see whether you were right.",
+  prep:"Before the game: how they like to play, from their last few games, or from how they're built when nobody has played yet. Pick the answer to what they did most, or wait and see. After the game you'll see whether you were right.",
   get read(){ return "The panel is how they're playing tonight. A number marked &#9650; or &#9660; is well away from the league average: that's the tell. Your staff disagree on purpose: "+(typeof staffReal==="function"&&staffReal()?"one says what they just saw, one always wants the bold thing, one the safe one.":"Pearl says what she just saw, the Bears always want the bold thing, the capybara the safe one.")+" The numbers are your best guide." },
   turn:"They've seen what you're doing and changed how they stop it. Each line is one way to play from here: how they're set up for it, and whose men are better at it. Afterwards you'll see which had the most in it.",
   third:"Ten minutes left: some teams change their system for the third. The right-hand column counts only what's happened since the second intermission.",

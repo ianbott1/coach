@@ -16,7 +16,7 @@ function opnLive(){ return !!(typeof S!=="undefined"&&S&&S.open&&!MOM&&typeof li
 function opnAt(){ return MOM?MOM.m.at:S.open.at }
 /* waiting on the card that says what has happened */
 function opnWait(){ return opnLive()&&!S.open.t }
-function opnPlayed(){ const r=SEA&&SEA.rec&&SEA.rec[S.myTeam]; return r?r.reduce((a,x)=>a+(x||0),0):0 }
+function opnPlayed(){ const r=SEA&&SEA.rec&&SEA.rec[S.myTeam]; return r?r[0]+r[1]+((SEA.drw&&SEA.drw[S.myTeam])||0):0 }
 /* how much of the job there is so far: 1 after the first game, 2 after the second, 0 when all of it is there */
 function opnStage(){ const o=typeof S!=="undefined"&&S&&S.open; if(!o||!o.t||o.all||!SEA||SEA.phase!=="week"||SEA.year!==o.y||isHotSeat())return 0; const n=opnPlayed(); return n===1||n===2?n:0 }
 function opnClock(at,clk){ const s=SPORT.id;
@@ -41,7 +41,8 @@ function opnStart(slotN){ OPN_TRY=0; for(;;){ const r=opnRow(); slot=slotN; save
 /* newDynasty saves and draws once before it returns: with this set the career has its opening from its first save, and that first drawing is left out */
 let OPN_NEXT=null;
 /* the game up to the moment, on the career's own dice; false if it is not the game it should be */
-function opnBegin(){ const o=S.open; if(!o||SEA.phase!=="week"||SEA.step!==o.step)return false; const g=SEA.nextGame(S.myTeam); if(!g||g.home!==S.myTeam||g.neutral||g.cup)return false;
+function opnBegin(){ const o=S.open; if(o&&!o.t&&SEA.step===0){ skipIdleDays(); o.step=SEA.step }   /* a club that starts a week after the others (the Premier League; college football) */
+  if(!o||SEA.phase!=="week"||SEA.step!==o.step)return false; const g=SEA.nextGame(S.myTeam); if(!g||g.home!==S.myTeam||g.neutral||g.cup)return false;
   ensureCoaches(); SEA.userTeam=S.myTeam; SEA.featured=(S.featured===undefined?null:S.featured); SEA.deploy=S.deploy||null; SEA.tac=S.tac||null; S.plans=S.plans||{}; if(!PLANS[S.plans[o.step]])S.plans[o.step]=plan; else plan=S.plans[o.step]; SEA.plan=plan; try{ planPreKeep(o.step,SEA.half,g) }catch(e){}
   startLive(g,o.step,0);
   if(o.t)return !!live;
@@ -49,16 +50,22 @@ function opnBegin(){ const o=S.open; if(!o||SEA.phase!=="week"||SEA.step!==o.ste
   return true }
 /* nothing has been played: the season starts at the first whistle */
 function opnDrop(){ if(live){ if(live.timer)clearTimeout(live.timer); live.done=true; const k=live.ckey; ["calls","callAuto","planMid"].forEach(f=>{ if(S[f])delete S[f][k] }); live=null } S.liveAt=null; S.open=null; liveAway=false }
-/* the plays you call are all seen (as in The Moment); your own setting comes back with the final whistle */
-function opnTake(){ const o=S.open; o.t=1; o.hl=S.highlights||""; if(!/^(full|off)$/.test(S.highlights||""))S.highlights=/basketball|baseball/.test(SPORT.id)?"full":"all"; if(live&&live.ask)live.ask.at=Date.now(); tally("play"); sfx("start"); save(); render(); try{ window.scrollTo(0,0) }catch(e){} }
-function opnEnd(){ const o=S.open; if(o&&o.hl!==undefined){ if(o.hl)S.highlights=o.hl; else delete S.highlights; delete o.hl } }
+/* the plays you call are seen; your own setting comes back with the final whistle */
+function opnTake(){ const o=S.open; o.t=1; o.n=(live.eng.log||[]).length; o.hl=S.highlights||""; if(!/^(full|off)$/.test(S.highlights||""))S.highlights=SPORT.id==="basketball"?"full":"all" /* (not baseball's: a minute and a half went by between two calls) */; if(live&&live.ask)live.ask.at=Date.now(); tally("play"); sfx("start"); save(); render(); try{ window.scrollTo(0,0) }catch(e){} }
+function opnEnd(){ const o=S.open; if(o&&o.hl!==undefined){ if(o.hl)S.highlights=o.hl; else delete S.highlights; delete o.hl; setTimeout(()=>{ try{ window.scrollTo(0,0) }catch(e){} },0) } }
+/* what was decided before you took over is not on your record: the reads of the first part of the game, and the scouting report */
+function opnMine(L){ const o=S.open; return opnLive()&&o.t?L.filter((x,i)=>i>=(o.n||0)&&x.k!=="prep"):L }
+function opnGame(step){ const o=S&&S.open; return !!(o&&o.t&&o.y===SEA.year&&step===o.step) }
+/* the clock as the call gives it (football's stands inside a drive), or the stretch's */
+function opnLeft(){ const l=live.drives[live.drives.length-1]; if(SPORT.id!=="football")return l&&l.left||0;
+  const A=live.ask&&live.ask.dp||{}; if(A.sec!=null)return A.sec; const n=live.drives.length+(A.k==="fourth"||A.k==="two"?0.7:0), q=/(\d+):(\d\d)/.exec((/(\d+:\d\d) left/.exec(A.b||"")||[])[1]||A.clk||fbClock(live.ask?live.ask.q:4,n,DRIVES_PER_TEAM*2)); return q?+q[1]*60+ +q[2]:l&&l.left||0 }
 
 /* ---- the card ---- */
-function opnCard(){ if(!opnWait()||!live.ask)return false; const a=live.ask, D=live.drives, last=D[D.length-1]||{}, me=S.myTeam, op=opponentOf(live.g), n=/^(football|soccer)$/.test(SPORT.id)?"day":"night";
+function opnCard(){ if(!opnWait()||!live.ask)return false; const a=live.ask, D=live.drives, me=S.myTeam, op=opponentOf(live.g), n=/^(football|soccer)$/.test(SPORT.id)?"day":"night";
   el("app").innerHTML=`<div class="momwrap opn"><div class="kicker">Opening ${n} &middot; at home</div><h2 class="introh">You're in charge</h2>
     <p>${esc(me)}'s head coach has just walked out, in the middle of the game. You were an assistant ten minutes ago. Now every call is yours.</p>
     <div class="mboard"><span style="color:${teamInk(me)}">${esc(me)}<b>${a.mine}</b></span><span style="color:${teamInk(op)}">${esc(op)}<b>${a.theirs}</b></span></div>
-    <div class="msit">${opnCap(opnSit(a.mine,a.theirs))}, ${opnClock(D.length,last.left||0)}</div>
+    <div class="msit">${opnCap(opnSit(a.mine,a.theirs))}, ${opnClock(D.length,opnLeft())}</div>
     <button class="advance" id="opngo">Take over</button><button class="introskip wide" id="opnfull">Coach it from the start instead</button></div>`;
   el("opngo").onclick=opnTake; el("opnfull").onclick=()=>{ opnDrop(); save(); render(); try{ window.scrollTo(0,0) }catch(e){} }; return true }
 function opnCap(s){ return s[0].toUpperCase()+s.slice(1) }
@@ -71,11 +78,11 @@ function opnHub(my,rk,co,inj){ const st=opnStage(); if(!st)return null; const g=
   const say=st===1?`<b>The job is yours.</b> ${won?"You won it, and they've seen enough.":drew?"You kept them in it, and they've seen enough.":"It got away, but they liked what they saw."} You coach ${esc(my)} from here: this season, and as many after it as you can keep the job.`
     :`<b>Now the rest of the job.</b> The press want a word after games, and your players' fitness and form are below. You can leave any of it to your staff.`;
   const how=st===1?`<p>Next is a full game. <b>Play</b> stops for your calls, and <b>Sim game</b> leaves them to your assistant.</p>`:"";
-  let h=`<div class="mark opnjob">${say}${how}</div>`;
-  if(!wide)h+=teamCardHTML(my,rk,co); if(reveal==="half")return h;
+  const top=reveal==="half"?"":`<div class="mark opnjob">${say}${how}</div>`; let h="";
+  if(!wide)h+=teamCardHTML(my,rk,co); if(reveal==="half")return [top,h];
   if(st>1)h+=attentionHTML(my)+injuryHTML(inj,my);
   if(!wide)h+=nextUpHTML(my,rk);
   if(st>1)h+=starsHTML(my);
-  return h+`<button class="introskip wide" id="opnall">Show everything</button>` }
-function opnLast(my){ for(let i=SEA.weeks.length-1;i>=0;i--){ const g=SEA.weeks[i]&&SEA.weeks[i].games.find(x=>x.home===my||x.away===my); if(g)return g.home===my?[g.hs,g.as]:[g.as,g.hs] } return null }
+  return [top,h+`<div class="opnmore"><button class="introskip wide" id="opnall">Show everything</button></div>`] }
+function opnLast(my){ for(let i=SEA.weeks.length-1;i>=0;i--){ const g=SEA.weeks[i]&&SEA.weeks[i].games.find(x=>x.home===my||x.away===my); if(g)return g.home===my?[g.hp,g.ap]:[g.ap,g.hp] } return null }
 if(typeof document!=="undefined"&&document.addEventListener)document.addEventListener("click",e=>{ if(e.target&&e.target.id==="opnall"&&S&&S.open){ S.open.all=1; save(); render() } });
