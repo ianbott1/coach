@@ -9,7 +9,7 @@
 const IJ={all:0};   /* all: a test's own switch, a knock at every break */
 const injOwn=()=>typeof ENGINE_V!=="undefined"&&ENGINE_V>=60.5;
 /* 60.999: with the career's own seed in them. Club, year and week alone gave every career ever started the same injuries on the same days, in all seven games (measured 31 December 2026) */
-function injSeed(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=60.999&&typeof U!=="undefined"&&U?"|"+(U.seed||0):"" }
+function injSeed(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=60.999&&typeof U!=="undefined"&&U&&!(typeof MOM!=="undefined"&&MOM)?"|"+(U.seed||0):"" }   /* not in The Moment: its games are chosen by date, and hockey's come three days in, after the first injuries (11 of 180 were other games) */
 function injRng(T,t,w){ return new RNG(strHash("inj605|"+t+"|"+(typeof SEA!=="undefined"&&SEA&&SEA.talent===T?SEA.year:T._y||0)+"|"+w+injSeed())>>>0) }
 const IJ_B={ football:["knee","ankle","hammy","shoul","hand","backp"], basketball:["ankle","knee","ankle","hammy","backp"], soccer:["hammy","ankle","knee","hammy"], hockey:["upper","lower"], baseball:["hammy","shoul","hand","knee"], pitcher:["elbow","shoul","elbow"] };
 const IJ_W={ knee:"Knee", ankle:"Ankle", hammy:"Hamstring", shoul:"Shoulder", hand:"Hand", backp:"Back", upper:"Upper body", lower:"Lower body", elbow:"Elbow" };

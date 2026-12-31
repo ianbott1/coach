@@ -51,8 +51,8 @@ function momQuit(){ momDrop(); MOM=null; try{ if(/^#moment/.test(location.hash))
 function momDrop(){ if(typeof live!=="undefined"&&live){ if(live.timer)clearTimeout(live.timer); live.done=true; live=null } liveAway=false; PLAN_ARM=null; try{ if(typeof hlSkip==="function"&&typeof HL!=="undefined"&&HL.cur)hlSkip() }catch(e){} try{ if(typeof voxHush==="function")voxHush() }catch(e){} }
 /* is this the go that counts? Today's, or the one begun before midnight, once */
 function momCounts(id,v){ v=v||momRead(); return !v.day[id.n]&&(id.n===momToday()||!!momHeld(id.n,v)) }
-/* 60.98 to 60.995 moved nothing in The Moment, so a go begun on 60.97 or later goes on */
-function momHeld(n,v){ const g=(v||momRead()).go; return g&&g.n===n&&n>=momToday()-1&&(g.e===MOMENTS.e||/^60\.9(7|8|9|93|95)$/.test(g.e)&&MOMENTS.e==="60.998")&&g.seed===momRow({k:"d",n}).seed&&(g.calls||[]).length?g:null }
+/* 60.98 to 60.999 moved nothing in The Moment, so a go begun on 60.97 or later goes on */
+function momHeld(n,v){ const g=(v||momRead()).go; return g&&g.n===n&&n>=momToday()-1&&(g.e===MOMENTS.e||/^60\.9(7|8|9|93|95|98)$/.test(g.e)&&MOMENTS.e==="60.999")&&g.seed===momRow({k:"d",n}).seed&&(g.calls||[]).length?g:null }
 function momWarm(m){ MOM.id=m.id; MOM.m=m; MOM.calls=[]; MOM.res=null; MOM.from=0; MOM.counts=momCounts(m.id); MOM.go=MOM.counts?momHeld(m.id.n):null; MOM.scr="load"; render(); const M=MOM;
   /* two pictures first, so that the screen says what it is doing while the world is made */
   const go=()=>{ if(MOM===M&&M.m===m)momPlay(m) }; if(typeof requestAnimationFrame==="function")requestAnimationFrame(()=>setTimeout(go,30)); else setTimeout(go,30) }

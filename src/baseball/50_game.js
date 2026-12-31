@@ -312,7 +312,9 @@ function bsPen26(t,step){ try{ if(typeof SEA==="undefined"||!SEA||!SEA.roster||!
     const cl=BS_CL, su=BK(BS_CL), lr=BK(BS_SP[2]), add=(p,role)=>{ if(p)out.push({n:p.n,r:p.r,th:bsThrows(p.n),role:role}) };
     const clOk=R[cl]&&!H.has(cl), suOk=R[su]&&!H.has(su);
     if(clOk){ add(R[cl],"cl"); if(suOk)add(R[su],"su") } else if(suOk)add(R[su],"cl");   // a hurt closer's set-up man closes
-    if(R[lr]&&!H.has(lr))add(R[lr],"lr");
+    /* 60.999: while he starts for a hurt man he is not in the bullpen on the day or the two before it (after it his pitches keep him out) */
+    const turn=ENGINE_V>=60.999&&R[lr]&&[0,1,2].some(d=>{ const q=spCtx(t,step+d); return q&&q.n===R[lr].n });
+    if(R[lr]&&!H.has(lr)&&!turn)add(R[lr],"lr");
     const PEN=bsPenOf(t);   // engine 31 (round 118): the club's own six (11_deep); before, the invented arms
     if(PEN)PEN.forEach(p=>{ if(p)out.push({n:p.n,r:p.r,th:bsThrows(p.n),role:p.role}) });
     else bsCorps(t,SEA.year,R.filter(Boolean).map(p=>p.n)).forEach(c=>out.push(c));
@@ -892,8 +894,10 @@ function spCtx(t,step){
     const ph=ENGINE_V>=16&&typeof LEAGUE!=="undefined"&&LEAGUE.post&&LEAGUE.post.phases&&step>=LEAGUE.weeks?LEAGUE.post.phases[step-LEAGUE.weeks]:null, gk=ph?+(/g(\d+)$/.exec(ph)||[])[1]:0;
     /* engine 59.5 (24 December 2026, Muse: "no ace starting as the ace should"): the rotation goes by rating, and it starts from the top on Opening Day. It used to start anywhere: a club's opener was as likely its fifth man as its first */
     let ro=ENGINE_V>=59.5?[BS_SP[0],BS_SP[1],BS_SP[2],BK(BS_SP[0]),BK(BS_SP[1])].filter(i=>R[i]).sort((x,y)=>R[y].r-R[x].r||x-y):null;
-    /* 60.999: a hurt starter misses his turns and the fit ones turn without him (he made every start he was hurt for: measured 31 December 2026). What he costs his club is already in its strength (Talent), so the day's man is measured against the men who are fit */
-    let fit=null; if(ro&&ENGINE_V>=60.999){ const H=hurtSet(t), f=ro.filter(i=>!H.has(i)); if(f.length&&f.length<ro.length)ro=fit=f }
+    /* 60.999: a hurt starter misses his turns (he made every start he was hurt for: measured 31 December 2026). The long man out of the bullpen takes his place in the turn, so the other four keep their days; a second
+       hurt man's place is left out and the rest come round sooner. In a series the fit ones go first. What he costs his club is already in its strength (Talent), so the day's man is measured against the men who turn */
+    let fit=null; if(ro&&ENGINE_V>=60.999){ const H=hurtSet(t), f=ro.filter(i=>!H.has(i)), lm=BK(BS_SP[2]); if(f.length<ro.length&&(f.length||R[lm]&&!H.has(lm))){
+      if(R[lm]&&!H.has(lm)){ if(gk)f.push(lm); else f.splice(ro.findIndex(i=>H.has(i)),0,lm) } ro=fit=f } }
     const k=gk?(gk-1)%4:fit?step%fit.length:ro?step%5:(step+strHash(t))%5, idx=ro?ro[k%ro.length]:k<3?BS_SP[k]:BK(BS_SP[k-3]), p=R[idx]; if(!p)return null;
     const mean=fit?fit.reduce((s,i)=>s+R[i].r,0)/fit.length:(R[BS_SP[0]].r+R[BS_SP[1]].r+R[BS_SP[2]].r+(R[BK(BS_SP[0])]||R[BS_SP[0]]).r+(R[BK(BS_SP[1])]||R[BS_SP[1]]).r)/5;
     return {n:p.n, q:(p.r-mean)*(bsV5()?BS5.q:0.012)} }catch(e){ return null } }
