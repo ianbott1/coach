@@ -128,25 +128,25 @@ const HL_SPORT=(function(){
      defender between his man and the rim, never a shot (the shots are the clips). Drawn from the clock, not stored. */
   function ambient(x,W,H){
     if(typeof live==="undefined"||!live||live.done||!live.g)return;
-    const g=live.g, PD=6500, DT=1100, TR=2100, now=Date.now(), seed=((live.step||0)*7919+(live.g.home||"").length*131)>>>0;
+    const g=live.g, PD=8800, DT=1100, TR=4000 /* 2.1 s up the floor had men over nine metres a second */, JR=Math.ceil(TR/DT), now=Date.now(), seed=((live.step||0)*7919+(live.g.home||"").length*131)>>>0;
     const hz=(a,b)=>strHash(seed+"|"+a+"|"+b);
     const sway=(i,T)=>[Math.sin(T/700+i*1.7)*0.012,Math.cos(T/830+i*2.3)*0.02];
-    const holder=(k,j)=>{ if(j<=0)return 0; const p=holder(k,j-1), h=1+hz(k,j)%4; return (p+h)%5 };   // never to himself
+    const holder=(k,j)=>{ if(j<JR)return 0 /* the man who brings it up has it until he is up */; const p=holder(k,j-1), h=1+hz(k,j)%4; return (p+h)%5 };   // never to himself
     const defOf=(A,bi)=>A.map(([a,y],i)=>{ const d=i===bi?0.3:0.22; return [hlLerp(a,RIM[0],d),hlLerp(y,RIM[1],d)] });
     const mir=p=>[1-p[0],1-p[1]];
     const at=T=>{ const k=Math.floor(T/PD), tIn=T-k*PD, home=k%2===0, j=Math.floor(tIn/DT), hj=holder(k,j);
       /* the visitors set up the other way round: a man keeps to his own side of the floor when the ends change (all ten ran corner to corner and met in a heap at the center circle) */ const A5=home?ATT:ATT.map(p=>[p[0],1-p[1]]), B5=home?ATT.map(p=>[p[0],1-p[1]]):ATT, set=A5.map((p,i)=>{ const s=sway(i,T); return [p[0]+s[0],p[1]+s[1]] });
       // round 99: the man with it puts it on the floor and drives at the rim once a trip, then kicks it out
-      { const dj=2+hz(k,99)%3; if(j===dj){ const ph0=(tIn-j*DT)/DT, d=Math.sin(Math.min(1,ph0)*Math.PI)*0.55; set[hj]=[hlLerp(set[hj][0],RIM[0]-0.05,d),hlLerp(set[hj][1],RIM[1],d)] } }
+      { const dj=JR+hz(k,99)%3; if(j===dj){ const ph0=(tIn-j*DT)/DT, d=Math.sin(Math.min(1,ph0)*Math.PI)*0.55; set[hj]=[hlLerp(set[hj][0],RIM[0]-0.05,d),hlLerp(set[hj][1],RIM[1],d)] } }
       // the ball between two men while a pass is in the air, else with the man who has it
-      let ball, out=0; const ph=(tIn-j*DT)/DT; if(j>0&&ph<0.32){ const a=set[holder(k,j-1)], b=set[hj], e=hlEase(ph/0.32); ball=[hlLerp(a[0],b[0],e),hlLerp(a[1],b[1],e)] } else ball=[set[hj][0]-0.012,set[hj][1]];
-      let att=set, def=defOf(set,j>0&&ph<0.32?-1:hj);
+      let ball, out=0; const ph=(tIn-j*DT)/DT; const pa=j>0?set[holder(k,j-1)]:null, pt=pa?Math.min(0.9,Math.hypot((pa[0]-set[hj][0])*28.65,(pa[1]-set[hj][1])*15.24)/11.5+0.1):0, pf=j>=JR?pt*1000/DT:0; let hi=1.35; const fall=(w,t)=>1.3+4.905*t*t*w*(1-w); /* a pass goes at a pass's speed whatever its length (10 m went at 28 m/s) */ if(ph<pf){ const a=pa, b=set[hj], e=ph/pf; hi=fall(e,pt); ball=[hlLerp(a[0],b[0],e),hlLerp(a[1],b[1],e)] } else ball=[set[hj][0]-0.012,set[hj][1]];
+      let att=set, def=defOf(set,ph<pf?-1:hj);
       if(tIn<TR){ // bringing it up: last trip's defenders run up, last trip's attackers get back
-        const e=hlEase(tIn/TR), pAtt=B5, pDef=defOf(B5,0), fromA=pDef.map(mir), fromD=pAtt.map(mir);
+        const e=hlEase(tIn/TR), pAtt=B5, pDef=defOf(B5,0), pv=k>0?at(k*PD-1):null, fromA=(pv?pv.def:pDef).map(mir), fromD=(pv?pv.att:pAtt).map(mir) /* from where they really were */;
         att=set.map((p,i)=>[hlLerp(fromA[i][0],p[0],e),hlLerp(fromA[i][1],p[1],e)]); def=def.map((p,i)=>[hlLerp(fromD[i][0],p[0],e),hlLerp(fromD[i][1],p[1],e)]); ball=[att[0][0]-0.015,att[0][1]];
         /* the other side has it: it is thrown to the man who brings it up. It went five metres to him in one picture (31 December 2026) */
-        if(k>0&&!pbDraw.oldAir){ const o=mir(at(k*PD-1).ball), fl=Math.min(900,150+Math.hypot((o[0]-ball[0])*28.65,(o[1]-ball[1])*15.24)*90); if(tIn<fl){ out=1; ball=[hlLerp(o[0],ball[0],tIn/fl),hlLerp(o[1],ball[1],tIn/fl)] } } }
-      return {home,att,def,ball,air:!!out||j>0&&ph<0.32&&tIn>=TR,up:tIn<TR,who:tIn<TR?0:hj} };
+        if(k>0&&!pbDraw.oldAir){ const o=mir(pv.ball), fl=Math.min(900,150+Math.hypot((o[0]-ball[0])*28.65,(o[1]-ball[1])*15.24)*90); if(tIn<fl){ out=1; hi=fall(tIn/fl,fl/1000); ball=[hlLerp(o[0],ball[0],tIn/fl),hlLerp(o[1],ball[1],tIn/fl)] } } }
+      return {home,att,def,ball,hi,air:!!out||ph<pf&&tIn>=TR,up:tIn<TR,who:tIn<TR?0:hj} };
     const b=at(now), c={home:b.home}, kits=hlKits(g.home,g.away), r=Math.max(5,W/80), ink=kits[b.home?0:1].fill, dink=kits[b.home?1:0].fill;
     // the men on the floor now: the stretch being played, the bench in when the last one ended with it on (d.bn)
     const seg=live.drives.length, ld=live.drives[seg-1], aT=b.home?g.home:g.away, dT=b.home?g.away:g.home, aS=b.home?"home":"away", dS=b.home?"away":"home";
@@ -159,7 +159,7 @@ const HL_SPORT=(function(){
     // shadow on the floor, quicker on the move up the floor
     let [qx,qy]=P(W,H,c,b.ball[0],b.ball[1]); const held=!b.air, bo=held?Math.abs(Math.sin(now/(b.up?120:150)))*r*1.3:0;
     if(held){ qx+=(b.home?1:-1)*r*0.15; qy+=r*0.75 }
-    hlBall(x,qx,qy,r*0.62,M3.rec&&b.air?1.35/((M3.world&&M3.world.mx)||0.03):bo,null,{fill:"#E8702A",ring:"#2a1406"});
+    hlBall(x,qx,qy,r*0.62,M3.rec&&b.air?b.hi/((M3.world&&M3.world.mx)||0.03):bo,null,{fill:"#E8702A",ring:"#2a1406"});
     const Hd=hlHeld(), hs=Hd?Hd.h:live.eng.h, as=Hd?Hd.a:live.eng.a, SG=typeof SEGS!=="undefined"?SEGS:8, q=Math.min(4,Math.floor(live.drives.length*4/SG)+1);
     hlBug(x,W,H,{home:g.home,away:g.away,hs:hs,as:as,hk:kits[0],ak:kits[1],clock:(Hd&&Hd.clock)||(typeof m3PgClk==="function"&&m3PgClk())||(BB.quarters?"Q"+q:q>2?"2nd":"1st")});
   }

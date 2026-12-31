@@ -9809,3 +9809,9 @@ Loading times and the fixes for the game pages: docs/LOADING-2026-12-31.md.
 - `ENGINE_NOW`, the Moment's rows and `momHeld` are at 60.995 since the merge, which also turns the ballparks (60.994) on.
 - New: `test/fb-attack.js` (needs `ENGINE_NOW=60.995` until then; fails at 60.99). Not built: a spoken line for it, new formations or your defense standing differently in the picture. Never watched on a real screen in 3D.
 - Checked: at 60.99 both short fingerprints match the build before in every field; at 60.995 a simmed season is the same score for score; `carry-on` from the live pages, `turn`, `fb-every`, `fb-snaps`, `fb-reads`, `fb-verdicts`, `confirm-taps` and `fb-live-names` MATCH. Failing, and failing the same on the build before: `fb-playbook`, `fb-leadup`, `live-stats` (college), `call-phone` (pro, the called defense at 375 by 553). `fb-returns` needs a graphics chip.
+
+## Play-testing pro basketball, 31 December 2026 (engine 60.995, drawing only, not released)
+- Passes between men fall at real gravity (`bbPass`): the median of twelve in a full match fell at 1.4 m/s each second, now 7 to 10. A ball poked loose falls faster and faster and bounces.
+- Between clips (`ambient`): the ball is thrown to the man who brings it up, he keeps it until he is up, a pass goes at 11.5 m/s whatever its length, and a trip up the floor takes 4 s and not 2.1.
+- With the college thread's hands fix (b2ac034). Test: `test/bb-ballair.js`, fails on 37cc13c. Old drawing: `pbDraw.oldAir=true`.
+- Open: a three in a short possession flies 0.9 s where a real one takes about 1.2 (its fall is near 18 m/s each second); the act is too short to hold it. Results untouched.
