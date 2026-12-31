@@ -100,3 +100,41 @@ Soccer
 
 (P.S. I'm told using Rapier is good for physics which maybe could help with some of the physics issues the games currently experience like a ball randomly veering off course - not sure if this is actually useful for you just throwing it out there)
 
+
+## Second message, 30 December 2026, 10:49 PM Central, word for word
+
+Other things:
+
+* When you click on another team you currently do not see a picture of their head coach, just their assistant coaches. The pictures of their assistant coaches are also in 2D. They should be in 3D
+* Under coaches you only see a picture of your rival coach and it is in 2D. IT should be in 3D. The other coaches i'm okay if you don't see their picture (although not sure why not, leave it to you), but when you click their profile you should definitely see their photo in 3D
+
+
+Other things from soccer:
+
+* Players should appeal for fouls if they think they've been fouled even if the whistle wasn't blown
+* THe referees whistle should blow for fouls
+* Teams sometimes pass the ball back into their own box in danger which shouldn't happen often
+* Ball seems to float around at times, again physics should be accurate
+* Just watched a goal where my player (not the striker but his teammate) was clearly in an offside position blocking the keeper
+
+
+Baseball:
+
+* I had a player go down with an injury but it was when my team was batting - didn't really make sense? Unless it was the batter who had just been up? He was doubtful to return but then IMMEDIATELY returned before another play which is unrealistic. There should be some gap to returning if a player does come back
+* There are still quite a few frames where it doesn't look normal the way a player is holding a bat. Mostly while they are at the plate now it is fine but more when it cuts to close ups looks messed up quite often
+* There should be call challenges in baseball like in real life
+* After retiring the side with a strikeout you should see the pitcher celebrate in some way and start to walk to the dugout
+* I think if someone wanted to call each pitch they should be able to even if it isn't the default setting
+* There should be a 7th inning stretch if there isn't already
+* Parks should be customized to the dimensions of the teams' actual parks (without violating copyright of course)
+* In dugout maybe some shots of chewing tobacco or gum (nothing gross of course)
+* As coach during a mound visit you should be given some control of interacting with pitcher that has some impact on the game
+* There are some doubles where I don't even see the runner reach base. You should show them getting to second base even if standing (same applies to triples of course)
+* At the end I'm watching two lines of people shake hands / high five or whatever it is but they are all the same color - I am assuming this is supposed to be different teams? Or you were trying to show one team celebrating?
+
+
+Okay now please feel free to ask me any questions you have. On the leaderboard-ready version. I actually like the idea of one situation a day (doesn't have to be a full game but should be enough for results to be meaningfully differentiated in score/points) and then a composite weekly leaderboard to keep players coming back. IF that works of course. but I'm open to suggestions
+
+Which thread takes what: "Fix what looks wrong in 3D" takes all five soccer items and, in baseball, the injury while batting and the instant return, the bats in close-ups, the pitcher after a strikeout that ends the half, gum in the
+dugout, runners shown reaching second or third, the two lines in one colour, and a check that the seventh-inning stretch shows. Later threads take the coach photos, ball-strike challenges, calling every pitch, mound visit choices,
+park dimensions and The Moment.
