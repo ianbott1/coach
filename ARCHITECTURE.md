@@ -9814,3 +9814,16 @@ Loading times and the fixes for the game pages: docs/LOADING-2026-12-31.md.
 Home screen name and icon, opened games kept on the phone and checked against version.json at every opening, and an off
 switch in version.json. No engine change, no change to a career. Everything, with the release steps, is in docs/APP.md;
 the test is test/app.js.
+
+## Play now: the opening (31 December 2026, no engine change)
+A new coach's first screen offers **Play now** (`src/core/98_opening.js`): the last minutes of a close home game, the head coach has just walked out, every call that is left is theirs. It is game one of a real career on that career's own dice: the assistant calls it up to there as he would anyway (`S.callAuto`), so the engine knows nothing of it, no engine number moves, and the result counts. "Coach it from the start instead" and "Or start a season at ..." keep the old ways in.
+- `OPENINGS` (`src/leagues/<lg>/98_odata.js`): club, seed, stretch, score, clock. Made by `node tools/openings.js <page>` (one to three minutes a sport; the colleges are slow, so `MORE=1`, `MORE=2` add other draws side by side). Guessing at every call wins 40 to 85 in 100 of them. **Run it again when ENGINE_NOW moves**; try `KEEP=1 node tools/openings.js <page>` first: it keeps the rows that are still the same game and stamps them, in seconds. `test/opening.js` says which. A stale row is safe: the card shows the game's own score, another row is tried if it is no longer close, and after three the season starts at the first whistle.
+- Afterwards the hub comes in over two games (`opnStage`): the result, the team and the next game; then the press, injuries and squad news; then all of it. "Show everything" ends it.
+- Calls and reads from before you took over are not on your record. Highlights are Full in basketball and every play elsewhere for that game only.
+- The counter: `career` when the card comes up, `play` on Take over, `g1` at the end. Hockey counted `play` at the start of every career, because the days off before its first game were played through (`tallyWeek`); fixed, so hockey's "played" before this release is too high.
+- Measured on 60.99: `test/opening.js` MATCH in all seven, including a page closed after the first call and opened again to the same score. Fast fingerprints against the build before (068e8a3f): all seven IDENTICAL, every field. In a browser on a phone size: a first call within a second of Take over, and one to two minutes from there to the end.
+
+
+
+
+
