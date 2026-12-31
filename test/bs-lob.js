@@ -2,7 +2,7 @@
      node test/bs-lob.js [page] [part a|b]      last line: MATCH or MISMATCH.  Part a fails on the build before (3-42 in seed 17) */
 const path=require('path'), {evalPage}=require('../tools/_evalpage.js');
 const LS={}; global.localStorage={getItem:k=>k in LS?LS[k]:null,setItem:(k,v)=>{LS[k]=String(v)},removeItem:k=>{delete LS[k]}};
-const ev=evalPage(path.resolve(process.argv[2]||path.join(__dirname,'..','dist','baseball-coach-pro.html'))), part=process.argv[3]||'ab';
+const ev=evalPage(path.resolve(process.argv[2]||path.join(process.env.DIST||path.join(__dirname,'..','dist'),'baseball-coach-pro.html'))), part=process.argv[3]||'ab';
 let bad=0; const ok=(c,m)=>{ if(!c)bad++; console.log((c?'  ok   ':'  FAIL ')+m) };
 ev(`globalThis.bl={pos:0, games:()=>SEA.weeks.map(w=>(w.games||w).map(G=>[G.home,G.hp,G.away,G.ap])), top:i0=>{ let t=0; SEA.weeks.forEach((w,i)=>{ if(i>=(i0||0))(w.games||w).forEach(G=>{ t=Math.max(t,G.hp,G.ap) }) }); return t },
   run:n=>{ bl.pos=0; const seen=new Set(); let g=0; while(SEA.phase==='week'&&g++<n){ doAdvance(); SEA.weeks.slice(-6).forEach(w=>(w.games||w).forEach(G=>{ if(seen.has(G)||!Array.isArray(G.drives))return; seen.add(G); G.drives.forEach(D=>(D.ev||[]).forEach(e=>{ if(e.k==='pc'&&e.role==='pos')bl.pos++ })) })) } return SEA.step }}`);
