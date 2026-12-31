@@ -251,3 +251,15 @@ Engine 60.97, on `after-184`, not released. A season in progress finishes on its
 - **Baseball, the mound visit:** go out and calm him, make a plan for the hitter, or fire him up. It matters for his next five batters, and the wrong one costs a little.
 
 Not seen: any of it in 3D or in real motion; the drawing was checked in stills of the flat picture.
+
+## What happened to the shows, the analysts and the press conference (31 December 2026, part four)
+On `after-184`, not released. No result moves.
+
+- **Highlights at half-time and full time, with the analysts on them:** the best plays run again in both, with the two at the desk talking over them. Baseball gets its update after five innings.
+- **Around the League with brief highlights:** at the break, scoring plays from the day's other matches between the scores.
+- **Skip any show easily:** Next moves one part on, Skip ends it, Escape does too, and a setting turns the shows off.
+- **A pair for each sport, and a better-looking woman analyst:** seven pairs with their own names, looks and clothes. Their voices are still the old ones: Ian looks at the pairs first, then they are recorded on the Mac.
+- **Commentary that is more dynamic, with players and statistics:** true stories about the man you are watching, and the analyst answers. Written under the picture until recorded.
+- **Going to the press conference:** a room you walk into. You sit down, pick whose hand to take, are asked face to face and see how it landed. The desk version and the assistant are still there.
+
+Not seen: any of it moving on a real screen, or heard.
