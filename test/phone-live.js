@@ -70,6 +70,9 @@ const ok=(c,m)=>{checks++; if(!c){bad++; console.log('  FAIL '+m)}};
      soccer and the top of the rink in hockey. The fix is an unconditional scroll-margin-top, so this reads the
      app's own resting positions and asserts two things: the bar never covers the live field, and it never
      hides the "Your call" label. */
+  /* 31 December 2026: on a phone a call now opens at the top of the page with its answers on it (core 97_callphone, test/call-phone.js), so the bar has nothing to rest over there. The rule still holds a little wider, where the page is
+     scrolled to the call as before, so this group is read at 700 wide */
+  await p.setViewportSize({width:700,height:664}); await p.evaluate(()=>render());
   const bs=await p.evaluate(async()=>{
     const out=[]; const snap=()=>{ const m=document.getElementById('minibar');
       if(!m||!m.classList.contains('on'))return; const B=m.getBoundingClientRect();

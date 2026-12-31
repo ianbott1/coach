@@ -243,7 +243,7 @@ function presentAsk(r,floorCall){
       render();
       // round 100 (Grokbot, soccer on a phone: "call screens land scrolled to the bottom, so the read is off-screen"): a
       // new call opens at its top when the page was scrolled away from it
-      try{ const c=document.querySelector(".callbox"); if(c&&c.getBoundingClientRect){ const q=c.getBoundingClientRect(); if(q.top<0||q.top>window.innerHeight*0.55)c.scrollIntoView({block:"start",behavior:"auto"}) } }catch(e){}
+      try{ const c=document.querySelector(".callbox"); if(c&&c.getBoundingClientRect){ const q=c.getBoundingClientRect(); if(document.querySelector(".callph"))window.scrollTo(0,0); else if(q.top<0||q.top>window.innerHeight*0.55)c.scrollIntoView({block:"start",behavior:"auto"}) } }catch(e){}
 }
 /* round 101: the full match plays back what the engine logged (HL_SPORT.playback gives its length on screen). A stretch
    whose start was already shown (a call came inside it) plays on from where it stopped (live.pbSeen). */
@@ -5187,7 +5187,7 @@ function render0(){
     { const d=document.querySelector("details.livestats"); if(d)d.ontoggle=()=>{ liveStatsOpen=d.open } }
     bindGuide();
     if(typeof hlMount==="function")hlMount();
-    if(live.ask){
+    if(live.ask){ try{ cpLay() }catch(e){ live.cpErr=String(e&&e.stack||e) }   /* a phone: the answers on the first screen (core 97_callphone) */
       // a call ignores taps for 0.7 s after it appears: at Very fast the 25' call came up under a tap meant for the
       // game, took it as an answer, and graded a call the player never made (Grokbot, soccer: five matches)
       /* and the 0.7 s runs from when it was on the screen, not from when it was worked out: a slow machine can take two seconds to draw it, and a tap made in them was meant for what was there before
@@ -5199,7 +5199,7 @@ function render0(){
       // on a phone the answers can sit below the evidence: a pinned button says how many and jumps to them,
       // and goes once they're on screen (Grokbot: decision buttons below the fold at 390px)
       const co=document.querySelector(".callopts");
-      if(co&&typeof IntersectionObserver!=="undefined"){ const n=co.querySelectorAll("[data-call]").length;
+      if(co&&typeof IntersectionObserver!=="undefined"&&!(document.querySelector(".callph")&&co.getBoundingClientRect().bottom+window.scrollY<=window.innerHeight)){ const n=co.querySelectorAll("[data-call]").length;
         const j=document.createElement("button"); j.id="tocall"; j.className="tocall"; j.textContent=`Your ${n} options \u2193`;
         j.onclick=()=>co.scrollIntoView({behavior:"smooth",block:"center"}); document.body.appendChild(j);
         const io=new IntersectionObserver(es=>{ es.forEach(e=>{ j.style.display=e.isIntersecting?"none":"" }) },{threshold:0.2}); io.observe(co); }

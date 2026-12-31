@@ -222,6 +222,18 @@ body{background:var(--ink);color:var(--bone);font-family:var(--body);
 .callopts{display:flex;flex-direction:column;gap:8px;padding:20px 16px}
 .tocall{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:30;font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:10px 18px;border-radius:20px;border:1px solid var(--sodium);background:var(--ink,#11141c);color:var(--sodium);box-shadow:0 4px 16px rgba(0,0,0,.5)}
 @media(max-width:480px){.calltitle{font-size:23px}}
+/* a call on a phone (core 97_callphone): the answers on the first screen, the rest folded under them */
+.callph .wtop{margin:8px 16px 6px;padding:7px 12px}.callph .wtop>*:not(.wlabel):not(.wscore){display:none}.callph .wtop .wlabel{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10px}.callph .wscore{margin-top:4px;gap:10px}
+.callph .wside{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:3px 10px;min-width:0}.callph .wside .wt{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.callph .wside .wn{font-size:23px;line-height:1.1}
+.callph .livewp{margin:4px 0;flex-wrap:nowrap}.callph .livewp .lwpre,.callph .livewp .lwtog,.callph .livewp .lwlab{display:none}.callph .livewp.off{display:none}
+.callph .callbox{margin:6px 16px 0;padding:10px 14px}.callph .callbox .wlabel{font-size:9.5px}.callph .callscore{display:none}.callph .calltitle{font-size:22px;margin-top:4px}.callph .callsub{font-size:13px;line-height:1.35;margin-top:4px}
+.callph .callbox.hud3{padding-top:92px}.callph[data-cp="1"] .callbox.hud3{padding-top:56px}.callph[data-cp="2"] .callbox.hud3,.callph[data-cp="3"] .callbox.hud3,.callph[data-cp="4"] .callbox.hud3{padding-top:14px}
+.cpk{margin:8px 16px 0;padding:7px 12px;border:1px solid var(--line);background:var(--panel2)}.cpk .evh{margin-bottom:3px;letter-spacing:.06em}.cpk .evr{padding:3px 0}.cpk .evr.hi .evv,.cpk .evr.lo .evv{font-size:17px}.cpk .evr:first-child{border-top:0}
+.callph .callopts{padding:10px 16px 8px;gap:7px}.callph .callbtn{font-size:16.5px;line-height:1.15;padding:9px 10px;letter-spacing:.03em;min-height:46px}.callph .callbtn small{margin-top:2px;line-height:1.2}
+.callph[data-cp="2"] .callopts,.callph[data-cp="3"] .callopts,.callph[data-cp="4"] .callopts{gap:5px;padding-top:7px}.callph[data-cp="2"] .callbtn,.callph[data-cp="3"] .callbtn,.callph[data-cp="4"] .callbtn{padding:6px 8px;font-size:15.5px;min-height:44px}
+.callph[data-cp="3"] .cpk .evh,.callph[data-cp="4"] .cpk .evh{display:none}.callph[data-cp="3"] .callbox .wlabel,.callph[data-cp="4"] .callbox .wlabel{display:none}.callph[data-cp="3"] .callbox,.callph[data-cp="4"] .callbox{padding:7px 12px}
+.callph[data-cp="4"] .callopts{display:grid;grid-template-columns:1fr 1fr}.callph[data-cp="4"] .callbtn{font-size:14px}
+.cpd{margin:8px 16px 0;border:1px solid var(--line)}.cpd>summary{padding:12px 14px;min-height:44px;box-sizing:border-box;font:600 14px/1.4 'Barlow',system-ui,sans-serif;color:var(--bone);cursor:pointer}.cpd .evid,.cpd .legs{margin:0 8px 8px}.cpd .plays{padding:0 8px 8px}.callph .hlview{margin:12px 16px 0}.callph .leavebar{margin:12px 16px 20px!important}.callph .guide{margin:8px 16px 0}.callph .filmmem{margin:8px 16px 0}
 .callbtn{margin:0}
 .wspeed{display:flex;gap:5px;max-width:728px;margin:0 auto 7px}
 .spbtn{flex:1;font-family:var(--mono);font-size:9px;letter-spacing:.08em;text-transform:uppercase;
