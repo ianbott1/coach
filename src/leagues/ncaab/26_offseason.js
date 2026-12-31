@@ -92,9 +92,14 @@ function developRoster(u,t,rng,focus,devMod,bud,featured,staff,board){
   const C={target:target,coach:coach,focus:focus,bud:bud,base:base,deep:deep};
   // the default newcomer is always drawn (the season's own dice); your board may replace him
   const newcomer=(i)=>rbSign(board,t,u.year,i,drawNewcomer(rng,C,i));
+  /* the summer that starts a 60.999 season: everyone who was here ages one year, once. The loop changes the roster as it
+     walks it, so a newcomer put further down was reached and aged before he had played (freshmen fell from 26% of
+     basketball's rosters to 6%), and a man moved up into a place already passed was never aged (measured 31 December 2026) */
+  const ageOnce=ENGINE_NOW>=60.999, aged=ageOnce?new Set():null;
   for(let i=0;i<roster.length;i++){
     const pl=roster[i];
     if(!pl)continue;
+    if(ageOnce){ if(aged.has(pl)||arriving.indexOf(pl)>=0)continue; aged.add(pl) }
     if(pl.c>=3){                                   // senior graduates
       leaving.push({n:pl.n,p:pl.p,r:pl.r,c:pl.c,pot:pl.pot,starter:i<POS.length,
                     car:pl.car||null, from:pl.from||null, peak:pl.peak||pl.r,
@@ -137,6 +142,7 @@ function developRoster(u,t,rng,focus,devMod,bud,featured,staff,board){
         }else{ roster[i]=newcomer(i); arriving.push(roster[i]) }
       }
     }
+    if(ageOnce&&roster[i]!==pl)i--;   /* the man who moved up into this place is still to be aged */
   }
   POS.forEach((_,i)=>{
     const s=roster[i], b=roster[BK(i)];
