@@ -179,7 +179,7 @@ def page(p):
 <script type="application/ld+json">{json.dumps(ld)}</script>
 <style>{CSS}</style></head>
 <body style="--c:{p["c"]}"><div class="w">
-<nav class="top"><a href="../"><b>Coach</b> &nbsp;All seven games</a></nav>
+<nav class="top" aria-label="Coach"><a href="../"><b>Coach</b> &nbsp;All seven games</a></nav>
 <main>
 <h1>{e(p["h1"])}</h1>
 <p class="lede">{e(p["lede"])}</p>
@@ -193,7 +193,7 @@ def page(p):
 {"".join(f"<h3>{e(q)}</h3><p>{e(a)}</p>" + chr(10) for q, a in p["q"])}</section>
 <div class="go"><a class="btn" href="{play}">Play {e(name)}</a></div>
 </main>
-<nav class="rest"><h2>The other six games</h2><ul>{"".join(f'<li><a href="../{o["dir"]}/">{e(o["n"])}</a></li>' for o in P if o is not p)}</ul></nav>
+<nav class="rest" aria-label="The other six games"><h2>The other six games</h2><ul>{"".join(f'<li><a href="../{o["dir"]}/">{e(o["n"])}</a></li>' for o in P if o is not p)}</ul></nav>
 <footer>Coach is an independent game. It isn't connected with, or approved by, any league, team, club or school. The players' names are made up.</footer>
 </div>
 <script>/* somebody who came by one of our own links keeps that link's word (the play counter's ?from=) */
