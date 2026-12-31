@@ -9799,3 +9799,10 @@ a tile starts that game's download. Links to the page now carry a picture and a 
 page with the published address served locally: the counter is sent the same lines (`site visit twitter`, then
 `cfb open twitter`), `#moment` links open The Moment, Back clears the loading screen, and "Don't count me" works.
 Loading times and the fixes for the game pages: docs/LOADING-2026-12-31.md.
+
+### Bodies that jumped between pictures (31 December 2026, "Play test game physics")
+Shared 3D only (97_match3d.js, 97_touch3d.js), engine-free, `M3.oldTu=1` draws it as it was. 200 s of each game filmed with `m3-capture.js` (SOFT=1 NOPIC=1) and read from the hips, not from a man's place alone: a pitcher whose place moves 1.5 m does not move, his follow-through carried him there.
+- Football: a diving tackler hung upright for 0.2 s and was then 0.9 m further on and flat, in one picture (line that counts `te` only knew his dive 0.1 s before contact). One who missed ran 8 m behind the play and was put back in it: `s.tkm` now holds until he has caught up, and he runs there. One falling on a loose ball while already down stood up for a picture.
+- Soccer: beaten men put 5 to 15 m away when a goal went in, seen in both replays; they jog there now (same line serves football and hockey). A man hopped a metre to his next kick (`m3Meet`). Top speed was multiplied by how big men are drawn: 14.1 m/s seen, 62 of 5288 steps over 11.5 m/s, now 2 of 5346.
+- Test: `test/body-jumps.js` (about 75 s, OLD=1 must fail all four groups).
+- Open: findings-shared.md in the project files, play-tests-31-dec/. Never seen moving on a real screen.
