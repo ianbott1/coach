@@ -54,9 +54,9 @@ const fbkRun=o=>!!FB_RUN[o];
 /* the numbers a defense shows are its own dice, so nothing else in the game moves */
 const fbkW=(L,w,u)=>{ let t=0; w.forEach(x=>t+=x); let z=u*t; for(let i=0;i<w.length;i++){ if((z-=w[i])<0)return L[i] } return L[L.length-1] };
 /* what a computer's defense calls here */
-function fbkDW(D){ const L=D.sec, room=100-D.yd, far=D.diff<-3?room:Math.max(0,room-36), late=L<60, w={c2:3,c3:3,c4:2.4,m1:3,zb:2,ab:1.3,bx:1.4,pv:0.6};
+function fbkDW(D){ const L=D.sec, room=100-D.yd, far=D.diff<-3?room:Math.max(0,room-36), late=L<60, w={c2:3,c3:3,c4:2.4,m1:3,zb:2,ab:1.3,bx:1.4,pv:0.6}; if(fbeEarly(D))w.pv=0.05;
   if(D.togo<=2){ w.bx+=3; w.m1+=1; w.c4-=1.2; w.pv=0.1 } if(D.togo>=9&&D.down>=3){ w.c4+=1.5; w.c2+=1; w.zb+=0.8; w.bx=0.3 } if(room<=12){ w.pv=0; w.c4=0.6; w.bx+=1.6; w.ab+=1; w.m1+=1 }
-  if(D.diff<=0&&late&&far>30){ w.pv+=2.2; w.c4+=1.6; w.bx=0.2 } if(D.diff>0){ w.bx+=4; w.zb+=1; w.ab+=1.2; w.pv=0; w.c4=0.6 } return FBK_DS.map(k=>Math.max(0,w[k])) }
+  if(D.diff<=0&&late&&far>30){ w.pv+=2.2; w.c4+=1.6; w.bx=0.2 } if(D.diff>0&&!(fbeEarly(D)&&fbeAim(D)!=="kill")){ w.bx+=4; w.zb+=1; w.ab+=1.2; w.pv=0; w.c4=0.6 } if(D.all)fbeWise(D,w); return FBK_DS.map(k=>Math.max(0,w[k])) }
 const FBK_HIDE={c2:["c4","c3"],c3:["m1","c2"],c4:["c2","pv"],m1:["ab","c3"],zb:["ab","bx"],ab:["m1","zb"],bx:["zb","ab"],pv:["c4","c2"]};
 function fbkLook(D,r,shown){ const w=fbkDW(D);
   if(shown){ /* looked at again from where you stood: what they may be in, given what they show (98_moment grades a call on what could be known) */ return fbkW(FBK_DS,FBK_DS.map((t,i)=>w[i]*(t===shown?FBK.true_:FBK_HIDE[t].indexOf(shown)>=0?(1-FBK.true_)/2:0)),r()) }
@@ -71,7 +71,7 @@ function fbkOff(D,r){ const L=D.sec, room=100-D.yd, aim=fbfAim(D), hur=fbfTempo(
 function fbkForm(tm,o,r){ if(o==="QB sneak")return [1,"I-form"]; const B=fbBook(tm||"",null), C=FB_CON[o]||FB_RUN[o], f=fbkW([0,1,2],["sg","uc","ps"].map((q,i)=>(B.fw[i]+3)*(C[q]==null?1:C[q])+1e-9),r()); let S=FB_FORM[f][1], W=B.sub[f]; if(FB_RUN[o]||C.only&&C.only[0]===1||FBK_C[o][0]==="sc"&&o!=="bubble screen"){ W=W.map((x,i)=>S[i]==="Empty"?0:x) } return [f,fbkW(S,W,r())] }
 const FBK_LOOK={Spread:"four receivers spread out","Trips right":"three receivers to the right","Trips left":"three receivers to the left",Empty:"nobody beside the quarterback","Bunch":"three receivers bunched together","I-form":"two backs in a line behind him","Pro set":"two backs split behind him",Singleback:"one back behind him",Ace:"two tight ends and one back",Pistol:"the back right behind him","Pistol wing":"the back behind him and a man on the wing"};
 /* is this snap one to be asked about? off: the ball is yours */
-function fbkAsk(D,aim){ if(!fbkOn()||D.noS||D.half!==2||Math.abs(D.diff)>8||!(D.start<100)||D.sec<=7||aim==="sit"||!D.ldr&&D.sec>(D.mom?400:FBK.sec))return false; if(fbfGone(D))return false; return !((aim==="kill"||D.diff>0)&&fbfKneels(D)) }
+function fbkAsk(D,aim){ if(D.all&&fbeAsks(D,aim))return true; if(!fbkOn()||D.noS||D.half!==2||Math.abs(D.diff)>8||!(D.start<100)||D.sec<=7||aim==="sit"||!D.ldr&&D.sec>(D.mom?400:FBK.sec))return false; if(fbfGone(D))return false; return !((aim==="kill"||D.diff>0)&&fbfKneels(D)) }
 function fbkSet(rng,D,off){ const r=fblDice(rng,D); D.ldr=1; if(off){ const [t,s]=fbkLook(D,r); D.lk=[t,s,Math.floor(r()*2)] } else { const c=fbkOff(D,r); D.lk=["off",c,Math.floor(r()*2)]; D.oc=c } }
 /* the same place seen again, with what you could not know dealt again */
 function fbkAgain(D,rng){ if(!D||!D.lk)return; const r=()=>rng.r(); if(D.lk[0]!=="off"){ if(FBK_D[D.lk[1]])D.lk=[fbkLook(D,r,D.lk[1]),D.lk[1],D.lk[2]] } else { const f=D.lk[1][2]; let c=null; for(let i=0;i<60;i++){ c=fbkOff(D,r); if(c[2]===f)break; c=null } if(c){ D.oc=c; D.lk=["off",c,D.lk[2]] } } }
@@ -80,7 +80,7 @@ function fbkSheet(D){ const aim=fbfAim(D), room=100-D.yd, u=k=>((strHash("sheet|
   const K=aim==="kill"||aim==="kick"?["ri","ro","qi","qo","sc","mid"]:room<=12?["ri","qi","qo","sm","mid","ro"]:D.togo<=2?["qo","qi","ri","sm","dp","mid"]:["qo","qi","mid","sm","dp","sc"];
   return K.map(k=>{ const P=FBK_PL.filter(o=>FBK_C[o][0]===k&&(o!=="QB sneak"||D.togo<=1)), w=P.map(n=>{ if(n==="QB sneak")return 12; const i=FB_PASS.indexOf(n), j=FB_RUNS.indexOf(n); return ((i>=0?B.pw[i]:j>=0?B.rw[j]:3)+1.5)*(last.slice(-1)[0]===n?0.15:last.indexOf(n)>=0?0.6:1) }); return fbkW(P,w,u(k)) }) }
 const FBK_ORD=n=>["","First","Second","Third","Fourth"][n];
-function fbkCard(D,off){ const y=D.yd, goal=y+D.togo>=100, first=!D.ldn, n=Math.max(0,off?D.toO:D.toD), aim=fbfAim(D), d=off?D.diff:-D.diff; D.ldn=1;
+function fbkCard(D,off){ if(D.all&&D.mine)return fbeCard(D,off); const y=D.yd, goal=y+D.togo>=100, first=!D.ldn, n=Math.max(0,off?D.toO:D.toD), aim=fbfAim(D), d=off?D.diff:-D.diff; D.ldn=1;
   const need=d===0?"Level":d<0?`Down ${-d}`:`Up ${d}`, at=y===50?"midfield":off?(y<50?`your own ${y}`:`their ${100-y}`):(y<50?`their own ${y}`:`your ${100-y}`), long=D.sec>150;
   const lead=!first?"":off?(d>0?"Your ball, and a lead to keep. First downs run the clock out. ":long?"Your ball. ":d===0?"A score wins it. ":d>=-3?(d===-3?"A field goal ties it, and a touchdown wins it. ":"A field goal wins it. "):"It has to be a touchdown. "):(d<0?"Their ball, and you need it back. ":long?"Their ball. ":d===0?"One score beats you. One stop, and it's yours. ":d<=3?"A field goal hurts you. ".replace("hurts you",d===3?"ties it":"beats you"):"Keep them out of the end zone. ");
   const see=off?FBK_D[D.lk[1]].s[D.lk[2]]:`They line up ${["in the shotgun","under center","in the pistol"][D.oc[1]]}, ${FBK_LOOK[D.oc[2]]||""}.`, past=off?"":fbkPast(D);
@@ -91,9 +91,9 @@ function fbkCard(D,off){ const y=D.yd, goal=y+D.togo>=100, first=!D.ldn, n=Math.
 const fbkName=o=>o[0].toUpperCase()+o.slice(1);
 /* what they have been doing, on this drive: in words, once there is something to say */
 function fbkPast(D){ const P=D.plays.filter(p=>p[9]&&p[1]!=="k"&&p[1]!=="s"); if(P.length<3)return ""; const c={}; P.forEach(p=>{ const k=FBK_C[p[9].o][0]; const g=k==="ri"||k==="ro"?"run it":k==="dp"||k==="sm"||k==="mid"?"thrown it down the field":"thrown it short"; c[g]=(c[g]||0)+1 }); const b=Object.keys(c).sort((x,y)=>c[y]-c[x])[0]; return ` They've ${b} on ${c[b]===P.length?`all ${c[b]}`:`${c[b]} of ${P.length}`} so far.` }
-function fbkAnswer(D,v){ if(FBK_C[v]||FBK_D[v]||v==="set")D.doS=v; else D.noS=1 }
+function fbkAnswer(D,v){ if(D.all&&fbeAnswer(D,v))return; if(FBK_C[v]||FBK_D[v]||v==="set")D.doS=v; else D.noS=1 }
 /* one snap with both calls known */
-function fbkSnap(D,rng,o,d,f){ const L=D.sec, room=100-D.yd, k=FBK_C[o][0], K=FBK_K[k], M=fbkM(o,d), P={from:D.yd,down:D.down,togo:D.togo,sec:L,x:"",g:0}, e=D.e+(FBK.kf[k]||0)+(FBK.df[d]||0); P.call={o,d,fam:f?f[0]:0,sub:f?f[1]:"Spread"};
+function fbkSnap(D,rng,o,d,f){ const L=D.sec, room=100-D.yd, k=FBK_C[o][0], K=FBK_K[k], M=fbkM(o,d)*(D.all?FBE.m:1), P={from:D.yd,down:D.down,togo:D.togo,sec:L,x:"",g:0}, e=D.e+(FBK.kf[k]||0)+(FBK.df[d]||0); P.call={o,d,fam:f?f[0]:0,sub:f?f[1]:"Spread"};
   if(K.run||o==="draw"){ const R=K.run?K:{z:0.14,m:4.6,b:0.03,o:0.1}, u=rng.r(), st=Math.max(0.03,R.z-FBK.stf*M-0.02*D.e); P.t="run";
     if(o==="QB sneak"){ P.x="q"; P.g=rng.r()<0.8+0.05*D.e+0.03*M?Math.max(1,Math.min(3,Math.round(rng.range(0.6,2.4)))):0 }
     else { let g=u<st?-Math.round(rng.range(0,3)):Math.round(0.6-Math.log(1-rng.r()*0.999)*(R.m+0.75*e)*(1+FBK.run*M)); if(rng.r()<R.b*(1+0.4*M))g+=Math.round(rng.range(8,34)); if(D.togo<=1&&D.down>=3&&g<1&&rng.r()<0.4)g=1; P.g=Math.max(-5,g); if(P.g<room&&P.g>0&&rng.r()<R.o)P.x="o" }

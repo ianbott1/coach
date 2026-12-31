@@ -1,0 +1,51 @@
+/* ============ every play is yours (31 December 2026) ============
+   Ian, 31 December: "1, 2, and 4 sound good", 2 being: call every snap on offense, defense or both, a setting that is off by default. It is an act on the match screen ("Call every play"), remembered for your next game like
+   baseball's "Call every pitch" (S.snapPref).
+   While it is on, every possession of the game, yours and theirs, is played a snap at a time by the engine that already played the end of each half (53_finish.js), so the clock, the downs and the box score are the plays'
+   own. The plays and the defenses are the playbook's (58_snaps.js). A game that never turns it on doesn't come here at all: nothing it draws or plays is different.
+   FBE.k and FBE.e hold a game played this way at the scoring of one that is not (tools/measure/fb-every.js); m is how much of the table's worth a call is over a whole game, where a coach who reads well has sixty of them. */
+const FBE={ m:+(FB14_ENV("FBE_M")||0.5), wise:0.32, burn:0,
+  g:{nfl:{},cfb:{}} };
+function fbeOn(){ return fbkOn()&&fbFinV() }
+/* where the game stands, on the old count of possessions, read off the clock */
+function fbeIdx(F){ const H=fbfH(); return (F.half-1)*H+(H-Math.max(1,Math.min(H,Math.ceil(F.sec/(1800/H))))) }
+/* the last minutes keep the rules they had; before them nobody sits on a lead or lines up a kick to win it */
+const fbeEnd=F=>F.all?F.k>0&&F.sec<=F.W:fbfWin(F);
+const fbeEarly=D=>!!D.all&&(D.half===2?D.sec>300:D.sec>150);
+function fbeAim(D){ const d=D.diff, L=D.sec; return D.half===2&&(d>=17&&L<=900||d>=9&&L<=480)?"kill":"score" }
+function fbeTempo(D){ const d=D.diff, L=D.sec; return D.half===2&&(d<-16&&L<=900||d<-8&&L<=540)?"hurry":"normal" }
+function fbeGamble(D){ const d=D.diff; return D.half===2&&D.sec>300&&(d<=-9&&D.sec<=480||d<=-17&&D.sec<=900)&&D.togo<=5&&D.yd>=40&&!(d>=-11&&D.yd>=fbfRange(D)) }
+const fbeQ=(D,q)=>D.all?(D.half-1)*2+(D.sec>900?1:2):q;
+/* whose snaps you call */
+const fbeSide=(st,off)=>off?/off|both/.test(st.evAll||""):/def|both/.test(st.evAll||"");
+function fbeCovers(st,home){ return !!(st.F&&st.F.all)&&(home?st.humans.home:st.humans.away)&&fbeSide(st,true) }
+/* the setting takes hold with the next possession. Turned off again, the count of possessions is taken off the clock */
+function fbeLatch(st){ const F=st.F, on=st.evAll&&F.half<3?1:0; if(on===(F.all||0))return; if(on){ F.all=1; return } F.all=0; const H=fbfH(); F.k=F.sec<=F.W+90?H-2:Math.max(0,Math.min(H-3,Math.round((1800-F.sec)/(1800/H)))) }
+function fbeDrive(st,D,home){ D.all=1; const h=st.humans, my=home?h.home:h.away, th=home?h.away:h.home; D.mine=my?fbeSide(st,true):th?fbeSide(st,false):false; D.hist=(st.evH=st.evH||{home:[],away:[]})[home?"home":"away"]; if(D.ldn===undefined&&st.evSeen)D.ldn=1; return fbeQ(D,1) }
+/* is this one asked? Everything but a kneel, a heave at the gun, and a possession you have handed over */
+function fbeAsks(D,aim){ return !!D.all&&!!D.mine&&!D.noS&&D.sec>7&&!((aim==="kill"||aim==="sit"&&D.half===2)&&fbfKneels(D)) }
+const fbeLate=D=>D.half===2&&Math.abs(D.diff)<=8&&D.sec<=FBK.sec;
+/* a defense that has seen the same thing all day looks for it: what you have called on your last twelve snaps leans what they call */
+function fbeWise(D,w){ const H=D.hist; if(!H||H.length<4)return; const n=H.length; FBK_DS.forEach(d=>{ let m=0; H.forEach(o=>m+=fbkM(o,d)); w[d]*=Math.exp(-FBE.wise*m/n*Math.min(1,n/8)) }) }
+function fbeSeen(D){ const H=D.hist; if(!H||H.length<6)return ""; const c={}; H.forEach(o=>{ const k=FBK_C[o][0]; c[k]=(c[k]||0)+1 }); const b=Object.keys(c).sort((x,y)=>c[y]-c[x])[0]; return c[b]>=5&&c[b]/H.length>=0.5?` ${FBK_K[b].l} on ${c[b]} of your last ${H.length} calls: they'll be looking for it.`:"" }
+/* the card. On fourth down the kicking team is among the choices, and a play means going for it */
+function fbeCard(D,off){ const y=D.yd, goal=y+D.togo>=100, d=off?D.diff:-D.diff, q=fbeQ(D,1), left=D.sec>900?D.sec-900:D.sec, n=Math.max(0,off?D.toO:D.toD), first=!D.ldn; D.ldn=1;
+  const at=y===50?"midfield":off?(y<50?`your own ${y}`:`their ${100-y}`):(y<50?`their own ${y}`:`your ${100-y}`), need=d===0?"Level":d<0?`Down ${-d}`:`Up ${d}`, tight=D.half===2&&Math.abs(d)<=8&&D.sec<=300;
+  const see=off?FBK_D[D.lk[1]].s[D.lk[2]]:`They line up ${["in the shotgun","under center","in the pistol"][D.oc[1]]}, ${FBK_LOOK[D.oc[2]]||""}.`, four=off&&D.down===4, dist=fgDistance(y), kick=four&&dist<=68, aim=fbfAim(D);
+  const base={k:off?"snap":"snapd",v97:1,every:1,h:`${off?"":"They have "}${off?FBK_ORD(D.down):FBK_ORD(D.down).toLowerCase()} and ${goal?"goal":D.togo} at ${at}`,
+    b:`${need}, ${fbSecSay(left)} left in the ${["first","second","third","fourth"][q-1]} quarter${tight||D.sec<=120?`, ${fbTOSay(n)}`:""}. ${see}${off?fbeSeen(D):fbkPast(D)}${four?" Call a play to go for it, or send the kicking team on.":""}`,sec:D.sec+(D.half===1?1800:0),first};
+  const end=[["auto",four?"Do what your coordinator would":"Let your coordinator call this one"],["normal","Let him call the rest of this drive"],["quit","Let him call the rest of the game"]];
+  if(!off)return Object.assign(base,{form:D.oc.slice(1),opts:FBK_DS.map(k=>[k,FBK_D[k].l]).concat(end)});
+  const S=fbkSheet(D), rest=FBK_PL.filter(o=>S.indexOf(o)<0&&(o!=="QB sneak"||D.togo<=1));
+  return Object.assign(base,{look:D.lk[1],sheet:S,opts:S.concat(rest).map(o=>[o,fbkName(o)]).concat(kick?[["kick",`Kick it \u00b7 ${dist} yds \u00b7 ${Math.round(fgOdds(y)*100)}% to make`]]:[],four&&y<=70?[["punt","Punt it away"]]:[],aim==="kick"&&!four?[["set","Run the clock down and kick it"]]:[],end)}) }
+function fbeAnswer(D,v){ if(!D.mine)return false; const four=D.down===4&&D.c4&&D.lk&&D.lk[0]!=="off"; if(four&&(v==="kick"||v==="punt")){ D.do4=v; D.lk=null; D.c4=null; return true }
+  if(FBK_C[v]||FBK_D[v]||v==="set"){ D.c4=null; if(FBK_C[v]&&D.hist){ D.hist.push(v); while(D.hist.length>12)D.hist.shift() } return false }
+  D.auto=1; if(v!=="auto")D.noS=1; if(four){ D.do4=D.c4; D.lk=null } D.c4=null; return true }
+/* what came of the calls, for the page after the match: counted, not graded one by one. The last minutes of a close game are graded as they were */
+function fbeTell(st,P,v){ st.evSeen=1; const D=P.D, off=D.lk&&D.lk[0]!=="off"; if(v==="quit")st.evAll=""; if(!D.lk||!(FBK_C[v]||FBK_D[v]))return; const T=st.evN=st.evN||{off:[0,0,0],def:[0,0,0]}, R=T[off?"off":"def"], m=off?fbkM(v,D.lk[0]):-fbkM(D.oc[0],v); R[0]++; if(m>0)R[1]++; else if(m<0)R[2]++ }
+function fbeSum(st){ const T=st.evN; if(!T||st.evDone)return; st.evDone=1; ["home","away"].forEach(sd=>{ if(st.humans[sd])st.log.push({side:sd,h:"The plays you called",k:"every",unclear:true,n:T}) }) }
+function fbeText(e){ const p=(R,w,x)=>R[0]?`${w}: ${R[0]} call${R[0]===1?"":"s"}, ${R[1]} good for ${x}, ${R[2]} the wrong night for ${R[2]===1?"it":"them"}, the rest neither.`:""; return [p(e.n.off,"With the ball","the defense they were in"),p(e.n.def,"Without it","the play they ran")].filter(Boolean).join(" ") }
+/* the buttons on the match screen */
+function fbeActs(st,humans,ctx){ if(!st.F||!fbeOn()||ctx&&ctx.mom||humans.home&&humans.away)return;
+  st.actsFor=side=>!humans[side]||st.F.half>2?[]:[["","Off"],["off","Your offense"],["def","Your defense"],["both","Both"]].map(([k,l])=>({id:"snaps:"+(k||"none"),l,grp:"Call every play",on:(st.evAll||"")===k,pend:l+": from the next possession"}));
+  st.act=(side,id)=>{ if(!humans[side]||id.indexOf("snaps:")!==0)return false; const v=id.slice(6); st.evAll=v==="none"?"":v; return true } }
