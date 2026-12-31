@@ -706,6 +706,8 @@ let hlStatT=0;
 /* round 136: the panel and the live box score's team table patched now (basketball calls it as a basket drops, a board
    is taken, a free throw goes in: the stats moved a second after the score) */
 function hlStatNow(){ if(typeof live==="undefined"||!live)return; hlStatT=Date.now(); hlShown(()=>{ try{ const el=document.getElementById("lstats"); if(el){ const h=hlStatRows(false);   /* round 152: the team summary stays. It is not the box: measured, the two share only Turnovers and Drives, while the summary alone carries total yards, passing, rushing and possession. */   /* round 152: the panel's flag, or the second-by-second patch puts the duplicated team totals straight back */ if(h!==el.innerHTML)el.innerHTML=h } }catch(e){} if(typeof liveBoxPatch==="function")liveBoxPatch() }) }
+/* how far into a stretch the last goal the board has is (liveShownNow): its clips up to there have been shown */
+function hlPartF(L,p){ try{ const c=hlEvPlan(L,p.part).clips.find(c=>c.e===p.upTo); return c?c.f+1e-6:0 }catch(e){ return 0 } }
 function hlEvCurF(d){ try{ const P=live.pb; if(!P||P.d!==d)return 1; const E=hlEvPlan(live,d), el=P.frozen!=null?P.frozen:mNow()-P.at; let i=E.seg.findIndex(q=>el<q.at+q.ms+(q.k==="clip"?250:0)); if(i<0)return 1; const q=E.seg[i];
   return q.k==="clip"?q.f-0.0001:q.f0+(q.f1-q.f0)*Math.min(1,(el-q.at)/Math.max(1,q.ms)) }catch(e){ return 1 } }
 function hlStatRows(noTeam){ if(typeof live==="undefined"||!live||typeof HL_SPORT==="undefined"||typeof HL_SPORT.liveStats!=="function")return "";

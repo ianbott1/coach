@@ -124,7 +124,7 @@ extendSeason({
        B+, for the first game of round one (Muse, round 136). */
     if(!this.field||!this.field.length)return "";
     if(this.seeds[my])return "Made the playoffs";
-    return this.rec[my][0]>this.rec[my][1]?"Missed the playoffs":"Losing season";
+    return this.rec[my][0]+((this.otl&&this.otl[my])||0)>=this.rec[my][1]?"Missed the playoffs":"Losing season";
   },
   postRecord(){
     const post={}, pnote={};

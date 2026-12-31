@@ -261,6 +261,16 @@ function pbRescale(){ if(typeof M3!=="undefined"&&M3.rp)m3HoldEnd(true); if(type
 function liveShown(){ if(typeof live==="undefined"||!live)return []; let n=live.drives.length;
   if(!live.done){ if(live.pb&&live.pb.d){ const i=live.drives.indexOf(live.pb.d); if(i>=0)n=Math.min(n,i) } if(live.hold&&typeof live.hold.n==="number")n=Math.min(n,live.hold.n) }
   return live.drives.slice(0,n) }
+/* 31 December 2026 (Muse: the live screen contradicted its own score). The header moves when a goal goes in; the run of play and the stats waited for the end of its stretch, five minutes of play later. These are
+   the stretches shown, and of the one being shown the part up to its last goal the board has: never one the board has not. Its `part` is the stretch itself */
+function liveShownNow(){ const D=liveShown(), H=typeof live!=="undefined"&&live&&!live.ask&&!live.done?live.hold:null, d=H&&(live.drives[H.n]||live.cutD);   /* cutD: the page is drawn with the stretch left out (render0) */
+  if(!d||D.length!==H.n||!Array.isArray(d.ev)||d.so||d.sh==null)return D;
+  const w={home:H.h-(d.sh-(d.h||0)),away:H.a-(d.sa-(d.a||0))}; if(!(w.home>0||w.away>0))return D;
+  let k=-1; const n={home:0,away:0}; for(let i=0;i<d.ev.length;i++){ const e=d.ev[i]; if(e.k!=="goal")continue; if(n[e.side]>=w[e.side])break; n[e.side]++; k=i; if(n.home>=w.home&&n.away>=w.away)break }
+  if(k<0)return D; const at=d.ev[k], p=Object.assign({},d,{ev:d.ev.slice(0,k+1),part:d,upTo:at});
+  if(Array.isArray(d.sv))p.sv=d.sv.filter(s=>s.m<at.m||s.m===at.m&&typeof hkEvT==="function"&&hkEvT(s)<hkEvT(at,live.drives));
+  if(d.st){ const q=D.filter(x=>x.st).slice(-1)[0], z=sd=>{ const o=q?q.st[sd]:[0,0], g=p.ev.filter(e=>e.k==="goal"&&e.side===sd&&!e.og).length; return [o[0]+g,o[1]+g] }; p.st={home:z("home"),away:z("away")} }
+  return D.concat([p]) }
 function pbOn(){ return typeof hlMode==="function"&&hlMode()==="full"&&typeof HL_SPORT!=="undefined"&&typeof HL_SPORT.playback==="function"&&typeof hlCan==="function"&&hlCan() }
 function pbFrom(d){ const S0=live.pbSeen; return S0&&S0.seg===d.seg?S0.n:0 }
 function pbScoreAt(d,i,h,a){ const q=i>0&&d.pl&&d.pl[i-1]; return q&&q.h!=null?[q.h,q.a]:[h,a] }
@@ -2273,6 +2283,9 @@ function gpKeyFor(g,step,open,pool){ const ser=g.series!=null&&g.gameNo!=null, s
 function gpKey(g,step){ return gpKeyFor(g,step,s=>{ const k=gameSel; gameSel=s; try{ const r=gamePageGame(); return r&&r.g }finally{ gameSel=k } },postGames()) }
 function gpButton(g,step,lab){ if(step===undefined||step===null||g.hp===undefined)return "";
   return `<button class="rewatch gplink" data-gamepage="${gpKey(g,step)}">${esc(lab||"Game page")}</button>` }
+/* a playoff series, game by game, each to its own page with the box score (Muse, 30 December 2026: "simmed series keep no box score"; the lines were kept, and nothing in the bracket opened them) */
+function seriesGamesHTML(x){ const G=(x&&x.games||[]).filter(g=>g&&g.winner); if(!G.length)return "";
+  return `<div class="bscores">${G.map((g,i)=>{ const t=`G${i+1} ${tAb(g.winner)} ${Math.max(g.hp,g.ap)}-${Math.min(g.hp,g.ap)}`; return g._st==null?`<span>${esc(t)}</span>`:`<button class="bsgame" data-gamepage="${gpKey(g,g._st)}" aria-label="Game ${i+1}: ${esc(g.winner)} ${Math.max(g.hp,g.ap)}-${Math.min(g.hp,g.ap)}, box score">${esc(t)}</button>` }).join("")}</div>` }
 function gameSheetHTML(g,mine,step){ if(step===undefined||step===null||g.hp===undefined||typeof boxHTML!=="function")return "";
   return gpButton(g,step);
   let b=""; try{ b=g.drives&&g.drives.length?boxHTML(g,false,step):"" }catch(e){ b="" }
@@ -3157,7 +3170,7 @@ function teamCardHTML(my,rk,co){
       <div title="${/Power/.test(LEAGUE.text.rank)?"The power ranking: how strong each team is playing now, not only its record":""}">${GO("rank",`<b>${reveal==="half"?"&mdash;":standTag(my,rk)}</b><span>${LEAGUE.text.rank}</span>`)}</div>
     </div>${typeof roomLineHTML==="function"?roomLineHTML(my):""}${co?`<div class="coachbar">
       <div class="cleft"><div class="cname">${GO("coach",esc(co.n),"Your coaching record")}${co.you?' <span class="youtag">YOU</span>':""}</div>
-        <div class="cmeta">Head coach &middot; ${coachYear(co)<=1?"first season":"year "+coachYear(co)}
+        <div class="cmeta">${bossWord(1)} &middot; ${coachYear(co)<=1?"first season":"year "+coachYear(co)}
         &middot; coaching ${coachGrade(co.q)}</div></div>
       ${seatBadge()}</div>`:""}
     ${(()=>{const O=(SEA.oc&&SEA.oc[my])||(U.oc&&U.oc[my]);
@@ -4156,7 +4169,7 @@ function coachCard(c){
   const dd=LEAGUE.draws?(c.d||0):0, pct=(c.w+c.l+dd)?(c.w/(c.w+c.l+dd)).toFixed(3).replace(/^0/,""):"\u2013";
   let h=`<div class="idcard" style="border-left:4px solid ${c.you?"var(--vote)":teamInk(c.team)}">
     <div class="iname" style="color:${c.you?"var(--vote)":teamInk(c.team)}">${esc(c.n)}</div>
-    <div class="imeta">${c.you?"You &middot; ":""}head coach, ${esc(c.team)} &middot; year ${coachYear(c)}
+    <div class="imeta">${c.you?"You &middot; ":""}${bossWord()}, ${esc(c.team)} &middot; year ${coachYear(c)}
       &middot; ${esc(grade)}</div>
     <div class="stats">
       <div><b>${LEAGUE.draws?`${c.w}-${dd}-${c.l}`:(c.you&&bankedRec(c.w,c.l))||`${c.w}-${c.l}`}</b><span>Career</span></div>
@@ -4190,7 +4203,7 @@ function coachesView(){
   let h=`<div class="seedrow"><input id="cfind" class="seedbox findbox"
     placeholder="Search coaches or ${LEAGUE.text.orgs}..." value="${esc(coachQ)}"></div>`;
   if(!ql)h+=rivTable();
-  h+=`<div class="grouphead">${rows.length} head coaches &middot; ranked by what they've won</div>`;
+  h+=`<div class="grouphead">${rows.length} ${bossWord()}${bossWord()==="manager"?"s":"es"} &middot; ranked by what they've won</div>`;
   h+=rows.slice(0,60).map(c=>`<div class="frow cpick ${c.you?'mine':''}" data-coach="${esc(c.team)}">
     <span class="dot" style="background:${teamColor(c.team)}"></span>
     <div class="fmain"><div class="fname">${esc(c.n)}${c.you?' <span class="youtag">YOU</span>':''}</div>
@@ -4430,7 +4443,7 @@ function teamCard(t){
     </div>
     ${U&&U.coach&&U.coach[t]?`<div class="coachbar plain cpick" data-coach="${esc(t)}">
       <div class="cleft"><div class="cname">${esc(U.coach[t].n)}</div>
-      <div class="cmeta">Head coach &middot; ${coachYear(U.coach[t])<=1?"first season":"year "+coachYear(U.coach[t])}
+      <div class="cmeta">${bossWord(1)} &middot; ${coachYear(U.coach[t])<=1?"first season":"year "+coachYear(U.coach[t])}
       &middot; ${coachGrade(U.coach[t].q)}</div></div></div>
       ${U.oc&&U.oc[t]?`<div class="staffbar plain">
         <div class="stline"><span class="stlab">${SPORT.staff.oc.short}</span><span class="stn">${esc(U.oc[t].n)}</span>
@@ -4544,7 +4557,7 @@ function dynastyView(){
     const C=S.career;
     h+=`<div class="idcard careercard">
       <div class="iname">${esc(C.name)}</div>
-      <div class="imeta">You &middot; head coach &middot; ${esc(repGrade(C.rep))}</div>
+      <div class="imeta">You &middot; ${bossWord()} &middot; ${esc(repGrade(C.rep))}</div>
       <div class="stats">
         <div><b>${careerRec(careerNow(C))}</b><span>Career</span></div>
         <div><b>${C.titles}</b><span>Titles</span></div>
@@ -5125,7 +5138,7 @@ function render0(){
   if(live&&S.myTeam&&!live.done&&!liveAway){
     // a highlight still playing: the page as it stood before its stretch (round 66)
     const AQ=live.ask&&live.askScore&&live.askScore.n===live.drives.length&&live.askScore.h>=live.eng.h&&live.askScore.a>=live.eng.a?live.askScore:null, Hd=live.hold&&!live.ask?live.hold:AQ /* a call inside a stretch: the score it is asked at */, sv=Hd?[live.drives,live.eng.h,live.eng.a]:null;
-    if(Hd){ live.drives=sv[0].slice(0,Hd.n); live.eng.h=Hd.h; live.eng.a=Hd.a }
+    if(Hd){ live.cutD=sv[0][Hd.n]||null; live.drives=sv[0].slice(0,Hd.n); live.eng.h=Hd.h; live.eng.a=Hd.a }
     try{
     el("app").innerHTML=live.ask?liveCallView().replace('<div class="callbox">',(typeof liveWPHTML==="function"?liveWPHTML(true):"")+guideForCall(live.ask.dp)+(typeof filmMemoryHTML==="function"?filmMemoryHTML(live.ask.dp):"")+'<div class="callbox">'):autoNoteIn(liveView()).replace('<div class="actionbar">',livePlanBarHTML()+'<div class="actionbar">');
       el("app").innerHTML+=liveStatsHTML();
@@ -5154,7 +5167,7 @@ function render0(){
           const go=()=>{ PLAN_ARM=null; fn() };
           b.onpointerdown=e=>{ if(e.button>0)return; PA[id]=Date.now(); go() };
           b.onclick=()=>{ if(Date.now()-(PA[id]||0)>600)go() } }) }
-    }finally{ if(sv){ live.drives=sv[0]; live.eng.h=sv[1]; live.eng.a=sv[2] } }
+    }finally{ if(sv){ live.drives=sv[0]; live.cutD=null; live.eng.h=sv[1]; live.eng.a=sv[2] } }
     { const d=document.querySelector("details.livestats"); if(d)d.ontoggle=()=>{ liveStatsOpen=d.open } }
     bindGuide();
     if(typeof hlMount==="function")hlMount();

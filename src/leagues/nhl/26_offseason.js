@@ -612,7 +612,7 @@ LEAGUE.seasonLine=function(h,t,r,seed){
   if(h.pnote&&h.pnote[t])return h.pnote[t]+(seed?" \u00b7 No. "+seed+" seed":"");
   if(h.champion===t)return "Stanley Cup champions";
   if(seed)return "Playoffs, No. "+seed+" seed";
-  return r[0]>r[1]?"Missed the playoffs":"Losing season";
+  return r[0]+(r[4]||0)>=r[1]?"Missed the playoffs":"Losing season";   // half the points or better: 40-37-7 is no losing season (Instinct, 30 December 2026)
 };
 /* home field: the base edge plus the stadium, nothing to do with prestige */
 LEAGUE.homeField=(u,t)=>LEAGUE.tuning.hfa+(LEAGUE.venues[t]||0)*0.5;

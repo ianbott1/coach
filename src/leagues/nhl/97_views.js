@@ -70,7 +70,7 @@ function nflStakes(x){
 function seriesBox(x){
   if(!x)return `<div class="bgame">${bslot(null)}${bslot(null)}</div>`;
   const row=t=>bslot(t,SEA.seeds[t],x.w[t],x.winner===t);
-  return `<div class="bgame">${row(x.hi)}${row(x.lo)}</div>`;
+  return `<div class="bgame">${row(x.hi)}${row(x.lo)}${seriesGamesHTML(x)}</div>`;
 }
 function bslot(t,seed,wins,win){
   const my=t&&t===S.myTeam;

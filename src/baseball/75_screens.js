@@ -130,10 +130,10 @@ function evidenceHTML(g,my,d,dp){
       <div class="evn">Most lineups have a usual approach, but not every day. Get the plan right and your pitchers take something off their bats; get it wrong and they're a step ahead until you change it.</div>${splitNote(R)}${prepExtraHTML()}</div>`; }
   if(dp.k==="read"&&dp.tell){ const T=dp.tell, A=BS_TELL_AVG;
     // each against the league average, marked either way when it's well off it (round 58: only highs were marked: Muse)
-    const mark=(v,avg,band)=>v===null?"":v>avg+band?"&#9650;":v<avg-band?"&#9660;":"";
+    const M=bsMarks(T), mark=i=>M[i]>0?"&#9650;":M[i]<0?"&#9660;":"";
     const plv=T.bip?T.pull/T.bip:null, ppv=T.pa?T.pit/T.pa:null, whv=T.pa?(T.wh||0)/T.pa:null;
-    const rows=[["Balls in play pulled",plv===null?"-":Math.round(100*plv)+"%",mark(plv,A[0],0.08)],["Pitches an at-bat",ppv===null?"-":ppv.toFixed(1),mark(ppv,A[1],0.25)],
-      ["Swings and misses an at-bat",whv===null?"-":whv.toFixed(2),mark(whv,A[2],0.15)]];
+    const rows=[["Balls in play pulled",plv===null?"-":Math.round(100*plv)+"%",mark(0)],["Pitches an at-bat",ppv===null?"-":ppv.toFixed(1),mark(1)],
+      ["Swings and misses an at-bat",whv===null?"-":whv.toFixed(2),mark(2)]];
     return `<div class="evid"><div class="evh">How ${esc(g[opp])} are hitting <span>three innings</span></div>
       ${rows.map(r=>`<div class="evr ${r[2]?'lo':''}"><span class="evk">${r[0]}</span><span class="evv">${r[2]?r[2]+" ":""}${r[1]}</span></div>`).join("")}
       <div class="evn">League average: ${Math.round(100*A[0])}% of balls in play pulled, ${A[1].toFixed(1)} pitches an at-bat, ${A[2].toFixed(2)} swings and misses. &#9650; well above it, &#9660; well below. Pull hitters pull it; patient hitters see pitches; contact hitters don't miss. Three innings is a small sample.</div></div>`; }
@@ -313,6 +313,7 @@ const READ_TELL={pull:"The tell for pull hitters: balls in play pulled. They pul
 function readNote(e){ const t=readNote0(e);
   return t+(e.k==="read"&&!e.right&&!e.waited&&READ_TELL[e.truth]?" "+READ_TELL[e.truth]:"") }
 function readNote0(e){
+  if(sigOff(e))return sigNote(e).replace("a short stretch","three innings");
   if(e.k==="read"&&e.evid&&e.evid!==e.truth&&APPROACH[e.evid])
     return e.right?` The numbers pointed to ${APPROACH[e.evid].l.toLowerCase()}; your read was better than they were.`
       :` The numbers at the time pointed to ${APPROACH[e.evid].l.toLowerCase()}: three innings can mislead.`;

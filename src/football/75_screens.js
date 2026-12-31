@@ -244,7 +244,7 @@ function liveView(){
     ${fieldSVG(g,last?{ball:ballOf(last)}:null,teamColor(g.home),teamColor(g.away),venue)}
     ${typeof HL!=="undefined"&&HL.foot&&HL.footG===g&&!live.done?`<div class="fpos">${esc(HL.foot)}</div>`:last?`<div class="fpos">${esc(last.home?g.home:g.away)} ball &middot; started ${fbYd(last.start)}</div>`
           :`<div class="fpos">Ready for kickoff at ${esc(venue)}</div>`}
-    <div class="grouphead">Drive chart</div>
+    ${[last,live.drives[shown.length],live.cutD].some(d=>d&&d.ot)?`<div class="fnote" style="margin:4px 0 8px">Overtime. Your assistant makes the calls from here.</div>`:""}<div class="grouphead">Drive chart</div>
     <div class="plays">${shown.slice().reverse().map(d=>{
       const tm=d.home?g.home:g.away;
       return `<div class="play ${tm===my?'mine':''}">
@@ -402,7 +402,7 @@ function readText(e){
   if(e.k==="read"||e.k==="prep"){ const t=SCHEMES[e.truth], a=FB_ANSWERS[t.counter].l;
     if(e.k==="prep"&&e.unclear)return `The report was split, a coin flip, so it isn't graded either way. They were ${t.l}.`;
     return e.right?(e.k==="prep"?`Your game plan was right: they were ${t.l}.`:`Your read was right: they were ${t.l}.`)
-      :`They were ${t.l}: the answer was "${a}".`+(e.k==="read"&&e.evid&&e.evid!==e.truth&&SCHEMES[e.evid]?` The numbers at the time pointed to ${SCHEMES[e.evid].l}: a few drives can mislead.`:"") }
+      :`They were ${t.l}: the answer was "${a}".`+(sigOff(e)?sigNote(e):e.k==="read"&&e.evid&&e.evid!==e.truth&&SCHEMES[e.evid]?` The numbers at the time pointed to ${SCHEMES[e.evid].l}: a few drives can mislead.`:"") }
   if(e.k!=="call")return "";
   // every option's share of replays, so what was compared is on the screen
   if(e.rk&&e.keys){

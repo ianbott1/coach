@@ -639,7 +639,7 @@ LEAGUE.seasonLine=function(h,t,r,seed){
   if(h.team===t&&h.result&&/play-in/i.test(h.result))return "Lost in the play-in";
   if(h.champion===t)return "NBA champions";
   if(seed)return "Playoffs, No. "+seed+" seed";
-  return r[0]>r[1]?"Missed the playoffs":"Losing season";
+  return r[0]>=r[1]?"Missed the playoffs":"Losing season";
 };
 /* home field: the base edge plus the stadium, nothing to do with prestige */
 LEAGUE.homeField=(u,t)=>LEAGUE.tuning.hfa+(LEAGUE.venues[t]||0)*0.5;

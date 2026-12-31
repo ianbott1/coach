@@ -44,11 +44,13 @@ function traitsOf(p){
 function ageOf(p){ return pplCollege()?18+(p.c||0):(p.age||p.c||27) }
 function isVet(p){ return pplCollege()?(p.c||0)>=3:ageOf(p)>=30 }
 function isYoung(p){ return pplCollege()?(p.c||0)===0:ageOf(p)<=22 }
-/* his personality in a few words, the strongest traits first (the evidence a conversation is answered on) */
+/* what the man in charge is called: a manager in soccer and baseball (Instinct, 30 December 2026) */
+function bossWord(up){ const w=SPORT.id==="soccer"||SPORT.id==="baseball"?"manager":"head coach"; return up?w[0].toUpperCase()+w.slice(1):w }
+/* (each phrase has to follow "He's": "He's cuts corners", Instinct, 30 December 2026) his personality in a few words, the strongest traits first (the evidence a conversation is answered on) */
 function traitWords(p){
   const t=traitsOf(p), out=[];
-  const W={am:["driven","content with his lot"],lo:["loyal to the "+clubWord(),"a mercenary streak"],te:["unflappable","a short fuse"],
-    pr:["a model professional","cuts corners"],le:["a leader in the room","keeps to himself"]};
+  const W={am:["driven","content with his lot"],lo:["loyal to the "+clubWord(),"a bit of a mercenary"],te:["unflappable","short-tempered"],
+    pr:["a model professional","one to cut corners"],le:["a leader in the room","one who keeps to himself"]};
   TRAIT_KEYS.map(([k])=>[k,t[k]]).sort((a,b)=>Math.abs(b[1]-10.5)-Math.abs(a[1]-10.5)).forEach(([k,v])=>{
     if(v>=14)out.push(W[k][0]); else if(v<=6)out.push(W[k][1]) });
   return out.slice(0,3) }

@@ -36,11 +36,13 @@ function lastYear(pl){
   if(LEAGUE.classes&&LEAGUE.classes.length)return pl.c>=LEAGUE.classes.length-1?"senior":null;
   return pl.k&&pl.k.yrs<=1?"contract":null;
 }
-/* how he seems, from what's true of him */
+/* how he seems, from what's true of him 
+   "wants to start" only for the man next in line who is rated above the starter (Instinct, 30 December 2026): within two points either way, a
+   swap made the other man ask next, and round it went; and the third man at a spot is behind the backup, so there was no start to give him. */
 function moodOf(pl,i,team){
   const R=SEA.roster[team], P=POS[i%POS.length].p, backup=i>=POS.length&&!(typeof sportStarts==="function"&&sportStarts(i));
   const st=backup?R[i-POS.length]:null, f=formOf(pl,P), ly=lastYear(pl), run=streakOf(team);
-  if(backup&&st&&pl.r>=st.r-2)return {t:"wants to start",tone:"no"};
+  if(backup&&st&&i<2*POS.length&&pl.r>st.r)return {t:"wants to start",tone:"no"};
   // round 111: his morale, where the season keeps one (core 93_morale): the extremes are news, the middle reads as before
   if(SEA.ppl&&pl.mo!=null&&(pl.mo<38||pl.mo>=82))return {t:moWord(pl.mo),tone:moTone(pl.mo)};
   if(f==="hot")return {t:"flying",tone:"ok"};
@@ -226,6 +228,10 @@ function findPl(team,name){
   if(String(team||"").charAt(0)==="#")return findPool(team,name);
   const at=t=>{ const R=SEA.roster&&SEA.roster[t]; const i=R?R.findIndex(p=>p&&p.n===name):-1; return i>=0?{p:R[i],team:t,i:i}:null };
   return at(team)||NAMES.map(at).find(Boolean)||(typeof sportFindPl==="function"?sportFindPl(team,name):null) }   // round 120: baseball's bullpen six
+/* what the call's screen said for the read the log keeps (31 December 2026): its own mark was lit, only others were, or none was. The card after the game says "the numbers pointed to" only of a mark the player could see */
+function readSig(dp){ try{ const f=readFlags(dp); return f.includes(dp.best)?"own":f.length?"mixed":"flat" }catch(e){ return "own" } }
+function sigNote(e){ return e.sig==="flat"?(e.right?" Nothing on the screen stood out at the time; you read it anyway.":" Nothing on the screen stood out at the time: a short stretch can mislead."):e.right?" The numbers on the screen were mixed; your read was better than they were.":" The numbers on the screen were mixed: a short stretch can mislead." }
+function sigOff(e){ return e.k==="read"&&(e.sig==="flat"||e.sig==="mixed")&&e.evid!==e.truth }
 function tAb(t){ return (LEAGUE.abbr&&LEAGUE.abbr[t])||String(t) }
 function statCols(pos){ const keys=STAT_KEYS[pos]||[], ab=typeof STAT_ABBR!=="undefined"?STAT_ABBR:{}, fm=typeof STAT_FMT!=="undefined"?STAT_FMT:{};
   return keys.map(k=>[ab[k]||k.toUpperCase(),s=>fm[k]?fm[k](s[k]||0):String(Math.round((s[k]||0)*10)/10)]).concat(typeof STAT_EXTRA==="function"?STAT_EXTRA(pos):[]) }
@@ -291,7 +297,7 @@ function playerView(){
   const SR=st.g&&typeof sportBankStats==="function"&&sportBankStats(p)||null, cs=SR||st;
   if(cs.g)rows.push(line(`${SEA.year} ${tAb(F.team)}`,cs,true));
   if(SR&&st.g>SR.g){ const po={}; Object.keys(st).forEach(k=>{ if(typeof st[k]==="number")po[k]=st[k]-(SR[k]||0) }); rows.push(line(`${SEA.year} playoffs`,po,true)) }
-  if(rows.length){ const tot=Object.assign({},car||blankStats(pos)); if(cs.g)Object.keys(cs).forEach(k=>{ if(typeof cs[k]==="number")tot[k]=(tot[k]||0)+cs[k] }); rows.push({c:["<b>Career</b>"].concat(line("",tot).c.slice(1).map(v=>"<b>"+v+"</b>"))});
+  if(rows.length){ const tot=Object.assign({},car||blankStats(pos)); if(cs.g)Object.keys(cs).forEach(k=>{ if(typeof cs[k]==="number")tot[k]=(tot[k]||0)+cs[k] }); if(typeof sportCareerTot==="function")sportCareerTot(tot,H.map(x=>x.s).concat(cs.g?[cs]:[])); rows.push({c:["<b>Career</b>"].concat(line("",tot).c.slice(1).map(v=>"<b>"+v+"</b>"))});
     h+=`<div class="grouphead">Season by season</div>`+statTable(heads,rows) }
   // this season's games, the latest first
   const gl=[], G0=p.gl||[], w=typeof glStride==="function"?glStride():0;

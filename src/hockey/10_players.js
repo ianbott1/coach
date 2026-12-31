@@ -175,7 +175,9 @@ const LEADERS=[
   {l:"Goals against average",pos:["G"],v:s=>s.g?s.ga/s.g:0,f:v=>v.toFixed(2),low:true,min:(s,G)=>s.g>=Math.max(1,G/3)},{l:"Shutouts",pos:["G"],v:s=>s.so||0}];
 const hkTOI=m=>{ const t=Math.round(m*60); return Math.floor(t/60)+":"+String(t%60).padStart(2,"0") };   // minutes as m:ss
 function STAT_EXTRA(pos){ return pos==="G"?[["SV%",s=>(s.sv+s.ga)?(s.sv/(s.sv+s.ga)).toFixed(3).replace(/^0/,""):"-"]]
-  :[["TOI",s=>s.toi&&s.g?hkTOI(s.toi/s.g):"-"]] }   // round 120: ice time a game (engine 34 seasons)
+  :[["TOI",s=>s.toi&&s.g?hkTOI(s.toi/(s.toiG||s.g)):"-"]] }   // round 120: ice time a game (engine 34 seasons)
+/* a career's ice time a game is over the seasons that kept it: a man's real seasons before the game carry none, and 14 minutes a night read 2:31 (Muse, 30 December 2026) */
+function sportCareerTot(tot,S){ if(!tot.toi)return; const T=S.filter(s=>s&&s.toi), g=T.reduce((t,s)=>t+(s.g||0),0), m=T.reduce((t,s)=>t+s.toi,0); if(g&&Math.abs(m-tot.toi)<1)tot.toiG=g }
 
 /* round 87: attributes (core 93_attrs): forwards, defencemen, goalies. They make up the
    rating and grow with age; round 89 (engine 12) plays them: 50_game HK12. */

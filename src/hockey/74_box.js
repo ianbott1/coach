@@ -24,11 +24,7 @@ function sportBox(g){
      instead reorders real goals: measured, it moved 11 of 81 games away from the engine's order, so the log would
      have named the wrong scorer first. */
   const sorted=goals.slice().sort((a,b)=>a.m-b.m);
-  const secOf=e=>((e.u!=null?e.u:50)%60), clk=[];
-  for(let i=0;i<sorted.length;){ let j=i; while(j<sorted.length&&sorted[j].m===sorted[i].m)j++;
-    const run=sorted.slice(i,j), ss=run.map(secOf).sort((a,b)=>a-b);
-    run.forEach((e,k)=>clk.push(typeof hkClk==="function"?hkClk(e.m+ss[k]/60):per(e.m)+" "+e.m+"'"));
-    i=j }
+  const clk=sorted.map(e=>hkClk(hkEvT(e,D)));   /* 31 December 2026: hkEvT keeps that order itself now, for the clips and the run of play too */
   const list=sorted.map((e,ix)=>{ const tm=e.side==="home"?g.home:g.away, N=hkGoalNames(tm,e);
     return {c:[clk[ix],esc(tAb(tm)),esc(N.n)+(N.a?` <span style="color:var(--muted)">(${esc(N.a)}${N.a2?", "+esc(N.a2):""})</span>`:"")+(e.pp?" PP":e.en?" EN":"")]} });
   return boxTeams(g,rows,false)+(list.length?`<div class="boxhead">Goals</div>`+statTable(["","",""],list,3):"")
@@ -40,12 +36,17 @@ function sportBox(g){
 /* ---- ratings out of 10 (23 December 2026, Ian): what his line was worth; rate10 (core 96) sets it against an ordinary night for his place ---- */
 function ratingRaw(x,f,a){ const s=x.s; if(x.pos==="G")return (s.sv||0)*0.1-(s.ga||0)*0.9; return (s.goals||0)*1.1+(s.ast||0)*0.75+(s.sog||0)*0.13+(/^D/.test(x.pos)?0.16:0.08)*((f||0)-(a||0)) }
 function RATE_AV(p){ return p==="G"?[0.2,1.2]:/^D/.test(p)?[0.49,0.62]:[0.78,0.82] }
+/* the goalies' minutes (31 December 2026; Muse: "goalie ice time is blank"): the stretches each was in net for, less what his net stood empty; overtime to its goal, the shootout not */
+function hkNetMins(g,sd){ const D=g.drives||[], G=D[0]&&D[0].gks&&D[0].gks[sd], M={}; if(!G||!G.s)return M; let sw=false;
+  D.forEach(d=>{ if(typeof d.seg!=="number")return; if(d.gIn&&d.gIn[sd])sw=true; const ot=d.seg>=SEGS, ev=d.ev||[], a=ot?60:hkT0(d), gm=ot?ev.find(e=>e.k==="goal"):null, b=ot?(gm?Math.min(65,hkEvT(gm)):65):a+hkSpan(d);
+    let t=b-a, out=null; if(!ot)ev.forEach(e=>{ if(e.side!==sd)return; if(e.k==="pull"&&out==null)out=e.cont?a:Math.max(a,Math.min(b,hkEvT(e))); else if(e.k==="gback"&&out!=null){ t-=Math.max(0,Math.min(b,hkEvT(e))-out); out=null } }); if(out!=null)t-=b-out;
+    const n=sw&&G.o?G.o:G.s; M[n]=(M[n]||0)+Math.max(0,t) }); return M }
 function sportBoxPlayers(g,BL){
   return ["away","home"].map(sd=>{ const R=BL[sd], sk=R.filter(x=>x.pos!=="G"), gk=R.filter(x=>x.pos==="G");
     const TM=(g.drives&&g.drives[0]&&g.drives[0].toi)||{}; sk.forEach(x=>{ if(TM[x.n]>0)x.s=Object.assign({},x.s,{toi:TM[x.n]}) });
-    const T=sk.some(x=>x.s.toi>0);   // round 120: ice time, when the game kept it (engine 34)
+    const GM=hkNetMins(g,sd), T=sk.some(x=>x.s.toi>0);   // round 120: ice time, when the game kept it (engine 34)
     const rows=sk.map(x=>({c:[boxNm(g[sd],x.n)+` <span style="color:var(--muted)">${esc(x.pos==="D2"?"D":x.pos)}</span>`,x.s.goals,x.s.ast,x.s.pts,x.s.sog].concat(T?[x.s.toi>0?hkTOI(x.s.toi):"-"]:[]).concat([rateCell(x,g,sd)]).map(String)}))
-      .concat(gk.map(x=>({c:[boxNm(g[sd],x.n)+' <span style="color:var(--muted)">G</span>',`${x.s.sv} sv`,`${x.s.ga} ga`,x.s.sv+x.s.ga?(x.s.sv/(x.s.sv+x.s.ga)).toFixed(3).replace(/^0/,""):"",""].concat(T?[""]:[]).concat([rateCell(x,g,sd)])})));
+      .concat(gk.map(x=>({c:[boxNm(g[sd],x.n)+' <span style="color:var(--muted)">G</span>',`${x.s.sv} sv`,`${x.s.ga} ga`,x.s.sv+x.s.ga?(x.s.sv/(x.s.sv+x.s.ga)).toFixed(3).replace(/^0/,""):"",""].concat(T?[GM[x.n]>0?hkTOI(GM[x.n]):"-"]:[]).concat([rateCell(x,g,sd)])})));
     return boxSide(g,sd,["","G","A","Pts","SOG"].concat(T?["TOI"]:[]).concat(["Rating"]),rows) }).join("");
 }
 

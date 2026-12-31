@@ -177,9 +177,11 @@ const HL_SPORT=(function(){
     if(GN&&ai>=0&&rec.length>=2&&plan!=="so"){ let aSlot=SL.indexOf(ai)>0?SL.indexOf(ai):[3,4,5,1,2][posOf(ai)];   // round 104: where he is (the slots can swap)
       if(OA.has(aSlot)){ const o=nA<=1?(sIdx===4?3:4):[3,4,1].find(x=>x!==sIdx&&!OA.has(x)); [an[o],an[aSlot]]=[an[aSlot],an[o]]; [SL[o],SL[aSlot]]=[SL[aSlot],SL[o]]; aSlot=o }   // short a man: the assist from the man who's out there
       if(aSlot!=null&&aSlot!==sIdx&&rec.length>own+1)rec[rec.length-2-own]=aSlot }
-    const OD=hpOut(nD), legend=[{team:tm,kit:kits[attSide==="home"?0:1],list:an.filter((x,i)=>x&&!(ot&&OA.has(i)))},{team:opp,kit:kits[attSide==="home"?1:0],list:dn.filter((x,i)=>x&&!(ot&&OD.has(i)))}];
+    /* whose net is empty (31 December 2026; Muse: "the pulled goalie still labelled on ice"): the side a man up at the end has no goalie on the ice, in the picture or in the names under it */
+    const outA=!e.so&&!e.en&&(!!e.extra||(()=>{ let o=false; for(const q of d.ev||[]){ if(q===e||q.m>=(e.m||0)&&(d.ev||[]).indexOf(e)<0)break; if(q.side===attSide&&q.k==="pull")o=true; if(q.side===attSide&&q.k==="gback")o=false } return o })()), outD=!!e.en;
+    const OD=hpOut(nD), legend=[{team:tm,kit:kits[attSide==="home"?0:1],list:an.filter((x,i)=>x&&!(ot&&OA.has(i))&&!(outA&&!i))},{team:opp,kit:kits[attSide==="home"?1:0],list:dn.filter((x,i)=>x&&!(ot&&OD.has(i))&&!(outD&&!i))}];
     const gno=kind==="goal"&&!e.so?hlGoalNo(L,e,x=>{ const N=hkGoalNames(x.side==="home"?g.home:g.away,x); return N.depth?null:N.n }):0;
-    return {ps,sk,said,look:lookK,shortA,shortD:!!penD||!!e.pp,nA,nD,ot,who:shooter,gno,an,dn,legend:e.so?null:legend,kind,so:!!e.so,e,tm,home:attSide==="home",W,rec,own,tip,end,post,nm,text:e.so?"":text,plan,m:e.m,base:kind==="goal"&&!e.so?HK_CEL_BASE:3200,inks,gk:gks,en:!!e.en,pp:!!e.pp,/* round 163 (Muse: "a power-play goal is timestamped before the penalty"). The engine decides a power play by WHOLE
+    return {ps,sk,said,outA,look:lookK,shortA,shortD:!!penD||!!e.pp,nA,nD,ot,who:shooter,gno,an,dn,legend:e.so?null:legend,kind,so:!!e.so,e,tm,home:attSide==="home",W,rec,own,tip,end,post,nm,text:e.so?"":text,plan,m:e.m,base:kind==="goal"&&!e.so?HK_CEL_BASE:3200,inks,gk:gks,en:!!e.en,pp:!!e.pp,/* round 163 (Muse: "a power-play goal is timestamped before the penalty"). The engine decides a power play by WHOLE
         minutes (Math.floor in 50_game.js), while the clock drawn over the play adds a sub-minute offset invented from
         each event's own seed. So a goal and the penalty that justified it can share a minute and be drawn out of
         order: measured, 6 of 38 and 7 of 47 power-play goals were shown AHEAD of their own penalty. This carries the
@@ -284,7 +286,7 @@ const HL_SPORT=(function(){
     if(s.who>=0){ qy+=Math.sin(now/110)*r*0.45 }   // stickhandling: the puck moves on his blade
     hlBall(x,qx,qy,r*0.5,0,null,{kind:"puck"});
     const Hd=hlHeld(), hs=Hd?Hd.h:live.eng.h, as=Hd?Hd.a:live.eng.a, m=Math.min(60,live.drives.length*5);
-    m3Hint({ice:m}); hlBug(x,W,H,{home:g.home,away:g.away,hs:hs,as:as,hk:kits[0],ak:kits[1],clock:(Hd&&Hd.clock)||hkClk(m)});   // round 100: the header's clock when it holds one (it read 6', the rink 10')
+    m3Hint({ice:m}); hlBug(x,W,H,{home:g.home,away:g.away,hs:hs,as:as,hk:kits[0],ak:kits[1],clock:(Hd&&Hd.clock)||hkClk(m,!live.drives.some(d=>d.seg>=SEGS))});   // round 100: the header's clock when it holds one (it read 6', the rink 10')
   }
   function idle(x,W,H){ if(typeof live!=="undefined"&&live&&live.pb&&live.pb.d&&!live.done&&typeof hlEvDraw==="function"){ hlEvDraw(x,W,H); return }
     if(typeof hlAmbOn==="function"?hlAmbOn():typeof hlMode==="function"&&hlMode()==="full")ambient(x,W,H) }   // round 67: nothing until something happens, unless you asked for the full match
@@ -358,6 +360,7 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
     const pens=(d.ev||[]).filter(e=>e.k==="pen"&&e.co!==2).map(e=>{ const w=hkPPWin(d,e); return {side:e.side==="home"?0:1,f:Math.max(0.02,(w[0]-t0)/SP-0.012),e:e} });   // called just before the window opens
     const minAt=f=>Math.floor(t0+f*SP+1e-6), penAt=(s,f)=>hkShort(L,s?"away":"home",minAt(f)), OT=hkOT(d), shortAt=(s,f)=>OT?(penAt(s,f)?2:penAt(1-s,f)?1:2):hkShortN(L,s?"away":"home",minAt(f));
     const pullAt=s=>{ const e=(d.ev||[]).find(q=>q.k==="pull"&&q.side===(s?"away":"home")); return e?Math.max(0,(e.m-t0)/SP):2 };   // the goalie comes out for an extra man
+    const netOut=(s,f)=>{ const p=pullAt(s); if(f<p)return false; const b=(d.ev||[]).find(q=>q.k==="gback"&&q.side===(s?"away":"home")); return !(b&&f>=Math.max(p,(b.m-t0)/SP)) };   // and goes back when the bench thinks again
     // the shifts: a line change every 45 seconds of play, the first unit its deployment share (the clips' rule)
     const shiftLines=(sd,k)=>{ const team=sd==="home"?g.home:g.away, dep=typeof deployOf==="function"?deployOf(SEA,team):{}, b=grp=>{ const q=dep[grp]||"bal"; return typeof DEPLOY!=="undefined"&&DEPLOY[grp]&&DEPLOY[grp].opts[q]?DEPLOY[grp].opts[q].b:0.3 };
       const h=strHash(team+"|"+d.seg+"|"+k); if(hkDeep(SEA.roster&&SEA.roster[team]))return {fL:hkLineAt(team,"f",((h%100)+0.5)/100), dL:hkLineAt(team,"d",(((h>>>8)%100)+0.5)/100)};   // engine 28: four lines, three pairs on their ice
@@ -468,7 +471,7 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
       moves.forEach(c=>{ if(c.end!=="clip"||!c.six.an||!c.oSix.an||c.m.c.so)return; c.six={an:c.six.an,idx:ix(c.side,c.six.an),clip:1}; c.oSix={an:c.oSix.an,idx:ix(1-c.side,c.oSix.an),clip:1} });
       moves.forEach((c,j)=>{ if(c.end!=="clip"||!c.six.idx||!c.oSix.idx)return; for(let i=j+1;i<moves.length;i++){ const m=moves[i]; if(m.T[0].k==="faceoff"||m.end==="clip"||m.f0>c.f1+15/(SP*60)||!put(m,c))break } });
       moves.forEach((c,j)=>{ if(c.end!=="clip"||!c.six.idx||!c.oSix.idx)return; for(let i=j-1;i>=0;i--){ const m=moves[i]; if(moves[i+1].T[0].k==="faceoff"||m.end==="clip"||m.f1<c.f0-40/(SP*60)||!put(m,c))break } }) }
-    const out={L:L,n:nD,moves,N,pens,shortAt,pullAt,last:Object.assign({},ball,{fo:0})};
+    const out={L:L,n:nD,moves,N,pens,shortAt,pullAt,netOut,last:Object.assign({},ball,{fo:0})};
     if(HP34()&&typeof hkFightOf==="function"){ out.fight=hkFightOf(L,d,out,hpSix); hkFightOut(L,d,out,hpSix) }
     Object.defineProperty(d,"_hp",{value:out,writable:true,configurable:true,enumerable:false});
     return out }
@@ -746,7 +749,7 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
     [0,1].forEach(si=>{ const S=FT?{an:FT.A[si].an}:wm&&wm.six?(wm.side===si?wm.six:wm.oSix):si===s?mv.six:mv.oSix, short=si===s?P.shortAt(s,f):P.shortAt(si,f);
       chg.forEach(c=>{ if(c.si!==si)return; c.at=null; if(hpOut(short).has(c.i))return; const p=pos[si][c.i].slice(), off=f>=c.o0?hpSkate(c,"a",f,p,c.w,0.3,c.o0,c.o1):null, on2=f>=c.i0?hpSkate(c,"b",f,c.w,p,0.25,c.i0,Math.min(c.i1,c.tn)):null;
         if(f<c.tb){ c.at=f<c.o0?null:off||0; if(on2)ext.push([si,c.i,on2,c.n]); else if(f>=c.i0)ext.push([si,c.i,p,c.n]) } else { c.at=f<c.i0?0:on2; if(off)ext.push([si,c.i,off,c.o]); else if(f<c.o0)ext.push([si,c.i,p,c.o]) } });
-      pos[si].forEach((p,i)=>{ if(hpOut(short).has(i)||i===0&&f>=P.pullAt(si))return; const ch=chg.find(c=>c.si===si&&c.i===i&&c.at!=null); if(ch&&ch.at===0)return; if(ch)p=ch.at; const EX=i===5&&M3.rec&&hpDraw.ex&&hpDraw.ex[si], ex=EX&&EX.d===d&&EX.mv===mv&&f>=EX.f0&&!FT?EX:null; if(ex)p=hpSkate(ex,"a",f,ex.w,p,0.35,ex.f0,ex.f0+4*ex.sec)||p; const [px,py]=toS(p[0],p[1]), on=!(TK&&TK.free)&&si===s&&(i===b.s&&tr>=1||i===a.s&&tr<1);
+      pos[si].forEach((p,i)=>{ if(hpOut(short).has(i)||i===0&&P.netOut(si,f))return; const ch=chg.find(c=>c.si===si&&c.i===i&&c.at!=null); if(ch&&ch.at===0)return; if(ch)p=ch.at; const EX=i===5&&M3.rec&&hpDraw.ex&&hpDraw.ex[si], ex=EX&&EX.d===d&&EX.mv===mv&&f>=EX.f0&&!FT?EX:null; if(ex)p=hpSkate(ex,"a",f,ex.w,p,0.35,ex.f0,ex.f0+4*ex.sec)||p; const [px,py]=toS(p[0],p[1]), on=!(TK&&TK.free)&&si===s&&(i===b.s&&tr>=1||i===a.s&&tr<1);
         hlDot(x,px,py,r,i||M3.rec?inks[si]:gks[si],"rgba(0,0,0,.6)","",Object.assign(i?{}:{gk:1},ex?{num:ex.an[0],sub:ex.an[1]}:S&&S.an&&S.an[i]?{num:S.an[i][0],sub:S.an[i][1]}:{},on?{hot:true}:{},HP34()?{stick:[qx,qy],hand:(i%2?-0.45:0.45)}:{}));
         if(OFN&&M3.rec&&OFN.si===si&&OFN.i===i&&OFN.t>0.5)m3Ev("fall","nof|"+Math.round(P.moves.indexOf(mv))+"|"+d.seg);
         { const z9=SCR&&M3.rec&&SCR.k[si+"|"+i]; if(z9&&z9[1]&&SCR.t>0.9&&M3.men.length){ m3Pose("shv",z9[0]); M3.men[M3.men.length-1].mob=1 } }
@@ -792,7 +795,7 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
   const beats=(L,d,q)=>hpPlan(L,d).moves.map((m,i)=>({a:m.f0*60*hkSpan(d),b:m.f1*60*hkSpan(d),w:m.end==="clip"&&Math.abs(m.f1-q.f1)<0.012?9:i===0&&d.seg===0||i===0&&d.lm?5:Math.max.apply(null,m.T.map(t=>t.a))+(/^(corner|blk|wide|pen|card|off|foul)$/.test(m.end)?0.25:0)+((strHash("beat|"+d.seg+"|"+i)>>>0)%100)/250}));
   /* when: hockey's minutes count from 0 and its events carry their second, so a chance is played at the time the scoring list gives it (round
      173: every one was played 45 seconds early, and the board ran on to it and back) */
-  const evPB={beats, when:c=>hkShownAt(c), mode:"pb", rt:true, t0:d=>hkT0(d), span:d=>hkSpan(d), ms:d=>28000*hkSpan(d)/5, clock:(d,f)=>{   /* round 104: twenty-eight seconds of play between the shots a stretch at Normal (was twelve): room for the touches */ return hkClk(Math.min(60,hkT0(d)+f*hkSpan(d))) }, skip:d=>d.seg>=SEGS};
+  const evPB={beats, when:c=>hkShownAt(c), mode:"pb", rt:true, t0:d=>hkT0(d), span:d=>hkSpan(d), ms:d=>28000*hkSpan(d)/5, clock:(d,f)=>{   /* round 104: twenty-eight seconds of play between the shots a stretch at Normal (was twelve): room for the touches */ return hkClk(Math.min(60,hkT0(d)+f*hkSpan(d)),d.seg<SEGS) }, skip:d=>d.seg>=SEGS};
   const HK_CEL_BASE=4400;   /* round 114: a goal's clip, 3.2 s of play and 1.2 s of the celebration */
   /* the puck before a shot, at a pass's pace, in the 3D view (as soccer's spPass3): on the stick of the man who has it while he skates, then across to the next as he
      gets there; a shot from the point that is tipped goes at a shot's */
@@ -826,7 +829,7 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
     if(x&&M3.rec&&c.sk==="back"&&t>rb-0.03&&t<rb+0.06)m3Hint({bh:1});
     if(x&&M3.rec&&c.look==="two"&&/saucer/.test(c.text||"")&&t>tb*0.45&&t<tb*0.98)m3Hint({sau:1});
     const prog=Math.min(1,t/tb);
-    const att=ATT.map((p,i)=>{ if(i===0)return c.en?[0.5,0.5]:[0.08,0.5]; let a=hlLerp(p[0]-0.25,p[0],prog), y=p[1]+(by-0.5)*0.15;
+    const att=ATT.map((p,i)=>{ if(i===0)return [0.08,0.5]; let a=hlLerp(p[0]-0.25,p[0],prog), y=p[1]+(by-0.5)*0.15;
       /* round 79: a man who takes the puck twice goes to each spot in turn (it found his first only, and the pass went to
          empty ice: Ian, "invisible passers") */ let j=-1, near=0; c.rec.forEach((ri,q)=>{ if(ri!==i)return; const v=t<tb?Math.max(0,1-Math.abs(t/tb*(n-1)-q)):q===n-1?1:0; if(j<0||v>near){ j=q; near=v } }); if(j>=0){ const w=c.W[j]; a=hlLerp(a,w[0],hlEase(Math.min(1,near*1.4))); y=hlLerp(y,w[1],hlEase(Math.min(1,near*1.4))) }
       if(i===c.rec[n-1]&&t>=tb){ a=c.W[n-1][0]; y=c.W[n-1][1] }
@@ -865,7 +868,7 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
         .forEach(([d,i],q)=>{ const ang=q*2.1+0.4, tg=[sp[0]+Math.cos(ang)*0.035,sp[1]+Math.sin(ang)*0.05]; att[i]=[hlLerp(att[i][0],tg[0],e*0.9),hlLerp(att[i][1],tg[1],e*0.9)] }) }
     const r=Math.max(5,W/80), ink=c.inks[c.home?0:1], dink=c.inks[c.home?1:0];
     def.forEach((p,i)=>{ if(!p||(c.so||c.ps)&&i)return; const [px,py]=P(W,H,c,p[0],p[1]); hlDot(x,px,py,r,i||M3.rec?dink:c.gk[1],"rgba(0,0,0,.6)","",Object.assign(i?{}:{gk:1},c.dn&&c.dn[i]?{num:c.dn[i][0],sub:c.dn[i][1]}:{},HP34()?{stick:P(W,H,c,bx,by),hand:(i%2?-0.45:0.45)}:{})) });
-    att.forEach((p,i)=>{ if(i===0&&c.en||(c.so||c.ps)&&i!==c.rec[n-1]||(c.nA!=null?hpOut(c.nA).has(i):c.shortA&&i===5))return; const [px,py]=P(W,H,c,p[0],p[1]); hlDot(x,px,py,r,i||M3.rec?ink:c.gk[0],"rgba(0,0,0,.6)",i===c.rec[n-1]&&t>=ts?c.nm:"",Object.assign(i?{}:{gk:1},c.an&&c.an[i]?{num:c.an[i][0],sub:c.an[i][1]}:{},HP34()?{stick:P(W,H,c,bx,by),hand:(i%2?0.45:-0.45)}:{}));
+    att.forEach((p,i)=>{ if(i===0&&c.outA||(c.so||c.ps)&&i!==c.rec[n-1]||(c.nA!=null?hpOut(c.nA).has(i):c.shortA&&i===5))return; const [px,py]=P(W,H,c,p[0],p[1]); hlDot(x,px,py,r,i||M3.rec?ink:c.gk[0],"rgba(0,0,0,.6)",i===c.rec[n-1]&&t>=ts?c.nm:"",Object.assign(i?{}:{gk:1},c.an&&c.an[i]?{num:c.an[i][0],sub:c.an[i][1]}:{},HP34()?{stick:P(W,H,c,bx,by),hand:(i%2?0.45:-0.45)}:{}));
       if(M3.rec&&c.sk&&i===c.rec[n-1]&&!c.rec.slice(0,-1).every(z=>z!==i)&&(c.sk==="deke"||c.sk==="spin"||c.look==="walk"||c.ps||/lacrosse/.test(c.text||""))){ const ms=hlClipMs(c,t*CF,rb*CF); if(ms>0&&ms<1050)m3Ev("hdk","dkc|"+(c.m||0)+"|"+c.nm+"|"+(c.f||0)+"|"+(/lacrosse/.test(c.text||"")?"lax":/his own legs/.test(c.text||"")?"legs":c.sk==="spin"?"spin":hkOf(c.sk==="deke"||c.ps?["fb","fb","legs","toe"]:["toe","fb","toe"],HKU("dk",c.m,c.nm)))) } });
     const [qx,qy]=P(W,H,c,bx,by);
     const pos=tt=>{ tt=Math.max(0,tt); if(tt<tb){ const f=tt/tb*(n-1), k=Math.min(n-2,Math.floor(f)), s=hlEase(f-k), a=c.W[k], b=c.W[k+1]; return P(W,H,c,hlLerp(a[0],b[0],s),hlLerp(a[1],b[1],s)) }
@@ -885,7 +888,7 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
     if(t>=ts&&c.said)sayAs(c.text,c.said); hlCaption(x,W,H,t>=ts&&c.text?`${hkCap(c)} ${c.text}`:top,end,c.kind==="goal"?ink:null);
   }
   // round 72: the header's clock while a clip plays, in its words: the period and the game minute
-  const hkShownAt=c=>{ const t=c.m+((c.e&&c.e.u!=null?c.e.u:50)%60)/60;
+  const hkShownAt=c=>{ const t=c.e&&c.e.k==="goal"&&!c.so&&HL_CUR_L&&HL_CUR_L.drives?hkEvT(c.e,HL_CUR_L.drives):c.m+((c.e&&c.e.u!=null?c.e.u:50)%60)/60;
     return (c.ppAt!=null&&t<c.ppAt+1/60)?c.ppAt+1/60:t };   /* round 163: never drawn ahead of the penalty that made the
        power play. It sits at this scope, beside headClock, because the feed below uses it from INSIDE a function body,
        which runs long after this line, so the order on the page is not the order of execution: moving it up to satisfy
@@ -908,10 +911,10 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
              well as ideally minutes played"). The clip already carried the assist (an) and its event carries the second
              (e.an2); the panel simply threw them away. Each assister gets his own row, which is also how he appears at
              all when he has not had a shot. Unnamed men ("a forward") are skipped. */
-          if(c.kind==="goal"){ const AS=[c.e&&c.e.an,c.e&&c.e.an2].filter(x=>typeof x==="string"&&x&&x!=="a forward"&&x!==c.who);   /* measured: the clip's own `an` is the array of skaters on the ice, not the assist; the assist is on the event (e.an, e.an2) */
+          if(c.kind==="goal"){ const N0=c.e?hkGoalNames(c.tm,c.e):{}, AS=[N0.a,N0.a2].filter(x=>typeof x==="string"&&x&&x!=="a forward"&&x!==c.who);   /* measured: the clip's own `an` is the array of skaters on the ice, not the assist; the assist is on the event (e.an, e.an2) */
             AS.forEach(an=>{ const ak=c.tm+"|"+an, q=rows[ak]=rows[ak]||{tm:c.tm,nm:surnameIn(an,g),full:an,g:0,s:0,a:0}; q.a=(q.a||0)+1; asT[at]++ }) }
         if(c.kind==="goal"&&c.en){ en[at]++; return } const k=keeper(df); if(!k)return; const q=G[df][k.n]=G[df][k.n]||{tm:tmOf(df),nm:surnameIn(k.n,g),full:k.n,g:0,s:0,gk:1,sv:0,ga:0}; if(c.kind==="goal")q.ga++; else q.sv++ }) };
-    (typeof liveShown==="function"?liveShown():L.drives).forEach(d=>one(d,9));
+    (typeof liveShownNow==="function"?liveShownNow():L.drives).forEach(d=>one(d.part||d,d.part?(L.pb&&L.pb.d===d.part?0:hlPartF(L,d)):9));
     const P=L.pb; if(P&&P.d&&!L.done)one(P.d,hlEvCurF(P.d));
     const TT={}, EN=en.home||en.away; sides.forEach(sd=>{ const o=sd==="home"?"away":"home"; TT[tmOf(sd)]=[["Goals",gl[sd]],["Assists",asT[sd]],["Shots on goal",sh[sd]],["Saves",svN[sd]]].concat(EN?[["Empty-net goals",en[sd]]]:[]);
       const ks=Object.values(G[sd]); if(!ks.length){ const k=keeper(sd); if(k)ks.push({tm:tmOf(sd),nm:surnameIn(k.n,g),full:k.n,g:0,s:0,gk:1,sv:0,ga:0}) } ks.forEach((q,i)=>rows[tmOf(sd)+"|GK|"+q.full]=q) });

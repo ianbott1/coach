@@ -119,6 +119,11 @@ const ANSWERS={
    flip", Muse). The plate appearance itself is unchanged; these are what your hitting coach counts. */
 const BS_TELL={pull:[0.66,3.7,1.0],patient:[0.44,4.5,0.85],contact:[0.42,3.6,0.45]}, BS_TELL_SD={pit:1.1,wh:0.9};
 const BS_TELL_AVG=[0,1,2].map(i=>APPROACH_KEYS.reduce((s,k)=>s+BS_TELL[k][i],0)/3);
+/* what the call's screen marks as well off the league average: balls pulled, pitches an at-bat, swings and misses (1 above, -1 below). The screen's arrows and the card after the game read the same marks (Instinct, 30 December 2026: 50% pulled
+   against a 51% average, and the card said the numbers had pointed to pull hitters) */
+const BS_TELL_BAND=[0.08,0.25,0.15];
+function bsMarks(T){ return [T.bip?T.pull/T.bip:null,T.pa?T.pit/T.pa:null,T.pa?(T.wh||0)/T.pa:null].map((v,i)=>v===null?0:v>BS_TELL_AVG[i]+BS_TELL_BAND[i]?1:v<BS_TELL_AVG[i]-BS_TELL_BAND[i]?-1:0) }
+function bsSaid(T,k){ if(!T||!k)return ""; const m=bsMarks(T); return (k==="pull"?m[0]>0:k==="patient"?m[1]>0:m[2]<0)?"own":m.some(x=>x)?"mixed":"flat" }
 /* the likeliest approach given the evidence (each approach's chance of producing exactly this) */
 function bsRead(T){ if(!T||!T.n||!T.pa)return null; const L={};
   APPROACH_KEYS.forEach(k=>{ const t=BS_TELL[k], q=t[0];
@@ -678,7 +683,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
       else if(v!==undefined&&dp.report){ const t=st.S[other(side)].app, ks=Object.keys(dp.report).sort((a,b)=>dp.report[b]-dp.report[a]);
         st.log.push({side:side,h:dp.h,k:"prep",pick:"wait",waited:true,fav:ks[0],truth:t,right:ks[0]!==t,unclear:dp.report[ks[0]]===dp.report[ks[1]]}) } return }
     if(dp.k==="read"){ const t=st.S[other(side)].app, pick=v==="keep"?X.ans:ANSWERS[v]?v:null;
-      if(pick){ st.log.push({side:side,h:dp.h,k:"read",pick:pick,truth:t,right:ANSWERS[pick].beats===t,evid:dp.best,fe:ANSWERS[pick].beats===dp.best}); if(pick!==X.ans)X.prepd=false; X.ans=pick }
+      if(pick){ st.log.push({side:side,h:dp.h,k:"read",pick:pick,truth:t,right:ANSWERS[pick].beats===t,evid:dp.best,sig:bsSaid(dp.tell,dp.best),fe:ANSWERS[pick].beats===dp.best}); if(pick!==X.ans)X.prepd=false; X.ans=pick }
       else { const was=X.ans; readIt(side,0.45); st.autoDid=X.ans!==was&&ANSWERS[X.ans]?"read them himself and switched to "+ANSWERS[X.ans].l.split(":")[0].toLowerCase():"read them himself and kept the plan as it was" }
       return }
     if(X.v26&&(dp.k==="pull"||dp.k==="pen"||dp.k==="penu")){ const c=typeof v==="string"&&v.indexOf("pen:")===0?findPen(side,v.slice(4)):v==="pen"?penRank(side)[0]:null;

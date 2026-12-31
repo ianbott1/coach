@@ -70,8 +70,7 @@ function seriesBox(x){
   if(!x)return `<div class="bgame">${bslot(null)}${bslot(null)}</div>`;
   const row=t=>bslot(t,SEA.seeds[t],x.w[t],x.winner===t);
   // the games, each by its winner and score (round 58: "no game scores, no dates": Muse)
-  const G=(x.games||[]).filter(g=>g.winner).map((g,i)=>`<span>G${i+1} ${esc(shortT(g.winner))} ${Math.max(g.hp,g.ap)}-${Math.min(g.hp,g.ap)}</span>`).join("");
-  return `<div class="bgame">${row(x.hi)}${row(x.lo)}${G?`<div class="bscores">${G}</div>`:""}</div>`;
+  return `<div class="bgame">${row(x.hi)}${row(x.lo)}${seriesGamesHTML(x)}</div>`;
 }
 function shortT(t){ return String(t) }
 function bslot(t,seed,wins,win){

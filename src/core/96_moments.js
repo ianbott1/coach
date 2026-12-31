@@ -58,7 +58,7 @@ function liveStatsHTML(){
      put a goal in the box before the board showed it: measured, 753 frames in hockey and 1338 in baseball where
      the box led the scoreboard, in a mode where the published build drew no box at all. That was mine, from
      opening this panel in every mode. */
-  const DR=(typeof liveShown==="function")?liveShown():live.drives.slice();
+  const DR=(typeof liveShownNow==="function")?liveShownNow():live.drives.slice();
   let b=""; try{ b=sportBox(Object.assign({},live.g,{drives:DR,h:H,a:A,hp:H,ap:A,live:true}))||"" }catch(e){ b="" }
   /* round 152 (Ian, Tier 1 item 3): "At breaks in the game (like end of quarter, half time) you should always be
      able to see not only team stats but also player stats." The men's lines existed and were drawn only inside
@@ -94,7 +94,7 @@ function liveBoxPatch(){ try{ /* round 152: in Full match the live screen patche
     const A=document.getElementById("app"), h=liveStatsHTML(); if(A&&h)A.insertAdjacentHTML("beforeend",h) }
   if(typeof document==="undefined"||typeof HL_SPORT==="undefined"||typeof HL_SPORT.liveLines!=="function"||typeof live==="undefined"||!live||live.done||typeof sportBox!=="function")return;
   const d=document.querySelector("details.livestats"); if(!d||!d.querySelector)return; const Hd=live.hold&&!live.ask?live.hold:null, H=Hd?Hd.h:liveH(), A=Hd?Hd.a:liveA();
-  const b=sportBox(Object.assign({},live.g,{drives:typeof liveShown==="function"?liveShown():live.drives.slice(),h:H,a:A,hp:H,ap:A,live:true}))||""; if(!b||(b===liveBoxK&&d.querySelector("table")))return; liveBoxK=b;
+  const b=sportBox(Object.assign({},live.g,{drives:typeof liveShownNow==="function"?liveShownNow():live.drives.slice(),h:H,a:A,hp:H,ap:A,live:true}))||""; if(!b||(b===liveBoxK&&d.querySelector("table")))return; liveBoxK=b;
   /* round 152: write ONLY the team table's own container. This used to set the whole panel's innerHTML to the
      summary plus the table, which wiped the men's lines beside it: measured in basketball's Full match, the one
      game whose court patches a box as it plays. */

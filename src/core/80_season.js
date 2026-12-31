@@ -369,7 +369,10 @@ class Season{
      It is isolated for the same fairness reason as the injuries: only the USER's ties are played, so morale
      from Europe would reach the user's squad and none of their AI rivals'. Europe moving morale is a real
      feature and it belongs to every club at once, which is Ian's call, not a side effect of this one. */
-  _noted(r){ if(r&&(r.euro!==undefined||r.lcup!==undefined))return r;
+  _noted(r){ if(r&&this.phase!=="week")try{ Object.defineProperty(r,"_st",{value:this.step,enumerable:false,configurable:true});
+      /* and your own simmed game keeps its plays, as it does in the season (_week): your playoff series had no box score, alone in the bracket (Muse, 30 December 2026) */
+      if((this.userTeam===r.home||this.userTeam===r.away)&&!r.drives&&this._userDrives){ r.drives=this._userDrives; this._ledger(r) } }catch(e){}   /* the day it was played, for its page: the postseason is on no week list */
+    if(r&&(r.euro!==undefined||r.lcup!==undefined))return r;
     if(this.ppl&&typeof pplNote==="function")pplNote(this,r); return r }
   /* round 111: a step closes with the people's reckoning: morale, the fans, the room, and perhaps the next question
      (core 93_morale). An open question is settled as your club's next game starts (_resolve) */
@@ -495,7 +498,8 @@ class Season{
     if(dom.length||part!=="cup")this.talent.advance(w+1);
     out.sort((a,b)=>Math.min(a.hrank,a.arank)-Math.min(b.hrank,b.arank));
     this.weeks.push({label:LEAGUE.stepLabel?LEAGUE.stepLabel(w):`Week ${w+1}`,date:LEAGUE.dates[w],games:out,
-      poll:this.top25(prev),standings:this.standings(prev)});
+      poll:this.top25(prev),standings:null});
+    this.weeks[this.weeks.length-1].standings=this.standings(prev);   /* once the week is in: soccer counts goal difference off the weeks, so the table was a round behind (Instinct, 30 December 2026: +1 above +5) */
     if(part!=="league"&&LEAGUE.afterWeek)LEAGUE.afterWeek(this,w);   // a league's own between-weeks business (soccer: the next cup draw)
   }
   /* every game a team has in a step (a cup week can bring two). On the

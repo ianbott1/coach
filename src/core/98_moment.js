@@ -85,16 +85,19 @@ function momMarks(P){ const near=(L,h)=>L.find(x=>x&&x.h===h&&!x._m&&(x._m=1)), 
     const i=near(I,c.h); if(i){ const k=callClarity(i); return k>3?1:k<-3?-1:0 }
     if(r&&r.rk&&r.pick!=null){ const v=Object.values(r.rk), me=r.rk[r.pk!==undefined?r.pk:r.pick]; if(me!=null){ const mx=Math.max(...v); return mx-Math.min(...v)<=3?0:mx-me<=3?1:mx-me>7?-1:0 } }
     return 0 }) }
+/* how far past the end it went, in the sport's own words, from what was played: football's overtime was on no record the card read, so 39-41 looked like a wrong score (Instinct, 30 December 2026) */
+function momOver(D){ const L=(D||[]).filter(Boolean), last=L[L.length-1]||{}, n=LEAGUE.id==="mlb"?0:LEAGUE.id==="epl"?+L.some(d=>d.ot):LEAGUE.id==="cfb"?Math.ceil(L.filter(d=>d.ot).length/2):LEAGUE.id==="nfl"?+L.some(d=>d.ot):typeof SEGS!=="undefined"?L.filter(d=>d.seg>=SEGS&&!d.so).length:0;
+  if(LEAGUE.id==="mlb")return last.seg>=SEGS?`${last.seg+1} innings`:""; return !n?"":LEAGUE.id==="epl"?"extra time":n>1&&LEAGUE.id!=="nhl"?`${n<10?["","","two","three","four","five","six","seven","eight","nine"][n]:n} overtimes`:"overtime" }
 function momEnd(P){ const m=MOM.m, k=momKey(m.id), v=momRead(), won=P.mine>P.theirs||(P.mine===P.theirs&&P.pens==="mine");
   const marks=momMarks(P); if(!v.won[k]&&!MOM.tried)v.tries[k]=(v.tries[k]||0)+1; const tries=v.won[k]?v.won[k][0]:v.tries[k], first=won&&!v.won[k];
   if(first){ v.won[k]=[tries,P.mine,P.theirs,marks]; delete v.tries[k] } momWrite(v);
-  MOM.res={won:won,mine:P.mine,theirs:P.theirs,ot:P.ot,so:P.so||(P.pens?1:0),pens:P.pens,marks:marks,tries:tries,first:first,streak:momStreak(v)}; MOM.scr="result"; live=null; liveAway=false; render(); try{ window.scrollTo(0,0) }catch(e){} }
+  MOM.res={won:won,mine:P.mine,theirs:P.theirs,ot:P.ot,over:momOver(P.drives),so:P.so||(P.pens?1:0),pens:P.pens,marks:marks,tries:tries,first:first,streak:momStreak(v)}; MOM.scr="result"; live=null; liveAway=false; render(); try{ window.scrollTo(0,0) }catch(e){} }
 const MOM_SQ={"1":"\u{1F7E9}","0":"\u2B1C","-1":"\u{1F7E5}"};
 function momNth(n){ return n===1?"first try":n===2?"second try":n===3?"third try":"try "+n }
 function momLink(id){ let b="https://ianbott1.github.io/coach/"+momPage(); try{ if(/^https?:/.test(location.protocol))b=location.origin+location.pathname }catch(e){} return b+"?from=friend#moment-"+(id.k==="s"?"s"+(id.n+1):id.n) }
 function momPage(){ return {cfb:"football-coach.html",nfl:"football-coach-pro.html",ncaab:"basketball-coach.html",nba:"basketball-coach-pro.html",nhl:"hockey-coach-pro.html",epl:"soccer-coach.html",mlb:"baseball-coach-pro.html"}[LEAGUE.id]||"" }
 function momShareText(){ const m=MOM.m, r=MOM.res; return [`The Moment: ${LEAGUE.text.gameName||LEAGUE.text.eyebrow||SPORT.word}, ${m.id.k==="d"?momDate(m.id.n):"No. "+(m.id.n+1)}`,
-  `${m.me}. ${momSit(m)}.`, `${r.won?"Won":"Lost"} ${r.mine}-${r.theirs}${r.won?", "+momNth(r.tries):""} ${r.marks.map(x=>MOM_SQ[x]).join("")}`.trim(), ...(r.won&&MOM.cmp&&MOM.cmp.k===momKey(m.id)&&MOM.cmp.pct?[MOM.cmp.pct===100?"Better than every other coach so far":`Better than ${MOM.cmp.pct}% of coaches so far`]:[]), momLink(m.id)].join("\n") }
+  `${m.me}. ${momSit(m)}.`, `${r.won?"Won":"Lost"} ${r.mine}-${r.theirs}${r.over&&!r.pens&&!r.so?(/innings/.test(r.over)?" in ":" after ")+r.over:""}${r.won?", "+momNth(r.tries):""} ${r.marks.map(x=>MOM_SQ[x]).join("")}`.trim(), ...(r.won&&MOM.cmp&&MOM.cmp.k===momKey(m.id)&&MOM.cmp.pct?[MOM.cmp.pct===100?"Better than every other coach so far":`Better than ${MOM.cmp.pct}% of coaches so far`]:[]), momLink(m.id)].join("\n") }
 async function momShare(){ const t=momShareText(); try{ if(navigator.share&&(navigator.maxTouchPoints||0)>0){ await navigator.share({text:t}); return "Shared" } }catch(e){ if(e&&e.name==="AbortError")return "Not shared" }
   try{ await navigator.clipboard.writeText(t); return "Copied: paste it anywhere" }catch(e){ return "The clipboard is blocked here" } }
 
@@ -116,7 +119,7 @@ function momView(){
   if(MOM.scr==="load"){ shell("The Moment",`${momBoard(m,m.mine,m.theirs)}<div class="msit">${esc(momSit(m))}</div><p class="mwait" role="status">Getting to the ground&hellip;</p>`); return true }
   if(MOM.scr==="result"){ const r=MOM.res, next=m.id.k==="s"&&m.id.n+1<MOMENTS.set.length?m.id.n+1:null, cmp=r.first||!r.won&&!momRead().won[momKey(m.id)], W={"1":["Good call","g"],"0":["Level",""],"-1":["Costly","b"]};
     shell(m.id.k==="d"?"The Moment &middot; "+momDate(m.id.n):"The Moment &middot; No. "+(m.id.n+1),`<h2 class="mres ${r.won?"w":"l"}">${r.won?"You won it.":r.mine===r.theirs&&!r.pens?"It finished level.":"It got away."}</h2>${momBoard(m,r.mine,r.theirs)}
-      <div class="msit">${esc(momSit(m))}, when you took over${r.pens?`. ${r.pens==="mine"?"Won":"Lost"} on penalties`:r.so?". It went to a shootout":r.ot?". It went to overtime":""}</div>
+      <div class="msit">${esc(momSit(m))}, when you took over${r.pens?`. ${r.pens==="mine"?"Won":"Lost"} on penalties`:r.so?". It went to a shootout":r.over?`. It went to ${r.over}`:r.ot?". It went to overtime":""}</div>
       ${r.won?`<p>${r.first?`Won on the ${momNth(r.tries).replace(/^try (\d+)$/,"$1th try")}. `:""}Left alone, your assistant loses it ${m.alone[0]}-${m.alone[1]}.${r.first&&r.streak>1?` That is ${r.streak} days running.`:""}</p>`:`<p>The bounces are the same every time, for everybody. The calls are yours: other calls, another ending. There is a way to win it.</p>`}${cmp?momCmpHTML(m.id):""}
       ${MOM.calls.length?`<div class="mcalls">${MOM.calls.map((c,i)=>`<div><span class="mcm ${W[r.marks[i]][1]}">${W[r.marks[i]][0]}</span><span>${esc(c.h)}<small>${esc(c.l)}</small></span></div>`).join("")}</div>`:""}
       ${(A=>r.won?A[1]+A[0]:A[0]+A[1])([`<button class="${r.won?"introskip wide":"advance"}" data-momgo="${momKey(m.id)}">${r.won?"Play it again":"Try again"}</button>`,`<button class="${r.won?"advance":"introskip wide"}" id="mshare">Share it</button>`])}

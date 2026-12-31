@@ -316,7 +316,7 @@ function liveView(){
     ${typeof hlBox==="function"?hlBox():""}
     ${statStrip(g,last)}
     <div class="grouphead">Run of play</div>
-    <div class="plays">${playsHTML(liveShown(),my,g)||`<div class="empty">${owlMark(40)}<span>Kick-off at ${esc(venue)}&hellip;</span></div>`}</div>
+    <div class="plays">${playsHTML(liveShownNow(),my,g)||`<div class="empty">${owlMark(40)}<span>Kick-off at ${esc(venue)}&hellip;</span></div>`}</div>
     ${typeof hlFeedHTML==="function"?hlFeedHTML():""}<div class="actionbar">
       <div class="wspeed">${SPEEDS.map(s=>`<button class="spbtn" data-speed="${s[0]}"
         aria-pressed="${(S.watchSpeed||"normal")===s[0]}">${s[2]}</button>`).join("")}</div>
@@ -403,6 +403,7 @@ function watchView(){
    got wrong is a noisy sample, not a coin flip, and the verdict says so */
 function readNote(e){
   if(e.k==="flank"&&e.unclear)return " The count was nearly level, a coin flip, so it isn't graded either way.";
+  if(sigOff(e))return sigNote(e);
   if(e.k==="read"&&e.evid&&e.evid!==e.truth&&APPROACH[e.evid])
     return e.right?` The numbers pointed to ${APPROACH[e.evid].l}; your read was better than they were.`
       :` The numbers at the time pointed to ${APPROACH[e.evid].l}: a short stretch can mislead.`;

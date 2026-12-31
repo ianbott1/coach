@@ -260,8 +260,9 @@ function liveGapFor(L,mult){
 
 /* round 113 (Ian: "hockey is showing the game clock as 36', shouldn't it be three 20-minute periods that count down?"):
    the clock as a rink shows it, the period and the time left in it, from the minutes played (a fraction is seconds) */
-function hkClk(m){ m=Math.max(0,+m||0); const mmss=x=>{ const sc=Math.max(0,Math.floor(x*60+1e-6)); return Math.floor(sc/60)+":"+String(sc%60).padStart(2,"0") };
-  if(m>=60)return "OT "+mmss(Math.max(0,5-(m-60)));
+/* reg: still in regulation, so the end of the third is 0:00 and not the start of an overtime nobody has got to (Muse, 30 December 2026: "OT 5:00" at the end of a 5-1) */
+function hkClk(m,reg){ m=Math.max(0,+m||0); const mmss=x=>{ const sc=Math.max(0,Math.floor(x*60+1e-6)); return Math.floor(sc/60)+":"+String(sc%60).padStart(2,"0") };
+  if(m>=60&&!reg)return "OT "+mmss(Math.max(0,5-(m-60)));
   const p=Math.min(2,Math.floor(m/20)); return ["1st","2nd","3rd"][p]+" "+mmss(20*(p+1)-m) }
 /* an event's minute as the clock read it: its minute and a second drawn from its own number (the same every time) */
 /* round 137: the minute the clock is drawn from, seconds and all. A list of events has to be ordered by this and
@@ -273,13 +274,17 @@ function hkClk(m){ m=Math.max(0,+m||0); const mmss=x=>{ const sc=Math.max(0,Math
    seed, so a goal and the penalty that made it can share a minute and be LISTED out of order. Measured on the run of
    play, which is the list the player reads: 6 of 38 and 7 of 47 power-play goals sat above their own penalty. Given
    the drives, a power-play goal is held one second behind the penalty that justifies it. Display only. */
-const hkEvT=(e,drives)=>{ if(!e||e.m==null)return 0;
-  const t=e.m+((e.u!=null?e.u:50)%60)/60;
-  if(!(e.k==="goal"&&e.pp)||!Array.isArray(drives))return t;
+/* 31 December 2026: goals in one minute keep the order they were scored in everywhere (the box score did already): their seconds, put in order. The clips and the run of play showed 1-1, then 0-1, then 1-1 */
+const hkEvT=(e,drives)=>{ if(!e||e.m==null)return 0; const own=x=>x.m+((x.u!=null?x.u:50)%60)/60;
+  if(e.k==="goal"&&Array.isArray(drives)){ const R=[]; drives.forEach(d=>(d&&!d.so&&(d.part||d).ev||[]).forEach(q=>{ if(q.k==="goal"&&q.m===e.m)R.push(q) })); const ix=R.indexOf(e);
+    if(R.length>1&&ix>=0){ const ss=R.map(own).sort((a,b)=>a-b); let t=0; for(let i=0;i<=ix;i++)t=Math.max(ss[i],hkPpT(R[i],drives),i?t+1/60:0); return t } }
+  return Math.max(own(e),hkPpT(e,drives)) };
+function hkPpT(e,drives){
+  if(!(e.k==="goal"&&e.pp)||!Array.isArray(drives))return 0;
   const F=Math.floor, opp=e.side==="home"?"away":"home"; let at=null;
-  drives.forEach(d=>(d&&d.ev||[]).forEach(q=>{ if(q.k!=="pen"||q.co||q.side!==opp)return;
+  drives.forEach(d=>(d&&(d.part||d).ev||[]).forEach(q=>{ if(q.k!=="pen"||q.co||q.side!==opp)return;
     if(F(e.m)<F(q.m)||F(e.m)>F(q.m)+2)return; const qt=q.m+((q.u!=null?q.u:50)%60)/60; if(at==null||qt<at)at=qt }));
-  return (at!=null&&t<at+1/60)?at+1/60:t };
+  return at!=null?at+1/60:0 }
 const hkEvClk=(e,drives)=>e&&e.m!=null?hkClk(hkEvT(e,drives)):"";
 /* ---- the scoreboard: visitors first ---- */
 function scoreTop(g,H,A,label,cls,extra){
@@ -311,7 +316,7 @@ function liveScoreboard(){
   const lab=`<span class="live"></span><span class="wclk">${live.hold&&!live.ask&&live.hold.clock?esc(live.hold.clock):!last?"PUCK DROP":esc(segLabel(last))}</span>
       ${g.label?" &middot; "+esc(liveLabel(g)):(g.neutral?"":(g.home===my?" &middot; at home":" &middot; on the road"))}`;
   // round 104: the game's numbers so far (the full match brings them up to its clock as it plays)
-  let st=""; try{ if(HL_SPORT.hpTally){ const pb=live.pb&&live.pb.d&&!live.done, upto=pb?pbUpto():held?live.hold.n:live.drives.length; st=`<div class="scstats">${HL_SPORT.hpTallyHTML(HL_SPORT.hpTally(live,upto,null,null))}</div>` } }catch(e){}
+  let st=""; try{ if(HL_SPORT.hpTally){ const pb=live.pb&&live.pb.d&&!live.done, upto=pb?pbUpto():held?live.hold.n:live.drives.length, pt=!pb&&held&&typeof hlPartF==="function"?liveShownNow().find(d=>d.part):null; st=`<div class="scstats">${HL_SPORT.hpTallyHTML(HL_SPORT.hpTally(live,upto,pt?pt.part:null,pt?hlPartF(live,pt):null))}</div>` } }catch(e){}
   // round 107: the shot bars stop at the stretches shown, as the numbers do (Instinct: at 7' the bars read 4-5, the live
   // totals 2-4: the bars had the stretch's end)
   const pb2=live.pb&&live.pb.d&&!live.done, up2=pb2?pbUpto():held?live.hold.n:live.drives.length, shown=live.drives.slice(0,up2>=0?up2:live.drives.length);
@@ -388,7 +393,7 @@ function liveView(){
     ${liveScoreboard()}
     ${typeof hlBox==="function"?hlBox():""}
     <div class="grouphead">Run of play</div>
-    <div class="plays">${playsHTML(liveShown(),my,g)||`<div class="empty">${owlMark(40)}<span>Puck drop at ${esc(venue)}&hellip;</span></div>`}</div>
+    <div class="plays">${playsHTML(liveShownNow(),my,g)||`<div class="empty">${owlMark(40)}<span>Puck drop at ${esc(venue)}&hellip;</span></div>`}</div>
     ${typeof hlFeedHTML==="function"?hlFeedHTML():""}<div class="actionbar">
       <div class="wspeed">${SPEEDS.map(s=>`<button class="spbtn" data-speed="${s[0]}"
         aria-pressed="${(S.watchSpeed||"normal")===s[0]}">${s[2]}</button>`).join("")}</div>
@@ -472,6 +477,7 @@ function watchView(){
 /* what the evidence said, when it pointed the other way: a read the numbers
    got wrong is a noisy sample, not a coin flip, and the verdict says so */
 function readNote(e){
+  if(sigOff(e))return sigNote(e);
   if(e.k==="read"&&e.evid&&e.evid!==e.truth&&SYSTEM[e.evid])
     return e.right?` The numbers pointed to ${SYSTEM[e.evid].l}; your read was better than they were.`
       :` The numbers at the time pointed to ${SYSTEM[e.evid].l}: a short stretch can mislead.`;

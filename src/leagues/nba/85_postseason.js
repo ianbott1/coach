@@ -144,7 +144,7 @@ extendSeason({
     if(Object.values(this.playIn).some(P=>P.s&&P.s.indexOf(my)>=0&&!(P.g8&&P.g8.winner))&&!this.seeds[my])return "";
     if(Object.values(this.playIn).some(P=>P.s&&P.s.indexOf(my)>=0)&&!this.seeds[my])return "Lost in the play-in";
     if(this.seeds[my])return "Made the playoffs";
-    return this.rec[my][0]>this.rec[my][1]?"Missed the playoffs":"Losing season";
+    return this.rec[my][0]>=this.rec[my][1]?"Missed the playoffs":"Losing season";
   },
   postRecord(){
     const post={}, pnote={};

@@ -62,7 +62,7 @@ function nflStakes(x){
 function seriesBox(x){
   if(!x)return `<div class="bgame">${bslot(null)}${bslot(null)}</div>`;
   const row=t=>bslot(t,SEA.seeds[t],x.w[t],x.winner===t);
-  return `<div class="bgame">${row(x.hi)}${row(x.lo)}</div>`;
+  return `<div class="bgame">${row(x.hi)}${row(x.lo)}${seriesGamesHTML(x)}</div>`;
 }
 function bslot(t,seed,wins,win){
   const my=t&&t===S.myTeam;
@@ -96,7 +96,7 @@ function nflBracket(){
     <button class="subtab" data-simseries="1">Sim the series</button> <span class="fnote">It stops before a game that could end your season.</span></div>`;
   if(nbaPostTab==="Play-in"){
     const gs=SEA.rounds.pi;
-    h+=gs.length?gs.map(g=>`<div class="brow ${g.home===my||g.away===my?'mine':''}">${esc(g.title)}: <b>${esc(g.winner)}</b> ${Math.max(g.hp,g.ap)}-${Math.min(g.hp,g.ap)} ${esc(g.loser)}</div>`).join("")
+    h+=gs.length?gs.map(g=>`<div class="brow ${g.home===my||g.away===my?'mine':''}">${esc(g.title)}: <b>${esc(g.winner)}</b> ${Math.max(g.hp,g.ap)}-${Math.min(g.hp,g.ap)} ${esc(g.loser)} ${gpButton(g,g._st,"Box score")}</div>`).join("")
       :`<div class="note">Seventh and eighth play for the 7 seed; ninth and tenth for a chance at the 8.</div>`;
   } else if(nbaPostTab==="Finals"){
     const fin=(SEA.series.r4||[])[0]||(()=>{ const w=(SEA.series.r3||[]).map(x=>x.winner).filter(Boolean); return w.length?{hi:w[0],lo:w[1]||null,w:{}}:null })();

@@ -100,7 +100,7 @@ extendSeason({
     if(!this.field||!this.field.length)return "";
     if(this.seeds[my])return "Made the postseason";
     if(this.step<LEAGUE.weeks)return "";
-    return this.rec[my][0]>this.rec[my][1]?"Missed the postseason":"Losing season";
+    return this.rec[my][0]>=this.rec[my][1]?"Missed the postseason":"Losing season";
   },
   postRecord(){
     const post={}, pnote={};
