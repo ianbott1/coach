@@ -226,7 +226,7 @@ Engine still 60.96: nothing here changes a result. All seven games unless it say
 - **Shots made and attempted:** "2/7 FG, 1/3 3PT, 2/2 FT". Soccer has shots and shots on target.
 - **Plus/minus:** basketball, the score while he is on the floor (the box score's own figure); hockey, goals at even strength while he is on the ice; soccer, goals while he is on the pitch; baseball, the runs his plays were worth; football, the points his plays were worth, linemen included.
 - **Ratings that sit on 6.0:** they come from what he has done so far and move with it. Of the marks seen through a match 1 to 3 in 100 are exactly 6.0. Linemen get theirs from sacks allowed, key blocks and the yards run behind them. The box score keeps the mark you saw.
-- **Pro cornerbacks' tackles (about 115 a season, twice real):** not done. It takes backs rotating through a match, which changes results and needs a new engine number. Ian's call.
+- **Pro cornerbacks' tackles (about 115 a season, twice real):** not done. It takes backs rotating through a match, which changes results and needs a new engine number. Ian's call. **Done 31 December at 60.99 (72 a season for the busiest 32, real 74), not released: the end of ARCHITECTURE.md.**
 - **Upset watch:** one or two lines over the scores in the second half when a clearly worse team leads, and "Upset" when it wins. Counted at the three-quarter mark: hockey 8 of 61 games, college basketball 14 of 724, college football 14 of 222, soccer 2 of 405.
 - **Rankings for college teams:** the number stands before the name, top 25.
 - **"Table as it stands":** soccer only; "Standings right now" everywhere else.
