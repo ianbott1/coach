@@ -1,0 +1,422 @@
+{
+ "nfl-W": {
+  "a": {
+   "model": "voice made by VoxCPM2, lines by Qwen3-TTS-12Hz-1.7B-Base copying it",
+   "seed": {
+    "voice": 1,
+    "lines": [
+     1,
+     2,
+     2
+    ]
+   },
+   "ref": "nfl-W-v1",
+   "seconds": 8.0,
+   "heard": "Hello everyone and welcome to the pre-game show. You could not slide a sheet of paper between them. What a finish that was. I need to sit down."
+  },
+  "b": {
+   "model": "voice made by Qwen3-TTS-12Hz-1.7B-VoiceDesign, lines by Qwen3-TTS-12Hz-1.7B-Base copying it",
+   "seed": {
+    "voice": 3,
+    "lines": [
+     2,
+     1,
+     1
+    ]
+   },
+   "ref": "nfl-W-q3",
+   "seconds": 8.9,
+   "heard": "Hello everyone and welcome to the pre-game show. You could not slide a sheet of paper between them. What a finish that was. I need to sit down."
+  }
+ },
+ "cfb-W": {
+  "a": {
+   "model": "voice made by Qwen3-TTS-12Hz-1.7B-VoiceDesign, lines by Qwen3-TTS-12Hz-1.7B-Base copying it",
+   "seed": {
+    "voice": 2,
+    "lines": [
+     2,
+     1,
+     2
+    ]
+   },
+   "ref": "cfb-W-q2",
+   "seconds": 8.2,
+   "heard": "Hello everyone and welcome to the pre-game show. You could not slide a sheet of paper between them. What a finish that was. I need to sit down."
+  },
+  "b": {
+   "model": "voice made by VoxCPM2, lines by Qwen3-TTS-12Hz-1.7B-Base copying it",
+   "seed": {
+    "voice": 2,
+    "lines": [
+     1,
+     1,
+     1
+    ]
+   },
+   "ref": "cfb-W-v2",
+   "seconds": 8.1,
+   "heard": "Hello everyone and welcome to the pre-game show! You could not slide a sheet of paper between them. What a finish that was. I need to sit down."
+  }
+ },
+ "nba-W": {
+  "a": {
+   "model": "voice made by Qwen3-TTS-12Hz-1.7B-VoiceDesign, lines by Qwen3-TTS-12Hz-1.7B-Base copying it",
+   "seed": {
+    "voice": 1,
+    "lines": [
+     2,
+     1,
+     2
+    ]
+   },
+   "ref": "nba-W-q1",
+   "seconds": 8.4,
+   "heard": "Hello everyone and welcome to the pre-game show! You could not slide a sheet of paper between them. What a finish that was. I need to sit down."
+  },
+  "b": {
+   "model": "voice made by VoxCPM2, lines by Qwen3-TTS-12Hz-1.7B-Base copying it",
+   "seed": {
+    "voice": 1,
+    "lines": [
+     2,
+     2,
+     1
+    ]
+   },
+   "ref": "nba-W-v1",
+   "seconds": 8.7,
+   "heard": "Hello everyone and welcome to the pre-game show. You could not slide a sheet of paper between them. What a finish that was. I need to sit down."
+  }
+ },
+ "nba-A": {
+  "a": {
+   "model": "voice made by VoxCPM2, lines by Qwen3-TTS-12Hz-1.7B-Base copying it",
+   "seed": {
+    "voice": 2,
+    "lines": [
+     2,
+     1,
+     1
+    ]
+   },
+   "ref": "nba-A-v2",
+   "seconds": 7.3,
+   "heard": "Oh my goodness, he tried to tear it off. You have to go over that screen. You have to. That is a lot of nights and a lot of buckets."
+  },
+  "b": {
+   "model": "voice made by Qwen3-TTS-12Hz-1.7B-VoiceDesign, lines by Qwen3-TTS-12Hz-1.7B-Base copying it",
+   "seed": {
+    "voice": 1,
+    "lines": [
+     1,
+     1,
+     1
+    ]
+   },
+   "ref": "nba-A-q1",
+   "seconds": 8.0,
+   "heard": "Oh my goodness, he tried to tear it off! You have to go over that screen. You have to. That is a lot of nights and a lot of buckets."
+  }
+ },
+ "ncaab-W": {
+  "a": {
+   "model": "voice made by Qwen3-TTS-12Hz-1.7B-VoiceDesign, lines by Qwen3-TTS-12Hz-1.7B-Base copying it",
+   "seed": {
+    "voice": 2,
+    "lines": [
+     2,
+     1,
+     1
+    ]
+   },
+   "ref": "ncaab-W-q2",
+   "seconds": 8.8,
+   "heard": "Hello everyone and welcome to the pregame show. You could not slide a sheet of paper between them. What a finish that was. I need to sit down."
+  },
+  "b": {
+   "model": "voice made by VoxCPM2, lines by Qwen3-TTS-12Hz-1.7B-Base copying it",
+   "seed": {
+    "voice": 1,
+    "lines": [
+     1,
+     2,
+     2
+    ]
+   },
+   "ref": "ncaab-W-v1",
+   "seconds": 7.8,
+   "heard": "Hello everyone and welcome to the pre-game show. You could not slide a sheet of paper between them. What a finish that was. I need to sit down."
+  }
+ },
+ "ncaab-A": {
+  "a": {
+   "model": "voice made by VoxCPM2, lines by Qwen3-TTS-12Hz-1.7B-Base copying it",
+   "seed": {
+    "voice": 2,
+    "lines": [
+     1,
+     2,
+     2
+    ]
+   },
+   "ref": "ncaab-A-v2",
+   "seconds": 6.6,
+   "heard": "He read that like a book. These are free points, you have to take them. He has no idea how hard this is supposed to be."
+  },
+  "b": {
+   "model": "voice made by Qwen3-TTS-12Hz-1.7B-VoiceDesign, lines by Qwen3-TTS-12Hz-1.7B-Base copying it",
+   "seed": {
+    "voice": 2,
+    "lines": [
+     1,
+     1,
+     2
+    ]
+   },
+   "ref": "ncaab-A-q2",
+   "seconds": 7.4,
+   "heard": "He read that like a book! These are free points. You have to take them. He has no idea how hard this is supposed to be."
+  }
+ },
+ "nhl-W": {
+  "a": {
+   "model": "voice made by VoxCPM2, lines by Qwen3-TTS-12Hz-1.7B-Base copying it",
+   "seed": {
+    "voice": 1,
+    "lines": [
+     1,
+     1,
+     1
+    ]
+   },
+   "ref": "nhl-W-x1",
+   "seconds": 8.4,
+   "heard": "Hello everyone and welcome to the pre-game show. You could not slide a sheet of paper between them. What a finish that was. I need to sit down."
+  },
+  "b": {
+   "model": "voice made by VoxCPM2, lines by Qwen3-TTS-12Hz-1.7B-Base copying it",
+   "seed": {
+    "voice": 2,
+    "lines": [
+     1,
+     2,
+     1
+    ]
+   },
+   "ref": "nhl-W-x2",
+   "seconds": 8.4,
+   "heard": "Hello everyone and welcome to the pregame show. You could not slide a sheet of paper between them. What a finish that was. I need to sit down."
+  }
+ },
+ "nhl-A": {
+  "a": {
+   "model": "voice made by VoxCPM2, lines by Qwen3-TTS-12Hz-1.7B-Base copying it",
+   "seed": {
+    "voice": 2,
+    "lines": [
+     2,
+     2,
+     2
+    ]
+   },
+   "ref": "nhl-A-x2",
+   "seconds": 9.7,
+   "heard": "What a shot! He picked his spot and hit it. know where he is. Every shift. That hurts. That really hurts. And he will do it again."
+  },
+  "b": {
+   "model": "voice made by VoxCPM2, lines by Qwen3-TTS-12Hz-1.7B-Base copying it",
+   "seed": {
+    "voice": 2,
+    "lines": [
+     1,
+     1,
+     2
+    ]
+   },
+   "ref": "nhl-A-v2",
+   "seconds": 9.5,
+   "heard": "What a shot! He picked his spot and hit it. Know where he is. Every shift. That hurts. That really hurts. And he will do it again."
+  }
+ },
+ "epl-W": {
+  "a": {
+   "model": "voice made by VoxCPM2, lines by Qwen3-TTS-12Hz-1.7B-Base copying it",
+   "seed": {
+    "voice": 1,
+    "lines": [
+     2,
+     1,
+     1
+    ]
+   },
+   "ref": "epl-W-v1",
+   "seconds": 7.7,
+   "heard": "Hello everyone and welcome to the match. You could not slide a sheet of paper between them. What a finish that was. I need to sit down."
+  },
+  "b": {
+   "model": "voice made by VoxCPM2, lines by Qwen3-TTS-12Hz-1.7B-Base copying it",
+   "seed": {
+    "voice": 2,
+    "lines": [
+     1,
+     1,
+     1
+    ]
+   },
+   "ref": "epl-W-v2",
+   "seconds": 8.2,
+   "heard": "Hello everyone and welcome to the match. You could not slide a sheet of paper between them. What a finish that was. I need to sit down."
+  }
+ },
+ "epl-A": {
+  "a": {
+   "model": "voice made by VoxCPM2, lines by Qwen3-TTS-12Hz-1.7B-Base copying it",
+   "seed": {
+    "voice": 2,
+    "lines": [
+     2,
+     2,
+     2
+    ]
+   },
+   "ref": "epl-A-v2",
+   "seconds": 8.6,
+   "heard": "Oh, that is glorious. Absolutely glorious. You do not get up there without being ruthless. He has got to hit the target from there, he knows it."
+  },
+  "b": {
+   "model": "voice made by VoxCPM2, lines by Qwen3-TTS-12Hz-1.7B-Base copying it",
+   "seed": {
+    "voice": 1,
+    "lines": [
+     1,
+     2,
+     2
+    ]
+   },
+   "ref": "epl-A-v1",
+   "seconds": 9.1,
+   "heard": "Oh, that is glorious. Absolutely glorious. You do not get up there without being ruthless. He has got to hit the target from there. He knows it."
+  }
+ },
+ "mlb-W": {
+  "a": {
+   "model": "voice made by Qwen3-TTS-12Hz-1.7B-VoiceDesign, lines by Qwen3-TTS-12Hz-1.7B-Base copying it",
+   "seed": {
+    "voice": 3,
+    "lines": [
+     1,
+     2,
+     2
+    ]
+   },
+   "ref": "mlb-W-q3",
+   "seconds": 9.0,
+   "heard": "Hello everyone and welcome to the pre-game show. You could not slide a sheet of paper between them. What a finish that was. I need to sit down?"
+  },
+  "b": {
+   "model": "voice made by Qwen3-TTS-12Hz-1.7B-VoiceDesign, lines by Qwen3-TTS-12Hz-1.7B-Base copying it",
+   "seed": {
+    "voice": 1,
+    "lines": [
+     1,
+     2,
+     1
+    ]
+   },
+   "ref": "mlb-W-q1",
+   "seconds": 8.3,
+   "heard": "Hello everyone and welcome to the pregame show. You could not slide a sheet of paper between them. What a finish that was. I need to sit down."
+  }
+ },
+ "nfl-A": {
+  "a": {
+   "model": "voice made by VoxCPM2, lines by Qwen3-TTS-12Hz-1.7B-Base copying it",
+   "seed": {
+    "voice": 2,
+    "lines": [
+     1,
+     2,
+     4
+    ]
+   },
+   "ref": "nfl-A-v2",
+   "seconds": 9.4,
+   "heard": "Look at that hole. I could have run through that That is the line. Give those big men some credit. Sometimes the punt is a good play. Make them go the long way."
+  },
+  "b": {
+   "model": "voice made by VoxCPM2, lines by Qwen3-TTS-12Hz-1.7B-Base copying it",
+   "seed": {
+    "voice": 2,
+    "lines": [
+     4,
+     3,
+     2
+    ]
+   },
+   "ref": "nfl-A-x2",
+   "seconds": 8.9,
+   "heard": "Look at that hole. I could have run through that. That is the line. Give those big men some credit. Sometimes the punt is a good play, make them go the long way."
+  }
+ },
+ "cfb-A": {
+  "a": {
+   "model": "voice made by VoxCPM2, lines by Qwen3-TTS-12Hz-1.7B-Base copying it",
+   "seed": {
+    "voice": 1,
+    "lines": [
+     1,
+     3,
+     3
+    ]
+   },
+   "ref": "cfb-A-x1",
+   "seconds": 11.7,
+   "heard": "That is a huge stop! They held when it mattered! Those are the ones who carry a team late in a year. The best coaches win it right here in that room with a marker in their hand."
+  },
+  "b": {
+   "model": "voice made by Qwen3-TTS-12Hz-1.7B-VoiceDesign, lines by Qwen3-TTS-12Hz-1.7B-Base copying it",
+   "seed": {
+    "voice": 1,
+    "lines": [
+     3,
+     2,
+     3
+    ]
+   },
+   "ref": "cfb-A-q1",
+   "seconds": 10.5,
+   "heard": "That is a huge stop they held when it mattered. Those are the ones who carry a team late in a year. The best coaches win it right here in that room with a marker in their hand."
+  }
+ },
+ "mlb-A": {
+  "a": {
+   "model": "voice made by VoxCPM2 / Qwen3-TTS (voice first made in Spanish), lines by Qwen3-TTS-12Hz-1.7B-Base copying it",
+   "seed": {
+    "voice": 1,
+    "lines": [
+     1,
+     3,
+     3
+    ]
+   },
+   "ref": "mlb-A-z1",
+   "seconds": 6.2,
+   "heard": "He crushed that, no doubt about it. The catcher knows it, watch the throw over. Everybody goes through it. You keep swinging."
+  },
+  "b": {
+   "model": "voice made by VoxCPM2 / Qwen3-TTS (voice first made in Spanish), lines by Qwen3-TTS-12Hz-1.7B-Base copying it",
+   "seed": {
+    "voice": 4,
+    "lines": [
+     3,
+     1,
+     2
+    ]
+   },
+   "ref": "mlb-A-z4",
+   "seconds": 8.1,
+   "heard": "He crushed that no doubt about it The catcher knows it. Watch the throw over. Everybody goes through it. You keep swinging."
+  }
+ }
+}
