@@ -9902,3 +9902,8 @@ Shared 3D only (97_match3d.js, 97_touch3d.js), engine-free, `M3.oldTu=1` draws i
 - `fbAn`: "an 18-yard kick". `test/fb-kickflight.js` covers the first two (21 mismatches on the build before). `test/fb-clips.js` judged blocked punts and picks run all the way by the wrong spot; one punt in 77 still ends off the next drive's start, on the build before too.
 - Short college golden: the same fingerprint before and after (it does not match the recorded one on either).
 - Open: a defender who missed a tackle jumps about 9.5 m in one picture (core, over 12.5 m from his place). Not seen on a real screen.
+
+### Football's ball in the air (31 December 2026, pro football play test; not live, never seen on a real screen)
+- Thrown-away passes: up to 228 mph, then a stop at a wall a yard over the sideline. They now take the time of a throw of their own length (at most 53 mph measured) and run down among the benches. `fbPass3b.oldAw` is the old way.
+- Kickoffs and punts: drawn 1.55 m above their recorded height, so a dead ball lay in the air (`hint.sf`, `puntFrame.oldH`); a punt nobody catches comes down to the grass. They play on an even clock in real seconds (`clipLife.arc`, `puntFrame.oldT`): the ball changed speed in the air wherever the third quickest man passed 8.2 m/s. Punts now fall at 9.8 m/s2 (6 to 13 before).
+- test/fb-ball-flight.js: MATCH, and 8 failures on the build before. Box scores and season results of six games in two careers are identical to the build before. fb-motion, fb-numbers MATCH. Goldens not run or re-recorded: `screens` may move.
