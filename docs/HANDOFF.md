@@ -41,6 +41,7 @@ Re-recording goldens needs his yes each time. So does any data under a non-comme
 
 ## To look at on the Mac, with a graphics chip
 Built in the cloud and seen only drawn in software, or not at all. Nothing here changes a result.
+- 31 December, ballparks (only stills): a homer over a high wall (Boston, left) and over a low one; a ball off a high wall and the outfielder playing it; robbed homers; the frame rate in the open parks with a city behind (San Francisco, Pittsburgh, Boston); the join of fence and stand where the wall turns sharply (Houston, Boston).
 - 31 December, Ian's feedback of 30 December (what happened to each item: the end of docs/FEEDBACK-2026-12-30-ian.md). All seen only in stills or counted:
   - Football: the kickoff ball on its tee; free men diving at a runner (`m3Try`), most of all on a long return; a short run ending in a pile and one that moves forward as one; the camera swinging round on a turnover return; the fumble pile (close picture, two officials digging); the push at the sideline; referee's hands for delay of game; a quarterback sneak; a mishandled field goal snap.
   - Basketball: the tip-off's timing, the arm on the dribble, a save thrown back over the line, a scramble on the floor, the crowd round the band.

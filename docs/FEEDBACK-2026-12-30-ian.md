@@ -263,3 +263,6 @@ Live since 31 December. No result moves.
 - **Going to the press conference:** a room you walk into. You sit down, pick whose hand to take, are asked face to face and see how it landed. The desk version and the assistant are still there.
 
 Not seen: any of it moving on a real screen, or heard.
+
+Ballparks (31 December, afternoon; built, not released):
+- **Parks with the dimensions of the teams' actual parks:** all thirty have their own fence, distances and heights, in 3D, the flat view and the preview. On engine 60.994, a separate commit, the park also counts in the game. Not seen moving on a real screen.
