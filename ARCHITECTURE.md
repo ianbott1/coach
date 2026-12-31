@@ -9790,6 +9790,7 @@ A setting, off by default: "Call every play" on offense, defense or both, on the
 - Checked merged with the ballparks and every play called (`S.snapPref="both"` too): `play-hurt`, `play-hurt-live`, `fb-every`, `call-phone`, `turn`, `moment`, and `carry-on` from the live pages of 60.98 in all seven. Failing alike on the build before (068e8a3f): `hurt` (13), `live-stats`, `live-now`, `bb-gameday`, `bb-reads`, `march` (one count), `cfb-kicker-bands`, and `hk-` and `sc-` tests that load an engine alone. Not finished in the cloud: `boxscores`, `statsum` (out of time on both builds, no failure up to then), `fb-live-names`, `hk-ot`.
 
 ### Front page: every game on the first screen (31 December 2026)
+### Front page: every game on the first screen (31 December 2026, not live)
 
 `src/landing.html`, no engine change; the seven game pages build byte for byte as published. On the live page the first
 phone screen was the name, seven 49px owls and the trailer, with the real buttons from 533px down. Now seven picture
