@@ -44,6 +44,7 @@ Re-recording goldens needs his yes each time. So does any data under a non-comme
 
 ## To look at on the Mac, with a graphics chip
 Built in the cloud and seen only drawn in software, or not at all. Nothing here changes a result.
+- 31 December, ballparks (only stills): a homer over a high wall (Boston, left) and over a low one; a ball off a high wall and the outfielder playing it; robbed homers; the frame rate in the open parks with a city behind (San Francisco, Pittsburgh, Boston); the join of fence and stand where the wall turns sharply (Houston, Boston).
 - 31 December, Ian's feedback of 30 December (what happened to each item: the end of docs/FEEDBACK-2026-12-30-ian.md). All seen only in stills or counted:
   - Football, "Call every play": a whole game of called plays in 3D (each plays as it does in the last minutes; seen only flat).
   - Football at 60.99: the third corner standing in for a linebacker, and a receiver who steps out by himself with nobody pushing him (counted, never looked at).
