@@ -5,7 +5,7 @@
    What you open stays open for the next call (S.cpo). */
 function cpSmall(){ return typeof window!=="undefined"&&typeof document!=="undefined"&&!!document.querySelector&&(window.innerWidth<=620||window.innerHeight<=520) }
 /* the rows that bear on the call: the ones marked as standing out, two at most; with none marked, every row, so nothing is left out unsaid */
-function cpRows(E){ const all=[]; E.forEach(e=>e.querySelectorAll(".evr").forEach(r=>all.push([e,r]))); const hi=all.filter(x=>x[1].classList.contains("hi")||x[1].classList.contains("lo")); return hi.length?hi.slice(0,2):all.filter(x=>x[0]===all[0][0]).slice(0,4) }
+function cpRows(E){ const all=[]; E.forEach(e=>e.querySelectorAll(".evr").forEach(r=>all.push([e,r]))); if(E[0]&&E[0].classList.contains('tnlk'))return all.filter(x=>x[0]===E[0]); const hi=all.filter(x=>x[1].classList.contains("hi")||x[1].classList.contains("lo")); return hi.length?hi.slice(0,2):all.filter(x=>x[0]===all[0][0]).slice(0,4) }
 function cpLay(){ if(!live||!live.ask||!cpSmall())return; const A=document.getElementById("app"), W=A&&A.querySelector(".watchwrap"), B=W&&W.querySelector(".callbox"), O=W&&W.querySelector(".callopts"); if(!B||!O||W.classList.contains("callph"))return;
   const E=[...W.querySelectorAll(".evid,.legs")], open=S.cpo||{}, mk=(c,h)=>{ const d=document.createElement("div"); d.className=c; d.innerHTML=h||""; return d };
   const fold=(k,t,els)=>{ els=els.filter(Boolean); if(!els.length)return null; const d=document.createElement("details"); d.className="cpd"; d.dataset.cp=k; d.open=!!open[k]; d.innerHTML=`<summary>${t}</summary>`; els.forEach(e=>d.appendChild(e)); d.ontoggle=()=>{ S.cpo=Object.assign({},S.cpo,{[k]:d.open?1:0}); try{ save() }catch(e){} }; return d };

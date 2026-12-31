@@ -1025,6 +1025,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
           const ks=Object.keys(dp.report).sort((a,b)=>dp.report[b]-dp.report[a]);   // other four games had it from round 39)
           st.log.push({side:side,h:dp.h,k:"prep",pick:"wait",waited:true,fav:ks[0],truth:D.sch,right:ks[0]!==D.sch,unclear:dp.report[ks[0]]===dp.report[ks[1]]}) }
         // "leave it to your assistant": the plan stays as it is, as for the computer's offense (round 43)
+        else if(dp.tn){ st.ans[side]=null }   /* 60.98: they have stopped what your plan was for, so he goes back to the usual one */
         // fall through and play the drive
       } else if(stage==="rest"){
         st.stage=null;
@@ -1114,7 +1115,8 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
     // ---- their defense: the half-time change, and your reads (before your drive) ----
     if(!st.stage&&(F?F.half===2:i>=st.total/2)){ ["home","away"].forEach(sd=>{ const D=st.D[sd]; if(!D||D.half)return; D.half=true;
         const behind=(sd==="home"?st.a-st.h:st.h-st.a)<0;   // their side behind
-        if(rng.r()<(behind?FB_READ.swBehind:FB_READ.sw)){ const ks=SCHEME_KEYS.filter(k=>k!==D.sch); D.sch=ks[rng.int(ks.length)] } }) }
+        const rt=typeof tnOn==="function"&&tnOn(ctx,humans)&&!!st.ans[sd]&&FB_ANSWERS[st.ans[sd]].beats===D.sch, Q=rt?tnQuit({seed:ctx.seed,side:sd,cur:D.sch,right:true,L:st.h-st.a}):null; if(Q){ D.sch=Q.to; D.tnQ=Q }   /* 60.98: you had an answer for it, so they stop doing it, and the next read says so (core 58_turn.js) */
+        if(!rt&&rng.r()<(behind?FB_READ.swBehind:FB_READ.sw)){ const ks=SCHEME_KEYS.filter(k=>k!==D.sch); D.sch=ks[rng.int(ks.length)] } }) }
     // round 113 (Ian: "your call before the first drive happens into the first quarter... have it before the game starts"):
     // when they have the ball first, the scouting report still comes before kickoff (the same report, the same draws)
     if(ENGINE_V>=27&&(F?st.i===0:i===0)&&!isUser&&othUser&&!st.stage&&st.D[oth]&&!st.D[oth].asked.prep&&st.D[oth].fav){ const D=st.D[oth]; D.asked.prep=true;   /* engine 27: a season begun before replays its calls in their order */
@@ -1123,7 +1125,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
     if(isUser&&!st.stage&&st.D[side]){ const D=st.D[side]; let dp=null;
       if(!D.asked.prep&&D.fav){ D.asked.prep=true; dp=fbPrepCall(fbReport(D.fav,(ctx.seed||0)+(side==="home"?2:1)),(ctx.gp||{})[side==="home"?"away":"home"]); if(i>0)dp.h="Before your first drive: the scouting report" }   // round 79: they had the ball first ("Before kickoff" came after their score: Ian)
       else if(!D.asked.r1&&q>=2&&D.T.n>=2){ D.asked.r1=true; dp=fbReadCall(1,D.T,null,D.last,st.ans[side],q) }
-      else if(!D.asked.r2&&D.half&&D.T2.n>=2&&callMatters(q,mine-theirs)){ D.asked.r2=true; dp=fbReadCall(2,D.T,D.T2,D.last,st.ans[side],q) }
+      else if(!D.asked.r2&&D.half&&D.T2.n>=2&&callMatters(q,mine-theirs)){ D.asked.r2=true; dp=fbReadCall(2,D.T,D.T2,D.last,st.ans[side],q); if(D.tnQ)tnTell(dp,D.tnQ) }
       if(dp){ st.stage="fbread"; st.pend={q:q,dp:dp}; st.startHold=start; return {ask:dp,mine:mine,theirs:theirs,q:q,side:side} } }
 
     // ---- a decided game, your ball: rest the starters? (Muse: a 24-point fourth-quarter lead asked nothing) ----

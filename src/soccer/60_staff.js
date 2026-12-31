@@ -138,7 +138,7 @@ function pearlFlank(dp,p,seed){ const F=dp.flank||[0,0], cnt=F[0]>F[1]?"left":F[
   if(cnt&&cnt!==p)return [`I know the count says ${cnt}, but the last one we got through came down the ${p}. Go ${p}!`,`The numbers like the ${cnt}. My eyes saw the ${p} open up just now. Go ${p}!`,`Forget the half's count: the ${p} just opened up. Go ${p}!`][n];
   return [`And we just got through on the ${p} again! Go ${p}!`,`The ${p} is where it's happening. Go ${p}!`,`Their ${p==="left"?"right":"left"}-back is struggling. Go ${p}, and keep going ${p}!`][n];
 }
-function staffTake(dp, ctx){
+function staffTake(dp, ctx){ if(dp.k==="turn")return tnStaff(dp,(ctx.mine||0)*7+(ctx.theirs||0)*3+(ctx.q||0));
   const diff=(ctx.mine||0)-(ctx.theirs||0), seed=(ctx.mine||0)*7+(ctx.theirs||0)*3+(ctx.q||0)+((typeof live!=="undefined"&&live&&typeof liveSeed==="function")?(liveSeed(live.step)%9973):0), R=[];   // and the match (Muse: last match's line, word for word)
   const behind=diff<0, ahead=diff>0, o=dp.opts.map(x=>x[0]);
   if(dp.k==="read"){

@@ -220,7 +220,7 @@ function styleMod(off,def,prepd){
 /* round 107: what the read card marks, from the same counts and the same marks it shows. A pick that answers a marked
    style fits the evidence and is never graded wrong, like the best fit (Grokbot: two marks on the card and a hard cross;
    soccer's card marked crosses and the grade went by going long) */
-function readFlags(dp){ const T=dp&&dp.tell; if(!T)return []; const n=Math.max(1,T.n), fa=Math.max(1,T.fga), share=100*T.tpa/fa, paint=T.paint/n*2, f=[];
+function readFlags(dp){ if(dp&&dp.tn)return [dp.tn.look]; const T=dp&&dp.tell; if(!T)return []; const n=Math.max(1,T.n), fa=Math.max(1,T.fga), share=100*T.tpa/fa, paint=T.paint/n*2, f=[];
   if(Math.round(share)>=45)f.push("threes"); if(+paint.toFixed(1)>=bbPaintMark()[0])f.push("paint"); if(T.pnr/n>=3.4)f.push("pnr");
   return f }
 function bbRead(T){
@@ -459,7 +459,8 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     const gbR=Math.min(s,SEGS-1)>=5&&Math.abs(st.h-st.a)>=BB.garbage;   // a decided game: the benches are in whatever the rotation
     if(GD&&!gbR&&(st.rot.home!=="normal"||st.rot.away!=="normal"||st.xm.home||st.xm.away))moE+=(rotElo("home",s)-rotElo("away",s))*BB.gapPerPoss/2;
     let ehH=g.eH-(onH?0:so)+(onA?0:sd)-rH+rA+moE, ehA=-g.eH-(onA?0:so)+(onH?0:sd)-rA+rH-moE;
-    const mods9=()=>{ const modH=styleMod(H.off,A.def,A.prepd), modA=styleMod(A.off,H.def,H.prepd);
+    const mods9=()=>{ const TH=st.tn&&st.tn.home, TA=st.tn&&st.tn.away, modH=styleMod(H.off,TH?null:A.def,A.prepd), modA=styleMod(A.off,TA?null:H.def,H.prepd);
+    if(TH){ const w=tnWorth(st,"home",H.off); modH.p2+=w; modH.p3+=w*0.8 } if(TA){ const w=tnWorth(st,"away",A.off); modA.p2+=w; modA.p3+=w*0.8 }   /* 60.98: they have changed how they stop you (core 58_turn.js) */
     /* round 151: shot selection, and what the other end does about it. share moves where the shots come from and to
        moves how often a possession is given away; neither changes how well a shot goes in. */
     if(typeof bbTacShare==="function"&&ctx.tm){
@@ -639,6 +640,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     st.log.push({side:side,h:dp.h,k:"read",pick:pick,truth:t,right:ok,evid:dp.best,sig:readSig(dp),fe:DEFENSES[pick].beats===dp.best||readFlags(dp).includes(DEFENSES[pick].beats),unclear:!ok&&!shownOf(dp,t)}) };
   const apply=(side,dp,v)=>{
     const X=st.S[side];
+    if(dp.k==="turn"){ const R=tnTake(st.tn[side],dp,v); X.off=R.to; if(R.log)st.log.push(Object.assign({side},R.log)); else st.autoDid=R.did; return }
     if(dp.k==="timeout"){ if(v==="save")return; useTO(side);
       const d=typeof v==="string"&&v.indexOf("to:")===0?v.slice(3):null;
       if(d&&DEFENSES[d]){ logDef(side,dp,d); if(d!==X.def)X.prepd=false; X.def=d }
@@ -655,7 +657,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
         st.log.push({side:side,h:dp.h,k:"prep",pick:"wait",waited:true,fav:ks[0],truth:t,right:ks[0]!==t,unclear:dp.report[ks[0]]===dp.report[ks[1]]}) } return }
     if(dp.k==="read"&&v==="keep"&&DEFENSES[X.def]){ const t=st.S[other(side)].off, ok=DEFENSES[X.def].beats===t; st.log.push({side:side,h:dp.h,k:"read",pick:X.def,truth:t,right:ok,evid:dp.best,sig:readSig(dp),fe:DEFENSES[X.def].beats===dp.best||(ENGINE_V>=21&&readFlags(dp).includes(DEFENSES[X.def].beats)),unclear:!ok&&!shownOf(dp,t)}); return }
     if(dp.k==="read"&&DEFENSES[v]){ const t=st.S[other(side)].off, ok=DEFENSES[v].beats===t; st.log.push({side:side,h:dp.h,k:"read",pick:v,truth:t,right:ok,evid:dp.best,sig:readSig(dp),fe:DEFENSES[v].beats===dp.best||(ENGINE_V>=21&&readFlags(dp).includes(DEFENSES[v].beats)),unclear:!ok&&!shownOf(dp,t)}) }
-    if(dp.k==="read"){ if(DEFENSES[v]){ if(v!==X.def)X.prepd=false; X.def=v } else { const was=X.def; readIt(side,dp.stage===2?0.3:0.45); st.autoDid=X.def!==was&&DEFENSES[X.def]?"read them himself and switched to "+DEFENSES[X.def].l.split(":")[0].toLowerCase():"read them himself and kept the defense as it was" } return }
+    if(dp.k==="read"){ if(DEFENSES[v]){ if(v!==X.def)X.prepd=false; X.def=v } else { const was=X.def; readIt(side,dp.tn?0.65:dp.stage===2?0.3:0.45); st.autoDid=X.def!==was&&DEFENSES[X.def]?"read them himself and switched to "+DEFENSES[X.def].l.split(":")[0].toLowerCase():"read them himself and kept the defense as it was" } return }
     if(dp.k==="fouls"){ if(v!=="play"){ sitStar(X,dp.half); st.pendEv=(st.pendEv||[]).concat([sitEv(X,side,rng.int(100))]) } return }   // judged on the card against your assistant's (he sits him), like the other situation calls
     if(dp.k==="half"){ st.mode[side]=v==="push"?"push":v==="sit"?"sit":st.mode[side]; if(v!=="push"&&v!=="sit")st.autoDid="kept the pace as it was"; return }
     if(dp.k==="chase"){ st.late[side]=v==="press"?"press":v==="keep"?"keep":"auto"; if(st.late[side]==="auto")st.autoDid="managed the finish by the score, as every computer coach does"; return }
@@ -710,8 +712,13 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
         if(humans[sd]){ const d=readCall(1,O.tell,O.lastCue); (st.p1=st.p1||{})[sd]=d.pearl; (st.b1=st.b1||{})[sd]=d.best; queueCall(sd,d) } else readIt(sd,0.45) });
       if(st.queue.length)return st.next()}
     if(s===4&&!st.halfDone){st.halfDone=true; ["home","away"].forEach(sd=>{ const O=st.S[other(sd)];
-        if(humans[sd]){ const d=readCall(2,O.tell,O.lastCue,st.S[sd].def); d.pearl1=(st.p1||{})[sd]; d.best1=(st.b1||{})[sd]; queueCall(sd,d) } else if(rng.r()<0.3)readIt(sd,1) });   // what Pearl read the first time
+        if(humans[sd]){ const X=st.S[sd], Q=typeof tnOn==="function"&&tnOn(ctx,humans)?tnQuit({seed:ctx.seed,side:other(sd),cur:O.off,right:!!X.def&&DEFENSES[X.def].beats===O.off,L:lead(sd)}):null; if(Q)O.off=Q.to;
+          const d=readCall(2,O.tell,O.lastCue,X.def); d.pearl1=(st.p1||{})[sd]; d.best1=(st.b1||{})[sd]; if(Q)tnTell(d,Q); queueCall(sd,d) } else if(rng.r()<0.3)readIt(sd,1) });   // what Pearl read the first time
       queueCalls("half"); if(st.queue.length)return st.next()}
+    if(s===5&&!st.tnq){ st.tnq=true; if(typeof tnOn==="function"&&tnOn(ctx,humans)&&ctx.sh)["home","away"].forEach(sd=>{ if(!humans[sd])return; const X=st.S[sd], O=st.S[other(sd)], M=ctx.sh[sd], E=ctx.sh[other(sd)], T=X.tell, ans=STYLE[X.off].answer;
+        const C=tnDeal({seed:ctx.seed,side:sd,cur:X.off,known:O.def===ans,L:lead(sd),raw:{threes:M.sht-E.pd,paint:M.fin-E.id,pnr:M.ply-E.ath}}); if(!C)return; (st.tn=st.tn||{})[sd]=C; O.def=ans; O.prepd=false;
+        queueCall(sd,tnCard(C,"They've changed their defense",X.off==="threes"?`${T.tpa} of your ${T.fga} shots have been threes.`:X.off==="paint"?`You've scored ${T.paint} in the paint.`:`You've run ${T.pnr} pick-and-rolls.`)) });
+      if(st.queue.length)return st.next()}
     if(s===SEGS-1&&!st.lateDone){st.lateDone=true; queueCalls("late"); if(st.queue.length)return st.next()}
     if(s===SEGS&&!st.lastDone&&!(typeof bbFinV==="function"&&bbFinV())){
       st.lastDone=true;

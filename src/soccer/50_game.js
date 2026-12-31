@@ -726,7 +726,9 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knockout, ctx){
       const X=st.S[side], O=st.S[other(side)], ap=APPROACH[X.app], oap=APPROACH[O.app];
       let own=ap.own*oap.opp*(AGGR[m[side]]||AGGR.balanced).own*(AGGR[m[other(side)]]||AGGR.balanced).opp;
       // counters: yours against their approach, theirs against yours
-      if(X.ctr){ if(COUNTERS[X.ctr].beats===O.app)own*=SC.counter.own; else own*=SC.misread }
+      if(X.ctr&&!(st.tn&&st.tn[other(side)])){ if(COUNTERS[X.ctr].beats===O.app)own*=SC.counter.own; else own*=SC.misread }
+      if(st.tn&&st.tn[other(side)])own*=TN.soccer.opp;
+      if(st.tn&&st.tn[side])own*=1+tnWorth(st,side,X.app); else   /* 60.98: they have changed how they stop you (core 58_turn.js) */
       if(O.ctr&&COUNTERS[O.ctr].beats===X.app)own*=SC.counter.opp;
       if(X.prepd)own*=COUNTERS[X.ctr].beats===O.app?SC.prepped.own:SC.misprep.own;
       if(O.prepd)own*=COUNTERS[O.ctr].beats===X.app?SC.prepped.opp:SC.misprep.opp;
@@ -872,6 +874,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knockout, ctx){
   st.log=[];            // the person's reads, and what was true (for the result screen)
   const apply=(side,dp,v)=>{
     const X=st.S[side];
+    if(dp.k==="turn"){ const R=tnTake(st.tn[side],dp,v); X.app=R.to; if(R.log)st.log.push(Object.assign({side},R.log)); else st.autoDid=R.did; return }
     if(dp.k==="prep"){ if(COUNTERS[v]){ const t=st.S[other(side)].app; X.ctr=v; X.prepd=true; X.ctrMine=true;
       st.log.push({side:side,h:dp.h,k:"prep",pick:v,truth:t,right:COUNTERS[v].beats===t,split:(()=>{const a=Object.values(dp.report).sort((x,y)=>y-x);return a[0]===a[1]?a.filter(x=>x>0).join("-"):false})()}); { const L=st.log[st.log.length-1]; if(L.split)L.unclear=true } { const L=st.log[st.log.length-1], ks=Object.keys(dp.report).sort((a,b)=>dp.report[b]-dp.report[a]); if(!L.split&&COUNTERS[v]&&COUNTERS[v].beats===ks[0]){ L.followed=true; L.fav=ks[0] } }   /* round 71: set up for what the report said most */   // a split report is a coin flip: not graded either way (Grokbot: 3-3 graded "right")
       } else if(v!==undefined&&dp.report){ const t=st.S[other(side)].app, ks=Object.keys(dp.report).sort((a,b)=>dp.report[b]-dp.report[a]);
@@ -883,7 +886,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knockout, ctx){
     if(dp.k==="flank"&&(v==="left"||v==="right")){ const t=st.S[other(side)].weak, F=dp.flank||[0,0], near=Math.abs(F[0]-F[1])<=Math.max(1,0.12*(F[0]+F[1]));
       st.log.push({side:side,h:dp.h,k:"flank",pick:v,truth:t,right:v===t,unclear:near}) }
     if(dp.k==="flank"){ if(v==="left"||v==="right")X.aim=v; else aimIt(side); return }
-    if(dp.k==="read"){ if(v&&COUNTERS[v]){ if(v!==X.ctr)X.prepd=false; X.ctr=v; X.ctrMine=true } else { const was=X.ctr; assistantRead(side,dp.stage); st.autoDid=X.ctr!==was&&COUNTERS[X.ctr]?"read them himself and switched to "+COUNTERS[X.ctr].l.split(":")[0].toLowerCase():"read them himself and left the setup as it was" } return }
+    if(dp.k==="read"){ if(v&&COUNTERS[v]){ if(v!==X.ctr)X.prepd=false; X.ctr=v; X.ctrMine=true } else { const was=X.ctr; if(dp.tn)readIt(side,0.65); else assistantRead(side,dp.stage); st.autoDid=X.ctr!==was&&COUNTERS[X.ctr]?"read them himself and switched to "+COUNTERS[X.ctr].l.split(":")[0].toLowerCase():"read them himself and left the setup as it was" } return }
     if(dp.k==="cha"||dp.k==="chd"){ const e=cldLog(st.cld,dp,v); st.cld.v=e?v:null; if(e)st.log.push(Object.assign({side},e)); else st.autoDid=dp.k==="cha"?"let them play it as they saw it":"left them to it"; return }
     if(dp.k==="corner"||dp.k==="cornerd"){ const C=st.lc, e=sclLog(C,dp,v); C.v=e?v:null; if(e)st.log.push(Object.assign({side},e)); else st.autoDid=dp.k==="cornerd"?"left the marking as it was":C.kp?"sent the goalkeeper up, with nothing left to lose":"kept the goalkeeper at home"; return }
     if(dp.k==="subs"){
@@ -912,19 +915,24 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knockout, ctx){
       const d=readCall(1,st.S[other(sd)].tell,st.S[other(sd)].lastCue,null,`${s*5} minutes, ${["","one","two","three","four","five"][-lead(sd)]||-lead(sd)} down`); (st.p1=st.p1||{})[sd]=d.pearl; (st.b1=st.b1||{})[sd]=d.best; queueCall(sd,d) }); if(st.queue.length)return st.next()}
     if(s===5&&!st.r1){st.r1=true; ["home","away"].forEach(sd=>{cpuRead(sd,0.45); if((st.r1e||{})[sd])return;
       { const d=readCall(1,st.S[other(sd)].tell,st.S[other(sd)].lastCue); (st.p1=st.p1||{})[sd]=d.pearl; (st.b1=st.b1||{})[sd]=d.best; queueCall(sd,d) }}); if(st.queue.length)return st.next()}
+    if(s===7&&!st.tnq){ st.tnq=true; if(typeof tnOn==="function"&&tnOn(ctx,humans)&&ctx.sh)["home","away"].forEach(sd=>{ if(!humans[sd])return; const X=st.S[sd], O=st.S[other(sd)], M=ctx.sh[sd], E=ctx.sh[other(sd)], T=X.tell, ans=APPROACH[X.app].counter;
+        const C=tnDeal({seed:ctx.seed,side:sd,cur:X.app,known:O.ctr===ans,L:lead(sd),raw:{press:(M.sta+M.tck)/2-E.pas,block:M.pac-E.pac,wing:M.hed-E.hed,direct:M.fin-E.tck}}); if(!C)return; (st.tn=st.tn||{})[sd]=C; O.ctr=ans; O.prepd=false;
+        queueCall(sd,tnCard(C,"They've changed how they play you",X.app==="press"?`You've won the ball back in their half ${T.to} times.`:X.app==="wing"?`You've put in ${T.cr} crosses.`:X.app==="direct"?`You've hit ${T.lb} long balls.`:`You've had ${Math.round(50+T.pos/Math.max(1,T.n))}% of the ball.`)) });
+      if(st.queue.length)return st.next()}
     if(s===9&&!st.ht){st.ht=true;
       // what the first half's numbers said, before anyone changes: Pearl answers her 25-minute read with it
       st.ht1={home:bestRead(st.S.away.tell),away:bestRead(st.S.home.tell)};
       // half-time: the computer changes its approach now and then, more often when behind
-      ["home","away"].forEach(sd=>{ if(humans[sd])return; const X=st.S[sd];
-        if(rng.r()<(lead(sd)<0?0.5:0.25)){ X.app=rng.pick(APPROACH_KEYS.filter(k=>k!==X.app));
+      ["home","away"].forEach(sd=>{ if(humans[sd])return; const X=st.S[sd], Y=st.S[other(sd)], rt=typeof tnOn==="function"&&tnOn(ctx,humans)&&!!Y.ctr&&COUNTERS[Y.ctr].beats===X.app, Q=rt?tnQuit({seed:ctx.seed,side:sd,cur:X.app,right:true,L:lead(sd)}):null;
+        if(Q){ X.app=Q.to; X.tell={to:0,cr:0,lb:0,pos:0,n:0}; X.tellLast={to:0,cr:0,lb:0,pos:0,n:0}; X.lastCue=null; (st.tnQ=st.tnQ||{})[other(sd)]=Q }
+        else if(!rt&&rng.r()<(lead(sd)<0?0.5:0.25)){ X.app=rng.pick(APPROACH_KEYS.filter(k=>k!==X.app));
           X.tell={to:0,cr:0,lb:0,pos:0,n:0}; X.tellLast={to:0,cr:0,lb:0,pos:0,n:0}; X.lastCue=null } });
       const mem=(sd,d)=>Object.assign(d,{pearl1:(st.p1||{})[sd],ht1:st.ht1[sd]});
       ["home","away"].forEach(sd=>{ const L=lead(sd), hc=L!==0&&Math.abs(L)<=2; if(hc)queueCall(sd,mem(sd,halfCall(L)));   // three up at half, it's gone
         if(humans[sd]){ const f=flankCall(st.S[sd].fl,st.S[sd].flLast); queueCall(sd,hc&&humans[sd]?f:mem(sd,f)) } else aimIt(sd) });   // she says it once
       if(st.queue.length)return st.next()}
-    if(s===11&&!st.r2){st.r2=true; ["home","away"].forEach(sd=>{ cpuRead(sd,0.3);
-      { const d=readCall(2,st.S[other(sd)].tell,st.S[other(sd)].lastCue,st.S[sd].ctr,undefined,st.S[sd].ctrMine); d.pearl1=(st.p1||{})[sd]; d.best1=(st.b1||{})[sd]; queueCall(sd,d) }}); if(st.queue.length)return st.next()}   // what Pearl read at 25
+    if(s===11&&!st.r2){st.r2=true; ["home","away"].forEach(sd=>{ if(!(typeof tnOn==="function"&&tnOn(ctx,humans)))cpuRead(sd,0.3);
+      { const d=readCall(2,st.S[other(sd)].tell,st.S[other(sd)].lastCue,st.S[sd].ctr,undefined,st.S[sd].ctrMine); d.pearl1=(st.p1||{})[sd]; d.best1=(st.b1||{})[sd]; if(st.tnQ&&st.tnQ[sd])tnTell(d,st.tnQ[sd]); queueCall(sd,d) }}); if(st.queue.length)return st.next()}   // what Pearl read at 25
     // round 108: once you've made a change yourself the bench is yours (your assistant made both at 60' and 70' regardless)
     if(!XI){
     if(s===12&&!st.s1){st.s1=true; ["home","away"].forEach(sd=>{ if(!benchMine(sd))assistantSub(sd) }) }

@@ -413,7 +413,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     pNow=X.sp.n;
     const P=X.sp; return P.q+P.form-Math.max(0,P.bf-18)*bsTired()*(P.tm||1) };
   // the plan's effect on their bats: right read, wrong read
-  const readEdge=(bat,fs)=>{ const A=st.S[bat].app, X=st.S[fs]; if(!X.ans)return 0; return ANSWERS[X.ans].beats===A?BS.read.right:(APPROACH[A].counter===X.ans?0:BS.read.wrong) };
+  const readEdge=(bat,fs)=>{ const A=st.S[bat].app, X=st.S[fs]; if(st.tn&&st.tn[bat])return tnWorth(st,bat,A);   /* 60.98: they have changed how they pitch you (core 58_turn.js) */ if(!X.ans)return 0; return ANSWERS[X.ans].beats===A?BS.read.right:(APPROACH[A].counter===X.ans?0:BS.read.wrong) };
   const modeMul=sd=>{ const m=st.mode[sd]; return m==="aggressive"?{hr:1.25,k:1.12,s1:0.94,bb:1}:m==="safe"?{hr:0.82,k:0.88,s1:1.06,bb:1.04}:{hr:1,k:1,s1:1,bb:1} };
   /* round 151: the plate axis multiplies the plan's own factors, so a coach's standing approach and the week's plan
      stack instead of one replacing the other. With no axis set every factor is 1 and this is the plan alone. */
@@ -715,6 +715,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
   st.log=[];
   const apply=(side,dp,v)=>{
     const X=st.S[side];
+    if(dp.k==="turn"){ const R=tnTake(st.tn[side],dp,v); X.app=R.to; if(R.log)st.log.push(Object.assign({side},R.log)); else st.autoDid=R.did; return }
     if(dp.k==="prep"){ if(ANSWERS[v]){ const t=st.S[other(side)].app; X.ans=v; X.prepd=true;
       st.log.push({side:side,h:dp.h,k:"prep",pick:v,truth:t,right:ANSWERS[v].beats===t,split:(()=>{const a=Object.values(dp.report).sort((x,y)=>y-x);return a[0]===a[1]?a.filter(x=>x>0).join("-"):false})()}); { const L=st.log[st.log.length-1]; if(L.split)L.unclear=true } { const L=st.log[st.log.length-1], ks=Object.keys(dp.report).sort((a,b)=>dp.report[b]-dp.report[a]); if(!L.split&&ANSWERS[v]&&ANSWERS[v].beats===ks[0]){ L.followed=true; L.fav=ks[0] } }   /* round 71: set up for what the report said most */ }   // round 71: a split report isn't graded, so it isn't counted right either (Muse: a 2-2-2 read counted as right)
       else if(v!==undefined&&dp.report){ const t=st.S[other(side)].app, ks=Object.keys(dp.report).sort((a,b)=>dp.report[b]-dp.report[a]);
@@ -821,6 +822,11 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
       if(humans[sd]&&!humans[o]&&fav[o])queueCall(sd,prepCall(scoutReport(fav[o],(ctx.seed||0)+(o==="home"?1:2)),ctx&&ctx.gp?ctx.gp[o]:null)) });
       if(st.queue.length)return st.next() }
     if(st.seg===3&&!st.r1&&!H){ st.r1=true; ["home","away"].forEach(sd=>{ if(!humans[sd]){ readIt(sd,0.45); return } const O=st.S[other(sd)]; O.tell.n=1; queueCall(sd,readCall(O.tell,st.S[sd].ans)) });
+      if(st.queue.length)return st.next() }
+    if(st.seg===5&&!st.tnq&&!H&&!D){ st.tnq=true; if(typeof tnOn==="function"&&tnOn(ctx,humans))["home","away"].forEach(sd=>{ if(!humans[sd])return; const fs=other(sd), X=st.S[sd], O=st.S[fs], T=X.tell, ans=APPROACH[X.app].counter, P=atOf(fs,O.sp.n)||{}, pr=rOf(fs,O.sp.n)||0, d=k=>P[k]!=null?P[k]-pr:0;
+        const lu=(ctx.lineup&&ctx.lineup[sd]||[]), av=k=>{ let t=0, n=0; lu.forEach(nm=>{ const a=atOf(sd,nm), r=rOf(sd,nm); if(a&&a[k]!=null&&r!=null){ t+=a[k]-r; n++ } }); return n?t/n:0 };
+        const C=tnDeal({seed:ctx.seed,side:sd,cur:X.app,known:O.ans===ans,L:lead(sd),raw:{pull:av("pow")*2-d("stf")*0.4,patient:av("eye")*2-d("ctl")*0.4,contact:av("con")*2-d("stf")*0.4}}); if(!C)return; (st.tn=st.tn||{})[sd]=C; O.ans=ans; O.prepd=false;
+        queueCall(sd,tnCard(C,"They've changed how they pitch you",X.app==="pull"?`You've pulled ${T.pull} of the ${T.bip} balls you've put in play.`:X.app==="patient"?`You've made them throw ${T.pa?(T.pit/T.pa).toFixed(1):0} pitches to a hitter.`:`You've put ${T.bip} balls in play, and struck out ${T.k} time${T.k===1?"":"s"}.`)) });
       if(st.queue.length)return st.next() }
     // the inning
     if(!D){ D={seg:st.seg,h:0,a:0,sh:st.h,sa:st.a,ev:[]}; if(st.plog)D.pl=[]; st.k26=0; startHalf("away") }
