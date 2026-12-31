@@ -9746,4 +9746,4 @@ Display only: no result moves, engine still 60.97.
 
 ### A voice for each of the fourteen at the desk (31 December 2026, not released)
 - `tools/voice/cast.py` says who sounds how; `tools/voice/cast_make/` made the voices (VoxCPM2 and Qwen3-TTS, both Apache 2.0; nobody real copied) and Ian picked them. `phrases3.js` lists one person's lines, `pack3.py` packs a game's pair into `voice/us/desk-<league>.js` (soccer `voice/desk-epl.js`), and `voxReady` asks for it, or for the old `show` files if it is not there.
-- The commentators' stories are recorded too. Livelier shouts for Curtis, Rafael and Dre. Still not recorded: soccer's numbers above a hundred. A player downloads 0.5 to 1.4 MB more per game than with the old pair (loaded only when the voices are on); the site grows by 24 MB.
+- The commentators' stories are recorded too. Livelier shouts for Curtis, Rafael and Dre. Still not recorded: soccer's numbers from a hundred and fifty-five up. A player downloads 0.5 to 1.4 MB more per game than with the old pair (loaded only when the voices are on); the site grows by 24 MB.
