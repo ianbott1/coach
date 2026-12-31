@@ -174,7 +174,7 @@ function startLive(g,step,slot){
   const knock=(()=>{ if(MOM)return true; const C=LEAGUE&&LEAGUE.cup;
     if(C&&C.knockFor){ const v=C.knockFor(g); if(v!=null)return !!v }
     return SEA.phase!=="week"||!!g.cup })(), ctx=wxCtx(g,step,typeof gameCtx==="function"?gameCtx(g.home,g.away,SEA.year,step,SEA):undefined); if(MOM&&ctx)ctx.mom=1;
-  const ckey0=callKey(step)+(slot?"#"+slot:"");
+  const ckey0=callKey(step)+(slot?"#"+slot:""); if(!MOM&&!h2h&&typeof phSet==="function")phSet(ctx,g,step,ckey0);   /* a big game: a star may be hurt in it (59_playhurt) */
   let pm=((S.planMid&&S.planMid[ckey0])||[]).map(x=>x.slice());   // round 68: plan changes made in this game
   // round 100: the game starts on the plan its card shows. A change of your own made before the first possession of
   // a game begun again (a reload, a quit) is a pregame choice, and the card has the say now (Grokbot: the card
@@ -208,6 +208,7 @@ function startLive(g,step,slot){
         paused:(S.watchStep===true), userIsHome:userIsHome,
         h2h:h2h?{coach:oj,team:opponentOf(g)}:null};
   live.rt=MOM||h2h||typeof rtMake!=="function"?null:rtMake(g);   /* a decision of yours that is out there today (94_return) */
+  if(typeof phHurt0==="function"){ PH_FB=null; phHurt0(live) }
   if(live.eng)live.eng.plog=true;   // round 101: the game on screen keeps its possession log for the full match (no replay does)
   // replay any answers already recorded for this week
   live.replay=((S.calls&&S.calls[live.ckey])||[]).slice();
@@ -656,6 +657,7 @@ function finishLive(){ liveEndedAt=Date.now(); try{ document.querySelectorAll(".
                 return r })};
   if(LEAGUE.tracksOT){played.ot=live.eng.ot||0; played.so=!!live.eng.so}
   if(live.eng.rest&&live.eng.rest[meHome?"home":"away"])played.rested=true;   // starters rested: fewer knocks this week (Season._resolve)
+  if(typeof phAfter==="function"){ const z=phAfter(live.eng); if(z)played.hurt={t:z.side==="home"?g.home:g.away,i:z.i,n:z.n,w:z.w}; phEnd(live); phKeep(live) }
   if(g.cup)played.cup=true;
   // was each call the better percentage play? (sports that judge their calls:
   // the same game replayed from that moment with each answer, many times)
@@ -5065,13 +5067,16 @@ function miniBarShow(){ try{ const m=document.getElementById("minibar"), top=doc
   if(!top||typeof live==="undefined"||!live||live.done){ m.classList.remove("on"); return }
   const st=document.querySelector(".stick"), sb=st?Math.max(0,st.getBoundingClientRect().bottom):0; m.style.top=sb+"px";
   const sc=top.querySelector(".wscore")||top;   // the numbers, not the box: its momentum bar can still show below them
-  const R=sc.getBoundingClientRect(); let on=R.bottom<sb+4;
+  /* 31 December 2026 (a first match on a phone): the page scrolls to the picture and stops there, and in both footballs
+     that left the bottom 25px of the score showing with no strip, for the whole match. What is left of a cut score is
+     covered whole by the strip or not at all, so round 140's sliced scoreboard cannot come back. */
+  const R=sc.getBoundingClientRect(), bh=m.offsetHeight||33; let on=R.bottom<sb+4||(R.top<sb&&R.bottom<=sb+bh);
   /* round 141: and never over the live field. The bar is fixed and opaque, and under Full match the field is
      tall enough to rest under it: measured at 390px, it covered the rink by up to 18px and pro football's by
      21px, which is where hockey and baseball draw their own scoreboard chip. The bar exists to replace a score
      that has scrolled away, so in exactly the states where the field it would cover is on screen it is not
      replacing anything. Only those states change: a field clear of the strip keeps its bar. */
-  if(on){ const H=40;   /* the strip's 33px plus air, the same figure as .callbox's scroll-margin-top */
+  if(on){ const H=bh;   /* the strip's own height. It was 40, and hlFit stops the page with the picture at 36 to leave the strip its room, so the strip never came on there and no score was on screen */
     let F=null; document.querySelectorAll("#app canvas").forEach(c=>{ const q=c.getBoundingClientRect();
       if(q.height>80&&q.bottom>0&&q.top<window.innerHeight&&(!F||q.height*q.width>F.height*F.width))F=q });
     if(F&&F.top<sb+H&&F.bottom>sb)on=false }

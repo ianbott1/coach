@@ -153,7 +153,7 @@ function bearYell(kind, seed){
   return pool[n%pool.length]||"We have a feeling about this one. A big feeling.";   // never a blank line
 }
 
-function staffTake(dp, ctx){
+function staffTake(dp, ctx){ if(dp.k==="hurt")return tnStaff(dp,(ctx.mine||0)*7+(ctx.theirs||0)*3+(ctx.q||0));
   if(dp.k==="atk")return fbaStaff(dp,(ctx.mine||0)*7+(ctx.theirs||0)*3+(ctx.q||0));
   const opts = dp.opts.map(o=>o[0]);
   const has = k=>opts.indexOf(k)>=0;

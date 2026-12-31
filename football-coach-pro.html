@@ -1395,7 +1395,7 @@ details.audit{margin:12px 0 4px;text-align:left}details.audit>summary{cursor:poi
   .tacman.tpoop{ box-shadow:inset 0 0 0 2px var(--warn,#c98a00) }
   .tacsub .tpoopw{ color:var(--warn,#c98a00) }
 </style>
-<script>const BUILD_ID="783c00b";
+<script>const BUILD_ID="dfd39c7";
 /* ============ league: pro football ============ */
 /* Thirty-two franchises, named by city, in eight divisions of four. Players
    are fictional. The structure is the real league's: a 17-game schedule over
@@ -20424,7 +20424,9 @@ function hlMount(){ hlViewSw(); if(typeof m3AskMount==="function")m3AskMount();
   try{ const bar=document.querySelector(".actionbar"), big=box.classList&&box.classList.contains("big"), top=box.getBoundingClientRect().top+(window.scrollY||0), mbH=big?(()=>{ const m=document.getElementById("minibar"); return m&&m.offsetHeight>0?m.offsetHeight:30 })():0, room=(window.innerHeight||0)-(bar?bar.offsetHeight:0)-(big?10+mbH:top)-6;   // round 135: and the score strip that shows once the page has scrolled (it covered the field's top 30 px, its own score bug with it)
     if(room>0&&W*HL_SPORT.aspect>room)W=Math.max(Math.round(W*0.4),Math.floor(room/HL_SPORT.aspect));
     // round 111: the full match's surface as big as the window allows (its own bug carries the score and the clock); the page scrolls to it once a game, and again after each call (the call screen reflows the page: the field sat 34 px under the bar after one)
-    if(big&&HL.bigFor!==live&&top>8&&(live.pb||HL.cur)){ HL.bigFor=live; try{ window.scrollTo(0,Math.max(0,top-6-mbH)) }catch(e){} } }catch(e){}
+    if(big&&HL.bigFor!==live&&top>8&&(live.pb||HL.cur)){ HL.bigFor=live; HL.bigY=Math.max(0,top-6-mbH); try{ window.scrollTo(0,HL.bigY) }catch(e){} }
+    /* 31 December 2026: the rows above the picture come and go once play starts (the chance before the game, 60 to 83 px on a phone), and the page stayed where it was, half a scoreboard showing at the top. Where the player has not scrolled since, the page keeps the picture where it put it. */
+    else if(big&&HL.bigFor===live&&HL.bigY!=null&&(live.pb||HL.cur)&&Math.abs((window.scrollY||0)-HL.bigY)<2&&Math.abs(top-6-mbH-HL.bigY)>8){ HL.bigY=Math.max(0,top-6-mbH); try{ window.scrollTo(0,HL.bigY) }catch(e){} } }catch(e){}
   const H=Math.round(W*HL_SPORT.aspect);
   if(HL.cv.width!==W*dpr||HL.cv.height!==H*dpr){ HL.cv.width=W*dpr; HL.cv.height=H*dpr; HL.cv.style.width=W+"px"; HL.cv.style.height=H+"px"; HL.cv.style.display="block"; HL.cv.style.margin="0 auto" }
   if(!HL.cur)hlDraw(null,0);
@@ -30883,13 +30885,16 @@ function miniBarShow(){ try{ const m=document.getElementById("minibar"), top=doc
   if(!top||typeof live==="undefined"||!live||live.done){ m.classList.remove("on"); return }
   const st=document.querySelector(".stick"), sb=st?Math.max(0,st.getBoundingClientRect().bottom):0; m.style.top=sb+"px";
   const sc=top.querySelector(".wscore")||top;   // the numbers, not the box: its momentum bar can still show below them
-  const R=sc.getBoundingClientRect(); let on=R.bottom<sb+4;
+  /* 31 December 2026 (a first match on a phone): the page scrolls to the picture and stops there, and in both footballs
+     that left the bottom 25px of the score showing with no strip, for the whole match. What is left of a cut score is
+     covered whole by the strip or not at all, so round 140's sliced scoreboard cannot come back. */
+  const R=sc.getBoundingClientRect(), bh=m.offsetHeight||33; let on=R.bottom<sb+4||(R.top<sb&&R.bottom<=sb+bh);
   /* round 141: and never over the live field. The bar is fixed and opaque, and under Full match the field is
      tall enough to rest under it: measured at 390px, it covered the rink by up to 18px and pro football's by
      21px, which is where hockey and baseball draw their own scoreboard chip. The bar exists to replace a score
      that has scrolled away, so in exactly the states where the field it would cover is on screen it is not
      replacing anything. Only those states change: a field clear of the strip keeps its bar. */
-  if(on){ const H=40;   /* the strip's 33px plus air, the same figure as .callbox's scroll-margin-top */
+  if(on){ const H=bh;   /* the strip's own height. It was 40, and hlFit stops the page with the picture at 36 to leave the strip its room, so the strip never came on there and no score was on screen */
     let F=null; document.querySelectorAll("#app canvas").forEach(c=>{ const q=c.getBoundingClientRect();
       if(q.height>80&&q.bottom>0&&q.top<window.innerHeight&&(!F||q.height*q.width>F.height*F.width))F=q });
     if(F&&F.top<sb+H&&F.bottom>sb)on=false }
