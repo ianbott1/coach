@@ -10,8 +10,8 @@ For the Coach project. `CLAUDE.md` has the working rules, `ARCHITECTURE.md` the 
 - Leave `after-182` (`a82a409d`) and `linemen` (`c3b6782a`) alone. Everything in them is in `after-183`.
 - Small scripts from the last session that never earned a place in the repo: `dist/scratch-after-183/scripts.tgz` on this Mac (not in git).
 
-## Built, not released: where players came from and where they stop
-Merged into `after-184` on 30 December. Before the pages go out (Ian's yes): add the table `came` and its index (`tools/counter/schema.sql`), then deploy `worker.js` and `page.html` to `coach-counts`, keeping its secret `KEY`. The pages are safe against the old counter: it ignores what it doesn't know. `test/tally.js` checks them.
+## The player counter's second piece is LIVE (30 December, Ian's yes)
+Where players came from and where they stop (`tools/counter/README.md`), released after Round 184 on its own. Nothing else changed: the fast fingerprints of all seven matched with and without it, `test/tally.js` MATCH in all seven on the released pages.
 
 ## What Round 183 has
 Ian's 91 notes of 27 December and the two tester reports, item by item in `docs/FEEDBACK-2026-12-27-ian.md`: crowds and bands, coaches reacting, injuries, spoken analysts, passes batted down, the game preview from the schedule, and more. Engine 60.5 is on.
