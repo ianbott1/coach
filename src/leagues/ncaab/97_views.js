@@ -59,7 +59,7 @@ function projectedField(){
   const inel=LEAGUE.playoff.ineligible, ok=t=>inel.indexOf(t)<0;
   const aq=LEAGUE.conf.order.map(c=>SEA.confRank(c).find(ok)).filter(Boolean);
   const byRes=NAMES.filter(ok).sort((a,b)=>SEA.resume(b)-SEA.resume(a));
-  const al=byRes.filter(t=>aq.indexOf(t)<0);
+  const al=atlOrder(SEA,byRes.filter(t=>aq.indexOf(t)<0));
   const field=aq.concat(al.slice(0,LEAGUE.playoff.atLarge)).sort((a,b)=>SEA.resume(b)-SEA.resume(a));
   return {field:field,aq:aq,lastIn:al.slice(LEAGUE.playoff.atLarge-4,LEAGUE.playoff.atLarge),
           firstOut:al.slice(LEAGUE.playoff.atLarge,LEAGUE.playoff.atLarge+4)};
@@ -71,7 +71,7 @@ function bracketology(){
   const row=(t,i,tag)=>`<div class="prow ${t===my?'mine':''}" style="--tc:${teamInk(t)}"><span class="cbar"></span>
     <div class="pnum">${tag}</div><div class="pmain"><div class="pname">${TL(t)}</div>
     <div class="psub">${SEA.rec[t][0]}-${SEA.rec[t][1]} &middot; ${esc(CONF[t])}${P.aq.indexOf(t)>=0?" &middot; leads the conference":""}</div></div></div>`;
-  let h=`<div class="note">If the season ended today. Conference leaders take the automatic bids; the committee picks the other 44 on résumé.</div>`;
+  let h=`<div class="note">If the season ended today. Conference leaders take the automatic bids; the committee picks the other 44 on résumé${atlOn()?", from the teams with a winning record":""}.</div>`;
   h+=`<div class="grouphead">You</div>`+(pos>=0?row(my,pos,seedLineOf(pos))+
      `<div class="note">Projected ${seedLineOf(pos)} seed${seedLineOf(pos)>=11&&P.aq.indexOf(my)<0?", on the bubble":""}.</div>`
      :`<div class="note">Projected out${P.firstOut.indexOf(my)>=0?" \u2014 among the first four out":""}. Win your conference tournament and you're in regardless.</div>`);
@@ -163,7 +163,7 @@ function resumeHTML(my,last){
   return `<div class="grouphead">How the committee saw it</div>
     <table class="restab"><tr><th></th><th>Record</th><th title="Strength from results: margin against who you played">Power</th><th title="How strong your opponents were">Schedule</th><th>Résumé</th></tr>
     ${row(my)}${row(last)}</table>
-    <div class="note">Ranks out of ${NAMES.length}. The résumé weighs how strong your results say you are, your record, and how hard your schedule was; at-large bids go down that order (conference champions are in regardless). ${esc(last)} was the last team in.</div>`;
+    <div class="note">Ranks out of ${NAMES.length}. The résumé weighs how strong your results say you are, your record, and how hard your schedule was; at-large bids go down that order${atlOn()?" among the teams with a winning record":""} (conference champions are in regardless). ${esc(last)} was the last team in.</div>`;
 }
 /* who you play first, in words */
 function selFirst(my){ const sd=SEA.seeds[my], reg=SEA.region[my], og=(SEA.openGames||[]).find(o=>o.a===my||o.b===my);

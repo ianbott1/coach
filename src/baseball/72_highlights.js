@@ -55,6 +55,7 @@ const HL_SPORT=(function(){
      flight, which would have left the order a full inning behind all the way through it. */
   function bsShownPA(L){ const out=[];
     (typeof liveShown==="function"?liveShown():L.drives).forEach(d=>(d.pl||[]).forEach(q=>out.push(q)));
+    const Q=liveAskPart(); if(Q){ Q.pl.forEach(q=>out.push(q)); return out }
     const P=L.pb; if(P&&P.d&&!L.done&&Array.isArray(P.d.pl)){ const d=P.d, it=pbItems(d,P.from||0,P.to), el=P.frozen!=null?P.frozen:mNow()-P.at, T=bsAtT(it,Math.min(1,el/Math.max(1,P.ms)));
       d.pl.forEach((q,i)=>{ if(i<(P.from||0))out.push(q) }); it.P.forEach(C=>{ if(C.G&&C.at+C.tc+C.G.tEnd<=T)out.push(C.q) }) }
     return out }

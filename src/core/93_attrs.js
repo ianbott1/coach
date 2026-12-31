@@ -139,7 +139,9 @@ function attrRoleOf(p,A){ if(!A)return ""; const X=attrArchOf(p,A); if(X)return 
   const O=ATTRS.roleBy&&ATTRS.roleBy[g]; return (O&&O[best])||ATTRS.role[best]||"" }
 /* a prospect, as your scouts see him (round 87: fog where the rating is already fogged, the draft): each attribute read
    with an error of its own, wider when the scouts are unsure, narrow after a workout; the same read every time */
-function attrLooks(r){ return r?`looks like ${/^[aeiou]/i.test(r)?"an":"a"} ${r.toLowerCase()}`:"" }   // the role, read: a speedster, an all-rounder
+/* the roles that are not a kind of man: "looks like a sees through traffic" */
+const LOOKS_AS={"Sees through traffic":"like he sees through traffic","Reads the play":"like he reads the play","Seals the post":"like he seals the post","Quick glove":"to have a quick glove","Quick release":"to have a quick release","High motor":"to have a high motor","Safe hands":"to have safe hands","Ice in his veins":"to have ice in his veins","Quick to the plate":"quick to the plate","Glove first":"like a glove-first player","Sideline to sideline":"like a sideline-to-sideline player","Box-to-box":"like a box-to-box player","Yards after the catch":"like a yards-after-the-catch man"};
+function attrLooks(r){ return r?LOOKS_AS[r]?"looks "+LOOKS_AS[r]:`looks like ${/^[aeiou]/i.test(r)?"an":"a"} ${r.toLowerCase()}`:"" }   // the role, read: a speedster, an all-rounder
 function attrRoleRead(p,x,team){ const A=attrOf(p); if(!A)return ""; x=x||{};
   const sd=attrScale().s*ATTR_SPREAD*(x.wk?0.3:x.unsure?1.0:0.55), R={};
   Object.keys(A).forEach(k=>{ const r=new RNG((strHash("aread|"+((typeof U!=="undefined"&&U&&U.seed)||0)+"|"+(team||"")+"|"+(p.pid!=null?p.pid:p.n)+"|"+k)>>>0)||1); R[k]=A[k]+r.gauss(0,sd) });

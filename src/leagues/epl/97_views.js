@@ -248,7 +248,7 @@ function cupsAheadHTML(){
     if(!C||!R)return;
     let fate=null; try{ if(typeof fateFn==="function")fate=fateFn(SEA,my) }catch(e){}
     if(C.winner===my){ out.push(row(lab,tab,"you won it this season","won")); return }
-    if(fate&&fate!=="winners"){ out.push(row(lab,tab,"out in the "+esc(fate),"out")); return }
+    if(fate&&fate!=="winners"){ out.push(row(lab,tab,/^(out in|runners)/i.test(fate)?esc(fate.charAt(0).toLowerCase()+fate.slice(1)):"out in the "+esc(fate),"out")); return }
     for(let i=0;i<R.length;i++){                      // a tie you have been drawn in and not yet settled
       const pr=mineIn(C,i); if(!pr)continue;
       const L=(C[playedKey]&&C[playedKey][i])||null;

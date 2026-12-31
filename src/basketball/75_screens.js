@@ -68,7 +68,7 @@ function rowsOf(g,drives){
     if(d.last&&Array.isArray(d.nm)){ const sd=d.last.side, tm=sd==="home"?g.home:g.away, t=String(d.nm[d.last.pi]||"").split(" ").find(t=>t[0]===sd[0]&&"32xy".indexOf(t[1])>=0), j=t?+t.slice(2):-1, R=(SEA.roster&&SEA.roster[tm])||[], n=R[j]&&R[j].n;
       if(n)rows.push({m:"0:0"+Math.max(1,Math.min(9,Math.ceil(d.last.sec))),team:tm,tag:d.last.made?"GOOD":"MISS",text:`${n} ${t[1]==="3"||t[1]==="x"?"pulls up from three":"goes for two"}: ${d.last.made?"good!":"no good."}`,h:d.sh,a:d.sa,goal:d.last.made}) }
     const run=Math.abs(d.h-d.a)>=8, tm=d.h>=d.a?g.home:g.away;
-    rows.push({m:lab,team:run?tm:"",tag:run?"RUN":"",text:run?`${aN(Math.max(d.h,d.a))} ${Math.max(d.h,d.a)}-${Math.min(d.h,d.a)} stretch`:`${d.h}-${d.a} stretch, ${g.home} first`,h:d.sh,a:d.sa,seg:true,run:run});
+    rows.push({m:lab,team:run?tm:"",tag:run?"RUN":"",text:run?`${aN(Math.max(d.h,d.a))} ${Math.max(d.h,d.a)}-${Math.min(d.h,d.a)} stretch`:d.h===d.a?`${d.h} each in the stretch`:`${tm} win the stretch ${Math.max(d.h,d.a)}-${Math.min(d.h,d.a)}`,h:d.sh,a:d.sa,seg:true,run:run});
   });
   return rows;
 }
