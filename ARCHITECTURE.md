@@ -9750,3 +9750,8 @@ Display only: no result moves, engine still 60.97.
 - A season already begun on 60.95 to 60.98 gets it from the day after this build first opens it (`S.lob`, set in `rebuild`); the days already played replay as they were. `test/carry-on.js` therefore may not end baseball's season as the old build does; `test/bs-lob.js` checks the days before and after.
 - Off in The Moment (`ctx.mom`): 180 games by 13 sets of calls come out the same as the page before. Take the test out when its games are next remade.
 - The other six games only change their engine number.
+
+## The score on a phone (31 December 2026)
+- Reported from a newcomer's first match: in both footballs the score was cut off for the whole match. Real, and wider: with the page scrolled to the picture, hockey, baseball and basketball showed no score at all in the 2D highlights, because the strip refused to show with the picture closer than 40px to the top and `hlFit` stops the page with it at 36.
+- `miniBarShow` (99_app.js) now uses the strip's own height, and shows it where all that is left of a cut score is behind it. `hlFit` (97_highlights.js) follows the picture when the rows above it grow or shrink after its one scroll, unless the player has scrolled. Display only: no engine change and nothing a golden draws.
+- `test/score-phone.js` fails on the pages before (hockey 55 of 60 looks with no score, pro football 43 cut off) and passes now. The strip covers part of the 2D and 3D switch while the page rests at the picture; it is a small scroll up.

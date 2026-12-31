@@ -62,7 +62,9 @@ function hlMount(){ hlViewSw(); if(typeof m3AskMount==="function")m3AskMount();
   try{ const bar=document.querySelector(".actionbar"), big=box.classList&&box.classList.contains("big"), top=box.getBoundingClientRect().top+(window.scrollY||0), mbH=big?(()=>{ const m=document.getElementById("minibar"); return m&&m.offsetHeight>0?m.offsetHeight:30 })():0, room=(window.innerHeight||0)-(bar?bar.offsetHeight:0)-(big?10+mbH:top)-6;   // round 135: and the score strip that shows once the page has scrolled (it covered the field's top 30 px, its own score bug with it)
     if(room>0&&W*HL_SPORT.aspect>room)W=Math.max(Math.round(W*0.4),Math.floor(room/HL_SPORT.aspect));
     // round 111: the full match's surface as big as the window allows (its own bug carries the score and the clock); the page scrolls to it once a game, and again after each call (the call screen reflows the page: the field sat 34 px under the bar after one)
-    if(big&&HL.bigFor!==live&&top>8&&(live.pb||HL.cur)){ HL.bigFor=live; try{ window.scrollTo(0,Math.max(0,top-6-mbH)) }catch(e){} } }catch(e){}
+    if(big&&HL.bigFor!==live&&top>8&&(live.pb||HL.cur)){ HL.bigFor=live; HL.bigY=Math.max(0,top-6-mbH); try{ window.scrollTo(0,HL.bigY) }catch(e){} }
+    /* 31 December 2026: the rows above the picture come and go once play starts (the chance before the game, 60 to 83 px on a phone), and the page stayed where it was, half a scoreboard showing at the top. Where the player has not scrolled since, the page keeps the picture where it put it. */
+    else if(big&&HL.bigFor===live&&HL.bigY!=null&&(live.pb||HL.cur)&&Math.abs((window.scrollY||0)-HL.bigY)<2&&Math.abs(top-6-mbH-HL.bigY)>8){ HL.bigY=Math.max(0,top-6-mbH); try{ window.scrollTo(0,HL.bigY) }catch(e){} } }catch(e){}
   const H=Math.round(W*HL_SPORT.aspect);
   if(HL.cv.width!==W*dpr||HL.cv.height!==H*dpr){ HL.cv.width=W*dpr; HL.cv.height=H*dpr; HL.cv.style.width=W+"px"; HL.cv.style.height=H+"px"; HL.cv.style.display="block"; HL.cv.style.margin="0 auto" }
   if(!HL.cur)hlDraw(null,0);

@@ -5063,13 +5063,16 @@ function miniBarShow(){ try{ const m=document.getElementById("minibar"), top=doc
   if(!top||typeof live==="undefined"||!live||live.done){ m.classList.remove("on"); return }
   const st=document.querySelector(".stick"), sb=st?Math.max(0,st.getBoundingClientRect().bottom):0; m.style.top=sb+"px";
   const sc=top.querySelector(".wscore")||top;   // the numbers, not the box: its momentum bar can still show below them
-  const R=sc.getBoundingClientRect(); let on=R.bottom<sb+4;
+  /* 31 December 2026 (a first match on a phone): the page scrolls to the picture and stops there, and in both footballs
+     that left the bottom 25px of the score showing with no strip, for the whole match. What is left of a cut score is
+     covered whole by the strip or not at all, so round 140's sliced scoreboard cannot come back. */
+  const R=sc.getBoundingClientRect(), bh=m.offsetHeight||33; let on=R.bottom<sb+4||(R.top<sb&&R.bottom<=sb+bh);
   /* round 141: and never over the live field. The bar is fixed and opaque, and under Full match the field is
      tall enough to rest under it: measured at 390px, it covered the rink by up to 18px and pro football's by
      21px, which is where hockey and baseball draw their own scoreboard chip. The bar exists to replace a score
      that has scrolled away, so in exactly the states where the field it would cover is on screen it is not
      replacing anything. Only those states change: a field clear of the strip keeps its bar. */
-  if(on){ const H=40;   /* the strip's 33px plus air, the same figure as .callbox's scroll-margin-top */
+  if(on){ const H=bh;   /* the strip's own height. It was 40, and hlFit stops the page with the picture at 36 to leave the strip its room, so the strip never came on there and no score was on screen */
     let F=null; document.querySelectorAll("#app canvas").forEach(c=>{ const q=c.getBoundingClientRect();
       if(q.height>80&&q.bottom>0&&q.top<window.innerHeight&&(!F||q.height*q.width>F.height*F.width))F=q });
     if(F&&F.top<sb+H&&F.bottom>sb)on=false }
