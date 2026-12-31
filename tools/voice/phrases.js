@@ -3,6 +3,7 @@
 const fs=require('fs'),path=require('path'),vm=require('vm');const c={};vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../../src/core/97_calldata.js'),'utf8')+';this.C=CALLS;this.R=CALLS_REF;this.Q=CALLS_PEN',c);
 const out={},put=(sp,t,e,l)=>{const k=t.trim();if(!k)return;const o=out[k]=out[k]||{t:k,e:0,l:l?1:0,sp:[]};o.e=Math.max(o.e,e);if(!o.sp.includes(sp))o.sp.push(sp)};
 for(const sp in c.C)for(const k in c.C[sp]){const [e,L]=c.C[sp][k];L.forEach(v=>v.split('|').forEach(p=>{if(!/^\{.\}[!.,]?$/.test(p))put(sp,p,e)}))}
+/* the stories told during play (97_taledata.js) */ {const d={SHOWL:{A:{}}};vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../../src/core/97_taledata.js'),'utf8')+';this.T=TALES',d);for(const sp in d.T)for(const k in d.T[sp])d.T[sp][k][0].forEach(v=>v.split('|').forEach(p=>{if(!/^\{.\}[!.,]?$/.test(p.trim()))put(sp,p,0)}))}
 const N=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'],T=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'],num=n=>n<20?N[n]:T[n/10|0]+(n%10?'-'+N[n%10]:'');const cap=s=>s[0].toUpperCase()+s.slice(1);
 ['First','Second','Third','Fourth'].forEach((d,i)=>{put('football',d+' and goal',0,1);for(let y=1;y<=(i?20:10);y++)if(i||y===10||y===5)put('football',d+' and '+num(y),0,1);put('football',d+' and long',0,1);put('football',d+' and inches',0,1)});
 put('football','For a yard',0,1);for(let y=2;y<=80;y++)put('football','For '+num(y)+' yards',0,1);

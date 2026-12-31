@@ -52,7 +52,7 @@ function bthJaw(w){ const s=BTH.sp; if(!s||s.w!==w)return 0; const t=(Date.now()
    played or coached and answers. n the name, r the line under it. mk is make-up: the lip colour, then how much. The recordings are still one woman and one man for America and one of each for Britain. */
 const bthL=(o,x)=>Object.assign({w:0,b:"none",z:1,g:0,c:"suit",h:0,fw:{smile:0.5}},o,x);
 const BTH_LOOK={
-  nfl:{ W:{n:"Dana Whitlock",r:"Host",v:bthL({w:1,z:0,c:"open"},{t:2,hr:"blow",hc:1,e:1,a:34,cc:"burgundy",s:1685,mk:0.9})}, A:{n:"Curtis Boone",r:"Former left tackle",v:bthL({},{t:5,hr:"buzz",hc:0,b:"goatee",e:0,a:44,z:3,cc:"charcoal",tc:"burgundy",s:7203})} },
+  nfl:{ W:{n:"Claire Hollis",r:"Host",v:bthL({w:1,z:0,c:"open"},{t:2,hr:"blow",hc:1,e:1,a:34,cc:"burgundy",s:1685,mk:0.9})}, A:{n:"Curtis Boone",r:"Former left tackle",v:bthL({},{t:5,hr:"buzz",hc:0,b:"goatee",e:0,a:44,z:3,cc:"charcoal",tc:"burgundy",s:7203})} },
   cfb:{ W:{n:"Savannah Pruitt",r:"Host",v:bthL({w:1,z:0,c:"open"},{t:1,hr:"lob",hc:4,e:4,a:30,cc:"royal",s:4096,mk:0.9})}, A:{n:"Hal Dempsey",r:"Former head coach",v:bthL({},{t:1,hr:"slick",hc:7,e:4,a:64,z:2,cc:"brown",sc:"sky",tc:"orange",s:5140})} },
   nba:{ W:{n:"Simone Baptiste",r:"Host",v:bthL({w:1,z:0,c:"open"},{t:5,hr:"blow",hc:0,e:0,a:32,cc:"white",sc:"black",s:5548,mk:1.9})}, A:{n:"Dre Langston",r:"Former point guard",v:bthL({c:"roll"},{t:6,hr:"bald",hc:0,b:"beard",e:0,a:44,z:1,g:1,cc:"purple",s:2291})} },
   ncaab:{ W:{n:"Maeve Corrigan",r:"Host",v:bthL({w:1,z:0,c:"open"},{t:0,hr:"lob",hc:9,e:3,a:32,cc:"green",s:7274,mk:0.8})}, A:{n:"Walt Kessler",r:"Former college coach",v:bthL({},{t:2,hr:"horseshoe",hc:6,b:"tash",e:1,a:60,z:1,g:2,cc:"navy",sc:"white",tc:"yellow",s:3907})} },
