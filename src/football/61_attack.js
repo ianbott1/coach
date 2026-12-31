@@ -47,7 +47,7 @@ function fbaDraw(d,F,X){ const T=FBA_T[d.atk]; if(!T||!F)return null; return {F:
 /* ---- on the screen ---- */
 function fbaTop(g,my,dp){ if(!dp||dp.k!=="atk")return ""; const opp=g.home===my?g.away:g.home, by=FBA_T[dp.to].by, boss=typeof rivBoss==="function"&&rivBoss(opp);
   const row=(l,a)=>`<div class="evr"><span class="evk">${esc(l)}</span><span class="evv">${a}</span></div>`;
-  return `<div class="evid tnev"><div class="evh">${boss?esc(boss)+", ":""}${esc(opp)}: the new plan</div>${row(FBA_STAY,"As before")}${Object.keys(FBA_A).map(k=>row(FBA_A[k].l,`${k===by?"Set up for it":"Set up for something else"}; ${tnMen(dp.z[k])}`)).join("")}<div class="evn">How you line up is one half of it, and whose men are better at it is the other. You keep this for the rest of the game.</div></div>` }
+  return `<div class="evid tnev"><div class="evh">${boss?esc(boss)+", ":""}${esc(opp)}: the new plan</div>${row(FBA_STAY,"As before")}${Object.keys(FBA_A).map(k=>row(FBA_A[k].l,`${k===by?"Set up for it":"Not for this"}; ${tnMen(dp.z[k])}`)).join("")}<div class="evn">How you line up is one half of it, and whose men are better at it is the other. You keep this for the rest of the game.</div></div>` }
 const fbaDesc=o=>FBA_A[o]?FBA_A[o].d:o==="stay"?"It got you this far":"";
 const fbaLabel=v=>FBA_A[v]?FBA_A[v].l:v==="stay"?FBA_STAY:"";
 function fbaRead(e){ const t=`They'd gone to ${FBA_T[e.to].l}`, l=fbaLabel(e.pick), m=FBA_T[e.to].by; return e.right?(e.pick===m||e.pick==="stay"?`${t}, and "${l}" was the best answer you had.`:`${t}, and your men were good enough for "${l}" to be the best answer anyway.`):e.unclear?`${t}. "${l}" was about as good as anything: not graded.`:`${t}, and "${fbaLabel(e.truth)}" was the better answer.` }
