@@ -559,7 +559,7 @@ function answerLive(v){
   const k=live.ckey||callKey(live.step);
   S.calls[k]=(S.calls[k]||[]).concat([v]); S.liveAt=k;
   live.replay.push(v); live.ri=live.replay.length;
-  if(MOM){ const o=(live.ask.dp.opts||[]).find(x=>x[0]===v); MOM.calls.push({h:String(live.ask.dp.h||""),l:o?String(o[1]):"",asst:v===impactDefault(live.ask.dp)?1:0}) }
+  if(MOM){ const o=(live.ask.dp.opts||[]).find(x=>x[0]===v); MOM.calls.push({h:String(live.ask.dp.h||""),l:o?String(o[1]):"",asst:v===impactDefault(live.ask.dp)?1:0}); momTried() }
   if(v==="rest"&&live.ask.dp&&live.ask.dp.k==="rest")live.restAt=(live.drives||[]).length;   // round 99: the clips put the backups on from here
   if(typeof m3PfAsk==="function")m3PfAsk(live.ask.dp,v);
   live.eng.reply(v);
