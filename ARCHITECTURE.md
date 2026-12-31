@@ -9894,3 +9894,11 @@ Shared 3D only (97_match3d.js, 97_touch3d.js), engine-free, `M3.oldTu=1` draws i
 - Soccer: beaten men put 5 to 15 m away when a goal went in, seen in both replays; they jog there now (same line serves football and hockey). A man hopped a metre to his next kick (`m3Meet`). Top speed was multiplied by how big men are drawn: 14.1 m/s seen, 62 of 5288 steps over 11.5 m/s, now 2 of 5346.
 - Test: `test/body-jumps.js` (about 75 s, OLD=1 must fail all four groups).
 - Open: findings-shared.md in the project files, play-tests-31-dec/. Never seen moving on a real screen.
+
+### Play test, college football (31 December 2026; drawing, words and the live list only, no engine number)
+
+- Place kicks in 3D (`kArc`, `kFar`, `msBall` in football/72_highlights.js; both footballs): one curve served every length, so a 20-yard kick fell at 50 m/s2 and a good one stopped dead in the air behind the posts. Now 9.8 at every length, 4.4 to 6.6 m up at the posts, then down to the grass. The core also lifted the ball 1.45 m (`hint.sf` turns that off). The long snap flies to the holder; it slid along the grass.
+- `liveStats`: a drive of one play has no drive clip, so its interception or touchdown was in the box score and not in the live list. `dc()` now carries the record.
+- `fbAn`: "an 18-yard kick". `test/fb-kickflight.js` covers the first two (21 mismatches on the build before). `test/fb-clips.js` judged blocked punts and picks run all the way by the wrong spot; one punt in 77 still ends off the next drive's start, on the build before too.
+- Short college golden: the same fingerprint before and after (it does not match the recorded one on either).
+- Open: a defender who missed a tackle jumps about 9.5 m in one picture (core, over 12.5 m from his place). Not seen on a real screen.
