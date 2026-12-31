@@ -458,8 +458,8 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     let moE=GD&&s<SEGS?BB_GD.momentum*(st.mo.home-st.mo.away):0;   // round 111: a run carried in (none for a side that stopped it)
     const gbR=Math.min(s,SEGS-1)>=5&&Math.abs(st.h-st.a)>=BB.garbage;   // a decided game: the benches are in whatever the rotation
     if(GD&&!gbR&&(st.rot.home!=="normal"||st.rot.away!=="normal"||st.xm.home||st.xm.away))moE+=(rotElo("home",s)-rotElo("away",s))*BB.gapPerPoss/2;
-    const ehH=g.eH-(onH?0:so)+(onA?0:sd)-rH+rA+moE, ehA=-g.eH-(onA?0:so)+(onH?0:sd)-rA+rH-moE;
-    const modH=styleMod(H.off,A.def,A.prepd), modA=styleMod(A.off,H.def,H.prepd);
+    let ehH=g.eH-(onH?0:so)+(onA?0:sd)-rH+rA+moE, ehA=-g.eH-(onA?0:so)+(onH?0:sd)-rA+rH-moE;
+    const mods9=()=>{ const modH=styleMod(H.off,A.def,A.prepd), modA=styleMod(A.off,H.def,H.prepd);
     /* round 151: shot selection, and what the other end does about it. share moves where the shots come from and to
        moves how often a possession is given away; neither changes how well a shot goes in. */
     if(typeof bbTacShare==="function"&&ctx.tm){
@@ -478,6 +478,8 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
       modA.p2=(modA.p2||0)+bbTacP2(ctx.tm[1],ctx.tm[0])+(typeof bbTacSelfP2==="function"?bbTacSelfP2(ctx.tm[1]):0);
       modH.f2=(modH.f2==null?1:modH.f2)*bbTacFoul(ctx.tm[0],ctx.tm[1]); modA.f2=(modA.f2==null?1:modA.f2)*bbTacFoul(ctx.tm[1],ctx.tm[0]); }
     if(SH){ shAdd(modH,"home",s); shAdd(modA,"away",s) }   // engine 11: each side's shape against the other's
+    return [modH,modA] };
+    const [modH,modA]=mods9();
     let dh=0,da=0, nA=n;
     const pressH=st.late.home==="press", pressA=st.late.away==="press";
     const nn=(pressH||pressA)?Math.round(n*BB.pressPace):n;
@@ -500,7 +502,22 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     if(pl&&bb69V()){ const F9=st.f9&&(s>=SEGS||st.f9.p===Math.floor(s/4))?st.f9:null; /* overtime carries on from the second half. Kept on the side's own line, out of the record, since other matches are played while a call waits */
       [st.lines.h,st.lines.a].forEach((L,i)=>Object.defineProperty(L,"bon9",{value:{i,pl,f:F9?F9[i?"home":"away"]:0},configurable:true,enumerable:false})) }
     const cnt9=FIN&&s>=SEGS&&BB.quarters?Math.max(1,Math.round(nn*300/360)):Math.max(nn,nA), dealt=FIN?Math.max(0,Math.min(cnt9-1,Math.floor(cnt9*(1-BBF.W/span)))):Math.max(nn,nA);
-    for(let i=0;i<dealt;i++){
+    /* the stretch so far, for the picture up to a call inside it: the same men, by the same names, as the whole of it will have */
+    const soFar=(h,a,x)=>{ const q=Object.assign({seg:s,pl:pl?pl.slice():null,sh:h,sa:a,ev:ev.slice(),star:{home:[H.f,onH,H.out],away:[A.f,onA,A.out]}},x||{});
+      const g9=Math.min(s,SEGS-1)>=5&&s<SEGS&&Math.abs(st.h-st.a)>=BB.garbage; if(g9||st.rest&&(st.rest.home||st.rest.away))q.bn={home:!!(g9||st.rest&&st.rest.home),away:!!(g9||st.rest&&st.rest.away)}; if(GD&&ENGINE_V>=34&&(st.rot.home!=="normal"||st.rot.away!=="normal"))q.rot={home:st.rot.home,away:st.rot.away};
+      if(pl&&NM43&&typeof bbNameStretch==="function")bbNameStretch(q,NM43,ctx.seed||0); if(q.nm){ if(st.lpNm&&st.lpNm.s===s)st.lpNm.nm.forEach((n,i)=>{ q.nm[i]=n; if(q.db)q.db[i]=st.lpNm.db[i]||0 }); st.lpNm={s,nm:q.nm.slice(),db:(q.db||[]).slice()} } return q };
+    /* 31 December 2026 (Ian: "I called a timeout but it never appeared until after time had expired"). A timeout pressed while a stretch is being watched was kept for the next one, five or six minutes on, and in the last
+       stretch there is no next one. st.want says at which trip of this stretch it was called: the stretch stops there, the floor is yours, and the rest of it is played with what you changed. The same draws as ever:
+       a game nobody calls one in is the same game */
+    let R9=null, O9=null, i9=0;
+    const callTO=()=>{ const W=st.want; if(!W||W.s!==s||!pl||pl.length<W.k||pl.length===0||!GD||st.TO[W.side]<=0)return false; st.want=null; st.wn9=s; const sd=W.side, o=other(sd), m0=st.mo[o]; st.TO[sd]--; st.mo[o]=0;
+      ev.push({side:sd,k:"to",left:st.TO[sd],mine:true,pi:pl.length,late:R9?1:0,u:(s*37+st.h*3+st.a+pl.length)%100}); if(m0&&s<SEGS){ const d=BB_GD.momentum*(o==="home"?-1:1); ehH+=d; ehA-=d; if(O9){ O9.eh=ehH; O9.ea=ehA } }
+      if(R9){ const i=sd==="home"?0:1; if(R9.b===i){ R9.to=i+1; R9.adv=true } R9.tw[i]++ }
+      st.lpD=R9?soFar(st.h+dh+R9.h,st.a+da+R9.a,{tp:{k:R9.k0,sec:Math.round(R9.sec0*10),r:R9.r.slice()},wh:R9.wh?R9.wh.slice():undefined}):soFar(st.h+dh,st.a+da);
+      queueCall(sd,myTimeoutCall(st.TO[sd],st.S[sd].def,st.S[o].tell,st.S[o].lastCue,s)); return true };
+    const remod=()=>{ const M=mods9(); [modH,modA].forEach((m,k)=>{ Object.keys(m).forEach(q=>{ delete m[q] }); Object.assign(m,M[k]) }) };
+    const deal=()=>{
+    for(;i9<dealt;i9++){ if(st.want&&callTO()){ st.lpFinish=()=>{ remod(); return deal() }; return null }
       let b0=pl?snapL(st.lines.h):null;
       const x0=pl?pl.length:0; let xh=0;
       if(bbXV()){ delete st.lines.h.x9; delete st.lines.a.x9; const x=bbXtra(rng,st.lines.h); if(x){ dh+=x[0]; if(pl){ plRec(0,st.lines.h,b0); b0=snapL(st.lines.h) } } }
@@ -513,10 +530,9 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
       if(s<SEGS){ if(onH&&rng.r()<pStarH){ const u=rng.int(100); if(!H.out){ H.f++; ev.push({side:"home",k:"foul",f:H.f,u:u}); if(H.f>=BB.foulOut){H.out=true; H.outEv={side:"home",k:"out"}; ev.push(H.outEv)} } }
         if(onA&&rng.r()<pStarA){ const u=rng.int(100); if(!A.out){ A.f++; ev.push({side:"away",k:"foul",f:A.f,u:u}); if(A.f>=BB.foulOut){A.out=true; A.outEv={side:"away",k:"out"}; ev.push(A.outEv)} } } }
     }
-    let R9=null;
-    if(FIN)R9=bbFinish({rng,st,sec:span*(cnt9-dealt)/cnt9,first:st.flip?1:0,m:span/(2*cnt9),eh:ehH,ea:ehA,modH,modA,mode:[humans.home?st.mode.home:planH,humans.away?st.mode.away:planA],press:[pressH,pressA],dh,da,pl,rec:(i,L,b,late)=>plRec(i,L,b,late),ot:s>=SEGS,ev,
+    if(FIN)R9=bbFinish(O9={rng,st,sec:span*(cnt9-dealt)/cnt9,first:st.flip?1:0,m:span/(2*cnt9),eh:ehH,ea:ehA,modH,modA,mode:[humans.home?st.mode.home:planH,humans.away?st.mode.away:planA],press:[pressH,pressA],dh,da,pl,rec:(i,L,b,late)=>plRec(i,L,b,late),ot:s>=SEGS,ev,
       lean:["home","away"].map((sd,i)=>ctx.tm?bbfLean(ctx.tm[i],ctx.tm[2]):BBF.up3),
-      foul:i=>{ if(s>=SEGS)return; const X=i?A:H, on=i?onA:onH, q=i?pStarA:pStarH; if(on&&rng.r()<q){ const u=rng.int(100); if(!X.out){ X.f++; ev.push({side:i?"away":"home",k:"foul",f:X.f,u:u}); if(X.f>=BB.foulOut){ X.out=true; ev.push({side:i?"away":"home",k:"out",u:rng.int(100)}) } } } }});
+      foul:i=>{ if(s>=SEGS)return; const X=i?A:H, on=i?onA:onH, q=i?pStarA:pStarH; if(on&&rng.r()<q){ const u=rng.int(100); if(!X.out){ X.f++; ev.push({side:i?"away":"home",k:"foul",f:X.f,u:u}); if(X.f>=BB.foulOut){ X.out=true; ev.push({side:i?"away":"home",k:"out",u:rng.int(100)}) } } } },want:()=>!!st.want&&callTO()});
     [["home",H],["away",A]].forEach(([sd,X])=>{ if(X.outEv&&X.outEv.u===undefined){ X.outEv.u=rng.int(100); delete X.outEv }   // drawn where it always was
       else if(!X.out&&X.f>=BB.foulOut){X.out=true; ev.push({side:sd,k:"out",u:rng.int(100)})} });
     // the last minute of regulation: whoever is behind by one to eight fouls
@@ -570,26 +586,23 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     if(GD&&ENGINE_V>=34&&(st.rot.home!=="normal"||st.rot.away!=="normal"))d.rot={home:st.rot.home,away:st.rot.away};   // round 120: the rotation each stretch was played on (no draws), for the box's minutes
     if(pl)d.pl=pl;
     if(R9){ if(R9.r.length)d.tp={k:R9.k0,sec:Math.round(R9.sec0*10),r:R9.r}; if(R9.last)d.last=R9.last; if(R9.wh)d.wh=R9.wh }
-    if(pl&&NM43&&typeof bbNameStretch==="function")bbNameStretch(d,NM43,ctx.seed||0); if(R9&&d.nm&&st.lpNm&&st.lpNm.s===s)st.lpNm.nm.forEach((n,i)=>{ d.nm[i]=n; if(d.db)d.db[i]=st.lpNm.db[i]||0 });   /* the trips shown before a call are by the men who were shown (a star fouling out after it moved them) */   // engine 43: every possession named (10_players)
+    if(pl&&NM43&&typeof bbNameStretch==="function")bbNameStretch(d,NM43,ctx.seed||0); if((R9||st.wn9===s)&&d.nm&&st.lpNm&&st.lpNm.s===s)st.lpNm.nm.forEach((n,i)=>{ d.nm[i]=n; if(d.db)d.db[i]=st.lpNm.db[i]||0 });   /* the trips shown before a call are by the men who were shown (a star fouling out after it moved them) */   // engine 43: every possession named (10_players)
     /* 60.5: a foul once the bonus is on is a trip to the line or a foul by the man with the ball, never a throw-in, so what is counted is what can be seen */
     if(pl&&typeof bbFinV==="function"&&bbFinV()){ const pr=s>=SEGS&&!bb69V()?"o"+s:Math.min(bb69V()?1:99,Math.floor(s/(BB.quarters?2:4))), mx=BB.quarters?4:6, F9=st.f9&&st.f9.p===pr?st.f9:(st.f9={p:pr,home:0,away:0}), k9=d.tp?d.tp.k:1e9;
       ["home","away"].forEach((sd,i)=>{ const t0=st.lastSeg[sd]+(BB.quarters?0:strHash((ctx.seed||0)+"|nf|"+s+"|"+i)%100<40?1:0), L=pl.filter(q=>q[0]!==i&&q[2]>0).length, ex=Math.max(0,t0-L), room=Math.min(ex,Math.max(0,mx-F9[sd]-Math.floor(L/3))), ch=(i?"h":"a")+"s", off=Math.min(2,pl.filter((q,x)=>q[0]===i&&q[1]>0&&x<k9&&!(d.nm&&String(d.nm[x]).split(" ").some(t=>t.indexOf(ch)===0))).length), t1=L+room+Math.min(ex-room,off);
         st.fouls[sd]+=t1-st.lastSeg[sd]; st.lastSeg[sd]=t1; F9[sd]+=t1 }); d.fouls=Object.assign({},st.fouls) }
     st.drives.push(d); return d;
     };
-    /* the stretch so far, for the picture up to a call inside it: the same men, by the same names, as the whole of it will have */
-    const soFar=(h,a,x)=>{ const q=Object.assign({seg:s,pl:pl?pl.slice():null,sh:h,sa:a,ev:ev.slice(),star:{home:[H.f,onH,H.out],away:[A.f,onA,A.out]}},x||{});
-      const g9=Math.min(s,SEGS-1)>=5&&s<SEGS&&Math.abs(st.h-st.a)>=BB.garbage; if(g9||st.rest&&(st.rest.home||st.rest.away))q.bn={home:!!(g9||st.rest&&st.rest.home),away:!!(g9||st.rest&&st.rest.away)}; if(GD&&ENGINE_V>=34&&(st.rot.home!=="normal"||st.rot.away!=="normal"))q.rot={home:st.rot.home,away:st.rot.away};
-      if(pl&&NM43&&typeof bbNameStretch==="function")bbNameStretch(q,NM43,ctx.seed||0); if(q.nm){ if(st.lpNm&&st.lpNm.s===s)st.lpNm.nm.forEach((n,i)=>{ q.nm[i]=n; if(q.db)q.db[i]=st.lpNm.db[i]||0 }); st.lpNm={s,nm:q.nm.slice(),db:(q.db||[]).slice()} } return q };
     /* on the clock: on to the horn, or to a call of yours, and on from it */
-    if(R9){ const go=()=>{ const c=R9.run(); if(c){ st.lpD=soFar(st.h+dh+R9.h,st.a+da+R9.a,{tp:{k:R9.k0,sec:Math.round(R9.sec0*10),r:R9.r.slice()},wh:R9.wh?R9.wh.slice():undefined}); st.lpFinish=go;
+    if(R9){ const go=()=>{ const c=R9.run(); if(c&&c.k==="mine9"){ st.lpFinish=()=>{ remod(); return go() }; return null } if(c){ st.lpD=soFar(st.h+dh+R9.h,st.a+da+R9.a,{tp:{k:R9.k0,sec:Math.round(R9.sec0*10),r:R9.r.slice()},wh:R9.wh?R9.wh.slice():undefined}); st.lpFinish=go;
           const q=c.k==="last2"||c.k==="guard"?bblCard(c,c.left,c.adv&&c.k==="last2",R9.bl.nm=ctx.tm?(z=>bblMen(ctx.tm[z==="home"?0:1],st.S[z].out))(c.k==="last2"?c.side:other(c.side)):null):c.k==="defend"?defendCall(-c.down,c.ftm,c.fta):lastCall(c.left); q.sec=Math.round(R9.sec); if(c.k==="last2"||c.k==="guard")st.F9=R9; else if(c.k==="defend"){ q.h=`Down ${c.down}, ${q.sec} seconds left`; q.b="Foul now, stop the clock and send them to the line, or let them use it and get a stop?" } else q.h=`Down 2, ${q.sec} seconds left`; queueCall(c.side,q); return null }
         dh+=R9.h; da+=R9.a; return tail() }; return go() }
     const lh=GD&&lastSeg&&!st.lpAsked?(trail<0&&trail>=-8&&humans.home?"home":trail>0&&trail<=8&&humans.away?"away":null):null;
     if(lh){ st.lpAsked=true; const o=other(lh), Lo=st.lines[o==="home"?"h":"a"];
       st.lpD=soFar(st.h+dh,st.a+da); st.lpFinish=tail;
       queueCall(lh,defendCall(lh==="home"?trail:-trail,Lo.ftm,Lo.fta)); return null }
-    return tail();
+    return tail(); };
+    return deal();
   };
   // the last possession, when a side trails by two: a three to win or a two to tie
   const lastShot=(side,choice)=>{
@@ -717,15 +730,16 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
   st.partial=function(){ return st.lpD||null };   // core pbPartialStart: the stretch so far, while its call waits
   // round 111: the live game's own buttons (core: setLivePlan "act:<id>", made as a stretch starts). A timeout of yours:
   // the other side's run stops, and the floor is yours for a minute (myTimeoutCall)
-  st.actsFor=function(side){ if(!GD||!humans[side]||st.done)return [];
+  st.actsFor=function(side,on){ if(!GD||!humans[side]||st.done)return []; const gone=!on&&st.seg>=SEGS&&st.h!==st.a;   /* on: the stretch is being watched, and one can be called in the middle of it */
     const lg=st.legs(side), legs=lg>=95?"fresh":lg>=85?"fine":lg>=75?"tiring":"tired";
-    return [{id:"to",l:"Call a timeout",left:st.TO[side],pend:"Called: at the next break"}].concat(Object.keys(BB_GD.rot).map(k=>({id:"rot:"+k,l:ROT_L[k],on:st.rot[side]===k,
+    return [{id:"to",l:gone?"No time left for a timeout":"Call a timeout",left:gone?0:st.TO[side],gone:gone,now:1,pend:"Called: at the next whistle"}].concat(Object.keys(BB_GD.rot).map(k=>({id:"rot:"+k,l:ROT_L[k],on:st.rot[side]===k,
       grp:`Rotation (your starters' legs: ${legs})`,pend:"From the next stretch"}))) };
   // your starters' legs, out of 100: what the late stretches will cost or give back (the same sum the engine plays)
   st.legs=function(side){ if(!GD)return 100; const G=st.rg[side]; return Math.min(100,Math.round(100-20*st.xm[side]*Math.max(0,1-BB_GD.staK*(G.sta||0)))) };
   st.act=function(side,id){ if(!GD||!humans[side]||st.done)return false;
     if(id.indexOf("rot:")===0){ const k=id.slice(4); if(!BB_GD.rot[k]||st.rot[side]===k)return false; st.rot[side]=k;
       st.pendEv=(st.pendEv||[]).concat([{side:side,k:"rot",rot:k,u:(st.seg*41+st.h)%100}]); return true }
+    if(id.indexOf("to@")===0){ st.want={side,k:Math.max(1,+id.slice(3)||1),s:st.seg}; return true }
     if(id!=="to"||!useTO(side,true))return false; const o=other(side);
     st.queue.push({side:side,dp:myTimeoutCall(st.TO[side],st.S[side].def,st.S[o].tell,st.S[o].lastCue,st.seg)}); return true };
   return st;

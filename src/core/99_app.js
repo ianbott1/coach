@@ -515,22 +515,34 @@ function pressSubMidGame(u){ if(!liveSubsOn()||liveSubsLeft()<=0||live.ask)retur
 /* round 111: a sport's own buttons in a live game (basketball: Call a timeout), from the engine's actsFor(side):
    [{id, l, left}]. Two taps, as a plan change; made as the next stretch starts (the pm wrapper), once */
 function liveActsOn(){ return !!(live&&!live.done&&!live.h2h&&live.eng&&typeof live.eng.actsFor==="function") }
-function liveActPend(id){ const side=live.userIsHome?"home":"away"; return (live.pm||[]).some(x=>x[1]===side&&x[2]==="act:"+id&&!(live.eng.pmOn&&live.eng.pmOn.has(x))) }
+function liveActPend(id){ const side=live.userIsHome?"home":"away"; return (live.pm||[]).some(x=>x[1]===side&&x[2]==="act:"+id&&!(live.eng.pmOn&&live.eng.pmOn.has(x)))||id==="to"&&!!live.toNow&&!!live.askPend }
 function pressActMidGame(id){ if(!liveActsOn()||live.ask||liveActPend(id))return; const p="act:"+id;
-  { const side=live.userIsHome?"home":"away", A=live.eng.actsFor(side).find(a=>a.id===id); if(!A||A.on||(A.left!=null&&!(A.left>0)))return }
+  { const side=live.userIsHome?"home":"away", A=live.eng.actsFor(side,!!live.pb).find(a=>a.id===id); if(!A||A.on||(A.left!=null&&!(A.left>0)))return }
   if(planArmed(p)&&Date.now()-PLAN_ARM.at>=250){ PLAN_ARM=null; setActMidGame(id); return } if(planArmed(p))return;
   PLAN_ARM={p:p,at:Date.now(),ck:live.ckey}; render();
   }
-function setActMidGame(id){ if(!liveActsOn())return; const side=live.userIsHome?"home":"away", n=live.drives.length, A=live.eng.actsFor(side).find(a=>a.id===id)||(typeof live.eng.actOk==="function"&&live.eng.actOk(side,id)?{}:null);   // round 121: a named change from the team page
+function setActMidGame(id){ if(!liveActsOn())return; const side=live.userIsHome?"home":"away", n=live.drives.length, A=live.eng.actsFor(side,!!live.pb).find(a=>a.id===id)||(typeof live.eng.actOk==="function"&&live.eng.actOk(side,id)?{}:null);   // round 121: a named change from the team page
   if(!A||(A.left!=null&&!(A.left>0))||A.on||liveActPend(id))return;
+  if(A.now&&live.pb&&actNow(side,id))return;
   live.pm.push([n,side,"act:"+id]); if(id.indexOf("rot:")===0)S.rotPref=id.slice(4); if(id.indexOf("cm:")===0)S.subMode=id.slice(3);   // round 120: remembered for your next game
   S.planMid=S.planMid||{}; S.planMid[live.ckey]=live.pm.map(x=>x.slice()); save(); render() }
-function liveActsHTML(){ if(!liveActsOn())return ""; const side=live.userIsHome?"home":"away", A=live.eng.actsFor(side); if(!A.length)return "";
+/* 31 December 2026: something of yours in the middle of a stretch that is being watched (basketball's timeout). The stretch was played out before it was shown, so the game is played again to the trip on the screen with
+   the call in it (the same seed, the same answers: everything already seen is the same, and that is checked), and what follows is played with what you change. False: it waits for the next stretch, as before */
+function actNow(side,id){ const P=live.pb, D=P&&P.d; if(!P||P.frozen!=null&&!live.paused||!D||!Array.isArray(D.pl)||!live.args||typeof HL_SPORT.playAt!=="function"||live.h2h||live.toNow&&live.askPend)return false;
+  const el=P.frozen!=null?P.frozen:mNow()-P.at, n=P.stop!=null?live.drives.length:live.drives.length-1; let k=0; while(k<D.pl.length&&HL_SPORT.playAt(live,D,k,P.ms)<=el)k++; if(k<1||n<0||k>=D.pl.length)return false;
+  const x=[n,side,"act:"+id+"@"+k], no=()=>{ const i=live.pm.indexOf(x); if(i>=0)live.pm.splice(i,1); return false }; live.pm.push(x); let e=null, r=null, G=[], ri=0;
+  try{ e=makeLiveGame(new RNG(liveSeed(live.step)),...live.args); e.plog=true; for(let g=0;g<4000;g++){ r=e.next(); if(r.done)break; if(r.ask){ if(ri<live.replay.length){ e.reply(live.replay[ri++]); continue } break } if(r.drive)G.push(r.drive) } }catch(err){ return no() }
+  const Q=e&&r&&r.ask&&typeof e.partial==="function"?e.partial():null, K=v=>JSON.stringify(v); if(!Q||!Array.isArray(Q.pl)||G.length!==n||ri!==live.replay.length)return no();
+  if(G.some((d,i)=>d.sh!==live.drives[i].sh||d.sa!==live.drives[i].sa)||Q.pl.length<k||Q.pl.some((q,i)=>K(q)!==K(D.pl[i])))return no();
+  live.eng=e; live.drives.length=n; live.ri=live.replay.length; P.to=Q.pl.length; P.stop=HL_SPORT.playAt(live,D,P.to,P.ms); live.pbSeen={seg:Q.seg,n:P.to}; live.askPend={r:r,floorCall:true}; live.toNow=1; if(live.hold)live.hold.n=n;
+  if(live.timer)clearTimeout(live.timer); live.timer=live.paused?null:setTimeout(liveTick,mWait(Math.max(0,P.at+P.stop-mNow())+hlLate()));
+  S.planMid=S.planMid||{}; S.planMid[live.ckey]=live.pm.map(y=>y.slice()); save(); render(); return true }
+function liveActsHTML(){ if(!liveActsOn())return ""; const side=live.userIsHome?"home":"away", A=live.eng.actsFor(side,!!live.pb); if(!A.length)return "";
   // grouped by a.grp (a line above the group's buttons); a.on: the one in force; a.left: how many are left
   const G=[]; A.forEach(a=>{ const g=G.find(x=>x.k===(a.grp||"")); if(g)g.a.push(a); else G.push({k:a.grp||"",a:[a]}) });
   const pendAny=id=>liveActPend(id)||(/:/.test(id)&&A.some(b=>b.id!==id&&b.grp&&b.grp===(A.find(c=>c.id===id)||{}).grp&&liveActPend(b.id)));
   return G.map(g=>`${g.k?`<div class="fnote" style="margin:6px 0 4px">${esc(g.k)}</div>`:""}<div class="wspeed" style="margin-top:6px">${g.a.map(a=>{ const pend=liveActPend(a.id), arm=planArmed("act:"+a.id), off=(a.left!=null&&!(a.left>0))||pend||a.on||pendAny(a.id);
-    return `<button class="spbtn${arm?" armed":""}" id="ma-${a.id.replace(/[^a-z0-9]/gi,"-")}" data-midact="${esc(a.id)}"${a.on!=null?` aria-pressed="${!!a.on}"`:""}${off&&!a.on?" disabled":""}>${pend?esc(a.pend||"Called: at the next break"):(arm?"Tap again: ":"")+esc(a.l)+(a.left!=null?` (${a.left} left)`:"")}</button>` }).join("")}</div>`).join("") }
+    return `<button class="spbtn${arm?" armed":""}" id="ma-${a.id.replace(/[^a-z0-9]/gi,"-")}" data-midact="${esc(a.id)}"${a.on!=null?` aria-pressed="${!!a.on}"`:""}${off&&!a.on?" disabled":""}>${pend?esc(a.pend||"Called: at the next break"):(arm?"Tap again: ":"")+esc(a.l)+(a.left!=null&&!a.gone?` (${a.left} left)`:"")}</button>` }).join("")}</div>`).join("") }
 function setSubMidGame(u){ if(!liveSubsOn()||liveSubsLeft()<=0)return; const side=live.userIsHome?"home":"away", n=live.drives.length;
   if((live.pm||[]).some(x=>x[0]===n&&x[1]===side&&x[2]==="sub:"+u))return;
   live.pm.push([n,side,"sub:"+u]);   // made as the next stretch starts (the engine's pm wrapper), so never twice

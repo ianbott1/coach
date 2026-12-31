@@ -58,7 +58,7 @@ function bbFinish(o){
     end(i,b0,foulTrip(rng,L),t,1,"foul") };
   /* a timeout: the clock stands, a play is drawn up, and in the pros the ball goes to the front court. Two a side in the last three minutes there */
   const tmo=i=>{ const s=SD[i]; if(!BB_GD||!st.TO||st.TO[s]<=0||F.tw[i]>=2)return false; st.TO[s]--; F.tw[i]++; F.to=i+1; F.adv=true; o.ev.push({side:s,k:"to",left:st.TO[s],late:1,pi:(o.pl?o.pl.length:0),u:(F.n*37+st.h*3+st.a)%100}); return true };
-  const step=()=>{ const i=F.b, D=lead(i), s=F.sec, me=SD[i], opp=SD[1-i], hum=st.humans||{}, z=s*24/SC, k=BBT.at.findIndex(v=>z>v), K=k<0?11:k;
+  const step=()=>{ if(o.want&&o.want())return {side:null,k:"mine9"}; const i=F.b, D=lead(i), s=F.sec, me=SD[i], opp=SD[1-i], hum=st.humans||{}, z=s*24/SC, k=BBT.at.findIndex(v=>z>v), K=k<0?11:k;
     const lm=st.late&&st.late[me], keep=hum[me]&&lm==="keep", milk=hum[me]&&lm==="sit"&&D>0, row=D>0?"up":D===0?"lv":D>=-3?"m"+(-D):D>=-6?"m4":D>=-10?"m7":"m11", LG=(m,q)=>m*Math.exp(rng.gauss(0,q)), G=(m,q)=>rng.gauss(m,q);
     /* ahead, with the ball: sent to the line, or a stop played for? */
     if(D>0){ const can=D<=Math.min(9,3*(1+Math.floor(s/11)));
