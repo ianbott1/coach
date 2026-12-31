@@ -4913,7 +4913,7 @@ const DIGEST_INC=true;
 function digestSnap(){
   const my=S.myTeam; let obj={};
   try{ if(typeof objectivesAll==="function")objectivesAll(my).forEach((o,i)=>{ obj[o.l]=objStatus(o,my).s }) }catch(e){}
-  return {pos:(()=>{ try{ return LEAGUE.position?LEAGUE.position(my):standRank(my) }catch(e){ return null } })(), obj:obj};
+  return {pos:(()=>{ try{ return LEAGUE.position?LEAGUE.position(my):standRank(my) }catch(e){ return null } })(), obj:obj, half:SEA.half?1:0 /* a cup week already past its league match: that one is not part of what was simmed */};
 }
 function digestIncidents(){
   const my=S.myTeam, F=flash, out=[];
@@ -4921,7 +4921,7 @@ function digestIncidents(){
   (SEA.talent.log[my]||[]).filter(x=>x.kind==="injury"&&x.who&&x.wk>F.from&&x.wk<=F.to).forEach(x=>
     out.push(`<b>${esc(x.who)}</b> (${esc(x.what)}) got hurt: out ${injSeason(x.weeks)?"for the season":((u)=>"about "+u.n+" "+u.w)(outUnit(x.weeks,my,x.wk))}.`));
   // the games that stood out: the biggest win, the worst defeat, a rival met
-  const G=[]; for(let i=F.from;i<Math.min(SEA.weeks.length,F.to+1);i++)(SEA.weeks[i]&&SEA.weeks[i].games||[]).forEach(g=>{ if(g.home===my||g.away===my)G.push(g) });
+  const G=[]; for(let i=F.from;i<Math.min(SEA.weeks.length,F.to+1);i++)(SEA.weeks[i]&&SEA.weeks[i].games||[]).forEach(g=>{ if((g.home===my||g.away===my)&&(g.cup||i>F.from||!(F.snap&&F.snap.half)))G.push(g) });
   const mg=g=>(g.home===my?g.hp-g.ap:g.ap-g.hp), opp=g=>g.home===my?g.away:g.home, sc=g=>g.home===my?`${g.hp}-${g.ap}`:`${g.ap}-${g.hp}`;
   if(G.length>=3){
     const bw=G.filter(g=>g.winner===my).sort((a,b)=>mg(b)-mg(a))[0], bl=G.filter(g=>g.winner&&g.winner!==my).sort((a,b)=>mg(a)-mg(b))[0];
@@ -4950,7 +4950,7 @@ function digestBlock(){
   const last=Math.min(SEA.weeks.length,flash.to+1)-1;
   for(let i=flash.from;i<=last;i++){
     const W=SEA.weeks[i]; if(!W)continue;
-    const gs=W.games.filter(x=>x.home===my||x.away===my).sort((x,y)=>(x.cup?1:0)-(y.cup?1:0));
+    const gs=W.games.filter(x=>(x.home===my||x.away===my)&&(x.cup||i>flash.from||!(flash.snap&&flash.snap.half))).sort((x,y)=>(x.cup?1:0)-(y.cup?1:0));
     /* round 137 (Muse: "Matchday 7 Bye listed before Matchday 6, Matchday 13 Bye before 11"): a played row is
        numbered by the club's OWN league games (myGameLabel) and this row used to borrow the league's week label, so
        the two numbers counted different things and the list read as though it stepped back. Measured in soccer, the
