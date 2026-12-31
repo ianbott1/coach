@@ -8,7 +8,7 @@ const PH_V=60.993;
 /* p: how often in a big game. at: the stretches he can go down after. gap: stretches missed before he can be back. late: the stretch "save him for the finish" means. reach: how far apart it can be. top: he comes back or stays */
 const PH={ basketball:{p:0.45,at:[2,4,5],gap:1,late:6,reach:12},
   soccer:{p:0.45,at:[5,7,8,10,11],stay:1,reach:2}, baseball:{p:0.45,at:[4,5,6],stay:1,reach:4},
-  hockey:{p:0.45,at:[2,3,6],gap:1,reach:2}, football:{p:0.45,at:[1,2,3],gap:1,reach:17} };
+  hockey:{p:0.45,at:[2,3,6],gap:1,reach:2}, football:{p:0.45,at:[2,3,4],gap:1,reach:17} };
 /* how bad it is, 0 to 2: how often, the part of his worth over the next man that he loses, how likely it goes again over what is left */
 const PH_S={mix:[0.35,0.75],lose:[0.2,0.45,0.75],again:[0.08,0.2,0.4]};
 const PH_WK=[1,2,2,2,3,3,4,5];
@@ -47,6 +47,9 @@ function phSeason(sea){ const L=sea.phHurt; if(!L)return; sea.phHurt=null; const
 let PH_NOW;
 function phGone(T,t){ let z=PH_NOW; if(z===undefined){ if(typeof live==="undefined"||!live||live.done||live.finished||!live.eng||!live.eng.ph||!live.drives.length)return null; const d=live.drives[live.drives.length-1]; z=d&&d.phx } if(!z||z[0]!==t||!T.roster)return null; const p=T.roster[t]&&T.roster[t][z[1]]; return p?{m:0,w:1,k:p.p,idx:z[1],who:p.n,rating:p.r,ph:1}:null }
 function phWith(z,fn){ const k=PH_NOW; PH_NOW=z||null; try{ return fn() }finally{ PH_NOW=k } }
+/* football's clips and names ask the live game who was hurt for it (hurt0): the drive being drawn says who else was off (PH_FB) */
+let PH_FB=null;
+function phHurt0(L){ if(!L||!L.eng||!L.eng.ph||!L.hurt0)return; const H=L.hurt0; Object.keys(H).forEach(t=>{ const own=H[t]; Object.defineProperty(H,t,{configurable:true,enumerable:true,get:()=>{ const d=L.drives[L.drives.length-1], z=PH_NOW!==undefined?PH_NOW:PH_FB!==null?PH_FB:d&&d.phx; return z&&z[0]===t?new Set([...own,z[1]]):own }}) }) }
 /* a stretch he missed says so, and so does each line of it */
 function phStamp(X,d,tm,out){ const z=out?[tm,X.i]:0; if(z)d.phx=z; [d.ev,d.sv].forEach(L=>(L||[]).forEach(e=>{ if(e&&typeof e==="object")e.px=z })) }
 /* what he is worth over the men behind him, in the league's own points */
