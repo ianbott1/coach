@@ -32,4 +32,4 @@ for(const [f,team] of [['football-coach.html','Alabama'],['football-coach-pro.ht
     const m=Object.assign({},ctx,{mom:1}); ok(sig(play(s,null,q,null,null,m))===sig(play(s,[[0,me,'act:snaps:both']],q,null,null,m)),`${f} ${s}: The Moment took the setting`); const two={home:true,away:true}; ok(sig(play(s,null,q,null,two))===sig(play(s,[[0,'home','act:snaps:both']],q,null,two)),`${f} ${s}: two people took the setting`) }
   ok(n.snap>1000&&n.snapd>1000&&n.drawn>1500&&n.kick>10&&n.punt>30&&n.go>20&&n.auto>30&&n.normal>10&&n.quit>=1&&n.moves>5&&n.sums>30,`${f}: too few to say`);
   console.log(`  ${f}: ${JSON.stringify(n)}`) }
-console.log(bad?`MISMATCH ${bad} of ${checks}`:`MATCH ${checks} checks`); process.exit(bad?1:0);
+console.log(!checks?"MISMATCH nothing was checked":bad?`MISMATCH ${bad} of ${checks}`:`MATCH ${checks} checks`); process.exit(bad||!checks?1:0);

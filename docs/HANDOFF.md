@@ -19,6 +19,9 @@ The 3D fixes, the game screens, The Moment with the playbooks, and the match sho
 ## Opponents who change their plan, and the analysts' new faces, are LIVE (31 December, Ian's yes)
 Engine 60.98: the end of ARCHITECTURE.md. New goldens need Ian's yes. Not built: football's opponents changing how they attack your defense, and a spoken line for any of it (the analysts' voices are recorded on the Mac).
 
+## Football, every play called: built, not released (31 December)
+Branch `claude/project-thread-xm2kaq`, on top of the cornerbacks (60.99); no engine number. The end of ARCHITECTURE.md. Next in football: opponents changing how they attack your defense.
+
 ## What Round 183 has
 Ian's 91 notes of 27 December and the two tester reports, item by item in `docs/FEEDBACK-2026-12-27-ian.md`: crowds and bands, coaches reacting, injuries, spoken analysts, passes batted down, the game preview from the schedule, and more. Engine 60.5 is on.
 
@@ -42,6 +45,7 @@ Re-recording goldens needs his yes each time. So does any data under a non-comme
 ## To look at on the Mac, with a graphics chip
 Built in the cloud and seen only drawn in software, or not at all. Nothing here changes a result.
 - 31 December, Ian's feedback of 30 December (what happened to each item: the end of docs/FEEDBACK-2026-12-30-ian.md). All seen only in stills or counted:
+  - Football, "Call every play": a whole game of called plays in 3D (each plays as it does in the last minutes; seen only flat).
   - Football at 60.99: the third corner standing in for a linebacker, and a receiver who steps out by himself with nobody pushing him (counted, never looked at).
   - Football: the kickoff ball on its tee; free men diving at a runner (`m3Try`), most of all on a long return; a short run ending in a pile and one that moves forward as one; the camera swinging round on a turnover return; the fumble pile (close picture, two officials digging); the push at the sideline; referee's hands for delay of game; a quarterback sneak; a mishandled field goal snap.
   - Basketball: the tip-off's timing, the arm on the dribble, a save thrown back over the line, a scramble on the floor, the crowd round the band.
