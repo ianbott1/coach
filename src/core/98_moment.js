@@ -69,7 +69,7 @@ function momBack(){ const g=MOM.go, k=callKey(SEA.step); if(!g)return; S.calls={
 /* what each call was: 2 right, 1 right for what they showed and they fooled you, 0 level, -1 costly, 9 handed to the assistant */
 const MOM_PTS={"2":1,"1":0.75,"0":0.5,"-1":0,"9":0.25};
 function momMarks(P){ const near=(L,h,c)=>L.find(x=>x&&(x.h===h||c&&c.k===x.k&&x.pick===c.v&&/^snapd?$/.test(x.k))&&!x._m&&(x._m=1)) /* (football heads a play with the clock on its record, with the spot on its card) */, R=(P.reads||[]).map(x=>Object.assign({},x)), I=(P.impact||[]).map(x=>Object.assign({},x));
-  return MOM.calls.map(c=>{ if(c.v==="normal"&&(!c.l||/assistant|coordinator/i.test(c.l)))return 9; /* "Stay patient" and "Keep going" share the assistant's key and are a choice of yours: only the button that says so hands it over */ const r=near(R,c.h,c), i=near(I,c.h); if(r&&r.unclear&&!r.right&&!/^(prep|read|call)$/.test(r.k)&&!r.waited)return !r.v97||r.fl?1:0; if(r&&readGraded(r))return r.right?2:readFair(r)?0:-1;
+  return MOM.calls.map(c=>{ if(c.v==="normal")return 9; const r=near(R,c.h,c), i=near(I,c.h); if(r&&r.unclear&&!r.right&&!/^(prep|read|call)$/.test(r.k)&&!r.waited)return !r.v97||r.fl?1:0; if(r&&readGraded(r))return r.right?2:readFair(r)?0:-1;
     if(i){ const k=callClarity(i); return k>3?2:k<-3?-1:0 }
     if(r&&r.rk&&r.pick!=null){ const v=Object.values(r.rk), me=r.rk[r.pk!==undefined?r.pk:r.pick]; if(me!=null){ const mx=Math.max(...v); return mx-Math.min(...v)<=3?0:mx-me<=3?2:mx-me>7?-1:0 } }
     return 0 }) }
