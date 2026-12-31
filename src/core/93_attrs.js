@@ -298,7 +298,7 @@ function planEdge(t,pl,gap,o){ if(!pl||pl==="balanced")return 0; return (typeof 
    they read none and fell back to the roster-only line: hockey 129 cards of 240 over four seasons, 96 naming a plan
    that wasn't tonight's best; baseball 28, all of them) */
 function cardGame(t){ let g=SEA&&SEA.nextGame?SEA.nextGame(t):null;
-  if(!g&&SEA&&SEA.phase==="week"&&LEAGUE.skipIdle)g=SEA.sched.filter(x=>x.week>SEA.step&&(x.home===t||x.away===t)).sort((x,y)=>x.week-y.week)[0]||null;
+  if(!g&&SEA&&SEA.phase==="week"&&(LEAGUE.skipIdle||SEA.step===0&&!isHotSeat()))g=SEA.sched.filter(x=>x.week>SEA.step&&(x.home===t||x.away===t)).sort((x,y)=>x.week-y.week)[0]||null;
   return g }
 /* round 110: the step of the card's game, for a club in it (baseball named today's starter, not the game's: Instinct, a
    Probable Starters line and a card naming two different men) */

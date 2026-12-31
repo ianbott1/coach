@@ -1540,6 +1540,10 @@ function advLabel(){
     if((S.turn||0)<coachCount()-1)return "Pass it over";          // the same words as the screen it brings up
     if(LEAGUE.dates[SEA.step])return `Sim ${LEAGUE.dates[SEA.step]}`;
   }
+  /* 31 December 2026 (Ian, soccer: "It said no games this week but then still let me click play game without showing my game"): with no game of yours the button said Play and the day. The Premier League starts a week after the Football League, so an Arsenal's first press went to the next week and played nothing; a week of cup ties
+     alone said it too. It says what the press does */
+  if(SEA.phase==="week"&&LEAGUE.dates&&!isHotSeat()&&!SEA.nextGame(S.myTeam)){ const mine=x=>x.home===S.myTeam||x.away===S.myTeam, nx=SEA.sched.filter(x=>x.week>SEA.step&&mine(x)).sort((x,y)=>x.week-y.week)[0];
+    if(LEAGUE.splitCup&&!SEA.half&&SEA.sched.some(x=>x.week===SEA.step&&x.cup&&mine(x)))return "On to your cup tie"; if(SEA.step===0&&nx&&LEAGUE.dates[nx.week])return `Go to ${LEAGUE.dates[nx.week]}`; return SEA.buttonLabel().replace(/^Play /,"Sim ") }
   return SEA.buttonLabel();
 }
 function simPostOn(ph){
@@ -3577,7 +3581,7 @@ function nextUpHTML(my,rk){
   let ng=SEA.nextGame(my), ngStep=SEA.step;
   // a league with a game most days (LEAGUE.skipIdle): the button plays through
   // the days you're off, so the card shows your next game, not an open date (cardGame, which the plan line reads too)
-  if(!ng&&SEA.phase==="week"&&LEAGUE.skipIdle){
+  if(!ng&&SEA.phase==="week"&&(LEAGUE.skipIdle||SEA.step===0&&!isHotSeat())){
     const nx=cardGame(my);
     if(nx){ng=nx; ngStep=nx.week} }
   if(!ng&&SEA.phase==="week"){
