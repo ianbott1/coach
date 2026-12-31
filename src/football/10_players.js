@@ -352,7 +352,9 @@ function teamLines44(rng,c){
   // each spot's next men
   c.drives.forEach(d=>{ d.by=d.by||{}; const rs=d.rs===me;
     if(d.home===home){ [0,1,2,3].forEach(i=>{ const p=rs?(kth(i,1)||slot[i]&&slot[i].pl):slot[i]&&slot[i].pl; if(p)d.by[i]=p.n }); [1,2,3].forEach(i=>{ const p=rs?kth(i,2):bkOf(i); if(p)d.by[BK(i)]=p.n }); if(POS.length>10){ const p=kth(10,rs?1:0)||kth(10,0); if(p)d.by[10]=p.n } if(d.rt)d.by.ret=fbrMan(R0,tm) }
-    else { [7,8,9].forEach(i=>{ const p=rs?(kth(i,1)||slot[i]&&slot[i].pl):slot[i]&&slot[i].pl; if(p)d.by["d"+i]=p.n }); [8,9].forEach(i=>{ const p=rs?kth(i,2):bkOf(i); if(p)d.by["d"+BK(i)]=p.n }) } });
+    else { [7,8,9].forEach(i=>{ const p=rs?(kth(i,1)||slot[i]&&slot[i].pl):slot[i]&&slot[i].pl; if(p)d.by["d"+i]=p.n }); [8,9].forEach(i=>{ const p=rs?kth(i,2):bkOf(i); if(p)d.by["d"+BK(i)]=p.n }) }
+    /* 60.993: a man off hurt for it (59_playhurt): the next men at his spot have his place and his backup's */
+    if(d.phx&&d.phx[0]===tm&&R0[d.phx[1]]){ const n=R0[d.phx[1]].n, i=d.phx[1]%POS.length, H=new Set([...H0,d.phx[1]]), at=k=>{ const j=fbOn(R0,i,H,k); return j!=null?R0[j].n:null }; if(d.by[i]===n){ const a=at(d.rs===me?1:0)||at(0), b=at(d.rs===me?2:1); if(a)d.by[i]=a; if(d.by[BK(i)]){ if(b&&b!==a)d.by[BK(i)]=b; else delete d.by[BK(i)] } } } });
   const rows=typeof driveScript==="function"?driveScript(g,c.drives,[sea.roster[c.home],sea.roster[c.away]]):[];
   try{ if(typeof fbTacSimSet==="function")fbTacSimSet(typeof SEA!=="undefined"?SEA:null,c.tm) }catch(e){}   /* round 151 */
   const L={}; c.act.forEach(x=>{ L[x.i]=gameStats(rng,x.pl,x.i,c.pf,c.pa,c.pf>c.pa) });

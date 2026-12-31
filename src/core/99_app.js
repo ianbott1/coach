@@ -174,7 +174,7 @@ function startLive(g,step,slot){
   const knock=(()=>{ if(MOM)return true; const C=LEAGUE&&LEAGUE.cup;
     if(C&&C.knockFor){ const v=C.knockFor(g); if(v!=null)return !!v }
     return SEA.phase!=="week"||!!g.cup })(), ctx=wxCtx(g,step,typeof gameCtx==="function"?gameCtx(g.home,g.away,SEA.year,step,SEA):undefined); if(MOM&&ctx)ctx.mom=1;
-  const ckey0=callKey(step)+(slot?"#"+slot:"");
+  const ckey0=callKey(step)+(slot?"#"+slot:""); if(!MOM&&!h2h&&typeof phSet==="function")phSet(ctx,g,step,ckey0);   /* a big game: a star may be hurt in it (59_playhurt) */
   let pm=((S.planMid&&S.planMid[ckey0])||[]).map(x=>x.slice());   // round 68: plan changes made in this game
   // round 100: the game starts on the plan its card shows. A change of your own made before the first possession of
   // a game begun again (a reload, a quit) is a pregame choice, and the card has the say now (Grokbot: the card
@@ -208,6 +208,7 @@ function startLive(g,step,slot){
         paused:(S.watchStep===true), userIsHome:userIsHome,
         h2h:h2h?{coach:oj,team:opponentOf(g)}:null};
   live.rt=MOM||h2h||typeof rtMake!=="function"?null:rtMake(g);   /* a decision of yours that is out there today (94_return) */
+  if(typeof phHurt0==="function"){ PH_FB=null; phHurt0(live) }
   if(live.eng)live.eng.plog=true;   // round 101: the game on screen keeps its possession log for the full match (no replay does)
   // replay any answers already recorded for this week
   live.replay=((S.calls&&S.calls[live.ckey])||[]).slice();
@@ -658,6 +659,7 @@ function finishLive(){ liveEndedAt=Date.now(); try{ document.querySelectorAll(".
                 return r })};
   if(LEAGUE.tracksOT){played.ot=live.eng.ot||0; played.so=!!live.eng.so}
   if(live.eng.rest&&live.eng.rest[meHome?"home":"away"])played.rested=true;   // starters rested: fewer knocks this week (Season._resolve)
+  if(typeof phAfter==="function"){ const z=phAfter(live.eng); if(z)played.hurt={t:z.side==="home"?g.home:g.away,i:z.i,n:z.n,w:z.w}; phEnd(live); phKeep(live) }
   if(g.cup)played.cup=true;
   // was each call the better percentage play? (sports that judge their calls:
   // the same game replayed from that moment with each answer, many times)
