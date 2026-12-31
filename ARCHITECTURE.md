@@ -9695,3 +9695,11 @@ Ian's feedback of 30 December, part one. Every item with its measurement: the en
 - `fbPass3b`'s `hkF`: the tackler of a catch is chosen at the old pace, so the season's tackles do not move with the drawing.
 - Measuring: `tools/measure/` `ball-physics`, `fb-yac`, `fb-outtackle`, `fb-judge.py`, `feed-dump`, `hk-slot`, `sc-box`, `sc-offside`, `sc-plans`, and `look.js` with `FIND` (a jump to a chosen play).
 - Checked on the final build: the short fingerprints match the live pages in college basketball, hockey, soccer and baseball; pro basketball differs only in button words, the footballs only in missed tackles. About 50 tests. Failing, and failing the same on the live pages: `fb-clips`, `fb-dive`, `hk-goals-shown` (1 game of 5), `bs-legs`, `bs-plays`, `bs-swing` and `touch3d` (cases not met), `hurt`, `rewatch` (pro football's header, 13 of 384 redraws). `hk-oneshift` fails only its count of men coming on (live too). `carry-on`: seasons in progress end as on the live pages; its last check wants a newer engine and this build has the same one. `sc-ledger` ran out of time at 321 games, none wrong.
+
+### Game screens and stats (31 December 2026, a cloud thread, on `after-184`; engine still 60.96, not released)
+Ian's feedback of 30 December, part two. Every item: the end of docs/FEEDBACK-2026-12-30-ian.md.
+- `97_callphone.js`: a call on a phone. `97_men.js`: `lvEnrich` wraps `HL_SPORT.liveStats` and gives everybody playing a row, a plus/minus (`q.pm`) and a mark (`q.r.mk`); `LV_E` holds the expectations, set from played matches with `tools/measure/live-marks.js`. `formMark` must not read these marks: it feeds development.
+- `S.mk` keeps the last 40 watched matches' marks for the box score (`lvKeep`, `lvKept`); two namesakes at one club are left out. After the whistle the panel is the one of the whistle (`LV_END`): the injury list and the roster move on.
+- Football's `liveStats`: `FB_LAST` keeps the drive clip that a call took down; `pre` on the clips round a review holds the plays before them.
+- `cphPut` (`97_you3d.js`) is the one queue for pictures of coaches. `m3ShirtN` packs the shirt under a suit into the body's spare number, and 0 is the old white.
+- New tests, each failing on the build before: `call-phone`, `men-live`, `coach-photos`. `live-mono` waits half a second on a call, and then fails on the build before too.

@@ -215,3 +215,25 @@ move, with two exceptions. A basketball timeout now stops the stretch you are wa
 
 ### Rapier
 It would not help here. Rapier works out where things go when they collide. In these games the result is settled first and then drawn, and every ball that went astray was a drawing fault: a path worked out on the wrong chart, or a ball tied to a man who had not reached it. Those are fixed where they were.
+
+## What happened to the screens and stats (31 December 2026, part two)
+Engine still 60.96: nothing here changes a result. All seven games unless it says otherwise.
+
+- **A call on a phone:** at 390 wide the score, the one number that matters and every answer are on the first screen; the rest folds under "All the numbers" and "What the staff say".
+- **The Players repeats the team stats:** it lists players only. The team rows stand once, in the stats table.
+- **Basketball, at least five:** five a side; six in the other games, always with the goalie.
+- **Hockey shows two, "show more" shows no one:** everybody who is playing has a line, and "Show more players" works. The button was dead whenever the panel had been put up between two redraws, in every game.
+- **Shots made and attempted:** "2/7 FG, 1/3 3PT, 2/2 FT". Soccer has shots and shots on target.
+- **Plus/minus:** basketball, the score while he is on the floor (the box score's own figure); hockey, goals at even strength while he is on the ice; soccer, goals while he is on the pitch; baseball, the runs his plays were worth; football, the points his plays were worth, linemen included.
+- **Ratings that sit on 6.0:** they come from what he has done so far and move with it. Of the marks seen through a match 1 to 3 in 100 are exactly 6.0. Linemen get theirs from sacks allowed, key blocks and the yards run behind them. The box score keeps the mark you saw.
+- **Pro cornerbacks' tackles (about 115 a season, twice real):** not done. It takes backs rotating through a match, which changes results and needs a new engine number. Ian's call.
+- **Upset watch:** one or two lines over the scores in the second half when a clearly worse team leads, and "Upset" when it wins. Counted at the three-quarter mark: hockey 8 of 61 games, college basketball 14 of 724, college football 14 of 222, soccer 2 of 405.
+- **Rankings for college teams:** the number stands before the name, top 25.
+- **"Table as it stands":** soccer only; "Standings right now" everywhere else.
+- **Pearl and the bears too big:** a fifth smaller; the capybara is as he was. Not seen: the cloud cannot draw them.
+- **Tie color:** tie, shirt and trousers can be picked (trim on a coat, a hood or a quarter-zip).
+- **Coaches' photographs:** 3D for the head coach and both assistants on another club's page, for every coach under Coaches, and large on his own page. A coach's name on a club's page now opens his page; it did nothing.
+
+Found on the way:
+- Football's live passing and rushing numbers fell back while a call was up in the middle of a drive (3 of 4 for 30 yards to 0 of 0), and again after a replay review. Older than this work.
+- A player's card showed through behind a call's title in 3D.

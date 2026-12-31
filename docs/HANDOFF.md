@@ -44,6 +44,7 @@ Built in the cloud and seen only drawn in software, or not at all. Nothing here 
   - Hockey: pucks and passes at full speed (does anything still turn by itself?), the sprint of a counter-attack, two men on a loose puck, the organ before a faceoff (never heard).
   - Soccer: linesmen's flags, appeals, two men up for a long ball, the replay of a free kick at goal, the whistle (never heard).
   - Baseball: the bat between pitches, runners into second and third, the bubble and the sunflower seeds, a hurt man coming back after the break.
+- 31 December, game screens: Pearl and the bears a fifth smaller, at calls and on the touchline (never seen); the coaches' photographs and the tie, shirt and trousers (seen in software); the player's card that now waits until a call is answered; `test/tv-show.js`, which needs the chip.
 - 31 December, from the reviews: name tags moving off the caption (hockey most), the lighter grey text, and the G1, G2 buttons under a playoff series at 390px.
 - The catch at the sideline (60.9): the two low looks along the line, his feet and the paint.
 - The highlights desk, the form board, and the half's best plays before the half-time show.
