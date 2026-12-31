@@ -9789,6 +9789,17 @@ A setting, off by default: "Call every play" on offense, defense or both, on the
 - New: `test/play-hurt.js` (the engine, 200 games a sport; fails on the build before) and `test/play-hurt-live.js` (the real screens at phone size, to the injury list, a save and a reload).
 - Checked merged with the ballparks and every play called (`S.snapPref="both"` too): `play-hurt`, `play-hurt-live`, `fb-every`, `call-phone`, `turn`, `moment`, and `carry-on` from the live pages of 60.98 in all seven. Failing alike on the build before (068e8a3f): `hurt` (13), `live-stats`, `live-now`, `bb-gameday`, `bb-reads`, `march` (one count), `cfb-kicker-bands`, and `hk-` and `sc-` tests that load an engine alone. Not finished in the cloud: `boxscores`, `statsum` (out of time on both builds, no failure up to then), `fb-live-names`, `hk-ot`.
 
+### Front page: every game on the first screen (31 December 2026)
+
+`src/landing.html`, no engine change; the seven game pages build byte for byte as published. On the live page the first
+phone screen was the name, seven 49px owls and the trailer, with the real buttons from 533px down. Now seven picture
+tiles and The Moment fit the first screen at 390x664, 360x560 and 1366x768. The pictures (`media/front/`) are cuts from
+our own trailer. A tap is answered with a loading screen at once, because a game page is blank until all of it is in; a mouse resting on
+a tile starts that game's download. Links to the page now carry a picture and a description. Checked against the live
+page with the published address served locally: the counter is sent the same lines (`site visit twitter`, then
+`cfb open twitter`), `#moment` links open The Moment, Back clears the loading screen, and "Don't count me" works.
+Loading times and the fixes for the game pages: docs/LOADING-2026-12-31.md.
+
 
 ## Play now: the opening (31 December 2026, no engine change)
 A new coach's first screen offers **Play now** (`src/core/98_opening.js`): the last minutes of a close home game, the head coach has just walked out, every call that is left is theirs. It is game one of a real career on that career's own dice: the assistant calls it up to there as he would anyway (`S.callAuto`), so the engine knows nothing of it, no engine number moves, and the result counts. "Coach it from the start instead" and "Or start a season at ..." keep the old ways in.
@@ -9797,6 +9808,7 @@ A new coach's first screen offers **Play now** (`src/core/98_opening.js`): the l
 - Calls and reads from before you took over are not on your record. Highlights are Full in basketball and every play elsewhere for that game only.
 - The counter: `career` when the card comes up, `play` on Take over, `g1` at the end. Hockey counted `play` at the start of every career, because the days off before its first game were played through (`tallyWeek`); fixed, so hockey's "played" before this release is too high.
 - Measured on 60.99: `test/opening.js` MATCH in all seven, including a page closed after the first call and opened again to the same score. Fast fingerprints against the build before (068e8a3f): all seven IDENTICAL, every field. In a browser on a phone size: a first call within a second of Take over, and one to two minutes from there to the end.
+
 
 
 
