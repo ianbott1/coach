@@ -73,7 +73,7 @@ const HL_SPORT=(function(){
     // "it showed one team's goal but not the other team's miss: you should see every shot until it is over"; Muse: the
     // overtime before it wasn't shown at all): the overtime's chances, then every attempt, drawn to end as it did
     if(d.so){ hkOTChances(L,d,65).forEach(e=>{ const c=mk(L,e,"save",rows,d); c.base=2000; c.otSv=true; out.push(c) });
-      hkSOSeq(L,d).forEach((a,i,A)=>{ const c=mk(L,{k:a.goal?"goal":"save",side:a.goal?a.side:(a.side==="home"?"away":"home"),m:65,u:(a.u+i*17)%100,so:true,sn:i+1,last:i===A.length-1,soN:a.n},a.goal?"goal":"save",rows,d);
+      const soW={}; hkSOSeq(L,d).forEach((a,i,A)=>{ const c=mk(L,{nm:hkSOWho(L.g,a,(a.u+i*17)%100,soW),k:a.goal?"goal":"save",side:a.goal?a.side:(a.side==="home"?"away":"home"),m:65,u:(a.u+i*17)%100,so:true,sn:i+1,last:i===A.length-1,soN:a.n},a.goal?"goal":"save",rows,d);
         c.base=a.goal&&i===A.length-1?3200:2400; c.soI=i; c.soT=a.tally; c.soG={away:L.g.away,home:L.g.home}; out.push(c) }); return out }
     if(hkOT(d)&&!d.so){ const gm=(d.ev||[]).find(e=>e.k==="goal"); hkOTChances(L,d,gm?gm.m:65).forEach(e=>{ const c=mk(L,e,"save",rows,d); c.base=2000; c.otSv=true; out.push(c) }) }
     ev.forEach(e=>{
@@ -91,6 +91,8 @@ const HL_SPORT=(function(){
     return out.sort((a,b)=>a.m-b.m) }
   /* round 113: the shoot-out, attempt by attempt: three each, then one each until one scores and the other doesn't, the
      road side first; about a third of attempts go in (NHL ~31%). Drawn until it ends with the side that won it. */
+  /* who takes each attempt (31 December 2026): nobody goes twice until every skater his club dressed has been, as the rule is. Each try was drawn by itself, so one man took all of the first four. The better finishers go more often early */
+  function hkSOWho(g,a,u,W){ const tm=a.side==="home"?g.home:g.away, D=hkDressed(tm,HK_GW,"sht"), S=W[a.side]||(W[a.side]=[]); if(!D.length)return undefined; if(S.length>=D.length)S.length=0; const n=hkWPick(D.filter(o=>!S.includes(o.n)),(u+0.5)/100); if(n)S.push(n); return n||undefined }
   function hkSOSeq(L,d){ const g=L.g, win=(d.sh||0)>(d.sa||0)?"home":"away";
     for(let tr=0;tr<60;tr++){ const r=mulberry32(strHash("so|"+g.home+"|"+g.away+"|"+(d.sh||0)+"|"+(d.sa||0)+"|"+tr)>>>0), A=[], sc={home:0,away:0}, n={home:0,away:0}; let w=null;
       for(let k=0;k<20&&!w;k++){ for(const sd of ["away","home"]){ const goal=r()<0.32; n[sd]++; if(goal)sc[sd]++; A.push({side:sd,goal,u:Math.floor(r()*100),n:n[sd],tally:[sc.away,sc.home]});
@@ -102,7 +104,7 @@ const HL_SPORT=(function(){
   function mk(L,e,kind,rows,d){ d=d||{};
     const g=L.g, attSide=kind==="goal"?e.side:(e.side==="home"?"away":"home"), tm=attSide==="home"?g.home:g.away, u=e.u||0;
     const r=mulberry32(((e.m||0)*7919+u*131+(attSide==="home"?17:29))>>>0);
-    const GN=kind==="goal"&&!(e.so&&e.sn&&!e.last)?hkGoalNames(tm,e):null, shooter=GN?GN.n:(kind==="save"&&(e._sv||e.cp)&&typeof hkV43==="function"&&hkV43()?hkShotName(tm,e._sv||{m:e.m,u:e.u}):hkSkater(tm,e.so&&e.sn?(u*7+e.sn*13)%100:u));   // engine 43: a stop's shooter is the box's
+    const GN=kind==="goal"&&!(e.so&&e.sn&&!e.last)?hkGoalNames(tm,e):null, shooter=GN?GN.n:(kind==="save"&&(e._sv||e.cp)&&typeof hkV43==="function"&&hkV43()?hkShotName(tm,e._sv||{m:e.m,u:e.u}):e.so&&e.nm?e.nm:hkSkater(tm,e.so&&e.sn?(u*7+e.sn*13)%100:u));   // engine 43: a stop's shooter is the box's
     // round 80: line changes (Ian): the men on the ice are the line and pair the scorer and his assist play on, the
     // first or the second, and in a chance the shift the clock and your ice time give; a fourth-line goal has no names.
     // The scorer is the dot that shoots (it was a slot by draw, wearing the first line's numbers).
@@ -113,7 +115,7 @@ const HL_SPORT=(function(){
     // round 136 (engine 44): a goal's words are its own side's (a goal at the same minute by the other side gave its words), and
     // a stop's are written from the stop itself (below: the shot's man first, the goalie in net), under the shooter's club as the
     // feed shows it (Muse: names under the wrong club; a stop took any big save's words at its minute, either side's)
-    const V44=hkV44(), row=V44&&kind!=="goal"?null:rows.find(x=>x.m===hkEvClk(e,L&&L.drives)&&(!V44||x.team===tm)&&(kind==="goal"?/GOAL|EMPTY/.test(x.tag):!x.tag&&/save|robs|denied|gloves|stretches/i.test(x.text)));
+    const V44=hkV44(), row=V44&&kind!=="goal"?null:rows.find(x=>(x.m===hkEvClk(e,L&&L.drives)||kind==="goal"&&!e.so&&d.ot&&x.tag==="OT GOAL" /* its row says OT and no clock: the winner had no words at all (31 December 2026) */)&&(!V44||x.team===tm)&&(kind==="goal"?/GOAL|EMPTY/.test(x.tag):!x.tag&&/save|robs|denied|gloves|stretches/i.test(x.text)));
     let text=row?row.text:"", T=text.toLowerCase(); if(V44&&kind==="save"&&!e.so)try{ const o=attSide==="home"?g.away:g.home, Q=(SEA.roster&&SEA.roster[o])||[]; T=hkSaveText44(Q[hkNetIdx(g,L.drives,d,attSide==="home"?"away":"home",L)],shooter,u,g).toLowerCase() }catch(er){}
     let plan=e.cp?e.cp:e.so?"so":e.en?"en":e.pp?"pp":/tips|point/.test(T)?"point":/two-on-one|walks in alone/.test(T)?"rush":/jams|crease|loose puck|bats|skate/.test(T)?"cycle":/one-times|circle/.test(T)?"pp"
       :["rush","cycle","point","pp"][Math.floor(r()*4)];
@@ -894,7 +896,7 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
     if(c.ps&&x&&M3.rec){ const st=t<0.03?m3Stop("ps|"+(c.m||0)+"|"+c.nm,2700):-1; if(st>=0)m3Hint({cut:"ref",sig:{k:"pshot",pre:"fist",t:st,t0:0.7,t1:2.0,id:"ps"+c.m+c.nm,a:"Penalty shot",b:c.nm+" was hauled down from behind",ink}}); m3Hint({cutk:"ps|"+c.m}) }
     const top=c.ps?`Penalty shot, ${c.nm}`:c.so?`Shoot-out${c.soT?` \u00b7 ${c.e&&c.e.soN>3?"sudden death":"round "+(c.e?c.e.soN:1)}`:""}`:c.otSv?`Overtime \u00b7 3 on 3`:`${hkCap(c)}${c.pp?" power play":""}`;   // round 66: whose chance it is waits for the outcome
     const soTxt=c.so&&c.soT?`${c.nm} ${c.kind==="goal"?"scores":"is stopped"} (${c.soG.away} ${c.soT[0]}, ${c.soG.home} ${c.soT[1]})`:"";
-    const end=t>=ts?(c.so?(c.e&&c.e.last?`${c.nm} wins the shoot-out!`:c.kind==="goal"?`${c.nm} scores!`:"Saved!"):c.kind==="goal"?(c.en&&(c.gno||1)<3?`EMPTY NET! ${c.nm}`:hlGoalWord(c.gno||1,c.nm)):"Saved!"):null;
+    const end=t>=ts?(c.so?(c.e&&c.e.last?`${c.kind==="goal"?c.nm:"Saved!"} ${c.kind==="goal"?"wins":(c.soT[0]>c.soT[1]?c.soG.away:c.soG.home)+" win"} the shoot-out!` /* it named the man who was stopped, on the side that lost */:c.kind==="goal"?`${c.nm} scores!`:"Saved!"):c.kind==="goal"?(c.en&&(c.gno||1)<3?`EMPTY NET! ${c.nm}`:hlGoalWord(c.gno||1,c.nm)):"Saved!"):null;
     if(end&&typeof crMo==="function"){ const aS=c.home?0:1, kk=(c.f||"")+"|"+(c.m||"")+"|"+(c.so?"so"+c.soI:""); if(c.kind==="goal")crMo("goal",aS,kk); else if(c.post)crMo("post",aS,kk); else { const z=c.W&&c.W[c.W.length-1], far=z&&c.end&&Math.hypot((z[0]-c.end[0])*60,(z[1]-c.end[1])*26)>10; crMo("save",1-aS,kk,c.so?1.2:far?0.5:1) } }
     // round 113: overtime and the shoot-out in the play by play too (they weren't: it went from the third to the result)
     if(t>=ts&&(c.so||c.otSv)&&typeof hlFeedTick==="function"&&typeof live!=="undefined"&&live&&!live.done){ const k="so|"+(c.soI!=null?c.soI:"o"+c.m+"|"+c.e.u);
