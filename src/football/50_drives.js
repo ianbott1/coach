@@ -878,7 +878,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
 
   /* 60.5: the last possessions of a half, a snap at a time (53_finish.js). Your fourth down is asked where it comes, with the seconds left on it */
   function drill(D,home,q,start,aggr,do4,his){ if(fbkOn()&&D.tm===undefined){ const T=ctx&&ctx.tm; D.tm=T?T[home?0:1]:""; D.mom=ctx&&ctx.mom?1:0; D.bk=null; try{ D.bk=fbBookOf(typeof SEA!=="undefined"?SEA:null,D.tm).book }catch(e){} if(D.bk==="own")D.bk=null } if(st.F.all)q=fbeDrive(st,D,home); if(st.atk&&st.atk.side===(home?"home":"away"))fbaHand(st,D); const F=st.F, isUser=home?humans.home:humans.away, used=home?st.usedH:st.usedA, calls=home?st.callsH:st.callsA; if(do4)D.do4=do4;
-    const mine=home?st.h:st.a, theirs=home?st.a:st.h, offE=home?eloH:eloA, defE=home?eloA:eloH; let dp=null;
+    const mine=home?st.h:st.a, theirs=home?st.a:st.h, offE=(home?eloH:eloA)-pxO(home?"home":"away"), defE=home?eloA:eloH; let dp=null;
     const res=fbfRun(D,rng,isUser&&calls<MAX_CALLS?(d,rolled)=>{ if((used.fourth||0)>=4||!callMatters(q,mine-theirs))return false; const z=fourthDownCall(d.yd,d.togo,offE,defE); if(!z||!z.opts.some(o=>o[0]===rolled))return false; z.rolled=rolled; z.sec=d.sec+(d.half===1?1800:0); z.b+=` ${fbSecSay(d.sec)} left in the ${d.half===1?"half":"game"}.`; dp=z; return true }:null,isUser,!isUser&&(home?humans.away:humans.home));
     if(res.askD){ st.stage="snapd"; q=fbeQ(D,q); st.pend={q,start,aggr,home,D}; st.startHold=undefined; return {ask:fbkCard(D,false),mine:theirs,theirs:mine,q,side:home?"away":"home"} }
     if(res.askS){ st.stage="snap"; q=fbeQ(D,q); st.pend={q,start,aggr,home,D}; st.startHold=undefined; return {ask:fbkOn()?fbkCard(D,true):fblCard(D),mine,theirs,q,side:home?"home":"away"} }
@@ -890,6 +890,15 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
     fbfTry(rng,res,mine-theirs,F);
     return {drive:push(home,q,start,res,aggr),h:st.h,a:st.a} }
 
+  /* 60.993: a star hurt in a big game (core 59_playhurt.js). He goes down on one of his side's drives, misses their next one at least, and is worth what he is worth on their drives alone */
+  const PX=st.ph=typeof phDeal==="function"?phDeal(ctx,humans):null, pxEv=[], pxO=sd=>!PX||!PX.st||PX.side!==sd?0:Math.min(200,1.6*PX.c)*(phOut(PX)?1:phLose(PX)); if(PX){ PX.own=0; PX.miss=0 }
+  const pxTurn=(home,q,L)=>{ if(PX.side!==(home?"home":"away"))return; if(PX.st==="wait"&&q>=4){ PX.st="on"; PX.left=Math.max(1,12-PX.own); pxEv.push(phEv(PX,"back")); return }
+    if(PX.st!=="down"||PX.miss<1)return; if(Math.abs(L)>=25){ PX.st="off"; pxEv.push(phEv(PX,"off")); return } if(humans[PX.side])return;
+    PX.st=phRule(PX,L,17); PX.left=Math.max(1,12-PX.own); pxEv.push(phEv(PX,PX.st==="on"?"back":"off")) };
+  const pxSeg=d=>{ if(!d||d.phs)return; const out=phOut(PX), own=d.home===(PX.side==="home")&&d.start!=null; Object.defineProperty(d,"phs",{value:1,enumerable:false}); if(out)d.phx=[ctx.tm&&ctx.tm[PX.side==="home"?0:1],PX.i];
+    if(pxEv.length)d.ev=(d.ev||[]).concat(pxEv.splice(0)); if(!own)return; PX.own++;
+    if(!PX.st){ if(PX.own===PX.at&&d.q<=3&&Math.abs(st.h-st.a)<=PH.football.reach)d.ev=(d.ev||[]).concat([phDown(PX,st.drives.length)]); else if(PX.own>=PX.at)PX.at=-1 }
+    else if(PX.st==="down")PX.miss++; else if(PX.st==="on"&&d.q<=4&&!d.ot&&phAgain(PX,PX.left))d.ev=(d.ev||[]).concat([phBreak(PX,st.drives.length)]) };
   fbeActs(st,humans,ctx);
   st.next=function(){
     if(st.F&&!st.stage)fbeLatch(st);
@@ -912,8 +921,8 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
           return {done:true,h:st.h,a:st.a,drives:st.drives} }
         const n=st.otGuard=n0+1;
         fbSpecSet(ctx,fbOTHome(n));
-        if(F&&fbeOT(st,n)){ const D=fbeOTNew(st,rng,n,eloH,eloA,smOf(fbOTHome(n))), T=ctx&&ctx.tm; D.tm=T?T[D.home?0:1]:""; D.mom=0; try{ D.bk=fbBookOf(typeof SEA!=="undefined"?SEA:null,D.tm).book }catch(e){} if(D.bk==="own")D.bk=null; return otDrill(D) }
-        return otKeep(fbOTPlay(n,rng,eloH,eloA,{home:smOf(true),away:smOf(false)},st.total,st.prev,st.at,post));
+        if(F&&fbeOT(st,n)){ const D=fbeOTNew(st,rng,n,eloH-pxO("home"),eloA-pxO("away"),smOf(fbOTHome(n))), T=ctx&&ctx.tm; D.tm=T?T[D.home?0:1]:""; D.mom=0; try{ D.bk=fbBookOf(typeof SEA!=="undefined"?SEA:null,D.tm).book }catch(e){} if(D.bk==="own")D.bk=null; return otDrill(D) }
+        return otKeep(fbOTPlay(n,rng,eloH-pxO("home"),eloA-pxO("away"),{home:smOf(true),away:smOf(false)},st.total,st.prev,st.at,post));
       }
       if(st.h!==st.a||st.otGuard>24){
         fbClockLedger(st,rng);
@@ -938,7 +947,8 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
     const used=home?st.usedH:st.usedA;
     const calls=()=>home?st.callsH:st.callsA, called=()=>{if(home)st.callsH++;else st.callsA++};
     const late = i>=st.total-7;
-    const offE=home?eloH:eloA, defE=home?eloA:eloH;
+    if(PX&&!st.stage)pxTurn(home,q,mine-theirs);
+    let offE=(home?eloH:eloA)-pxO(side); const defE=home?eloA:eloH;
 
     /* how a drive ends once it is known what it came to: your fourth down or your try, then the board */
     const endDrive=(res,aggr,start)=>{
@@ -1036,6 +1046,10 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
           st.log.push({side:side,h:dp.h,k:"prep",pick:"wait",waited:true,fav:ks[0],truth:D.sch,right:ks[0]!==D.sch,unclear:dp.report[ks[0]]===dp.report[ks[1]]}) }
         // "leave it to your assistant": the plan stays as it is, as for the computer's offense (round 43)
         else if(dp.tn){ st.ans[side]=null }   /* 60.98: they have stopped what your plan was for, so he goes back to the usual one */
+        // fall through and play the drive
+      } else if(stage==="hurt"){
+        st.stage=null; const R=phTake(PX,P.dp,choice,mine-theirs,17); pxEv.push(phEv(PX,R.to==="on"?"back":R.to==="late"?"wait":"off"));
+        if(R.log)st.log.push(Object.assign({side},R.log)); else st.autoDid=R.did; offE=(home?eloH:eloA)-pxO(side);
         // fall through and play the drive
       } else if(stage==="atk"){   /* 60.995: how you answer their new way of attacking (61_attack.js) */
         st.stage=null; { const e=fbaTake(st.atk,P.dp,choice); if(e)st.log.push(Object.assign({side:st.atk.me},e)) }
@@ -1140,6 +1154,10 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
       else if(!D.asked.r2&&D.half&&D.T2.n>=2&&callMatters(q,mine-theirs)){ D.asked.r2=true; dp=fbReadCall(2,D.T,D.T2,D.last,st.ans[side],q); if(D.tnQ)tnTell(dp,D.tnQ) }
       if(dp){ st.stage="fbread"; st.pend={q:q,dp:dp}; st.startHold=start; return {ask:dp,mine:mine,theirs:theirs,q:q,side:side} } }
 
+    /* 60.993: a star hurt in a big game: is he going back out? (core 59_playhurt.js) */
+    if(isUser&&!st.stage&&PX&&PX.side===side&&PX.st==="down"&&PX.miss>=1){ PX.st="ask1"; PX.asked=1; PX.left=Math.max(1,12-PX.own);
+      const dp=phCard(PX,{late:q<4,at:`They have had him in the tent, and he has tried it out on the sideline. ${PX.bk||"The next man"} has had his snaps.`});
+      st.stage="hurt"; st.pend={q:q,dp}; st.startHold=start; return {ask:dp,mine,theirs,q,side} }
     /* 60.995: their first possession after the half: they change how they attack you, and say so (61_attack.js) */
     if(F&&!st.stage&&othUser&&!isUser&&F.half===2&&!st.atkAsk&&!fbeEnd(F)&&fbaOn(ctx,humans)){ st.atkAsk=1; const T=st.drives.filter(d=>d.home===home&&d.start!=null&&d.kind!=="END"), sh=ctx.sh&&ctx.sh[oth]&&ctx.sh[side]?{d:ctx.sh[oth].d,o:ctx.sh[side].o}:null;
       const C=fbaDeal({seed:ctx.seed,side,L:mine-theirs,S:{n:T.length,sc:T.filter(d=>d.pts>0).length},sh}); if(C){ st.atk=C; C.me=oth;
@@ -1196,6 +1214,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
   st.reply=function(v){ st.answer=v; };
   /* 60.5: every question carries the clock it is asked at. One asked part of the way through a possession is asked when that much of it has gone */
   if(st.F){ const nx=st.next; st.next=function(){ const r=nx(); if(r&&r.done)fbeSum(st); if(r&&r.ask&&r.ask.sec==null&&st.F.half<3){ const F=st.F, P=st.pend, R=P&&P.res; if(R&&st.stage==="review"){ st.part=fbfPart(F,"PUNT",P.R.at-P.start,rng); st.partR=1 } else if(R&&!R.tp&&(st.stage==="fourth"||st.stage==="two")&&(st.part==null||st.partR)){ const p0=st.partR?st.part+30:0; st.partR=0; st.part=Math.min(F.sec-61,Math.max(p0,fbfPart(F,R.kind,R.kind==="TD"?100-P.start:R.stall!=null?R.stall-P.start:20,rng))) } const l=fbfLeft(F)-(st.part||0); r.ask.sec=l; r.q=fbfEndQ(l-1) } return r } }
+  if(PX){ const nx=st.next; st.next=function(){ const r=nx(); if(r&&r.drive)pxSeg(r.drive); return r } }
   return st;
 }
 
