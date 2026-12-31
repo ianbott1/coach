@@ -116,7 +116,7 @@ function teamPageView(){ const my=S.myTeam, R=(SEA.roster&&SEA.roster[my])||[], 
     det=`<div class="depth"><div class="dpos">${esc(((POS[i%POS.length]||{}).p)||"")}</div><div class="dbody">${row(s,"STARTER",i)}${row(b,b&&s?(typeof sportStarts==="function"&&sportStarts(BK(i))?"STARTER":s.r-b.r>0?(s.r-b.r)+" behind":"even"):"",typeof BK==="function"?BK(i):-1)}
       ${b?(playing?`<div class="fnote">Changes wait until your game is over.</div>`:`<button class="promo" data-promo="${i}">Start ${esc(b.n)} over ${esc(s.n)}</button>`):""}</div></div>` }
   return `<div class="tppage">${back}<div class="dateline"><h2>Team page</h2><span>${esc(my)}</span></div><div class="fnote">${TP_NOTE[kind]}</div>
-    ${half?`<div class="setrow tpside" role="group" aria-label="Side of the ball">${[["off","Offense"],["def","Defense"]].map(([k,l])=>`<button class="skip small${tpSide===k?" on":""}" data-tpside="${k}" aria-pressed="${tpSide===k}">${l}</button>`).join("")}</div>`:""}${modeRow}<div class="tppitch tp-${kind}${half?" tp-"+tpSide:""}">${on.join("")}</div>${benchRow}${tpMode==="swap"?"":det}${offRow}${tac}${axes}${typeof sportTacMore==="function"?sportTacMore(half?tpSide:null):""}</div>` }
+    ${half?`<div class="setrow tpside" role="group" aria-label="Side of the ball">${[["off","Offense"],["def","Defense"]].map(([k,l])=>`<button class="skip small${tpSide===k?" on":""}" data-tpside="${k}" aria-pressed="${tpSide===k}">${l}</button>`).join("")}</div>`:""}${modeRow}<div class="tppitch tp-${kind}${half?" tp-"+tpSide:""}">${on.join("")}</div>${benchRow}${tpMode==="swap"?"":det}${offRow}${tac}${typeof fbeRow==="function"?fbeRow():""}${axes}${typeof sportTacMore==="function"?sportTacMore(half?tpSide:null):""}</div>` }
 function teamPageBind(){ if(typeof document==="undefined")return; if(typeof sportTacMoreBind==="function")sportTacMoreBind();
   /* round 152 (Ian, item 3: "easy to access that page or leave the game and come back"). Back used to clear the
      page and render, leaving a parked match parked: you landed on the team page and had to find "Back to the game"
@@ -132,6 +132,7 @@ function teamPageBind(){ if(typeof document==="undefined")return; if(typeof spor
     if(typeof SEA!=="undefined"&&SEA)SEA.tac=S.tac;
     try{ if(typeof noteChoice==="function")noteChoice("t",was,S.tac) }catch(e){}
     if(typeof save==="function")save(); render() });
+  document.querySelectorAll("[data-snaps]").forEach(b=>b.onclick=()=>{ S.snapPref=b.dataset.snaps; if(typeof save==="function")save(); render() });   /* football: whose plays you call (59_every.js) */
   document.querySelectorAll("[data-tacdef]").forEach(b=>b.onclick=()=>{ S.planDef=b.dataset.tacdef||null;
     /* round 151: the live game reads the module variable `plan`, so a standing order set between games has to move
        it as well, or the order is stored and shown and then ignored at kickoff. Never while a game is on: that

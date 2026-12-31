@@ -14,11 +14,11 @@ const FBF={W:{nfl:+(FB14_ENV("FBF_W")||265),cfb:+(FB14_ENV("FBF_W")||275)}, spre
 const fbfLg=o=>o[LEAGUE.id]!=null?o[LEAGUE.id]:o.cfb;
 const fbfH=()=>DRIVES_PER_TEAM;                 /* possessions a half, as dealt */
 function fbfNew(rng){ const w=fbfLg(FBF.W), roll=()=>Math.round(w*rng.range(1-FBF.spread,1+FBF.spread)); return {half:1,k:0,sec:1800,W:roll(),W2:roll(),toH:3,toA:3,tw:0,home:true} }
-const fbfWin=F=>F.k>=fbfH()-2;
+const fbfWin=F=>F.k>=fbfH()-2||!!F.all;        /* all: every play of the game is called (59_every.js), so every possession is played a snap at a time */
 const fbfLeft=F=>Math.max(0,F.sec)+(F.half===1?1800:0);        /* seconds left in the game */
 const fbfQ=F=>Math.min(4,(F.half-1)*2+(F.sec>900?1:2));
 /* where the game stands on the old count of possessions, which the cards and the late rules read */
-function fbfIdx(F){ const H=fbfH(), P=1800/H; return (F.half-1)*H+(fbfWin(F)?H-Math.max(1,Math.min(3,Math.ceil(F.sec/P))):F.k) }
+function fbfIdx(F){ const H=fbfH(), P=1800/H; if(F.all)return fbeIdx(F); return (F.half-1)*H+(fbfWin(F)?H-Math.max(1,Math.min(3,Math.ceil(F.sec/P))):F.k) }
 /* a dealt possession's share of the time before the window: by what it came to and how far it went. The last one takes what is left */
 const FBF_DUR={TD:172,FG:178,MISS:170,PUNT:128,DOWNS:150,INT:104,FUM:104};
 function fbfSecs(F,kind,yds,rng,slow){ const H=fbfH(), n=H-2-F.k, R=Math.max(n*40,F.sec-F.W), raw=(FBF_DUR[kind]||140)*(0.7+0.3*Math.max(0,Math.min(2.4,(yds||0)/35)))*rng.range(0.82,1.18)*(slow||1); return n<=1?R:Math.round(Math.max(35,Math.min(R-(n-1)*45,R*raw/(raw+138*(n-1))))) }
@@ -39,7 +39,7 @@ function fbfDrill(rng,F,home,start,diff,offE,defE,plan,dm,sm,o){ const wx=FB_WX,
   return {yd:Math.max(1,Math.min(99,start)),down:1,togo:Math.min(10,100-start),sec:F.sec,half:F.half,toO:home?F.toH:F.toA,toD:home?F.toA:F.toH,tw:F.tw,diff,start,home,
     e:Math.max(-2.4,Math.min(2.4,FBF.edge*(fbfLgt(a.td)-fbfLgt(b.td)))),tf:a.to/b.to,dm:typeof dm==="string"?dm:null,push:!!(o&&o.push),sit:!!(o&&o.sit),plays:[],offE,defE} }
 /* what the side with the ball is after */
-function fbfAim(D){ const d=D.diff, L=D.sec, rg=fbfRange(D);
+function fbfAim(D){ const d=D.diff, L=D.sec, rg=fbfRange(D); if(fbeEarly(D))return fbeAim(D);
   if(D.half===2&&d>0)return "kill";
   if(D.half===2&&d<-3)return "td";
   if(D.half===2&&d<=0){ if(d===0&&L<=25&&D.yd<50&&!D.push)return "sit"; return d>=-2&&D.yd>=rg+4&&!D.push?"kick":"score" }
@@ -48,42 +48,44 @@ function fbfAim(D){ const d=D.diff, L=D.sec, rg=fbfRange(D);
 const fbfRange=D=>LEAGUE.id==="nfl"?64:68;       /* a try of 53 yards for the pros, 49 in college */
 /* beyond saving: more scores behind than there is time for. Nobody hurries, spikes it or spends a timeout then */
 const fbfGone=D=>D.half===2&&-D.diff>16+8*Math.floor(D.sec/75);
-function fbfTempo(D,aim){ const L=D.sec, d=D.diff; if(aim==="kill"||aim==="sit"||aim==="kick")return "milk"; if(D.sit&&d>=0)return "milk";
+function fbfTempo(D,aim){ const L=D.sec, d=D.diff; if(fbeEarly(D)&&aim!=="kill")return fbeTempo(D); if(aim==="kill"||aim==="sit"||aim==="kick")return "milk"; if(D.sit&&d>=0)return "milk";
   if(D.half===1)return L<=120?"hurry":"normal"; if(fbfGone(D))return "normal"; return d<-8||L<=(d<0?170:110)?"hurry":"normal" }
 /* can he simply kneel it out? two seconds a kneel and the play clock after it, less what they can stop */
 function fbfKneels(D){ const n=5-D.down, tw=D.tw||D.sec<=120?0:1; if(D.half===1)return D.sec<=(n-1)*38+4||D.sec<=25; return D.sec<=n*3+Math.max(0,n-1-D.toD-tw)*38 }
 /* the fourth down his staff would call */
 function fbf4th(D,rng){ const d=D.diff, L=D.sec, y=D.yd, g=D.togo, rg=fbfRange(D), aim=fbfAim(D), late=D.half===2&&d<0&&(L<=150||d<-8&&L<=300);
+  if(D.ot)return fbeOT4(D,rng);
+  if(D.all&&fbeGamble(D))return "go";
   if(D.half===2&&d>0&&L<=5)return "go";
   if(L<=9&&(D.half===1||d>=-3&&d<=0))return y>=rg-4?"kick":D.half===1&&y<45||d===0&&y<45?"go":"go";
   if(late){ if(d>=-3)return y>=rg-3?"kick":"go"; if(d<-8&&d>=-11&&y>=rg&&L>20)return "kick"; return "go" }
   if(y>=rg)return D.half===2&&d<=-4&&d>=-8&&L<=260&&g<=4?"go":g<=1&&y>=96&&rng.r()<0.5?"go":"kick";
   if(y>=50&&g<=1&&rng.r()<0.6||y>=58&&g<=3&&rng.r()<0.55)return "go"; return "punt" }
 /* one snap: what he calls and what came of it */
-function fbfSnap(D,rng,aim){ const L=D.sec, y=D.yd, room=100-y, d=D.diff, hur=fbfTempo(D,aim)==="hurry", P={from:y,down:D.down,togo:D.togo,sec:L,x:"",g:0};
-  const run=()=>{ P.t="run"; const u=rng.r(); let g=u<0.17?-Math.round(rng.range(0,3)):Math.round(0.6-Math.log(1-rng.r()*0.999)*(FBF.run+0.75*D.e)); if(u>0.975)g+=Math.round(rng.range(8,34)); if(D.togo<=1&&D.down>=3&&y<99||room<=1){ P.x="q"; g=rng.r()<0.8+0.05*D.e?Math.max(1,Math.min(3,Math.round(rng.range(0.6,2.4)))):0 } P.g=g; P.live=4.5+Math.min(6,Math.max(0,g)/8); if(rng.r()<FBF.fum*D.tf)P.t="fum" };
-  const pass=deep=>{ const u=rng.r(), sk=FBF.sack*Math.exp(-0.22*D.e)*(D.dm==="pressure"?1.6:D.dm==="prevent"?0.6:1), it=FBF.int*D.tf*(deep?1.9:1)*(D.dm==="pressure"?1.35:1); P.live=5.5;
+function fbfSnap(D,rng,aim){ const L=D.sec, y=D.yd, room=100-y, d=D.diff, hur=fbfTempo(D,aim)==="hurry", P={from:y,down:D.down,togo:D.togo,sec:L,x:"",g:0}, G9=fbeG(D);
+  const run=()=>{ P.t="run"; const u=rng.r(); let g=u<0.17?-Math.round(rng.range(0,3)):Math.round(0.6-Math.log(1-rng.r()*0.999)*(FBF.run+G9.run+0.75*D.e)); if(u>0.975)g+=Math.round(rng.range(8,34)); if(D.togo<=1&&D.down>=3&&y<99||room<=1){ P.x="q"; g=rng.r()<0.8+0.05*D.e?Math.max(1,Math.min(3,Math.round(rng.range(0.6,2.4)))):0 } P.g=g; P.live=4.5+Math.min(6,Math.max(0,g)/8); if(rng.r()<FBF.fum*D.tf)P.t="fum" };
+  const pass=deep=>{ const u=rng.r(), sk=FBF.sack*Math.exp(-0.22*D.e)*(D.dm==="pressure"?1.6:D.dm==="prevent"?0.6:1), it=FBF.int*G9.it*D.tf*(deep?1.9:1)*(D.dm==="pressure"?1.35:1); P.live=5.5;
     if(u<sk){ P.t="sack"; P.g=-Math.round(rng.range(3,10)); P.live=5; if(rng.r()<0.09*D.tf)P.t="fum"; return } if(u<sk+it){ P.t="int"; P.g=Math.min(room-1,Math.round(rng.range(4,deep?38:22))); return }
     if(u<sk+it+FBF.pen){ P.t="pen"; const pi=rng.r()<0.5&&room>14; P.g=pi?Math.min(room-1,Math.round(LEAGUE.id==="nfl"?rng.range(9,30):15)):Math.min(5,room-1); P.x=pi?"Defensive pass interference":"Defensive holding"; P.live=5; return }
-    const tight=room<12?0.09:0, c=FBF.comp+0.05*D.e-(deep?0.2:0)-tight+(D.dm==="prevent"?0.06:0); if(rng.r()>c){ P.t="inc"; return }
-    P.t="pass"; const v=rng.r(), q=1+0.09*D.e, big=D.dm==="prevent"?0.35:D.dm==="pressure"?1.4:1, long=deep?0.42:0.07*big, mid=deep?0.45:0.27; let g=v<long?rng.range(24,50):v<long+mid?rng.range(12,25):1-Math.log(1-rng.r()*0.999)*5.2; g=Math.round(g*q); P.g=Math.max(-2,g); P.live=5.5+Math.min(7,Math.max(0,g)/7);
+    const tight=room<12?0.09:0, c=FBF.comp+G9.c+0.05*D.e-(deep?0.2:0)-tight+(D.dm==="prevent"?0.06:0); if(rng.r()>c){ P.t="inc"; return }
+    P.t="pass"; const v=rng.r(), q=(1+0.09*D.e)*G9.y, big=D.dm==="prevent"?0.35:D.dm==="pressure"?1.4:1, long=deep?0.42:0.07*big, mid=deep?0.45:0.27; let g=v<long?rng.range(24,50):v<long+mid?rng.range(12,25):1-Math.log(1-rng.r()*0.999)*5.2; g=Math.round(g*q); P.g=Math.max(-2,g); P.live=5.5+Math.min(7,Math.max(0,g)/7);
     if(rng.r()<(hur?0.36:0.14))P.x="o"; if(rng.r()<FBF.fum*0.6*D.tf)P.t="fum" };
   if((aim==="kill"||aim==="sit")&&fbfKneels(D)){ P.t="run"; P.x="k"; P.g=y>1?-1:0; P.live=2; return P }
   if(D.half===1&&aim==="sit"){ run(); return P }
   if(aim!=="kill"&&L<=7&&room>14&&(aim==="td"||y<fbfRange(D)-4)){ /* the last heave */ P.x="h"; P.live=7; const reach=room<=62; if(!reach&&fbrOn()){ /* too far for a heave: caught short, and from hand to hand until somebody is brought down (30 December 2026, the hook and lateral). Once in ninety he gets there */ const u=rng.r(); P.x="l"; P.live=Math.max(7,L); if(u<0.06){ P.t="sack"; P.x=""; P.g=-7 } else if(u<0.071){ P.t="pass"; P.g=room } else if(u<0.2)P.t="inc",P.x=""; else { P.t="pass"; P.g=Math.min(room-6,Math.round(rng.range(16,38))) } return P } const u=rng.r(); if(u<0.05){ P.t="sack"; P.x=""; P.g=-7 } else if(reach&&u<0.05+(room<=35?0.11:room<=50?0.07:0.035)*Math.exp(0.3*D.e)){ P.t="pass"; P.g=room } else if(u<0.38){ P.t="int"; P.g=Math.min(room-1,45) } else P.t="inc"; return P }
   if(aim==="kill"||aim==="kick"||aim==="sit"){ const need=D.togo>=(D.down>=3?4:9); (aim==="kill"&&need&&D.down>=3&&(L>75||D.toD>0)&&D.togo<12&&rng.r()<0.55)||(D.down<3&&aim==="kill"&&L>150&&rng.r()<0.2)?pass():run(); return P }
-  const p=(D.push?0.12:0)+(hur?(room<=5?0.62:L<45?0.97:0.84):D.togo<=2?0.42:D.down===3&&D.togo>4?0.9:0.58); if(D.togo<=1&&D.down>=3&&!(hur&&L<20)&&rng.r()<0.72){ run(); return P } if(rng.r()<p)pass(D.push&&rng.r()<0.4||hur&&aim==="td"&&L<40&&room>30&&rng.r()<0.45); else run(); return P }
+  const p=(D.push?0.12:0)+G9.p+(hur?(room<=5?0.62:L<45?0.97:0.84):D.togo<=2?0.42:D.down===3&&D.togo>4?0.9:0.58); if(D.togo<=1&&D.down>=3&&!(hur&&L<20)&&rng.r()<0.72){ run(); return P } if(rng.r()<p)pass(D.push&&rng.r()<0.4||hur&&aim==="td"&&L<40&&room>30&&rng.r()<0.45); else run(); return P }
 /* plays on until the possession is over (its result) or a fourth down somebody is to be asked about ({ask4}). do4: his answer */
 function fbfRun(D,rng,ask4,askS,askD){ const out=(kind,pts,o)=>Object.assign({kind,pts,stall:D.yd,togo:D.togo},o||{});
   for(let n=0;n<60;n++){ if(D.sec<=0)return out("END",0); const aim=fbfAim(D), L=D.sec, rg=fbfRange(D);
     /* the kick at the end: on any down, when the seconds only allow that */
     const wantK=(D.half===1||D.diff>=-3&&D.diff<=0)&&D.yd>=rg-3, kickNow=wantK&&(L<=8||D.kickNext); let c=null;
-    if(kickNow)c="kick"; else if(D.down===4){ if(D.lk)c="go"; /* he has gone for it, and called the play */ else if(D.do4){ c=D.do4; D.do4=null } else { const kn=(aim==="kill"||aim==="sit")&&fbfKneels(D); c=kn?"go":fbf4th(D,rng); if(!kn&&ask4&&L>9&&ask4(D,c))return {ask4:true,rolled:c} } }
+    if(kickNow)c="kick"; else if(D.down===4){ if(D.all&&D.do4){ c=D.do4; D.do4=null } else if(D.lk)c="go"; /* he has gone for it, and called the play */ else if(D.do4){ c=D.do4; D.do4=null } else { const kn=(aim==="kill"||aim==="sit")&&fbfKneels(D); c=kn?"go":fbf4th(D,rng); if(askS&&fbeAsks(D,aim)){ D.c4=c; fbkSet(rng,D,true); return {askS:true} } if(!kn&&ask4&&L>9&&ask4(D,c))return {ask4:true,rolled:c} } }
     if(c==="kick"){ const at=D.yd, g=rng.r()<fgOdds(at); D.plays.push(["fg","",0,D.down,D.togo,D.yd,L,1,Math.min(L,4)]); D.sec=Math.max(0,L-Math.min(L,4)); return g?out("FG",3):out("MISS",0) }
     if(c==="punt"){ D.sec=Math.max(0,L-9); return out("PUNT",0) }
     /* 60.95: the last drive, a snap at a time (56_lastdrive.js) */ if(!fbkOn()&&askS&&!D.doS&&!D.lk&&fblAsk(D,aim)){ fblLook(rng,D); return {askS:true} }
-    /* 60.97: the playbook, with the ball or without it (58_snaps.js) */ if((askS||askD)&&!D.doS&&!D.lk&&fbkAsk(D,aim)){ fbkSet(rng,D,!!askS); return askS?{askS:true}:{askD:true} }
-    const myS=D.doS; D.doS=null;
+    /* 60.97: the playbook, with the ball or without it (58_snaps.js) */ if((askS||askD)&&!D.doS&&!D.lk&&!D.auto&&fbkAsk(D,aim)){ fbkSet(rng,D,!!askS); return askS?{askS:true}:{askD:true} }
+    const myS=D.doS; D.doS=null; D.auto=0;
     if(fbpOn()){ const q=fbpSnap(D,rng,aim); if(q){ const live=Math.min(L,q.pre?1:5); D.lk=null; D.plays.push(["pen",q.nm,q.g,D.down,D.togo,D.yd,L,1,live]); D.sec=L-live; D.yd+=q.g; D.togo-=q.g; if(q.first||D.togo<=0){ D.down=1; D.togo=10 } D.togo=Math.min(D.togo,100-D.yd); continue } }
     const P=myS&&myS!=="set"?(FBK_C[myS]||FBK_D[myS]?fbkPlay(D,rng,myS):fblSnap(D,rng,myS)):fbfSnap(D,rng,aim); if(D.fk){ D.fk=0; if((P.t==="pass"||P.t==="inc")&&!P.x)P.x="f" } const room=100-D.yd, g4=D.down===4; D.kickNext=0; if(P.t!=="int"&&P.t!=="inc")P.g=Math.max(1-D.yd,Math.min(room,P.g)); const td=(P.t==="run"||P.t==="pass")&&P.g>=room, live=Math.min(L,Math.max(1,Math.round(P.live)));
     D.lk=null; const row=[P.t,P.x,P.g,P.down,P.togo,P.from,L,1,live]; if(P.call)row[9]=P.call; D.plays.push(row); D.sec=L-live; D.last=row;
@@ -94,7 +96,7 @@ function fbfRun(D,rng,ask4,askS,askD){ const out=(kind,pts,o)=>Object.assign({ki
     if(D.sec<=0)return out("END",0);
     /* the clock between plays */
     if(P.t==="inc"||P.t==="pen")continue; const oob=P.x==="o"&&(D.half===1?D.sec<=120:D.sec<=300); if(oob){ continue }
-    const A=fbfAim(D), T=fbfTempo(D,A), knee=P.x==="k"; let burn=T==="milk"?Math.round(rng.range(35,39)):T==="hurry"?Math.round(rng.range(11,16)+Math.max(0,P.g)*0.16):Math.round(rng.range(24,33)); if(fd&&LEAGUE.id!=="nfl"&&D.sec<=120)burn=Math.max(2,burn-(T==="hurry"?8:5));
+    const A=fbfAim(D), T=fbfTempo(D,A), knee=P.x==="k"; let burn=T==="milk"?Math.round(rng.range(35,39)):T==="hurry"?Math.round(rng.range(11,16)+Math.max(0,P.g)*0.16):Math.round(rng.range(24,33))+fbeG(D).burn; if(fd&&LEAGUE.id!=="nfl"&&D.sec<=120)burn=Math.max(2,burn-(T==="hurry"?8:5));
     const S=D.sec, K=(D.half===1||D.diff>=-3&&D.diff<=0)&&D.yd>=rg-3;
     /* the defense wants it back: behind, or about to be beaten by a kick */
     if(D.toD>0&&S>3&&(D.half===2&&(D.diff>0&&D.diff<=16&&S<=(D.diff>8?260:165)||A==="kick"&&S>=14&&S<=120)||D.half===1&&D.down>=3&&D.yd<50&&S>=35&&S<=105&&D.toD>1&&!fd&&!knee)){ D.toD--; row[7]=3; continue }
@@ -114,7 +116,7 @@ function fbfOnside(F,d){ if(F.half!==2||!fbfWin(F)||d>=0||d<-16)return false; co
 const fbfPlan=(aggr,base)=>aggr==="sit"||aggr==="chase"||aggr==="force"||aggr==="urgent"?(base||"balanced"):aggr;
 function fbfNote(D,res){ const L=D.plays[D.plays.length-1]; if(res.kind==="END"&&!res.note)res.note=D.plays.length&&D.plays.every(p=>p[1]==="k")?"knelt it out":L&&L[1]==="h"?"the last heave came down incomplete":L&&L[1]==="l"?"threw it from hand to hand on the last play and was brought down":D.half===1?"ran out of time before the break":D.diff>0?"ran out the clock":"ran out of time"; else if(res.kind==="TD"&&L&&L[1]==="h")res.note="scored on a Hail Mary"; else if(res.kind==="TD"&&L&&L[1]==="l")res.note="scored on the last play, thrown from hand to hand all the way down the field"; else if((res.kind==="FG"||res.kind==="MISS")&&D.sec<=0)res.note=(res.kind==="FG"?"kicked a ":"missed a ")+fgDistance(res.stall)+"-yard field goal as time ran out" }
 /* no try when the clock has run out and it could not change who wins */
-function fbfTry(rng,res,d,F){ if(res.kind!=="TD"||res.pts!==7)return; if(F.half===2&&F.sec<=0&&(d+6>0||d+6<-2)){ res.pts=6; res.notry=1; return } if(F.half===2&&twoChart(d+6,true)){ const ok=rng.r()<0.47; res.pts=ok?8:6; res.note=(res.note?res.note+"; ":"")+(ok?"went for two and got it":"went for two and was stopped") } }
+function fbfTry(rng,res,d,F){ if(res.kind!=="TD"||res.pts!==7)return; if(F.all&&F.half===2&&F.sec>900&&d+6!==-2)return; if(F.half===2&&F.sec<=0&&(d+6>0||d+6<-2)){ res.pts=6; res.notry=1; return } if(F.half===2&&twoChart(d+6,true)){ const ok=rng.r()<0.47; res.pts=ok?8:6; res.note=(res.note?res.note+"; ":"")+(ok?"went for two and got it":"went for two and was stopped") } }
 /* what an onside kick takes off the clock, and the ball back to the side that kicked it */
 function fbfOns(st,home,q){ const F=st.F, d=st.drives[st.drives.length-1]; F.sec=Math.max(1,F.sec-3); d.secs=3; d.left=fbfLeft(F); d.clocked=true; d.toH=F.toH; d.toA=F.toA; fbfHalf(st,fbfDone(F,home)) }
 /* a new half opens with a kickoff */

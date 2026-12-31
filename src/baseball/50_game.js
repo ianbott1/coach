@@ -432,6 +432,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     if(planAmpV()){ p.s1*=BS17.g; p.s2*=BS17.g; p.s3*=BS17.g; p.hr*=BS17.g; p.bb*=BS17.g }
     if(st.S[fs].posp&&pNow===st.S[fs].posp){ p.k*=0.4; p.hr*=1.15 }   /* nobody swings through a lob */
     bsWxP(p);   /* round 153: the weather, on how far the ball carries */
+    if(bsParkOn(ctx))bsParkP(p,ctx.team.home,paNm,thOf(fs,pNow));   /* 60.994: the park it is played in (71_parks.js) */
     if(ENGINE_V>=59.5){ p.s1*=BSL.hit; p.s2*=BSL.hit }   /* the runs that come home on wild pitches are paid for here */
     if(ctx.lz&&planAmpV()){ const pl=st.mode[bat], E=ctx.spz&&humans[bat]&&planVsV()?planVsTot(bsFitZ(ctx.lz[bat],pl),-bsVsZ(ctx.spz[fs],pl),BS17.cap):bsFitZ(ctx.lz[bat],pl), xe=2*E*BS.edge,   /* engine 23: a person's plan against the day's starter */ w=BS17.w, Ef=ctx.spz&&humans[fs]&&planVsV()?planVsTot(bsFitZ(ctx.lz[fs],st.mode[fs]),-bsVsZ(ctx.spz[bat],st.mode[fs]),BS17.cap):bsFitZ(ctx.lz[fs],st.mode[fs]),
         xg=(1-w)*BS17.u*((1-BS17.d)*xe-BS17.d*2*Ef*BS.edge);

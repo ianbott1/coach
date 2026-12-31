@@ -246,7 +246,7 @@ function liveView(){
     ${fieldSVG(g,last?{ball:ballOf(last)}:null,teamColor(g.home),teamColor(g.away),venue)}
     ${typeof HL!=="undefined"&&HL.foot&&HL.footG===g&&!live.done?`<div class="fpos">${esc(HL.foot)}</div>`:last?`<div class="fpos">${esc(last.home?g.home:g.away)} ball &middot; started ${fbYd(last.start)}</div>`
           :`<div class="fpos">Ready for kickoff at ${esc(venue)}</div>`}
-    ${[last,live.drives[shown.length],live.cutD].some(d=>d&&d.ot)?`<div class="fnote" style="margin:4px 0 8px">Overtime. Your assistant makes the calls from here.</div>`:""}<div class="grouphead">Drive chart</div>
+    ${[last,live.drives[shown.length],live.cutD].some(d=>d&&d.ot)?`<div class="fnote" style="margin:4px 0 8px">${live.eng&&live.eng.evAll?"Overtime. You call the plays you have asked for.":"Overtime. Your assistant makes the calls from here."}</div>`:""}<div class="grouphead">Drive chart</div>
     <div class="plays">${shown.slice().reverse().map(d=>{
       const tm=d.home?g.home:g.away;
       return `<div class="play ${tm===my?'mine':''}">
@@ -397,7 +397,7 @@ function gapWord(d){ const a=Math.abs(d); return a<=GAP_SAME?"same":a<=GAP_CLEAR
 function readPickLabel(e){ if(e.k==="hurt")return e.lab; if(e.waited)return "Wait and see"; return e.k==="call"||e.k==="rest"?"":(FB_ANSWERS[e.pick]?FB_ANSWERS[e.pick].l:"") }
 function readText(e){ if(e.k==="hurt")return tnRead(e);
   if(e.k==="rest")return e.pick==="rest"?"You rested your starters: the backups ran the clock out, and the snaps they sat can't hurt them (half the chance of a knock this week).":"You kept your starters in until it was safe.";
-  if(e.v97)return fbkRead(e); if(e.k==="snap")return fblRead(e);
+  if(e.k==="every")return fbeText(e); if(e.v97)return fbkRead(e); if(e.k==="snap")return fblRead(e);
   if(e.waited){ const t=SCHEMES[e.truth];
     return e.unclear?`You waited and saw: the report was split, so there was nothing to set up for. They were ${t.l}.`
       :e.right?`You waited, and it paid: the report pointed to ${SCHEMES[e.fav].l}, and they were ${t.l}.`:`You waited, and it cost you: the report was right, they were ${t.l}.` }
