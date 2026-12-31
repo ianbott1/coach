@@ -3325,6 +3325,7 @@ function guideNote(key,text){
 const GUIDE_CALL={
   prep:"Before the game: their last few games, by how they played. Pick the answer to what they did most, or wait and see. After the game you'll see whether you were right.",
   get read(){ return "The panel is how they're playing tonight. A number marked &#9650; or &#9660; is well away from the league average: that's the tell. Your staff disagree on purpose: "+(typeof staffReal==="function"&&staffReal()?"one says what they just saw, one always wants the bold thing, one the safe one.":"Pearl says what she just saw, the Bears always want the bold thing, the capybara the safe one.")+" The numbers are your best guide." },
+  turn:"They've seen what you're doing and changed how they stop it. Each line is one way to play from here: how they're set up for it, and whose men are better at it. Afterwards you'll see which had the most in it.",
   third:"Ten minutes left: some teams change their system for the third. The right-hand column counts only what's happened since the second intermission.",
   close:"Crunch time: they'll go to their closing play or stay with what's worked tonight. The report of their close finishes is beside what they've run tonight.",
   flank:"Where your attacks got through in the first half. A full-back having a hard day shows up here, but a small gap can be luck.",

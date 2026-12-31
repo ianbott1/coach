@@ -1,0 +1,19 @@
+/* Opponents who change their plan (core 58_turn.js): node tools/measure/turn.js <page> [games 600] [z]
+   How often it comes, which answer is best how often, and what each way of answering is worth, everything else left to the assistant. ENGINE_NOW=60.97 gives the game without it.
+   With z: the usual fit and spread of each way of playing over the league, for TN_Z. */
+const path=require('path'), {load}=require('../../test/harness'); const pg=process.argv[2], G=+(process.argv[3]||600), ONLY=(process.env.P||'').split(',').filter(Boolean);
+const A=load({file:path.resolve(process.env.DIST||path.join(__dirname,'../../dist'),pg),expose:['newDynasty','SEA','RNG','makeLiveGame','gameCtx','NAMES','TN_Z','TN','TN_T','impactDefault','resultVal','SPORT','LEAGUE','STYLE','SYSTEM','APPROACH']}); A.newDynasty(A.NAMES[0],5,'T'); const N=A.NAMES;
+if(process.argv[4]==='z'){ const Z=A.TN_Z[A.LEAGUE.id]={}, ks=Object.keys(A.TN_T[A.SPORT.id]), S={}; ks.forEach(k=>{ Z[k]=[0,1e6]; S[k]=[] }); for(let i=0;i<G;i++){ const h=N[(i*7)%N.length], a=N[(i*13+1)%N.length]; if(h===a)continue; const c=A.gameCtx(h,a,A.SEA.year,i%10,A.SEA), e=A.makeLiveGame(new A.RNG(5+i*37),1500,1500,'balanced','balanced',{home:true,away:false},null,c); let z,g=0; while(!(z=e.next()).done&&g++<900){ if(z.ask){ if(z.ask.k==='turn'){ ks.forEach(k=>S[k].push(z.ask.z[k]*1e6)); break } e.reply(A.impactDefault(z.ask)) } } }
+  console.log(A.LEAGUE.id+':{'+ks.map(k=>{ const v=S[k], m=v.reduce((x,y)=>x+y,0)/v.length, s=Math.sqrt(v.reduce((x,y)=>x+(y-m)**2,0)/v.length); return `${k}:[${m.toFixed(2)},${s.toFixed(2)}]` }).join(',')+'} n',S[ks[0]].length); process.exit(0) }
+if(process.env.TNV)Object.assign(A.TN[A.SPORT.id],JSON.parse(process.env.TNV));   /* try other numbers */
+const isT=q=>q.k==='turn', W=A.TN_T&&A.TN_T[A.SPORT.id];
+let CUR=null; const an=q=>{ const M=A.SPORT.id==='football'?{blitz:'quick',shell:'run',box:'deep'}:Object.fromEntries(Object.entries(A.STYLE||A.SYSTEM||A.APPROACH).map(([k,v])=>[k,v.answer||v.counter])), w=M[q.best], ks=q.opts.map(o=>o[0]); return ks.includes(w)?w:'keep' };
+const P={ reader:q=>q.k==='read'||q.k==='third'?an(q):A.impactDefault(q), left:q=>A.impactDefault(q), stay:q=>isT(q)?'stay':A.impactDefault(q), open:q=>isT(q)?W[q.cur].open:A.impactDefault(q), other:q=>isT(q)?W[q.cur].mid:A.impactDefault(q),
+  men:q=>{ if(!isT(q))return A.impactDefault(q); const k=Object.keys(q.z).reduce((a,b)=>q.z[b]>q.z[a]?b:a); return k===q.cur?'stay':k },
+  best:q=>{ if(!isT(q))return A.impactDefault(q); const v=CUR.tn[CUR.humans.home?'home':'away'].v, k=Object.keys(v).reduce((a,b)=>v[b]>v[a]?b:a); return k===q.cur?'stay':k },
+  worst:q=>{ if(!isT(q))return A.impactDefault(q); const v=CUR.tn[CUR.humans.home?'home':'away'].v, k=Object.keys(v).reduce((a,b)=>v[b]<v[a]?b:a); return k===q.cur?'stay':k } };
+for(const n in P){ if(ONLY.length&&!ONLY.includes(n))continue; let w=0,m=0,m2=0,t=0,known=0,all=0,gm=0,quit=0,look=0,lk=0; const best={stay:0,open:0,mid:0};
+  for(let i=0;i<G;i++){ const h=N[(i*7)%N.length], a=N[(i*13+1)%N.length]; if(h===a)continue; gm++; const home=i%2===0, c=A.gameCtx(h,a,A.SEA.year,i%10,A.SEA), e=CUR=A.makeLiveGame(new A.RNG(9000+i*37),1500,1500,'balanced','balanced',{home,away:!home},null,c); let z,g=0;
+    while(!(z=e.next()).done&&g++<900){ if(!z.ask)continue; all++; const q=z.ask; if(isT(q)){ t++; known+=q.known; const v=e.tn[z.side].v, b=Object.keys(v).reduce((x,y)=>v[y]>v[x]?y:x); best[b===q.cur?'stay':b===W[q.cur].open?'open':'mid']++ } if(q.tn){ quit++ } e.reply(P[n](q)) }
+    const v=A.resultVal(z,home); w+=v; const d=home?z.h-z.a:z.a-z.h; m+=d; m2+=d*d }
+  console.log(A.LEAGUE.id.padEnd(6),n.padEnd(6),'win',(100*w/gm).toFixed(1),'±'+(50/Math.sqrt(gm)).toFixed(1),'margin',(m/gm).toFixed(3),'±'+(Math.sqrt(m2/gm)/Math.sqrt(gm)).toFixed(3),'| change',(100*t/gm).toFixed(0)+'% known',known,'best',JSON.stringify(best),'| stopped',(100*quit/gm).toFixed(0)+'%','calls',(all/gm).toFixed(1)) }

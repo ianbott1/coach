@@ -1,0 +1,13 @@
+/* Stills of the new cards (core 58_turn.js) on a phone and a wide screen: OUT=<folder> node tools/measure/turn-shots.js nba,nhl,epl */
+const {chromium,devices}=require('playwright'), path=require('path');
+const G={nfl:['football-coach-pro.html','Kansas City'],ncaab:['basketball-coach.html','Duke'],nba:['basketball-coach-pro.html','Boston'],nhl:['hockey-coach-pro.html','Boston'],epl:['soccer-coach.html','Arsenal'],mlb:['baseball-coach-pro.html','Boston']};
+(async()=>{ const b=await chromium.launch(); const jobs=[]; process.argv[2].split(',').forEach(k=>['p','d'].forEach(v=>jobs.push([k,v])));
+ const run=async()=>{ for(let j;(j=jobs.shift());){ const [k,v]=j,[f,t]=G[k]; const c=await b.newContext(v==='p'?{...devices['iPhone 13'],viewport:{width:390,height:664},deviceScaleFactor:1}:{viewport:{width:1280,height:1000}}), p=await c.newPage(); p.on('pageerror',e=>console.log(k,v,'ERR',e.message));
+  await p.goto('file://'+path.resolve(process.env.DIST||path.join(__dirname,"../../dist"),f)); await p.waitForTimeout(300); await p.evaluate(t=>{ newDynasty(t,5,'T'); S.title=false; S.guide=false; S.watchSpeed='fast'; S.highlights='off'; render() },t);
+  const seen={}; for(let g=0;g<14&&!(seen.turn&&seen.tn);g++){ for(let i=0;i<8;i++){ await p.evaluate(()=>doAdvance()); await p.waitForTimeout(40); if(await p.evaluate(()=>!!live&&!live.done))break }
+   for(let i=0;i<700;i++){ const s=await p.evaluate(()=>{ if(!live||live.done)return 'done'; if(!live.ask)liveTick(); return live&&live.ask?'ask':'t' }); if(s==='done')break; if(s!=='ask')continue;
+    const q=await p.evaluate(()=>live.ask.dp.k==='turn'?'turn':live.ask.dp.tn?'tn':''); if(q&&!seen[q]){ seen[q]=1; await p.waitForTimeout(100); if(q==='turn'||v==='p')await p.screenshot({path:`${process.env.OUT||"/tmp"}/turn_${k}_${q}_${v}.png`}) }
+    await p.evaluate(()=>{ const d=live.ask.dp, s=live.ask.side, me=live.g.home===live.ask.team?'home':'away', o=me==='home'?'away':'home', E=live.eng; let a=null; if(/^(prep|read|third)$/.test(d.k)){ const t=E.D&&E.D[me]?E.D[me].sch:E.S[o].off||E.S[o].sys||E.S[o].app, m={blitz:'quick',shell:'run',box:'deep',threes:'chase',paint:'pack',pnr:'trap',forecheck:'stretch',trap:'dump',cycle:'collapse',press:'long',block:'wide',wing:'double',direct:'second'}[t]; a=d.opts.some(x=>x[0]===m)?m:d.opts[0][0] } answerLive(a||d.opts[0][0]) }) }
+   await p.evaluate(()=>{ try{ if(live&&live.done){} }catch(e){} }); await p.waitForTimeout(60);
+   await p.evaluate(()=>{ const b=document.querySelector('#livedone,[data-livedone]'); if(b)b.click() }) }
+  console.log(k,v,JSON.stringify(seen)); await c.close() } }; await Promise.all([run(),run(),run()]); await b.close() })();

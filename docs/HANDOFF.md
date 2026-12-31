@@ -16,6 +16,9 @@ Where players came from and where they stop (`tools/counter/README.md`), release
 ## Built, not released: playbooks, every pitch, The Moment's new format and its leaderboard (31 December)
 Engine 60.97 on `after-184`. What it is: the end of ARCHITECTURE.md. The leaderboard is off (`MOMC.on`) and its service is not made: tools/moment-worker/README.md has the order. Publishing, the service and new goldens each need Ian's yes.
 
+## Built, not released: opponents who change their plan (31 December)
+Engine 60.98 on `after-184`: the end of ARCHITECTURE.md. Publishing and new goldens each need Ian's yes. Not built: football's opponents changing how they attack your defense, and a spoken line for any of it (the analysts' voices are recorded on the Mac).
+
 ## What Round 183 has
 Ian's 91 notes of 27 December and the two tester reports, item by item in `docs/FEEDBACK-2026-12-27-ian.md`: crowds and bands, coaches reacting, injuries, spoken analysts, passes batted down, the game preview from the schedule, and more. Engine 60.5 is on.
 
@@ -44,6 +47,7 @@ Built in the cloud and seen only drawn in software, or not at all. Nothing here 
   - Hockey: pucks and passes at full speed (does anything still turn by itself?), the sprint of a counter-attack, two men on a loose puck, the organ before a faceoff (never heard).
   - Soccer: linesmen's flags, appeals, two men up for a long ball, the replay of a free kick at goal, the whistle (never heard).
   - Baseball: the bat between pitches, runners into second and third, the bubble and the sunflower seeds, a hurt man coming back after the break.
+- 31 December, opponents who change their plan: the new cards were seen as stills on a phone and a wide screen. Whether the picture then shows the change (the zone, the two men at the ball handler, five round the net, your men playing the way you chose) has not been watched.
 - 31 December, match shows and the press room (seen in stills drawn in software): the best plays at the break and at full time; the clips from other matches; the seven pairs at the desk; the words written under the picture, whether they stay long enough and cover nothing; the walk into the press room, hands going up, a reporter standing to ask, you talking, the flashes and the shutter (never heard).
 - To record on the Mac once Ian has approved the pairs: a voice for each of the fourteen at the desk, the stories (`TALES` in `97_taledata.js`) and the analyst's answers. `tools/voice/phrases.js` and `phrases2.js` list them.
 - 31 December, the playbooks and The Moment (seen only as stills of the flat picture): a called football play and basketball set in 3D; a called pitch, the challenge picture and the mound visit; soccer's corners to the near post, the far post and the edge; hockey's called rush, cycle, point shot and one-timer. In each: is it the play that was called?

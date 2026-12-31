@@ -127,7 +127,7 @@ const PEARL_SYS={
   trap:"We can't get through the middle at all! It's a trap. Dump it in and chase!",
   cycle:"They're grinding it low behind our net all night! Collapse and take away the slot!"
 };
-function staffTake(dp, ctx){
+function staffTake(dp, ctx){ if(dp.k==="turn")return tnStaff(dp,(ctx.mine||0)*7+(ctx.theirs||0)*3+(ctx.q||0));
   const diff = (ctx.mine||0)-(ctx.theirs||0);
   const seed = (ctx.mine||0)*7+(ctx.theirs||0)*3+(ctx.q||0)+((typeof live!=="undefined"&&live&&typeof liveSeed==="function")?(liveSeed(live.step)%9973):0);   // and the match: at 0-0 at the half every game said the same words (Muse, round 39)
   const R=[];

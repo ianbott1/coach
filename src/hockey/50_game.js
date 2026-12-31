@@ -431,7 +431,8 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     const AH=AGGR[mH]||AGGR.balanced, AA=AGGR[mA]||AGGR.balanced;
     const e=gap+lnAdj("home")-lnAdj("away"), ev=(st.pendEv||[]).splice(0);
     const sysF=(side)=>{ const X=st.S[side], O=st.S[other(side)]; let f=SYSTEM[X.sys].own*SYSTEM[O.sys].opp;
-      if(X.ans){ if(ANSWERS[X.ans].beats===O.sys)f*=HK.counter.own; else f*=HK.misread }
+      if(X.ans&&!(st.tn&&st.tn[other(side)])){ if(ANSWERS[X.ans].beats===O.sys)f*=HK.counter.own; else f*=HK.misread }
+      if(st.tn&&st.tn[side])f*=1+tnWorth(st,side,X.sys); else   /* 60.98: they have changed how they stop you (core 58_turn.js) */
       if(O.ans&&ANSWERS[O.ans].beats===X.sys)f*=HK.counter.opp;
       if(X.prepd)f*=ANSWERS[X.ans].beats===O.sys?HK.prepped.own:HK.misprep.own;
       if(O.prepd)f*=ANSWERS[O.ans].beats===X.sys?HK.prepped.opp:HK.misprep.opp;
@@ -570,6 +571,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
   st.log=[];            // the person's reads, and what was true (for the result screen)
   const apply=(side,dp,v)=>{
     const X=st.S[side];
+    if(dp.k==="turn"){ const R=tnTake(st.tn[side],dp,v); X.sys=R.to; if(R.log)st.log.push(Object.assign({side},R.log)); else st.autoDid=R.did; return }
     if(dp.k==="prep"){ if(ANSWERS[v]){ const t=st.S[other(side)].sys; X.ans=v; X.prepd=true;
       st.log.push({side:side,h:dp.h,k:"prep",pick:v,truth:t,right:ANSWERS[v].beats===t,split:(()=>{const a=Object.values(dp.report).sort((x,y)=>y-x);return a[0]===a[1]?a.filter(x=>x>0).join("-"):false})()}); { const L=st.log[st.log.length-1]; if(L.split)L.unclear=true } { const L=st.log[st.log.length-1], ks=Object.keys(dp.report).sort((a,b)=>dp.report[b]-dp.report[a]); if(!L.split&&ANSWERS[v]&&ANSWERS[v].beats===ks[0]){ L.followed=true; L.fav=ks[0] } }   /* round 71: set up for what the report said most */   // a split report is a coin flip: not graded either way (Grokbot: 3-3 graded "right")
       } else if(v!==undefined&&dp.report){ const t=st.S[other(side)].sys, ks=Object.keys(dp.report).sort((a,b)=>dp.report[b]-dp.report[a]);
@@ -585,7 +587,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     if(dp.k==="read"){ if(ANSWERS[v]){ if(v!==X.ans)X.prepd=false; X.ans=v } else { const was=X.ans; readIt(side,0.45); st.autoDid=X.ans!==was&&ANSWERS[X.ans]?"read them himself and switched to "+ANSWERS[X.ans].l.split(":")[0].toLowerCase():"read them himself and kept the system as it was" } return }
     if(dp.k==="third"){ const t=st.S[other(side)].sys, pick=v==="keep"?X.ans:ANSWERS[v]?v:null;
       if(pick&&ANSWERS[pick]){ st.log.push({side:side,h:dp.h,k:"third",pick:pick,truth:t,right:ANSWERS[pick].beats===t,evid:dp.best}); if(pick!==X.ans)X.prepd=false; X.ans=pick }
-      else { const was=X.ans; readIt(side,0.3); st.autoDid=X.ans!==was&&ANSWERS[X.ans]?"read them himself and switched to "+ANSWERS[X.ans].l.split(":")[0].toLowerCase():"read them himself and kept the system as it was" }
+      else { const was=X.ans; readIt(side,dp.tn?0.65:0.3); st.autoDid=X.ans!==was&&ANSWERS[X.ans]?"read them himself and switched to "+ANSWERS[X.ans].l.split(":")[0].toLowerCase():"read them himself and kept the system as it was" }
       return }
     // round 71: once you've kept him in, your assistant doesn't pull him at the next break on his own (Muse: a keep graded
     // right, then "Cooper Vann comes in for K. Igwe" at the next intermission with no call put to you)
@@ -634,11 +636,15 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
        game engine 51 played. */
     if(typeof ENGINE_V!=="undefined"&&ENGINE_V>=52&&(s===4||s===8)){ ["home","away"].forEach(sd=>{ if(!humans[sd])return;
       const own=(typeof hkTacSys==="function"&&ctx&&ctx.tm)?hkTacSys(sd==="home"?ctx.tm[0]:ctx.tm[1]):null;
-      if(own&&own!==st.S[sd].sys)st.S[sd].sys=own }) }
+      if(own&&own!==st.S[sd].sys&&!(st.tn&&st.tn[sd]))st.S[sd].sys=own }) }
     if(s===4&&!st.i1){st.i1=true; ["home","away"].forEach(sd=>{ const X=st.S[sd], O=st.S[other(sd)];
         if(!humans[sd]){ readIt(sd,0.45); cpuGoalie(sd); return }
         if(!(st.r1e||{})[sd])queueCall(sd,readCall(O.tell,O.lastCue));
         askGoalie(sd,X,1) });
+      if(st.queue.length)return st.next()}
+    if(s===6&&!st.tnq){ st.tnq=true; if(typeof tnOn==="function"&&tnOn(ctx,humans)&&ctx.sh)["home","away"].forEach(sd=>{ if(!humans[sd])return; const X=st.S[sd], O=st.S[other(sd)], M=ctx.sh[sd].sk, E=ctx.sh[other(sd)].sk, T=X.tell, ans=SYSTEM[X.sys].counter;
+        const C=tnDeal({seed:ctx.seed,side:sd,cur:X.sys,known:O.ans===ans,L:lead(sd),raw:{forecheck:M.chk-E.pas,trap:M.skt-E.skt,cycle:M.pas-E.def}}); if(!C)return; (st.tn=st.tn||{})[sd]=C; O.ans=ans; O.prepd=false;
+        queueCall(sd,tnCard(C,"They've changed how they play you",X.sys==="forecheck"?`You've forced ${T.to} giveaways in their end.`:X.sys==="trap"?`You've stopped them ${T.fe} times at your blue line.`:`You've had ${T.cy} shifts working it below their goal line.`)) });
       if(st.queue.length)return st.next()}
     // second intermission: the score, and your goalie
     if(s===8&&!st.i2){st.i2=true; ["home","away"].forEach(sd=>{ const X=st.S[sd], L=lead(sd);
@@ -650,12 +656,13 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
         // by ten minutes left gets the read too (it is hockey's late decision now); no system change, no draw
         { const O=st.S[other(sd)]; if(ENGINE_V>=18&&!humans[other(sd)]&&Math.abs(L)===2)O.t3=Object.assign({},O.tell);
           if(!humans[other(sd)]&&Math.abs(L)<=1){ O.t3=Object.assign({},O.tell);
-            if(rng.r()<(L>0?(HK.thirdSwitchBehind||0.5):(HK.thirdSwitch||0.25))){ const ks=SYSTEM_KEYS.filter(k=>k!==O.sys); O.sys=ks[rng.int(ks.length)] } } }
+            const rt=typeof tnOn==="function"&&tnOn(ctx,humans)&&!!X.ans&&ANSWERS[X.ans].beats===O.sys, Q=rt?tnQuit({seed:ctx.seed,side:other(sd),cur:O.sys,right:true,L}):null; if(Q){ O.sys=Q.to; (st.tnQ=st.tnQ||{})[sd]=Q }
+            if(!rt&&rng.r()<(L>0?(HK.thirdSwitchBehind||0.5):(HK.thirdSwitch||0.25))){ const ks=SYSTEM_KEYS.filter(k=>k!==O.sys); O.sys=ks[rng.int(ks.length)] } } }
         askGoalie(sd,X,2);
         if(L!==0&&Math.abs(L)<=3)queueCall(sd,intCall(L)) });      // up four after two, it's gone
       if(st.queue.length)return st.next()}
     if(s===10&&!st.t3q){st.t3q=true; ["home","away"].forEach(sd=>{ const O=st.S[other(sd)];
-        if(humans[sd]&&O.t3&&Math.abs(lead(sd))<=1)queueCall(sd,thirdCall(lead(sd),O.tell,O.t3,st.S[sd].ans)) });
+        if(humans[sd]&&O.t3&&Math.abs(lead(sd))<=1){ const d=thirdCall(lead(sd),O.tell,O.t3,st.S[sd].ans), Q=st.tnQ&&st.tnQ[sd]; if(Q)tnTell(d,Q); queueCall(sd,d) } });
       if(st.queue.length)return st.next()}
     if(s===11&&!st.pl){st.pl=true; ["home","away"].forEach(sd=>{ const L=lead(sd); if(HK_FINAL&&(L===1||L===0))queueCall(sd,finalCall(L,st.playoff)); if(GD?(L===-1||L===-2)&&!st.pullOn[sd]:L===-1){   /* down two, early or normal moved nothing (0.0 points: test/call-weight.js); engine 26: down two is asked again, the choice now reaching five minutes */ const p=st.penAt&&st.penAt[sd]; const X=st.S[sd]; queueCall(sd,Object.assign(pullCall(L,p!==undefined&&p+2>s*5?p+2:0),{gn:{ga:X.ga,sa:X.sa,xga:X.xga,bk:!!X.backupIn}})) }   /* his night, on the card (round 47, Muse: the pull is a coin flip about a stranger) */ });
       if(st.queue.length)return st.next()}

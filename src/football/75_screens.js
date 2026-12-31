@@ -307,7 +307,7 @@ function liveCallView(){
       <div class="callscore">${esc(my)} ${mine} &middot; ${esc(g.home===my?g.away:g.home)} ${theirs}</div>
       <div class="callsub">${esc(dp.b)}</div>
     </div>
-    ${fbEvidenceHTML(g,my,dp)}
+    ${tnTop(g,my,dp)}${fbEvidenceHTML(g,my,dp)}
     ${(dp.k==="snap"||dp.k==="snapd")&&!dp.first?"":`<div class="grouphead staffhead">The staff room</div>
     <div class="staffroom">${staffAdvice(dp,{mine:mine,theirs:theirs,q:live.drives.length}).map(s=>
       `<div class="say"><span class="facewrap ${s.who}">${staffFaceOf(s.who)}</span>
