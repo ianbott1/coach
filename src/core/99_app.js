@@ -264,9 +264,12 @@ function pbRescale(){ if(typeof M3!=="undefined"&&M3.rp)m3HoldEnd(true); if(type
 function liveShown(){ if(typeof live==="undefined"||!live)return []; let n=live.drives.length;
   if(!live.done){ if(live.pb&&live.pb.d){ const i=live.drives.indexOf(live.pb.d); if(i>=0)n=Math.min(n,i) } if(live.hold&&typeof live.hold.n==="number")n=Math.min(n,live.hold.n) }
   return live.drives.slice(0,n) }
+/* a call asked inside a stretch: the stretch as far as the call, which the score on its card already has in it (basketball's last calls stood at 131-134 over stats that added up to 117-125) */
+function liveAskPart(){ try{ const a=live&&live.ask, e=live&&live.eng; if(!a||live.done||a.mine==null||typeof e.partial!=="function")return null; const d=e.partial(); return d&&Array.isArray(d.pl)&&d.pl.length&&!live.drives.some(x=>x.seg===d.seg&&!x.ot===!d.ot)?d:null }catch(x){ return null } }
 /* 31 December 2026 (Muse: the live screen contradicted its own score). The header moves when a goal goes in; the run of play and the stats waited for the end of its stretch, five minutes of play later. These are
    the stretches shown, and of the one being shown the part up to its last goal the board has: never one the board has not. Its `part` is the stretch itself */
 function liveShownNow(){ const D=liveShown(), H=typeof live!=="undefined"&&live&&!live.ask&&!live.done?live.hold:null, d=H&&(live.drives[H.n]||live.cutD);   /* cutD: the page is drawn with the stretch left out (render0) */
+  if(SPORT.id==="baseball"){ const q=liveAskPart(), a=live&&live.ask; if(q&&q.sh!=null){ const up=a.team===live.g.home, h=(up?a.mine:a.theirs)-q.sh, w=(up?a.theirs:a.mine)-q.sa; if(h>=0&&w>=0)return D.concat([Object.assign({},q,{h:h,a:w})]) } }
   if(!d||D.length!==H.n||!Array.isArray(d.ev)||d.so||d.sh==null)return D;
   const w={home:H.h-(d.sh-(d.h||0)),away:H.a-(d.sa-(d.a||0))}; if(!(w.home>0||w.away>0))return D;
   let k=-1; const n={home:0,away:0}; for(let i=0;i<d.ev.length;i++){ const e=d.ev[i]; if(e.k!=="goal")continue; if(n[e.side]>=w[e.side])break; n[e.side]++; k=i; if(n.home>=w.home&&n.away>=w.away)break }
