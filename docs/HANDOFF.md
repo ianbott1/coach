@@ -13,8 +13,8 @@ For the Coach project. `CLAUDE.md` has the working rules, `ARCHITECTURE.md` the 
 ## The player counter's second piece is LIVE (30 December, Ian's yes)
 Where players came from and where they stop (`tools/counter/README.md`), released after Round 184 on its own. Nothing else changed: the fast fingerprints of all seven matched with and without it, `test/tally.js` MATCH in all seven on the released pages.
 
-## Built, not released: The Moment against everybody else (30 December)
-"You did better than 72% of coaches today", after today's Moment, in its menu and in what a player shares. Its Worker and database are NOT made yet: `tools/moment-worker/README.md` has the steps, in order, for when Ian says yes. Until then a release from this branch shows no line. `test/moment-compare.js` checks it. The line itself has been seen in pictures at phone width, with made-up coaches; nobody has seen it on a phone, nor the phone's own share sheet with it in.
+## Built, not released: playbooks, every pitch, The Moment's new format and its leaderboard (31 December)
+Engine 60.97 on `after-184`. What it is: the end of ARCHITECTURE.md. The leaderboard is off (`MOMC.on`) and its service is not made: tools/moment-worker/README.md has the order. Publishing, the service and new goldens each need Ian's yes.
 
 ## What Round 183 has
 Ian's 91 notes of 27 December and the two tester reports, item by item in `docs/FEEDBACK-2026-12-27-ian.md`: crowds and bands, coaches reacting, injuries, spoken analysts, passes batted down, the game preview from the schedule, and more. Engine 60.5 is on.
@@ -44,6 +44,7 @@ Built in the cloud and seen only drawn in software, or not at all. Nothing here 
   - Hockey: pucks and passes at full speed (does anything still turn by itself?), the sprint of a counter-attack, two men on a loose puck, the organ before a faceoff (never heard).
   - Soccer: linesmen's flags, appeals, two men up for a long ball, the replay of a free kick at goal, the whistle (never heard).
   - Baseball: the bat between pitches, runners into second and third, the bubble and the sunflower seeds, a hurt man coming back after the break.
+- 31 December, the playbooks and The Moment (seen only as stills of the flat picture): a called football play and basketball set in 3D; a called pitch, the challenge picture and the mound visit; soccer's corners to the near post, the far post and the edge; hockey's called rush, cycle, point shot and one-timer. In each: is it the play that was called?
 - 31 December, game screens: Pearl and the bears a fifth smaller, at calls and on the touchline (never seen); the coaches' photographs and the tie, shirt and trousers (seen in software); the player's card that now waits until a call is answered; `test/tv-show.js`, which needs the chip.
 - 31 December, from the reviews: name tags moving off the caption (hockey most), the lighter grey text, and the G1, G2 buttons under a playoff series at 390px.
 - The catch at the sideline (60.9): the two low looks along the line, his feet and the paint.
