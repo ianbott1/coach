@@ -35,7 +35,8 @@ function hkNetIdx(g,drives,d,sd,L){ const team=sd==="home"?g.home:g.away, R=(SEA
   for(const x of drives){ if(x.gIn&&x.gIn[sd])sw=true; if(x===d)break }
   if(G){ const nm=sw&&G.o?G.o:G.s, i=R.findIndex(p=>p&&p.n===nm); if(i>=0)return i }
   const H=L&&L.hurt0&&L.hurt0[team]||new Set(SEA.talent&&SEA.talent.inj&&SEA.talent.inj[team]?SEA.talent.active(team).map(x=>x.idx):[]); return sw||(d0.bk&&d0.bk[sd])||H.has(5)||!R[5]?BK(5):5 }
-function hkOTSv(g,d){ if(!d||typeof SEGS==="undefined"||d.seg<SEGS)return []; if(Array.isArray(d.sv))return d.sv;
+function hkOTSv(g,d){ const L=hkOTSv0(g,d); if(d&&d.phx)L.forEach(x=>{ if(x.px===undefined)x.px=d.phx }); return L }   /* off hurt, and he has no shot in overtime either */
+function hkOTSv0(g,d){ if(!d||typeof SEGS==="undefined"||d.seg<SEGS)return []; if(Array.isArray(d.sv))return d.sv;
   const gm=(d.ev||[]).find(e=>e.k==="goal"), until=d.so?65:gm?gm.m:65, r=mulberry32(strHash("ot|"+g.home+"|"+g.away+"|"+(d.sh||0)+"|"+(d.sa||0))>>>0), n=2+Math.floor(r()*3), out=[], end=Math.max(60.5,Math.min(65,until));
   for(let i=0;i<n;i++){ const m=Math.min(64,60+Math.floor((end-60)*(i+0.3+r()*0.5)/n)); out.push({m,side:r()<0.5?"home":"away",k:"sv",u:Math.floor(r()*100),ot:1}) }
   return out.sort((a,b)=>a.m-b.m) }
@@ -81,7 +82,8 @@ function hkLean(p,k){ if(typeof ENGINE_V==="undefined"||ENGINE_V<12||!k||typeof 
   if(A[k]==null)return 1;
   const v=hkV17()?{lk:HK17C.lk,lmin:HK13.lmin,lmax:HK17C.lmax}:hkV13()?HK13:{lk:0.22,lmin:0.6,lmax:1.6};
   return Math.max(v.lmin,Math.min(v.lmax,Math.exp(v.lk*(A[k]-p.r)/(attrScale().s*ATTR_SPREAD)))) }
-function hkDressed(tm,W,lk){
+function hkDressed(tm,W,lk){ if(typeof PH_NOW!=="undefined"&&PH_NOW&&PH_NOW[0]===tm&&typeof ENGINE_V!=="undefined"&&ENGINE_V>=60.993){ const z=PH_NOW, L=phWith(null,()=>hkDressed(tm,W,lk)), Q=L.filter(o=>o.i!==z[1]); return Q.length?Q:L }   /* a man goes off hurt: the others dressed have his shifts, and nobody comes out of the stand */
+ 
   const R=SEA.roster&&SEA.roster[tm]; if(!R)return [];
   const hurt=new Set(SEA.talent?SEA.talent.active(tm).map(x=>x.idx):[]), dep=typeof deployOf==="function"?deployOf(SEA,tm):{}, out=[];
   if(hkDeep(R)){   // engine 28: every man dressed, by his line's share of the ice, his level and his lean (11_deep)
