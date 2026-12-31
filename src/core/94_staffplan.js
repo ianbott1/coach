@@ -451,6 +451,25 @@ let lwLast=0, lwKey="";
 function lwRefresh(){ try{ if(typeof document==="undefined")return; const d=live&&live.drives&&live.drives[live.drives.length-1], k=live?JSON.stringify([live.hold&&[live.hold.h,live.hold.a,live.hold.n],d?liveScore(d):null,live.drives.length]):"";
   if(Date.now()-lwLast<250&&k===lwKey)return; lwLast=Date.now(); lwKey=k; const e=document.querySelector(".livewp"); if(!e)return;
   const h=liveWPHTML(false); if(!h)return; const t=document.createElement("div"); t.innerHTML=h; const n=t.firstElementChild; if(n&&n.outerHTML!==e.outerHTML)e.replaceWith(n) }catch(x){} }
+/* 31 December 2026 (played as a newcomer: football read "6% to win" from its own 22 all the way to first and goal at the 5, down six; baseball read 49% with nobody on and with two on): the chance when a call is asked, from where the ball is and not
+   only from the score. The coached side's chance, or null where nothing is known but the score. Fitted on 77,000 calls in played games and read back on the half that was not used (test/call-chance.js). Only drawn: nothing in a game reads it. */
+const LS_BS={p:{"000":[.27,.16,.07],"100":[.42,.27,.13],"010":[.61,.40,.22],"001":[.84,.66,.27],"110":[.61,.41,.23],"101":[.86,.65,.28],"011":[.85,.67,.27],"111":[.86,.67,.32]},   /* a run or more in the rest of the half inning, by the men on and the outs */
+  e:{"000":[.48,.25,.10],"100":[.86,.51,.22],"010":[1.10,.66,.32],"001":[1.35,.95,.35],"110":[1.44,.88,.43],"101":[1.78,1.13,.48],"011":[1.96,1.38,.58],"111":[2.29,1.54,.75]}};   /* and how many on average */
+function lsRuns(b,o){ const p=LS_BS.p[b][o], q=Math.max(0,1-p/LS_BS.e[b][o]), R=[1-p]; for(let k=0;k<11;k++)R.push(p*(1-q)*Math.pow(q,k)); R[11]+=Math.max(0,1-R.reduce((a,x)=>a+x,0)); return R }
+let lsMemo=null;
+/* the home side's chance: d its lead, i the inning, bot the home side batting */
+function lsHalf(d,i,bot){ if(i>9)return d>0?1:d<0?0:0.5; if(bot&&i===9&&d>0)return 1; const k=d+"|"+i+"|"+bot; lsMemo=lsMemo||{}; if(lsMemo[k]==null)lsMemo[k]=lsRuns("000",0).reduce((s,p,r)=>s+p*(bot?lsHalf(d+r,i+1,0):lsHalf(d-r,i,1)),0); return lsMemo[k] }
+function lsBase(d,i,bot,o,b){ const R=lsRuns(b,Math.min(2,o)), w=x=>x>0?1:x<0?0:0.5; if(i<=9)return R.reduce((s,p,r)=>s+p*(bot?lsHalf(d+r,i+1,0):lsHalf(d-r,i,1)),0);
+  return bot?R.reduce((s,p,r)=>s+p*w(d+r),0):R.reduce((s,p,r)=>s+p*lsRuns("010",0).reduce((t,q,j)=>t+q*w(d-r+j),0),0) }
+const LS_FB={nfl:[3.049,-4.249,-0.401,1.521,0.793,-1.834,-0.363,0.384,-3.114],cfb:[2.276,-3.624,-0.187,2.725,1.082,-1.511,-0.426,-0.54,-2.813]};
+/* a drive under way, for the side with the ball: a touchdown, a field goal or neither, by the yards to go, the down and the clock, and what the game is worth after each */
+function lsDrive(m,D,pre){ const x=LS_FB[LEAGUE.id], dg=100-D.yd, y=dg/100, s=Math.max(0,D.sec+(D.half===1?1800:0)), dn=(D.down-1)*Math.min(20,D.togo)/10, sig=LIVE_SIG[LEAGUE.id];
+  let T=Math.exp(x[0]+x[1]*Math.sqrt(y)+x[2]*dn+x[3]*Math.min(0,Math.log((s+3)/(dg+12)))), G=Math.exp(x[4]+x[5]*y+x[6]*dn+x[7]*Math.min(0,Math.log((s+3)/(Math.max(0,dg-33)+4)))); if(m+3<0&&s<240)G=0;
+  const all=1+T+G, s2=Math.max(0,s-Math.exp(x[8])*Math.min(s,dg*2.6+15)), F=v=>{ const c=liveChance(v,s2/3600,[pre,0],sig,-1); return c[0]+c[1]/2 }; return (T*F(m+7)+G*F(m+3)+F(m))/all }
+function liveSit(meH,pre){ try{ const a=live.ask, e=live.eng; if(!a||a.mine==null||a.theirs==null||!LEAGUE)return null; const m=a.team&&a.team!==S.myTeam?a.theirs-a.mine:a.mine-a.theirs, pr=Math.max(0.005,Math.min(0.995,pre[0]+(pre[1]||0)/2));
+  if(SPORT.id==="football"){ const P=e&&e.pend, D=P&&P.D; if(!D||!LS_FB[LEAGUE.id]||!/^(snap|snapd|fourth)$/.test(e.stage||"")||D.ot||P.q>=5||!(D.yd>0&&D.yd<100)||!D.down||D.sec==null)return null; const my=!!P.home===meH, w=lsDrive(my?m:-m,D,my?pr:1-pr); return my?w:1-w }
+  if(SPORT.id==="baseball"){ const Z=e&&e.sit, i=e&&e.seg!=null?e.seg+1:0; if(!Z||!i||!LS_BS.p[Z.b.join("")])return null; const bot=Z.bat==="home"?1:0, h=Math.max(0.004,Math.min(0.996,lsBase(meH?m:-m,i,bot,Z.outs,Z.b.join("")))), w=meH?h:1-h, l=Math.log(w/(1-w))+Math.log(pr/(1-pr))*Math.max(0.5,9-i+(bot?0.5:1))/9; return 1/(1+Math.exp(-l)) }
+  if(SPORT.id==="basketball"&&a.dp&&a.dp.sec!=null&&/^bsetd?$/.test(a.dp.k)){ const s=a.dp.sec, T=BB.quarters?2880:2400, sg=LIVE_SIG[LEAGUE.id], E=m+(a.dp.k==="bset"?0.5:-0.5)+sg*normInv(pr)*s/T, d=Math.sqrt(sg*sg*s/T+1), w=1-normCdf((0.5-E)/d), l=normCdf((-0.5-E)/d); return w+Math.max(0,1-w-l)*(0.5+(pr-0.5)/2) } }catch(x){} return null }
 function liveWPHTML(onCall){
   if(!LIVE_WP_ON||!live||(live.ask&&!onCall)||live.done||live.h2h||!live.drives||!live.drives.length)return "";
   // round 56: hide or show it from the game itself (both testers wanted a toggle; it was only in the ? panel)
@@ -479,7 +498,9 @@ function liveWPHTML(onCall){
   // round 113: the prior moves from the card's figure (before any plan) at kickoff to your plan's as the game is played,
   // so the bar's first reading doesn't give the plan's worth away either; late on, where the prior counts, it's the plan's
   const A0=live.pre0||live.pre, wq=Math.max(0,Math.min(1,tau)), prior=live.pre.map((x,i)=>wq*(A0[i]!=null?A0[i]:x)+(1-wq)*x);
-  const sig=LIVE_SIG[LEAGUE.id]||10, [w,dr,l]=(q=>MOM?[q[0]+q[1]/2,0,q[2]+q[1]/2]:q)(liveChance(m,tau,prior,sig,poss)), P=x=>Math.max(1,Math.min(99,Math.round(x*100)));
+  /* asked in the middle of it: the chance from where the ball is; and the plays shown on the way to the next call keep it, until the score or the stretch moves on */
+  const at=live.hold&&!live.ask&&live.hold.n!=null?live.hold.n:live.drives.length, sk=[at,m].join(); if(onCall&&live.ask){ const v=liveSit(meH,prior); live.sitP=v==null?null:{k:sk,v} } const sit=live.sitP&&live.sitP.k===sk?live.sitP.v:null;
+  const sig=LIVE_SIG[LEAGUE.id]||10, [w,dr,l]=sit!=null?[sit,0,1-sit]:(q=>MOM?[q[0]+q[1]/2,0,q[2]+q[1]/2]:q)(liveChance(m,tau,prior,sig,poss)), P=x=>Math.max(1,Math.min(99,Math.round(x*100)));
   const early=tau>0.5, PR0=live.pre0||live.pre, pw0=P(PR0[0]+(LEAGUE.draws?0:PR0[1]/2)), pre=early?`<span class="lwpre">${LEAGUE.draws?"W "+pw0+"%":pw0+"%"} before the game</span>`:"";
   // the three add to 100 (round 50: soccer's line read 101 twice: Muse): each rounded down, the leftover points to the largest remainders
   if(LEAGUE.draws&&dr>0.005){ const v=[w,dr,l].map(x=>x*100), f=v.map(Math.floor); let r=100-f.reduce((a,b)=>a+b,0);

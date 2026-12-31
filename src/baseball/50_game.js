@@ -395,7 +395,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
   const MO9=!!(ctx&&ctx.mom)&&bpOn();   /* The Moment is shorter, and asks from the seventh */
   st.k26=0;   // the at-bat's place in the inning's log (the full match's index: its pitches are drawn from it)
   const lead=side=>side==="home"?st.h-st.a:st.a-st.h;
-  const queueCall=(side,dp)=>{ const key=dp.k+(dp.h||"")+side; if(!humans[side]||st.asked[key])return false;
+  const queueCall=(side,dp)=>{ const key=dp.k+(dp.h||"")+side; if(!humans[side]||st.asked[key])return false; st.sit=H?{bat:H.bat,outs:H.outs,b:H.b.map(x=>x?1:0)}:null; /* the men on and the outs when it was asked, for the win chance (core 94) */
     st.asked[key]=true; st.queue.push({side:side,dp:dp}); if(dp.k!=="prep"&&dp.k!=="read"&&inn()>=8)(st.lateGot=st.lateGot||{})[side]=true; return true };
   const readIt=(side,p)=>{ if(rng.r()<p){ st.S[side].ans=APPROACH[st.S[other(side)].app].counter; st.S[side].prepd=false } };
   // the pitcher's edge for the side in the field: starter (form, fatigue, his place in the rotation) or the bullpen

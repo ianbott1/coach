@@ -1,0 +1,21 @@
+/* The win chance on a call follows the ball (core 94 liveSit, 31 December 2026). Games between random clubs, half of them answered at random and half by the assistant; at every call the bar's own number (liveWPHTML, read off the markup) against who won.
+   Per sport: in each band of ten points the share won is within twelve points of what was shown; the bar moves between two calls of one drive, inning or last minute; and it tells the results apart better than the score alone does.
+     DIST=<folder> SECS=35 node test/call-chance.js [page...]     last line: MATCH or MISMATCH */
+const fs=require('fs'), path=require('path'), {evalPage}=require('../tools/_evalpage.js'), DIST=path.resolve(process.env.DIST||path.join(__dirname,'..','dist')), SECS=+(process.env.SECS||35);
+const P=process.argv.slice(2), pages=P.length?P:['football-coach-pro.html','football-coach.html','basketball-coach-pro.html','basketball-coach.html','baseball-coach-pro.html']; let bad=0; const ok=(c,m)=>{ if(!c)bad++; console.log((c?'ok   ':'FAIL ')+m) };
+for(const p of pages){ const LS={}; global.localStorage={getItem:k=>k in LS?LS[k]:null,setItem:(k,v)=>{LS[k]=String(v)},removeItem:k=>{delete LS[k]}}; const ev=evalPage(path.join(DIST,p)); ev(fs.readFileSync(path.join(__dirname,'..','tools','moments_find.js'),'utf8'));
+  const R=JSON.parse(ev(`(function(){ const rnd=mulberry32(77), int=n=>Math.floor(rnd()*n), t0=Date.now(), O=[], err={}; let games=0, same=0, moved=0; const pct=h=>{ const x=/: (\\d+)% to win/.exec(h||""); return x?+x[1]/100:null };
+    while(Date.now()-t0<${SECS*1000}){ const h0=int(NAMES.length); MOM={scr:"live",m:null,calls:[]}; newDynasty(NAMES[h0],2026,"You"); S.liveWP=true;
+      for(let k=0;k<25&&Date.now()-t0<${SECS*1000};k++){ const o=int(NAMES.length); if(o===h0)continue; const side=int(2), g={home:NAMES[side?o:h0],away:NAMES[side?h0:o],w:0}, seed=1+int(2e9), m={g:g,seed:seed,at:1e9,id:{k:"d",n:0}}, meH=!side;
+        try{ const A=momArgs(m), e=makeLiveGame(new RNG(seed),...A), mode=int(2), G=[], D=[]; e.plog=true; let r, n=0; live={g:g,drives:D,eng:e,args:A,userIsHome:meH}; MOM={scr:"live",m:m,calls:[]};
+          while(n++<4000){ r=e.next(); if(r.done)break; if(!r.ask){ D.push(r.drive); continue }
+            const z=SPORT.id==="football"?e.pend&&e.pend.D&&/^(snap|snapd|fourth)$/.test(e.stage)&&e.pend.q<5:SPORT.id==="basketball"?/^bsetd?$/.test(r.ask.k):!!(e.sit&&e.sit.bat||/^(atbat|pitchto)$/.test(r.ask.k));
+            if(z&&D.length){ live.ask={dp:r.ask,mine:r.mine,theirs:r.theirs,q:r.q,team:r.side==="home"?g.home:g.away}; const w=pct(liveWPHTML(true)), c=liveChance(r.mine-r.theirs,liveTau(D[D.length-1]),live.pre,LIVE_SIG[LEAGUE.id],0); live.ask=null;
+              if(w!=null){ const L=G[G.length-1]; if(L&&L.at===D.length&&L.m===r.mine-r.theirs){ same++; if(L.w!==w)moved++ } G.push({w:w,o:c[0]+c[1]/2,at:D.length,m:r.mine-r.theirs}) } }
+            e.reply(mode?momRand(r.ask,int):impactDefault(r.ask)) }
+          const v=resultVal(r,meH); games++; G.forEach(z=>O.push([z.w,z.o,v])) }catch(x){ err[x.message]=(err[x.message]||0)+1 } live=null } } MOM=null;
+    const ll=i=>-O.reduce((s,z)=>{ const q=Math.max(0.01,Math.min(0.99,z[i])); return s+z[2]*Math.log(q)+(1-z[2])*Math.log(1-q) },0)/O.length, B=[]; for(let k=0;k<10;k++){ const L=O.filter(z=>Math.min(9,Math.floor(z[0]*10))===k); if(L.length>=200)B.push([Math.round(100*L.reduce((s,z)=>s+z[0],0)/L.length),Math.round(100*L.reduce((s,z)=>s+z[2],0)/L.length),L.length]) }
+    return JSON.stringify({games:games,n:O.length,ll:ll(0),old:ll(1),B:B,same:same,moved:moved,err:err}) })()`));
+  console.log(`-- ${p}: ${R.games} games, ${R.n} calls; shown/won ${R.B.map(b=>b[0]+'/'+b[1]).join(' ')}`); ok(!Object.keys(R.err).length,'no errors '+JSON.stringify(R.err)); ok(R.n>=(/basketball-coach\.html/.test(p)?1000:1500)&&R.B.length>=(/basketball-coach\.html/.test(p)?2:4) /* few college games are close at the end */,'enough of them');
+  ok(R.B.every(b=>Math.abs(b[0]-b[1])<=12),"every band within twelve points"); ok(R.same>200&&R.moved/R.same>0.6,`the bar moved at ${R.moved} of ${R.same} calls that followed another at the same score in the same stretch`); ok(R.ll<R.old-0.01,`tells the results apart: ${R.ll.toFixed(3)} against ${R.old.toFixed(3)} from the score and the stretch alone`) }
+console.log(bad?'MISMATCH '+bad:'MATCH'); process.exit(bad?1:0);
