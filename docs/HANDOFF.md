@@ -38,6 +38,12 @@ Re-recording goldens needs his yes each time. So does any data under a non-comme
 
 ## To look at on the Mac, with a graphics chip
 Built in the cloud and seen only drawn in software, or not at all. Nothing here changes a result.
+- 31 December, Ian's feedback of 30 December (what happened to each item: the end of docs/FEEDBACK-2026-12-30-ian.md). All seen only in stills or counted:
+  - Football: the kickoff ball on its tee; free men diving at a runner (`m3Try`), most of all on a long return; a short run ending in a pile and one that moves forward as one; the camera swinging round on a turnover return; the fumble pile (close picture, two officials digging); the push at the sideline; referee's hands for delay of game; a quarterback sneak; a mishandled field goal snap.
+  - Basketball: the tip-off's timing, the arm on the dribble, a save thrown back over the line, a scramble on the floor, the crowd round the band.
+  - Hockey: pucks and passes at full speed (does anything still turn by itself?), the sprint of a counter-attack, two men on a loose puck, the organ before a faceoff (never heard).
+  - Soccer: linesmen's flags, appeals, two men up for a long ball, the replay of a free kick at goal, the whistle (never heard).
+  - Baseball: the bat between pitches, runners into second and third, the bubble and the sunflower seeds, a hurt man coming back after the break.
 - 31 December, from the reviews: name tags moving off the caption (hockey most), the lighter grey text, and the G1, G2 buttons under a playoff series at 390px.
 - The catch at the sideline (60.9): the two low looks along the line, his feet and the paint.
 - The highlights desk, the form board, and the half's best plays before the half-time show.
@@ -90,6 +96,7 @@ Push the branch after every piece: a cloud thread's folder is not kept.
 Keep the Mac usable: run `tools/session/room.sh` before a batch, use `nice`, and never go over six jobs or four browsers across all threads together. Two threads must never edit the same files.
 
 ## Known failures that are not new
+- 31 December, left open by the 3D work: a saved penalty never comes back out to an attacker for a second shot (a result, so it needs an engine number; `sc42Stretch` in soccer's `50_game.js`, where `sp9.k==="pen"` and `o==="v"`). Who is credited with an interception in the box (`record`, the back the pitch puts on the route) is not always the man the words name; the picture follows the words now (`fbWho`), the credit was left as it was.
 - `regressions-parts` on the Round 184 release: 4 of 11,323. Cases 9, 48 and 66 fail on Round 183 too. Case 76 (soccer) is the test's: the keeper-up card says what you chose in words of its own, not "You chose". It takes 41 minutes in the cloud at JOBS=4.
 - The hard test of many seasons (30 December, end of Round 184 in ARCHITECTURE.md), still open: pro football's cornerbacks make about 115 tackles a season, twice life, because nobody rotates (a design job, and it would move results); soccer scores 6 to 14 in 100 less late in a ten-season career than early (`longrun.js` wants 5), though each year is inside the real range.
 - Short goldens since the recording of 30 December: `screens` moved in all seven (rivals' words, then this test's wording fixes), and soccer's results move from the second season on (its spread, `recentre26`). Not re-recorded: it needs a new yes from Ian.
