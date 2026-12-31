@@ -49,7 +49,7 @@ function lateFloorDue(L,any){
    Several people can share one save, each coaching their own program in the
    same world. Only one is "active" at a time: their state is swapped onto S so
    the rest of the game needs no changes at all. */
-const COACH_FIELDS=["myTeam","keepStaff","career","plans","calls","promos","fires","featured","featuredLast","callLedger","deploy","planDef","tac","chLog",
+const COACH_FIELDS=["myTeam","phn","keepStaff","career","plans","calls","promos","fires","featured","featuredLast","callLedger","deploy","planDef","tac","chLog",
                     "history","expNow","readTally","film","lifeCalls","storyYr","rivals","callCareer","train","saga","mem","dl","reel","hof","mgr","riv"];   // round 111: the people's stories   // round 87: training focus   // round 41: the season story
 
 function coachCount(){ return (S.coaches&&S.coaches.length)||1 }
@@ -193,7 +193,7 @@ function startLive(g,step,slot){
   if(!h2h&&fresh&&!MOM&&typeof bpOn==="function"&&bpOn()&&S.pbpPref&&S.pbpPref!=="off"){ const side=userIsHome?"home":"away";
     pm.push([0,side,"act:pbp:"+S.pbpPref,"pref"]); S.planMid=S.planMid||{}; S.planMid[ckey0]=pm.map(x=>x.slice()) }
   /* football, whose plays you call (football/59_every.js): the same */
-  if(!h2h&&fresh&&!MOM&&typeof fbeOn==="function"&&fbeOn()&&S.snapPref&&S.snapPref!=="none"){ const side=userIsHome?"home":"away";
+  if(!h2h&&fresh&&!MOM&&typeof fbeOn==="function"&&fbeOn()&&!(typeof isHotSeat==="function"&&isHotSeat()) /* two on one device: one coach's choice was the other's too, with no row to turn it off */&&S.snapPref&&S.snapPref!=="none"){ const side=userIsHome?"home":"away";
     pm.push([0,side,"act:snaps:"+S.snapPref,"pref"]); S.planMid=S.planMid||{}; S.planMid[ckey0]=pm.map(x=>x.slice()) }
   live={pm:pm,g:g, step:step, slot:slot||0, ckey:callKey(step)+(slot?"#"+slot:""), hurt0:(()=>{ const o={}; try{ [g.home,g.away].forEach(t=>{ o[t]=new Set(SEA.talent.active(t).map(x=>x.idx)) }) }catch(e){} return o })(),   // round 121: who was hurt for this game (a clip drawn after the week turns names that day's men)
         eng:makeLiveGame(rng,e.h,e.a,
@@ -269,9 +269,12 @@ function pbRescale(){ if(typeof M3!=="undefined"&&M3.rp)m3HoldEnd(true); if(type
 function liveShown(){ if(typeof live==="undefined"||!live)return []; let n=live.drives.length;
   if(!live.done){ if(live.pb&&live.pb.d){ const i=live.drives.indexOf(live.pb.d); if(i>=0)n=Math.min(n,i) } if(live.hold&&typeof live.hold.n==="number")n=Math.min(n,live.hold.n) }
   return live.drives.slice(0,n) }
+/* a call asked inside a stretch: the stretch as far as the call, which the score on its card already has in it (basketball's last calls stood at 131-134 over stats that added up to 117-125) */
+function liveAskPart(){ try{ const a=live&&live.ask, e=live&&live.eng; if(!a||live.done||a.mine==null||typeof e.partial!=="function")return null; const d=e.partial(); return d&&Array.isArray(d.pl)&&d.pl.length&&!live.drives.some(x=>x.seg===d.seg&&!x.ot===!d.ot)?d:null }catch(x){ return null } }
 /* 31 December 2026 (Muse: the live screen contradicted its own score). The header moves when a goal goes in; the run of play and the stats waited for the end of its stretch, five minutes of play later. These are
    the stretches shown, and of the one being shown the part up to its last goal the board has: never one the board has not. Its `part` is the stretch itself */
 function liveShownNow(){ const D=liveShown(), H=typeof live!=="undefined"&&live&&!live.ask&&!live.done?live.hold:null, d=H&&(live.drives[H.n]||live.cutD);   /* cutD: the page is drawn with the stretch left out (render0) */
+  if(SPORT.id==="baseball"){ const q=liveAskPart(), a=live&&live.ask; if(q&&q.sh!=null){ const up=a.team===live.g.home, h=(up?a.mine:a.theirs)-q.sh, w=(up?a.theirs:a.mine)-q.sa; if(h>=0&&w>=0)return D.concat([Object.assign({},q,{h:h,a:w})]) } }
   if(!d||D.length!==H.n||!Array.isArray(d.ev)||d.so||d.sh==null)return D;
   const w={home:H.h-(d.sh-(d.h||0)),away:H.a-(d.sa-(d.a||0))}; if(!(w.home>0||w.away>0))return D;
   let k=-1; const n={home:0,away:0}; for(let i=0;i<d.ev.length;i++){ const e=d.ev[i]; if(e.k!=="goal")continue; if(n[e.side]>=w[e.side])break; n[e.side]++; k=i; if(n.home>=w.home&&n.away>=w.away)break }
@@ -536,7 +539,7 @@ function pressActMidGame(id){ if(!liveActsOn()||live.ask||liveActPend(id))return
 function setActMidGame(id){ if(!liveActsOn())return; const side=live.userIsHome?"home":"away", n=live.drives.length, A=live.eng.actsFor(side,!!live.pb).find(a=>a.id===id)||(typeof live.eng.actOk==="function"&&live.eng.actOk(side,id)?{}:null);   // round 121: a named change from the team page
   if(!A||(A.left!=null&&!(A.left>0))||A.on||liveActPend(id))return;
   if(A.now&&live.pb&&actNow(side,id))return;
-  live.pm.push([n,side,"act:"+id]); if(id.indexOf("rot:")===0)S.rotPref=id.slice(4); if(id.indexOf("cm:")===0)S.subMode=id.slice(3); if(id.indexOf("pbp:")===0)S.pbpPref=id.slice(4); if(id.indexOf("snaps:")===0)S.snapPref=id.slice(6);   // round 120: remembered for your next game
+  live.pm.push([n+((id.indexOf("snaps:")===0||id.indexOf("pbp:")===0 /* baseball's pitches: the same */)&&(live.askPend||live.ask)?1:0) /* a call is waiting, so the possession under way is already this one: from the next, as the button says. Stamped with this one, a game played again had the change before that possession and the answers went to other questions (31 December 2026) */,side,"act:"+id]); if(id.indexOf("rot:")===0)S.rotPref=id.slice(4); if(id.indexOf("cm:")===0)S.subMode=id.slice(3); if(id.indexOf("pbp:")===0)S.pbpPref=id.slice(4); if(id.indexOf("snaps:")===0)S.snapPref=id.slice(6);   // round 120: remembered for your next game
   S.planMid=S.planMid||{}; S.planMid[live.ckey]=live.pm.map(x=>x.slice()); save(); render() }
 /* 31 December 2026: something of yours in the middle of a stretch that is being watched (basketball's timeout). The stretch was played out before it was shown, so the game is played again to the trip on the screen with
    the call in it (the same seed, the same answers: everything already seen is the same, and that is checked), and what follows is played with what you change. False: it waits for the next stretch, as before */
@@ -957,6 +960,7 @@ function rebuild(){
     SEA.advance();
     SEA.forcedList=[]; SEA.forced=null;
   }
+  if(typeof bsLobMark==="function")bsLobMark();   /* 60.985, baseball: the days still to come of a season already begun */
   // round 107: and the moves made on the day still to play (a man started, a trade, a coordinator fired before this
   // week's game): the loop replays each day's moves only before playing it, so these were lost on a reload and the depth
   // chart went back (measured: ten promotions before week 1, none there after a reload)
@@ -1574,6 +1578,8 @@ function simPostOn(ph){
 }
 /* an old copy (round 48): the site's version.json names every game's current build; a page whose own stamp differs
    was served from the browser's cache, and says so once, with a reload that asks for the new one */
+/* opened from the home screen there is no address bar, so the first screen has the way back to the other games */
+function onHomeScreen(){ try{ return /^https?:/.test(location.protocol)&&(navigator.standalone===true||matchMedia("(display-mode: standalone)").matches) }catch(e){ return false } }
 function versionCheck(){
   try{ if(typeof fetch!=="function"||!/^https?:/.test(location.protocol))return;
     const me=(location.pathname.split("/").pop()||"").split("?")[0]; if(!me)return;
@@ -2580,7 +2586,7 @@ function heroResult(){
     <div class="hlabel">FINAL${g.pens?" (PENALTIES)":g.so?" (SHOOTOUT)":g.ot&&!LEAGUE.draws?" (OT)":g.ot?" (EXTRA TIME)":""} &middot; ${won?"WIN":g.draw?"DRAW":"LOSS"}${label?" &middot; "+esc(label):""}</div>
     <div class="hscore">${ms}<span>&ndash;</span>${os}</div>
     <div class="hopp">${haWord(g,my)} ${esc(opp)}</div>${(()=>{ const hl=typeof gameHeadline==="function"?gameHeadline(g,flash&&flash.step):"", st=typeof gameStory==="function"?gameStory(g,flash&&flash.step):"";
-      return (hl?`<div class="hhead">${hl}</div>`:"")+(st?`<div class="gstory">${st}</div>`:"") })()}${typeof memPost==="function"?memPost(opp):""}${typeof rivPost==="function"?rivPost(opp):""}${typeof momentHTML==="function"?momentHTML(g,my,flash&&flash.step):""}${move}${moment?"":banner}${cupG?cupLineHTML(cupG,my):""}${moment&&audit?`<details class="audit"${!won&&/Season over|Out of the|out of the|beaten in the|eliminated/i.test(move||"")?" open":""}><summary>Your calls tonight, graded</summary>${audit}</details>`:audit}${guideNote("result","Each call you made is graded here: a read against what they really did, a situation call against what your assistant would have done, replayed many times from that moment. Calls too close to separate aren't graded either way. Below: the box score, every player's line from this game, and Rewatch, the game again from the start.")}
+      return (hl?`<div class="hhead">${hl}</div>`:"")+(st?`<div class="gstory">${st}</div>`:"") })()}${typeof memPost==="function"?memPost(opp):""}${typeof rivPost==="function"?rivPost(opp):""}${typeof momentHTML==="function"?momentHTML(g,my,flash&&flash.step):""}${move}${moment?"":banner}${cupG?cupLineHTML(cupG,my):""}${moment&&audit?`<details class="audit"${!won&&/Season over|Out of the|out of the|beaten in the|eliminated/i.test(move||"")?" open":""}><summary>Your calls tonight, graded</summary>${audit}</details>`:audit}${guideNote("result",(audit?"Each call you made is graded here: a read against what they really did, a situation call against what your assistant would have done, replayed many times from that moment. Calls too close to separate aren't graded either way. ":"")+"Below: the box score, every player's line from this game, and Rewatch, the game again from the start.")}
     <div style="display:flex;gap:8px;flex-wrap:wrap">${flash&&flash.step!=null?gpButton(g,flash.step,"Game page"):""}${SEA.roster?`<button class="rewatch" data-rewatch="1">Rewatch</button>`:""}</div></div>`;
 }
 /* the first few reads: how to read the panel */
@@ -3264,7 +3270,7 @@ function teamCardHTML(my,rk,co){
 const ANNOUNCE_KINDS={fouls:1,gstart:1};
 function autoNoteIn(h){
   const N=live&&live.autoNote, wp=typeof liveWPHTML==="function"?liveWPHTML():"";
-  const note=wp+(N&&live.drives.length-N.at<=3?`<div class="autonote"><b>${esc(N.h)}.</b> Your assistant's call: ${esc(N.l.toLowerCase())}. Nothing much between the options tonight, so it wasn't put to you.${N.rule?" "+esc(N.rule):""}</div>`:"");
+  const note=wp+(N&&live.drives.length-N.at<=3?`<div class="autonote"><b>${esc(N.h)}.</b> Your assistant's call: ${esc(N.l.slice(0,1).toLowerCase()+N.l.slice(1))}. Nothing much between the options tonight, so it wasn't put to you.${N.rule?" "+esc(N.rule):""}</div>`:"");
   if(!note)return h;
   const i=h.indexOf('<div class="watchwrap">'); return i<0?note+h:h.slice(0,i+23)+note+h.slice(i+23);
 }
@@ -4484,7 +4490,7 @@ function teamCard(t){
           <span class="sts">${esc(U.oc[t].s)}</span></div>
         <div class="stline"><span class="stlab">${SPORT.staff.dc.short}</span><span class="stn">${esc(U.dc[t].n)}</span>
           <span class="sts">${esc(U.dc[t].s)}</span></div></div>`:""}`:""}
-    <div class="progline" title="How the ${esc(LEAGUE.text.org)}'s long-run strength has moved since ${base}: with results, ${LEAGUE.classes&&LEAGUE.classes.length?"recruiting":"the draft and signings"}, and the staff">${LEAGUE.text.org} since ${base}:
+    <div class="progline" title="How the ${esc(LEAGUE.text.org)}'s long-run strength has moved since ${base}: with results, ${LEAGUE.classes&&LEAGUE.classes.length?"recruiting":SPORT.id==="soccer"?"transfers":"the draft and signings"}, and the staff">${LEAGUE.text.org} since ${base}:
       <b class="${d>=25?'up':d<=-25?'dn':''}">${strengthWords(d)}</b>
       ${A.coach?` &middot; ${A.coach} coaching change${A.coach>1?"s":""}`:""}</div>${payrollLine(t)}</div>`;
   // round 79: the season's games first, a tap from the standings (Ian: "team click should show schedule"; it sat under the roster)
@@ -4919,7 +4925,7 @@ const DIGEST_INC=true;
 function digestSnap(){
   const my=S.myTeam; let obj={};
   try{ if(typeof objectivesAll==="function")objectivesAll(my).forEach((o,i)=>{ obj[o.l]=objStatus(o,my).s }) }catch(e){}
-  return {pos:(()=>{ try{ return LEAGUE.position?LEAGUE.position(my):standRank(my) }catch(e){ return null } })(), obj:obj};
+  return {pos:(()=>{ try{ return LEAGUE.position?LEAGUE.position(my):standRank(my) }catch(e){ return null } })(), obj:obj, half:SEA.half?1:0 /* a cup week already past its league match: that one is not part of what was simmed */};
 }
 function digestIncidents(){
   const my=S.myTeam, F=flash, out=[];
@@ -4927,7 +4933,7 @@ function digestIncidents(){
   (SEA.talent.log[my]||[]).filter(x=>x.kind==="injury"&&x.who&&x.wk>F.from&&x.wk<=F.to).forEach(x=>
     out.push(`<b>${esc(x.who)}</b> (${esc(x.what)}) got hurt: out ${injSeason(x.weeks)?"for the season":((u)=>"about "+u.n+" "+u.w)(outUnit(x.weeks,my,x.wk))}.`));
   // the games that stood out: the biggest win, the worst defeat, a rival met
-  const G=[]; for(let i=F.from;i<Math.min(SEA.weeks.length,F.to+1);i++)(SEA.weeks[i]&&SEA.weeks[i].games||[]).forEach(g=>{ if(g.home===my||g.away===my)G.push(g) });
+  const G=[]; for(let i=F.from;i<Math.min(SEA.weeks.length,F.to+1);i++)(SEA.weeks[i]&&SEA.weeks[i].games||[]).forEach(g=>{ if((g.home===my||g.away===my)&&(g.cup||i>F.from||!(F.snap&&F.snap.half)))G.push(g) });
   const mg=g=>(g.home===my?g.hp-g.ap:g.ap-g.hp), opp=g=>g.home===my?g.away:g.home, sc=g=>g.home===my?`${g.hp}-${g.ap}`:`${g.ap}-${g.hp}`;
   if(G.length>=3){
     const bw=G.filter(g=>g.winner===my).sort((a,b)=>mg(b)-mg(a))[0], bl=G.filter(g=>g.winner&&g.winner!==my).sort((a,b)=>mg(a)-mg(b))[0];
@@ -4956,7 +4962,7 @@ function digestBlock(){
   const last=Math.min(SEA.weeks.length,flash.to+1)-1;
   for(let i=flash.from;i<=last;i++){
     const W=SEA.weeks[i]; if(!W)continue;
-    const gs=W.games.filter(x=>x.home===my||x.away===my).sort((x,y)=>(x.cup?1:0)-(y.cup?1:0));
+    const gs=W.games.filter(x=>(x.home===my||x.away===my)&&(x.cup||i>flash.from||!(flash.snap&&flash.snap.half))).sort((x,y)=>(x.cup?1:0)-(y.cup?1:0));
     /* round 137 (Muse: "Matchday 7 Bye listed before Matchday 6, Matchday 13 Bye before 11"): a played row is
        numbered by the club's OWN league games (myGameLabel) and this row used to borrow the league's week label, so
        the two numbers counted different things and the list read as though it stepped back. Measured in soccer, the
@@ -5759,7 +5765,7 @@ function renderTitle(){
            <button class="introskip wide" id="tnewx">Cancel</button>`
         : `<button class="introskip wide" id="tnew">Start a new career</button>` })()}
     <label class="introskip wide restorelbl">Restore a career from a backup file<input type="file" id="restorefile" accept=".coach,.txt,text/plain" hidden></label>
-    <a class="tellme" href="mailto:ianlawrencebott@gmail.com?subject=Coach">Played a season? Tell me what you think.</a>
+    <a class="tellme" href="mailto:ianlawrencebott@gmail.com?subject=Coach">Played a season? Tell me what you think.</a>${onHomeScreen()?`<a class="tellme" href="./">All the games</a>`:""}
     <div class="buildid">Build ${typeof BUILD_ID!=="undefined"?BUILD_ID:"dev"}</div>
   </div>`;
   // Erase is its own button beside the slot (it was text inside the slot's button: anything that
@@ -5878,7 +5884,7 @@ function helpPanel(){
     ${typeof staffReal==="function"?`<div class="grouphead">Pearl, the Bears and the Capybara</div>
     <div class="setrow">${[["cast","Keep them"],["real","Take them out"]].map(([k,l])=>`<button class="setbtn" data-staffreal="${k}"
       aria-pressed="${(staffReal()?"real":"cast")===k}">${l}</button>`).join("")}</div>
-    <div class="helpcard"><div class="cdesc">Take them out and they leave the touchline and the staff room, in this game: a working staff with names and
+    <div class="helpcard"><div class="cdesc">Take them out and they leave the ${{soccer:"touchline",baseball:"dugout",hockey:"bench"}[SPORT.id]||"sideline"} and the staff room, in this game: a working staff with names and
       jobs gives you the same advice, said straight.</div></div>`:""}
     <div class="grouphead">Coach's notes</div>
     <div class="setrow">${[[true,"On"],[false,"Off"]].map(([v,l])=>`<button class="setbtn" data-guide="${v}" aria-pressed="${(S.guide===true)===v}">${l}</button>`).join("")}</div>
@@ -5887,14 +5893,14 @@ function helpPanel(){
     <div class="setrow">${[[true,"On"],[false,"Off"]].map(([v,l])=>`<button class="setbtn" data-sound="${v}"
       aria-pressed="${soundOn()===v}">${l}</button>`).join("")}</div>
     <div class="helpcard"><div class="cdesc">The crowd when you score, the whistle, a fanfare when you win.
-      Phones also buzz for your goals. The &#9834; button in the top bar switches it too.</div></div>
+      Phones also buzz when you score. The &#9834; button in the top bar switches it too.</div></div>
     <div class="grouphead">Commentary</div>
     <div class="setrow">${[[true,"On"],[false,"Off"]].map(([v,l])=>`<button class="setbtn" data-voice="${v}" aria-pressed="${callerOn()===v}">${l}</button>`).join("")}</div>
     <div class="helpcard"><div class="cdesc">A commentator calls the match by name while you watch at Normal or slower. He knows only what the picture has shown.</div></div>
     ${typeof HL_SPORT!=="undefined"?`<div class="grouphead">Highlights</div>
     <div class="setrow">${[["goals",hlGoalsLabel()],["key","Key moments"],["all",hlAllLabel()]].concat(typeof HL_SPORT!=="undefined"&&HL_SPORT.ambient?[["full",hlFullLabel()]]:[]).concat([["off","Off"]]).map(([v,l])=>`<button class="setbtn" data-hl="${v}"
       aria-pressed="${((S&&S.highlights)||"key")===v}">${l}</button>`).join("")}</div>
-    <div class="note">In a game you watch, the moments play out on a pitch above the run of play. Tap the pitch to skip one.</div>${typeof m3Pref==="function"&&m3Kind()?`
+    <div class="note">In a game you watch, the moments play out on a ${{soccer:"pitch",hockey:"rink",basketball:"court"}[SPORT.id]||"field"} above the run of play. Tap the ${{soccer:"pitch",hockey:"rink",basketball:"court"}[SPORT.id]||"field"} to skip one.</div>${typeof m3Pref==="function"&&m3Kind()?`
     <div class="grouphead">Match picture</div>
     <div class="setrow">${[["flat","2D"],["3d","3D"],["soft","3D without a graphics chip"]].map(([v,l])=>`<button class="setbtn" data-m3pref="${v}"
       aria-pressed="${m3Pref()===v}">${l}</button>`).join("")}</div>
@@ -5915,7 +5921,7 @@ function helpPanel(){
     <div class="grouphead">Staff advice on reads</div>
     <div class="setrow">${[["hints","Hints only"],["full","Full"]].map(([k,l])=>`<button class="setbtn" data-advice="${k}"
       aria-pressed="${(S.advice==="full"?"full":"hints")===k}">${l}</button>`).join("")}</div>
-    <div class="helpcard"><div class="cdesc">Hints only (the default): ${typeof staffNameOf==="function"?esc(staffNameOf("pearl")):"Pearl"} points at the number to watch and leaves the answer to you.
+    <div class="helpcard"><div class="cdesc">Hints only (the default): ${typeof staffNameOf==="function"?esc(staffNameOf("pearl"))+(staffReal()?",":""):"Pearl"} points at the number to watch and leaves the answer to you.
       Full: you hear what they see and what to do about it.</div></div>
     
     <div class="grouphead">Playback speed</div>

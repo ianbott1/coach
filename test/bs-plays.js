@@ -8,11 +8,11 @@
    - wall seconds per game minute of a real game: Slow plays the plays in real time.
    node test/bs-plays.js [dist]   last line: MATCH or MISMATCH */
 const {chromium}=require('playwright'), path=require('path');
-const DIST=process.argv[2]||path.join(__dirname,'..','dist');
+const DIST=process.argv[2]||process.env.DIST||path.join(__dirname,'..','dist');
 (async()=>{ const b=await chromium.launch(); const p=await b.newPage({viewport:{width:1000,height:700}}); await p.goto('file://'+path.resolve(DIST,'baseball-coach-pro.html')); await p.waitForTimeout(300);
   const R=await p.evaluate(()=>{ newDynasty('Seattle',5,'T'); S.title=false; S.guide=false; S.highlights='off'; S.watchSpeed='slow'; render();
     const c=document.createElement('canvas'); c.width=1000; c.height=620; const x=c.getContext('2d');
-    const out={go:0,goBad:0,goWorst:-9,hit:0,hitBad:0,hitWorst:0,sf:0,sfBad:[],pitches:0,bent:0,leadOn:0,leadN:0,wall:0,err:[],arr:[]};
+    const out={go:0,goBad:0,goWorst:-9,hops:0,hit:0,hitBad:0,hitWorst:0,sf:0,sfBad:[],pitches:0,bent:0,leadOn:0,leadN:0,wall:0,err:[],arr:[]};
     const MX=167, MY=103.5, PK=HL_SPORT.park, xy=p=>PK?PK.at(p[0],p[1]):[(p[0]-0.5)*MX,(0.9-p[1])*MY], dm=(a,b)=>{ const p=xy(a), q=xy(b); return Math.hypot(p[0]-q[0],p[1]-q[1]) }, B1=[0.62,0.72], B3=[0.38,0.72], HP=[0.5,0.9];
     for(let gm=0;gm<3;gm++){ live=null; for(let k=0;k<6&&!live;k++)doAdvance(); if(!live)break; let n=0; while(live&&!live.done&&n++<5000){ if(live.ask){ answerLive(live.ask.dp.opts[0][0]); continue } liveTick() }
       live.done=false; live.hold=null; const D=live.drives.filter(d=>Array.isArray(d.pl)&&d.pl.length);
@@ -26,7 +26,7 @@ const DIST=process.argv[2]||path.join(__dirname,'..','dist');
           if(q.o==='out'&&!q.dp&&!q.sf&&bd<=0&&G.legs.length&&G.legs[0][4]===0&&G.tO){ out.go++;   // a ground ball out at first
             // when the batter reaches the bag (each man at his own speed: found from the picture), the ball must already be at it
             let tb=0; for(let t=3.4;t<6&&!tb;t+=0.02){ const Q=frame(t), m=Q&&Q.r.find(m=>m.nm===q.nm); if(m&&dm(m.p,B1)<0.35)tb=t } if(!tb){ out.goBad++; out.err.push('nobody at first: '+q.nm); return } out.arr.push(tb); const P=frame(tb-0.05); const lead=P&&P.ball?dm(P.ball,B1):99; if(lead>1.5){ out.goBad++; if(out.err.length<3)out.err.push("GO "+JSON.stringify({tO:G.tO,legs:G.legs,ball:P&&P.ball,t:P&&P.t,ci:P&&P.ci,me:ci}))} out.goWorst=Math.max(out.goWorst,G.tO-tb) }
-          if(['s1','s2','s3'].includes(q.o)){ out.hit++; const T0=G.tF!=null?G.tF:G.legs.length>1?G.legs[G.legs.length-1][0]-0.35:0; const P=frame(T0); let best=99; if(P&&P.ball)P.f.forEach((f,i)=>{ if(i>=6)best=Math.min(best,dm(f,P.ball)) }); if(best>2)out.hitBad++; out.hitWorst=Math.max(out.hitWorst,best) }
+          if(G.hop)out.hops++; /* a ground-rule double is in the seats: nobody fields it */ else if(['s1','s2','s3'].includes(q.o)){ out.hit++; const T0=G.tF!=null?G.tF:G.legs.length>1?G.legs[G.legs.length-1][0]-0.35:0; const P=frame(T0); let best=99; if(P&&P.ball)P.f.forEach((f,i)=>{ if(i>=6)best=Math.min(best,dm(f,P.ball)) }); if(best>2)out.hitBad++; out.hitWorst=Math.max(out.hitWorst,best) }
           if(q.sf){ out.sf++; const th=G.legs[0][1], third=(q.pre||[])[2]; const before=frame(th-0.3), after=frame(th+0.2);
             const at=(P,nm)=>P&&P.r.find(m=>m.nm===nm); const a=at(before,third), bb=at(after,third);
             if(!a||dm(a.p,B3)>0.6)out.sfBad.push('left early '+(a?dm(a.p,B3).toFixed(1):'gone'));
@@ -35,7 +35,7 @@ const DIST=process.argv[2]||path.join(__dirname,'..','dist');
   let bad=0; const ok=(c,m)=>{ console.log(`  ${c?'ok  ':'FAIL'} ${m}`); if(!c)bad++ };
   ok(!R.err.length,`no errors drawing (${R.err.length}${R.err.length?': '+R.err[0]:''})`);
   ok(R.go>10&&R.goBad===0,`ground ball outs at first: the ball at the bag before the batter in ${R.go-R.goBad} of ${R.go} (the throw ${(-R.goWorst).toFixed(2)} s ahead at the closest; the batters there in ${Math.min(...R.arr).toFixed(2)} to ${Math.max(...R.arr).toFixed(2)} s)`);
-  ok(R.hit>10&&R.hitBad===0,`hits: an outfielder on the ball before the throw back in ${R.hit-R.hitBad} of ${R.hit} (furthest ${R.hitWorst.toFixed(1)} m)`);
+  ok(R.hit>10&&R.hitBad===0,`hits: an outfielder on the ball before the throw back in ${R.hit-R.hitBad} of ${R.hit} (furthest ${R.hitWorst.toFixed(1)} m; ${R.hops} more hopped into the seats)`);
   ok(R.sfBad.length===0,`sac flies: the runner tags and beats the throw in ${R.sf-R.sfBad.length} of ${R.sf}${R.sfBad.length?' ('+R.sfBad.join(', ')+')':''}`);
   ok(R.bent/R.pitches>0.2&&R.bent/R.pitches<0.5,`pitches that bend: ${R.bent} of ${R.pitches} (${(100*R.bent/R.pitches).toFixed(0)}%)`);
   ok(R.leadOn/R.leadN>0.95,`runners off the bag as the pitch is thrown: ${R.leadOn} of ${R.leadN}`);

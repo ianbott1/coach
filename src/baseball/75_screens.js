@@ -16,9 +16,9 @@ const HR_WORD=["a solo home run","a two-run homer","a three-run homer","a grand 
 const HR_HOW=["to left","to right","to centre","over the wall in left-centre","into the second deck","just inside the foul pole"];
 function pickOf(a,u){return a[u%a.length]}
 /* round 61: more ways to say the same things (the log's filler "on loop": Muse), and how far a homer went (Instinct) */
-const KK_LINE=[on=>`strike out the side's best chance: ${on}, nothing across`,on=>`leave ${on} stranded with a strikeout`,
+const KK_LINE=[on=>`strike out the side's best chance: ${on}, nothing across`,on=>`strand ${on} with a strikeout`,
   on=>`get the big strikeout with ${on}`,on=>`escape: ${on}, and the inning ends on a swing and a miss`,on=>`strand ${on}; the threat dies on strike three`];
-const DP_LINE=["turn the double play to end the threat","get two on one ground ball","turn two, and the inning's over","a 6-4-3 double play kills the rally"];
+const DP_LINE=["turn the double play to end the threat","get two on one ground ball","turn two, and the inning's over","turn a 6-4-3 double play to kill the rally"];
 const QUIET_LINE=["Both sides go quietly","Three up, three down, both ways","The pitchers trade zeroes","A quick inning","Nothing doing"];
 function hrFeet(e){ return 355+(strHash("ft|"+(e.u||0)+"|"+(e.nm||"")+"|"+(e.n||1))%11)*10+(e.n===4?10:0) }
 /* one event as a line of commentary */
@@ -319,8 +319,8 @@ function readNote(e){ const t=readNote0(e);
 function readNote0(e){
   if(sigOff(e))return sigNote(e).replace("a short stretch","three innings");
   if(e.k==="read"&&e.evid&&e.evid!==e.truth&&APPROACH[e.evid])
-    return e.right?` The numbers pointed to ${APPROACH[e.evid].l.toLowerCase()}; your read was better than they were.`
-      :` The numbers at the time pointed to ${APPROACH[e.evid].l.toLowerCase()}: three innings can mislead.`;
+    return e.right?` The numbers pointed to ${APP_ING[e.evid]}; your read was better than they were.`
+      :` The numbers at the time pointed to ${APP_ING[e.evid]}: three innings can mislead.`;
   if(e.k==="prep"&&e.split){ const by=typeof e.split==="string"?" "+e.split:"";
     return ` The report was split${by}, a coin flip, so it isn't graded either way.` }
   return "";
@@ -328,7 +328,7 @@ function readNote0(e){
 function readPickLabel(e){ if(e.k==="turn"||e.k==="hurt")return e.lab; if(e.waited)return "Wait and see"; const o=ANSWERS[e.pick]; return o?o.l:"" }
 function readText(e){ return readTextBase(e)+readNote(e) }
 function readTextBase(e){ if(e.k==="turn"||e.k==="hurt")return tnRead(e);
-  const A=k=>APPROACH[k]?APPROACH[k].l.toLowerCase():k;
+  const A=k=>APP_ING[k]||k;
   if(e.waited)return e.unclear?`You waited and saw: the report was split. Their hitters were ${A(e.truth)}.`:e.right?`You waited, and it paid: the report pointed to ${A(e.fav)}, and they weren't.`:`The report was right: they were ${A(e.truth)}. Setting up for it would have helped from the first pitch.`;
   if(e.k==="atbat"||e.k==="pitchto")return bs9Read(e); if(e.k==="pitch"||e.k==="swing")return bpRead(e); if(e.k==="abs")return absRead(e); if(e.k==="visit")return visRead(e);
   if(e.k==="read")return e.right?`Your read was right: their hitters were ${A(e.truth)}.`

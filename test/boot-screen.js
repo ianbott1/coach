@@ -7,7 +7,7 @@ const DIST=path.resolve(process.env.DIST||path.join(__dirname,'..','dist'));
 const files=process.argv.slice(2).length?process.argv.slice(2):fs.readdirSync(DIST).filter(f=>/-coach.*\.html$/.test(f));
 (async()=>{ let bad=0,n=0; const ok=(c,m)=>{ n++; if(!c){ bad++; console.log('FAIL '+m) } };
  let mode='', gate=null;
- const srv=http.createServer((q,r)=>{ const f=path.join(DIST,path.basename(q.url.split(/[?#]/)[0])); if(!/\.html$/.test(f)||!fs.existsSync(f)){ r.writeHead(404); return r.end() }
+ const srv=http.createServer((q,r)=>{ const f=path.join(DIST,path.basename(q.url.split(/[?#]/)[0])); if(/\/data\/[\w.-]+\.js$/.test(q.url)&&fs.existsSync(path.join(DIST,q.url))){ r.writeHead(200,{'content-type':'text/javascript'}); return r.end(fs.readFileSync(path.join(DIST,q.url))) } if(!/\.html$/.test(f)||!fs.existsSync(f)){ r.writeHead(404); return r.end() }
   let b=fs.readFileSync(f); r.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'no-store'});
   if(mode==='broken'){ b=Buffer.from(b.toString().replace('<script>','<script>throw new Error("boot test");')) }
   if(mode==='early'||mode==='cut'){ const h=b.indexOf('<script>')+1e6; r.write(b.subarray(0,h)); if(mode==='cut')return setTimeout(()=>r.destroy(),300); gate=()=>r.end(b.subarray(h)); return }

@@ -3,7 +3,7 @@ const {chromium}=require('playwright'), path=require('path'), fs=require('fs');
 const DIR=path.resolve(process.argv[2]||'dist/site');
 const V=JSON.parse(fs.readFileSync(path.join(DIR,'version.json'),'utf8'));
 (async()=>{ const b=await chromium.launch(); let bad=0;
- for(const f of Object.keys(V)){ const p=await b.newPage({viewport:{width:1280,height:900}});
+ for(const f of Object.keys(V).filter(k=>/\.html$/.test(k))){ const p=await b.newPage({viewport:{width:1280,height:900}});
   await p.goto('file://'+path.resolve(DIR,f)); await p.waitForTimeout(500);
   const txt=await p.evaluate(()=>document.body.innerText);
   const shown=txt.toLowerCase().includes(V[f].toLowerCase());  /* the screen uppercases it */

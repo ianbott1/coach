@@ -173,7 +173,7 @@ function watchView(){
     </div>
     ${typeof hlBox==="function"?hlBox():""}
     ${fieldSVG(g,cur,teamColor(g.home),teamColor(g.away),venue)}
-    ${cur?`<div class="fpos">${esc(cur.team)} ball &middot; started ${fbYd(cur.start)}
+    ${typeof HL!=="undefined"&&HL.cur&&HL.foot&&HL.footG===g&&!done?`<div class="fpos">${esc(HL.foot)}</div>`:cur?`<div class="fpos">${esc(cur.team)} ball &middot; started ${fbYd(cur.start)}
       &middot; ${cur.yards} yards</div>`
       :`<div class="fpos">Ready for kickoff at ${esc(venue)}</div>`}
     <div class="grouphead">Drive chart</div>
@@ -244,7 +244,7 @@ function liveView(){
     ${liveScoreboard()}
     ${typeof hlBox==="function"?hlBox():""}
     ${fieldSVG(g,last?{ball:ballOf(last)}:null,teamColor(g.home),teamColor(g.away),venue)}
-    ${typeof HL!=="undefined"&&HL.foot&&HL.footG===g&&!live.done?`<div class="fpos">${esc(HL.foot)}</div>`:last?`<div class="fpos">${esc(last.home?g.home:g.away)} ball &middot; started ${fbYd(last.start)}</div>`
+    ${typeof HL!=="undefined"&&HL.foot&&HL.footG===g&&!live.done&&shown.length<=HL.footN?`<div class="fpos">${esc(HL.foot)}</div>`:last?`<div class="fpos">${esc(last.home?g.home:g.away)} ball &middot; started ${fbYd(last.start)}</div>`
           :`<div class="fpos">Ready for kickoff at ${esc(venue)}</div>`}
     ${[last,live.drives[shown.length],live.cutD].some(d=>d&&d.ot)?`<div class="fnote" style="margin:4px 0 8px">${live.eng&&live.eng.evAll?"Overtime. You call the plays you have asked for.":"Overtime. Your assistant makes the calls from here."}</div>`:""}<div class="grouphead">Drive chart</div>
     <div class="plays">${shown.slice().reverse().map(d=>{

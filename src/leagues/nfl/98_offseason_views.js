@@ -154,7 +154,7 @@ function offseasonBanner(){
   return `<div class="banner"><div class="bkick">${last.year} in the books</div>
     <div class="btitle">${esc(last.result)}</div>
     <div class="bsub">${esc(last.champion)} won the Super Bowl.
-      ${nOf((last.coaching.hires||[]).length,"team")} hired a new head coach.</div>
+      ${(last.coaching.hires||[]).length?nOf(last.coaching.hires.length,"team"):"No team"} hired a new head coach.</div>
     ${news}${cmn}${ra}${acn}${rec}${hz}${cmo}${bigMoves}
     ${(function(){
       const mine=(X.draft||[]).filter(d=>d.team===my), gone=X.boardGone||[];

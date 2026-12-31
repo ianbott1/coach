@@ -24,7 +24,7 @@ P = [
      ("How long does a season take?", "As long as you like. Watching the key moments of a game takes about two minutes and a full game about ten. You can also go straight to the result, or skip ahead several weeks."),
      ("Does it work on a phone?", "Yes, on a phone, a tablet or a computer, in the browser. The first load is a couple of megabytes, so give it a few seconds on mobile data."),
      ("Where is my dynasty saved?", "In your own browser, on that device, in one of three slots. Clearing your browser's data would erase it, so download a backup file now and then. The same file moves a career to another device."),
-     ("Can I call every play?", "Not in every game yet. You set the plan, answer the big decisions, and can call the plays at the end of a close one.")]),
+     ("Can I call every play?", "Yes. Turn on Call every play for your offense, your defense or both, and you pick every snap from the first one. Leave it off and you set the plan, answer the big decisions, and can call the plays at the end of a close one.")]),
  dict(k="nfl", dir="pro-football", file="football-coach-pro.html", n="Pro Football", c="#E45B4E",
   title="Pro Football Coach: free football GM and coaching game",
   desc="Coach a pro football team and run the front office: the draft, free agency, trades and a hard salary cap, then the two-minute drill. Free, in your browser.",
@@ -32,7 +32,7 @@ P = [
   lede="You're the coach and the general manager. Build the roster under the salary cap, then win the close ones yourself.",
   play="Snow on the field and nobody between him and the end zone.",
   s=[("When the game is close", ["Down five with two minutes left is where this game is at its best. You get the down, the distance, the clock and a look at how they're lined up, and you pick the play: inside zone, quick out, bubble screen, a shot deep, or anything else in the playbook. Then you watch it run. On the other side of the ball you pick the coverage or send the blitz.",
-      "If you'd rather not, hand the rest of the drive to your coordinator."]),
+      "Want more than the ending? Turn on Call every play and you pick every snap from kickoff. If you'd rather not, hand the rest of the drive to your coordinator."]),
      ("Building the roster", ["There are 32 teams and one hard salary cap. Every summer you decide who to re-sign, who to let walk, and what to spend in free agency. The worst teams pick first in the draft. You can trade during the season as well.",
       "Players get better into their late twenties and slow down after thirty, so the contract that looks smart today can hurt in three years."]),
      ("Keeping the job", ["The owner sets a target. Fall short two seasons in a row and you're out, looking for a team that will have you. Take over a contender and winning is what they pay you for. Turn a bad team around and you'll have your pick of the jobs."])],
@@ -179,7 +179,7 @@ def page(p):
 <script type="application/ld+json">{json.dumps(ld)}</script>
 <style>{CSS}</style></head>
 <body style="--c:{p["c"]}"><div class="w">
-<nav class="top"><a href="../"><b>Coach</b> &nbsp;All seven games</a></nav>
+<nav class="top" aria-label="Coach"><a href="../"><b>Coach</b> &nbsp;All seven games</a></nav>
 <main>
 <h1>{e(p["h1"])}</h1>
 <p class="lede">{e(p["lede"])}</p>
@@ -193,7 +193,7 @@ def page(p):
 {"".join(f"<h3>{e(q)}</h3><p>{e(a)}</p>" + chr(10) for q, a in p["q"])}</section>
 <div class="go"><a class="btn" href="{play}">Play {e(name)}</a></div>
 </main>
-<nav class="rest"><h2>The other six games</h2><ul>{"".join(f'<li><a href="../{o["dir"]}/">{e(o["n"])}</a></li>' for o in P if o is not p)}</ul></nav>
+<nav class="rest" aria-label="The other six games"><h2>The other six games</h2><ul>{"".join(f'<li><a href="../{o["dir"]}/">{e(o["n"])}</a></li>' for o in P if o is not p)}</ul></nav>
 <footer>Coach is an independent game. It isn't connected with, or approved by, any league, team, club or school. The players' names are made up.</footer>
 </div>
 <script>/* somebody who came by one of our own links keeps that link's word (the play counter's ?from=) */

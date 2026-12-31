@@ -160,7 +160,7 @@ function offseasonBanner(){
   return `<div class="banner"><div class="bkick">${last.year} in the books</div>
     <div class="btitle">${esc(last.result)}</div>
     <div class="bsub">${esc(last.champion)} won the World Series.
-      ${nOf((last.coaching.hires||[]).length,"team")} hired a new manager.</div>
+      ${(last.coaching.hires||[]).length?nOf(last.coaching.hires.length,"team"):"No team"} hired a new manager.</div>
     ${news}${cmn}${ra}${acn}${rec}${hz}${cmo}${bigMoves}
     ${(function(){
       const mine=(X.draft||[]).filter(d=>d.team===my), gone=X.boardGone||[];
@@ -172,7 +172,7 @@ function offseasonBanner(){
           <span class="dpick">${d.d.round}.${String(d.d.pick).padStart(2,"0")}</span>
           <div class="fmain"><div class="fname">${plSafe(S.myTeam,d.n)}${typeof natTag==="function"?natTag(d.n):""}
             <span class="dpos">${esc(d.p)}</span></div>
-          <div class="fnote">${esc(d.from)} &middot; rated ${d.r}, ceiling ${d.pot}${d.made?"":" &middot; practice squad"}</div></div>
+          <div class="fnote">${esc(d.from)} &middot; rated ${d.r}, ceiling ${d.pot}${d.made?"":" &middot; starts in the minors"}</div></div>
           <span class="dovr">#${d.d.overall}</span></div>`).join("");
     })()}
     <button class="cardbtn" data-card="${S.history.length-1}">Season card &mdash; share ${last.year}</button>

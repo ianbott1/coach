@@ -118,7 +118,7 @@ const child=(env,seed)=>new Promise(res=>{ let out=''; const p=spawn(process.exe
     while(g++<3000){ if(g===4)e.act('home','pen'); r=e.next(); if(r.done)break;
       if(r.ask){ if(r.ask.k==='penu'&&!got){ got=r.ask; const pick=r.ask.opts[1][0]; e.reply(pick); inAfter=pick.slice(4); continue } e.reply(r.ask.opts[r.ask.opts.length-1][0]) } }
     const pc=[].concat(...r.drives.map(d=>d.ev||[])).find(x=>x.k==='pc'&&x.side==='home'&&x.nm===inAfter);
-    ok(acts.length===1&&acts[0].l==='Go to the bullpen'&&!!got&&!!pc,`the live bar's Go to the bullpen asks who (${got?got.opts.length-1:0} arms offered) and he comes in (${inAfter||'nobody'})`) }
+    ok(acts.filter(a=>a.id==='pen').length===1&&acts[0].l==='Go to the bullpen'&&!!got&&!!pc,`the live bar's Go to the bullpen asks who (${got?got.opts.length-1:0} arms offered) and he comes in (${inAfter||'nobody'})`) }
 
   /* 1 and 5: the seasons */
   const [s26,s25]=await kids;
