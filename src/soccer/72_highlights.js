@@ -1112,7 +1112,7 @@ const HL_SPORT=(function(){
   /* the passes before a shot, at a pass's pace (23 December 2026). The move takes as long as the men's runs do, and the ball was spread over all of it: passes at
      6 to 9 metres a second, corners floating in at 5. In the 3D view the man on the ball keeps it, going forward with it, and plays it so that it gets there
      when the man it is for does: along the ground, or up and over for a cross, a long one and a corner. {bx,by,z in metres, the man on it, how long since he let go} */
-  function spPass3(c,t,hd){ const n=c.W.length, tb=0.7, q=t/tb*(n-1), k=Math.min(n-2,Math.floor(q)), a=c.W[k], b=c.W[k+1], tk=tb*k/(n-1), seg=hlClipMs(c,tk,tb*(k+1)/(n-1))/1000, el=hlClipMs(c,tk,t)/1000, dx=(b[0]-a[0])*105, dy=(b[1]-a[1])*68, m=Math.hypot(dx,dy);
+  function spPass3(c,t,hd,tb){ tb=tb||0.7; const n=c.W.length, q=t/tb*(n-1), k=Math.min(n-2,Math.floor(q)), a=c.W[k], b=c.W[k+1], tk=tb*k/(n-1), seg=hlClipMs(c,tk,tb*(k+1)/(n-1))/1000, el=hlClipMs(c,tk,t)/1000, dx=(b[0]-a[0])*105, dy=(b[1]-a[1])*68, m=Math.hypot(dx,dy);
     if(!(seg>0)||m<0.5)return null; const cor=c.plan==="corner"&&k===0, up=cor||c.plan==="wing"&&k===n-2||m>29||k===n-2&&hd>0, v=cor?20:up?17.5:13.5, own=c.rec[k]===c.rec[k+1];
     const cd=cor?0:own?m:Math.min(m*0.3,Math.max(0,seg-m*0.7/v)*2.6), fl=Math.min(seg*0.95,own?0:(m-cd)/v), hold=seg-fl, last=k===n-2&&hd;
     if(el<hold||own){ const g=hold>0?cd/m*Math.min(1,el/(own?seg:hold)):0;
@@ -1122,17 +1122,22 @@ const HL_SPORT=(function(){
     const u=Math.min(1,(el-hold)/fl), e=up?u:1-Math.pow(1-u,1.3), g=cd/m+(1-cd/m)*e, h=up?Math.min(5.5,0.6+1.25*fl*fl):0; return {bx:a[0]+(b[0]-a[0])*g,by:a[1]+(b[1]-a[1])*g,z:4*u*(1-u)*h+(last?hd*u:0),on:c.rec[k],ux:dx/m,uy:dy/m,off:el-hold,v:hold>0.05?Math.min(6,cd/hold):0,px:a[0]+(b[0]-a[0])*cd/m,py:a[1]+(b[1]-a[1])*cd/m} }
   /* a pass on the way to the chance is played where the man it is for can be (26 December 2026, from a film): the move had its own places for it, and a man the play had left 21 metres off was given 1.7 seconds. The ball
      lay there without him. The place comes toward him by what he cannot run; the last one, where the shot is hit, stays */
-  function spReachW(c){ const n=c.W.length, tb=0.7; if(n<3||c.pre||c.plan==="corner"||setK(c)||!c.numsA)return; const s0=c.home?0:1, XA=spXI(c.pbFrom,c.tm), W=c.W.map(q=>q.slice()), at=k=>hlClipMs(c,0,tb*k/(n-1))/1000;
+  function spReachW(c){ const n=c.W.length, tb=!spDraw.oldFb&&c.pre||0.7; if(n<3||spDraw.oldFb&&(c.pre||setK(c))||setK(c)&&!c.pre||c.plan==="corner"||!c.numsA)return; const s0=c.home?0:1, XA=spXI(c.pbFrom,c.tm), W=c.W.map(q=>q.slice()), at=k=>hlClipMs(c,0,tb*k/(n-1))/1000;
     for(let k=1;k<n-1;k++){ const i=c.rec[k]; if(i===c.rec[k-1]||c.plan==="wing"&&k===2)continue; /* the wing it goes down stays that wing */ let o=null, t0=0; for(let z=k-1;z>=0;z--)if(c.rec[z]===i){ o=W[z]; t0=at(z); break }
       if(!o){ const j=XA.nums.indexOf(c.numsA[i]), q=c._from[s0][j>=0?j:i]; if(!q)continue; o=s0?[1-q[0],1-q[1]]:q }
       const dx=(o[0]-W[k][0])*105, dy=(o[1]-W[k][1])*68, d=Math.hypot(dx,dy), r=5.6*Math.max(0,at(k)-t0-0.35)+0.5; if(d<=r)continue; let g=(d-r)/d;
       for(let z=0;z<4;z++,g*=0.7){ const X=W[k][0]+dx*g/105, Y=W[k][1]+dy*g/68; if(Math.hypot((X-W[k-1][0])*105,(Y-W[k-1][1])*68)<5)continue; W[k]=[X,Y].concat(W[k].slice(2)); break } }
-    c.W=W }
+    c.W=W; if(c.open)c.open.W=W }
+  /* 31 December 2026 (Ian: "Just watched a goal where my player (not the striker but his teammate) was clearly in an offside position blocking the keeper"): the men who go into the box had their places and no line to keep. In 91 of 114 chances somebody was past the
+     last defender but one as the shot was struck, and in 28 he stood between the ball and the goal (tools/measure/sc-offside.js). Where each has to be instead: level with the line, and out of the way of the shot */
+  function spOns(c){ if(c._on)return c._on; const put=v=>Object.defineProperty(c,"_on",{value:v,writable:true,configurable:true,enumerable:false}); put([]); const O=[]; try{ const F=frame(null,900,560,c,0.699), D=F.def.filter(Boolean).map(q=>q[0]).sort((a,b)=>b-a), bx=F.b[0], by=F.b[1], line=Math.max(D[1]||0,bx), me=c.rec[c.rec.length-1], g=(1-bx)*105, yl=(0.5-by)*68;
+      F.att.forEach((q,i)=>{ if(!q||!i||i===me)return; const back=Math.max(0,q[0]-(line-(0.35+0.25*(i%3))/105)), X=q[0]-back, a=(X-bx)*105, y=(q[1]-by)*68; let side=0; if(a>0.3&&a<g){ const u=a/g, lo=Math.min(0,(yl-3.66)*u)-1.1, hi=Math.max(0,(yl+3.66)*u)+1.1; if(y>lo&&y<hi)side=y-lo<hi-y?lo-y:hi-y } if(back>0||side)O[i]=[back,side/68] }) }catch(e){} return put(O),O }
   function frame(x,W,H,c,t){
     const n=c.W.length, tb=0.7, ts=0.85;
     let {bx,by,z}=ballAt(c,t); const K3=x&&M3.rec&&c.lifeM?spShot3(c):null, tau=K3?hlClipMs(c,tb,t)/1000:0, tm=K3?spMenT(c,t):t;
     if(K3){ if(t>=tb){ const q=K3.ball(tau); bx=1-q[0]/105; by=0.5+q[1]/68; z=(q[2]-0.15)*(1-2*PAD)/105 } else if(K3.hd&&t>tb*(n-2)/(n-1)&&!setK(c)){ const s=hlEase(t/tb*(n-1)-(n-2)); z=Math.max(z,2.1*(1-2*PAD)/105*s)+(c.plan==="corner"?0.03:0.02)*Math.sin(s*Math.PI)*s } }
-    const PS=K3&&t<tb&&!c.pre&&!setK(c)&&n>1&&!frame.oldP?spPass3(c,t,K3.hd?2.1:K3.vk?K3.h0-0.15:0):null; if(PS){ bx=PS.bx; by=PS.by; z=PS.z*(1-2*PAD)/105 }
+    /* 31 December 2026 (Ian: "Ball seems to float around at times, again physics should be accurate"): the move that wins a penalty or a free kick, or ends in a red card, was still drawn the old way, the ball easing from man to man a metre and a half up at the pace of a jog: four and a half seconds in the air over 28 metres. It is passed like any other */
+    const tP=!spDraw.oldFb&&c.pre||tb, PS=n<2||frame.oldP?null:c.pre?(!spDraw.oldFb&&x&&M3.rec&&t<c.pre?spPass3(c,t,0,c.pre):null):K3&&t<tb&&!setK(c)?spPass3(c,t,K3.hd?2.1:K3.vk?K3.h0-0.15:0):null; if(PS){ bx=PS.bx; by=PS.by; z=PS.z*(1-2*PAD)/105 }
     const prog=Math.min(1,t/tb);   // how far the attack has come
     const kA=c.kits[c.home?0:1], kD=c.kits[c.home?1:0];
     // positions are where each player is heading, averaged over the last moments: players accelerate and settle
@@ -1150,7 +1155,7 @@ const HL_SPORT=(function(){
       def.forEach((q,i)=>{ if(!q)return; const j=c.numsD?XD.nums.indexOf(c.numsD[i]):i, src=fr(S[1-s0][j>=0?j:i]), w=wAt(q,src); def[i]=[hlLerp(q[0],src[0],w),hlLerp(q[1],src[1],w)] }) }
     /* whoever is next on the ball sets off in time to be there when it is: the farther he has to come, the sooner. He was put on it as it arrived, from wherever he was: ten metres in half a second, or the ball lay there
        and rolled on without him (26 December 2026, from a film) */
-    if(PS&&!frame.oldR){ const done={[PS.on]:1}, q0=t/tb*(n-1), at=m=>tb*m/(n-1); for(let m=Math.floor(q0)+1;m<n;m++){ const i=c.rec[m]; if(done[i]||!att[i])continue; done[i]=1; let p=0; for(let z=m-1;z>0;z--)if(c.rec[z]===i){ p=at(z+1); break }
+    if(PS&&!frame.oldR){ const done={[PS.on]:1}, q0=t/tP*(n-1), at=m=>tP*m/(n-1); for(let m=Math.floor(q0)+1;m<n;m++){ const i=c.rec[m]; if(done[i]||!att[i])continue; done[i]=1; let p=0; for(let z=m-1;z>0;z--)if(c.rec[z]===i){ p=at(z+1); break }
       const w0=c.W[m-1], b=c.W[m], dx=(b[0]-w0[0])*105, dy=(b[1]-w0[1])*68, l=Math.hypot(dx,dy)||1, X=b[0]-dx/l*0.42/105, Y=b[1]-dy/l*0.42/68, R=hlClipMs(c,t,at(m))/1000, all=hlClipMs(c,Math.min(p,t),at(m))/1000, d=Math.hypot((X-att[i][0])*105,(Y-att[i][1])*68), need=Math.min(all,Math.max(0.5,d*1.5/5.6)), w=need>0.02?1-Math.min(1,R/need):1; if(w>0){ const e=w*w*(3-2*w); att[i]=[hlLerp(att[i][0],X,e),hlLerp(att[i][1],Y,e)] } } }
     if(PS&&att[PS.on]){ const w=PS.off>0?1-hlEase(PS.off/1.3):1, go=spDraw.oldM?0:(PS.v||0)*0.8*(1-Math.exp(-PS.off/0.8)), X=PS.off>0?PS.px+PS.ux*go/105:bx, Y=PS.off>0?PS.py+PS.uy*go/68:by, q=att[PS.on]; if(w>0)att[PS.on]=[hlLerp(q[0],X-PS.ux*0.42/105,w),hlLerp(q[1],Y-PS.uy*0.42/68,w)] }
     /* a penalty in the 3D view (Ian, 27 December 2026: "a penalty appear out of nowhere, no one was near the ball"): the sign came up over men milling about, the ball lay by itself and then slid to the spot.
@@ -1166,6 +1171,7 @@ const HL_SPORT=(function(){
     /* room for the man it is for: a team-mate leaves it to him, a defender is at his shoulder and not inside him */
     if(K3&&!c.red){ const S=att[c.rec[n-1]]; if(S)[[att,1.9],[def,0.85]].forEach(([A,R],q)=>A.forEach((p,i)=>{ if(!p||!i||!q&&i===c.rec[n-1])return; const dx=(p[0]-S[0])*105, dy=(p[1]-S[1])*68, m=Math.hypot(dx,dy); if(m>=R*1.6)return; const w=R+(m/(R*1.6))*(R*0.6), ux=m>0.05?dx/m:-0.6, uy=m>0.05?dy/m:(i%2?0.8:-0.8); A[i]=[S[0]+ux*w/105,S[1]+uy*w/68] })) }
     if(K3&&c.solo){ const S=att[c.rec[n-1]], w=hlEase((tau+3.6)/3.3); if(S&&w>0)def.forEach((p,i)=>{ if(!p||!i)return; const ah=(p[0]-S[0])*105, lat=(p[1]-S[1])*68; if(ah<-1.6||Math.abs(lat)>13)return; def[i]=[hlLerp(p[0],S[0]-(1.7+(i%3)*1.1)/105,w),hlLerp(p[1],S[1]+(lat<0?-1:1)*Math.max(1.1,Math.min(6,Math.abs(lat)))/68,w)] }) }
+    if(!spDraw.oldOs&&SP34()&&!c.red&&!setK(c)&&t>0.25){ const O=spOns(c), w=hlEase(m3ck((t-0.25)/0.37,0,1))*(t>tb?1-hlEase(m3ck((hlClipMs(c,tb,t)/1000-0.8)/1.8,0,1)):1); if(w>0)O.forEach((o,i)=>{ const p=o&&att[i]; if(p)att[i]=[p[0]-o[0]*w,Math.max(0.01,Math.min(0.99,p[1]+o[1]*w))] }) }
     if(!x)return {att,def,b:[bx,by]};   // only asked where they are (hlLife)
     frame.dbg={att,def,home:c.home,numsA:c.numsA,numsD:c.numsD};   // for test/sc-clipjoin.js
     // round 108: the play after the clip starts where the clip leaves them (it cut back to the shape, up to 80 m a man)

@@ -270,7 +270,8 @@ function hlBig(c){ return !!c&&!c.so&&(c.kind==="goal"||c.kind==="td"||c.hr===tr
 /* and the near things television shows again (23 December: soccer replayed its four goals and none of forty other chances): off the post, off the line, the big
    save, one on one with the keeper; in hockey one good save in three. Once, from one camera, and never within thirty seconds of the last (M3.nrT) */
 function hlNear(c){ if(!c||c.so||typeof M3==="undefined"||!M3.rec||(c.kind!=="miss"&&c.kind!=="save"))return false; if(c._nr==null){ const k=HL_SPORT.m3, x=c.text||"", y=k==="soccer"?/the post|on the line|to deny|tips over|saves well|keeper to beat/.test(x):k==="hockey"&&c.kind==="save"&&(strHash("nr|"+(c.nm||"")+"|"+(c.f||0))>>>0)%3===0;
-    c._nr=y&&HLK.now/1000-(M3.nrT==null?-99:M3.nrT)>30?1:0 } return !!c._nr }
+    /* and a free kick at goal, or a penalty kept out: always (31 December 2026, Ian: "For free kicks that are shots it would be good to be able to show a replay because that's a big chance") */
+    const fk=k==="soccer"&&!M3.oldNr&&(c.plan==="fk"&&c.how!=="wall"||c.plan==="pen"); c._nr=fk||y&&HLK.now/1000-(M3.nrT==null?-99:M3.nrT)>30?1:0 } return !!c._nr }
 /* a clip under a pause: its clock stands still (round 174). What is left of this one and those behind it, in ms */
 function hlStopped(){ return typeof live!=="undefined"&&!!live&&!live.done&&!!live.paused&&!!live.hlStop&&!!HL.cur }
 function hlRest(){ const c=HL.cur; return mWait((c?Math.max(0,c.dur-(mNow()-HL.t0)):0)+(HL.clips||[]).reduce((a,x)=>a+x.dur+250,0)+250) }
