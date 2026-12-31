@@ -9812,6 +9812,6 @@ Loading times and the fixes for the game pages: docs/LOADING-2026-12-31.md.
 
 ## Play-testing pro basketball, 31 December 2026 (engine 60.995, drawing only, not released)
 - Passes between men fall at real gravity (`bbPass`): the median of twelve in a full match fell at 1.4 m/s each second, now 7 to 10. A ball poked loose falls faster and faster and bounces.
-- Between clips (`ambient`): the ball is thrown to the man who brings it up, he keeps it until he is up, a pass goes at 11.5 m/s whatever its length, and a trip up the floor takes 4 s and not 2.1.
-- With the college thread's hands fix (b2ac034). Test: `test/bb-ballair.js`, fails on 37cc13c. Old drawing: `pbDraw.oldAir=true`.
+- Tried and taken out: the play drawn between clips (`ambient`, in eb50728) with real passes and no jumps from man to man. It cured 233 jumps in 200 s of that play, but made two new ones inside a highlight clip (`bb-swing`, Dallas seed 2). Find out why that play is drawn for a third of a second in the middle of a clip first.
+- With the college thread's fixes (b2ac034, e94f333). Test: `test/bb-ballair.js`, fails on 37cc13c. Old drawing: `pbDraw.oldAir=true`.
 - Open: a three in a short possession flies 0.9 s where a real one takes about 1.2 (its fall is near 18 m/s each second); the act is too short to hold it. Results untouched.
