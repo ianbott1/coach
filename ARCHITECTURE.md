@@ -9743,3 +9743,7 @@ Display only: no result moves, engine still 60.97.
 - The Moment's rows are only stamped 60.98: none of them can meet it, and `test/moment.js` agrees.
 - New test: `test/turn.js` (fails on the build before). `test/call-phone.js` no longer counts plays inside the closed playbook as answers off the screen. `hk-reads`, `sc-decisions`, `bb-reads`, `bb-gameday`, `hk-engine`, `sc-engine`, `hk-gameday` and `hk-decisions` cannot run on the build before this either (they load the engine without `cldOn` or `readSig`).
 - Checked for the release: `carry-on` from the live pages and `moment` in all seven, `turn`, `confirm-taps`, 28 phone shots, and the nineteen cases of `regressions` about calls and reads. Case 76 is corrected: it compared one match's card with the other match's reads in a week with two, and did not count a corner call's line.
+
+### A voice for each of the fourteen at the desk (31 December 2026, not released)
+- `tools/voice/cast.py` says who sounds how; `tools/voice/cast_make/` made the voices (VoxCPM2 and Qwen3-TTS, both Apache 2.0; nobody real copied) and Ian picked them. `phrases3.js` lists one person's lines, `pack3.py` packs a game's pair into `voice/us/desk-<league>.js` (soccer `voice/desk-epl.js`), and `voxReady` asks for it, or for the old `show` files if it is not there.
+- The commentators' stories are recorded too. Not recorded: nine of the referee's fouls, and soccer's numbers from sixty-five up.
