@@ -63,7 +63,7 @@ function opnLeft(){ const l=live.drives[live.drives.length-1]; if(SPORT.id!=="fo
 /* ---- the card ---- */
 function opnCard(){ if(!opnWait()||!live.ask)return false; const a=live.ask, D=live.drives, me=S.myTeam, op=opponentOf(live.g), n=/^(football|soccer)$/.test(SPORT.id)?"day":"night";
   el("app").innerHTML=`<div class="momwrap opn"><div class="kicker">Opening ${n} &middot; at home</div><h2 class="introh">You're in charge</h2>
-    <p>${esc(me)}'s head coach has just walked out, in the middle of the game. You were an assistant ten minutes ago. Now every call is yours.</p>
+    <p>${esc(possName(me))} head coach has just walked out, in the middle of the game. You were an assistant ten minutes ago. Now every call is yours.</p>
     <div class="mboard"><span style="color:${teamInk(me)}">${esc(me)}<b>${a.mine}</b></span><span style="color:${teamInk(op)}">${esc(op)}<b>${a.theirs}</b></span></div>
     <div class="msit">${opnCap(opnSit(a.mine,a.theirs))}, ${opnClock(D.length,opnLeft())}</div>
     <button class="advance" id="opngo">Take over</button><button class="introskip wide" id="opnfull">Coach it from the start instead</button></div>`;
