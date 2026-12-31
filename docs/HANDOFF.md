@@ -1,5 +1,7 @@
 # Handoff: start here (29 December 2026)
 
+**31 December 2026, afternoon:** engine 60.995 is live with everything that was on `after-184`; the end of ARCHITECTURE.md says what and what was tested. Still off: 60.999 (realism fixes, own branch), the home screen part (docs/APP.md), and 61 to 63.
+
 For the Coach project. `CLAUDE.md` has the working rules, `ARCHITECTURE.md` the reference, `docs/RESUME.md` the next action. This page says where things stand.
 
 ## Where the work is
