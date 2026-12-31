@@ -1,6 +1,6 @@
 # The Moment's weekly leaderboard
 
-One board a week for each sport, with nicknames (Ian, 30 December 2026). The game's half is `src/core/98_momboard.js`; the score itself is made in `98_moment.js`. **Built, not switched on: the Worker and its database do not exist, and the pages neither ask nor show anything until `MOMC.on` is true.** It takes the place of "better than 72% of coaches today", which was never released.
+One board a week for each sport, with nicknames (Ian, 30 December 2026). The game's half is `src/core/98_momboard.js`; the score itself is made in `98_moment.js`. **On since 31 December 2026 with Ian's yes** (`MOMC.on`): the Worker and the database `coach-moment` are on Ian's account, beside the play counter and apart from it. It takes the place of "better than 72% of coaches today", which was never released.
 
 - **What counts:** the first go at each day's Moment, out of 1,000: 600 for the result, up to 400 for the calls. The best five days of a week (Monday to Sunday) add up. Level on points is the same place.
 - **Who is on it:** only somebody who typed a nickname and pressed Join. One nickname for all seven games. No accounts: it belongs to that browser, and clearing the browser loses it. "Leave the board" deletes every line.
@@ -13,7 +13,7 @@ One board a week for each sport, with nicknames (Ian, 30 December 2026). The gam
 
 Check: `DIST=<folder> node test/moment-board.js` (about two minutes; it runs this Worker's code against a database in memory, nothing leaves the machine).
 
-## To switch on, in this order, after Ian's yes
+## How it was switched on
 1. Make a D1 database `coach-moment`, put its id in `wrangler.toml`, run `schema.sql` on it.
 2. Deploy `worker.js` with `names.js` as the Worker `coach-moment`, with the bindings in `wrangler.toml`. No secret. `coach-counts` is not touched.
 3. Set `on:true` in `MOMC` (`98_momboard.js`). Add to the games page's footer (`src/landing.html`) that a leaderboard keeps the nickname and scores of those who join it.

@@ -13,8 +13,8 @@ For the Coach project. `CLAUDE.md` has the working rules, `ARCHITECTURE.md` the 
 ## The player counter's second piece is LIVE (30 December, Ian's yes)
 Where players came from and where they stop (`tools/counter/README.md`), released after Round 184 on its own. Nothing else changed: the fast fingerprints of all seven matched with and without it, `test/tally.js` MATCH in all seven on the released pages.
 
-## Built, not released: playbooks, every pitch, The Moment's new format and its leaderboard (31 December)
-Engine 60.97 on `after-184`. What it is: the end of ARCHITECTURE.md. The leaderboard is off (`MOMC.on`) and its service is not made: tools/moment-worker/README.md has the order. Publishing, the service and new goldens each need Ian's yes.
+## The four builds of 31 December are LIVE (Ian's yes that day)
+The 3D fixes, the game screens, The Moment with the playbooks, and the match shows, at engine 60.97, with the weekly leaderboard on (`MOMC.on`; its Worker and database are both `coach-moment`, apart from the player counter: tools/moment-worker/README.md). What each is: the end of ARCHITECTURE.md. The goldens were not re-recorded and are out of date in all seven; new ones need Ian's yes. Nobody has watched the 3D parts move on a real screen: the list below.
 
 ## What Round 183 has
 Ian's 91 notes of 27 December and the two tester reports, item by item in `docs/FEEDBACK-2026-12-27-ian.md`: crowds and bands, coaches reacting, injuries, spoken analysts, passes batted down, the game preview from the schedule, and more. Engine 60.5 is on.

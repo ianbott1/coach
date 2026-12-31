@@ -375,7 +375,7 @@ for(const [f,team,adv] of GAMES.filter(g=>!/soccer/.test(g[0])).map(g=>[g[0],g[1
 for(const [f,team] of GAMES){ const A=load({settable:SET,file:D(f),expose:EXP}); A.newDynasty(team,7,'T'); let bad=0,n=0;
   for(let k=0;k<12&&A.SEA.phase==='week';k++){ (k%2?A.simAdvance:A.doAdvance)(); let m=0; while(A.live&&!A.live.done&&m++<6000){A.live.ask?A.answerLive(A.live.ask.dp.opts[0][0]):A.liveTick()}
     A.SEA.weeks[A.SEA.weeks.length-1].games.filter(g=>(g.home===A.S.myTeam||g.away===A.S.myTeam)&&g.drives&&g.drives.length&&g.drives[0].pts!==undefined).forEach(g=>{ n++;
-      const h=g.drives.filter(d=>d.home).reduce((s,d)=>s+(d.pts||0),0), a=g.drives.filter(d=>!d.home).reduce((s,d)=>s+(d.pts||0),0); if(h!==g.hp||a!==g.ap)bad++ }) }
+      const h=g.drives.filter(d=>d.home).reduce((s,d)=>s+(d.pts||0),0)+g.drives.filter(d=>!d.home).reduce((s,d)=>s+(d.saf||0),0), a=g.drives.filter(d=>!d.home).reduce((s,d)=>s+(d.pts||0),0)+g.drives.filter(d=>d.home).reduce((s,d)=>s+(d.saf||0),0); if(h!==g.hp||a!==g.ap)bad++ }) }
   if(n)ok(bad===0,`${f}: ${bad} of ${n} games' drives don't add up to their score`) }
 /* 43. the Century trophy counts the career once (it unlocked at 62 wins in the offseason) */
 { const A=load({settable:SET,file:D('hockey-coach-pro.html'),expose:EXP}); A.newDynasty('Tampa Bay',5,'T'); play(A,999); A.openOffseason();
@@ -622,7 +622,7 @@ for(const [f,team] of [['basketball-coach-pro.html','Orlando'],['soccer-coach.ht
    measured: scratch r88 fit.js), so there the chance moves by exactly that fit and nothing else, and a line names the
    plan the roster suits only once the gap is worth 12 Elo, as a fact about the roster, never "try X"; everywhere else the
    old rule holds */
-{ const fs=require('fs'); const src=fs.readFileSync(path.join(__dirname,'golden.js'),'utf8').replace('liveTick, answerLive,','liveTick, answerLive, NAMES(){return NAMES}, setPlan(p){plan=p}, fitOf(p){return typeof sportPlanFit==="function"?sportPlanFit(S.myTeam,p):0}, edgeAt(p){const g=SEA.nextGame(S.myTeam); if(!g)return null; return withPlan(p,()=>gameEdge(S.myTeam,g.home===S.myTeam?g.away:g.home,g.home===S.myTeam,!!g.neutral))}, ENGV(){return ENGINE_V}, pEdge(p){if(typeof planEdge!=="function")return 0; const g=SEA.nextGame(S.myTeam), o=g?(g.home===S.myTeam?g.away:g.home):null; return planEdge(S.myTeam,p,planGapNow(S.myTeam),o)},'); const m={exports:{}};
+{ const fs=require('fs'); const src=fs.readFileSync(path.join(__dirname,'golden.js'),'utf8').replace('liveTick, answerLive,','liveTick, answerLive, NAMES(){return NAMES}, setPlan(p){plan=p}, fitOf(p){return typeof sportPlanFit==="function"?sportPlanFit(S.myTeam,p):0}, edgeAt(p){const g=(SEA.nextGame(S.myTeam)||SEA.sched.filter(x=>x.week>SEA.step&&(x.home===S.myTeam||x.away===S.myTeam)).sort((x,y)=>x.week-y.week)[0]||null); if(!g)return null; return withPlan(p,()=>gameEdge(S.myTeam,g.home===S.myTeam?g.away:g.home,g.home===S.myTeam,!!g.neutral))}, ENGV(){return ENGINE_V}, pEdge(p){if(typeof planEdge!=="function")return 0; const g=(SEA.nextGame(S.myTeam)||SEA.sched.filter(x=>x.week>SEA.step&&(x.home===S.myTeam||x.away===S.myTeam)).sort((x,y)=>x.week-y.week)[0]||null), o=g?(g.home===S.myTeam?g.away:g.home):null; return planEdge(S.myTeam,p,planGapNow(S.myTeam),o)},'); const m={exports:{}};
   new Function('require','module',src.slice(0,src.indexOf('const args'))+'\nmodule.exports={load};')(require,m);
   const PL=['safe','balanced','aggressive'], FITLINE=/Your roster leans to|Your roster doesn't suit|This plan suits your/;
   let lined=0, moved=0;

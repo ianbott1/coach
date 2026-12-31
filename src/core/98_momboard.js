@@ -3,8 +3,8 @@
    Nobody is on it who has not chosen a nickname and pressed the button. What goes with it: the nickname, a random number that stands for this browser (never shown to anybody), and for each scored day the game, the day, the points and the answers
    given, so that a score that looks wrong can be played through again. One nickname for all seven games. "Leave the board" takes every line of it away.
    The published site alone asks (tallyOn). An answer that is late, wrong or never comes leaves the screen as it is without it, and a score that did not get through goes the next time the board is opened.
-   OFF until Ian says yes and the service is made (README): nothing is asked, sent or shown. */
-const MOMC={on:false,url:"https://coach-moment.limitless-game.workers.dev/",wait:6000,me:"coach_moment_me",got:{},week:null};
+   On since 31 December 2026, with Ian's yes. With on:false nothing is asked, sent or shown. */
+const MOMC={on:true,url:"https://coach-moment.limitless-game.workers.dev/",wait:6000,me:"coach_moment_me",got:{},week:null};
 function mbOn(){ return MOMC.on&&tallyOn() }
 function mbMe(){ try{ const m=JSON.parse(localStorage.getItem(MOMC.me)||"null"); return m&&/^[0-9a-f]{32}$/.test(m.id)?m:null }catch(e){ return null } }
 async function mbCall(o){ const A=new AbortController(), T=setTimeout(()=>A.abort(),MOMC.wait); try{ const r=await fetch(MOMC.url,{method:"POST",body:JSON.stringify(o),credentials:"omit",referrerPolicy:"no-referrer",signal:A.signal}); const j=await r.json(); return j&&typeof j==="object"?j:null }catch(e){ return null }finally{ clearTimeout(T) } }
