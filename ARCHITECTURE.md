@@ -9907,3 +9907,9 @@ Shared 3D only (97_match3d.js, 97_touch3d.js), engine-free, `M3.oldTu=1` draws i
 - Thrown-away passes: up to 228 mph, then a stop at a wall a yard over the sideline. They now take the time of a throw of their own length (at most 53 mph measured) and run down among the benches. `fbPass3b.oldAw` is the old way.
 - Kickoffs and punts: drawn 1.55 m above their recorded height, so a dead ball lay in the air (`hint.sf`, `puntFrame.oldH`); a punt nobody catches comes down to the grass. They play on an even clock in real seconds (`clipLife.arc`, `puntFrame.oldT`): the ball changed speed in the air wherever the third quickest man passed 8.2 m/s. Punts now fall at 9.8 m/s2 (6 to 13 before).
 - test/fb-ball-flight.js: MATCH, and 8 failures on the build before. Box scores and season results of six games in two careers are identical to the build before. fb-motion, fb-numbers MATCH. Goldens not run or re-recorded: `screens` may move.
+
+## Play-testing pro basketball, 31 December 2026 (engine 60.995, drawing only, not released)
+- Passes between men fall at real gravity (`bbPass`): the median of twelve in a full match fell at 1.4 m/s each second, now 7 to 10. A ball poked loose falls faster and faster and bounces.
+- Tried and taken out: the play drawn between clips (`ambient`, in eb50728) with real passes and no jumps from man to man. It cured 233 jumps in 200 s of that play, but made two new ones inside a highlight clip (`bb-swing`, Dallas seed 2). Find out why that play is drawn for a third of a second in the middle of a clip first.
+- With the college thread's fixes (b2ac034, e94f333). Test: `test/bb-ballair.js`, fails on 37cc13c. Old drawing: `pbDraw.oldAir=true`.
+- Open: a three in a short possession flies 0.9 s where a real one takes about 1.2 (its fall is near 18 m/s each second); the act is too short to hold it. Results untouched.
