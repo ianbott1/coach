@@ -36,7 +36,7 @@ function fbeCard(D,off){ const y=D.yd, goal=y+D.togo>=100, d=off?D.diff:-D.diff,
   const see=off?FBK_D[D.lk[1]].s[D.lk[2]]:`They line up ${["in the shotgun","under center","in the pistol"][D.oc[1]]}, ${FBK_LOOK[D.oc[2]]||""}.`, four=off&&D.down===4, dist=fgDistance(y), kick=four&&dist<=68, aim=fbfAim(D);
   const base={k:off?"snap":"snapd",v97:1,every:1,h:`${off?"":"They have "}${off?FBK_ORD(D.down):FBK_ORD(D.down).toLowerCase()} and ${goal?"goal":D.togo} at ${at}`,
     b:`${need}, ${fbSecSay(left)} left in the ${["first","second","third","fourth"][q-1]} quarter${tight||D.sec<=120?`, ${fbTOSay(n)}`:""}. ${see}${off?fbeSeen(D):fbkPast(D)}${four?" Call a play to go for it, or send the kicking team on.":""}`,sec:D.sec+(D.half===1?1800:0),first};
-  const end=[["auto",four?"Do what your coordinator would":"Let your coordinator call this one"],["normal","Let him call the rest of this drive"],["quit","Let him call the rest of the game"]];
+  const end=[["auto",four?"Do what your coordinator would":"Coordinator calls this one"],["normal","Coordinator calls this drive"],["quit","Coordinator calls the rest of the game"]];
   if(!off)return Object.assign(base,{form:D.oc.slice(1),opts:FBK_DS.map(k=>[k,FBK_D[k].l]).concat(end)});
   const S=fbkSheet(D), rest=FBK_PL.filter(o=>S.indexOf(o)<0&&(o!=="QB sneak"||D.togo<=1));
   return Object.assign(base,{look:D.lk[1],sheet:S,opts:S.concat(rest).map(o=>[o,fbkName(o)]).concat(kick?[["kick",`Kick it \u00b7 ${dist} yds \u00b7 ${Math.round(fgOdds(y)*100)}% to make`]]:[],four&&y<=70?[["punt","Punt it away"]]:[],aim==="kick"&&!four?[["set","Run the clock down and kick it"]]:[],end)}) }

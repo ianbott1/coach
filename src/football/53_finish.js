@@ -79,7 +79,7 @@ function fbfRun(D,rng,ask4,askS,askD){ const out=(kind,pts,o)=>Object.assign({ki
   for(let n=0;n<60;n++){ if(D.sec<=0)return out("END",0); const aim=fbfAim(D), L=D.sec, rg=fbfRange(D);
     /* the kick at the end: on any down, when the seconds only allow that */
     const wantK=(D.half===1||D.diff>=-3&&D.diff<=0)&&D.yd>=rg-3, kickNow=wantK&&(L<=8||D.kickNext); let c=null;
-    if(kickNow)c="kick"; else if(D.down===4){ if(D.all&&D.do4){ c=D.do4; D.do4=null } else if(D.lk)c="go"; /* he has gone for it, and called the play */ else if(D.do4){ c=D.do4; D.do4=null } else { const kn=(aim==="kill"||aim==="sit")&&fbfKneels(D); c=kn?"go":fbf4th(D,rng); if(!kn&&askS&&fbeAsks(D,aim)){ D.c4=c; fbkSet(rng,D,true); return {askS:true} } if(!kn&&ask4&&L>9&&ask4(D,c))return {ask4:true,rolled:c} } }
+    if(kickNow)c="kick"; else if(D.down===4){ if(D.all&&D.do4){ c=D.do4; D.do4=null } else if(D.lk)c="go"; /* he has gone for it, and called the play */ else if(D.do4){ c=D.do4; D.do4=null } else { const kn=(aim==="kill"||aim==="sit")&&fbfKneels(D); c=kn?"go":fbf4th(D,rng); if(askS&&fbeAsks(D,aim)){ D.c4=c; fbkSet(rng,D,true); return {askS:true} } if(!kn&&ask4&&L>9&&ask4(D,c))return {ask4:true,rolled:c} } }
     if(c==="kick"){ const at=D.yd, g=rng.r()<fgOdds(at); D.plays.push(["fg","",0,D.down,D.togo,D.yd,L,1,Math.min(L,4)]); D.sec=Math.max(0,L-Math.min(L,4)); return g?out("FG",3):out("MISS",0) }
     if(c==="punt"){ D.sec=Math.max(0,L-9); return out("PUNT",0) }
     /* 60.95: the last drive, a snap at a time (56_lastdrive.js) */ if(!fbkOn()&&askS&&!D.doS&&!D.lk&&fblAsk(D,aim)){ fblLook(rng,D); return {askS:true} }
