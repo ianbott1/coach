@@ -1,5 +1,5 @@
 /* The passes of a highlight (31 December 2026, Ian: "play test games for how realistic the physics is"). In the 3D view the last pass was cut off when the shooter went up, so the ball crossed up to twelve metres of floor in one
-   picture, and the others flew at twenty to thirty metres a second (a hard chest pass is about 11 to 15). Every clip of two games in each basketball, drawn on the clock it is played on (bbLife):
+   picture, and the others flew at twenty to thirty metres a second (in the full match they go at 6 to 13). Every clip of two games in each basketball, drawn on the clock it is played on (bbLife):
      jump   between two pictures a thirtieth of a second apart the ball never moves more than 0.9 m along the floor before the shot
      speed  and in the air its passes average under 16 m/s
      fall   a made shot is on the floor 0.6 to 0.9 s after it drops through
