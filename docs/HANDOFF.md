@@ -16,9 +16,8 @@ Where players came from and where they stop (`tools/counter/README.md`), release
 ## The four builds of 31 December are LIVE (Ian's yes that day)
 The 3D fixes, the game screens, The Moment with the playbooks, and the match shows, at engine 60.97, with the weekly leaderboard on (`MOMC.on`; its Worker and database are both `coach-moment`, apart from the player counter: tools/moment-worker/README.md). What each is: the end of ARCHITECTURE.md. The goldens were not re-recorded and are out of date in all seven; new ones need Ian's yes. Nobody has watched the 3D parts move on a real screen: the list below.
 
-## Built, not released: opponents who change their plan (31 December)
-To release the analysts' faces without it, use 82d494f2.
-Engine 60.98 on `after-184`: the end of ARCHITECTURE.md. Publishing and new goldens each need Ian's yes. Not built: football's opponents changing how they attack your defense, and a spoken line for any of it (the analysts' voices are recorded on the Mac).
+## Opponents who change their plan, and the analysts' new faces, are LIVE (31 December, Ian's yes)
+Engine 60.98: the end of ARCHITECTURE.md. New goldens need Ian's yes. Not built: football's opponents changing how they attack your defense, and a spoken line for any of it (the analysts' voices are recorded on the Mac).
 
 ## What Round 183 has
 Ian's 91 notes of 27 December and the two tester reports, item by item in `docs/FEEDBACK-2026-12-27-ian.md`: crowds and bands, coaches reacting, injuries, spoken analysts, passes batted down, the game preview from the schedule, and more. Engine 60.5 is on.

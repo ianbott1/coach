@@ -590,7 +590,7 @@ for(const f of ['basketball-coach-pro.html','basketball-coach.html']){ const A=l
 /* 75. a win chance is never shown as 100% or 0% (Ian: "100% vs Phoenix") */
 { const A=load({file:D('basketball-coach-pro.html'),expose:['pctShown']}); ok(A.pctShown(0.998)===99&&A.pctShown(0.002)===1&&A.pctShown(0.5)===50,'win chance shown as 100% or 0%') }
 /* 76. the card: each read its own line, starting with what you chose; a split report is a coin flip, not graded (Grokbot) */
-{ const A=load({settable:SET,file:D('soccer-coach.html'),expose:EXP.concat(['readsHTML','callKey'])}); A.newDynasty('Southampton',3,'T'); let lines=0, chose=0, splitGraded=0;
+{ const A=load({settable:SET,file:D('soccer-coach.html'),expose:EXP.concat(['readsHTML','callKey','flash'])}); A.newDynasty('Southampton',3,'T'); let lines=0, chose=0, splitGraded=0;
   for(let k=0;k<14;k++){ A.doAdvance(); if(!A.live)continue; const st=A.live.step; let m=0; while(A.live&&!A.live.done&&m++<3000){ A.live.ask?A.answerLive(A.live.ask.dp.opts[0][0]):A.liveTick() }
       /* Round 160: soccer plays TWO matches on one step, a league game and a cup tie, and the card shows the
          one you are looking at: readsHTML filters on `!!p.cup===!!(flash&&flash.cup)` where LEAGUE.splitCup.
@@ -600,7 +600,7 @@ for(const f of ['basketball-coach-pro.html','basketball-coach.html']){ const A=l
          this match's, 4 lines. Filter the same way the card does, which is what CLAUDE.md's soccer note says. */
       const P=(A.S.played[A.callKey(st)]||[]).filter(p=>p.team===A.S.myTeam&&(!A.LEAGUE.splitCup||!!p.cup===!!(A.flash&&A.flash.cup))), R=[].concat(...P.map(p=>p.reads||[]));
     R.forEach(r=>{ if(r.split&&!r.unclear)splitGraded++ });
-    const t=A.readsHTML(st); lines+=(t.match(/class="read (ok|no|na|fair)"/g)||[]).length; chose+=(strip(t).match(/You chose "/g)||[]).length;
+    const t=A.readsHTML(st); lines+=(t.match(/class="read (ok|no|na|fair)"/g)||[]).length; chose+=(strip(t).match(/You chose "|: "[^"]+", and they /g)||[]).length;
     ok((t.match(/class="read (ok|no|na|fair)"/g)||[]).length===R.length,`soccer: ${R.length} reads but ${(t.match(/class="read (ok|no|na|fair)"/g)||[]).length} lines on the card`) }
   ok(lines>0&&chose===lines,`soccer: ${chose} of ${lines} read lines say what you chose`); ok(splitGraded===0,`soccer: ${splitGraded} split reports graded`) }
 
