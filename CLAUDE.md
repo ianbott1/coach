@@ -462,6 +462,8 @@ Ian merges and releases. Everything below up to the merge is mine; the last step
    readable without zooming. A MISSING line means a screen never came up, which is itself a bug.
 6. Copy to the repo root, which is what GitHub Pages serves:
    `cp dist/site/*.html dist/site/version.json .`
+   and, once the home screen work is released (docs/APP.md), `cp dist/site/sw.js dist/site/app.webmanifest .`. A version.json
+   written by hand must keep `"app": "on"`: without it every player's kept pages are thrown away at their next opening.
 7. Check each root page is the build the tests ran, byte for byte: `for f in dist/site/*.html; do cmp "$f" "$(basename $f)"; done`
    and `for f in dist/*.html; do cmp "$f" "dist/site/$(basename $f)"; done` (nothing printed means equal). version.json's
    stamps must match each page's own BUILD_ID.

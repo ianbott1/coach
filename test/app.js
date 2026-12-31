@@ -67,7 +67,9 @@ if(process.env.PART)srv.listen(0,'127.0.0.1',async()=>{ const b=await chromium.l
   console.log('the page reaches the site later than version.json'); W.vbuild='ccccccc'; p=await open(G); await rest(600); ok(await build(p)==='bbbbbbb'&&await banner(p),'the old page says there is a newer one'); W.build='ccccccc'; await p.click('text=Load the new one'); await rest(1500); ok(await build(p)==='ccccccc'&&!await banner(p),'its button brings the new one'); ok(await untilKept(p,'ccccccc'),'which is kept'); await p.close();
 
   console.log('no connection'); net('lost'); p=await open(G); ok(await build(p)==='ccccccc'&&!p.errs.length,`hockey opens, ${p.ms} ms`); ok(await p.evaluate(()=>S._slots.some(x=>!x.empty)),'with the career'); await same(p,'offline');
-  ok(await p.evaluate(()=>getComputedStyle(document.body).getPropertyValue('--fontcame').trim())==='1','with its fonts'); await p.close();
+  ok(await p.evaluate(()=>getComputedStyle(document.body).getPropertyValue('--fontcame').trim())==='1','with its fonts');
+  const files=[...new Set(body(G).toString().match(/\bdata\/[\w.-]+\.js\b/g)||[])]; if(files.length){ s=await state(p); ok(files.every(f=>s.kept.includes(f.slice(5)))&&s.kept.filter(x=>/^(men|sport)-/.test(x)).length===files.length,`its ${files.length} data files are on the phone, and no others`); ok(await p.waitForFunction(()=>HV.in,null,{timeout:8000}).then(()=>true,()=>false),'and the match gets them offline') }
+  await p.close();
   p=await open('',{raw:1}); ok(await p.locator('a.game').count()>=7,'the front page opens'); await p.close();
   p=await open(G2,{raw:1}); ok(/hasn't been opened on this device/.test(await p.evaluate(()=>document.body.innerText)),'a game never opened says so'); await p.close();
 
