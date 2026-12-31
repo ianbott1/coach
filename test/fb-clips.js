@@ -18,12 +18,12 @@ const DIR=process.env.DIST||path.join(__dirname,'..','dist'); let bad=0; const o
         const nx=g.drives[i+1]&&!g.drives[i+1].ot&&!(d.q<=2&&g.drives[i+1].q>=3)?g.drives[i+1]:null;   // the last play of a half is followed by a kickoff (27 December 2026: a pick at 0:00 of the second quarter)
           // overtime starts at the 25 whatever came before (a punt as regulation ran out)
         if(i===0&&!d.ot){ o.open++; if(ca[0]&&ca[0].ko&&ca[0].open&&ca[0].end===100-d.start&&!!ca[0].home!==!!d.home&&!ca[0].scores)o.openOk++ }   // the match opens with a kickoff, to where the first drive starts, by the side without the ball
-        if(d.kind==='PUNT'&&nx){ o.punts++; const pc=ca.find(c=>c.kind==='punt'&&!c.ko); if(pc){ o.puntClips++; if((pc.blk?pc.be:pc.end)===100-g.drives[i+1].start)o.puntsOk++ /* a blocked one is fallen on where it is (be), not where it would have come down */ } }
+        if(d.kind==='PUNT'&&nx){ o.punts++; const pc=ca.find(c=>c.kind==='punt'&&!c.ko); if(pc){ o.puntClips++; if((pc.blk?pc.be:pc.end)===100-(d.muff&&nx.start==null?100-(g.drives[i+2]&&g.drives[i+2].start!=null&&!(d.q<=2&&g.drives[i+2].q>=3)?g.drives[i+2].start:pc.end):nx.start))o.puntsOk++ /* dropped, and recovered by the side that kicked: its own next drive starts there */ /* a blocked one is fallen on where it is (be), not where it would have come down */ } }
         if(d.converted===true&&/converted on fourth and/.test(d.note||"")){ o.conv++; if(cs.some(c=>c.kind==='conv'))o.convClip++ }
         ca.forEach(c=>{ if(c.kind!=='punt'||!c.dri)return; HL_SPORT.frame(x,1000,460,c,0.5); const at=i=>i==null?'none':POS[i%POS.length].p; o.kicks=(o.kicks||0)+1;   /* 26 December 2026: an edge rusher fielded every kick */
           if(/^(WR|WR2|RB|CB|S)$/.test(at(c.dri[0]))&&c.dri[0]>=POS.length&&new Set(c.defN).size===11&&new Set(c.offN).size===11&&!c.ori.slice(1).concat(c.dri).some(i=>i===0||i===2))o.kicksOk=(o.kicksOk||0)+1; else o.kbad=(o.kbad||'')+' '+at(c.dri[0])+c.dri[0] });
         cs.forEach(c=>{
-          if(c.kind==='int'&&c.ret!=null&&nx){ o.picks++; if(c.catchY-c.ret===(d.rtd?0:100-g.drives[i+1].start))o.picksOk++ /* taken all the way: the touchdown is a drive of its own, with no start */ }
+          if(c.kind==='int'&&c.ret!=null&&nx){ o.picks++; if(c.catchY-c.ret===(d.rtd?0:d.dbl&&nx.start==null?(g.drives[i+2]&&g.drives[i+2].start!=null&&!(d.q<=2&&g.drives[i+2].q>=3)?g.drives[i+2].start:c.catchY-c.ret):100-g.drives[i+1].start))o.picksOk++ /* taken all the way: the touchdown is a drive of its own, with no start */ }
           if(c.kind==='td'&&c.len>=20){ o.td++; dots=[]; HL_SPORT.frame(x,1000,460,c,c.reveal||0.86);   /* round 114: the play ends at reveal; a celebration follows */
             const def=dots.slice(0,11), sc=dots[11+(c.pass?c.rcv:(c.qbRun?0:1))], yd=1000*0.8/120;   // a yard in pixels, about
             if(sc&&def.filter(q=>Math.hypot(q[0]-sc[0],q[1]-sc[1])<8*yd).length>=3)o.tdChased++ } }) }) }));

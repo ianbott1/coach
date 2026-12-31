@@ -9939,3 +9939,8 @@ Soccer's ball and scoring (60.996), college basketball's at-large teams (60.997)
 - Open, small: on a 390 px phone a long name in football's defensive box score pushes the Rating column a few pixels off the edge (it scrolls).
 - Not run: the fast tier, the goldens (out of date, need Ian's yes). Nothing in 3D watched on a real screen.
 - `regressions` case 66 (college football, "a milestone under has fired you") fails on every build because Arkansas is no longer fired in its second season: the case is out of date, not the game.
+
+### Home screen on, and the ball that changes hands twice (31 December 2026, live, Ian's yes to both)
+- The home screen part (docs/APP.md) is on since `main` e61069d: `sw.js` and `app.webmanifest` are at the root and every release copies them; a hand-written version.json keeps `"app":"on"`. `test/app.js` 73 checks pass. No real phone tried.
+- Football: a punt dropped by the returner, or a return fumbled away, was drawn to where it came loose, and the next drive started up to twelve yards from there. `fbrSpot` (57_returns.js) reads the next start ahead on a copy of the dice, and the three clips end on it (within 0.1 yard, from 3 to 14). Drawing and record only, no engine number: with the double turnovers rare or made common, a season and three watched weeks are the same score for score in both games. `test/fb-spot.js` fails on the build before.
+- `fb-clips` called four such plays wrong because the possession between has no start; it reads the one after now. Left there: pro football's long touchdowns chased 11 of 16.
