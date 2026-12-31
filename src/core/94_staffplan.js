@@ -466,8 +466,20 @@ const LS_FB={nfl:[3.049,-4.249,-0.401,1.521,0.793,-1.834,-0.363,0.384,-3.114],cf
 function lsDrive(m,D,pre){ const x=LS_FB[LEAGUE.id], dg=100-D.yd, y=dg/100, s=Math.max(0,D.sec+(D.half===1?1800:0)), dn=(D.down-1)*Math.min(20,D.togo)/10, sig=LIVE_SIG[LEAGUE.id];
   let T=Math.exp(x[0]+x[1]*Math.sqrt(y)+x[2]*dn+x[3]*Math.min(0,Math.log((s+3)/(dg+12)))), G=Math.exp(x[4]+x[5]*y+x[6]*dn+x[7]*Math.min(0,Math.log((s+3)/(Math.max(0,dg-33)+4)))); if(m+3<0&&s<240)G=0;
   const all=1+T+G, s2=Math.max(0,s-Math.exp(x[8])*Math.min(s,dg*2.6+15)), F=v=>{ const c=liveChance(v,s2/3600,[pre,0],sig,-1); return c[0]+c[1]/2 }; return (T*F(m+7)+G*F(m+3)+F(m))/all }
+/* soccer: the stretches left played out a goal at a time. A side behind comes forward and pulls goals back (one up at the hour read 81% and won 72%), eleven against ten, the corner or the attack being asked about, and the last corner of all.
+   Fitted on 7,000 games' calls outside the league and read back on others, and on league games, which can be drawn. [win, draw, loss] at the end of ninety minutes. */
+const LS_SC={r:-2.42,edge:0.64,one:0.52,two:0.4,red:0.35,cha:0.78,chd:0.2,add:0.55,pens:0.54,corner:0.13,up:0.15,brk:0.035};
+function lsSoccer(m,pr,seg,red,k,up){ const X=LS_SC, K=4, q=normInv(pr), last=k==="corner"||k==="cornerd", g=d=>d===-1?X.one:d<-1?X.two:0, me=Math.exp(X.r+X.edge*q-X.red*red), th=Math.exp(X.r-X.edge*q+X.red*red); let P=Array(2*K+1).fill(0); P[Math.max(-K,Math.min(K,m))+K]=1;
+  const step=(fa,fb)=>{ const Q=Array(2*K+1).fill(0); P.forEach((p,i)=>{ const d=i-K, a=Math.min(0.45,fa(d)), b=Math.min(0.45,fb(d)); Q[i]+=p*(1-a-b); Q[Math.min(2*K,i+1)]+=p*a; Q[Math.max(0,i-1)]+=p*b }); P=Q };
+  if(last){ const c=up?X.up:X.corner; step(()=>k==="corner"?c:X.brk,()=>k==="corner"?X.brk:c) }
+  else for(let s=seg;s<=18;s++){ const l=s===18?X.add:1, a=s===seg&&k==="cha"?Math.exp(X.cha):1, b=s===seg&&k==="chd"?Math.exp(X.chd):1; step(d=>me*l*a*Math.exp(g(d)),d=>th*l*b*Math.exp(g(-d))) }   /* the nineteenth is added time */
+  const w=P.slice(K+1).reduce((a,x)=>a+x,0), l=P.slice(0,K).reduce((a,x)=>a+x,0); return [w,Math.max(0,1-w-l),l] }
 function liveSit(meH,pre){ try{ const a=live.ask, e=live.eng; if(!a||a.mine==null||a.theirs==null||!LEAGUE)return null; const m=a.team&&a.team!==S.myTeam?a.theirs-a.mine:a.mine-a.theirs, pr=Math.max(0.005,Math.min(0.995,pre[0]+(pre[1]||0)/2));
   if(SPORT.id==="football"){ const P=e&&e.pend, z=e&&e.stage==="strategy"&&P&&P.q===4&&P.start>0&&a.dp&&a.dp.sec!=null /* before the first play of a late drive of yours */, D=z?{yd:P.start,down:1,togo:10,sec:a.dp.sec,half:2}:P&&P.D; if(!D||!LS_FB[LEAGUE.id]||!z&&!/^(snap|snapd|fourth)$/.test(e.stage||"")||D.ot||P.q>=5||!(D.yd>0&&D.yd<100)||!D.down||D.sec==null)return null; const my=z?true:!!P.home===meH, w=lsDrive(my?m:-m,D,my?pr:1-pr); return my?w:1-w }
+  if(SPORT.id==="hockey"&&a.dp&&(a.dp.k==="draw"||a.dp.k==="drawd")&&Math.abs(m)===1){ const t=0.5+(pr-0.5)/2; return m<0?HKL.for_*t:1-HKL.for_*(1-t) }   /* the last minute, a goalie out: the six tie it about one time in seven, and then it is overtime (it read 1%, and 7% came back) */
+  if(SPORT.id==="soccer"&&a.dp&&e&&e.S&&e.seg!=null&&!e.ot){ const mine=!a.team||a.team===S.myTeam, k0=a.dp.k, F={cha:"chd",chd:"cha",corner:"cornerd",cornerd:"corner"}, k=mine?k0:F[k0]||k0; if(e.seg>18&&!/^corner/.test(k))return null;
+    const r=x=>e.S[x]&&e.S[x].red?1:0, z=lsSoccer(m,pr,e.seg,meH?r("home")-r("away"):r("away")-r("home"),k,a.dp.up); if(LEAGUE.draws&&!MOM&&!(live.g&&(live.g.cup||live.g.title||SEA.phase!=="week")))return z;
+    const t=1/(1+Math.pow((1-pr)/pr,LS_SC.pens)); return z[0]+z[1]*t }   /* a cup tie goes on to a winner */
   if(SPORT.id==="baseball"){ const Z=e&&e.sit, i=e&&e.seg!=null?e.seg+1:0; if(!Z||!i||!LS_BS.p[Z.b.join("")])return null; const bot=Z.bat==="home"?1:0, h=Math.max(0.004,Math.min(0.996,lsBase(meH?m:-m,i,bot,Z.outs,Z.b.join("")))), w=meH?h:1-h, l=Math.log(w/(1-w))+Math.log(pr/(1-pr))*Math.max(0.5,9-i+(bot?0.5:1))/9; return 1/(1+Math.exp(-l)) }
   if(SPORT.id==="basketball"&&a.dp&&a.dp.sec!=null&&/^bsetd?$/.test(a.dp.k)){ const s=a.dp.sec, T=BB.quarters?2880:2400, sg=LIVE_SIG[LEAGUE.id], E=m+(a.dp.k==="bset"?0.5:-0.5)+sg*normInv(pr)*s/T, d=Math.sqrt(sg*sg*s/T+1), w=1-normCdf((0.5-E)/d), l=normCdf((-0.5-E)/d); return w+Math.max(0,1-w-l)*(0.5+(pr-0.5)/2) } }catch(x){} return null }
 function liveWPHTML(onCall){
@@ -500,7 +512,7 @@ function liveWPHTML(onCall){
   const A0=live.pre0||live.pre, wq=Math.max(0,Math.min(1,tau)), prior=live.pre.map((x,i)=>wq*(A0[i]!=null?A0[i]:x)+(1-wq)*x);
   /* asked in the middle of it: the chance from where the ball is; and the plays shown on the way to the next call keep it, until the score or the stretch moves on */
   const at=live.hold&&!live.ask&&live.hold.n!=null?live.hold.n:live.drives.length, sk=[at,m].join(); if(onCall&&live.ask){ const v=liveSit(meH,prior); live.sitP=v==null?null:{k:sk,v} } const sit=live.sitP&&live.sitP.k===sk?live.sitP.v:null;
-  const sig=LIVE_SIG[LEAGUE.id]||10, [w,dr,l]=sit!=null?[sit,0,1-sit]:(q=>MOM?[q[0]+q[1]/2,0,q[2]+q[1]/2]:q)(liveChance(m,tau,prior,sig,poss)), P=x=>Math.max(1,Math.min(99,Math.round(x*100)));
+  const sig=LIVE_SIG[LEAGUE.id]||10, [w,dr,l]=sit!=null?(Array.isArray(sit)?sit:[sit,0,1-sit]):(q=>MOM?[q[0]+q[1]/2,0,q[2]+q[1]/2]:q)(liveChance(m,tau,prior,sig,poss)), P=x=>Math.max(1,Math.min(99,Math.round(x*100)));
   const early=tau>0.5, PR0=live.pre0||live.pre, pw0=P(PR0[0]+(LEAGUE.draws?0:PR0[1]/2)), pre=early?`<span class="lwpre">${LEAGUE.draws?"W "+pw0+"%":pw0+"%"} before the game</span>`:"";
   // the three add to 100 (round 50: soccer's line read 101 twice: Muse): each rounded down, the leftover points to the largest remainders
   if(LEAGUE.draws&&dr>0.005){ const v=[w,dr,l].map(x=>x*100), f=v.map(Math.floor); let r=100-f.reduce((a,b)=>a+b,0);
