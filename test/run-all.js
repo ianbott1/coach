@@ -91,6 +91,7 @@ add("the phone's live screen: the mini scoreboard clear of the one it copies, th
    stored), spread over the country's towns, and no man left showing a bare country name */
 add("every player page says where he is from (all seven, browser)",['hometown.js'],{fast:true,timeout:900000});
 add("the prep card: billed as the night's biggest call, with your own record under the report (all seven, browser)",['prep-card.js'],{fast:true,timeout:1800000});
+add('baseball: a position player pitching, and a season begun before the fix',['bs-lob.js'],{fast:true});
 add('baseball: a highlight card knows only what came before the at-bat (browser)',['bs-cards.js'],{fast:true,timeout:600000});
 add('baseball: the batting order with on deck and in the hole, and today on both cards (browser)',['bs-order.js'],{fast:true,timeout:1800000});
 add('team names in their club colour on the scores, the ranking tab and the leaders (seven games, browser)',['team-ink.js'],{fast:true,timeout:1800000});

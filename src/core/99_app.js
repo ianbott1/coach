@@ -950,6 +950,7 @@ function rebuild(){
     SEA.advance();
     SEA.forcedList=[]; SEA.forced=null;
   }
+  if(typeof bsLobMark==="function")bsLobMark();   /* 60.985, baseball: the days still to come of a season already begun */
   // round 107: and the moves made on the day still to play (a man started, a trade, a coordinator fired before this
   // week's game): the loop replays each day's moves only before playing it, so these were lost on a reload and the depth
   // chart went back (measured: ten promotions before week 1, none there after a reload)
