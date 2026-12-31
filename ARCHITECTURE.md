@@ -9799,3 +9799,8 @@ a tile starts that game's download. Links to the page now carry a picture and a 
 page with the published address served locally: the counter is sent the same lines (`site visit twitter`, then
 `cfb open twitter`), `#moment` links open The Moment, Back clears the loading screen, and "Don't count me" works.
 Loading times and the fixes for the game pages: docs/LOADING-2026-12-31.md.
+
+### Football's ball in the air (31 December 2026, pro football play test; not live, never seen on a real screen)
+- Thrown-away passes: up to 228 mph, then a stop at a wall a yard over the sideline. They now take the time of a throw of their own length (at most 53 mph measured) and run down among the benches. `fbPass3b.oldAw` is the old way.
+- Kickoffs and punts: drawn 1.55 m above their recorded height, so a dead ball lay in the air (`hint.sf`, `puntFrame.oldH`); a punt nobody catches comes down to the grass. They play on an even clock in real seconds (`clipLife.arc`, `puntFrame.oldT`): the ball changed speed in the air wherever the third quickest man passed 8.2 m/s. Punts now fall at 9.8 m/s2 (6 to 13 before).
+- test/fb-ball-flight.js: MATCH, and 8 failures on the build before. Box scores and season results of six games in two careers are identical to the build before. fb-motion, fb-numbers MATCH. Goldens not run or re-recorded: `screens` may move.
