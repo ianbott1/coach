@@ -16,8 +16,8 @@
       else d.innerHTML="Tap the <b>Share</b> button in Safari, then <b>Add to Home Screen</b>.<br>Careers you've already started stay in Safari. To bring one over, press <b>Back up</b> beside it on that game's first screen, then choose <b>Restore a career from a backup file</b> in the app." } }
   function show(){ if(!front)return;
     if(ios&&app){ try{ if(localStorage.getItem("coach_app_note"))return }catch(e){}
-      var d=box("appnote","Looking for a career you started in Safari? It's still there. Press <b>Back up</b> beside it on that game's first screen in Safari, then open the game here and choose <b>Restore a career from a backup file</b>.<br><button type=\"button\" "+B+">Got it</button>","footer");
-      if(d)d.lastChild.onclick=function(){ try{ localStorage.setItem("coach_app_note","1") }catch(e){} d.remove() } }
+      var d=box("appnote","Looking for a career you started in Safari? It's still there. Press <b>Back up</b> beside it on that game's first screen in Safari, then open the game here and choose <b>Restore a career from a backup file</b>.<p style='margin:12px 0 0'><button type=\"button\" "+B+">Got it</button></p>",".grid");
+      if(d)d.querySelector("button").onclick=function(){ try{ localStorage.setItem("coach_app_note","1") }catch(e){} d.remove() } }
     else if(ios&&/Safari\//.test(N.userAgent)&&!/CriOS|FxiOS|EdgiOS|GSA|Twitter|FBAN|Instagram/.test(N.userAgent))button() }
   function mine(){ return N.serviceWorker.getRegistration("./").then(function(r){ if(r&&r.scope===new URL("./",location.href).href)return r.unregister() })
     .then(function(){ return window.caches?caches.keys():[] }).then(function(k){ return Promise.all(k.filter(function(x){ return /^coach-app-/.test(x) }).map(function(x){ return caches.delete(x) })) }) }
