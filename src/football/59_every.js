@@ -17,7 +17,7 @@ const fbeEarly=D=>!!D.all&&(D.half===2?D.sec>300:D.sec>150);
 function fbeAim(D){ const d=D.diff, L=D.sec; return D.half===2&&(d>=17&&L<=900||d>=9&&L<=480)?"kill":"score" }
 function fbeTempo(D){ const d=D.diff, L=D.sec; return D.half===2&&(d<-16&&L<=900||d<-8&&L<=540)?"hurry":"normal" }
 function fbeGamble(D){ const d=D.diff; return D.half===2&&D.sec>300&&(d<=-9&&D.sec<=480||d<=-17&&D.sec<=900)&&D.togo<=5&&D.yd>=40&&!(d>=-11&&D.yd>=fbfRange(D)) }
-const fbeQ=(D,q)=>D.all?(D.half-1)*2+(D.sec>900?1:2):q;
+const fbeQ=(D,q)=>D.ot?5:D.all?(D.half-1)*2+(D.sec>900?1:2):q;
 /* whose snaps you call */
 const fbeSide=(st,off)=>off?/off|both/.test(st.evAll||""):/def|both/.test(st.evAll||"");
 function fbeCovers(st,home){ return !!(st.F&&st.F.all)&&(home?st.humans.home:st.humans.away)&&fbeSide(st,true) }
@@ -33,13 +33,14 @@ function fbeSeen(D){ const H=D.hist; if(!H||H.length<6)return ""; const c={}; H.
 /* the card. On fourth down the kicking team is among the choices, and a play means going for it */
 function fbeCard(D,off){ const y=D.yd, goal=y+D.togo>=100, d=off?D.diff:-D.diff, q=fbeQ(D,1), left=D.sec>900?D.sec-900:D.sec, n=Math.max(0,off?D.toO:D.toD), first=!D.ldn; D.ldn=1;
   const at=y===50?"midfield":off?(y<50?`your own ${y}`:`their ${100-y}`):(y<50?`their own ${y}`:`your ${100-y}`), need=d===0?"Level":d<0?`Down ${-d}`:`Up ${d}`, tight=D.half===2&&Math.abs(d)<=8&&D.sec<=300;
-  const see=off?FBK_D[D.lk[1]].s[D.lk[2]]:`They line up ${["in the shotgun","under center","in the pistol"][D.oc[1]]}, ${FBK_LOOK[D.oc[2]]||""}.`, four=off&&D.down===4, dist=fgDistance(y), kick=four&&dist<=68, aim=fbfAim(D);
+  const col=LEAGUE.id==="cfb", when=D.ot?`${need} in overtime. ${fbeOTSay(D,off)}`:`${need}, ${fbSecSay(left)} left in the ${["first","second","third","fourth"][q-1]} quarter${tight||D.sec<=120?`, ${fbTOSay(n)}`:""}.`;
+  const see=off?FBK_D[D.lk[1]].s[D.lk[2]]:`They line up ${["in the shotgun","under center","in the pistol"][D.oc[1]]}, ${FBK_LOOK[D.oc[2]]||""}.`, four=off&&D.down===4, dist=fgDistance(y), lost=D.ot&&fbeOTKind(D.ot)==="last"&&D.diff<0, kick=four&&dist<=68&&!(lost&&D.diff<-3), aim=fbfAim(D);
   const base={k:off?"snap":"snapd",v97:1,every:1,h:`${off?"":"They have "}${off?FBK_ORD(D.down):FBK_ORD(D.down).toLowerCase()} and ${goal?"goal":D.togo} at ${at}`,
-    b:`${need}, ${fbSecSay(left)} left in the ${["first","second","third","fourth"][q-1]} quarter${tight||D.sec<=120?`, ${fbTOSay(n)}`:""}. ${see}${off?fbeSeen(D):fbkPast(D)}${four?" Call a play to go for it, or send the kicking team on.":""}`,sec:D.sec+(D.half===1?1800:0),first};
+    b:`${when} ${see}${off?fbeSeen(D):fbkPast(D)}${four&&(kick||y<=70&&!(D.ot&&col)&&!lost)?" Call a play to go for it, or send the kicking team on.":""}`,sec:D.ot?undefined:D.sec+(D.half===1?1800:0),first};
   const end=[["auto",four?"Do what your coordinator would":"Coordinator calls this one"],["normal","Coordinator calls this drive"],["quit","Coordinator calls the rest of the game"]];
   if(!off)return Object.assign(base,{form:D.oc.slice(1),opts:FBK_DS.map(k=>[k,FBK_D[k].l]).concat(end)});
   const S=fbkSheet(D), rest=FBK_PL.filter(o=>S.indexOf(o)<0&&(o!=="QB sneak"||D.togo<=1));
-  return Object.assign(base,{look:D.lk[1],sheet:S,opts:S.concat(rest).map(o=>[o,fbkName(o)]).concat(kick?[["kick",`Kick it \u00b7 ${dist} yds \u00b7 ${Math.round(fgOdds(y)*100)}% to make`]]:[],four&&y<=70?[["punt","Punt it away"]]:[],aim==="kick"&&!four?[["set","Run the clock down and kick it"]]:[],end)}) }
+  return Object.assign(base,{look:D.lk[1],sheet:S,opts:S.concat(rest).map(o=>[o,fbkName(o)]).concat(kick?[["kick",`Kick it \u00b7 ${dist} yds \u00b7 ${Math.round(fgOdds(y)*100)}% to make`]]:[],four&&y<=70&&!(D.ot&&col)&&!lost?[["punt","Punt it away"]]:[],aim==="kick"&&!four?[["set","Run the clock down and kick it"]]:[],end)}) }
 function fbeAnswer(D,v){ if(!D.mine)return false; const four=D.down===4&&D.c4&&D.lk&&D.lk[0]!=="off"; if(four&&(v==="kick"||v==="punt")){ D.do4=v; D.lk=null; D.c4=null; return true }
   if(FBK_C[v]||FBK_D[v]||v==="set"){ D.c4=null; if(FBK_C[v]&&D.hist){ D.hist.push(v); while(D.hist.length>12)D.hist.shift() } return false }
   D.auto=1; if(v!=="auto")D.noS=1; if(four){ D.do4=D.c4; D.lk=null } D.c4=null; return true }
@@ -49,9 +50,19 @@ function fbeSum(st){ const T=st.evN; if(!T||st.evDone)return; st.evDone=1; ["hom
 function fbeText(e){ const p=(R,w,x)=>R[0]?`${w}: ${R[0]} call${R[0]===1?"":"s"}, ${R[1]} good for ${x}, ${R[2]} the wrong night for ${R[2]===1?"it":"them"}, the rest neither.`:""; return [p(e.n.off,"With the ball","the defense they were in"),p(e.n.def,"Without it","the play they ran")].filter(Boolean).join(" ") }
 /* the buttons on the match screen */
 function fbeActs(st,humans,ctx){ if(!st.F||!fbeOn()||ctx&&ctx.mom||humans.home&&humans.away)return;
-  st.actsFor=side=>!humans[side]||st.F.half>2?[]:[["","Off"],["off","Your offense"],["def","Your defense"],["both","Both"]].map(([k,l])=>({id:"snaps:"+(k||"none"),l,grp:"Call every play",on:(st.evAll||"")===k,pend:l+": from the next possession"}));
+  st.actsFor=side=>!humans[side]?[]:[["","Off"],["off","Your offense"],["def","Your defense"],["both","Both"]].map(([k,l])=>({id:"snaps:"+(k||"none"),l,grp:"Call every play",on:(st.evAll||"")===k,pend:l+": from the next possession"}));
   st.act=(side,id)=>{ if(!humans[side]||id.indexOf("snaps:")!==0)return false; const v=id.slice(6); st.evAll=v==="none"?"":v; return true } }
 /* and on the team page, with your standing order: the setting your next game starts on */
 function fbeRow(){ if(!fbeOn()||typeof isHotSeat==="function"&&isHotSeat())return ""; const v=S.snapPref||"none", on=typeof live!=="undefined"&&live&&!live.done;
   return `<div class="grouphead">Call every play</div><div class="fnote">Pick the play yourself on every snap, from the first one: about 70 calls a game on offense and 70 on defense. Off, you are asked at the big moments and your coordinators call the rest.${on?" This is for your next game: for the one being played, use the buttons under it.":""}</div>`
     +`<div class="setrow">${[["none","Off"],["off","Offense"],["def","Defense"],["both","Both"]].map(([k,l])=>`<button class="skip small${v===k?" on":""}" data-snaps="${k}" aria-pressed="${v===k}">${l}</button>`).join("")}</div>` }
+/* overtime. A series is played on the same snaps with no clock; college's third overtime on is one two-point try each, which the staff still calls */
+function fbeOT(st,n){ return !!st.evAll&&fbeOn()&&!(FB_OT_STYLE!=="pro"&&n>4) }
+function fbeOTNew(st,rng,n,eloH,eloA,sm){ const pro=FB_OT_STYLE==="pro", home=fbOTHome(n), start=pro?(n===1?nextStart(rng,"TD"):nextStart(rng,st.prev,st.at)):75, D=fbfDrill(rng,st.F,home,start,home?st.h-st.a:st.a-st.h,home?eloH:eloA,home?eloA:eloH,"balanced",null,sm);
+  Object.assign(D,{sec:9000,half:2,tw:1,toO:2,toD:2,ot:n}); fbeDrive(st,D,home); D.od={home,q:5,start,pts:0,kind:"PUNT",n:st.total+n,aggr:"aggressive",note:"overtime",ot:true,converted:null,togo:null,otn:n}; if(pro&&n===1)D.od.ko=true; return D }
+/* what this series can come to: "last" when it is the answer to theirs, "next" when any score ends it */
+const fbeOTKind=n=>FB_OT_STYLE==="pro"?(n===1?"first":n===2?"last":"next"):n%2?"first":"last";
+function fbeOT4(D,rng){ const d=D.diff, y=D.yd, g=D.togo, rg=fbfRange(D), col=FB_OT_STYLE!=="pro", ans=fbeOTKind(D.ot)==="last"; if(ans&&d<-3)return "go"; if(ans&&d<0)return y>=rg-3?"kick":"go"; if(y>=rg)return "kick"; if(col)return "go"; return y>=58&&g<=2&&rng.r()<0.5?"go":"punt" }
+function fbeOTSay(D,off){ const d=D.diff, k=fbeOTKind(D.ot), col=FB_OT_STYLE!=="pro"; if(k==="next"||k==="last"&&d===0)return off?"Any score wins it.":"Any score beats you.";
+  if(k==="first")return off?"They get the ball after this.":"You get the ball after this."; const td=d<-3, seven=d<-7;
+  return seven?(off?"It takes a touchdown and the two points after it.":"Only a touchdown and the two points after it keeps them alive."):td?(off?"It has to be a touchdown.":"Only a touchdown keeps them alive."):d===-3?(off?"A field goal ties it, a touchdown wins it.":"A field goal ties it, a touchdown beats you."):(off?"A field goal wins it.":"A field goal beats you.") }

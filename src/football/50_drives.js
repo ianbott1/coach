@@ -865,6 +865,16 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
     return drive;
   }
 
+  /* overtime with every play called (59_every.js): one series, a snap at a time and with no clock. d is the series as fbOTPlay would keep it */
+  function otDrill(D){ const home=D.home, d=D.od, me=home?humans.home:humans.away, th=home?humans.away:humans.home, mine=home?st.h:st.a, theirs=home?st.a:st.h, res=fbfRun(D,rng,null,me,!me&&th);
+    if(res.askD||res.askS){ st.stage=res.askS?"snap":"snapd"; st.pend={q:5,start:D.start,aggr:"aggressive",home,D}; st.startHold=undefined; return {ask:fbkCard(D,!!res.askS),mine:res.askS?mine:theirs,theirs:res.askS?theirs:mine,q:5,side:home===!!res.askS?"home":"away"} }
+    st.stage=null; st.pend=null; Object.assign(d,{kind:res.kind,pts:res.pts,stall:res.stall,togo:res.togo||null,tp:D.plays}); if(res.los!=null)d.los=res.los; if(D.cv&&res.kind!=="DOWNS")d.cv=[D.cv[0],D.cv[1],1];
+    if(FB_OT_STYLE==="pro"&&!d.pts&&d.start<=FB_OT_SAF_AT&&res.kind==="PUNT"&&rng.r()<FB_OT_SAF_P){ d.kind="SAF"; d.saf=2 }
+    if(FB_OT_STYLE!=="pro"&&d.otn>2&&d.kind==="TD"){ const good=rng.r()<fbTwoOdds(home?eloH:eloA,home?eloA:eloH); d.pts=6+(good?2:0); d.two=good; d.mand=true }
+    return otKeep(d) }
+  function otKeep(d){ if(d.saf){ if(d.home)st.a+=d.saf; else st.h+=d.saf; st.otEnd=true } else if(d.home)st.h+=d.pts; else st.a+=d.pts;
+    d.h=st.h; d.a=st.a; st.drives.push(d); st.prev=d.kind; st.at=d.stall; return {drive:d,h:st.h,a:st.a} }
+
   /* 60.5: the last possessions of a half, a snap at a time (53_finish.js). Your fourth down is asked where it comes, with the seconds left on it */
   function drill(D,home,q,start,aggr,do4,his){ if(fbkOn()&&D.tm===undefined){ const T=ctx&&ctx.tm; D.tm=T?T[home?0:1]:""; D.mom=ctx&&ctx.mom?1:0; D.bk=null; try{ D.bk=fbBookOf(typeof SEA!=="undefined"?SEA:null,D.tm).book }catch(e){} if(D.bk==="own")D.bk=null } if(st.F.all)q=fbeDrive(st,D,home); const F=st.F, isUser=home?humans.home:humans.away, used=home?st.usedH:st.usedA, calls=home?st.callsH:st.callsA; if(do4)D.do4=do4;
     const mine=home?st.h:st.a, theirs=home?st.a:st.h, offE=home?eloH:eloA, defE=home?eloA:eloH; let dp=null;
@@ -895,17 +905,14 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
         /* round 154: the same overtime the simmed game plays, one series per call of st.next, so a game being
            coached and a game being simmed end the same way. */
         const post=!!(ctx&&ctx.post), n0=st.otGuard||0;
+        if(st.stage&&st.pend&&st.pend.D&&st.pend.D.ot){ const D=st.pend.D, v=st.answer; st.answer=null; fbeTell(st,st.pend,v); st.stage=null; fbkAnswer(D,v); return otDrill(D) }
         if(st.otEnd||n0>=24||fbOTOver(n0,st.h,st.a,post)){
           if(!F)fbClockLedger(st,rng);
           return {done:true,h:st.h,a:st.a,drives:st.drives} }
         const n=st.otGuard=n0+1;
         fbSpecSet(ctx,fbOTHome(n));
-        const d=fbOTPlay(n,rng,eloH,eloA,{home:smOf(true),away:smOf(false)},st.total,st.prev,st.at,post);
-        if(d.saf){ if(d.home)st.a+=d.saf; else st.h+=d.saf; st.otEnd=true }
-        else if(d.home)st.h+=d.pts; else st.a+=d.pts;
-        d.h=st.h; d.a=st.a; st.drives.push(d);
-        st.prev=d.kind; st.at=d.stall;
-        return {drive:d,h:st.h,a:st.a};
+        if(F&&fbeOT(st,n)){ const D=fbeOTNew(st,rng,n,eloH,eloA,smOf(fbOTHome(n))), T=ctx&&ctx.tm; D.tm=T?T[D.home?0:1]:""; D.mom=0; try{ D.bk=fbBookOf(typeof SEA!=="undefined"?SEA:null,D.tm).book }catch(e){} if(D.bk==="own")D.bk=null; return otDrill(D) }
+        return otKeep(fbOTPlay(n,rng,eloH,eloA,{home:smOf(true),away:smOf(false)},st.total,st.prev,st.at,post));
       }
       if(st.h!==st.a||st.otGuard>24){
         fbClockLedger(st,rng);

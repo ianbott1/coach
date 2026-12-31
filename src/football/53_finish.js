@@ -54,6 +54,7 @@ function fbfTempo(D,aim){ const L=D.sec, d=D.diff; if(fbeEarly(D)&&aim!=="kill")
 function fbfKneels(D){ const n=5-D.down, tw=D.tw||D.sec<=120?0:1; if(D.half===1)return D.sec<=(n-1)*38+4||D.sec<=25; return D.sec<=n*3+Math.max(0,n-1-D.toD-tw)*38 }
 /* the fourth down his staff would call */
 function fbf4th(D,rng){ const d=D.diff, L=D.sec, y=D.yd, g=D.togo, rg=fbfRange(D), aim=fbfAim(D), late=D.half===2&&d<0&&(L<=150||d<-8&&L<=300);
+  if(D.ot)return fbeOT4(D,rng);
   if(D.all&&fbeGamble(D))return "go";
   if(D.half===2&&d>0&&L<=5)return "go";
   if(L<=9&&(D.half===1||d>=-3&&d<=0))return y>=rg-4?"kick":D.half===1&&y<45||d===0&&y<45?"go":"go";
