@@ -1,0 +1,16 @@
+{
+ "nfl-W": "nfl-W-v1",
+ "nfl-A": "nfl-A-v2",
+ "cfb-W": "cfb-W-q2",
+ "cfb-A": "cfb-A-x1",
+ "nba-W": "nba-W-v1",
+ "nba-A": "nba-A-v2",
+ "ncaab-W": "ncaab-W-q2",
+ "ncaab-A": "ncaab-A-q2",
+ "nhl-W": "nhl-W-x2",
+ "nhl-A": "nhl-A-x2",
+ "epl-W": "epl-W-v1",
+ "epl-A": "epl-A-v2",
+ "mlb-W": "mlb-W-q3",
+ "mlb-A": "mlb-A-z1"
+}
