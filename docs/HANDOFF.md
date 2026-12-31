@@ -13,6 +13,9 @@ For the Coach project. `CLAUDE.md` has the working rules, `ARCHITECTURE.md` the 
 ## The player counter's second piece is LIVE (30 December, Ian's yes)
 Where players came from and where they stop (`tools/counter/README.md`), released after Round 184 on its own. Nothing else changed: the fast fingerprints of all seven matched with and without it, `test/tally.js` MATCH in all seven on the released pages.
 
+## Built, not released: The Moment against everybody else (30 December)
+"You did better than 72% of coaches today", after today's Moment, in its menu and in what a player shares. Its Worker and database are NOT made yet: `tools/moment-worker/README.md` has the steps, in order, for when Ian says yes. Until then a release from this branch shows no line. `test/moment-compare.js` checks it. The line itself has been seen in pictures at phone width, with made-up coaches; nobody has seen it on a phone, nor the phone's own share sheet with it in.
+
 ## What Round 183 has
 Ian's 91 notes of 27 December and the two tester reports, item by item in `docs/FEEDBACK-2026-12-27-ian.md`: crowds and bands, coaches reacting, injuries, spoken analysts, passes batted down, the game preview from the schedule, and more. Engine 60.5 is on.
 
