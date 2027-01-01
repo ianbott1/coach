@@ -271,7 +271,7 @@ function hlStart(c){ if(c&&typeof c.onStart==="function"){ try{ c.onStart() }cat
 function hlBig(c){ return !!c&&!c.so&&(c.kind==="goal"||c.kind==="td"||c.hr===true||(HL_SPORT.m3==="basketball"&&!!c.made&&(!!c.last||(typeof M3!=="undefined"&&M3.evs.some(e=>e.dunk&&e.kind==="rel"))))) }
 /* and the near things television shows again (23 December: soccer replayed its four goals and none of forty other chances): off the post, off the line, the big
    save, one on one with the keeper; in hockey one good save in three. Once, from one camera, and never within thirty seconds of the last (M3.nrT) */
-function hlNear(c){ if(!c||c.so||typeof M3==="undefined"||!M3.rec||(c.kind!=="miss"&&c.kind!=="save"))return false; if(c._nr==null){ const k=HL_SPORT.m3, x=c.text||"", y=k==="soccer"?/the post|on the line|to deny|tips over|saves well|keeper to beat/.test(x):k==="hockey"&&c.kind==="save"&&(strHash("nr|"+(c.nm||"")+"|"+(c.f||0))>>>0)%3===0;
+function hlNear(c){ if(!c||c.so||typeof M3==="undefined"||!M3.rec||(c.kind!=="miss"&&c.kind!=="save"))return false; if(c._nr==null){ const k=HL_SPORT.m3, x=c.text||"", y=k==="soccer"?/the post|on the line|to deny|tips over|saves well|keeper to beat/.test(x)||!M3.oldNr&&/^(wide|over)$/.test(c.how||"")&&c.plan!=="distance"&&(strHash("nw|"+(c.nm||"")+"|"+(c.f||0))>>>0)%2===0 /* and the ones that only just miss (31 December 2026) */:k==="hockey"&&c.kind==="save"&&(strHash("nr|"+(c.nm||"")+"|"+(c.f||0))>>>0)%3===0;
     /* and a free kick at goal, or a penalty kept out: always (31 December 2026, Ian: "For free kicks that are shots it would be good to be able to show a replay because that's a big chance") */
     const fk=k==="soccer"&&!M3.oldNr&&(c.plan==="fk"&&c.how!=="wall"||c.plan==="pen"); c._nr=fk||y&&HLK.now/1000-(M3.nrT==null?-99:M3.nrT)>30?1:0 } return !!c._nr }
 /* a clip under a pause: its clock stands still (round 174). What is left of this one and those behind it, in ms */
@@ -393,7 +393,7 @@ function hlEvAt(el){ const d=live.pb.d, P=hlEvPlan(live,d); let i=P.seg.findInde
   if(q.k==="clip")return i*2+1+t*0.9; const R=hlEvReel(live,d,q), n=HL_SPORT.evPB.span(d)*60, f=R?hlReelAt(R.W,t)[0]/n:q.f0+(q.f1-q.f0)*t; return i*2+(q.f1>q.f0?(f-q.f0)/(q.f1-q.f0):t)*0.99 }
 /* a clip at life speed (the 3D view): its move is timed by the ground the men and the ball have to cover, so nobody has to
    run faster than a man can to be in the picture. T: the ms at each of N+1 even steps through the clip */
-function hlLife(c){ const G=HL_SPORT.clipLife; if(!G||c.so||c.rtS!=null||typeof m3On!=="function"||!m3On())return null; if(G.arc){ try{ return G.arc(c) }catch(e){ return null } } const N=G.rec?48:60, F=[], D=[], base=c.dur/N; if(G.join)c.join=G.join;
+function hlLife(c){ const G=HL_SPORT.clipLife; if(!G||c.so&&!c.sk||c.rtS!=null||typeof m3On!=="function"||!m3On())return null; if(G.arc){ try{ return G.arc(c) }catch(e){ return null } } const N=G.rec?48:60, F=[], D=[], base=c.dur/N; if(G.join)c.join=G.join;
   try{ for(let i=0;i<=N;i++)F.push(G.rec?hlLifeRec(c,i/N):HL_SPORT.frame(null,1,1,c,i/N)) }catch(e){ return null } if(!F[0]||!F[0].att)return null;
   for(let i=0;i<N;i++){ const a=F[i], b=F[i+1], v=[]; ["att","def"].forEach(k=>a[k]&&(Array.isArray(a[k])?a[k].map((p,j)=>[p,b[k][j]]):Object.keys(a[k]).map(j=>[a[k][j],b[k][j]])).forEach(([p,q])=>{ if(p&&q)v.push(Math.hypot((q[0]-p[0])*G.L,(q[1]-p[1])*G.W)) })); v.sort((x,y)=>y-x);
     D.push(Math.max(base,G.least?G.least(c,i/N,1/N):0,(v[2]||0)/G.v*1000,Math.min(v[0]||0,(v[2]||0)*1.6)/(G.v*1.25)*1000,a.b&&b.b?Math.hypot((b.b[0]-a.b[0])*G.L,(b.b[1]-a.b[1])*G.W)/G.b*1000:0)) }
@@ -404,7 +404,8 @@ function hlLife(c){ const G=HL_SPORT.clipLife; if(!G||c.so||c.rtS!=null||typeof 
 function hlLifeRec(c,t){ const W=1000, H=1000*(HL_SPORT.aspect||0.5), x=HL.nul||(HL.nul=document.createElement("canvas").getContext("2d")), K=["men","ball","hud","hint","bug","rec"], old=K.map(k=>M3[k]); M3.men=[]; M3.ball=null; M3.hud=[]; M3.hint={}; M3.bug=0; M3.rec=true; HL.dry=1;
   try{ HL_SPORT.frame(x,W,H,c,t); const att={}, n={}; M3.men.forEach(q=>{ const b=q.kit.fill+"|"+(q.o&&q.o.num!=null?q.o.num:"i"), k=n[b]=(n[b]||0)+1; att[b+"#"+k]=[q.px/W,q.py/H] }); return {att,b:M3.ball?[M3.ball.px/W,M3.ball.py/H]:null} } finally{ HL.dry=0; K.forEach((k,i)=>{ M3[k]=old[i] }) } }
 /* the highlights at a fast speed cut to the end of the move and play that at life speed: the last eight seconds on Fast, five on Very fast */
-function hlClipDur(c){ c.dur=hlDurOf(c); c.life=null; c.join=0; c.l0=0; const z=hlLife(c), sp=speedMult(); if(z){ const n=z[z.length-1]; c.life=z; c.l0=hlMode()!=="full"&&sp>0.9?Math.max(0,n-(sp>1.5?5000:8000)):0; c.dur=Math.round(n-c.l0); if(c.l0>0)c.join=0 } return c.dur }
+const hlKickOf=c=>HL_SPORT.clipLife&&HL_SPORT.clipLife.shot?HL_SPORT.clipLife.shot(c):null;   /* a kick in a shoot-out starts with the man at the ball */
+function hlClipDur(c){ c.dur=hlDurOf(c); c.life=null; c.join=0; c.l0=0; const z=hlLife(c), sp=speedMult(); if(z){ const n=z[z.length-1]; c.life=z; c.l0=hlMode()!=="full"&&sp>0.9?Math.max(0,n-(sp>1.5?5000:8000)):0; if(c.sk&&hlKickOf(c))c.l0=Math.max(0,n-hlKickOf(c).fl-hlKickOf(c).tail-(sp>1.5?1600:4200)); c.dur=Math.round(n-c.l0); if(c.l0>0)c.join=0 } return c.dur }
 function hlLifeT(c,u){ const T=c.life, n=T.length-1, a=c.l0||0, m=a+Math.max(0,Math.min(1,u))*(T[n]-a); let i=1; while(i<n&&T[i]<m)i++; return (i-1+(m-T[i-1])/Math.max(1e-6,T[i]-T[i-1]))/n }
 /* the ms between two moments of a clip */
 function hlClipMs(c,a,b){ if(!c.life)return (b-a)*c.dur; const T=c.life, n=T.length-1, at=t=>{ const z=Math.max(0,Math.min(1,t))*n, i=Math.min(n-1,Math.floor(z)); return T[i]+(T[i+1]-T[i])*(z-i) }; return at(b)-at(a) }
@@ -607,7 +608,7 @@ function hlBanner(x,W,H,text,kit,s){
   if(typeof M3!=="undefined"&&M3.rec){ M3.hud.push(q=>hlBanner(q,W,H,text,kit,s)); return }
   if(!text)return; if(typeof voxHear==="function")voxHear("B",text); const e=hlEase(Math.min(1,s*4)), fs=Math.max(15,Math.round(W/27)), bh=fs*1.6; let y=H-bh-10;
   x.save(); x.globalAlpha=e; x.font=`800 ${fs}px 'Barlow Condensed',Impact,sans-serif`; const tw=Math.min(W-24,x.measureText(text).width+fs*1.6), l=(W-tw)/2;
-  y=hlClear(l,y,tw,bh,"bat pit"); hlHold("ban",l,y,tw,bh); y+=(1-e)*(bh+14); HLK.boxB=[l,y,tw,bh,HLK.now]; x.fillStyle="rgba(10,12,18,.86)"; hlRound(x,l,y,tw,bh,6); x.fill();
+  y=hlClear(l,y,tw,bh,"bat pit"); hlHold("ban",l,y,tw,bh); y+=(1-e)*(bh+14); HLK.boxB=[l,y,tw,bh,HLK.now]; if(HLK.banX!==text||HLK.now-(HLK.banN||0)>1500){ HLK.banX=text; HLK.ban0=HLK.now } HLK.banN=HLK.now; x.fillStyle="rgba(10,12,18,.86)"; hlRound(x,l,y,tw,bh,6); x.fill();
   if(kit){ x.fillStyle=kit.fill; x.fillRect(l,y,6,bh); x.fillRect(l+tw-6,y,6,bh) }
   x.textAlign="center"; x.textBaseline="middle"; x.fillStyle="#fff"; x.fillText(text,W/2,y+bh/2+1,tw-fs); x.restore() }
 /* the key: each side's named players by number. L: [{team, kit:{fill}, list:[[no,name],...]}] */
@@ -646,9 +647,10 @@ function hlKitsTV(K,home,away){ const O=hlKits(home,away); if(hlKitsTV.old||K===
 function hlTicker(x,W,H,text,top){
   if(typeof M3!=="undefined"&&M3.rec){ M3.hud.push(q=>hlTicker(q,W,H,text,top)); return }
   if(!text)return; if(typeof voxHear==="function")voxHear("T",text); if(/^(1st|2nd|3rd|OT|SO|Q\d|\d)?\s*\d+:\d\d$/.test(text)&&typeof M3!=="undefined"&&M3.bugged&&top<=8&&HLK.bugN&&Math.abs(HLK.now-HLK.bugN)<400)return;   /* the clock is in the bug already */ const fs=Math.max(10,Math.round(W/52)); x.save(); x.font=`500 ${fs}px 'Barlow',system-ui,sans-serif`; x.textBaseline="middle"; x.textAlign="left";
-  let tt=text; while(tt.length>8&&x.measureText(tt).width>W-24)tt=tt.slice(0,-2); if(tt!==text)tt=tt.replace(/\s*\S*$/,"")+"\u2026";
-  const h=fs*1.7, tw=x.measureText(tt).width+16, rt=top<=8&&typeof M3!=="undefined"&&M3.bugged&&HLK.bugN&&Math.abs(HLK.now-HLK.bugN)<400, ft=rt&&HLK.bugR+6+tw<W-8, l=top>8?W-tw-8:ft?HLK.bugR+6:8, y=rt?(ft?8:HLK.bugB+5):top>8&&HLK.bugN&&Math.abs(HLK.now-HLK.bugN)<400&&l<HLK.bugR+6?Math.max(top,HLK.bugB+5):top||8;   // long words go under the score, never over it
-   HLK.boxT=[l,y,tw,h,HLK.now]; x.fillStyle="rgba(10,12,18,.7)"; hlRound(x,l,y,tw,h,4); x.fill(); x.fillStyle="#E9ECF2"; x.fillText(tt,l+8,y+h/2+1); x.restore() }
+  /* 31 December 2026 (Instinct: "captions end in ..." on a phone): a line too long for the picture goes onto a second one */
+  let tt=text, t1=""; if(x.measureText(tt).width>W-24&&!hlTicker.old){ const w=tt.split(" "); let a=w.shift(); while(w.length>1&&x.measureText(a+" "+w[0]).width<=W-24)a+=" "+w.shift(); if(w.length){ t1=a; tt=w.join(" ") } } while(tt.length>8&&x.measureText(tt).width>W-24)tt=tt.slice(0,-2); if(tt!==text&&(!t1||!text.endsWith(tt)))tt=tt.replace(/\s*\S*$/,"")+"\u2026";
+  const h=fs*(t1?2.95:1.7), tw=Math.max(x.measureText(tt).width,t1?x.measureText(t1).width:0)+16, rt=top<=8&&typeof M3!=="undefined"&&M3.bugged&&HLK.bugN&&Math.abs(HLK.now-HLK.bugN)<400, ft=rt&&HLK.bugR+6+tw<W-8, l=top>8?W-tw-8:ft?HLK.bugR+6:8, y=rt?(ft?8:HLK.bugB+5):top>8&&HLK.bugN&&Math.abs(HLK.now-HLK.bugN)<400&&l<HLK.bugR+6?Math.max(top,HLK.bugB+5):top||8;   // long words go under the score, never over it
+   HLK.boxT=[l,y,tw,h,HLK.now]; x.fillStyle="rgba(10,12,18,.7)"; hlRound(x,l,y,tw,h,4); x.fill(); x.fillStyle="#E9ECF2"; if(t1){ x.fillText(t1,l+8,y+fs*0.9+1); x.fillText(tt,l+8,y+fs*2.1+1) } else x.fillText(tt,l+8,y+h/2+1); x.restore() }
 /* shared drawing */
 /* round 114 (Ian: celebrations): a burst around the scorer as his team-mates reach him, in his side's colour, growing and
    fading over u 0..1. Drawing only. */

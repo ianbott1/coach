@@ -224,7 +224,7 @@ body{background:var(--ink);color:var(--bone);font-family:var(--body);
 @media(max-width:480px){.calltitle{font-size:23px}}
 /* a call on a phone (core 97_callphone): the answers on the first screen, the rest folded under them */
 .callph .wtop{margin:8px 16px 6px;padding:7px 12px}.callph .wtop>*:not(.wlabel):not(.wscore){display:none}.callph .wtop .wlabel{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10px}.callph .wscore{margin-top:4px;gap:10px}
-.callph .wside{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:3px 10px;min-width:0}.callph .wside .wt{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.callph .wside .wn{font-size:23px;line-height:1.1}
+.callph .wside{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:8px;padding:3px 10px;min-width:0}.callph .wside .wt{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.callph .wside .wn{font-size:23px;line-height:1.1}
 .callph .livewp{margin:4px 0;flex-wrap:nowrap}.callph .livewp .lwpre,.callph .livewp .lwtog,.callph .livewp .lwlab{display:none}.callph .livewp.off{display:none}
 .callph .callbox{margin:6px 16px 0;padding:10px 14px}.callph .callbox .wlabel{font-size:9.5px}.callph .callscore{display:none}.callph .calltitle{font-size:22px;margin-top:4px}.callph .callsub{font-size:13px;line-height:1.35;margin-top:4px}
 .callph .callbox.hud3{padding-top:92px}.callph[data-cp="1"] .callbox.hud3{padding-top:56px}.callph[data-cp="2"] .callbox.hud3,.callph[data-cp="3"] .callbox.hud3,.callph[data-cp="4"] .callbox.hud3{padding-top:14px}
@@ -279,10 +279,10 @@ details.livestats{max-width:640px;margin-left:auto;margin-right:auto}   /* round
  color:var(--vote);text-align:center}
 .wtop.win .wlabel{color:var(--turf)}.wtop.loss .wlabel{color:var(--flag)}
 .wscore{display:flex;gap:14px;margin-top:14px}
-.wside{flex:1;min-width:0;text-align:center;padding:10px 4px;border:1px solid var(--line)}   /* min-width 0: a long club name ellipsizes instead of widening the page (round 51) */
+.wside{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between;text-align:center;padding:10px 4px;border:1px solid var(--line)}   /* min-width 0: a long club name ellipsizes instead of widening the page (round 51) */
 .wside.lead{border-color:var(--sodium)}
 .wt{display:block;font-family:var(--cond);font-size:17px;font-weight:600;color:var(--muted);
- white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ white-space:normal;text-wrap:balance;line-height:1.05;overflow:hidden;text-overflow:ellipsis}
 .wside.lead .wt{color:var(--bone)}
 .wn{display:block;font-family:var(--cond);font-size:44px;font-weight:700;line-height:1}
 .field{display:block;width:calc(100% - 32px);margin:0 16px;height:auto}
