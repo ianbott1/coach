@@ -166,3 +166,6 @@ Ian, 7:48 PM: "I just think the games aren't quite at the level to put in front 
 ## Found by reading one full match in each game
 - Fixed: coaches with the surnames of real ones ("Kirk Ferentz"); "also scored" when nobody had been said to score; "they won, 2-6".
 - For Ian: a 31 degree opening day in Cleveland; the man named first for the losing side is not always its top scorer; football's win chance reads 50% one down with 1:35 left on your own 19.
+
+## What was left, done on 1 January (engine 60.9998, waits for Ian's yes)
+Pass in guarded harder and the five-second violation; returners' season totals; fuller sideline; one face a man on every page; baseball's cold opening day; what a low share of threes means on the defensive card. The commentator's ranks are written and wait for recordings (Mac). Not done: hockey's dense panels. Left as it is: football's 50% one down with 1:35 left was not looked into again. Details: end of ARCHITECTURE.md.
