@@ -1,0 +1,4 @@
+import sys,os,json; A=os.path.expanduser('~/.cache/coach-voice/'); sys.path[:0]=[A+'audit',A+'cast']; import numpy as np,librosa,torch; from score import score; from measure import S
+v=sys.argv[1]; e=lambda f:(lambda x:x/x.norm())(S.encode_batch(torch.tensor(librosa.load(f,sr=16000)[0])[None]).squeeze()); r=e(A+f'cast/com/w_{v}/rc.wav'); T=[]
+for n in range(1,21): T.append([dict(score(librosa.load(A+f'audit/pairs/{v}-{n:02d}-{k}.wav',sr=16000)[0]),him=float(r@e(A+f'audit/pairs/{v}-{n:02d}-{k}.wav'))) for k in('old','new')])
+m=lambda k,z:round(float(np.median([t[z][k] for t in T if t[z].get(k) is not None])),2); print(v,{k:(m(k,0),m(k,1)) for k in('utmos','sig','sec','range','lufs','him')},'new better in',sum(t[1]['utmos']>t[0]['utmos'] for t in T)); print([(n+1,t[0]['utmos'],t[1]['utmos']) for n,t in enumerate(T)]); json.dump(T,open(A+f'audit/pairs-{v}.json','w'),indent=1)

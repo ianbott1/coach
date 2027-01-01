@@ -33,3 +33,9 @@ Reference `<key>-v<n>`: VoxCPM2, `pool.py v <n>`; `-q<n>`: Qwen VoiceDesign, `po
 
 ## New desk lines (1 January 2027)
 When `phrases3.js` gains lines: `python3 deskmiss.py` lists the missing, `q/bin/python desksay.py 0 3` says each three times (seed (31+take)*10000), `../v/bin/python deskhear.py`, `chk/bin/python deskpick.py`, then `../v/bin/python deskpack.py` adds them to the packed files and leaves every old clip as it was.
+
+## The commentators said again (1 January 2027)
+Qwen3-TTS Base (Apache 2.0) copying the same man, in `redo/`. VoxCPM2 was tried and scored lower than the live clips. Every piece is said inside a whole sentence and cut out at the word's edges (`audit/al.py`, wav2vec2 base 960h, MIT weights), so that it joins as speech and not as a list.
+- References: `redo/us/ref/us-e0.wav` calm (the old `rc.wav`), `us-e1.wav` warmer, `us-e2.wav` keen; made by `audit/keenref.py` (VoxCPM2, seed 1) and `audit/keenref2.py` (Qwen, seed 3: `qx0` and `qy4`). Britain's are the old `rc.wav` and `rx.wav`.
+- `node redo/jobs.js <us|uk>`, `q/bin/python redo/gen.py <side> lines|names` (seed take*100000 + liveliness*10000 + place), `chk/bin/python redo/pick.py <side>`, then `redo/hear.py`, `redo/words.py`, `redo/again.py <side> <round>`, `redo/pick2.py <side> again`; all in order in `redo/chain.sh`.
+- `v/bin/python redo/pack.py <side>` writes `voice-new/` with exactly the keys of `voice/`, or nothing. `redo/pairs.py` makes the old and new pairs, `redo/pairscore.py` and `redo/oldnew.py` score them.
