@@ -1445,7 +1445,7 @@ HV.n=[].concat.apply([],HV.f.map(function(f){ return f.k }));
 HV.n.forEach(function(k){ if(k!=="SCRD_R")Object.defineProperty(window,k,{get:function(){ return HV.get(k) },configurable:true}) });
 if(location.protocol==="file:")HV.f.forEach(function(f){ document.write('<script src="'+f.u+'"><\/script>') });
 else addEventListener("load",function(){ setTimeout(function(){ HV.go(0) },50) });
-</script><script>const BUILD_ID="13f0dde";
+</script><script>const BUILD_ID="e34eeb1";
 const MLB_DATES=(()=>{const out=[],d=new Date(Date.UTC(2026,2,26));
 const M=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 for(let i=0;i<186;i++){out.push(M[d.getUTCMonth()]+" "+d.getUTCDate());d.setUTCDate(d.getUTCDate()+1)}
@@ -2155,7 +2155,8 @@ if(dome)return{kind:"dome",sev:0,temp:70,wind:0,mon:mon,dome:true};
 const z=(LEAGUE.climate&&LEAGUE.climate[home])||LEAGUE.climateDefault||"M";
 const Z=WX_ZONE[z]||WX_ZONE.M;
 const mid=(Z[0]+Z[1])/2,amp=(Z[1]-Z[0])/2;
-const season=-Math.cos((mon-0)/12*2*Math.PI);
+const day=mon<7&&ENGINE_V>=60.9998&&typeof SPORT!=="undefined"&&SPORT.id==="baseball"?Math.max(0,Math.min(30,(+(String((LEAGUE.dates||[])[step]||"").split(" ")[1])||1)-1))/30.5:0;
+const season=-Math.cos((mon+day)/12*2*Math.PI);
 const temp=Math.round(mid+amp*season+(pick(0,15)-7));
 const wind=Math.round(2+pick(1,9)+Z[3]*2);
 const wet=pick(2,100)<12+Z[2]*9;
@@ -2348,8 +2349,9 @@ t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function aN(n,up){const e=/^(8|11|18)$|^8\d$/.test(String(Math.round(+n)));return up?(e?"An":"A"):(e?"an":"a")}
 function nOf(n,w,ws){return n+" "+(+String(n).replace(/,/g,"")===1?w:(ws||w+"s"))}
 let SCHED_V=1;
-let ENGINE_V=1;const ENGINE_NOW=+((typeof process!=="undefined"&&process.env&&process.env.ENGINE_NOW)||60.9997);
+let ENGINE_V=1;const ENGINE_NOW=+((typeof process!=="undefined"&&process.env&&process.env.ENGINE_NOW)||60.9998);
 function rlV(){return ENGINE_V>=60.9995}
+function ibV(){return ENGINE_V>=60.9998}
 function actorNum(x){if(x==null)return null;if(typeof x==="number")return x;
 return(typeof x.r==="number")?x.r:null}
 function actorRoll(rng,actor,opp,base,w){
@@ -6669,6 +6671,7 @@ out.forEach(o=>{const pl=o.pl,pos=o.pos;if(!pl||!pos)return;if(!pl.st2)pl.st2=bl
 if(typeof noteGame==="function")noteGame(this,pl,pos,o.line,tm);
 addStats(pl.st2,o.line);pl.last={line:o.line,pos:pos,week:this.step,team:tm};logGame(pl,pos,o.line,this.step,tm,a,b,hp,ap)});
 });
+if(typeof sportGameExtra==="function")sportGameExtra(this,a,b,drives);
 }
 _postInj(a,b,cup){if(ENGINE_V>=34&&!cup&&this.step>=LEAGUE.weeks&&this.talent&&this.talent.inj)[a,b].forEach(t=>{const I=this.talent.inj[t];if(!I)return;
 const per=LEAGUE.postPerStep||1;I.forEach(e=>{const el=Math.max(0,this.step-(e.ps!=null?e.ps:LEAGUE.weeks-1));e.ps=this.step;e.acc=(e.acc||0)+el;const d=Math.floor(e.acc/per);e.acc-=d*per;e.w-=d});I.filter(e=>e.w<=0).forEach(e=>this.talent.log[t].push({wk:this.step,kind:"back",what:e.k,mag:0}));
@@ -8527,7 +8530,8 @@ FRA:[22,18,12,12,12,14,10],BEL:[28,22,12,10,10,10,8],NED:[32,24,12,10,8,8,6],ENG
 POR:[18,24,22,16,10,6,4],ESP:[18,26,26,18,8,3,1],ITA:[20,28,26,18,6,1,1],GRE:[18,28,28,20,6,0,0]};
 const FACE_LIGHT=[46,34,12,6,2,0,0];
 function faceW(w,h){let t=w.reduce((a,b)=>a+b,0)||1,x=h%1000/1000*t;for(let i=0;i<w.length;i++){if(x<w[i])return i;x-=w[i]}return w.length-1}
-function faceOf(n,age){const H=k=>strHash(n+"|face|"+k)>>>0,nat=typeof natOf==="function"?natOf(n):null;
+function faceAge(age){return age==null||!(age>0)||age<30&&typeof pplCollege==="function"&&pplCollege()?null:age}
+function faceOf(n,age){age=faceAge(age);const H=k=>strHash(n+"|face|"+k)>>>0,nat=typeof natOf==="function"?natOf(n):null;
 const sp=typeof SPORT!=="undefined"?SPORT.id:"football";
 const home=!nat||nat==="USA"||nat==="CAN"&&sp!=="hockey";
 const tw=nat&&FACE_BY_NAT[nat]?FACE_BY_NAT[nat]:home?(FACE_HOME[sp]||FACE_HOME.football):FACE_LIGHT;
@@ -8542,7 +8546,7 @@ const beardW=age!=null&&age<22?[70,22,6,2]:[46,24,20,10];
 const beard=faceW(beardW,H("beard"));
 return{tone:FACE_TONES[tone],hair:hairC,style,beard,eye:H("eye")%3,brow:H("brow")%3,nose:H("nose")%3,mouth:H("mouth")%3,jaw:H("jaw")%3,ear:H("ear")%2,
 eyeC:dark||tone>=3?"#2B1C12":["#2B1C12","#3E6E8E","#5A7A3A","#6B4A2A"][H("eyec")%4]}}
-function faceSVG(n,ink,size,age,fc){if(!n)return"";if(typeof M3PH!=="undefined"&&!fc){const c=/^#[0-9a-f]{6}$/i.test(ink||"")?ink:"#555566";if(M3PH.reg.size>4000)M3PH.reg.clear();M3PH.reg.set(n+"|"+(ink||"#556"),{n,ink:c,age,k:n+"|"+c+"|"+(age==null?"":age)})}
+function faceSVG(n,ink,size,age,fc){if(!n)return"";age=faceAge(age);if(typeof M3PH!=="undefined"&&!fc){const c=/^#[0-9a-f]{6}$/i.test(ink||"")?ink:"#555566";if(M3PH.reg.size>4000){let k=2000;for(const q of M3PH.reg.keys()){M3PH.reg.delete(q);if(!--k)break}}M3PH.reg.set(n+"|"+(ink||"#556"),{n,ink:c,age,k:n+"|"+c+"|"+(age==null?"":age)})}
 const f=fc||faceOf(n,age),s=size||48,sh="rgba(0,0,0,.18)";
 const jw=[[30,58],[28,60],[32,56]][f.jaw];
 const head=`<path d="M20 34 C20 18 30 12 40 12 C50 12 60 18 60 34 C60 44 ${jw[1]} 54 48 59 C44 62 36 62 32 59 C${jw[0]-2} 54 20 44 20 34 Z" fill="${f.tone}"/>`;
@@ -9425,7 +9429,7 @@ if(typeof personHTML==="function")h+=personHTML(p,F.team);
 if(typeof memHTML==="function")h+=memHTML(p,F.team);
 if(typeof attrGridHTML==="function")h+=attrGridHTML(p,F.team);
 const st=p.st2||blankStats(pos);
-h+=`<div class="grouphead">${SEA.year}</div>`+(st.g?`<div class="fnote" style="margin:2px 0 4px">${esc(statLine(pos,st))}</div>`:`<div class="fnote">No games yet this season.</div>`);
+h+=`<div class="grouphead">${SEA.year}</div>`+(st.g?`<div class="fnote" style="margin:2px 0 4px">${esc(statLine(pos,st))}</div>`:(X9=>X9?"":`<div class="fnote">No games yet this season.</div>`)(typeof sportLineExtra==="function"&&sportLineExtra(F.team,p.n)))+(X9=>X9?`<div class="fnote" style="margin:2px 0 4px">${esc(X9)}</div>`:"")(typeof sportLineExtra==="function"?sportLineExtra(F.team,p.n):"");
 const rows=[],H=p.hist||[],car=p.car;
 if(car&&car.yrs>H.length){const e=Object.assign({},car);H.forEach(x=>Object.keys(x.s).forEach(k=>{if(typeof e[k]==="number")e[k]-=x.s[k]||0}));rows.push(line(`Before ${H.length?H[0].y:SEA.year}`,e))}
 H.forEach(x=>rows.push(line(`${x.y} ${tAb(x.t)}`,x.s)));
@@ -9449,7 +9453,7 @@ if(typeof LEADERS==="undefined")return`<div class="fnote">No leaders for this sp
 const teams=LEAGUE.groupFilter&&typeof CONF!=="undefined"?NAMES.filter(t=>CONF[t]===CONF[S.myTeam]):NAMES;
 let G=0;teams.forEach(t=>(SEA.roster[t]||[]).forEach(p=>{if(p&&p.st2&&p.st2.g>G)G=p.st2.g}));
 if(!G)return`<div class="fnote">The leaders appear once the season starts.</div>`;
-const board=(L,n)=>{const E=[];teams.forEach(t=>(SEA.roster[t]||[]).forEach((p,i)=>{if(!p||!p.st2||!p.st2.g)return;const pos=p.p||POS[i%POS.length].p;
+const board=(L,n)=>{const E=[];teams.forEach(t=>(SEA.roster[t]||[]).forEach((p,i)=>{if(!p)return;if(L.vp){const v=L.vp(t,p);if(v)E.push({p:p,t:t,v});return}if(!p.st2||!p.st2.g)return;const pos=p.p||POS[i%POS.length].p;
 if(L.pos&&L.pos.indexOf(pos)<0)return;if(L.min&&!L.min(p.st2,G))return;E.push({p:p,t:t,v:L.v(p.st2)})}));
 E.sort((a,b)=>L.low?a.v-b.v:b.v-a.v);const f=L.f||(v=>String(Math.round(v*10)/10));
 return E.slice(0,n).map((e,k)=>({you:e.t===S.myTeam,c:[String(k+1),plLink(e.t,e.p.n),(typeof tNm==="function"?tNm(e.t,tAb(e.t)):esc(tAb(e.t))),"<b>"+esc(f(e.v))+"</b>"]}))};
@@ -11914,7 +11918,7 @@ const sm=d.querySelector("summary");d.innerHTML=(sm?sm.outerHTML:"<summary>Game 
 function boxHTML(g,open,step){
 if(!MOMENTS_ON||!g||!g.drives||!g.drives.length||typeof sportBox!=="function")return"";
 let b="";try{b=sportBox(g)||""}catch(e){b=""}if(!b)return"";
-let p="";try{const L=boxLines(g,step,true);if(L&&typeof sportBoxPlayers==="function")p=(typeof sportSheetNote==="function"?sportSheetNote(g,L):"")+(sportBoxPlayers(g,L)||"")}catch(e){p=""}
+let p="";try{const L=boxLines(g,step,true);if(L&&typeof sportBoxPlayers==="function")p=(typeof sportSheetNote==="function"?sportSheetNote(g,L):"")+(sportBoxPlayers(g,L,step)||"")}catch(e){p=""}
 return`<details class="boxscore"${open?" open":""}><summary>Box score</summary>${b}${p}</details>`}
 function headlineCand(sp,BL,W,g,ws,ls,mg){
 const sur=n=>String(n||"").split(" ").slice(-1)[0],wd=n=>["no","one","two","three","four","five","six"][n]||String(n),z=v=>v||0;
@@ -12604,7 +12608,7 @@ function voxScore(o){if(o.hs!=null&&!HL.dry&&typeof TAL!=="undefined"&&typeof li
 if(sp==="soccer"&&Math.max(h,a)<=5){const N=["nil","one","two","three","four","five"],hi=Math.max(h,a),lo=Math.min(h,a),w=N[hi].charAt(0).toUpperCase()+N[hi].slice(1)+" "+(hi===lo?"all":N[lo]);VOX.after={t:Date.now(),c:[["num1",{num:w}]]}}
 else if(is!==was&&h+a>(sp==="basketball"?12:1))VOX.after={t:Date.now(),c:is?[["lead",{t:is>0?o.home:o.away}]]:[["tie",{}]]};else return;
 const A=VOX.after;setTimeout(()=>{if(VOX.after===A){VOX.after=null;voxSay(A.c,2.2)}},sp==="soccer"?2600:sp==="hockey"?2400:sp==="football"?3200:1100)}
-CALLS.all.num1=[1,["{#}"]];if(CALLS.hockey)CALLS.hockey.oop=[1,["Up and out of play"]];CALLS.all.num0=[0,["{#}"]];
+CALLS.all.num1=[1,["{#}"]];if(CALLS.hockey)CALLS.hockey.oop=[1,["Up and out of play"]];CALLS.all.num0=[0,["{#}"]];CALLS.all.rank=[0,["{t}|{p}"]];
 function voxNo(n){n=Math.max(0,Math.round(+n||0));return n===0?(voxSport()==="soccer"?"nil":"nothing"):n<100?voxNum(n):n<200?"one "+(n===100?"hundred":n<110?"oh "+voxNum(n-100):voxNum(n-100)):""}
 function voxLast(n){const w=String(n||"").trim().split(" ");return w.length>1?w.slice(1).join(" "):w[0]}
 function voxShow(){const O=M3.op;if(!O||O.vx||!voxOn()||typeof live==="undefined"||!live||!live.g)return;O.vx=1;const g=live.g,F=O.fin,R=t=>SEA.roster[t]||[];voxReady(g);
@@ -13582,6 +13586,7 @@ function m3Ff(){return typeof m3On==="function"&&hlMode()==="full"&&(typeof live
 function mRate(){const x=MATCH_X[(typeof S!=="undefined"&&S&&S.watchSpeed)||"normal"]||1;if(x===1||MCK.in)return MCK.in?MCK.r:1;MCK.in=1;try{return !m3Ff()||M3.op||M3.ask||M3.rp&&(M3.rp.man||M3.rp.show)||typeof live!=="undefined"&&live&&live.ask?1:x}catch(e){return 1}finally{MCK.in=0}}
 function mNow(){const w=Date.now();if(!MCK.w){MCK.w=w;MCK.v=w}MCK.v+=(w-MCK.w)*MCK.r;MCK.w=w;MCK.r=mRate();return MCK.v}
 function mWait(ms){return ms/mRate()}
+function hlStopLeft(){const R=typeof M3!=="undefined"&&M3.rp;return R&&R.stop?Math.max(0,R.ms-R.el):0}
 function hlSpd(){const k=(typeof S!=="undefined"&&S&&S.watchSpeed)||"normal";return(k==="fast"||k==="rapid")&&hlMode()==="full"&&typeof m3On==="function"&&m3On()?"normal":k}
 function hlMult(){const m=typeof speedMult==="function"?speedMult():1;return hlSpd()==="normal"?Math.min(m,0.52):m}
 function fullRT(){const k=hlSpd();if(typeof HL_SPORT!=="undefined"&&HL_SPORT&&HL_SPORT.whole&&typeof m3On==="function"&&hlMode()==="full"&&m3On())return FULL_W[k]||1;return FULL_RT[k]||0.5}
@@ -15726,7 +15731,7 @@ const m3SkinOf=t=>{const c=m3Col(t),l=0.3*c[0]+0.59*c[1]+0.11*c[2],k=1-0.36*m3ck
 const M3_BUILD={C:{basketball:[1.07,1.1],football:[1.0,1.24],hockey:[1.0,1.0],baseball:[0.97,1.08]},PF:[1.045,1.07],SF:[1.01,1.0],SG:[0.98,0.96],PG:[0.95,0.93],
 QB:[1.01,1.0],RB:[0.95,1.06],FB:[0.98,1.14],WR:[0.98,0.93],TE:[1.03,1.08],OL:[1.03,1.27],LT:[1.04,1.26],LG:[1.02,1.29],RG:[1.02,1.29],RT:[1.04,1.27],OT:[1.04,1.26],OG:[1.02,1.29],DL:[1.02,1.24],DT:[1.02,1.3],DE:[1.03,1.14],EDGE:[1.03,1.12],LB:[1.0,1.09],CB:[0.96,0.93],S:[0.98,0.97],DB:[0.97,0.94],K:[0.97,0.95],P:[0.98,0.95],
 GK:[1.04,1.02],G:[1.02,1.05],CB_:[1.03,1.04],DEF:[1.02,1.03],"1B":[1.03,1.12],DH:[1.03,1.14],SP:[1.03,1.0],RP:[1.02,1.02],CL:[1.02,1.03],"2B":[0.96,0.95],SS:[0.98,0.96],CF:[0.98,0.95]};
-function m3Look(n,age,pos){const key=n+"|"+(age==null?"":age)+"|"+(pos||"");let L=M3_LOOK.get(key);if(L)return L;if(typeof faceOf!=="function")return null;
+function m3Look(n,age,pos){if(typeof faceAge==="function")age=faceAge(age);const key=n+"|"+(age==null?"":age)+"|"+(pos||"");let L=M3_LOOK.get(key);if(L)return L;if(typeof faceOf!=="function")return null;
 const f=faceOf(n,age),h=strHash(n+"|build")>>>0,sp=typeof SPORT!=="undefined"?SPORT.id:"",p=String(pos||"").toUpperCase();let b=M3_BUILD[p];if(b&&!Array.isArray(b))b=b[sp];if(sp==="soccer"&&p==="CB")b=M3_BUILD.CB_;b=b||[1,1];
 L={skin:m3SkinOf(f.tone),hair:m3Col(f.hair),style:f.style,beard:f.beard,eyeC:m3Col(f.eyeC),brow:f.brow,nose:f.nose,mouth:f.mouth,jaw:f.jaw,ear:f.ear,tall:b[0]*(0.965+(h%8)*0.01),wide:b[1]*(0.955+((h>>>4)%10)*0.01),belly:Math.max(0,Math.min(0.5,((b[1]-1.1)*2.2+((h>>>8)%7-2)*0.03)*(sp==="basketball"||sp==="soccer"?0.15:1)+(age>33?0.05:0))),sh:{w:((h>>>14)%7-3)*0.012,jaw:[-0.05,0.02,0.1][f.jaw]+((h>>>17)%5-2)*0.012,len:((h>>>20)%7-3)*0.014,nw:[-0.1,0.28,0.08][f.nose]+((h>>>23)%5-2)*0.04,nl:((h>>>25)%5-2)*0.0022,brow:[0.85,1.2,1][f.brow],lip:[0,0.0028,0.0012][f.mouth],smile:[0.0012,0.0032,0.0022][f.mouth]},turn:((h>>>9)%2?1:-1)*(0.16+((h>>>10)%10)*0.018)};
 m3Vary(L,n,age,sp,f);m3Gear(L,n,sp,p);
@@ -15771,12 +15776,13 @@ const P=M3H.P,u=P.u;g.bindFramebuffer(g.FRAMEBUFFER,M3PH.a);g.viewport(0,0,N,N);
 g.bindFramebuffer(g.READ_FRAMEBUFFER,M3PH.a);g.bindFramebuffer(g.DRAW_FRAMEBUFFER,M3PH.b);g.blitFramebuffer(0,0,N,N,0,0,N,N,g.COLOR_BUFFER_BIT,g.NEAREST);g.bindFramebuffer(g.FRAMEBUFFER,M3PH.b);const px=new Uint8Array(N*N*4);g.readPixels(0,0,N,N,g.RGBA,g.UNSIGNED_BYTE,px);g.bindFramebuffer(g.FRAMEBUFFER,null);
 const im=M3PH.x.createImageData(N,N),o=im.data;for(let y=0;y<N;y++)for(let x=0;x<N;x++){const a=((N-1-y)*N+x)*4,b=(y*N+x)*4,A=px[a+3];if(!A)continue;const q=255/A;o[b]=px[a]*q;o[b+1]=px[a+1]*q;o[b+2]=px[a+2]*q;o[b+3]=A}M3PH.x.putImageData(im,0,0);
 const x=M3PH.ox,sz=M3PH.S,gr=x.createRadialGradient(sz*0.5,sz*0.42,sz*0.08,sz*0.5,sz*0.5,sz*0.72);const lum=hlLum(ink);gr.addColorStop(0,hlShade(ink,lum<0.12?0.42:lum>0.6?-0.42:0.12));gr.addColorStop(1,hlShade(ink,lum>0.6?-0.75:-0.66));x.fillStyle=gr;x.fillRect(0,0,sz,sz);x.imageSmoothingQuality="high";x.drawImage(M3PH.cv,0,0,sz,sz);
-if(yo){const o=document.createElement("canvas"),q=o.getContext("2d");o.width=o.height=N;const g2=q.createLinearGradient(0,0,0,N);g2.addColorStop(0,hlShade(ink,lum>0.6?-0.55:-0.35));g2.addColorStop(1,hlShade(ink,-0.8));q.fillStyle=g2;q.fillRect(0,0,N,N);q.drawImage(M3PH.cv,0,0);return o.toDataURL("image/jpeg",0.92)}const url=M3PH.out.toDataURL("image/jpeg",0.9);M3PH.n++;const dt=performance.now()-t0;M3PH.ms+=dt;M3PH.rest=dt>60?Math.min(1500,dt*6):0;
+if(yo){const o=document.createElement("canvas"),q=o.getContext("2d");o.width=o.height=N;const g2=q.createLinearGradient(0,0,0,N);g2.addColorStop(0,hlShade(ink,lum>0.6?-0.55:-0.35));g2.addColorStop(1,hlShade(ink,-0.8));q.fillStyle=g2;q.fillRect(0,0,N,N);q.drawImage(M3PH.cv,0,0);return o.toDataURL("image/jpeg",0.92)}const url=M3PH.out.toDataURL("image/jpeg",0.9);M3PH.n++;const dt=performance.now()-t0;M3PH.ms+=dt;M3PH.rest=dt>60?Math.min(700,dt*3):0;
 if(M3PH.n>4&&Object.keys(M3H.m||{}).length===nm){if(dt>900)M3PH.slow=(M3PH.slow||0)+1;else M3PH.slow=0;if(M3PH.slow>7&&!M3.soft)m3PhOff()}return url}
 function m3PhOff(){M3PH.off=1;document.querySelectorAll("svg.pface[data-p3]").forEach(e=>{if(e.__dr!=null){e.innerHTML=e.__dr;e.removeAttribute("data-p3")}})}
 const m3Look3=(e,c)=>m3Look_(e,c,[0,1,0]);
 const m3PhNo=()=>{if(M3PH.no==null)M3PH.no=typeof location!=="undefined"&&/[?&]3d=(0|off)\b/.test(location.search||"");return M3PH.no};
-function facePhotos(){if(m3PhNo())return;if(!m3Flat())m3Warm();if(M3PH.off||typeof document==="undefined"||!document.querySelectorAll||typeof requestAnimationFrame!=="function"||!M3PH.reg.size)return;let left=0;
+function facePhWatch(){if(M3PH.mo||typeof MutationObserver!=="function"||!document.body)return;let on=0;M3PH.mo=new MutationObserver(()=>{if(on)return;on=1;setTimeout(()=>{on=0;if(!M3PH.off&&!M3PH.busy&&document.querySelector("svg.pface[aria-label]:not([data-p3])"))facePhotos()},40)});M3PH.mo.observe(document.body,{childList:true,subtree:true})}
+function facePhotos(){if(m3PhNo())return;if(typeof document!=="undefined")facePhWatch();if(!m3Flat())m3Warm();if(M3PH.off||typeof document==="undefined"||!document.querySelectorAll||typeof requestAnimationFrame!=="function"||!M3PH.reg.size)return;let left=0;
 try{document.querySelectorAll("svg.pface:not([data-p3])").forEach(e=>{const n=e.getAttribute("aria-label"),p=e.querySelector("path"),r=n&&M3PH.reg.get(n+"|"+(p&&p.getAttribute("fill")));if(!r)return;const u=M3PH.by.get(r.k);if(u){e.setAttribute("data-p3","1");e.__dr=e.innerHTML;e.innerHTML=`<image href="${u}" x="-9" y="-5" width="98" height="98"/>`}else left++})}catch(e){return}
 if(left&&!M3PH.busy){M3PH.busy=1;requestAnimationFrame(facePhotoStep)}}
 function facePhotoStep(){M3PH.busy=0;if(m3PhNo())return;if(!m3Ready()){if((M3PH.wt=(M3PH.wt||0)+1)<400&&(M3.ok!==false||M3.gl)){M3PH.busy=1;setTimeout(facePhotoStep,M3PH.wt<60?150:500)}return}M3PH.wt=0;if(!m3SkinIn()){M3PH.busy=1;setTimeout(facePhotoStep,60);return}const t=performance.now();let any=0;
@@ -15954,7 +15960,11 @@ function rkHTML(){const A=rkAll(S.myTeam);if(!A)return"";const me=S.myTeam,op=rk
 function rkNext(){try{const g=(SEA.sched||[]).find(g=>g.week>=SEA.step&&(g.home===S.myTeam||g.away===S.myTeam));return g?(g.home===S.myTeam?g.away:g.home):null}catch(e){return null}}
 function rkTape(g,rows){const A=rkAll(g.home);if(!A)return rows;const T=[g.home,g.away],put=(r,c)=>{r.h+="  ("+pvOrd(c.r[T[0]])+")";r.a+="  ("+pvOrd(c.r[T[1]])+")";return r};rows.forEach(r=>{const c=/allowed$/.test(r.k)?A.C.find(c=>c.k==="pa"):/^(Points|Goals|Runs) a /.test(r.k)?A.C.find(c=>c.k==="pf"):null;if(c&&c.r[T[0]]&&c.r[T[1]])put(r,c)});
 A.C.filter(c=>c.k!=="pf"&&c.k!=="pa"&&c.r[T[0]]&&c.r[T[1]]).sort((a,b)=>Math.abs(b.r[T[0]]-b.r[T[1]])-Math.abs(a.r[T[0]]-a.r[T[1]])).slice(0,2).forEach(c=>rows.splice(3,0,put({k:c.l,h:rkF(c.k,c.v[T[0]]),a:rkF(c.k,c.v[T[1]]),hv:c.v[T[0]],av:c.v[T[1]],low:c.low},c)));return rows.slice(0,6)}
-function rkSay(L,seen,T){const A=rkAll(L.g.home);if(!A)return null;const tm=[L.g.home,L.g.away],b=M3.bst&&M3.bst.p&&M3.show&&M3.show.hint&&M3.show.hint.ps,Z=[];[0,1].forEach(s=>rkKnown(tm[s],A).forEach(([c,r])=>{const key=s+c.k;if(seen["r"+key])return;const last=r>A.n/2;Z.push({s,key,w:Math.min(r,A.n+1-r)/A.n+(b===s?-0.05:0)+((strHash(key+"|"+Math.round(T))>>>0)%10)/60,c,r,last})}));if(!Z.length)return null;const q=Z.sort((a,b)=>a.w-b.w)[0];seen["r"+q.key]=1;if(voxOn()&&!VOX.an&&Math.random()<0.6){const z=anaPick(q.last?"rkLow":"rkTop");if(z)anaWait(VOX.an={z,at:Date.now()+1500,big:1})}
+const RK_BAND=["first","second","third","fourth","fifth","in the top ten","in the top twenty","in the top fifty","near the bottom","last"];
+function rkBand(r,n){return r===n?9:r>n/2?8:r<=5?r-1:r<=10?5:r<=20?6:7}
+function rkWords(b,w,sp,wh){return b<0?"":(sp==="soccer"?"are ":b>4&&b<8?"is ":"ranks ")+RK_BAND[b]+" "+wh+(sp==="soccer"?" for ":" in ")+w}
+function rkVox(q,n,tm){if(!voxOn()||typeof CALLS==="undefined")return 0;const p=rkWords(rkBand(q.r,n),q.c.w,SPORT.id,rkWhere());if(!p||!VOX.log&&(!VOX.L[p]||!voxBytes("~t|"+tm))||VOX.cur&&VOX.cur.end>Date.now())return 0;voxSay([["rank",{t:tm,p}]]);return 1}
+function rkSay(L,seen,T){const A=rkAll(L.g.home);if(!A)return null;const tm=[L.g.home,L.g.away],b=M3.bst&&M3.bst.p&&M3.show&&M3.show.hint&&M3.show.hint.ps,Z=[];[0,1].forEach(s=>rkKnown(tm[s],A).forEach(([c,r])=>{const key=s+c.k;if(seen["r"+key])return;const last=r>A.n/2;Z.push({s,key,w:Math.min(r,A.n+1-r)/A.n+(b===s?-0.05:0)+((strHash(key+"|"+Math.round(T))>>>0)%10)/60,c,r,last})}));if(!Z.length)return null;const q=Z.sort((a,b)=>a.w-b.w)[0];seen["r"+q.key]=1;const sd=rkVox(q,A.n,tm[q.s]);if(voxOn()&&!VOX.an&&Math.random()<0.6){const z=anaPick(q.last?"rkLow":"rkTop");if(z)anaWait(VOX.an={z,at:Date.now()+(sd?4200:1500),big:1})}
 return{s:q.s,x:(q.r===A.n?"Last ":pvOrd(q.r)+" ")+rkWhere()+" in "+q.c.w}}
 function pkPart(g){try{if(!g||SEA.phase&&SEA.phase!=="week"&&!LEAGUE.picksLate)return null;const K=voxSport(),T=[g.home,g.away];let p=null,dr=0;if(live&&live.pre&&live.pre[0]!=null){const me=g.home===S.myTeam;dr=live.pre[1]||0;p=me?live.pre[0]:1-live.pre[0]-dr}else{p=winProb(g.home,g.away,true,!!g.neutral)}if(!(p>=0&&p<=1))return null;p=p+dr/2;
 const A=T.map(bthGames),av=(s,i)=>A[s].length>=2?A[s].reduce((a,q)=>a+q[i],0)/A[s].length:{football:23,basketball:LEAGUE.id==="nba"?113:73,hockey:3,soccer:1.35,baseball:4.5}[K],ex=[(av(0,0)+av(1,1))/2,(av(1,0)+av(0,1))/2],h=(id,n)=>((strHash("pk|"+id+"|"+S.seed+"|"+SEA.year+"|"+SEA.step+"|"+g.home+"|"+n)>>>0)%1000)/1000;
@@ -16131,7 +16141,7 @@ else if(K==="baseball"){const c=m3Off(black,[0.12,0.12,0.13]),o={cap:1};{if(hint
 const f=M3.bat,s=f===w.kits[1].fill?1:0;if(f)[[25.5,-14],[-25.5,-14]].forEach((p,i)=>L.push({id:"bc|"+tm[s]+i,ext:"off",kit:{fill:f},o:{num:i?14:52},x:p[0],z:p[1],c:s?k1:k0,cap:1,pose:"stand",age:51}))}
 const few=K==="football"&&!M3.oldTry?(M3.q||0)>1:!!M3.q;if((!few||hint.tmo)&&w.teams){const on={};men.forEach(q=>{if(q.o.num!=null)on[q.kit.fill+"|"+q.o.num]=1});
 if(!w.bn)w.bn=[0,1].map(s=>{const R=typeof SEA!=="undefined"&&SEA&&SEA.roster&&SEA.roster[tm[s]]||[];return R.map((p,i)=>p?shirtNo(tm[s],i):null).filter(n=>n!=null).reverse()});
-const dgN=K==="baseball"&&typeof live!=="undefined"&&live&&live.drives?live.drives.length:0,n={soccer:8,football:M3.oldTry?15:M3.q?9:24,basketball:7,hockey:9,baseball:12}[K];[0,1].forEach(s=>{const kt=w.kits[s],c=s?k1:k0,sd=s?1:-1,nos=(z=>K==="baseball"&&z.length>3?z.slice().sort((a,b)=>(Math.imul(a+dgN*37+1,2654435761)>>>8)-(Math.imul(b+dgN*37+1,2654435761)>>>8)):z)(w.bn[s].filter(z=>!on[kt.fill+"|"+z])).slice(0,few?0:n),boss=m3Off(K==="soccer"?[0.02,0.022,0.03]:K==="football"?c.dark:[0.03,0.035,0.055],K==="football"?[0.3,0.26,0.18]:[0.025,0.028,0.04],{lid:c.shirt});
+const dgN=K==="baseball"&&typeof live!=="undefined"&&live&&live.drives?live.drives.length:0,n={soccer:8,football:M3.oldTry?15:M3.q?9:34,basketball:7,hockey:9,baseball:12}[K];[0,1].forEach(s=>{const kt=w.kits[s],c=s?k1:k0,sd=s?1:-1,nos=(z=>K==="baseball"&&z.length>3?z.slice().sort((a,b)=>(Math.imul(a+dgN*37+1,2654435761)>>>8)-(Math.imul(b+dgN*37+1,2654435761)>>>8)):z)(w.bn[s].filter(z=>!on[kt.fill+"|"+z])).slice(0,few?0:n),boss=m3Off(K==="soccer"?[0.02,0.022,0.03]:K==="football"?c.dark:[0.03,0.035,0.055],K==="football"?[0.3,0.26,0.18]:[0.025,0.028,0.04],{lid:c.shirt});
 nos.forEach((no,i)=>{const e={id:"sub|"+tm[s]+"|"+no,ext:"sub",bs:s,kit:kt,o:{num:no},c,pose:"sit",pu:Math.PI/2};
 if(K==="soccer"){e.x=sd*(8+i*0.95);e.z=-Z-2.7+1.75*((M3.st.get(e.id)||{}).bjv||0)}else if(K==="basketball"){e.x=sd*(6.48+i*0.74);e.z=-Z-0.85}else if(K==="hockey"){e.x=sd*(2.2+i*0.8);e.z=-Z-0.95;e.lift=0.3;if(i%4===3)e.pose="stand";if(hint.glt5&&hint.glt5.s===s){e.pose="glv";e.z=-Z-0.72;e.pv=hint.glt5.x}}
 else if(K==="baseball"){
@@ -16140,7 +16150,7 @@ e.x=p[0];e.z=p[1];e.pose=sit?"sit":"stand";e.pu=Math.atan2(-0.62,s?0.784:-0.784)
 if(hint.clr){const c=hint.clr,g=s?-1:1,tx=g*(1.9+0.8*(i%3)),tz=-6.3-0.85*(i%6)-0.25*(i%4),a=[e.x,e.z],D=Math.hypot(tx-a[0],tz-a[1]),t0=1.15+0.11*((i*5)%n),v=5.4+(i%4)*0.35,m=Math.min(D,Math.max(0,c.t-t0)*v),f=m/D,mv=m>0&&m<D?v:0;e.x=a[0]+(tx-a[0])*f;e.z=a[1]+(tz-a[1])*f;e.v=[e.x,e.z,(tx-a[0])/D*mv,(tz-a[1])/D*mv];e.pose=m>0?null:"stand";if(m>=D-0.01){e.pose="shv";e.pu=g>0?Math.PI:0;e.x+=0.12*Math.sin(T*1.7+i);e.z+=0.08*Math.sin(T*1.3+i*2);e.v=[e.x,e.z,0,0]}}}
 else if(M3.oldTry){const z=s?1:-1;e.pose="stand";e.x=-17+i*2.35+((i*7)%5)*0.22;e.z=z*(Z+2.1+((i*5)%3)*0.75)}
 else{
-const z=s?1:-1,h=strHash("sl|"+e.id)>>>0,g=Math.floor(i/3),x0=-21+g*5.9+(h%5)*0.16;e.pose="stand";e.x=x0+(i%3)*1.05+((h>>>3)%5)*0.12;e.z=z*(Z+1.95+((i*5+g)%3)*0.72+((h>>>6)%4)*0.09);if(M3.atL&&Math.abs(M3.atL[0]-e.x)>30)return}L.push(e)});
+const z=s?1:-1,h=strHash("sl|"+e.id)>>>0,b9=i>23,g=b9?(i-24)*3%8:Math.floor(i/3),x0=-21+g*5.9+(h%5)*0.16;e.pose="stand";e.x=b9?x0+(i>31?4.5:3.35)+((h>>>3)%5)*0.14:x0+(i%3)*1.05+((h>>>3)%5)*0.12;e.z=z*(Z+(b9?1.75+((h>>>6)%4)*0.42:1.95+((i*5+g)%3)*0.72+((h>>>6)%4)*0.09));if(M3.atL&&Math.abs(M3.atL[0]-e.x)>30)return}L.push(e)});
 if(K==="football"&&!few&&!M3.oldTry){const z=s?1:-1;for(let i=0;i<7;i+=M3.q?3:1){const h=strHash("stf|"+tm[s]+"|"+i)>>>0,x=[-23.4,-15.6,-9.3,-3.1,5.6,13.2,20.4][i]+(h%7)*0.12;if(M3.atL&&Math.abs(M3.atL[0]-x)>30)continue;const tr=i%3===1,c9=m3Off(tr?[0.62,0.62,0.6]:i%3===2?c.shirt:c.dark,tr?[0.03,0.032,0.04]:[0.28,0.25,0.18],{lid:c.shirt});L.push({id:"stf|"+tm[s]+"|"+i,ext:"off",kit:{fill:kt.fill},o:{},x,z:z*(Z+(i%2?3.55:1.75)+(h>>>4)%4*0.1),v:null,c:c9,cap:(h>>>7)%3>0,pose:"stand",pu:-z*Math.PI/2,lift:0,age:26+(h>>>9)%28})}}
 const at=K==="soccer"?[sd*6.2,-Z-1.5]:K==="basketball"?[sd*(4.6+Math.sin(T*0.13+s)*0.5),-Z-0.45]:K==="hockey"?[sd*6,-Z-1.35]:K==="baseball"?m3Dug(s?-1:1,9.9,4.3):[2+s*3,(s?1:-1)*(Z+1.4)],rx=typeof m3RxOf==="function"?m3RxOf(w,hint,s,T):null,fb=hint.fin&&hint.fin.boss&&hint.fin.boss[s]||hint.tmo&&hint.tmo.boss[s],p=fb?[fb.x,fb.z,fb.v,fb.vz||0]:K==="soccer"||K==="basketball"?m3Go("boss"+s,m3ck(bx*0.12+at[0],sd>0?3.4:-9,sd>0?9:-3.4),at[1],dt,1.5):null;
 if(rx&&!rx.bg&&K==="baseball"){const q9=m3Dug(s?-1:1,9.9,4.3+1.5*hlEase(m3ck((rx.t+0.3)/0.9,0,1)));at[0]=q9[0];at[1]=q9[1]}(M3.boss=M3.boss||[])[s]=p||at;const rxo=rx?m3RxMan(w,K,rx,p?p[0]:at[0],p?p[1]:at[1]):null;if(rxo)L.push(rxo);const yb=youBoss(tm[s],kt.fill,K),yw=yb&&yb.w;L.push({id:"coach|"+tm[s],ext:"off",boss:1,rx:fb?null:rx,rxf:rxo?Math.atan2(rxo.z-(p?p[1]:at[1]),rxo.x-(p?p[0]:at[0])):null,lk:yb?yb.lk:null,sty:yw?yw.sty:null,kit:{fill:kt.fill},o:{},x:p?p[0]:at[0],z:p?p[1]:at[1],v:p,c:yw?(yw.cap?Object.assign({},yw.c,{hatC:yw.capC}):yw.c):boss,cap:yw?yw.cap:K==="football"||K==="baseball",pose:fb?fb.p||(fb.w>2?"shake":null):"stand",pu:fb?fb.a:0,pv:fb?fb.w:null,lift:K==="hockey"?(hint.tmo?0.72:rx&&!rx.bg?0.5:0.35):0,age:54});
@@ -17276,7 +17286,7 @@ shell(esc(gameShort()),`<h2 class="introh">The Moment</h2><p>One situation a day
     ${momWeekHTML(v,w)}${momBoardHTML(momWeek(today))}${momRules()}`);momBoardFill(momWeek(today));
 return true}
 function momHash(){try{const q=/^#moment(?:-s?(\d+))?$/.exec(location.hash||"");if(!q||!momHas())return false;const n=q[1]!==undefined&&!/-s/.test(location.hash)?+q[1]:null;momOpen(n!=null&&n<=momToday()?{k:"d",n}:null);return true}catch(e){return false}}
-const OPENINGS={e:"60.9997",
+const OPENINGS={e:"60.9998",
 rows:[[27,247783,6,0,0,0,29,57,7],[23,247783,6,1,0,0,22,78,10],[5,860741,7,2,2,0,19,43,4],[15,116382,6,0,0,0,23,75,10],[3,415703,6,5,4,0,4,65,8],[0,415703,6,2,2,0,12,43,10],[9,651252,6,4,3,0,29,75,9],[7,725265,6,1,2,0,3,40,8],[10,725265,6,0,0,0,0,53,6],[25,725265,6,1,0,0,29,43,11]]};
 function bsRole(i){return i===BS_CL?"Closer":BS_SP.indexOf(i)>=0?"Rotation":i<POS.length?"Starter":"Backup"}
 function nflPlannedPay(){
@@ -18108,7 +18118,7 @@ const ms=HL_SPORT.playback(live,d,from,to);if(!ms)return false;
 const PA=HL_SPORT.playAt,st=PA?PA(live,d,to,ms):ms,off=PA?PA(live,d,from,ms):0;if(st-off<300)return false;
 const[h1,a1]=pbHeld(d,from,h0,a0);live.hold={n:live.drives.length,h:h1,a:a1,clock:null};live.pb={d:d,at:mNow()-off,ms:ms,stop:st,h0:h0,a0:a0,from:from,to:to,frozen:null};
 live.pbSeen={seg:D.seg,n:to};live.askPend={r:r,floorCall:floorCall};
-render();live.timer=setTimeout(liveTick,mWait(Math.max(0,live.pb.at+st-mNow())+hlLate()));return true}
+render();live.timer=setTimeout(liveTick,mWait(Math.max(0,live.pb.at+st-mNow())+hlLate()+hlStopLeft()));return true}
 function hlLeadUpStart(r,floorCall){
 if(live.paused||typeof hlMode!=="function"||typeof HL_SPORT==="undefined"||typeof HL_SPORT.leadUp!=="function"||typeof hlCan!=="function"||!hlCan()||typeof hlPlay!=="function")return false;
 if(typeof HL_SPORT.koFirst==="function"&&/^(full|all)$/.test(hlMode())){let K=null;try{K=HL_SPORT.koFirst(live,r)}catch(e){K=null}
@@ -18210,7 +18220,7 @@ if(live.ff)continue;
 break;
 }
 render();
-if(fresh&&live.pb&&live.pb.d===fresh&&!live.done&&!live.ask){if(!live.paused)live.timer=setTimeout(liveTick,mWait(Math.max(0,live.pb.at+live.pb.ms-mNow())+hlLate()));return}
+if(fresh&&live.pb&&live.pb.d===fresh&&!live.done&&!live.ask){if(!live.paused)live.timer=setTimeout(liveTick,mWait(Math.max(0,live.pb.at+live.pb.ms-mNow())+hlLate()+hlStopLeft()));return}
 if(fresh&&live.hold&&!live.pb&&!live.done&&!live.ask&&!live.paused&&typeof hlMode==="function"&&hlMode()==="full"&&typeof HL_SPORT!=="undefined"&&HL_SPORT.ambient&&(!HL_SPORT.collapseIdle||HL_SPORT.leadIn)&&typeof hlCan==="function"&&hlCan()){
 const gap=liveGap(),lead=Math.round(gap*0.6),mine=fresh;live.leadPend=mine;
 live.timer=setTimeout(()=>{if(!live||live.done||live.paused||live.ask||live.drives[live.drives.length-1]!==mine||live.leadPend!==mine)return;live.leadPend=null;
@@ -19446,7 +19456,7 @@ const gs=r=>{const L=r.s||{};if(!BS)return statProd(r.pos,Object.assign({g:1},L)
 return isPitcher(r.pos)?((L.ip||0)>=9?(L.ip||0)/3*1.5+(L.k||0)-(L.er||0)*2:0):(L.h||0)*2+(L.hr||0)*4+(L.rbi||0)*2+(L.bb||0)+(L.r||0)};
 const bsTxt=r=>{const L=r.s||{};return isPitcher(r.pos)?`${ip(L.ip||0)} IP, ${L.k||0} K, ${L.er||0} ER`:`${L.h||0} for ${L.ab||0}${L.hr?", "+(L.hr>1?L.hr+" HR":"HR"):""}${L.rbi?", "+L.rbi+" RBI":""}${L.bb?", "+L.bb+" BB":""}`};
 const top=sd=>(BL[sd]||[]).map(r=>({r,v:gs(r)})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v).slice(0,2);
-const row=(sd,x)=>`<div class="fnote" style="display:flex;align-items:center;gap:8px;margin:3px 0">${typeof faceSVG==="function"?faceSVG(x.r.n,teamColor(g[sd]),30):""}<span><b>${plSafe(g[sd],x.r.n)}</b> <span class="dpos">${esc(String(x.r.pos).replace(/\d+$/,""))}</span> ${tNm(g[sd])}: ${esc(String(BS?bsTxt(x.r):statLine(x.r.pos,Object.assign({g:1},x.r.s))).replace(/ in 1 games?$/,"").replace(/,? (\d+ games?|1 game)$/,"").replace(/(\d+)(?:\.0)? (PPG|RPG|APG|BPG|SPG)/g,(m,n,k)=>n+" "+({PPG:"pts",RPG:"reb",APG:"ast",BPG:"blk",SPG:"stl"}[k])))}</span></div>`;
+const row=(sd,x)=>`<div class="fnote" style="display:flex;align-items:center;gap:8px;margin:3px 0">${typeof faceSVG==="function"?faceSVG(x.r.n,teamColor(g[sd]),30,((SEA.roster[g[sd]]||[]).find(p=>p&&p.n===x.r.n)||{}).age):""}<span><b>${plSafe(g[sd],x.r.n)}</b> <span class="dpos">${esc(String(x.r.pos).replace(/\d+$/,""))}</span> ${tNm(g[sd])}: ${esc(String(BS?bsTxt(x.r):statLine(x.r.pos,Object.assign({g:1},x.r.s))).replace(/ in 1 games?$/,"").replace(/,? (\d+ games?|1 game)$/,"").replace(/(\d+)(?:\.0)? (PPG|RPG|APG|BPG|SPG)/g,(m,n,k)=>n+" "+({PPG:"pts",RPG:"reb",APG:"ast",BPG:"blk",SPG:"stl"}[k])))}</span></div>`;
 let P=null;try{if(typeof sportTopPerformers==="function")P=sportTopPerformers(g,BL,gs)}catch(e){P=null}
 const T=(P&&P.length)?P.map(x=>row(x.sd,x)).join("")
 :["away","home"].map(sd=>top(sd).map(x=>row(sd,x)).join("")).join("");
@@ -19951,7 +19961,7 @@ const rows=G.rows.slice();if(sorted)rows.sort((a,b)=>{const x=a.v[rosterSort.c],
 const th=(h,c)=>`<th data-rsort="${esc(G.key)}" data-rcol="${c}" role="button" tabindex="0" style="text-align:right;padding:4px 6px;color:${sorted&&rosterSort.c===c?"var(--accent,#F4C95D)":"var(--muted)"};font-weight:600;white-space:nowrap;cursor:pointer">${esc(h)}${sorted&&rosterSort.c===c?(rosterSort.dir<0?" &#9660;":" &#9650;"):""}</th>`;
 return`<div style="overflow-x:auto;margin:4px 0 12px"><table style="border-collapse:collapse;font:12px/1.3 var(--mono);width:100%">
       <tr style="border-bottom:1px solid var(--line)"><th style="text-align:left;padding:4px 6px;color:var(--muted);font-weight:600">Player</th>${heads.map(th).join("")}</tr>
-      ${rows.map(r=>`<tr style="border-bottom:1px solid rgba(255,255,255,.05)"><td style="text-align:left;padding:4px 6px;white-space:nowrap">${plLink(t,r.p.n)} <span style="color:var(--muted)">${esc(r.pos)}</span></td>${r.txt.map(x=>`<td style="text-align:right;padding:4px 6px;white-space:nowrap">${esc(x)}</td>`).join("")}</tr>`).join("")}</table></div>`}).join("")}
+      ${rows.map(r=>`<tr style="border-bottom:1px solid rgba(255,255,255,.05)"><td style="text-align:left;padding:4px 6px;white-space:nowrap">${plLink(t,r.p.n)} <span style="color:var(--muted)">${esc(r.pos)}</span></td>${r.txt.map(x=>`<td style="text-align:right;padding:4px 6px;white-space:nowrap">${esc(x)}</td>`).join("")}</tr>`).join("")}</table></div>`}).join("")+(typeof sportStatsExtra==="function"?sportStatsExtra(t):"")}
 function starBar(r){
 const pct=Math.max(0,Math.min(100,(r-38)/(99-38)*100));
 return`<span class="rbar"><i style="width:${pct}%"></i></span>`;
