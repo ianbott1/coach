@@ -350,10 +350,12 @@ function liveTick(){
     return;
   }
   const W0=live.weigh||null; live.weigh=null;
-  if(!W0){ const im=typeof ijTick==="function"&&!(live.bbq&&live.bbq.i>0&&live.bbq.i<live.bbq.q.length&&!(live.brk&&live.brk[live.bbq.n]))/* not between two of the plays being shown again */?ijTick():0; if(im){ render(); live.timer=setTimeout(liveTick,im); return }   /* a man down (97_hurt) */ const bm=typeof m3Break==="function"?m3Break():0; if(bm){ render(); live.timer=setTimeout(liveTick,bm); return } }   /* the full match in 3D: a quarter, half or period that has just ended says so (97_ending3d) */
+  /* hockey's challenge: the referee gives the answer, the engine takes it in (the score with it), and only then the break */
+  if(!W0&&!live.rq&&rvAns()){ const z=rvPic(); if(z){ render(); live.timer=setTimeout(liveTick,z); return } live.rq=live.eng.next() }
+  if(!W0&&!rvWait()){ const im=typeof ijTick==="function"&&!(live.bbq&&live.bbq.i>0&&live.bbq.i<live.bbq.q.length&&!(live.brk&&live.brk[live.bbq.n]))/* not between two of the plays being shown again */?ijTick():0; if(im){ render(); live.timer=setTimeout(liveTick,im); return }   /* a man down (97_hurt) */ const bm=typeof m3Break==="function"?m3Break():0; if(bm){ render(); live.timer=setTimeout(liveTick,bm); return } }   /* the full match in 3D: a quarter, half or period that has just ended says so (97_ending3d) */
   let guard=0, fresh=null;
   while(guard++<(live.ff||live.back?4000:200)){
-    const r=W0&&guard===1?W0.r:live.eng.next();
+    const r=W0&&guard===1?W0.r:live.rq||live.eng.next(); live.rq=null;
     // a period the engine plays inside its finish (hockey's overtime, a shoot-out) is in its drive list but
     // was never handed back one stretch at a time: a played 3-4 overtime loss was recorded and replayed as
     // 3-3 at 54 minutes (Instinct)
