@@ -320,6 +320,7 @@ function hlLeadUpStart(r,floorCall){
   if(!ms){ HL.pending=null; if(U.hold)live.hold=null; return false }
   live.leadShown=U.key; live.askPend={r:r,floorCall:floorCall}; live.timer=setTimeout(liveTick,ms); return true }
 function liveTick(){
+  if(live&&live.wk9){ live.wk9(); return }   /* the rest of the week was coming in: finish it now */
   // the overtime tail, one stretch at a time, then the final whistle
   if(live&&live.tailQ&&!live.done){ if(live.timer){clearTimeout(live.timer);live.timer=null}
     if(live.ff||!live.tailQ.length){ while(live.tailQ.length)live.drives.push(live.tailQ.shift()); live.tailQ=null; live.tailShow=null; if(gradeSoon())return; live.done=true; finishLive(); return }
@@ -763,7 +764,21 @@ function resolveWeek(step){
   handoffNotes={};
   SEA.userTeam=S.myTeam;
   const wasCup=!!SEA.half, wasPost=SEA.phase!=="week", ph0=SEA.phase;
-  SEA.advance(); clinchAfter();
+  const end=()=>weekDone(step,wasCup,wasPost,ph0);
+  if(weekSlow(end))return;
+  SEA.advance(); end();
+}
+/* 1 January 2027: after the whistle the page stood still while the rest of the week was played (2.7 s in college football, on the last picture of the show). The same games in the same order, one at a time with a picture
+   between them; a tap, a key or a test that asks for the next tick finishes them there and then (liveTick) */
+function weekSlow(end){ const L=live; if(!L||!L.finished||!weighCan())return false;
+  const E=SEA, it=E.advSteps(), ch=new MessageChannel(), t0=Date.now(), cov=document.createElement("div"); let note=null, over=false; cov.style.cssText="position:fixed;inset:0;z-index:60"; document.body.appendChild(cov);   /* nothing is pressed while the week is half played */
+  const off=()=>{ over=true; L.wk9=null; if(cov.parentNode)cov.parentNode.removeChild(cov); ch.port1.onmessage=null; ch.port1.close() };
+  const go=all=>{ if(over)return; if(SEA!==E){ off(); return } if(live!==L)all=true; const u=performance.now()+12; let d=false; while(!(d=it.next().done)&&(all||performance.now()<u)); if(d){ off(); end(); return }
+    if(!note&&Date.now()-t0>200){ note=document.createElement("div"); note.className="gradenote"; note.setAttribute("role","status"); note.textContent="The other results are coming in."; cov.appendChild(note) }
+    setTimeout(()=>{ if(!over)ch.port2.postMessage(0) },0) };
+  L.wk9=()=>go(true); ch.port1.onmessage=()=>go(false); go(false); return true }
+function weekDone(step,wasCup,wasPost,ph0){
+  clinchAfter();
   SEA.forcedList=[]; SEA.forced=null;
   S.steps++;
   skipCupNight();

@@ -382,22 +382,24 @@ class Season{
     if(this.ppl&&typeof pplNote==="function")pplNote(this,r); return r }
   /* round 111: a step closes with the people's reckoning: morale, the fans, the room, and perhaps the next question
      (core 93_morale). An open question is settled as your club's next game starts (_resolve) */
-  advance(){
-    const ph=this.phase, st=this.step; this._adv(); if(this.phHurt&&typeof phSeason==="function")phSeason(this); if(this.cu&&typeof cuStep==="function")cuStep(this);
+  /* the same step either way: all at once, or a game at a time (advSteps) so that the page can go on moving while the others play (resolveWeek, core 99) */
+  advance(){ const it=this.advSteps(); while(!it.next().done); }
+  *advSteps(){
+    const ph=this.phase, st=this.step; yield* this._adv(); if(this.phHurt&&typeof phSeason==="function")phSeason(this); if(this.cu&&typeof cuStep==="function")cuStep(this);
     if(typeof bmStep==="function")bmStep(this,ph,st);   /* 1 January 2027: firings in the season, fans on the field (62_bigmoments.js) */
     if(this.ppl&&typeof pplStep==="function")pplStep(this,ph,st);
   }
-  _adv(){
+  *_adv(){
     this.prevRank=this.rankMap();
     const p=this.phase;
     if(p==="week"&&!this.half&&ENGINE_V>=9&&typeof cpuDeadline==="function")cpuDeadline(this);   // round 85: deadline day, before its games
     // a cup week (LEAGUE.splitCup) is two advances on one step: the league
     // round, then the midweek cup ties, each played and shown on its own
     if(p==="week"&&LEAGUE.splitCup){
-      if(!this.half&&this.cupWeek(this.step)){ this._week("league"); this.half=1; return }
-      if(this.half){ this._week("cup"); this.half=0; this.step++; return }
+      if(!this.half&&this.cupWeek(this.step)){ yield* this._week("league"); this.half=1; return }
+      if(this.half){ yield* this._week("cup"); this.half=0; this.step++; return }
     }
-    if(p==="week")this._week();
+    if(p==="week")yield* this._week();
     else if(p!=="done")this[LEAGUE.post.run[p]]();
     this.step++;
   }
@@ -424,7 +426,7 @@ class Season{
   _ledger(r){ if(r&&Array.isArray(r.drives))this._ledgerOn(r.home,r.away,r.drives); return r }
   _rs(t){ return LEAGUE.recText?LEAGUE.recText(t,this,this.rec[t]):this.rec[t][0]+"-"+this.rec[t][1] }   // the record a game line shows: hockey keeps its overtime losses, soccer its draws (Grokbot)
   cupWeek(w){ return this.sched.some(g=>g.week===w&&g.cup) }
-  _week(part){
+  *_week(part){
     const w=this.step, prev=this.rankMap(), out=[];
     if(part==="cup"){                      // the midweek ties: added to the week, nothing else moves on
       // a cup with dice of its own for its games (the NBA Cup): the league's results don't move because it's played
@@ -481,7 +483,7 @@ class Season{
       if(LEAGUE.afterWeek)LEAGUE.afterWeek(this,w);
       return;
     }
-    this.sched.filter(g=>g.week===w&&!(part==="league"&&g.cup)).forEach(g=>{
+    for(const g of this.sched.filter(g=>g.week===w&&!(part==="league"&&g.cup))){
       const r=this._resolve(g.home,g.away,g.neutral,g.cup?{conf:false,cup:true,title:g.title,site:g.site,round:g.round}:{conf:g.conf});
       if(g.conf&&!r.draw){this.confrec[r.winner][0]++;this.confrec[r.loser][1]++}
       /* round 154: a tied conference game used to fall out of the conference record altogether, so a club's
@@ -493,8 +495,8 @@ class Season{
       r.hrec=this._rs(g.home);
       r.arec=this._rs(g.away);
       if((this.userTeam===g.home||this.userTeam===g.away)&&!r.drives)r.drives=this._userDrives; this._ledger(r);   // a played game keeps its own drives (an earlier game's replaced them, and Rewatch showed a different game: Muse)
-      out.push(r);
-    });
+      out.push(r); yield;
+    }
     /* a European tie is Europe's business only: it is in the week so it can be watched, and it is kept out of
        the league's poll, the league's awards and the week's talent tick. A week whose midweek part is nothing
        but European ties must not advance talent a second time, or every club in the league gains an injury

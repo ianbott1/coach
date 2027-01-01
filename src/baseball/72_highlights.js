@@ -594,7 +594,7 @@ const HL_SPORT=(function(){
     const FR=(SEA.roster&&SEA.roster[ftm])||[], hurt=(()=>{ try{ return hurtSet(ftm) }catch(e){ return new Set() } })();
     const fn=hlNamed(ftm,[9,0,1,2,4,3,5,6,7].map(i=>i!==9&&hurt.has(i)?BK(i):i));
     /* a glove put in late (58_bench.js) is the man out there from then on */
-    { const LD=typeof live!=="undefined"&&live&&live.drives||[], k9=LD.indexOf(d), ord=[9,0,1,2,4,3,5,6,7]; (k9>=0?LD.slice(0,k9+1):[d]).forEach(x=>(x.ev||[]).forEach(e=>{ if(e.k!=="glove"||(e.side==="home")===(bat==="home"))return; const i=ord.findIndex((r,j)=>{ const m=FR[j&&hurt.has(r)?BK(r):r]; return m&&m.n===e.was }), n=FR.findIndex(p=>p&&p.n===e.nm); if(i>0&&n>=0)fn[i]=[shirtNo(ftm,n),sur(e.nm)] })) }
+    { const LD=typeof live!=="undefined"&&live&&live.drives||[], k9=LD.indexOf(d), ord=[9,0,1,2,4,3,5,6,7]; (k9>=0?LD.slice(0,k9+1):LD.concat([d])).forEach(x=>(x.ev||[]).forEach(e=>{ if(e.k!=="glove"||(e.side==="home")===(bat==="home"))return; const i=ord.findIndex((r,j)=>{ const m=FR[j&&hurt.has(r)?BK(r):r]; return m&&m.n===e.was }), n=FR.findIndex(p=>p&&p.n===e.nm); if(i>0&&n>=0)fn[i]=[shirtNo(ftm,n),sur(e.nm)] })) }
     const qp=q&&(q.p||!M3.rec?q:d.pl.slice(C.i).concat(d.pl.slice(0,C.i).reverse()).find(v=>v&&v.t==="pa"&&v.s===q.s&&v.p)||q); const pn=qp&&qp.p==="closer"?(FR[BS_CL]&&FR[BS_CL].n):qp&&qp.p;
     if(pn&&pn!=="bullpen"){ const pi=FR.findIndex(p=>p&&p.n===pn); fn[0]=pi>=0?[shirtNo(ftm,pi),sur(pn)]:[M3.rec?penNo(ftm,FR,pn):null,sur(pn)] }
     const BR=(SEA.roster&&SEA.roster[btm])||[], noOf=nm=>{ const i=BR.findIndex(p=>p&&p.n===nm); return i>=0?shirtNo(btm,i):null };
