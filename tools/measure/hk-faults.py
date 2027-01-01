@@ -28,3 +28,13 @@ def run(f):
     if len(sys.argv)==2:
         for k in ex: print(k,ex[k][:8])
 for f in sys.argv[1:]: run(f)
+def row(f):
+    n=t=0
+    for g,V in json.load(open(f)).items():
+        for v in V:
+            if v['fo']: continue
+            s=v['s']; u=1 if s else -1; p=v['b'][0]*u
+            if not -20<p<6.5: continue
+            t+=1; X=sorted(q[0]*u for q in v['m'][s][1:]); n+=any(X[i+2]-X[i]<.9 and 4<X[i] for i in range(3))
+    print('three in a row at the line: %.1f%% of the time the puck is coming (real 1.4)'%(100*n/t))
+for f in sys.argv[1:]: row(f)
