@@ -11,7 +11,7 @@ function woTales(team,opp,ix){ const p=(SEA.roster[team]||[])[ix]; if(!p)return 
   const was=H.filter(h=>h.t===opp); if(was.length&&opp!==team)add(6,`Played ${woS(new Set(was.map(h=>h.y)).size,"season")} for ${opp}`);
   if(formOf(p,pos)==="hot")add(3.6,["The form of his season: his last three games are well above his average","Three games running well above his own average"][(strHash(p.n+SEA.step)>>>0)%2]);
   const last=H[H.length-1]; let run=0; for(let i=H.length-1;i>=0&&H[i].t===team;i--)run++;
-  if(last&&last.t!==team&&last.y===SEA.year-1)add(3.5,`His first season here. He was with ${last.t} last year`);
+  if(last&&last.t!==team&&last.y===SEA.year-1&&!(typeof MOM!=="undefined"&&MOM&&MOM.as)/* an all-star side is nobody's new club */)add(3.5,`His first season here. He was with ${last.t} last year`);
   if(H.length>=5&&run===H.length)add(3,!pro?"":H[0].y>woFrom()?`${woUp(woS(run,"season"))} in the league, every one of them for ${team}`:`With ${team} since ${H[0].y} or before`);
   if(!H.length&&pro&&p.age&&p.age<=21&&LEAGUE.id!=="epl")add(3,`${p.age} years old, in his first season`); else if(p.age&&p.age<=20)add(3,`${p.age} years old and already a starter`);
   if(!pro&&lastYear(p)==="senior")add(2.6,"A senior, in his last season"); if(pro&&p.k&&p.k.yrs<=1)add(2,"In the last year of his contract"); if(p.age>=36)add(3,`Still going at ${p.age}`); if(typeof bbSgLine==="function")add(2.4,woUp(bbSgLine(p,team))); /* basketball: the move he is known by */
