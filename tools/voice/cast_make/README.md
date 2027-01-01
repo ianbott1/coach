@@ -26,7 +26,7 @@ Reference `<key>-v<n>`: VoxCPM2, `pool.py v <n>`; `-q<n>`: Qwen VoiceDesign, `po
 - "Illegal shift" (referee) is heard as "A legal shift" on every take. Listen to it before it goes out.
 
 ## The press room's reporters (31 December 2026)
-- Eight for America (`us0` to `us7`) and eight for soccer (`uk0` to `uk7`), invented; descriptions in `press/desc.py`, picks in `press/pick.json`, clips in `press/ref/<who>-v<seed>.wav` (all say REF of `desc.py`). `v` is VoxCPM2 voice design, `press/pool.py v 1,2,3`: the seed of a clip is `<seed>*1000 + its place in the list` (us0, uk0, ... in the order of `desc.py`: US then UK).
+- Eight for America (`us0` to `us7`) and eight for soccer (`uk0` to `uk7`), invented; descriptions in `press/desc.py`, picks in `press/pick.json`, clips in `press/ref/<who>-v<seed>.wav` (all say REF of `desc.py`). `v` is VoxCPM2 voice design, `press/pool.py v 1,2,3`: the seed of a clip is `<seed>*1000 + its place in the list` (us0 to us7 are 0 to 7, uk0 to uk7 are 8 to 15).
 - Lines: `q/bin/python press/say.py <us|uk>` (Qwen3-TTS Base copies the picked clip, takes 0 to 2, seed `n*100000 + take*1000 + place`; the calls across the room also by VoxCPM2, takes 7 to 9). `../v/bin/python press/hear.py <side>` writes what whisper hears, `chk/bin/python press/pickt.py <side>` picks the best take of each and lists the failed in `press/redo-<side>.json`; say them again with `q/bin/python press/say.py <side> 3,4,5 press/redo-<side>.json`.
 - `press/pickt.py` asks: right words, same person, natural (UTMOS22, MIT), and a yes or no question must climb or stay high at its end.
 - Pack: `../v/bin/python press/pack.py <side>`, check with `node press/verify.js <side>` and `chk/bin/python press/loud.py`.
