@@ -18,7 +18,7 @@ const BB_COLLEGE = {
   toBase: 0.164, toGap: 0.9,
   two: 0.533, three: 0.360,   // with fouls and and-ones, a two and a three are each worth ~1.05
   foul2: 0.085, foul3: 0.015, ft: 0.715, and1: 0.07,   // threes are rarely fouled
-  oreb: 0.22,
+  oreb: 0.22, ftor: 0.085,   // ftor: a trip to the line with a miss in it that his own side plays on from
   pressTO: 0.08,        // a press forces this many extra turnovers...
   pressEasy: 0.05,      // ...and gives up this much easier baskets when broken
   pressPace: 1.1,      // and speeds the game up
@@ -128,34 +128,37 @@ function bbBonus(L){ const B=L&&L.bon9; if(!B||!bb69V())return 0; const n=B.f+B.
 function bbBonusTrip(rng,L,b){ L.fta++; const one=ftTrip(rng,1,L); if(b===1&&!one)return 0; L.fta++; return one+ftTrip(rng,1,L) }
 /* one possession: points scored, and a line for the box score */
 const NOMOD={share:0,p2:0,p3:0,to:0,f2:1};
-function possession(rng, edge, mode, st, pressed, m){
+function possession(rng, edge, mode, st, pressed, m){ let kept=-1;
   const A=bbAggr(mode); m=m||NOMOD;
   if(pressed){ if(rng.r()<BB.pressTO){st.to++; return 0} edge+=BB.pressEasy }   // against the press
   if(rng.r() < BB.toBase - edge*BB.toGap*0.1 + m.to){ st.to++;
     return 0 }
-  if(st.bon9){ const b=bbBonus(st); if(b&&rng.r()<BB69.bon)return bbBonusTrip(rng,st,b) }
+  if(st.bon9){ const b=bbBonus(st); if(b&&rng.r()<BB69.bon){ const m9=st.fta-st.ftm, z=bbBonusTrip(rng,st,b); if(rlV()&&st.fta-st.ftm>m9&&!st.x9&&rng.r()<BB.ftor){ st.oreb++; kept=z; st.x9="kp" } else return z } }
   const two9=bbK("two"), three9=bbK("three"), f29=bbK("foul2"), f39=bbK("foul3");
   for(let tries=0;tries<3;tries++){
     const three = rng.r() < (bbV26()?Math.max(BB26_SHR[0],Math.min(BB26_SHR[1],A.three+m.share)):Math.max(0.05,Math.min(0.85,A.three+m.share)));
     // talent is worth the same per shot either way (2/3 of the edge on a
     // three), so taking more threes adds variance, not an edge
     const pMake = (three?three9+edge*2/3+m.p3:two9+edge+m.p2-(bbXV()?BBX.gtc*(BB.quarters?1:0.56):0));
-    if(rng.r() < (three?f39:f29*m.f2)){          // fouled in the act
-      const n=three?3:2; st.fta+=n;
-      return ftTrip(rng,n,st);
+    if(kept<0&&rng.r() < (three?f39:f29*m.f2)){          // fouled in the act
+      const n=three?3:2; st.fta+=n; const z=ftTrip(rng,n,st);
+      /* the last of them missed and his own side has the rebound: about one in nine (the NBA, 2024-25), and they play on */
+      if(rlV()&&z<n&&!st.x9&&!tries&&kept<0&&rng.r()<BB.ftor){ st.oreb++; kept=z; st.x9="kp"; continue }
+      return z;
     }
     if(three)st.tpa++; else st.fga2++;
     if(rng.r()<pMake){
       if(three)st.tpm++; else st.fgm2++;
       let pts=three?3:2;
+      if(kept>=0)return pts+kept;
       if(!three&&rng.r()<BB.and1){st.fta++; pts+=ftTrip(rng,1,st)}
       return pts;
     }
-    if(bbXV()&&!three&&!st.x9&&rng.r()<(BB.quarters?BBX.gt:BBX.gtC)){ st.fgm2++; st.x9="gt"; return 2 }   /* on its way down, or on the rim: it counts */
-    if(rng.r() >= BB.oreb+(m.or||0)) return 0;        // defense rebounds (engine 11: the two sides' Rebounding)
+    if(kept<0&&bbXV()&&!three&&!st.x9&&rng.r()<(BB.quarters?BBX.gt:BBX.gtC)){ st.fgm2++; st.x9="gt"; return 2 }   /* on its way down, or on the rim: it counts */
+    if(rng.r() >= BB.oreb+(m.or||0)) return Math.max(0,kept);        // defense rebounds (engine 11: the two sides' Rebounding)
     st.oreb++;
   }
-  return 0;
+  return Math.max(0,kept);
 }
 /* How the game is managed from here, given the segment and the home lead:
    the edge (home side's) and each side's mode. */
