@@ -10008,3 +10008,5 @@ tally for hockey, moment-board: all MATCH. Golden `screens` hashes move with the
 - One computer-played season each, seed 11, before and after (tools/measure/injury-seasons.js), man-games lost a club: hockey 22 to 90, pro basketball 21 to 102, baseball 47 to 283, soccer 13 to 69, pro football 17 to 43, college football 12 to 24, college basketball 7 to 18. Scoring a game moved by 1.2 percent at most.
 - The openings were made again on 60.9997, so a career begun with Play has all this. The Moment stays on 60.999.
 - Tests: test/call-ups.js (all seven, two seasons and a reload), test/call-ups-live.js <page>.
+
+- Changing ends (display only, no engine number): plays are still worked out with the home side going one way; `hkRev`, `bbRev` and `fbTurn` say when the picture is turned half round, and `P`/`toS` turn it. Anything fixed to the ground (bench door, penalty box, substitutes, the wall a scorer jumps into) is turned back. `tools/measure/ends.js` plays one match twice on one clock, with and without (`ENDS_OFF`), and compares every man and the ball.
