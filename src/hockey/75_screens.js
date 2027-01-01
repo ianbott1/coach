@@ -151,6 +151,8 @@ const hk605=()=>typeof ENGINE_V!=="undefined"&&ENGINE_V>=60.5, HK_FINISH605=HK_F
 /* the words around a goal or save: no template twice in a game until the pool runs out (Grokbot: the
    same phrases over and over; 5.4 repeats a game, measured Nov 2026) */
 const HK_AFTER=["No chance for {g}.","Nothing {g} could do.","{g} never saw it.","{g} was screened on it.","",""];
+/* 31 December 2026 (Ian: "I see 'nothing ___ could do' after watching them make a clear blunder, this should only show up for unstoppable goals"): what is said of the goalie has to fit the goal. One that goes through his legs, in off a wrap or out of a scramble says nothing of him */
+const HK_AFTER_OK=[/top corner|one-times|tips in|two-on-one|mid-air|hammers/,/top corner|one-times|tips in|two-on-one|mid-air|hammers/,/one-times|hammers|wires one/,/hammers|point shot/,/./,/./];
 const HK_SOFT=["A soft one: {g} should have had it.","That one squeezed through {g}.","Soft goal. {g} looked lost.","{g} will want that one back."];
 /* round 136 (engine 44): a stop in the full match's feed, written from the stop itself: the shot's man first (the line sits
    under his club), the goalie in net after; which save it was leans on that goalie's own (his glove, blocker, pads, the slide
@@ -192,8 +194,8 @@ function hkEventText(g,e,swapped,used){ if(e.px!==undefined&&PH_NOW===undefined)
     // engine 44: a goalie who leaves rebounds gives up more goals off them (his Rebound control; the words only)
     if(hkV44()){ const gp=((SEA.roster&&SEA.roster[opp])||[]).find(p=>p&&p.n===gk), z=gp?hkGLeans(gp).rb:0, reb=((w*37+11)%100)/100<0.25*Math.exp(-0.8*z), P=hkFinish().filter((x,i)=>HK_REB.indexOf(i)>=0===reb);
       how=pickFresh(P,w>>2,reb?"finR":"finN",used) }
-    how=hkGoalSay(how,w,g);
-    const after=fillTok(e.soft?pickFresh(HK_SOFT,w,"soft",used):pickFresh(HK_AFTER,w,"after",used),"g",surname(gk));
+    const aft=HK_AFTER.filter((x,i)=>HK_AFTER_OK[i].test(how)); how=hkGoalSay(how,w,g);
+    const after=fillTok(e.soft?pickFresh(HK_SOFT,w,"soft",used):pickFresh(aft,w,"after|"+aft.length+aft[0],used),"g",surname(gk));
     return {team:tm,tag:e.pp?"PP GOAL":"GOAL",text:`${n} ${how}${ast}.${after?" "+after:""}`};
   }
   if(e.k==="pen"){ const n=hkSkater(tm,u); return {team:tm,tag:"PENALTY",text:`${n} ${hkPenSay(e)}`} }

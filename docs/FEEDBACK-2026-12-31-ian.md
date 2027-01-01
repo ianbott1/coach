@@ -84,3 +84,22 @@ Baseball
 * I don't think you should show the first and third base coaches on the diamond that shows where the players are it is confusing
 * Do you account for differences in batting average for LHP vs RHP and left-handed and right-handed batters? You should if so. This should also influence pitcher selection
 
+## Muse's review of 31 December (one season a game, 3D on Normal; sent on by Ian that evening)
+
+- College football: 12 penalties, 99 yards, with no player named; a clock slip.
+- College basketball: the score bug gave away the final (68-98).
+- Hockey: the frozen picture ran a goal behind; no ice time per game.
+- Soccer: the shootout's score never shown.
+- Baseball: build stamp of 15 December.
+- Asks: one score for every surface; penalties by player and kind; shootout kicks shown; ice time per game for skaters and the goalie; season totals that count today. Larger ideas (personnel groups, line matching, staff, recruiting, cloud saves) are for Ian to choose, not agreed.
+
+## Instinct's review of 31 December, evening (sent on by Ian; played on the builds just before the move to crunchtimecoach.com)
+
+Fix first: (1) The Moment gives no reason for a grade: one line a row (not replays: Ian dropped those). (2) Cards cut off and piling up in 3D: a passing card ends "137 yds passing, 1"; a sack card still up over a touchdown banner; baseball's home run banner over the name tag and the player card. (3) Baseball: "thrown 25 pitches, 3 outs. Bases empty." (4) Soccer, first matchday: "1st, level with Birmingham City and 22 more on 0 points". (5) Hockey's 3D captions end in "..." on a phone.
+
+Also seen: pro football's card buries the graded calls under "neither helped nor hurt, and not graded" (fold into one line); college football offered three coordinators all "in over his head"; pro basketball said the answer was the zone while the one number shown was their three-point share; hockey's "only 1 game on them" above rows "of 6", and dense panels; soccer's top line 1-0 while the picture showed 2-0, long names cut in the score box, several corners in a row in The Moment.
+
+Ideas for Ian to choose from, not agreed: a minute nobody quits, a dare link for The Moment, a rival who learns you (rivals and memory exist), moments people retell, a two-minute drill with a clock you can spike (timeouts, spikes and knees exist since engine 60.995), recruits who answer to your history, rivalry week, bubble odds from January, a senior's last shot, crowd that changes road calls, a star who asks for the ball, playoff series that adjust (opponents change plan since 60.98), line matching (dropped by Ian on 30 December), shootout as its own set piece, a pitch-by-pitch duel (called pitches exist since 60.97), a bullpen that warms up in sight, a September race, showing a change of shape, stoppage time with a last decision (the last corner exists).
+
+Ian, 7:48 PM: "I just think the games aren't quite at the level to put in front of sports fans, there are so many things I shared that make them not fully playable even though they have a ton of potential". Order of work: what makes a match unbelievable first, then coaching that should follow real life, then atmosphere.
+

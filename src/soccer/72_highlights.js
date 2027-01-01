@@ -320,6 +320,8 @@ const HL_SPORT=(function(){
     (d.ev||[]).filter(e=>e.k==="yellow").forEach(e=>{ const f=Math.max(0.03,Math.min(0.97,(e.m-d.seg*5-0.5)/5)); let text=""; try{ text=scEventTextIn(g,L.drives,e).text }catch(er){}
       const bs=e.side==="home"?0:1, X=XI[bs]; let by=-1; X.nm.forEach((n,k)=>{ if(by<0&&n&&k&&text.indexOf(n)>=0)by=k });
       anchors.push({f:f,side:1-bs,end:"card",e:e,text:text,byFixed:by>0?by:null}) });
+    /* a booking in the same minute as a shot had no time of its own: the shot went out, and with no goal kick and no foul the referee stood there with a card up (Ian, 31 December 2026; 8 of 21 bookings in six matches). It gets its own fifteen seconds, after the shot if there is room, else before it */
+    if(SP34()&&!spDraw.oldYc)anchors.filter(a=>a.end==="card").forEach(a=>{ const R=0.06, ok=f=>f>=0.05&&f<=0.97&&anchors.every(b=>b===a||Math.abs(b.f-f)>=R-1e-6); if(ok(a.f))return; for(let k=1;k<=40;k++){ const u=a.f+k*0.02, v=a.f-k*0.02; if(ok(u)){ a.f=u; return } if(ok(v)){ a.f=v; return } } });
     anchors.sort((a,b)=>a.f-b.f);
     // the rest float: what each side's moves end in
     // engine 43 (round 129): with the engine's chains (d.ch: the game just played, or replayed) the open-play moves are
