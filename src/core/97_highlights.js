@@ -599,12 +599,15 @@ function hlBug(x,W,H,o){
     bx+=fs*1.05+pad; [0,1,2].forEach(i=>{ x.beginPath(); x.arc(bx+fs*0.25+i*fs*0.62,my,fs*0.2,0,Math.PI*2); x.fillStyle=i<B.outs?"#F4C95D":"rgba(255,255,255,.22)"; x.fill() });
     bx+=fs*1.9; if(B.cnt){ x.fillStyle="#fff"; x.textAlign="left"; x.fillText(B.cnt,bx+pad*0.6,my+1) } }
   x.restore() }
+/* what is written along the bottom of the picture, and where: each piece says where it is, and the next stands on top of it rather than over it (Ian and Instinct, 31 December 2026: a banner over the name tag and the player card, two lines of words on top of each other) */
+function hlHold(k,l,y,w,h){ (HLK.bx=HLK.bx||{})[k]=[l,y,w,h,HLK.now] }
+function hlClear(l,y,w,h,ks){ const B=HLK.bx; if(!B||hlClear.old)return y; for(let n=0;n<3;n++){ let m=0; ks.split(" ").forEach(k=>{ const b=B[k]; if(b&&Math.abs(HLK.now-b[4])<250&&l<b[0]+b[2]+4&&l+w>b[0]-4&&y<b[1]+b[3]+4&&y+h>b[1]-4){ y=b[1]-h-6; m=1 } }); if(!m)break } return y }
 /* the moment's headline, bottom centre: slides up in the team's colour and holds. s: 0..1 of its own time */
 function hlBanner(x,W,H,text,kit,s){
   if(typeof M3!=="undefined"&&M3.rec){ M3.hud.push(q=>hlBanner(q,W,H,text,kit,s)); return }
-  if(!text)return; if(typeof voxHear==="function")voxHear("B",text); const e=hlEase(Math.min(1,s*4)), fs=Math.max(15,Math.round(W/27)), bh=fs*1.6, y=H-bh-10+(1-e)*(bh+14);
+  if(!text)return; if(typeof voxHear==="function")voxHear("B",text); const e=hlEase(Math.min(1,s*4)), fs=Math.max(15,Math.round(W/27)), bh=fs*1.6; let y=H-bh-10;
   x.save(); x.globalAlpha=e; x.font=`800 ${fs}px 'Barlow Condensed',Impact,sans-serif`; const tw=Math.min(W-24,x.measureText(text).width+fs*1.6), l=(W-tw)/2;
-  HLK.boxB=[l,y,tw,bh,HLK.now]; x.fillStyle="rgba(10,12,18,.86)"; hlRound(x,l,y,tw,bh,6); x.fill();
+  y=hlClear(l,y,tw,bh,"bat pit"); hlHold("ban",l,y,tw,bh); y+=(1-e)*(bh+14); HLK.boxB=[l,y,tw,bh,HLK.now]; x.fillStyle="rgba(10,12,18,.86)"; hlRound(x,l,y,tw,bh,6); x.fill();
   if(kit){ x.fillStyle=kit.fill; x.fillRect(l,y,6,bh); x.fillRect(l+tw-6,y,6,bh) }
   x.textAlign="center"; x.textBaseline="middle"; x.fillStyle="#fff"; x.fillText(text,W/2,y+bh/2+1,tw-fs); x.restore() }
 /* the key: each side's named players by number. L: [{team, kit:{fill}, list:[[no,name],...]}] */
