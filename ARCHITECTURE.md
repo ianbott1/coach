@@ -9978,9 +9978,17 @@ tally for hockey, moment-board: all MATCH. Golden `screens` hashes move with the
 - `tools/voice/cast.py` says who sounds how; `tools/voice/cast_make/` made the voices (VoxCPM2 and Qwen3-TTS, both Apache 2.0; nobody real copied) and Ian picked them. `phrases3.js` lists one person's lines, `pack3.py` packs a game's pair into `voice/us/desk-<league>.js` (soccer `voice/desk-epl.js`), and `voxReady` asks for it, or for the old `show` files if it is not there.
 - The commentators' stories are recorded too. Livelier shouts for Curtis, Rafael and Dre. Still not recorded: soccer's numbers from a hundred and fifty-five up. A player downloads 0.5 to 1.4 MB more per game than with the old pair (loaded only when the voices are on); the site grows by 24 MB.
 
+
 ### Players' faces, the bigger step finished (1 January 2027; display only, no engine number)
 - Faces that move: `m3Feel` (97_men3d.js) turns `mad`, `jaw`, `sad` and `blink` into brows (rec 36 inner ends, 37 both up), lids (38, under 0 the lower one up as in a laugh) and a calmer downturned mouth. The vertex shader moves the skin; players and officials only. Before this a lowered `blink` above 0.35 drew nothing.
 - Eight head types by name (`M3_TYPES`, 97_heads3d.js), the square one softened. `M3.oldTy=true` turns the whole step off but for the stronger corners of the mouth.
 - Five cuts: `mid`, `sweep`, `taper`, `taperfro`, `topknot`. A man gets one only if his old cut was the nearest to it (`N` in m3Vary), so most keep their hair. `wavyp` and `longp` are players' long hair with the bare parting closed; coaches, fans and cheerleaders keep `wavy` and `long`.
 - Measured: analysts W and A in pro basketball and a coach with five kinds of hair pixel for pixel as in main (daa99dc); a coach with an afro differs (smoother hair, from the first pass). Hockey's short season has one fingerprint (see the golden check's output) with and without the faces. photo-whole matches in pro basketball and soccer. Live matches in pro basketball and hockey without errors.
 - Seen in stills only, drawn by a processor: a sheet of moods, walls of men, one dunk close up. Not seen: a goal or a beaten side close up in a match, and anything in motion.
+
+### Press conferences you can hear (1 January 2027, not released)
+- Ian: "You can't actually hear anything in the press conferences right now ideally you could hear questions in different voices". `prTalk` (97_pressroom.js) has the reporters call out when hands go up, the one you take ask aloud, and say a word to your answer. One file a reporter, `voice/us/press-<0 to 7>.js` (British for soccer, `voice/press-..`), fetched for those in the room. Your own answers stay silent.
+- Each question is a recording, so its words are fixed: who it is about is written above it (`on` in `PC_Q`). Change a word and it has to be recorded again (`tools/voice/phrases4.js`, `press_cast.py`).
+- After a defeat "How much of this is down to your assistant?" is another question with other answers (`ql`, `al`); what the answers do is the same.
+- Test: `test/press-heard.js` (`FILES=1` once the recordings are in).
+
