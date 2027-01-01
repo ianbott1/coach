@@ -415,11 +415,11 @@ const FIRST=["Mike","Dave","Chris","Brian","Kevin","Jim","Tom","Matt","Scott","R
 "Marcus","Jalen","Andre","Terrance","Luis","Miguel","Sean","Pat","Dan","Greg","Curt",
 "Lance","Wes","Hakeem","Devon","Rashad","Trent","Cole","Brady","Nate","Emmanuel","Kirk",
 "Josh","Barry","Hugh","Lincoln","Deion","Willie","Herman","Vance","Bronco","Kalani"];
-const LAST=["Whitaker","Bowden","Delgado","Okafor","Hargrove","Castellano","Boone","Mueller",
-"Sandoval","Petrino","Kiffin","Vasquez","Ferrell","Njoku","Sutherland","Barclay","Rossi",
+const LAST=["Whitaker","Bowers","Delgado","Okafor","Hargrove","Castellano","Boone","Mueller",
+"Sandoval","Petrakis","Kirwan","Vasquez","Ferrell","Njoku","Sutherland","Barclay","Rossi",
 "Hollins","Amaya","Kowalski","Reeves","Chatman","Okoye","Vandiver","Prescott","Blackmon",
-"Mahoney","Salazar","Tuiasosopo","Ferentz","Lindgren","Abara","Doucet","Yarborough",
-"Ellsworth","Cormier","Nkemdiche","Stallings","Renfro","Pelini","Cristobal","Satterfield"];
+"Mahoney","Salazar","Tuiasosopo","Ferrante","Lindgren","Abara","Doucet","Yarborough",
+"Ellsworth","Cormier","Nkemdiche","Stanfill","Renfro","Pellerin","Corrales","Satterlee"];
 
 let COACH_ID=1;
 function newCoach(rng,prestige){

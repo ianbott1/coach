@@ -1271,12 +1271,17 @@ async function allSlots(){
   return out;
 }
 
-const COACH_FIRST=["Ray","Mack","Dabo","Kirby","Lane","Deion","Marcus","Hugh","Bronco",
-"Kalani","Sonny","Jimbo","Willie","Herm","Brent","Curt","Vic","Sherrone","Fran","Bo"];
+const COACH_FIRST=["Ray","Mack","Dale","Kent","Lane","Deion","Marcus","Hugh","Bronco",
+"Kalani","Sonny","Jesse","Willie","Herm","Brent","Curt","Vic","Sherman","Fran","Bo"];
 function newDynasty(team,seed,coachName,roster){
-  /* football's list of men's names had a woman's in it until this engine: The Moment's games were found with it, and a man's attributes come off his name */
-  const fx=NEW_ENG&&NEW_ENG<60.9995&&SPORT.id==="football"?PNAMES_F.indexOf("Keanu"):-1; if(fx<0)return newDynasty1(team,seed,coachName,roster);
-  PNAMES_F[fx]="Leilani"; try{ return newDynasty1(team,seed,coachName,roster) }finally{ PNAMES_F[fx]="Keanu" } }
+  /* the lists of names as they were until this engine: The Moment's games were found with them, and some things come off a name. Football's list of men's names had a woman's in it;
+     and the coaches' surnames were those of real coaches, so "Kirk Ferentz" was hitting coach at Boston (1 January 2027) */
+  if(!(NEW_ENG&&NEW_ENG<60.9995))return newDynasty1(team,seed,coachName,roster);
+  const A=OLD_NAMES.filter(x=>x[0]), put=(A,f,t)=>A.forEach(x=>{ const i=x[0].indexOf(x[f]); if(i>=0)x[0][i]=x[t] });
+  put(A,2,1); try{ return newDynasty1(team,seed,coachName,roster) }finally{ put(A,1,2) } }
+const OLD_NAMES=[[SPORT.id==="football"&&typeof PNAMES_F!=="undefined"?PNAMES_F:null,"Leilani","Keanu"]].concat(
+  [["Petrino","Petrakis"],["Kiffin","Kirwan"],["Ferentz","Ferrante"],["Pelini","Pellerin"],["Cristobal","Corrales"],["Satterfield","Satterlee"],["Stallings","Stanfill"],["Bowden","Bowers"]].map(x=>[LAST].concat(x)),
+  [["Dabo","Dale"],["Kirby","Kent"],["Jimbo","Jesse"],["Sherrone","Sherman"]].map(x=>[COACH_FIRST].concat(x)));
 function newDynasty1(team,seed,coachName,roster){
   const rng0=new RNG(seed^0x5f3a);
   const people = (roster&&roster.length) ? roster
@@ -3645,7 +3650,7 @@ function nextUpHTML(my,rk){
           ? "you've won "+ser.streak.n+" straight"
           : esc(ser.streak.team)+" has won "+ser.streak.n+" straight"}`:""}
         ${ser.games[0]?` &middot; last year ${ser.games[0].w===my?"you won":esc(ser.games[0].w)+" won"} ${ser.games[0].s}`:""}
-      </div>`:(H=>H?`<div class="series"><b>${H.w}-${LEAGUE.draws?H.d+"-":""}${H.l}${!LEAGUE.draws&&H.d?"-"+H.d:""}</b> against them in your games${H.s?` &middot; last time ${H.won===1?"you won":H.won===0?"they won":"a draw"}, ${H.s}${H.y!==SEA.year?" ("+H.y+")":""}`:""}</div>`:"")(h2hWith(opp))}${typeof nemLine==="function"?nemLine(opp):""}${typeof rivalLine==="function"?rivalLine(opp):""}${typeof filmLine==="function"?filmLine(opp):""}
+      </div>`:(H=>H?`<div class="series"><b>${H.w}-${LEAGUE.draws?H.d+"-":""}${H.l}${!LEAGUE.draws&&H.d?"-"+H.d:""}</b> against them in your games${H.s?` &middot; last time ${H.won===1?"you won":H.won===0?"they won":"a draw"}, ${H.won===0?String(H.s).split("-").reverse().join("-"):H.s}${H.y!==SEA.year?" ("+H.y+")":""}`:""}</div>`:"")(h2hWith(opp))}${typeof nemLine==="function"?nemLine(opp):""}${typeof rivalLine==="function"?rivalLine(opp):""}${typeof filmLine==="function"?filmLine(opp):""}
       ${(()=>{ /* round 153: the forecast. wxFor is pure, so the sky shown here is the sky the match is played in.
             A neutral tie is keyed on its site where there is one, and an unlisted ground reads as mild rather
             than borrowing the home club's climate, which would be a quiet lie. */

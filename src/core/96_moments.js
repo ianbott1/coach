@@ -249,9 +249,10 @@ function gameStory(g,step){ try{
         if(!others.length)return;
         parts.push([storyJoin(others.map(x=>nm(x)+(((x.s||{}).goals||0)>1?` (${(x.s||{}).goals})`:""))),esc(g[sd])]);
       });
+      const al=named.some(x=>((x.s||{}).goals||0)>0)||LD&&LD.who?" also":""; /* "also" only when somebody has been said to score (1 January 2027: two goalies were named, and then "Nowak also scored") */
       if(parts.length&&out.length<4)out.push(parts.length===1
-        ? `${parts[0][0]} also scored for ${parts[0][1]}.`
-        : `${parts[0][0]} also scored for ${parts[0][1]}, and ${parts[1][0]} for ${parts[1][1]}.`);
+        ? `${parts[0][0]}${al} scored for ${parts[0][1]}.`
+        : `${parts[0][0]}${al} scored for ${parts[0][1]}, and ${parts[1][0]} for ${parts[1][1]}.`);
     }
     const told=sp==="football"?[bw,bl].filter(Boolean).reduce((t,x)=>{ const ph=storyMan(sp,x), o=x.s||{}; return t+(/interception/.test(ph)?(o.att?o.int||0:o.ints||0):0) },0):0, tf=storyTeamFact(sp,g,BL,told); if(tf&&out.length<4)out.push(tf.charAt(0).toUpperCase()+tf.slice(1)+".");
   return out.length>1?out.join(" "):"" }catch(e){ return "" } }
