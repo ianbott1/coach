@@ -1,7 +1,8 @@
 # The move to crunchtimecoach.com (31 December 2026)
 
-Coach becomes **Crunch Time Coach** at crunchtimecoach.com, which Ian owns (Cloudflare). **Nothing is switched until Ian says yes.**
-GitHub Pages stays the host: it is told its new name, and then answers every old ianbott1.github.io/coach link with a redirect to the
+Coach is **Crunch Time Coach** at crunchtimecoach.com, which Ian owns (Cloudflare). **Done on 31 December 2026 with Ian's yes: new name live 6:13 PM
+Central, new address with Enforce HTTPS on at 6:16 PM.** Step 8 (Google) was done minutes later: never delete the google-site-verification TXT record in Cloudflare. Step 9 (links) is Ian's.
+GitHub Pages stays the host: it knows its new name, and answers every old ianbott1.github.io/coach link with a redirect to the
 same page at the new address. Releases stay as they are: a push to main.
 
 ## What players notice
@@ -18,7 +19,10 @@ same page at the new address. Releases stay as they are: a push to main.
 - Addresses: counter and leaderboard work from both (15_tally.js, and `FROM` in both Workers, **which have to be deployed first**).
 - **version.json: the switch for kept pages is now `"keep"`, and `"app"` stays `"off"` for good.** A worker may not answer an opening with a
   redirected page, so a phone that keeps the old games would show an error on every old link. The old workers read `"app"` through the
-  redirect, see "off", let the browser follow it and remove themselves. test/old-address.js installs the published old site, moves the address and opens it all.
+  redirect, see "off", let the browser follow it and remove themselves. **One case fails once, seen in real Chrome:** the old worker is installed but
+  never kept the game being opened. It fetches the game itself, the answer is a redirected one, and the browser shows an error; the worker removes itself
+  meanwhile, so the second try works. It can't be repaired from here (the browser won't update a worker through a redirect), and only touches people who
+  opened the old site between 2:39 and 6:15 PM on 31 December. test/old-address.js doesn't cover it. test/old-address.js installs the published old site, moves the address and opens it all.
 
 ## The switch, in this order
 1. Ian's yes. Merge main into the branch if it has moved, `python3 tools/pages/make.py`, `python3 build.py site`, copy to the root as in CLAUDE.md.
@@ -37,4 +41,5 @@ same page at the new address. Releases stay as they are: a push to main.
 
 ## Open
 - The trailer still says COACH. and the old address at its end. Needs rendering again on the Mac (tools/trailer/comp.js, `fin`).
-- Not checked: Safari or a real phone; GitHub's own redirect for this site (known behaviour, can only be seen after step 4).
+- Checked live in Chrome on the Mac: front page, old links with `?from=` and `#moment`, http and www (all lead to https://crunchtimecoach.com), hockey's Moment,
+  the leaderboard's answer, the counter (test rows deleted). Not checked: Safari or a real phone.

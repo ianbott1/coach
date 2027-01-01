@@ -9957,7 +9957,7 @@ Branch `claude/project-thread-olzbox`, on `main` at 6a89696. The check itself: p
 - Passed on this build: `plain-faults`, `carry-on` from the live pages, `opening` and `moment` in all seven, `play-hurt-live`, `bs-staff`. Fail here and on the live pages in the same way: `hurt` (the reporter's voice, 13 against 14), `injury-games` (its wording for season-long absences is out of date, 1416 against 1414), `hl-hurt` (nobody was hurt in baseball's 30 games; live fails on two hockey clips that name a hurt man).
 - Not run: the fast tier and the goldens (out of date, need Ian's yes).
 
-## Crunch Time Coach (31 December 2026, not live until Ian says yes)
+## Crunch Time Coach (31 December 2026, live since 6:16 PM Central, Ian's yes)
 
 The new name in the site and all seven games, and the move to crunchtimecoach.com: docs/MOVE.md has what changed, the switch step by step and what is
 open. No engine change. The published build of 24fd028 rebuilt byte for byte first. Run once on the result: old-address (7 checks, new), app (both halves),

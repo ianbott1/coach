@@ -2,8 +2,8 @@
 
 Seven single-file browser sports-management games on one engine: College and Pro Football, College and Pro
 Basketball, Pro Hockey, Soccer, Pro Baseball. Source `src/` (core plus one folder per sport, leagues in `src/leagues`),
-built by `build.py` into `dist/*.html`. Published from the built pages at the repo root at ianbott1.github.io/coach, moving to
-crunchtimecoach.com as Crunch Time Coach (docs/MOVE.md says whether that has happened).
+built by `build.py` into `dist/*.html`. Published from the built pages at the repo root at crunchtimecoach.com as
+Crunch Time Coach (since 31 December 2026; old ianbott1.github.io/coach links redirect, docs/MOVE.md). Never delete `CNAME` at the root.
 Owner: Ian. ARCHITECTURE.md is the reference (engine versions, round notes, calibration targets);
 docs/MATCH-ENGINE.md covers the bottom-up match engines; ROADMAP.md the plan.
 
