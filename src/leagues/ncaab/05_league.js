@@ -48,7 +48,7 @@ const LEAGUE={
   text:{
     standingsNote:`<div class="note">Conference record, then overall. Amber marks the top four, who skip the first rounds of the conference tournament; below the line, a team misses it (twelve play).</div>`,
     rankedWin:["A ranked win. The committee will notice.","That one goes on the résumé.","A Quad 1 win, and they count."],
-    badLoss:["That is the kind of loss that follows you to Selection Sunday.","An unranked team did that. The committee will remember.","One of those losses you have to explain in March."],
+    badLoss:["That is the kind of loss that follows you to Selection Day.","An unranked team did that. The committee will remember.","One of those losses you have to explain in March."],
     champions:"National champions",
     org:"Program", orgs:"programs", group:"Conference", rank:"Poll",
     ranking:"the poll", top:"the top 25", entered:"Entered the poll at #",
@@ -69,7 +69,7 @@ const LEAGUE={
     "running and you're fired \u2014 then you pick from whatever will still take you."},
  {h:"Win your conference, or win enough",
   b:"Thirty-two conference champions get automatic bids to the NCAA tournament. Forty-four more "+
-    "are picked on Selection Sunday. Every game from November on is part of your case."},
+    "are picked on Selection Day. Every game from November on is part of your case."},
  {h:"Then it's March",
   b:"Seventy-six teams, one elimination bracket, a champion in Detroit. A 12 seed beats a 5 "+
     "about a third of the time. Players graduate, transfer and leave early for the NBA; "+
