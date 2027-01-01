@@ -10052,3 +10052,16 @@ Ian's yes, from the move library he found. Both basketball games.
 - **Credit** (the licence asks for it where players see it): `M3_CREDIT` at the foot of the basketball title screens, and a line on the front page. Do not take it out while the moves are in.
 - One short season in each basketball game: every result and screen the same as before. Soccer, football and baseball draw the same 750 pictures; hockey came out one of two ways from run to run, on one and the same build, and one of them is the old build's.
 - To look at them: `tools/measure/bb-moves-look.js`, with pages from `bb-moves-force.py` where every shot is one of them.
+
+## Real rules and coaching choices (1 January 2027, engine 60.9999, `ruV()`; on claude/project-thread-6nagvf, not live)
+- New files: core/61_rules.js (the shared card, log and dice; ejections), basketball/56_bbchal.js, hockey/57_hkchal.js, soccer/57_spot.js, baseball/58_bench.js. Everything but soccer's bans is only in a match one person is watching:
+  never in a simmed game, The Moment or with two people. Every roll comes from the game's seed, so a match played again with the same answers is the same match.
+- Football and basketball: a starter near the edge can be thrown out (asked first: keep him in or sit him). College football: a first targeting flag ejects the named man.
+- Basketball and hockey: coach's challenge. Basketball costs a timeout when wrong; hockey costs a two-minute penalty. A hockey goal taken off is an event `nogoal`: no goal, no shot on goal, in the box and in the live panel.
+- Soccer: you pick the penalty taker of three. Bans for 5, 10 and 15 league bookings (SEA.yc), every club, all season; 270 clubs' men followed: five bookings, one match missed.
+- Baseball: from the eighth, a pinch runner for the tying or go-ahead run, and a better glove with a lead of one to three. Each at most once a match a side; about one match in nine asks.
+- Football's live win chance (94_staffplan lsDrive) refitted: a side 1 to 3 down in its own half inside two minutes read 34% and won 26%; now 25%. Ian's spot (one down, 1:35, own 19) reads about 26% in the pros where sides win 30%, 37% in college. Display only.
+- Hockey's panels: three numbers in the score strip, three to a man under The players (all of them under Show more players), goals wrap on a phone. "Missed the net" is no longer shown.
+- Openings kept or remade for 60.9999 (tools/openings.js). The Moment stays on 60.999.
+- Tests: test/rules.js (all seven); carry-on from the live pages, play-hurt, opening, call-chance (football), one-name, the hockey and baseball ledgers and hk-goal-order pass. bs-manager and hk-decisions (cldOn is not defined) fail on the live pages too. No tiers; goldens not run.
+- Not seen on a real screen: a man leaving after an ejection, a challenge review and the new fielder in 3D.

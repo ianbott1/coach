@@ -927,7 +927,7 @@ function hkShotAt(c,a,s){ const e=c.end, p=c.post; if(!p){ if(c.kind==="goal"&&e
   function liveStats44(L){ const rows={}, g=L.g, sides=["home","away"], tmOf=sd=>sd==="home"?g.home:g.away, G={home:{},away:{}}, en={home:0,away:0}, sh={home:0,away:0}, gl={home:0,away:0}, svN={home:0,away:0}, asT={home:0,away:0};   /* round 151: assists, per side, for the panel Ian reads */
     let cur=null; const keeper=sd=>{ const R=(SEA.roster&&SEA.roster[tmOf(sd)])||[]; return R[hkNetIdx(g,L.drives,cur||L.drives[L.drives.length-1],sd,L)] };
     const one=(d,fl)=>{ if(!d||typeof d.seg!=="number")return; cur=d; let E=null; try{ E=hlEvPlan(L,d) }catch(e){ return }
-      (E.clips||[]).forEach(c=>{ if(c.f>=fl||!c.who||!c.tm||c.kind==="red"||c.so)return; const at=c.home?"home":"away", df=at==="home"?"away":"home", key=c.tm+"|"+c.who;
+      (E.clips||[]).forEach(c=>{ if(c.f>=fl||!c.who||!c.tm||c.kind==="red"||c.so||c.e&&c.e.k==="nogoal" /* taken off after a challenge: no goal, and no shot on goal */)return; const at=c.home?"home":"away", df=at==="home"?"away":"home", key=c.tm+"|"+c.who;
         const r=rows[key]=rows[key]||{tm:c.tm,nm:surnameIn(c.who,g),full:c.who,g:0,s:0,a:0}; r.s++; sh[at]++; if(c.kind==="goal"){ r.g++; gl[at]++ } else svN[df]++;
           /* round 151 (Ian, 12 Dec: "In stats I'm seeing goals and shots but not assists, this should be being tracked as
              well as ideally minutes played"). The clip already carried the assist (an) and its event carries the second

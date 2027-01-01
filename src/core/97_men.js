@@ -77,7 +77,7 @@ if(typeof HL_SPORT!=="undefined"&&HL_SPORT&&typeof HL_SPORT.liveStats==="functio
 /* ---- the page ---- */
 /* which of the men the panel opens with: the first of his side's list, the man in goal always among them */
 function lvPick(R,n){ if(R.length<=n)return R; const k=R.find(r=>r.r&&r.r.gk), o=R.filter(r=>r!==k); return k?o.slice(0,n-1).concat([k]):o.slice(0,n) }
-function lvPm(r){ if(r.pm==null)return ""; const v=r.dec?Math.round(r.pm*10)/10:Math.round(r.pm); if(!v&&SPORT.id==="hockey")return ""; return `<em class="lpm${v>0?" up":v<0?" dn":""}" title="${LV_PM[SPORT.id]||"Plus/minus"}">${v?lvSg(v,r.dec):r.dec?"0.0":"0"}</em>` }
+function lvPm(r){ if(r.pm==null)return ""; const v=r.dec?Math.round(r.pm*10)/10:Math.round(r.pm); return `<em class="lpm${v>0?" up":v<0?" dn":""}" title="${LV_PM[SPORT.id]||"Plus/minus"}">${v?lvSg(v,r.dec):r.dec?"0.0":"0"}</em>` }
 /* the side's totals the box above does not carry, as rows of that same table */
 const LV_TEAM={football:["Total yards","Passing","Rushing","Possession, by plays"],basketball:["Rebounds","Steals"],hockey:[],soccer:[],baseball:["Walks","Strikeouts (pitchers)"]};
 function lvTeamRows(T){ const g=live.g, TT=T&&T.__team, H=TT&&TT[g.home], A=TT&&TT[g.away]; if(!H||!A)return []; const o=[]; (LV_TEAM[SPORT.id]||[]).forEach(k=>{ const h=H.find(r=>r[0]===k), a=A.find(r=>r[0]===k); if(h&&a)o.push([k.replace(" (pitchers)",""),a[1],h[1]]) });

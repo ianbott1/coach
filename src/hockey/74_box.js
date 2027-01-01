@@ -26,7 +26,7 @@ function sportBox(g){
   const sorted=goals.slice().sort((a,b)=>a.m-b.m);
   const clk=sorted.map(e=>hkClk(hkEvT(e,D)));   /* 31 December 2026: hkEvT keeps that order itself now, for the clips and the run of play too */
   const list=sorted.map((e,ix)=>{ const tm=e.side==="home"?g.home:g.away, N=hkGoalNames(tm,e);
-    return {c:[clk[ix],esc(tAb(tm)),`<span style="white-space:normal">`+esc(N.n)+(N.a?` <span style="color:var(--muted)">(${esc(N.a)}${N.a2?", "+esc(N.a2):""})</span>`:"")+(e.pp?" PP":e.en?" EN":"")+"</span>"]} });
+    return {c:[clk[ix],esc(tAb(tm)),esc(N.n)+(N.a?` <span style="color:var(--muted)">(${esc(N.a)}${N.a2?", "+esc(N.a2):""})</span>`:"")+(e.pp?" PP":e.en?" EN":"")],w:2} });
   return boxTeams(g,rows,false)+(list.length?`<div class="boxhead">Goals</div>`+statTable(["","",""],list,3):"")
     +(g.so?`<div class="fnote">Level after overtime: ${esc(g.winner)} won the shootout.</div>`:"");
 }

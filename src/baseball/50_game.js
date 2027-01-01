@@ -770,7 +770,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     if(!Q["r"+bat]&&H.outs<3){ const o=bnSee(bat), R=bbnRunner(o); if(R){ if(humans[bat]){ Q["r"+bat]=1; st.bnR=R; st.queue.push({side:bat,dp:bbnRunCard(R,o)}); return true } if(bnRRule(o,R)){ Q["r"+bat]=1; bnRun(bat,R,R.F[0][0]) } } }
     if(!Q["g"+fs]&&halfStart()&&lead(fs)>0&&lead(fs)<4){ const o=bnSee(fs,{lu:[0,1,2,3,4,5,6,7,8].map(i=>who(fs,i)),pos:n=>(bsPlayer(ctx.team&&ctx.team[fs],n)||{}).p}), Z=bbnGlove(o); if(Z){ if(humans[fs]){ Q["g"+fs]=1; st.bnG=Z; st.queue.push({side:fs,dp:bbnGloveCard(Z,o)}); return true } if(bnGRule(o,Z)){ Q["g"+fs]=1; bnGlove(fs,Z[0]) } } }
     return false }
-  const bnRRule=(o,R)=>R.F[0][1]>=BBN.rule&&(o.inn>=9||(o.rate(R.nm)||0)-(o.rate(R.F[0][0])||0)<=12), bnGRule=(o,Z)=>Z[0].d>=BBN.grule&&(o.inn>=9||o.L===1);
+  const bnRRule=(o,R)=>R.F[0][1]>=BBN.rule&&(o.inn>=9||bbnHit(o,R.nm)-bbnHit(o,R.F[0][0])<=8), bnGRule=(o,Z)=>Z[0].d>=BBN.grule&&(o.inn>=9||o.L===1);
   function callsDue(){
     const bat=H.bat, fs=H.fs; if(typeof bbnRunner==="function"&&bnDue())return true;
     // engine 26: your bullpen. Who comes in when you call for him (the button), when your starter tires, and when your

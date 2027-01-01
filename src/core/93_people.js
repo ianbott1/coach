@@ -239,7 +239,7 @@ function statTable(head,rows,left){ left=left||1;
   const th=`style="text-align:right;padding:4px 6px;color:var(--muted);font-weight:600;white-space:nowrap"`, td=`style="text-align:right;padding:4px 6px;white-space:nowrap"`, tl=`style="text-align:left;padding:4px 6px;white-space:nowrap"`;
   return `<div style="overflow-x:auto;margin:4px 0 12px"><table style="border-collapse:collapse;font:12px/1.3 var(--mono);width:100%">
     <tr style="border-bottom:1px solid var(--line)">${head.map((h,i)=>`<th ${i>=left?th:tl.replace("white-space","color:var(--muted);font-weight:600;white-space")}>${esc(h)}</th>`).join("")}</tr>
-    ${rows.map(r=>`<tr style="border-bottom:1px solid rgba(255,255,255,.05)${r.you?";background:rgba(244,201,93,.08)":""}">${r.c.map((c,i)=>`<td ${i>=left?td:tl}>${c}</td>`).join("")}</tr>`).join("")}</table></div>` }
+    ${rows.map(r=>`<tr style="border-bottom:1px solid rgba(255,255,255,.05)${r.you?";background:rgba(244,201,93,.08)":""}">${r.c.map((c,i)=>`<td ${i>=left?td:r.w===i?tl.replace("nowrap","normal"):tl}>${c}</td>`).join("")}</tr>`).join("")}</table></div>` }
 /* a prospect's or a recruit's page. It says only what his own row says: a draft prospect shows his scouts' read
    (~rating, ~ceiling), never the true rating the draft hides, and no attribute grid for the same reason; a recruit
    shows the board's figures, which are public there (stars, rated, ceiling, how likely he is). He has no seasons in
