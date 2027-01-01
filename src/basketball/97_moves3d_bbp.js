@@ -4,7 +4,7 @@
    his feet keep to the floor whatever pace the play gives him. mc.am: how much of the arms is the recorded man's (the rest is what they were doing: a dribble, a hand in a passing lane);
    mc.pin: a foot that is down stays where it was put */
 /* the licence asks for this where a player can see it (CC BY 4.0: who made it, the licence, and that it was changed): the foot of the title screen */
-const M3_CREDIT=`<div style="margin-top:10px;line-height:1.6">Motions and muscle data: <a href="https://booca.org" target="_blank" rel="noopener" style="color:inherit">Booca All Sports, booca.org</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:inherit">CC BY 4.0</a>, adapted for this game. Other recorded moves: mocap.cs.cmu.edu, created with funding from NSF EIA-0196217.</div>`;
+const M3_CREDIT=`<div style="margin-top:10px;line-height:1.6">Motions and muscle data: <a href="https://booca.org" target="_blank" rel="noopener" style="color:inherit">Booca All Sports, booca.org</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:inherit">CC BY 4.0</a>, adapted for this game.</div>`;
 const M3_BBRT={};
 /* where on the clock channel 28 (metres gone, or the share of the turn done) comes to v */
 function m3BbAt(n,v){ const g=m3MvBank(n); let L=M3_BBRT[n]; if(!L){ L=M3_BBRT[n]=new Float32Array(g.n); let m=-1e9; for(let i=0;i<g.n;i++){ m=Math.max(m,g.a[i*M3_MCH+28]); L[i]=m } } if(v<=L[0])return g.t0; for(let i=1;i<L.length;i++)if(L[i]>=v){ const d=L[i]-L[i-1]; return g.t0+(i-1+(d>1e-5?(v-L[i-1])/d:1))/30 } return g.t1 }

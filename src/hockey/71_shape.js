@@ -6,7 +6,7 @@
 /* and how a side plays shows in where they stand (23 December 2026, Ian on NHL 27: "you can see how playstyles impact a game as they should for our games"; until then the three systems scaled the shots and every side was drawn alike).
    so is the system of the side with the puck, sd the other's. Without it a forecheck sends two in on the puck and pinches the line; a trap sends one, to steer and not to chase, with four across centre ice; a cycle side stands as before.
    With it a cycle works from below the goal line, a forechecking side sends its defence up with the rush, a trapping side keeps a third man back. No system given: as before. */
-function hkShape(a,y,so,sd,re){ const S=(v,p,q)=>{ const t=Math.max(0,Math.min(1,(v-p)/(q-p))); return t*t*(3-2*t) }, L=(P,Q,w)=>P.map((p,i)=>[p[0]+(Q[i][0]-p[0])*w,p[1]+(Q[i][1]-p[1])*w]), dy=y-0.5, ab=Math.abs(dy), st=dy<0?-1:1, Y=v=>0.5+st*v, m=S(ab,0.02,0.16);
+function hkShape0(a,y,so,sd,re){ const S=(v,p,q)=>{ const t=Math.max(0,Math.min(1,(v-p)/(q-p))); return t*t*(3-2*t) }, L=(P,Q,w)=>P.map((p,i)=>[p[0]+(Q[i][0]-p[0])*w,p[1]+(Q[i][1]-p[1])*w]), dy=y-0.5, ab=Math.abs(dy), st=dy<0?-1:1, Y=v=>0.5+st*v, m=S(ab,0.02,0.16);
   const put=(o)=>{ const ds=st<0?1:2, dw=3-ds, ws=st<0?4:5, ww=9-ws, r=[]; r[0]=o.g; r[ds]=o.ds; r[dw]=o.dw; r[3]=o.c; r[ws]=o.ws; r[ww]=o.ww; return r }, g1=[0.08,0.5+dy*0.1], g2=[0.918,0.5+dy*0.14];
   /* their end. re: as 642 real pictures have them (HockeyAI and HockeyRink, 25 December 2026; tools/hockey/rink_map.py): a man in the corner, two and three along the puck's own wall, somebody at the net whatever happens, and a high slot
      that is not crowded. For the picture alone: who is credited with a hit or a block is settled on the places as they were, so no finished game's box changes */
@@ -39,3 +39,27 @@ function hkGlide(tx,ty,w,mu,lam,h,X,Y){ const n=tx.length, a=new Float64Array(n)
   /* the band, factored and solved in place: a the diagonal, b and c the two beside it */
   for(let i=0;i<n;i++){ const d=a[i]; if(i+1<n){ const l=b[i]/d; a[i+1]-=l*b[i]; if(i+2<n)b[i+1]-=l*c[i]; X[i+1]-=l*X[i]; Y[i+1]-=l*Y[i]; b[i]=l } if(i+2<n){ const l=c[i]/d; a[i+2]-=l*c[i]; X[i+2]-=l*X[i]; Y[i+2]-=l*Y[i]; c[i]=l } }
   for(let i=n-1;i>=0;i--){ let x=X[i]/a[i], y=Y[i]/a[i]; if(i+1<n){ x-=b[i]*X[i+1]; y-=b[i]*Y[i+1] } if(i+2<n){ x-=c[i]*X[i+2]; y-=c[i]*Y[i+2] } X[i]=x; Y[i]=y } }
+
+/* ============ as fourteen real games have it (1 January 2027) ============
+   Ian: "this open source hockey vision from real games might be valuable in making the hockey movement more realistic". HKRD (71_realdata.js) is worked out from DeepHockeyVision's open tracking data. Two things come from it: where each of the ten
+   is as the puck moves (hkReal), and how the puck itself goes from man to man (hkHop). For the picture alone: who is credited with a hit or a block is still settled on hkShape0's places, so no finished game's box changes. hkShape.old=1: as before. */
+const HKR=(()=>{ let m=null, h=null; const un=t=>{ const q=atob(t), o=new Uint8Array(q.length); for(let i=0;i<q.length;i++)o[i]=q.charCodeAt(i); return o };
+  return {men:()=>m||(m=un(HKRD.men)),hop:()=>h||(h=un(HKRD.hop))} })();
+function hkReal(a,y){ const M=HKR.men(), X=HKRD.ax, Y=HKRD.yb, dy=y-0.5, st=dy<0?-1:1, ab=Math.min(0.5,Math.abs(dy)), nx=X.length, ny=Y.length; a=Math.max(X[0],Math.min(X[nx-1],a)); let i=0, j=0; while(i<nx-2&&a>X[i+1])i++; while(j<ny-2&&ab>Y[j+1])j++;
+  const u=(a-X[i])/(X[i+1]-X[i]), v=(ab-Y[j])/(Y[j+1]-Y[j]), at=k=>((M[(i*ny+j)*20+k]*(1-v)+M[(i*ny+j+1)*20+k]*v)*(1-u)+(M[((i+1)*ny+j)*20+k]*(1-v)+M[((i+1)*ny+j+1)*20+k]*v)*u)/255;
+  /* with the puck in the middle neither side of the ice is the near one: the pairs stand alike, and nobody changes jobs as it crosses */
+  const t=Math.max(0,Math.min(1,(ab-0.01)/0.14)), w=0.5+0.5*t*t*(3-2*t), ds=st<0?1:2, ws=st<0?4:5, side=(o,g)=>{ const r=[g], pr=(n,f,k)=>{ const na=at(o+k), nY=at(o+k+1)-0.5, fa=at(o+k+2), fY=at(o+k+3)-0.5; r[n]=[na*w+fa*(1-w),0.5+st*(nY*w-fY*(1-w))]; r[f]=[fa*w+na*(1-w),0.5+st*(fY*w-nY*(1-w))] }; pr(ds,3-ds,0); r[3]=[at(o+4),0.5+st*(at(o+5)-0.5)*(2*w-1)]; pr(ws,9-ws,6); return r };
+  return {A:side(0,[0.08,0.5+dy*0.1]),D:side(10,[0.918,0.5+dy*0.14])} }
+function hkShape(a,y,so,sd,re){ if(!re||hkShape.old)return hkShape0(a,y,so,sd,re); const R=hkReal(a,y);
+  /* how a side plays still shows: what its system moves a man by, on top of where real men are */
+  if(so||sd){ const P=hkShape0(a,y,so,sd,re), Q=hkShape0(a,y,null,null,re), ad=(r,p,q)=>{ for(let i=1;i<6;i++){ r[i][0]+=(p[i][0]-q[i][0])*HKR_SYS; r[i][1]+=(p[i][1]-q[i][1])*HKR_SYS } }; ad(R.A,P.A,Q.A); ad(R.D,P.D,Q.D) }
+  /* a mean place has nobody in front of the net, where there nearly always is somebody, and a man of theirs with him */
+  const nz=Math.max(0,Math.min(1,(a-0.62)/0.08))*HKR_NET, fw=y<0.5?5:4, fd=y<0.5?2:1, to=(p,x,z,w)=>{ p[0]+=(x-p[0])*w; p[1]+=(z-p[1])*w }; to(R.A[fw],0.877,0.5+(0.5-y)*0.12,nz); to(R.D[fd],0.884,0.5+(0.5-y)*0.05,nz);
+  const gx=0.933-a, gy=0.5-y, gl=Math.max(0.03,Math.hypot(gx,gy*0.43)), pr=[a+gx/gl*0.027,y+gy/gl*0.027], ws=R.D.map((p,i)=>i?Math.exp(-(((p[0]-pr[0])*60)**2+((p[1]-pr[1])*26)**2)/16):0), tw=ws.reduce((q,v)=>q+v,0)+1e-4;
+  R.D.forEach((p,i)=>{ if(!i)return; const w=ws[i]/tw*Math.min(1,tw*4)*HKR_PRS; p[0]+=(pr[0]-p[0])*w; p[1]+=(pr[1]-p[1])*w }); [R.A,R.D].forEach(A=>A.forEach(p=>{ p[0]=Math.max(0.035,Math.min(0.965,p[0])); p[1]=Math.max(0.05,Math.min(0.95,p[1])) })); return R }
+let HKR_SYS=1.25, HKR_PRS=0.6, HKR_NET=0.9;
+/* one real touch for a man who gets the puck at (a, y): how long he keeps it, where he lets it go, where the next man has it. Of the real ones that began nearest to here (eighteen of them, the far side of the ice turned over), one that still leaves
+   the puck able to be at (ta, ty) in the time there is after it. rf: the play's dice. ok: what the game will not have (a pass from in front of the net, back over the blue line) */
+function hkHop(a,y,ta,ty,left,rf,ok){ const H=HKR.hop(), n=H.length>>3, m=y<0.5, yy=m?1-y:y, B=[]; for(let i=0;i<n;i++){ const o=i*8, dx=(H[o]/255-a)*60, dz=(H[o+1]/255-yy)*26, d=dx*dx+dz*dz*1.6; if(B.length<18){ B.push([d,o]); if(B.length===18)B.sort((p,q)=>p[0]-q[0]) } else if(d<B[17][0]){ let k=17; while(k>0&&B[k-1][0]>d){ B[k]=B[k-1]; k-- } B[k]=[d,o] } }
+  let best=null, bs=1e9; for(const [d,o] of B){ const fx=a-H[o]/255, fy=yy-H[o+1]/255, Y=v=>{ v=Math.max(0.03,Math.min(0.97,v)); return m?1-v:v }, X=v=>Math.max(0.03,Math.min(0.975,v)), q={ca:X(H[o+2]/255+fx),cy:Y(H[o+3]/255+fy),a:X(H[o+4]/255+fx*0.5),ay:Y(H[o+5]/255+fy*0.5),hold:Math.max(0.35,H[o+6]/50),fly:H[o+7]/100}; if(!ok(q))continue;
+    const rm=left-q.hold-q.fly, D=Math.hypot((ta-q.a)*60,(ty-q.ay)*26); if(rm<0.8)continue; const s=Math.sqrt(d)*0.15+Math.max(0,D-3.5*rm-2)*0.6+rf()*3; if(s<bs){ bs=s; best=q } } return best }
