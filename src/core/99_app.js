@@ -308,6 +308,8 @@ function pbPartialStart(r,floorCall){
 function hlLeadUpStart(r,floorCall){
   if(live.paused||typeof hlMode!=="function"||typeof HL_SPORT==="undefined"||typeof HL_SPORT.leadUp!=="function"||typeof hlCan!=="function"||!hlCan()||typeof hlPlay!=="function")return false;
   /* 31 December 2026 (Ian: "you currently don't see every play you call, which I think you should right?"): short of the full match, the plays you called yourself are shown all the same, and only those (HL_SPORT.called) */
+  if(typeof HL_SPORT.koFirst==="function"&&/^(full|all)$/.test(hlMode())){ let K=null; try{ K=HL_SPORT.koFirst(live,r) }catch(e){ K=null }
+    if(K){ live.koShown=K.ko; /* The Moment starts with your call, not with a kick (Ian, 31 December 2026) */ if(!(typeof MOM!=="undefined"&&MOM&&MOM.scr==="live"&&!(MOM.calls||[]).length)){ render(); const tok={leadUp:true}; HL.pending={drive:tok,clips:K.clips}; const ms=hlPlay(live,tok); if(ms){ live.askPend={r:r,floorCall:floorCall}; live.timer=setTimeout(liveTick,ms); return true } HL.pending=null } } }
   const own=hlMode()!=="full"; if(own&&(hlMode()==="off"||typeof HL_SPORT.called!=="function"||!HL_SPORT.called(live,r)))return false;
   let U=null; try{ U=HL_SPORT.leadUp(live,r) }catch(e){ U=null } if(own&&U&&U.key&&!HL_SPORT.called(live,r,U)){ live.leadShown=U.key; return false } if(!U||!U.clips||!U.clips.length)return false;
   if(own)U.clips.forEach(c=>c.own=1);
