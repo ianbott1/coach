@@ -376,13 +376,15 @@ function fgOdds(stall){
    and punter as [shift in the kick's log-odds, yards on the punt]. Set at every drive for the side with the ball (its
    kicker) and the side without it (the punter whose kick started it). Only the odds and the punt's mean move, never a
    draw; with no kp (college football, a pro career begun before it) both stay 0 and nothing changes. */
-let FB_KS=0, FB_PS=0;
+/* the man who brings kicks back (31 December 2026, Ian: "does the quality of the punts and kick returns vary based on the player? It should if so"): FB_RS the quickness of the side with the ball's, against an ordinary one, for the kick that
+   started its drive; FB_RD the other side's, for the punt this drive may end with. From engine 60.9995 (57_returns fbrKp); 0 before, and the draws are the same ones */
+let FB_KS=0, FB_PS=0, FB_RS=0, FB_RD=0;
 function fbSpecSet(ctx,home){ const K=ctx&&ctx.kp, o=K&&K[home?"home":"away"], d=K&&K[home?"away":"home"];
   /* engine 61: the play engine's pools ride the SAME setter, so the two can never drift out of step and the
      eight existing fbSpecSet sites need no edit. Guarded, because 51_plays.js may not be in a given build. */
   if(typeof fbPlaySet==="function")fbPlaySet(ctx,home);
   fbpSet(ctx,home);
-  FB_KS=o?o[0]:0; FB_PS=d?d[1]:0 }
+  FB_KS=o?o[0]:0; FB_PS=d?d[1]:0; FB_RS=o&&o[2]||0; FB_RD=d&&d[2]||0 }
 function fgDistance(stall){ return (100-stall)+17; }
 
 /* Fourth-down conversion: distance is what matters, quality adjusts it. */
@@ -435,12 +437,12 @@ function nextStart(rng, prevKind, at){
     // a punt goes from where it's kicked: ~45 yards and a short return, or a touchback. It was the
     // opponent's 24 whatever the spot, so punting from your own 10 cost nothing and pinning them from
     // midfield gained nothing, and going for it won most fourth downs (Instinct)
-    if (prevKind === "PUNT"){ const land=100-at-rng.gauss(PUNT_GROSS+FB_PS,7); return land<=0?20:cl(land+Math.max(0,rng.gauss(6,5)),2,70) }
+    if (prevKind === "PUNT"){ const land=100-at-rng.gauss(PUNT_GROSS+FB_PS,7); return land<=0?20:cl(land+Math.max(0,rng.gauss(6+2.4*FB_RS,5)),2,70) }
   }
   if (prevKind === "SAF"&&fbrOn()) return cl(rng.gauss(38,6), 22, 60);     // the free kick after a safety, from the 20
   if (prevKind === "ONSIDE") return cl(rng.gauss(52,4), 40, 65);          // you recovered your own onside kick
   if (prevKind === "ONSIDEX") return cl(rng.gauss(58,5), 45, 75);         // they recovered it: a short field
-  if (prevKind === "TD" || prevKind === "FG") return Math.round(rng.gauss(26, 6));
+  if (prevKind === "TD" || prevKind === "FG") return Math.round(rng.gauss(26+1.6*FB_RS, 6));
   if (prevKind === "PUNT") return Math.round(Math.max(4, Math.min(60, rng.gauss(24, 10))));
   if (prevKind === "INT" || prevKind === "FUM") return Math.round(Math.max(4, Math.min(75, rng.gauss(42, 16))));
   if (prevKind === "DOWNS") return Math.round(Math.max(10, Math.min(80, rng.gauss(48, 12))));
@@ -709,7 +711,7 @@ function gameCtx(h,a,year,step,sea){ const _S=(typeof sea!=="undefined"&&sea)||(
   gp:{home:(typeof gamesPlayedBy==="function")?gamesPlayedBy(_S,h):null, away:(typeof gamesPlayedBy==="function")?gamesPlayedBy(_S,a):null},
   post:(typeof ENGINE_V!=="undefined"&&ENGINE_V>=54&&sea&&sea.phase&&sea.phase!=="week")?true:undefined,
   sh:fbV14()?{home:fbShapeT(h),away:fbShapeT(a)}:undefined, fbn:ENGINE_V>=15&&typeof SEA!=="undefined"&&SEA&&SEA._styles?SEA._styles.norm:undefined,
-  kp:typeof fbKickCtx==="function"?fbKickCtx(h,a):undefined, pd:fbpCtx(h,a), tm:fbkOn()?[h,a]:undefined,
+  kp:typeof fbKickCtx==="function"?fbrKp(fbKickCtx(h,a),h,a):undefined, pd:fbpCtx(h,a), tm:fbkOn()?[h,a]:undefined,
   /* engine 61: the men, for the play engine (football/51_plays.js). Same shape and same guard as kp, and
      undefined below 61, so a career under the gate carries no pl at all and plays exactly as it did. */
   pl:typeof fbPlayCtx==="function"?fbPlayCtx(h,a):undefined} }

@@ -22,8 +22,13 @@ const HL_SPORT=(function(){
       if(e.cp){ out.push(mk(L,e,e.k,sh,sa)); return }   /* the one you called: always seen */
       if(mode==="key"&&!chance&&Math.abs(sh-sa)<=2&&((e.u||0)%HL_CM===0)){ chance=mk(L,e,e.k,sh,sa); out.push(chance) }
       else if((mode==="all"||mode==="full")&&out.filter(c=>c.kind!=="goal").length<3)out.push(mk(L,e,e.k,sh,sa)) });   // round 68: every chance
-    return hlTrim(out,mode==="all"||mode==="full"?5:3);
+    const R9=hlTrim(out,mode==="all"||mode==="full"?5:3); if(d.so)scKicks(L.g,d.pens,d.sh,d.sa).forEach((a,i,A)=>{ const P=scTaker(L,a.side,a.n), c=mk(L,{k:a.k,side:a.side,m:120,u:a.u,nm:P.nm,un:P.un,so:true,hw:a.how,last:i===A.length-1},a.k,d.sh,d.sa);
+      c.so=1; c.sk=1; c.skl=i===A.length-1; c.soI=i; c.sq=A; c.base=2600; c.f=0.99; R9.push(c) }); return R9;
   }
+  /* 31 December 2026 (Ian: "should be able to see the shootout"): a shoot-out was one line, "won on penalties". The engine settles only who wins it, so the kicks are made from the tie itself, the same every time, and end as it did: five each, then one each.
+     About three in four go in, as in real ones */
+  function scTaker(L,sd,n){ const tm=sd==="home"?L.g.home:L.g.away, R=(SEA.roster&&SEA.roster[tm])||[], X=spXI(L,tm), A=[]; for(let k=1;k<11;k++){ const p=R[X.idx[k]]; if(!p||!p.n)continue; let a=null; try{ a=attrOf(p) }catch(e){} A.push([a?(a.fin||50)+(a.cmp||50)+0.5*(a.set||50):100,p,k]) }
+    A.sort((a,b)=>b[0]-a[0]); const q=A[(n-1)%Math.max(1,A.length)]; return q?{nm:q[1].n,un:POS[X.idx[q[2]]%POS.length]?.p}:{nm:"",un:"ST"} }
   /* round 101: the full match shows every shot the engine counted. Goals and the big chance keep their minutes; the
      other shots (the stretch's count, on target and off) get a minute from their own hash, saved or off target as the
      count has them. Short clips for those. */
@@ -47,16 +52,16 @@ const HL_SPORT=(function(){
     out.forEach(c=>Object.defineProperty(c,"pbFrom",{value:L,writable:true,configurable:true,enumerable:false}));   // round 103: grows out of the touch-by-touch play
     return out }
   function mk(L,e,kind,sh,sa){
-    const g=L.g, red=kind==="red", aside=red?(e.side==="home"?"away":"home"):e.side, tm=aside==="home"?g.home:g.away, opp=aside==="home"?g.away:g.home, u=e.u||((e.m||0)*37)%100;
+    const g=L.g, red=kind==="red", sk=!!e.so, aside=red?(e.side==="home"?"away":"home"):e.side, tm=aside==="home"?g.home:g.away, opp=aside==="home"?g.away:g.home, u=e.u||((e.m||0)*37)%100;
     const r=mulberry32(((e.m||0)*7919+u*131+(e.side==="home"?17:29))>>>0);
     const onA=typeof scOnAt==="function"?scOnAt(L.drives,aside,e.m):null, shooter=kind==="goal"?scGoalBy(tm,e,onA):e.nm&&(kind==="save"||kind==="miss")?{n:e.nm,unit:e.un}:scScorer(tm,u,onA);   // engine 42: a chain's shot is its own shooter's   // engine 26: the men on the pitch then
-    let text=""; try{ text=scEventTextIn(g,L.drives,e).text }catch(er){}
+    let text=""; try{ text=sk?scKickText(e):scEventTextIn(g,L.drives,e).text }catch(er){}
     // the move follows the commentary's words where they say how ("heads in at the near post", "from the penalty spot",
     // "blazes over"), else the event's draw
     const T=text.toLowerCase();
-    let plan=red?"through":e.cp?(/far|near|edge/.test(e.cp)?"corner":e.cp):e.lc==="d"?"through":e.lc?"corner":/penalty/.test(T)?"pen":/free kick/.test(T)?"fk":kind==="goal"&&e.og?(/cross|across/.test(T)?"wing":"distance"):/corner|set piece/.test(T)?"corner":/distance|deflected/.test(T)?"distance":/head|back post|tip/.test(T)?"wing"
+    let plan=red?"through":sk?"pen":e.cp?(/far|near|edge/.test(e.cp)?"corner":e.cp):e.lc==="d"?"through":e.lc?"corner":/penalty/.test(T)?"pen":/free kick/.test(T)?"fk":kind==="goal"&&e.og?(/cross|across/.test(T)?"wing":"distance"):/corner|set piece/.test(T)?"corner":/distance|deflected/.test(T)?"distance":/head|back post|tip/.test(T)?"wing"
       :/rounds|first time|slots|cuts inside|drills|overlaps/.test(T)?"through":["wing","through","distance"][Math.floor(r()*3)];
-    const how=kind==="miss"?(/offside/.test(T)?"dis":/into the wall|off the wall/.test(T)?"wall":/post/.test(T)?"post":/over/.test(T)?"over":/line/.test(T)?"blocked":"wide"):kind;
+    const how=sk&&kind==="miss"?e.hw||"wide":kind==="miss"?(/offside/.test(T)?"dis":/into the wall|off the wall/.test(T)?"wall":/post/.test(T)?"post":/over/.test(T)?"over":/line/.test(T)?"blocked":"wide"):kind;
     const side=r()<0.5?0:1;   // which flank
     // the move: waypoints for the ball in the attacking frame, and which attacker receives each
     let W=[];
@@ -132,8 +137,8 @@ const HL_SPORT=(function(){
     // each shot its own flight (round 70, Ian: "all of the shots have a curve"): a low drive, a rising strike, a chip,
     // or one bent in from the side
     const shot=r(), lift=how==="over"?0.05:shot<0.35?0.003:shot<0.65?0.012:shot<0.82?0.028:0.008, bend=shot>=0.82?(r()<0.5?-1:1)*(0.03+r()*0.03):0;
-    const gno=kind==="goal"&&!e.og?hlGoalNo(L,e,x=>x.og?null:scGoalBy(x.side==="home"?g.home:g.away,x).n):0;
-    const cl={gno,rnm:kind==="goal"&&e.og?"Own goal":undefined,solo:solo?1:0,lift,bend,lr:(aside==="home")!==((e.m||0)>45),numsA:SA.nums,numsD:SD.nums,idxA:SA.idx,idxD:SD.idx,subA:SA.idx.map(i=>i>=0&&SEA.roster[tm][i]?String(SEA.roster[tm][i].n).split(" ").slice(-1)[0]:""),subD:SD.idx.map(i=>i>=0&&SEA.roster[opp][i]?String(SEA.roster[opp][i].n).split(" ").slice(-1)[0]:""),legend:[{team:tm,kit:kits[aside==="home"?0:1],list:SA.list},{team:opp,kit:kits[aside==="home"?1:0],list:SD.list}],kind,how:red?"red":how,e,tm,opp,home:aside==="home",W,rec,end,kept,postHit,nm:red?off:nm,text,plan,sh,sa,m:e.m,base:red?3000:3600,red,from,pre,inks,kits,gk:aside==="home"?[gks[0],gks[1]]:[gks[1],gks[0]],home0:g.home,away0:g.away};
+    const gno=sk?1:kind==="goal"&&!e.og?hlGoalNo(L,e,x=>x.og?null:scGoalBy(x.side==="home"?g.home:g.away,x).n):0;
+    const cl={gno,rnm:kind==="goal"&&e.og?"Own goal":undefined,solo:solo?1:0,lift,bend,lr:sk?true:(aside==="home")!==((e.m||0)>45),numsA:SA.nums,numsD:SD.nums,idxA:SA.idx,idxD:SD.idx,subA:SA.idx.map(i=>i>=0&&SEA.roster[tm][i]?String(SEA.roster[tm][i].n).split(" ").slice(-1)[0]:""),subD:SD.idx.map(i=>i>=0&&SEA.roster[opp][i]?String(SEA.roster[opp][i].n).split(" ").slice(-1)[0]:""),legend:[{team:tm,kit:kits[aside==="home"?0:1],list:SA.list},{team:opp,kit:kits[aside==="home"?1:0],list:SD.list}],kind,how:red?"red":how,e,tm,opp,home:aside==="home",W,rec,end,kept,postHit,nm:red?off:nm,text,plan,sh,sa,m:e.m,base:red?3000:3600,red,from,pre,inks,kits,gk:aside==="home"?[gks[0],gks[1]]:[gks[1],gks[0]],home0:g.home,away0:g.away};
     cl.open=Object.assign({},cl,{plan:"through",pre:0,red:false,from:W[W.length-1]});
     cl.who=shooter&&typeof shooter==="object"?shooter.n:shooter;   // round 101: the box score credits a shot the full match showed
     // round 103: down to ten: the man sent off isn't drawn (round 104: the man the commentary sent off, wherever he stands)
@@ -284,7 +289,7 @@ const HL_SPORT=(function(){
   const spNear=(P,x,y,skip,off)=>{ let b=1,bd=9; for(let k=1;k<11;k++){ if(k===skip||k===off)continue; const dd=Math.hypot(P[k][0]-x,P[k][1]-y)*(SP_NAMED.has(k)?0.7:1); if(dd<bd){bd=dd;b=k} } return b };
   // after a move: who has the ball and how it restarts (no dice: a clip's own draw decides a save's corner)
   function spAfter(m){ const s=m.side, o=1-s, c=m.c;
-    if(m.end==="clip")return c.kind==="goal"?{side:o,kind:"kickoff"}:c.kind==="red"?{side:s,kind:"free"}:c.how==="dis"?{side:o,kind:"free"}:c.how==="wall"?((c.e.u||0)%5<2?{side:s,kind:"corner"}:{side:o,kind:"won"}):c.kind==="save"&&((c.e.u||0)%5)<2?{side:s,kind:"corner"}:{side:o,kind:"gk"};
+    if(m.end==="clip")return c.kind==="goal"?{side:o,kind:"kickoff"}:c.kind==="red"?{side:s,kind:"free"}:c.how==="dis"?{side:o,kind:"free"}:c.how==="wall"?((c.e.u||0)%5<2?{side:s,kind:"corner"}:{side:o,kind:"won"}):c.kind==="save"&&((c.e.u||0)%5)<2?{side:s,kind:"corner"}:c.how==="post"&&!spDraw.old&&(strHash("pst|"+(c.e.m||0)+"|"+(c.e.u||0)+"|"+c.tm)>>>0)%4?{side:o,kind:"won"} /* off the post it is still in play, and three times in four it comes back to somebody: every one was a goal kick (31 December 2026, Ian: "they should play on not just cut") */:{side:o,kind:"gk"};
     if(m.end==="card"||m.end==="foul")return {side:s,kind:"free"}; if(m.end==="corner")return {side:s,kind:"corner"};
     if(m.end==="off")return {side:o,kind:"free"}; if(m.end==="out")return {side:o,kind:m.cr?"gk":"throw"}; return {side:o,kind:"won"} }
   const SP42_MEN=+((typeof process!=="undefined"&&process.env&&process.env.SP42_MEN)||4);
@@ -320,6 +325,8 @@ const HL_SPORT=(function(){
     (d.ev||[]).filter(e=>e.k==="yellow").forEach(e=>{ const f=Math.max(0.03,Math.min(0.97,(e.m-d.seg*5-0.5)/5)); let text=""; try{ text=scEventTextIn(g,L.drives,e).text }catch(er){}
       const bs=e.side==="home"?0:1, X=XI[bs]; let by=-1; X.nm.forEach((n,k)=>{ if(by<0&&n&&k&&text.indexOf(n)>=0)by=k });
       anchors.push({f:f,side:1-bs,end:"card",e:e,text:text,byFixed:by>0?by:null}) });
+    /* a booking in the same minute as a shot had no time of its own: the shot went out, and with no goal kick and no foul the referee stood there with a card up (Ian, 31 December 2026; 8 of 21 bookings in six matches). It gets its own fifteen seconds, after the shot if there is room, else before it */
+    if(SP34()&&!spDraw.oldYc)anchors.filter(a=>a.end==="card").forEach(a=>{ const R=0.06, ok=f=>f>=0.05&&f<=0.97&&anchors.every(b=>b===a||Math.abs(b.f-f)>=R-1e-6); if(ok(a.f))return; for(let k=1;k<=40;k++){ const u=a.f+k*0.02, v=a.f-k*0.02; if(ok(u)){ a.f=u; return } if(ok(v)){ a.f=v; return } } });
     anchors.sort((a,b)=>a.f-b.f);
     // the rest float: what each side's moves end in
     // engine 43 (round 129): with the engine's chains (d.ch: the game just played, or replayed) the open-play moves are
@@ -1061,7 +1068,7 @@ const HL_SPORT=(function(){
      is a goal); how it looks follows from the two men. out: metres off the goal line, lat: metres from the middle, h: the ball's centre.
      fl, tail: how long the flight and what comes after it last (hlLife); ball(t), body(t): t in seconds from the strike */
   const SP_SHC=17, spVar=c=>c.how==="dis"&&(strHash("var|"+(c.m||0)+"|"+(c.nm||""))>>>0)%100<45;   /* not the flag but the video: he waits with a finger to his ear, draws the screen in the air, and it is off */
-  function spShot3(c){ if(!c||c.red||c.so)return null; if(c._k3===undefined){ let K=null; try{ K=spShotPlan(c) }catch(e){ HL_SPORT.k3err=e } Object.defineProperty(c,"_k3",{value:K,writable:true,configurable:true,enumerable:false}) } return c._k3 }
+  function spShot3(c){ if(!c||c.red||c.so&&!c.sk)return null; if(c._k3===undefined){ let K=null; try{ K=spShotPlan(c) }catch(e){ HL_SPORT.k3err=e } Object.defineProperty(c,"_k3",{value:K,writable:true,configurable:true,enumerable:false}) } return c._k3 }
   const spHow=c=>{ if(!c||c.kind!=="goal"||c.e&&c.e.og||!c.nm)return null; let K=null; try{ K=spShot3(c) }catch(e){} if(!K)return null; const w=c.who&&String(c.who).trim()||c.nm; return K.chip?{ow:w+scOf([" chips the keeper"," lifts it over the keeper and in"," dinks it over him, as cool as you like"],SCU("ch",c.m,w))}:K.pank?{ow:w+" chips the penalty straight down the middle, and the keeper has gone"}:K.knu&&!(c.e&&/hat/.test(c.text||""))?{ow:w+scOf([" hits a knuckleball free kick, and the keeper has no idea where it is going"," strikes the free kick flat, and it swerves and dips past the keeper"],SCU("kn",c.m,w))}:K.und&&!(c.e&&/hat/.test(c.text||""))?{ow:w+scOf([" rolls the free kick under the wall as it jumps, and in"," waits for the wall to jump and slides the free kick underneath it"],SCU("uw",c.m,w))}:K.vk==="bic"?{ow:w+" scores with an overhead kick"}:K.vk==="scis"?{ow:w+scOf([" scores with a scissors kick"," throws himself sideways and scissors it into the net"],SCU("sk",c.m,w))}:K.dvh?{ow:w+scOf([" throws himself at it and scores with a diving header"," gets down to it with a diving header"],SCU("dh",c.m,w))}:K.vk==="vol"?{ow:w+scOf([" meets it on the volley and buries it"," volleys it home"],SCU("vl",c.m,w))}:null };
   function spShotPlan(c){
     const cl=(v,a,b)=>Math.max(a,Math.min(b,v)), ez=v=>hlEase(cl(v,0,1)), u0=(c.e&&c.e.u)||0, rr=q=>((strHash("k3|"+((c.e&&c.e.m)||0)+"|"+u0+"|"+c.tm+"|"+q)>>>0)%1000)/1000, tx=(c.text||"").toLowerCase(), R=t=>(SEA.roster&&SEA.roster[t])||[];
@@ -1110,7 +1117,7 @@ const HL_SPORT=(function(){
         else { const y=ez((z-(ty==="gather"?tg:0.12))/0.5); S.cr=hlLerp(Z.cr,0.08,y); S.ln=hlLerp(Z.ln,cat?0.12:0.05,y); S.j=Z.j*(1-ez(z/0.25)); S.e=Z.e*(1-y); S.wd=0.16*(1-y); S.rd=1-y }
         if(cat)S.hold=ez((z-tg)/0.34); else S.aw*=1-ez((z-(dive?tl:0.12))/0.45) }
       S.tgt=t<tc?at:cat?ball(Math.min(t,hitT+tg)):at; if(wrong)S.tgt=[oc,l0+dir*3.4,0.5]; S.out=o0; S.lat=l0+dir*S.x; return S };
-    return {vk,dvh,chip,pank,knu,und,rnd,cs,ft,h0,ref:G("ref",0.5), dv:G("div",0.5), han:G("han",0.5), fl:hitT*1000, tail:(sv?Math.max(cat?up1+0.3:dive?up1+0.1:1.7,1.7):c.how==="dis"?(spVar(c)?8.3:4.2):how==="goal"?0.75:1.7)*1000, ball, body, ty, how, d, L, v, vo, k, hd, o0, l0, dir, tc, rt, late, wrong, watch, dive, sh:Z.sh, e:Z.e, x:Z.x, lt, hG, at, cov, hitT, blk:how==="blocked"?[0.25,hp[1]]:null, lr:c.lr!=null?c.lr:c.home} }
+    return {vk,dvh,chip,pank,knu,und,rnd,cs,ft,h0,ref:G("ref",0.5), dv:G("div",0.5), han:G("han",0.5), fl:hitT*1000, tail:(sv?Math.max(cat?up1+0.3:dive?up1+0.1:1.7,1.7):c.how==="dis"?(spVar(c)?8.3:4.2):how==="goal"&&!c.sk?0.75:c.skl?3.4:1.7)*1000, ball, body, ty, how, d, L, v, vo, k, hd, o0, l0, dir, tc, rt, late, wrong, watch, dive, sh:Z.sh, e:Z.e, x:Z.x, lt, hG, at, cov, hitT, blk:how==="blocked"?[0.25,hp[1]]:null, lr:c.lr!=null?c.lr:c.home} }
   /* the moment of the clip the men are at: the shot goes at its own pace, they carry on at theirs */
   function spMenT(c,t){ const M=c.lifeM; if(!M||t<=0.7)return t; const n=M.length-1, m=M[42]+hlClipMs(c,0.7,t); let i=43; while(i<n&&M[i]<m)i++; return Math.min(1,(i-1+Math.min(1,(m-M[i-1])/Math.max(1e-6,M[i]-M[i-1])))/n) }
   /* the dive: from the moment the shot is struck. Saves are reached; goals are dived at a beat late, or the wrong way
@@ -1180,6 +1187,8 @@ const HL_SPORT=(function(){
       if(!FKP&&PN.el>0.15&&PN.e<5.5){ const [ax,ay]=P(W,H,c,c.from[0],c.from[1]), [vx,vy]=P(W,H,c,PN.F[0],PN.F[1]); m3Hint({spot:[ax,ay,vx,vy]}) } if(PN.near)m3Hint({cut:"man",side:c.home?0:1,why:FKP?"Free kick":"Penalty"}) }
     if(K3){ const S=K3.body(tau), w=hlEase((tau+1.3)/0.9), g=[1-S.out/105,0.5+S.lat/68]; if(def[0]&&w>0)def[0]=w<1?[hlLerp(def[0][0],g[0],w),hlLerp(def[0][1],g[1],w)]:g; const V=K3.cov; if(V&&tau>-3.2){ if(c._bk==null){ let bd=99; const own=c.e&&c.e.og&&c.idxD?c.idxD.findIndex((q,j)=>j>0&&q>=0&&((SEA.roster&&SEA.roster[c.opp])||[])[q]&&SEA.roster[c.opp][q].n===c.e.og):-1; (own>0?[own]:[1,2,3,4]).forEach(j=>{ const e=def[j]&&Math.hypot((def[j][1]-0.5)*68-V[1],(1-def[j][0])*105-V[0]); if(def[j]&&j!==c.offD&&e<bd){ bd=e; c._bk=j } }); c._bn=Math.max(1.2,Math.min(3.2,bd/5)) } const i=c._bk; if(def[i]&&tau>-c._bn){ const y=hlEase((tau+c._bn)/(c._bn-0.1)), z=K3.blk?hlEase(tau/(K3.hitT*0.85)):0, vo=hlLerp(V[0],K3.blk?K3.blk[0]:V[0],z), vl=hlLerp(V[1],K3.blk?K3.blk[1]:V[1],z); def[i]=[hlLerp(def[i][0],1-vo/105,y),hlLerp(def[i][1],0.5+vl/68,y)] } }
       if(tau>-1.3)m3Hint({gk:{P:K3,t:tau}}) }
+    /* a shoot-out: the two sides wait on the halfway line, arm in arm, and the other goalkeeper stands off to one side */
+    if(c.sk){ const sI=c.rec[n-1]; att.forEach((q,i)=>{ if(q&&i!==sI)att[i]=i?[0.505,0.5-(3+(i-1)*0.95)/68]:[0.845,0.13] }); def.forEach((q,i)=>{ if(q&&i)def[i]=[0.505,0.5+(3+(i-1)*0.95)/68] }); if(PN&&!PN.ball){ bx=c.from[0]; by=c.from[1] } }
     /* room for the man it is for: a team-mate leaves it to him, a defender is at his shoulder and not inside him */
     if(K3&&!c.red){ const S=att[c.rec[n-1]]; if(S)[[att,1.9],[def,0.85]].forEach(([A,R],q)=>A.forEach((p,i)=>{ if(!p||!i||!q&&i===c.rec[n-1])return; const dx=(p[0]-S[0])*105, dy=(p[1]-S[1])*68, m=Math.hypot(dx,dy); if(m>=R*1.6)return; const w=R+(m/(R*1.6))*(R*0.6), ux=m>0.05?dx/m:-0.6, uy=m>0.05?dy/m:(i%2?0.8:-0.8); A[i]=[S[0]+ux*w/105,S[1]+uy*w/68] })) }
     if(K3&&c.solo){ const S=att[c.rec[n-1]], w=hlEase((tau+3.6)/3.3); if(S&&w>0)def.forEach((p,i)=>{ if(!p||!i)return; const ah=(p[0]-S[0])*105, lat=(p[1]-S[1])*68; if(ah<-1.6||Math.abs(lat)>13)return; def[i]=[hlLerp(p[0],S[0]-(1.7+(i%3)*1.1)/105,w),hlLerp(p[1],S[1]+(lat<0?-1:1)*Math.max(1.1,Math.min(6,Math.abs(lat)))/68,w)] }) }
@@ -1202,7 +1211,7 @@ const HL_SPORT=(function(){
     const DZ=c.how==="dis"&&t>=ts?hlClipMs(c,ts,t)/1000:-1; const vr=spVar(c), VT=vr?5.4:1.4; c.dg=DZ>VT?1:0;
     // the 3D view's celebration: he makes for the corner flag and the nearest four go after him
     if(M3.rec&&M3.rp&&!M3.rp.stop)M3.celC=c; else if(M3.rec&&M3.celC===c&&t<ts)M3.celC=null;
-    if(M3.rec&&(c.kind==="goal"||DZ>=0)&&t>=ts+0.02&&att[sIdx]){ const sec=DZ>=0?Math.min(1.7,hlClipMs(c,ts+0.02,t)/1000):hlClipMs(c,ts+0.02,t)/1000+(M3.celC===c&&M3.cel||0), go=(p,q,m)=>{ const dx=(q[0]-p[0])*105, dy=(q[1]-p[1])*68, d=Math.hypot(dx,dy)||1, k=Math.min(1,m/d); return [p[0]+(q[0]-p[0])*k,p[1]+(q[1]-p[1])*k] };
+    if(M3.rec&&(c.kind==="goal"&&(!c.sk||c.skl)||DZ>=0)&&t>=ts+0.02&&att[sIdx]){ const sec=DZ>=0?Math.min(1.7,hlClipMs(c,ts+0.02,t)/1000):hlClipMs(c,ts+0.02,t)/1000+(M3.celC===c&&M3.cel||0), go=(p,q,m)=>{ const dx=(q[0]-p[0])*105, dy=(q[1]-p[1])*68, d=Math.hypot(dx,dy)||1, k=Math.min(1,m/d); return [p[0]+(q[0]-p[0])*k,p[1]+(q[1]-p[1])*k] };
       const s0=att[sIdx], s1=go(s0,[0.955,s0[1]<0.5?0.07:0.93],Math.max(0,sec-0.15)*5.6); att.map((p,i)=>[p?Math.hypot((p[0]-s0[0])*105,(p[1]-s0[1])*68):99,i]).filter(([d,i])=>i&&i!==sIdx&&att[i]).sort((a,b)=>a[0]-b[0]).slice(0,4).forEach(([d,i],q)=>{ const a=q*1.4+2.4; att[i]=go(att[i],[s1[0]+Math.cos(a)*0.018,s1[1]+Math.sin(a)*0.028],Math.max(0,sec-0.3)*7) });
       att[sIdx]=s1; const [cx,cy]=P(W,H,c,s1[0],s1[1]); if(!c.dg)hlCheer(x,cx,cy,r,null,0.5) }
     const dv=K3?null:keeperDive(c,t);
@@ -1220,18 +1229,23 @@ const HL_SPORT=(function(){
     hlBall(x,qx,qy,r*0.55,z*W,t>0.1?tr:null);
     // the score bug, the commentary, and what happened
     const scored=c.kind==="goal"&&t>=ts, hs=c.sh+(scored&&c.home?1:0), as=c.sa+(scored&&!c.home?1:0);
-    hlBug(x,W,H,{home:c.home0,away:c.away0,hs:hs,as:as,hk:c.kits[0],ak:c.kits[1],clock:typeof M3!=="undefined"&&M3.rec&&!hlBug.old?spClkC(c):c.m+"'"});
+    if(c.sk)spKickBox(x,W,H,c,t>=ts); hlBug(x,W,H,{home:c.home0,away:c.away0,hs:c.sh+(scored&&c.home&&!c.sk?1:0),as:c.sa+(scored&&!c.home&&!c.sk?1:0),hk:c.kits[0],ak:c.kits[1],clock:c.sk?"PENS":typeof M3!=="undefined"&&M3.rec&&!hlBug.old?spClkC(c):c.m+"'"});
     if(K3&&M3.rec)HL_SPORT.how3=t>=tb?K3.vk:"";   /* for the man with the microphone */
     const said=c.red?t>=c.pre+0.04:t>=ts&&(c.how!=="dis"||c.dg);
     if(K3&&M3.rec)HL_SPORT.how3=t>=tb?K3.vk:"";   /* for the man with the microphone */
-    if(said&&c.text)hlTicker(x,W,H,c.red?c.text:sayAs(scTold(c.text,c.e,spHow(c)),c.text),8+Math.max(10,Math.round(W/44))*1.7+6);
+    if(said&&c.text)hlTicker(x,W,H,c.red||c.sk?c.text:sayAs(scTold(c.text,c.e,spHow(c)),c.text),8+Math.max(10,Math.round(W/44))*1.7+6);
     if(typeof crMo==="function"){ const aS=c.home?0:1, kk=(c.f||"")+"|"+c.m+"|"+c.sh+"-"+c.sa+(c.so?"|so"+(c.soI||0):""); if(c.red){ if(said)crMo("red",aS,kk) } else { if(c.plan!=="fk"&&(PN?PN.el>0.9&&PN.el<4.4:c.plan==="pen"&&c.pre&&t>=c.pre+0.03&&t<tb))crMo("pen",aS,kk); if(t>=ts)crMo({goal:"goal",save:"save",post:"post",over:"wide",blocked:"line",wall:"line",wide:"wide",dis:c.dg?"offs":"goal"}[c.how]||"wide",c.how==="save"||c.how==="blocked"||c.dg?1-aS:aS,kk+(c.dg?"|d":"")) } }
     if(c.red){ if(said)hlBanner(x,W,H,`RED CARD! ${c.nm||""}`.trim(),{fill:"#E3262F"},(t-c.pre-0.04)/(1-c.pre)); return }
     if(c.plan!=="fk"&&(PN?PN.el>0.9&&PN.el<4.4:c.plan==="pen"&&c.pre&&t>=c.pre+0.03&&t<tb))hlBanner(x,W,H,"PENALTY!",null,PN?(PN.el-0.9)/3.5:(t-c.pre-0.03)/(tb-c.pre));
     if(c.how==="dis"&&t>=ts&&typeof m3Hint==="function"&&M3.rec){ if(c.dg)m3Hint({rsg:{k:vr&&DZ<VT+1?"tv":"ind",t:Math.max(0,vr?DZ-VT-(DZ<VT+1?0:1):DZ-1.4),t0:0.15,t1:3,id:"dg|"+c.f}}); else if(vr&&DZ>1.9)m3Hint({rsg:{k:"ear",t:DZ-1.9,t0:0.2,t1:4,id:"vr|"+c.f}}); if(vr&&DZ>3.5&&DZ<VT+1.25)m3Hint({cut:"ref"}) }
-    const end=t>=ts?({goal:c.e&&c.e.og?`OWN GOAL! ${String(c.e.og).split(" ").slice(-1)[0]}`:hlGoalWord(c.gno||1,c.nm),save:"Saved!",post:"Off the post!",over:"Over the bar!",blocked:"Cleared off the line!",wall:"Into the wall!",wide:"Wide!",dis:c.dg?"NO GOAL! OFFSIDE":vr&&DZ>1.9?"VAR CHECK: POSSIBLE OFFSIDE":"IN THE NET..."})[c.how]||"":null;
+    const end=t>=ts?c.skl&&t>ts+0.06?`${c.sq[c.sq.length-1].win==="home"?c.home0:c.away0} win the shoot-out!`:({goal:c.sk?`${c.nm} scores!`:c.e&&c.e.og?`OWN GOAL! ${String(c.e.og).split(" ").slice(-1)[0]}`:hlGoalWord(c.gno||1,c.nm),save:"Saved!",post:"Off the post!",over:"Over the bar!",blocked:"Cleared off the line!",wall:"Into the wall!",wide:"Wide!",dis:c.dg?"NO GOAL! OFFSIDE":vr&&DZ>1.9?"VAR CHECK: POSSIBLE OFFSIDE":"IN THE NET..."})[c.how]||"":null;
     if(end)hlBanner(x,W,H,end,c.kind==="goal"?kA:null,(t-ts)/(1-ts));
   }
+  /* the shoot-out's own score: a spot for every kick, filled as it goes in */
+  function spKickBox(x,W,H,c,done){ const A=c.sq, n=c.soI+(done?1:0), draw=x=>{ const s=Math.max(11,Math.round(W/46)), h=s*1.45, y0=8+Math.max(10,Math.round(W/44))*1.7+8+(W<520?Math.max(10,Math.round(W/44))*1.9:0), rows=["home","away"].map((sd,i)=>({nm:i?c.away0:c.home0,K:A.filter((a,j)=>a.side===sd&&j<n).slice(-7),g:A.filter((a,j)=>a.side===sd&&j<n&&a.k==="goal").length,tot:A.filter((a,j)=>a.side===sd&&j<n).length,kit:c.kits[i]}));
+      x.save(); x.font=`700 ${s}px system-ui,sans-serif`; x.textBaseline="middle"; const nw=Math.min(W*0.34,Math.max(...rows.map(r=>x.measureText(r.nm).width))), pn=Math.max(5,...rows.map(r=>r.K.length)), w=nw+pn*s*0.95+s*3.4, x0=8; x.fillStyle="rgba(8,14,20,.86)"; x.fillRect(x0,y0,w,h*2);
+      rows.forEach((r,i)=>{ const y=y0+h*(i+0.5); x.fillStyle=r.kit.fill; x.fillRect(x0,y0+h*i,s*0.35,h); x.fillStyle="#F4F7F2"; x.textAlign="left"; x.fillText(r.nm,x0+s*0.8,y,nw); for(let k=0;k<pn;k++){ const a=r.K[k], px=x0+s*1.5+nw+k*s*0.95; x.beginPath(); x.arc(px,y,s*0.32,0,Math.PI*2); if(a){ x.fillStyle=a.k==="goal"?"#54D06A":"#E5484D"; x.fill() } else { x.strokeStyle="rgba(255,255,255,.45)"; x.lineWidth=1.2; x.stroke() } } x.fillStyle="#F2D24B"; x.textAlign="right"; x.fillText(String(r.g),x0+w-s*0.5,y) }); x.restore() };
+    if(typeof M3!=="undefined"&&M3.rec)M3.hud.push(draw); else draw(x) }
   // round 72: the header's clock while a clip plays: the clip's minute
   const headClock=c=>c&&!c.so&&c.m!=null?c.m+"'":null;
   /* round 111: live player stats from the log, as far as the screen has shown: goals and shots */

@@ -10,7 +10,7 @@
 const OPN_LIM={football:7,basketball:6,hockey:1,soccer:1,baseball:2};
 let OPN_PICK=null, OPN_TRY=0;
 function opnRows(){ return typeof OPENINGS!=="undefined"&&OPENINGS&&OPENINGS.rows.length?OPENINGS.rows:null }
-function opnRow(){ const R=opnRows(); if(!R)return null; if(OPN_PICK==null)OPN_PICK=Math.floor(Math.random()*R.length); const [t,seed,at,sh,sa,clk,opp]=R[OPN_PICK%R.length]; return {team:NAMES[t],opp:NAMES[opp],seed,at,mine:sh,theirs:sa,clk,fresh:OPENINGS.e===String(ENGINE_NOW)} }
+function opnRow(){ const R=opnRows(); if(!R)return null; if(OPN_PICK==null)OPN_PICK=Math.floor(Math.random()*R.length); const [t,seed,at,sh,sa,clk,opp]=R[OPN_PICK%R.length]; return {team:NAMES[t],opp:NAMES[opp],seed,at,mine:sh,theirs:sa,clk,fresh:!!OPENINGS.e /* they are played on the engine they were found on */} }
 /* the game on the screen is the opening one */
 function opnLive(){ return !!(typeof S!=="undefined"&&S&&S.open&&!MOM&&typeof live!=="undefined"&&live&&!live.h2h&&!live.slot&&live.step===S.open.step&&SEA.year===S.open.y&&SEA.phase==="week") }
 function opnAt(){ return MOM?MOM.m.at:S.open.at }
@@ -33,7 +33,7 @@ function opnTitleHTML(slotN){ const r=opnRow(); if(!r)return "";
 function opnTitleBind(){ const n=el("qnow"), o=el("qother"); if(n)n.onclick=()=>{ n.disabled=true; n.innerHTML=`Getting to the ground&hellip;`; const go=()=>opnStart(+n.dataset.qn); if(typeof requestAnimationFrame==="function")requestAnimationFrame(()=>setTimeout(go,30)); else go() }; if(o)o.onclick=()=>{ OPN_PICK=(OPN_PICK+1)%opnRows().length; render(); const b=el("qother"); if(b)b.focus() } }
 function opnStart(slotN){ OPN_TRY=0; for(;;){ const r=opnRow(); slot=slotN; saveRev=null; staleTab=false;
     S={myTeam:null,uStart:null,seasonSeed:0,steps:0,history:[],seed:0,title:false,introDone:true,setup:{name:"",seed:r.seed,ready:true}};
-    OPN_NEXT={at:r.at}; try{ newDynasty(r.team,r.seed>>>0,"") }finally{ OPN_NEXT=null }
+    OPN_NEXT={at:r.at}; NEW_ENG=typeof OPENINGS!=="undefined"&&+OPENINGS.e||null; try{ newDynasty(r.team,r.seed>>>0,"") }finally{ OPN_NEXT=null; NEW_ENG=null }
     if(opnBegin())break;
     if(++OPN_TRY>2||opnRows().length<2){ S.open=null; save(); render(); break }
     OPN_PICK=(OPN_PICK+1)%opnRows().length }

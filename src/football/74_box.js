@@ -26,6 +26,7 @@ function ratingRaw(x){ const s=x.s, p=x.pos, n=v=>v||0; if(p==="QB")return n(s.p
   if(fbLineP(p))return n(s.pan)*0.5-n(s.ska)*1.6; return n(s.tkl)*0.6+n(s.sck)*3+n(s.tfl)*1+n(s.pd)*1.4+n(s.ints)*5-n(s.mt)*0.7 }
 function RATE_AV(p){ const C=LEAGUE.id==="cfb"; return {QB:C?[12.5,10]:[10.4,8.1],RB:C?[4.6,6.2]:[4.25,5.6],WR:C?[8,5.7]:[7,4.85],WR2:C?[7.5,5.4]:[6.7,4.8],OT:POS.length>10?(C?[1.25,1.65]:[1.8,1.4]):C?[1.6,1.8]:[0.9,1.45],OG:C?[1.1,1.6]:[1.7,1.4],C:C?[1.4,1.55]:[1.9,1.45],TE:C?[6.7,4.8]:[6.3,4.6],EDGE:[3.9,3.1],DT:[2.7,2.4],LB:[3.1,3.35],CB:[3.45,3.1],S:[3.7,3.15]}[p]||[3,3] }
 function sportBoxPlayers(g,BL){
+  let KS=null; try{ KS=ENGINE_V>=60&&g.drives&&HL_SPORT.kickStats?HL_SPORT.kickStats(g):null }catch(e){}
   return ["away","home"].map(sd=>{ const R=BL[sd], nm=x=>boxNm(g[sd],x.n), q=R.find(x=>x.pos==="QB"), out=[];
     if(ENGINE_V>=44)fbBoxOff44(R,nm,out); else {
     if(q)out.push({c:[nm(q)+' <span style="color:var(--muted)">passing</span>',`${q.s.cmp}/${q.s.att}`,q.s.pyd,q.s.ptd,q.s.int].map(String)});
@@ -40,8 +41,12 @@ function sportBoxPlayers(g,BL){
       .sort((a,b)=>n0(b.s.tkl)-n0(a.s.tkl)||n0(b.s.sck)-n0(a.s.sck)||n0(b.s.ints)-n0(a.s.ints));
     const drows=dl.map(x=>({c:[nm(x)+` <span style="color:var(--muted)">${esc(x.pos)}</span>`,n0(x.s.tkl),x.s.mt==null?"":n0(x.s.mt),n0(x.s.sck),x.s.tfl==null?"":n0(x.s.tfl),x.s.pd==null?"":n0(x.s.pd),x.s.ints==null?"":n0(x.s.ints),rateCell(x,g,sd)].map(String)}));
     { /* each man's mark goes on his first line */ const seen={}; out.forEach(r=>{ const x=R.find(y=>r.c[0].indexOf(nm(y))===0); r.c.push(x&&!seen[x.n]?(seen[x.n]=1,rateCell(x,g,sd)):"") }) }
-    return boxSide(g,sd,["","","Yds","TD","INT","Rating"],out)+(drows.length?`<div class="boxhead boxsub">${esc(g[sd])} defense</div>`+statTable(["","Tkl","Missed","Sck","TFL","PD","INT","Rating"],drows,1):"") }).join("");
+    return boxSide(g,sd,["","","Yds","TD","INT","Rating"],out)+(drows.length?`<div class="boxhead boxsub">${esc(g[sd])} defense</div>`+statTable(["","Tkl","Missed","Sck","TFL","PD","INT","Rating"],drows,1):"")+fbBoxKicks(g,sd,KS) }).join("");
 }
+/* the kicking game (31 December 2026, Ian: returners' and punters' numbers) */
+function fbBoxKicks(g,sd,KS){ const k=KS&&KS[sd], tm=g[sd], R=SEA.roster&&SEA.roster[tm]; if(!k||!R||!(k.p+k.kr+k.pr))return ""; const ret=boxNm(tm,fbrMan(R,tm)), pn=typeof fbSpecP==="function"&&fbSpecP(tm), av=(y,n)=>(y/n).toFixed(1), sub=t=>` <span style="color:var(--muted)">${t}</span>`, rows=[];
+  if(k.kr)rows.push([ret+sub("kick returns"),k.kr,k.kry,av(k.kry,k.kr),k.krl]); if(k.pr)rows.push([ret+sub("punt returns"),k.pr,k.pry,av(k.pry,k.pr),k.prl]); if(k.p)rows.push([(pn?esc(pn):"Punter")+sub("punts"+(k.p20?`, ${k.p20} inside the 20`:"")),k.p,k.py,av(k.py,k.p),k.pl]);
+  return `<div class="boxhead boxsub">${esc(tm)} kicking game</div>`+statTable(["","No","Yds","Avg","Long"],rows.map(c=>({c:c.map(String)})),1) }
 /* round 136 (engine 44): every man who threw, ran or caught has his own line (a backup who came in his own; the back's
    catches his): no bucket, every catch is a named man's */
 function fbBoxOff44(R,nm,out){ const sub=t=>` <span style="color:var(--muted)">${t}</span>`, z=v=>v||0, Q=R.filter(x=>x.pos==="QB"&&(z(x.s.att)||z(x.s.car))), q0=R.find(x=>x.pos==="QB");

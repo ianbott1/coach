@@ -19,7 +19,7 @@ function fbrAfter(st,rng,d,res){ st.rt=null; const F=st.F; if(!fbrOn()||!F||d.ot
     else if(at>=8&&x>1-fbrP("dbl")*(k==="INT"?1:0.6)){ const s=k==="INT"?nextStart(rng,"INT",at):100-at+5+rng.int(8), z=Math.max(6,Math.min(88,s)); st.rt={k:"dbl",s:z}; d.dbl=1; d.retTo=z; fbrSpot(st,rng,d) } return }
   /* a long field goal that never gets there: a man is waiting under it at the back of the end zone, and once in a season or two he brings it all the way back (30 December 2026) */
   if(k==="MISS"&&at<=65&&x<fbrP("fgr")){ st.rt={k:"fgr",td:1,y:101+rng.int(8)}; d.rtd=1; d.ry=st.rt.y; return }
-  if(k!=="PUNT")return; const a=fbrP("blk"), b=a+fbrP("muff"), c=b+fbrP("punt");
+  if(k!=="PUNT")return; const a=fbrP("blk"), b=a+fbrP("muff"), c=b+fbrP("punt")*Math.exp(0.7*FB_RD);
   if(x<a){ const td=rng.r()<FBRT.blkTD||at<=12, sp=Math.max(6,Math.min(96,100-at+9+rng.int(7))); st.rt={k:"blk",td:td?1:0,s:sp,y:Math.max(1,100-sp),ez:at<=20?1:0}; d.blk=1; d.retTo=td?100:sp; if(td)d.rtd=1; return }
   if(at>60)return; if(x<b){ const s=nextStart(rng,"PUNT",at), z=s===20?12:Math.max(5,Math.min(45,s)); st.rt={k:"muff",s:z}; d.muff=1; d.retTo=z; fbrSpot(st,rng,d); return }
   if(x<c){ const y=Math.min(96,at+40+rng.int(9)); st.rt={k:"punt",td:1,y}; d.rtd=1; d.ry=y; d.retTo=100 } }
@@ -28,7 +28,7 @@ function fbrAfter(st,rng,d,res){ st.rt=null; const F=st.F; if(!fbrOn()||!F||d.ot
 function fbrSpot(st,rng,d){ try{ const cp=new RNG(0); cp.a=rng.a; cp.sp=rng.sp; d.retTo=st.rt.p=100-nextStart(cp,"FUM",st.rt.s) }catch(e){} }
 /* the possession that follows. null: an ordinary one. {start}: an ordinary one from there. {drive}: it was over as it began */
 function fbrTake(st,rng,home,q){ const F=st.F; if(!fbrOn()||!F)return null; let R=st.rt; st.rt=null;
-  if(!R&&(st.prev==="TD"||st.prev==="FG")&&F.sec>15&&rng.r()<fbrP("ko"))R={k:"ko",td:1,y:93+rng.int(9)};
+  if(!R&&(st.prev==="TD"||st.prev==="FG")&&F.sec>15&&rng.r()<fbrP("ko")*Math.exp(0.7*FB_RS))R={k:"ko",td:1,y:93+rng.int(9)};
   if(!R)return null; if(!R.td&&R.k!=="muff"&&R.k!=="dbl")return {start:R.s};
   const sec=R.k==="fgr"?14:R.k==="ko"||R.k==="punt"?11:6; F.sec=Math.max(1,F.sec-(R.k==="muff"||R.k==="dbl"?5:sec));
   const d={home,q:fbfEndQ(fbfLeft(F)),start:null,pts:0,kind:R.td?"TD":"FUM",aggr:"balanced",note:null,converted:null,togo:null,rt:R.k,ry:R.y||0,secs:sec,left:fbfLeft(F),clocked:true,toH:F.toH,toA:F.toA,pf:0}; if(R.ez)d.bk=1;
@@ -39,6 +39,10 @@ function fbrTake(st,rng,home,q){ const F=st.F; if(!fbrOn()||!F)return null; let 
 const FBRT_W={int:["picks it off and goes all the way, {y} yards","returns the interception {y} yards for a touchdown","takes the interception {y} yards to the house"],fum:["scoops it up and scores from {y} yards out","picks up the fumble and runs it in from {y} yards out"],
   punt:["returns the punt {y} yards for a touchdown","takes the punt back {y} yards, all the way"],ko:["returns the kickoff {y} yards for a touchdown","takes the kickoff back {y} yards, all the way"],blk:["falls on the blocked punt in the end zone for a touchdown","scoops up the blocked punt and runs it in"],fgr:["catches the short field goal in the end zone and brings it all the way back, {y} yards","takes the missed field goal back {y} yards for a touchdown"],muff:["drops the punt, and it's lost"],dbl:["fumbled away on the return: the ball goes straight back"]};
 function fbrText(d,nm){ if(d.rt==="dbl")return FBRT_W.dbl[0]; const L=FBRT_W[d.rt]||FBRT_W.int, t=d.rt==="blk"?L[d.bk?0:1]:L[(d.n||0)%L.length]; return nm+" "+t.replace("{y} yards",d.ry===1?"1 yard":d.ry+" yards") }
+/* how good he is at it: his speed, his first step and his feet against the men who do it elsewhere (the league's own average and spread, measured), two spreads either way at most */
+const FBRT_Q={nfl:[63,4.8],cfb:[55,10.5]}, FBRT_C=new WeakMap();
+function fbrQ(t){ const R=typeof SEA!=="undefined"&&SEA&&SEA.roster&&SEA.roster[t]; if(!R||!fbDeep(R))return 0; const k=SEA.step, c=FBRT_C.get(R); if(c&&c[0]===k)return c[1]; let q=0; try{ const n=fbrMan(R,t), p=R.find(p=>p&&p.n===n), A=p&&attrOf(p), z=FBRT_Q[LEAGUE.id]; if(A&&z)q=Math.round(Math.max(-2,Math.min(2,((A.spd+A.acl+A.agl)/3-z[0])/z[1]))*1000)/1000 }catch(e){} FBRT_C.set(R,[k,q]); return q }
+function fbrKp(K,h,a){ return K&&typeof rlV==="function"&&rlV()?{home:K.home.concat(fbrQ(h)),away:K.away.concat(fbrQ(a))}:K }
 /* who brings kicks back: the quickest of the reserves at receiver, back and in the secondary, as the picture has it (72_highlights fbUnits) */
 function fbrMan(R,tm){ if(!R||!fbDeep(R))return R&&R[3]&&R[3].n||"The returner"; const t=tm||Object.keys(SEA.roster).find(k=>SEA.roster[k]===R), H=typeof live!=="undefined"&&live&&live.hurt0&&live.hurt0[t]||new Set(t?SEA.talent.active(t).map(x=>x.idx):[]);
   const F=POS.map((_,s)=>fbFit(R,s,H)), used=new Set(F.map(f=>f[0])), q=j=>{ const A=attrOf(R[j])||{}; return (A.spd||50)+(A.acl||50)+(A.agl||50) }, A=[...new Set([1,2,3,8,9].flatMap(s=>F[s]))].filter(j=>!used.has(j)).sort((a,b)=>q(b)-q(a)||a-b); return A.length?R[A[0]].n:R[3].n }

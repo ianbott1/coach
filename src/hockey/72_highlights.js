@@ -391,11 +391,13 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
     const gaps=[]; let f0=0; anchors.forEach(a=>{ gaps.push({f0:f0,f1:a.f,a:a,m:[]}); f0=a.f }); gaps.push({f0:f0,f1:1,a:null,m:[]});
     const room=gaps.map(q=>Math.max(0.0001,q.f1-q.f0)), tot=room.reduce((s,x)=>s+x,0);
     fl.forEach(m=>{ let x=r()*tot, j=0; while(j<gaps.length-1&&x>room[j]){ x-=room[j]; j++ } gaps[j].m.push(m) });
-    const capOf=j=>!gaps[j].a&&room[j]<0.06?0:Math.max(0,Math.floor(room[j]/(0.03/SK))-(gaps[j].a?1:0));   /* a chance in the last seconds: no new move crammed in behind it */
+    /* the call was for a faceoff in one end: the stretch starts with it, and what comes off it is the chance (31 December 2026, Ian: "in the moment it says face off in their end but then never shows the face off") */
+    const DZ=!hpPlan.oldDz&&!d.lm&&gaps[0].a&&gaps[0].a.end==="clip"&&gaps[0].a.c.e&&gaps[0].a.c.e.dz?{w:gaps[0].a.side,d:1-gaps[0].a.side}:null, LM=d.lm||DZ;
+    const capOf=j=>!j&&DZ?0:!gaps[j].a&&room[j]<0.06?0:Math.max(0,Math.floor(room[j]/(0.03/SK))-(gaps[j].a?1:0));   /* a chance in the last seconds: no new move crammed in behind it */
     for(let j=0;j<gaps.length;j++){ const q=gaps[j], cap=capOf(j);
       while(q.m.length>cap){ const m=q.m.pop(); let k=-1; for(let z=1;z<gaps.length&&k<0;z++){ for(const jj of [j+z,j-z]){ if(jj>=0&&jj<gaps.length&&gaps[jj].m.length<capOf(jj)){ k=jj; break } } } if(k<0){ q.m.push(m); break } gaps[k].m.push(m) } }
     // the start: a faceoff at centre to open each period, else where the stretch before left it
-    let ball=d.lm?{side:d.lm.w,fo:1,kind:"faceoff",zone:"d",def:d.lm.d,x:d.lm.d===1?0.155:0.845,y:d.sh%2?0.24:0.76}:d.seg%4===0?{side:null,kind:"faceoff",zone:"centre",x:0.5,y:0.5}:null;
+    let ball=LM?{side:LM.w,fo:1,kind:"faceoff",zone:"d",def:LM.d,x:LM.d===1?0.155:0.845,y:d.sh%2?0.24:0.76}:d.seg%4===0?{side:null,kind:"faceoff",zone:"centre",x:0.5,y:0.5}:null;
     if(!ball){ let q=null; try{ q=pv&&pv.seg===d.seg-1?hpPlan(L,pv).last:null }catch(e){} ball=q?Object.assign({},q):{side:r()<0.5?0:1,kind:"won",x:0.5,y:0.5} }
     // a faceoff's winner from the stretch's hash
     /* 25 December: and by the men who take them: the two sides' centers, on their faceoffs */
@@ -826,7 +828,8 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
   /* the least a slice of a clip can take: a man with the puck on his stick goes at a skater's pace, ten metres a second and a bit. A breakaway was over in half the time it takes, with the puck eight metres ahead of him */
   function hkCarryMs(c,u,du){ if(frame.oldW)return 0; const CF=c.kind==="goal"&&!c.so&&c.base===HK_CEL_BASE?3200/HK_CEL_BASE:1, n=c.W.length, tb=0.72, at=t=>{ const f=Math.min(0.9999,t/CF/tb)*(n-1), k=Math.min(n-2,Math.floor(f)), s=hlEase(f-k); return [c.W[k][0]+(c.W[k+1][0]-c.W[k][0])*s,c.W[k][1]+(c.W[k+1][1]-c.W[k][1])*s,c.rec[k]===c.rec[k+1]?1:0] }; if(u/CF>=tb)return 0; const a=at(u), b=at(u+du); return a[2]&&b[2]?Math.hypot((b[0]-a[0])*61,(b[1]-a[1])*26)/10.4*1000:0 }
   function hkRb(c,tb,ts,CF){ const a=c.W[c.W.length-1], d=Math.hypot((c.end[0]-a[0])*61,(c.end[1]-a[1])*26), z=hkSlapOf(c), v=z&&!c.tip&&z<0.5?38:22+((strHash("wr|"+(c.m||0)+"|"+c.nm)>>>0)%9), ms=hlClipMs(c,tb*CF,ts*CF); if(!(ms>0))return tb; return ts-(ts-tb)*Math.min(1,Math.max(0.16,d/v*1000/ms)) }
-  function hkShotAt(c,a,s){ const e=c.end, p=c.post; if(!p)return [hlLerp(a[0],e[0],s),hlLerp(a[1],e[1],s)]; const u=0.86; return s<u?[hlLerp(a[0],p[0],s/u),hlLerp(a[1],p[1],s/u)]:[hlLerp(p[0],e[0],(s-u)/(1-u)),hlLerp(p[1],e[1],(s-u)/(1-u))] }
+  /* a goal goes in between the posts. One wrapped round from beside the net was drawn straight to where it ended, which took it in through the side netting: every wraparound (Ian, 31 December 2026: "definitely not a goal, it hit the side netting"). It comes past the near post now, in front of it */
+function hkShotAt(c,a,s){ const e=c.end, p=c.post; if(!p){ if(c.kind==="goal"&&e[0]>0.91&&a[0]<0.91&&!frame.oldWrap){ const y=hlLerp(a[1],e[1],(0.91-a[0])/(e[0]-a[0]))-0.5; if(Math.abs(y)>0.029){ const v=[0.9095,0.5+Math.sign(y)*0.026], l=Math.hypot((v[0]-a[0])*61,(v[1]-a[1])*26), u=l/(l+Math.hypot((e[0]-v[0])*61,(e[1]-v[1])*26)); return s<u?[hlLerp(a[0],v[0],s/u),hlLerp(a[1],v[1],s/u)]:[hlLerp(v[0],e[0],(s-u)/(1-u)),hlLerp(v[1],e[1],(s-u)/(1-u))] } } return [hlLerp(a[0],e[0],s),hlLerp(a[1],e[1],s)] } const u=0.86; return s<u?[hlLerp(a[0],p[0],s/u),hlLerp(a[1],p[1],s/u)]:[hlLerp(p[0],e[0],(s-u)/(1-u)),hlLerp(p[1],e[1],(s-u)/(1-u))] }
   function frame(x,W,H,c,tc){ hpSysOf(live,null);
     /* round 114 (Ian: celebrations): a goal's clip runs 1.2 s longer; the play keeps its old timing (t) and the scorer's
        team-mates mob him in the rest (cu). Not in the shoot-out. */

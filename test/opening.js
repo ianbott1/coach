@@ -5,7 +5,7 @@ const P=process.argv.slice(2), pages=P.length?P:['football-coach.html','football
 let bad=0; const ok=(c,m)=>{ if(!c)bad++; console.log((c?'ok   ':'FAIL ')+m) };
 for(const p of pages){ const LS={}; global.localStorage={getItem:k=>k in LS?LS[k]:null,setItem:(k,v)=>{LS[k]=String(v)},removeItem:k=>{delete LS[k]}}; const ev=evalPage(path.join(DIST,p));
   ev(fs.readFileSync(path.join(__dirname,'..','tools','openings_find.js'),'utf8'));
-  const R=JSON.parse(ev(`(function(){ const O={e:OPENINGS.e,now:String(ENGINE_NOW),rows:OPENINGS.rows.length,moved:[],n:0,play:[]}, R=OPENINGS.rows, clubs=new Set(R.map(r=>r[0])).size; O.dup=R.length-clubs;
+  const R=JSON.parse(ev(`(function(){ NEW_ENG=+OPENINGS.e; const O={e:OPENINGS.e,now:String(ENGINE_NOW>=+OPENINGS.e?OPENINGS.e:ENGINE_NOW),rows:OPENINGS.rows.length,moved:[],n:0,play:[]}, R=OPENINGS.rows, clubs=new Set(R.map(r=>r[0])).size; O.dup=R.length-clubs;
     const every=Math.max(1,Math.floor(R.length/6)); R.forEach((r,i)=>{ if(i%every)return; O.n++; const f=opnTry(NAMES[r[0]],r[1],r[2]); if(!f||f.mine!==r[3]||f.theirs!==r[4]||f.opp!==NAMES[r[6]]||f.D!==r[2]||SPORT.id==="football"&&f.left!==r[5])O.moved.push(NAMES[r[0]]+" "+JSON.stringify(f&&[f.mine,f.theirs,f.D,f.left])) });
     const walk=()=>{ let g=0; while(live&&!live.done&&g++<6000){ if(live.ask){ live.ask.at=0; const o=live.ask.dp.opts; O.calls++; O.early+=live.drives.length<S.open.at?1:0; answerLive(o[0][0]); continue } live.paused=true; liveTick() } };
     for(const i of [0,Math.floor(R.length/2)]){ const r=R[i], me=NAMES[r[0]], k={me}; O.calls=0; O.early=0; opnTry(me,r[1],r[2]); k.wait=opnWait(); const hl=S.highlights; opnTake(); k.on=opnLive()&&!opnWait();

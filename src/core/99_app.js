@@ -308,6 +308,8 @@ function pbPartialStart(r,floorCall){
 function hlLeadUpStart(r,floorCall){
   if(live.paused||typeof hlMode!=="function"||typeof HL_SPORT==="undefined"||typeof HL_SPORT.leadUp!=="function"||typeof hlCan!=="function"||!hlCan()||typeof hlPlay!=="function")return false;
   /* 31 December 2026 (Ian: "you currently don't see every play you call, which I think you should right?"): short of the full match, the plays you called yourself are shown all the same, and only those (HL_SPORT.called) */
+  if(typeof HL_SPORT.koFirst==="function"&&/^(full|all)$/.test(hlMode())){ let K=null; try{ K=HL_SPORT.koFirst(live,r) }catch(e){ K=null }
+    if(K){ live.koShown=K.ko; /* The Moment starts with your call, not with a kick (Ian, 31 December 2026) */ if(!(typeof MOM!=="undefined"&&MOM&&MOM.scr==="live"&&!(MOM.calls||[]).length)){ render(); const tok={leadUp:true}; HL.pending={drive:tok,clips:K.clips}; const ms=hlPlay(live,tok); if(ms){ live.askPend={r:r,floorCall:floorCall}; live.timer=setTimeout(liveTick,ms); return true } HL.pending=null } } }
   const own=hlMode()!=="full"; if(own&&(hlMode()==="off"||typeof HL_SPORT.called!=="function"||!HL_SPORT.called(live,r)))return false;
   let U=null; try{ U=HL_SPORT.leadUp(live,r) }catch(e){ U=null } if(own&&U&&U.key&&!HL_SPORT.called(live,r,U)){ live.leadShown=U.key; return false } if(!U||!U.clips||!U.clips.length)return false;
   if(own)U.clips.forEach(c=>c.own=1);
@@ -1287,14 +1289,14 @@ function newDynasty(team,seed,coachName,roster){
   COACH_FIELDS.forEach(k=>{S[k]=S.coaches[0][k]});
   /* built on the career's own engine: ENGINE_V still held the last career's, or 1 in a page just opened, so one club and one seed gave two different careers
      (27 December 2026: baseball's relievers under other names) */
-  if(ENGINE_NOW>=60)COACH_ID=1; const u=ENGINE_NOW>=60?atEngine(ENGINE_NOW,()=>newUniverse(seed)):newUniverse(seed); syncConf(u);
+  if(ENGINE_NOW>=60)COACH_ID=1; const u=ENGINE_NOW>=60?atEngine(NEW_ENG||ENGINE_NOW,()=>newUniverse(seed)):newUniverse(seed); syncConf(u);
   S.coaches.forEach(c=>{
     u.coach[c.myTeam]={id:0,n:c.career.name,q:0,t:0,hired:true,you:true,
                        w:0,l:0,titles:0,confs:0,fired:0,stops:[]};
   });
   NAT_ENG=u.engV; distinctLeague(u); distinctNewcomers(u,new Set()); NAT_ENG=0;   // college: one first name and one surname a roster (core 21_names); round 115: names by origin on the career's engine
   u.schedV=4;                                            // a schedule drawn the same way every time (schedOrder); 3: round 71's spreads; 4: round 79, no back-to-back sets (baseball)
-  u.engV=ENGINE_NOW;                                     // round 71: new careers on the current engine
+  u.engV=NEW_ENG||ENGINE_NOW;                                     // round 71: new careers on the current engine
   if(typeof sportAdopt==="function")sportAdopt(u);
   atEngine(u.engV,()=>attrSync(u));                      // round 87: every player's attributes (core 93_attrs); round 130: on the career's engine (soccer's engine 43 carries its own set)
   S.uStart=snap(u); S.origProgram=snap(u.program);

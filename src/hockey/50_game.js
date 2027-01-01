@@ -477,7 +477,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     if(cldOn(ctx)&&s>=CLD.from.hockey){ lamH*=CLD.quiet.hockey; lamA*=CLD.quiet.hockey }
     let sH=shotsIn(rng,lamH), sA=shotsIn(rng,lamA);
     let gH=shoot("home",sH,pH,false,kH), gA=shoot("away",sA,pA,false,kA);
-    if(st.cld&&st.cld.s===s&&!st.cld.done){ const C=st.cld, a=C.att?C.w2:other(C.w2), [p,as]=cldPlay(C); C.done=1; const n0=sv.length, g=shoot(a,1,p*(1+(a==="home"?e:-e)*HK.finishEdge),false,1,t0+0.3,{cp:as}); if(a==="home"){ sH++; gH+=g } else { sA++; gA+=g } if(!g&&sv.length>n0){ const x=sv[sv.length-1]; ev.push({m:x.m,side:x.side,k:"save",u:x.u%100,cp:as,sk:x}) } }
+    if(st.cld&&st.cld.s===s&&!st.cld.done){ const C=st.cld, a=C.att?C.w2:other(C.w2), [p,as]=cldPlay(C); C.done=1; const n0=sv.length, g=shoot(a,1,p*(1+(a==="home"?e:-e)*HK.finishEdge),false,1,t0+0.3,C.i===1?{cp:as,dz:1}:{cp:as}); if(a==="home"){ sH++; gH+=g } else { sA++; gA+=g } if(!g&&sv.length>n0){ const x=sv[sv.length-1]; ev.push({m:x.m,side:x.side,k:"save",u:x.u%100,cp:as,sk:x,...(C.i===1?{dz:1}:{})}) } }
     const Lh=st.lines.h, La=st.lines.a; let ppH=0,ppA=0;
     const penAt=(sd,m)=>{ (st.penAt=st.penAt||{})[sd]=m; return m };
     /* engine 60.95 (30 December 2026, the realism audit): not every penalty is two minutes. High-sticking that draws blood is a double minor, four; a check from behind or a cross-check to the face can be five, and the power

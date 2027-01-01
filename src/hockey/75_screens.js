@@ -151,6 +151,8 @@ const hk605=()=>typeof ENGINE_V!=="undefined"&&ENGINE_V>=60.5, HK_FINISH605=HK_F
 /* the words around a goal or save: no template twice in a game until the pool runs out (Grokbot: the
    same phrases over and over; 5.4 repeats a game, measured Nov 2026) */
 const HK_AFTER=["No chance for {g}.","Nothing {g} could do.","{g} never saw it.","{g} was screened on it.","",""];
+/* 31 December 2026 (Ian: "I see 'nothing ___ could do' after watching them make a clear blunder, this should only show up for unstoppable goals"): what is said of the goalie has to fit the goal. One that goes through his legs, in off a wrap or out of a scramble says nothing of him */
+const HK_AFTER_OK=[/top corner|one-times|tips in|two-on-one|mid-air|hammers/,/top corner|one-times|tips in|two-on-one|mid-air|hammers/,/one-times|hammers|wires one/,/hammers|point shot/,/./,/./];
 const HK_SOFT=["A soft one: {g} should have had it.","That one squeezed through {g}.","Soft goal. {g} looked lost.","{g} will want that one back."];
 /* round 136 (engine 44): a stop in the full match's feed, written from the stop itself: the shot's man first (the line sits
    under his club), the goalie in net after; which save it was leans on that goalie's own (his glove, blocker, pads, the slide
@@ -192,8 +194,8 @@ function hkEventText(g,e,swapped,used){ if(e.px!==undefined&&PH_NOW===undefined)
     // engine 44: a goalie who leaves rebounds gives up more goals off them (his Rebound control; the words only)
     if(hkV44()){ const gp=((SEA.roster&&SEA.roster[opp])||[]).find(p=>p&&p.n===gk), z=gp?hkGLeans(gp).rb:0, reb=((w*37+11)%100)/100<0.25*Math.exp(-0.8*z), P=hkFinish().filter((x,i)=>HK_REB.indexOf(i)>=0===reb);
       how=pickFresh(P,w>>2,reb?"finR":"finN",used) }
-    how=hkGoalSay(how,w,g);
-    const after=fillTok(e.soft?pickFresh(HK_SOFT,w,"soft",used):pickFresh(HK_AFTER,w,"after",used),"g",surname(gk));
+    const aft=HK_AFTER.filter((x,i)=>HK_AFTER_OK[i].test(how)); how=hkGoalSay(how,w,g);
+    const after=fillTok(e.soft?pickFresh(HK_SOFT,w,"soft",used):pickFresh(aft,w,"after|"+aft.length+aft[0],used),"g",surname(gk));
     return {team:tm,tag:e.pp?"PP GOAL":"GOAL",text:`${n} ${how}${ast}.${after?" "+after:""}`};
   }
   if(e.k==="pen"){ const n=hkSkater(tm,u); return {team:tm,tag:"PENALTY",text:`${n} ${hkPenSay(e)}`} }
@@ -344,7 +346,7 @@ function evidenceHTML(g,my,d,dp){
       :e<-60?`${esc(g[opp])} are the weaker side tonight: sides like that trap more often than usual.`
       :`An even game on paper: they're likeliest to play their usual way.`;
     return `<div class="evid"><div class="evh">${(function(){ var P=(typeof scoutPrior==="function")?scoutPrior(dp.gp):{full:true}; return P.full?esc(g[opp])+": their last "+n+" games" : P.none?esc(g[opp])+": how this side is built" : esc(g[opp])+": how this side is built, with only "+P.few+" game"+(P.few>1?"s":"")+" on them"; })()}</div>${styleRosterLine(g[opp])}
-      ${SYSTEM_KEYS.map(k=>`<div class="evr"><span class="evk">${esc(SYSTEM[k].l)}</span><span class="evv">${R[k]} of ${n}</span></div>`).join("")}
+      ${SYSTEM_KEYS.map(k=>`<div class="evr"><span class="evk">${esc(SYSTEM[k].l)}</span><span class="evv">${scoutRow(R[k],n,dp.gp)}</span></div>`).join("")}
       <div class="evn">Most teams have a usual system, but not every night. ${tilt} Get it right and the work you did in practice shows; get it wrong and you're a step behind until you change it.</div>${splitNote(R)}${prepExtraHTML()}</div>`; }
   if(dp.k==="read"&&d&&d.T){ const T=d.T[opp], n=Math.max(1,T.n), per=x=>(x/n*4).toFixed(1);
     const rows=[["Giveaways they force in our zone",per(T.to),T.to/n>=1.2],["Our zone entries they kill",per(T.fe),T.fe/n>=1.2],["Shifts they cycle below our goal line",per(T.cy),T.cy/n>=1.2]];
