@@ -894,7 +894,7 @@ function fireCoord(side){
   const k=stepKey();
   S.fires[k]=S.fires[k]||[];
   S.fires[k].push(side);
-  save(); render();
+  save(); render(); if(side.indexOf(":")<0&&rlV()&&typeof stfHire==="function"&&typeof document!=="undefined"&&document.body&&document.body.appendChild)stfHire(side);
 }
 
 function swapRoles(a,b){
@@ -1290,7 +1290,7 @@ function newDynasty(team,seed,coachName,roster){
   /* built on the career's own engine: ENGINE_V still held the last career's, or 1 in a page just opened, so one club and one seed gave two different careers
      (27 December 2026: baseball's relievers under other names) */
   if(ENGINE_NOW>=60)COACH_ID=1; const u=ENGINE_NOW>=60?atEngine(NEW_ENG||ENGINE_NOW,()=>newUniverse(seed)):newUniverse(seed); syncConf(u);
-  S.coaches.forEach(c=>{
+  S.coaches.forEach(c=>{ if(c.career&&c.career.stops[0])c.career.stops[0].from=u.year;
     u.coach[c.myTeam]={id:0,n:c.career.name,q:0,t:0,hired:true,you:true,
                        w:0,l:0,titles:0,confs:0,fired:0,stops:[]};
   });
@@ -1713,15 +1713,15 @@ function openOffseason(){
   if(titles.natl)st.titles++;
   st.to=SEA.year;
   const staffCands={};
-  if(A.staffOpen&&A.staffOpen.oc)staffCands.oc=coordCandidates(rng,U.program[my],"oc",mgrRep(C.rep,"staff"));
-  if(A.staffOpen&&A.staffOpen.dc)staffCands.dc=coordCandidates(rng,U.program[my],"dc",mgrRep(C.rep,"staff"));
+  if(A.staffOpen&&A.staffOpen.oc)staffCands.oc=coordFloor(coordCandidates(rng,U.program[my],"oc",mgrRep(C.rep,"staff")));
+  if(A.staffOpen&&A.staffOpen.dc)staffCands.dc=coordFloor(coordCandidates(rng,U.program[my],"dc",mgrRep(C.rep,"staff")));
   // an assistant you fired during the season doesn't come back: his job is open (Muse: he returned the next season)
   // no two candidates with one name (two "Scott Blackmon"s, one unproven, one among the best: Instinct).
   // Renamed without dice, so nothing else changes.
   ["oc","dc"].forEach(side=>{ const L=staffCands[side]; if(!L)return; const seen=new Set();
     L.forEach((c,i)=>{ let k=0; while(seen.has(c.n)&&k<COACH_FIRST.length){ c.n=COACH_FIRST[(i*7+k++)%COACH_FIRST.length]+" "+c.n.split(" ").slice(1).join(" ") } seen.add(c.n) }) });
   ["oc","dc"].forEach(side=>{ if(SEA.midFired&&SEA.midFired[side]&&!staffCands[side]){
-    staffCands[side]=coordCandidates(rng,U.program[my],side,C.rep); A.staffOpen=Object.assign({},A.staffOpen||{},{[side]:true}) } });
+    staffCands[side]=coordFloor(coordCandidates(rng,U.program[my],side,C.rep)); A.staffOpen=Object.assign({},A.staffOpen||{},{[side]:true}) } });
   // review round (playtest: "Trent Tuiasosopo" was hired and joined the staff as "Wes Tuiasosopo"): the staff's rule
   // (distinctStaff: no two first names among the head coach and his assistants) renamed him after the hire. The
   // candidates take distinct first names now, against the head coach, an assistant staying and each other, so the man
@@ -3558,7 +3558,7 @@ function attentionHTML(my){
       h:`Your ${SPORT.staff[side].long} is under fire`,
       // says why he's under fire (Grokbot: "under fire" after a 1-5 run, no reason given)
       b:`${st[my].n} &mdash; ${coordGrade(st[my].q)}. ${st[my].q<=-25?"One of the weakest at the job in the league.":`You're ${recStr(my)}, and he isn't good enough to be spared it.`}
-        An interim would be replacement level; you'd hire properly in the offseason.`});
+        ${rlV()?"Let him go and you can hire one of three men who are out of work now, or wait for the summer.":"An interim would be replacement level; you'd hire properly in the offseason."}`});
   });
   const tk=typeof talkHTML==="function"?talkHTML(my):"";   // round 111: one of your players, or the press (core 93_morale)
   if(!out.length)return tk?`<div class="grouphead">Needs a decision</div>`+tk:"";

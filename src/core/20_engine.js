@@ -566,13 +566,14 @@ let NEW_ENG=null;
 function newUniverse(seed){
   if(typeof sportPosSet==="function")sportPosSet(null);   /* made ten wide; taken up after (sportAdopt) */
   const rng=new RNG(seed);
-  const u={seed:seed,year:2026,program:{},perceived:{},trueBase:{},
+  const Y0=(NEW_ENG||ENGINE_NOW)>=60.9995&&LEAGUE.y0||2026;   /* the first season: baseball's 2026 is over (Ian, 31 December 2026) */
+  const u={seed:seed,year:Y0,program:{},perceived:{},trueBase:{},
            tenure:{},bad:{},history:[],rng:seed,engV:NEW_ENG||ENGINE_NOW};   // round 71: on the current engine
   // round 136 (engine 44): nothing banked yet, so nothing for round 93's repair (core 99_app carFix) to give back; it ran on every new
   // career's first load and took a game a season off every real man's career (Hockey: 403 games against seasons of 408)
   if(u.engV>=44)u.carFix=1;
   u.coach={}; u.roster={}; u.oc={}; u.dc={}; u.conf={};
-  u.nextRealign=2026+4+rng.int(4);
+  u.nextRealign=Y0+4+rng.int(4);
   LEAGUE.teams.forEach(t=>u.conf[t[0]]=t[2]);
   const TB_NOISE={};
   /* round 145: soccer's continental field, built from its own rng stream so no draw here moves (see 88_euro) */
