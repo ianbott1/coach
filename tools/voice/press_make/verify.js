@@ -1,0 +1,4 @@
+// node press/verify.js <us|uk>: the packed files hold exactly the lines the game asks for
+const fs=require('fs'),cp=require('child_process'),a=process.argv[2],R=process.env.HOME+'/.cache/coach-voice/analysts-wt/';let bad=0;
+for(let n=0;n<8;n++){const L={},D={};new Function('voxLines','voxDur',fs.readFileSync(R+'voice/'+(a=='us'?'us/':'')+`press-${n}.js`,'utf8'))(o=>Object.assign(L,o),o=>Object.assign(D,o));const W=JSON.parse(cp.execFileSync('node',[R+'tools/voice/phrases4.js',n])).map(p=>p.t);const miss=W.filter(k=>!L[k]||!D[k]||L[k].length<2000),extra=Object.keys(L).filter(k=>!W.includes(k));bad+=miss.length+extra.length;console.log(a,n,Object.keys(L).length,'missing',miss.length,'extra',extra.length,'longest',Math.max(...Object.values(D)),'shortest',Math.min(...Object.values(D)))}
+console.log(bad?'BAD':'ALL THERE');
