@@ -1,5 +1,5 @@
 /* The play counter in the games (core 15_tally; the counter itself is tools/counter). 30 December 2026.
-   Each page is served as https://ianbott1.github.io/coach/ by the test itself, and the counter's address is answered
+   Each page is served as https://crunchtimecoach.com/ by the test itself, and the counter's address is answered
    here too, so nothing leaves the machine and nothing is ever counted.
      1 counted   open, career, each step of a season and the season arrive, once each, under one random number, with
                  nothing else in them but the site that sent them, on open alone; the start of a new career's screens too
@@ -10,7 +10,7 @@
      5 left out  a test browser, a copy on another address, and a browser that said "Don't count me" send nothing
    DIST=<folder> [ONLY=nfl] node test/tally.js */
 const {chromium}=require('playwright'), fs=require('fs'), path=require('path');
-const DIST=path.resolve(process.env.DIST||path.join(__dirname,'..','dist')), HOME='https://ianbott1.github.io/coach/', COUNTER='https://coach-counts.limitless-game.workers.dev/p';
+const DIST=path.resolve(process.env.DIST||path.join(__dirname,'..','dist')), HOME='https://crunchtimecoach.com/', COUNTER='https://coach-counts.limitless-game.workers.dev/p';
 const G=[['nfl','football-coach-pro.html','Green Bay'],['cfb','football-coach.html','Auburn'],['nba','basketball-coach-pro.html','Boston'],['ncaab','basketball-coach.html','Kentucky'],
   ['nhl','hockey-coach-pro.html','Winnipeg'],['epl','soccer-coach.html','Arsenal'],['mlb','baseball-coach-pro.html','Houston']].filter(g=>!process.env.ONLY||g[0]===process.env.ONLY);
 let bad=0, checks=0; const ok=(c,m)=>{ checks++; if(!c)bad++; console.log(`  ${c?'ok ':'BAD'} ${m}`) };
@@ -35,6 +35,9 @@ let bad=0, checks=0; const ok=(c,m)=>{ checks++; if(!c)bad++; console.log(`  ${c
     const C=await open(f,{ctx:A.c,sent:A.sent}); ok(A.sent.length===n+1&&A.sent[n]===[...ids][0]+' '+lg+' open direct','another day sends again, under the same number'); await A.c.close();
     const Q=await open(f,{q:'?from=Twitter'}); await Q.p.evaluate(()=>document.querySelector('[data-slot]').click()); await Q.p.waitForFunction(()=>S.setup&&!S.title,null,{timeout:5000}).catch(()=>{}); await Q.p.waitForTimeout(100); await Q.p.evaluate(()=>document.getElementById('cgo').click()); await Q.p.waitForTimeout(150);
     ok(Q.sent.map(x=>x.split(' ').slice(2).join(' ')).join()==='open twitter,setup,pick'&&!Q.errs.length,`the screens of a new career, from a link of Ian's: ${Q.sent.map(x=>x.split(' ').slice(2).join(' ')).join()}`); await Q.c.close();
+    const N=await open(f,{}), nk=()=>N.sent.map(x=>x.split(' ')[2]).join(); await N.p.click('#qnow'); await N.p.waitForSelector('#opngo',{timeout:20000}); await N.p.waitForTimeout(150); const n0=nk(); await N.p.click('#opngo'); await N.p.waitForTimeout(150); const n1=nk();
+    await N.p.evaluate(()=>{ let g=0; while(live&&!live.done&&g++<6000){ if(live.ask){ live.ask.at=0; answerLive(live.ask.dp.opts[0][0]); continue } live.paused=true; liveTick() } }); await N.p.waitForFunction(()=>!live,null,{timeout:60000}).catch(()=>{}); await N.p.waitForTimeout(300);
+    ok(n0==='open,career'&&n1==='open,career,play'&&nk()==='open,career,play,g1'&&!N.errs.length,`Play now sends: ${n0}; taking over: ${n1}; at the end: ${nk()} ${N.errs.join()}`); await N.c.close();
     const M=await open(f,{hash:'#moment'}); await M.p.evaluate(()=>{ document.querySelector('[data-momgo]').click() }); await M.p.waitForFunction(()=>MOM.scr==='live',null,{timeout:120000}); await M.p.waitForTimeout(150);
     ok(M.sent.map(x=>x.split(' ')[2]).join()==='open,moment',`a Moment sends: ${M.sent.map(x=>x.split(' ')[2]).join()}`); await M.c.close();
     for(const how of ['refuse','hang']){ const X=await open(f,{how}), q=await season(X.p,t); ok(q.mark===r.mark&&q.off&&!X.errs.length&&X.sent.length<=9,`counter ${how==='refuse'?'refusing':'never answering'}: same season, no error, ${X.sent.length} asked (${q.ms} ms)${X.errs[0]?' '+X.errs[0]:''}`); await X.c.close() }

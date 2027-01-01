@@ -127,6 +127,12 @@ const STAT_KEYS={
 /* engine 26 (stats): the keys a season begun before didn't keep (a quarterback's runs, a linebacker's picks), so its
    lines replay as they were */
 const FB_KEYS26={QB:["car","ryd","rtd"],LB:["ints"]};
+/* what a game's log keeps of a man past his position's own keys: a receiver's runs (the jet sweep, the end-around). The panel of a live game counted them and the box score had no place for them (31 December 2026). In the row's spare
+   places, so no other reader of the log sees a change; not in STAT_KEYS, which season lines, player pages and what position a line belongs to all read */
+const FB_RUNK=["car","ryd","rtd"], fbCatcher=pos=>pos==="WR"||pos==="WR2"||pos==="TE";
+function logMore(pos){ return fbCatcher(pos)?FB_RUNK:[] }
+/* any game's sheet: the receivers' columns grow those three only where one of them ran it */
+function logMoreCols(pos,side){ return fbCatcher(pos)&&side.some(x=>fbCatcher(x.pos)&&FB_RUNK.some(k=>x.s[k]))?FB_RUNK.map(k=>[(typeof STAT_ABBR!=="undefined"&&STAT_ABBR[k])||k.toUpperCase(),s=>String(s[k]||0)]):[] }
 function blankStats(pos){
   const o={g:0}, old=typeof ENGINE_V!=="undefined"&&ENGINE_V<26?FB_KEYS26[pos]||[]:[];
   (STAT_KEYS[pos]||[]).forEach(k=>{ if(old.indexOf(k)<0)o[k]=0 });
@@ -532,6 +538,8 @@ function statProd(pos,s){
   if(pos==="WR2") return s.cyd*0.046 + s.ctd*3.4;
   if(pos==="TE")  return s.cyd*0.056 + s.ctd*4.4 + s.rec*0.30;
   if(fbLineP(pos))return s.pan*0.55 - s.ska*0.9;
+  /* 60.998: the front and the safeties make fewer tackles, and a lineman who rests now and then fewer sacks (11_deep.js), so each is worth more: who is hot or cold, the draft and the awards judge him as before */
+  if(fbRot8()){ if(pos==="EDGE")return s.sck*6.4+s.tfl*2.3+s.tkl*0.32; if(pos==="DT")return s.sck*6.2+s.tfl*2.3+s.tkl*0.40; if(pos==="LB")return s.tkl*0.66+s.tfl*2.2+s.pd*1.1+(s.ints||0)*6; if(pos==="S")return s.ints*7.2+s.pd*1.7+s.tkl*0.49 }
   if(pos==="EDGE")return s.sck*5.2 + s.tfl*1.9 + s.tkl*0.30;
   if(pos==="DT")  return s.sck*4.6 + s.tfl*1.7 + s.tkl*0.28;
   if(pos==="LB")  return s.tkl*0.55 + s.tfl*2.1 + s.pd*1.1 + (s.ints||0)*6;

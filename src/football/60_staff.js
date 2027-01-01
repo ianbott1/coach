@@ -154,6 +154,7 @@ function bearYell(kind, seed){
 }
 
 function staffTake(dp, ctx){ if(dp.k==="hurt")return tnStaff(dp,(ctx.mine||0)*7+(ctx.theirs||0)*3+(ctx.q||0));
+  if(dp.k==="atk")return fbaStaff(dp,(ctx.mine||0)*7+(ctx.theirs||0)*3+(ctx.q||0));
   const opts = dp.opts.map(o=>o[0]);
   const has = k=>opts.indexOf(k)>=0;
   const pct = k=>{
@@ -220,7 +221,7 @@ function staffTake(dp, ctx){ if(dp.k==="hurt")return tnStaff(dp,(ctx.mine||0)*7+
   else if(dp.k==="prep"){
     const top=dp.pearl;
     R.push({who:"bears", pick:"deep", line:bearYell("chase",seed)});
-    R.push({who:"pearl", pick:SCHEMES[top]?SCHEMES[top].counter:"normal", line:pearlSay(`${(function(){ var P=(typeof scoutPrior==="function")?scoutPrior(dp.gp):{full:true}; return P.full?"They were "+SCHEMES[top].l+" in "+dp.report[top]+" of their last "+dp.n+"!" : P.none?"They have not played yet, but this defense is built to be "+SCHEMES[top].l+"!" : "Only "+P.few+" game"+(P.few>1?"s":"")+" on them, but this defense is built to be "+SCHEMES[top].l+"!"; })()} Let's practise for that!`,seed)});
+    R.push({who:"pearl", pick:SCHEMES[top]?SCHEMES[top].counter:"normal", line:pearlSay(`${(function(){ var P=(typeof scoutPrior==="function")?scoutPrior(dp.gp):{full:true}; return P.full?"They were "+SCHEMES[top].l+" in "+dp.report[top]+" of their last "+dp.n+"!" : P.none?"They have not played yet, but this defense is built for "+SCHEMES[top].l+"!" : "Only "+P.few+" game"+(P.few>1?"s":"")+" on them, but this defense is built for "+SCHEMES[top].l+"!"; })()} Let's practise for that!`,seed)});
     R.push({who:"capy", pick:"normal", line:`I'd want to see a few of our drives first. Teams aren't always who the tape says.`});
   }
   else if(dp.k==="read"){
@@ -231,6 +232,11 @@ function staffTake(dp, ctx){ if(dp.k==="hurt")return tnStaff(dp,(ctx.mine||0)*7+
       ? `That last drive looked like they were ${SCHEMES[eyes].l}! The numbers say ${SCHEMES[dp.best].l}, though, and one drive is one drive.`
       : `They're ${SCHEMES[eyes].l}, and the numbers agree! ${FB_ANSWERS[SCHEMES[eyes].counter].l}!`,seed)});
     R.push({who:"capy", pick:"run", line:`It seems to me running the ball rarely hurts. I haven't, I confess, looked at the numbers.`});
+  }
+  else if(dp.clk){ const i=Math.abs(seed+(dp.sec||0))%2, has=o=>dp.opts.some(x=>x[0]===o), stop=has("to")?"to":has("spike")?"spike":"run";   /* 62_clock.js: no time for another play unless it is stopped */
+    R.push({who:"bears", pick:"run", line:["NO STOPPING. BEARS DO NOT STOP.","LET IT GO. RUN AT THEM ANYWAY."][i]});
+    R.push({who:"pearl", pick:stop, line:pearlSay([`Stop it! Stop it! We can still do something with this!`,`Those seconds are ours! Don't let them go!`][i],seed)});
+    R.push({who:"capy", pick:stop, line:["A timeout is no use to anybody once the half is over.","I'd rather have the seconds than the timeout, I think."][i]});
   }
   else if(dp.k==="snap"&&dp.v97){ const has=o=>dp.opts.some(x=>x[0]===o), i=Math.abs(seed+(dp.sec||0))%2, blitz=dp.look==="ab"||dp.look==="zb", deep=dp.look==="c4"||dp.look==="pv"||dp.look==="c2";
     R.push({who:"bears", pick:has("four verticals")?"four verticals":"normal", line:["EVERYBODY GO DEEP. ALL OF THEM. EVEN YOU.","THE LONG ONE. ALWAYS THE LONG ONE."][i]});

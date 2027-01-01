@@ -8,7 +8,9 @@
    The picture is a programme (M3.op.P, 97_booth) with two parts of its own: "ij" (down, then off) and "rep" (the reporter by the pitch). In the flat view it is a line in the play by play. */
 const IJ={all:0};   /* all: a test's own switch, a knock at every break */
 const injOwn=()=>typeof ENGINE_V!=="undefined"&&ENGINE_V>=60.5;
-function injRng(T,t,w){ return new RNG(strHash("inj605|"+t+"|"+(typeof SEA!=="undefined"&&SEA&&SEA.talent===T?SEA.year:T._y||0)+"|"+w)>>>0) }
+/* 60.999: with the career's own seed in them. Club, year and week alone gave every career ever started the same injuries on the same days, in all seven games (measured 31 December 2026) */
+function injSeed(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=60.999&&typeof U!=="undefined"&&U&&!(typeof MOM!=="undefined"&&MOM)?"|"+(U.seed||0):"" }   /* not in The Moment: its games are chosen by date, and hockey's come three days in, after the first injuries (11 of 180 were other games) */
+function injRng(T,t,w){ return new RNG(strHash("inj605|"+t+"|"+(typeof SEA!=="undefined"&&SEA&&SEA.talent===T?SEA.year:T._y||0)+"|"+w+injSeed())>>>0) }
 const IJ_B={ football:["knee","ankle","hammy","shoul","hand","backp"], basketball:["ankle","knee","ankle","hammy","backp"], soccer:["hammy","ankle","knee","hammy"], hockey:["upper","lower"], baseball:["hammy","shoul","hand","knee"], pitcher:["elbow","shoul","elbow"] };
 const IJ_W={ knee:"Knee", ankle:"Ankle", hammy:"Hamstring", shoul:"Shoulder", hand:"Hand", backp:"Back", upper:"Upper body", lower:"Lower body", elbow:"Elbow" };
 const ijTm=s=>s?live.g.away:live.g.home;
@@ -19,7 +21,7 @@ function ijOn(s,ix){ const t=ijTm(s), p=(SEA.roster[t]||[])[ix]; if(!p||!p.n||SE
   if(K==="football")return true; if(K!=="baseball"){ try{ if(m3Starters(t,s?"away":"home").indexOf(ix)<0)return false }catch(e){ return false } if(K==="soccer")return true }
   try{ return (HL_SPORT.liveStats(live)[t]||[]).some(r=>r.full?r.full===p.n:String(r.nm)===String(p.n).split(" ").slice(-1)[0]) }catch(e){ return false } }
 /* the knocks of this match: which break, whose man. By hash, so a reload shows the same */
-function ijPlan(){ if(live.ijP)return live.ijP; const g=live.g, r=new RNG(strHash("knock|"+(live.ckey||live.step)+"|"+g.home+"|"+g.away+"|"+SEA.year)>>>0), K=voxSport(), n=K==="baseball"?6:K==="soccer"?1:K==="hockey"?2:typeof GP_PER!=="undefined"&&GP_PER[LEAGUE.id]&&GP_PER[LEAGUE.id][0]===2?1:3, P={}; const one=()=>{ const s=r.r()<0.5?0:1; let ix=pickInjuredPos(r); if(typeof sportInjSlot==="function")ix=sportInjSlot(SEA.roster[ijTm(s)],ijTm(s),ix,live.step+101); return {s,ix,st:r.r()<0.25?"doubt":"quest",h:Math.floor(r.r()*1e6)} };
+function ijPlan(){ if(live.ijP)return live.ijP; const g=live.g, r=new RNG(strHash("knock|"+(live.ckey||live.step)+"|"+g.home+"|"+g.away+"|"+SEA.year+injSeed())>>>0), K=voxSport(), n=K==="baseball"?6:K==="soccer"?1:K==="hockey"?2:typeof GP_PER!=="undefined"&&GP_PER[LEAGUE.id]&&GP_PER[LEAGUE.id][0]===2?1:3, P={}; const one=()=>{ const s=r.r()<0.5?0:1; let ix=pickInjuredPos(r); if(typeof sportInjSlot==="function")ix=sportInjSlot(SEA.roster[ijTm(s)],ijTm(s),ix,live.step+101); return {s,ix,st:r.r()<0.25?"doubt":"quest",h:Math.floor(r.r()*1e6)} };
   for(let i=1;i<=(K==="football"?1:n);i++){ const at=K==="baseball"?i+2:K==="football"?2:i, /* football stops only for the half: its other quarters end in the middle of a drive */ k=[one(),one(),one(),one()]; if(r.r()<(IJ.all?1.1:(K==="football"?0.6:0.55/n)))P[at]=k } return live.ijP=P }
 /* the week's injury to each side, as Talent.advance will draw it */
 function ijWeek(s){ if(!injOwn()||SEA.phase!=="week"||live.g.cup||!SEA.talent||!SEA.talent.roster||typeof injHaz!=="function")return null; const t=ijTm(s), T=SEA.talent, w=live.step+1, q=injRng(T,t,w), E=live.eng, rest=E.rest&&E.rest[s?"away":"home"]||live.restAt!=null&&t===S.myTeam?REST_HZ:1; if(!T.inj[t])return null;

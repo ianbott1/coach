@@ -173,7 +173,7 @@ function watchView(){
     </div>
     ${typeof hlBox==="function"?hlBox():""}
     ${fieldSVG(g,cur,teamColor(g.home),teamColor(g.away),venue)}
-    ${cur?`<div class="fpos">${esc(cur.team)} ball &middot; started ${fbYd(cur.start)}
+    ${typeof HL!=="undefined"&&HL.cur&&HL.foot&&HL.footG===g&&!done?`<div class="fpos">${esc(HL.foot)}</div>`:cur?`<div class="fpos">${esc(cur.team)} ball &middot; started ${fbYd(cur.start)}
       &middot; ${cur.yards} yards</div>`
       :`<div class="fpos">Ready for kickoff at ${esc(venue)}</div>`}
     <div class="grouphead">Drive chart</div>
@@ -244,7 +244,7 @@ function liveView(){
     ${liveScoreboard()}
     ${typeof hlBox==="function"?hlBox():""}
     ${fieldSVG(g,last?{ball:ballOf(last)}:null,teamColor(g.home),teamColor(g.away),venue)}
-    ${typeof HL!=="undefined"&&HL.foot&&HL.footG===g&&!live.done?`<div class="fpos">${esc(HL.foot)}</div>`:last?`<div class="fpos">${esc(last.home?g.home:g.away)} ball &middot; started ${fbYd(last.start)}</div>`
+    ${typeof HL!=="undefined"&&HL.foot&&HL.footG===g&&!live.done&&shown.length<=HL.footN?`<div class="fpos">${esc(HL.foot)}</div>`:last?`<div class="fpos">${esc(last.home?g.home:g.away)} ball &middot; started ${fbYd(last.start)}</div>`
           :`<div class="fpos">Ready for kickoff at ${esc(venue)}</div>`}
     ${[last,live.drives[shown.length],live.cutD].some(d=>d&&d.ot)?`<div class="fnote" style="margin:4px 0 8px">${live.eng&&live.eng.evAll?"Overtime. You call the plays you have asked for.":"Overtime. Your assistant makes the calls from here."}</div>`:""}<div class="grouphead">Drive chart</div>
     <div class="plays">${shown.slice().reverse().map(d=>{
@@ -309,14 +309,14 @@ function liveCallView(){
       <div class="callscore">${esc(my)} ${mine} &middot; ${esc(g.home===my?g.away:g.home)} ${theirs}</div>
       <div class="callsub">${esc(dp.b)}</div>
     </div>
-    ${tnTop(g,my,dp)}${fbEvidenceHTML(g,my,dp)}
+    ${dp.k==="atk"?fbaTop(g,my,dp):tnTop(g,my,dp)}${fbEvidenceHTML(g,my,dp)}
     ${(dp.k==="snap"||dp.k==="snapd")&&!dp.first?"":`<div class="grouphead staffhead">The staff room</div>
     <div class="staffroom">${staffAdvice(dp,{mine:mine,theirs:theirs,q:live.drives.length}).map(s=>
       `<div class="say"><span class="facewrap ${s.who}">${staffFaceOf(s.who)}</span>
         <div class="saybody"><span class="sayname">${esc(staffNameOf(s.who))}</span>
         <span class="saytext">${esc(staffLineOf(s.who,s.line))}</span></div></div>`).join("")}</div>`}
     ${dp.v97?fbkCards(dp,my,g):`<div class="callopts">${dp.opts.map(o=>
-      `<button class="advance callbtn" data-call="${esc(o[0])}">${esc(o[1])}${(dp.k==="prep"||dp.k==="read")&&FB_ANSWERS[o[0]]?`<small>${esc(FB_ANSWERS[o[0]].d)}</small>`:dp.k==="hurt"&&tnDesc(dp,o[0])?`<small>${esc(tnDesc(dp,o[0]))}</small>`:""}</button>`).join("")}</div>`}
+      `<button class="advance callbtn" data-call="${esc(o[0])}">${esc(o[1])}${(dp.k==="prep"||dp.k==="read")&&FB_ANSWERS[o[0]]?`<small>${esc(FB_ANSWERS[o[0]].d)}</small>`:dp.k==="atk"&&fbaDesc(o[0])?`<small>${esc(fbaDesc(o[0]))}</small>`:dp.k==="hurt"&&tnDesc(dp,o[0])?`<small>${esc(tnDesc(dp,o[0]))}</small>`:""}</button>`).join("")}</div>`}
     ${dp.k==="fourth"?`<div class="callnote">The percentages are the chance this play works. After the game, the call is graded on what wins the game: a likely conversion can still be the wrong choice, and a long kick the right one.</div>`:""}
     <div class="grouphead">Drive chart</div>
     <div class="plays">${dp.k==="two"?(()=>{ const H=liveH(), A=liveA();   // the touchdown is on the board: on the chart too (it read 6-12 under 12-12)
@@ -394,10 +394,10 @@ function callVerdicts(args,seed,answers,meHome){
    often" above "wins clearly more often", 3 points "better call" and 7 "a little": Grokbot, Muse) */
 const GAP_SAME=3, GAP_CLEAR=7;
 function gapWord(d){ const a=Math.abs(d); return a<=GAP_SAME?"same":a<=GAP_CLEAR?"little":"clear" }
-function readPickLabel(e){ if(e.k==="hurt")return e.lab; if(e.waited)return "Wait and see"; return e.k==="call"||e.k==="rest"?"":(FB_ANSWERS[e.pick]?FB_ANSWERS[e.pick].l:"") }
+function readPickLabel(e){ if(e.k==="hurt")return e.lab; if(e.waited)return "Wait and see"; if(e.k==="atk")return fbaLabel(e.pick); return e.k==="call"||e.k==="rest"?"":(FB_ANSWERS[e.pick]?FB_ANSWERS[e.pick].l:"") }
 function readText(e){ if(e.k==="hurt")return tnRead(e);
   if(e.k==="rest")return e.pick==="rest"?"You rested your starters: the backups ran the clock out, and the snaps they sat can't hurt them (half the chance of a knock this week).":"You kept your starters in until it was safe.";
-  if(e.k==="every")return fbeText(e); if(e.v97)return fbkRead(e); if(e.k==="snap")return fblRead(e);
+  if(e.k==="atk")return fbaRead(e); if(e.k==="every")return fbeText(e); if(e.v97)return fbkRead(e); if(e.k==="snap")return fblRead(e);
   if(e.waited){ const t=SCHEMES[e.truth];
     return e.unclear?`You waited and saw: the report was split, so there was nothing to set up for. They were ${t.l}.`
       :e.right?`You waited, and it paid: the report pointed to ${SCHEMES[e.fav].l}, and they were ${t.l}.`:`You waited, and it cost you: the report was right, they were ${t.l}.` }

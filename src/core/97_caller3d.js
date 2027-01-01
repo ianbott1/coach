@@ -15,7 +15,7 @@ function voxName(k,b){ VOX.N[k]=b }
 if(typeof window!=="undefined"){ window.voxLines=voxLines; window.voxName=voxName }
 /* a surname as he says it: no initial, no Jr */
 function voxSur(n){ return String(n||"").replace(/^(?:[A-ZÀ-Ž]\.\s*)+/,"").replace(/ (Jr|Sr|II|III|IV)\.?$/,"").trim() }
-function voxReady(g){ if(!voxOn()||VOX.gone)return; const k=g?g.home+"|"+g.away:""; voxGet("lines-"+voxSport(),()=>{ VOX.gone=1 }); if(voxSport()==="football")voxGet("lines-ref"); voxGet("show"); voxGet("show-"+voxSport()); if(VOX.g===k||!g)return; VOX.g=k; VOX.sc=null; VOX.last={}; VOX.said="";
+function voxReady(g){ if(!voxOn()||VOX.gone)return; const k=g?g.home+"|"+g.away:""; voxGet("lines-"+voxSport(),()=>{ VOX.gone=1 }); if(voxSport()==="football")voxGet("lines-ref"); voxGet("desk-"+LEAGUE.id,()=>{ voxGet("show"); voxGet("show-"+voxSport()) }); /* the two at this game's own desk, or the old pair where they have no recordings yet */ if(VOX.g===k||!g)return; VOX.g=k; VOX.sc=null; VOX.last={}; VOX.said="";
   [g.home,g.away].forEach(t=>{ voxGet("n/"+voxHash("t|"+t)); const R=typeof SEA!=="undefined"&&SEA&&SEA.roster&&SEA.roster[t]||[]; R.forEach(p=>{ if(p&&p.n)voxGet("n/"+voxHash(voxSur(p.n.split(" ").slice(1).join(" ")))) }) }) }
 function voxBytes(k){ return k.charAt(0)==="~"?VOX.N[voxHash(k.slice(1))]:VOX.L[k] }
 /* a recording made ready to play; read once and kept (the last 160 of them) */

@@ -218,6 +218,8 @@ const APPROACH = {
   wing:  {l:"overloading the flanks", own:1.05, opp:1.01, legs:[1.0,1.0,1.15],  counter:"double"},
   direct:{l:"going direct",           own:1.00, opp:1.02, legs:[1.0,0.85,1.1],  counter:"second"}
 };
+/* the same four inside a sentence: "they came out pressing high", "built to press high" */
+const APP_ING={press:"pressing high",block:"sitting in a low block",wing:"overloading the flanks",direct:"going direct"}, APP_TO={press:"press high",block:"sit in a low block",wing:"overload the flanks",direct:"go direct"};
 const APPROACH_KEYS=["press","block","wing","direct"];
 const COUNTERS = {
   long:  {beats:"press",  l:"Go long over the press", d:"Skip midfield and turn their high line"},
@@ -727,9 +729,9 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knockout, ctx){
   const pxLose=sd=>{ if(!PX||PX.side!==sd||PX.st!=="on"||!pxOn())return 0; const X=st.S[sd], q=XI[sd].u[pxU], z=PX.zj!=null?PX.zj:null; if(z==null)return 0; const on=X.on.map((a,u)=>u===pxU?a.map(j=>j===PX.i?z:j):a); return phLose(PX)*Math.max(12,scXiElo30(XI[sd],X.on)-scXiElo30(XI[sd],on)) };
   const pxSeg=(d,s)=>{ if(!PX||!d)return d; const sd=PX.side;
     if(!PX.st){ if(s+1===PX.at&&pxOn()){ const z=pxIn(); if(z&&Math.abs(st.h-st.a)<=PH.soccer.reach){ PX.bk=z.n; PX.zj=z.j; d.ev.push(Object.assign({m:s*5+5},phDown(PX,st.drives.length))) } else PX.at=-1 } else if(s+1>=PX.at)PX.at=-1 }
-    else if(PX.st==="on"){ if(!pxOn())PX.st="ok"; else if(s+1<SEGS&&pxIn()&&phAgain(PX,PX.left)){ d.ev.push(Object.assign({m:s*5+5},phBreak(PX,st.drives.length))); PX.due=1 } }
+    else if(PX.st==="on"){ if(!pxOn())PX.st="ok"; else if(s+1<SEGS&&pxIn()&&phAgain(PX,PX.left)){ d.ev.push(Object.assign({m:s*5+5},phBreak(PX,st.drives.length))); pxOff() } }
     return d };
-  const pxDue=s=>{ if(!PX)return false; if(PX.due){ PX.due=0; pxOff() } if(PX.st!=="ask"||PX.asked)return false; const sd=PX.side; PX.left=SEGS-s;
+  const pxDue=s=>{ if(!PX)return false; if(PX.due){ PX.due=0; pxOff() } if(PX.st!=="ask"||PX.asked)return false; if(!pxOn()){ PX.st="ok"; return false }   /* you have changed him yourself */ const sd=PX.side; PX.left=SEGS-s;
     if(!humans[sd]){ PX.st=phRule(PX,lead(sd),1); pxE(phEv(PX,PX.st==="on"?"stay":"off",{stay:1,bk:null})); if(PX.st==="off")pxOff(); return false }
     PX.asked=1; queueCall(sd,phCard(PX,{at:`He went down off the ball. ${PX.bk} is warming up.`})); return st.queue.length>0 };
   const segment=(s,lenF)=>{   /* round 154: lenF scales a stretch to a part of the usual five minutes, which is what added time is */

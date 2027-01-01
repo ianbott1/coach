@@ -16,13 +16,16 @@ function fbrRough(rng,start,r,again){ if(!fbrOn()||r.kind!=="PUNT"||!(r.stall>=M
 function fbrAfter(st,rng,d,res){ st.rt=null; const F=st.F; if(!fbrOn()||!F||d.ot||F.sec<12||d.rv||res.stall==null)return; const k=res.kind, at=res.stall, x=rng.r();
   if(k==="INT"||k==="FUM"){ if(x<fbrP(k==="INT"?"int":"fum")&&at>=8){ const y=Math.max(4,Math.min(99,k==="INT"?at+4+rng.int(11):at)); st.rt={k:k==="INT"?"int":"fum",td:1,y}; d.rtd=1; d.ry=y; d.retTo=100 }
     /* two turnovers on one play (30 December 2026, Ian): the man who took it loses it on the way back, and the side that had it has it again. s: where, from his own goal line. About one in forty of them */
-    else if(at>=8&&x>1-fbrP("dbl")*(k==="INT"?1:0.6)){ const s=k==="INT"?nextStart(rng,"INT",at):100-at+5+rng.int(8), z=Math.max(6,Math.min(88,s)); st.rt={k:"dbl",s:z}; d.dbl=1; d.retTo=z } return }
+    else if(at>=8&&x>1-fbrP("dbl")*(k==="INT"?1:0.6)){ const s=k==="INT"?nextStart(rng,"INT",at):100-at+5+rng.int(8), z=Math.max(6,Math.min(88,s)); st.rt={k:"dbl",s:z}; d.dbl=1; d.retTo=z; fbrSpot(st,rng,d) } return }
   /* a long field goal that never gets there: a man is waiting under it at the back of the end zone, and once in a season or two he brings it all the way back (30 December 2026) */
   if(k==="MISS"&&at<=65&&x<fbrP("fgr")){ st.rt={k:"fgr",td:1,y:101+rng.int(8)}; d.rtd=1; d.ry=st.rt.y; return }
   if(k!=="PUNT")return; const a=fbrP("blk"), b=a+fbrP("muff"), c=b+fbrP("punt");
   if(x<a){ const td=rng.r()<FBRT.blkTD||at<=12, sp=Math.max(6,Math.min(96,100-at+9+rng.int(7))); st.rt={k:"blk",td:td?1:0,s:sp,y:Math.max(1,100-sp),ez:at<=20?1:0}; d.blk=1; d.retTo=td?100:sp; if(td)d.rtd=1; return }
-  if(at>60)return; if(x<b){ const s=nextStart(rng,"PUNT",at), z=s===20?12:Math.max(5,Math.min(45,s)); st.rt={k:"muff",s:z}; d.muff=1; d.retTo=z; return }
+  if(at>60)return; if(x<b){ const s=nextStart(rng,"PUNT",at), z=s===20?12:Math.max(5,Math.min(45,s)); st.rt={k:"muff",s:z}; d.muff=1; d.retTo=z; fbrSpot(st,rng,d); return }
   if(x<c){ const y=Math.min(96,at+40+rng.int(9)); st.rt={k:"punt",td:1,y}; d.rtd=1; d.ry=y; d.retTo=100 } }
+/* a ball that changed hands twice (a punt dropped, a return fumbled) is drawn to where the next possession really starts, read ahead on a copy of the dice as an ordinary turnover's is (50_drives, round 80): it was
+   drawn to where it came loose, and the next snap was up to twelve yards away (31 December 2026, Ian). Nothing the game draws moves: st.at stays R.s */
+function fbrSpot(st,rng,d){ try{ const cp=new RNG(0); cp.a=rng.a; cp.sp=rng.sp; d.retTo=st.rt.p=100-nextStart(cp,"FUM",st.rt.s) }catch(e){} }
 /* the possession that follows. null: an ordinary one. {start}: an ordinary one from there. {drive}: it was over as it began */
 function fbrTake(st,rng,home,q){ const F=st.F; if(!fbrOn()||!F)return null; let R=st.rt; st.rt=null;
   if(!R&&(st.prev==="TD"||st.prev==="FG")&&F.sec>15&&rng.r()<fbrP("ko"))R={k:"ko",td:1,y:93+rng.int(9)};
@@ -30,7 +33,7 @@ function fbrTake(st,rng,home,q){ const F=st.F; if(!fbrOn()||!F)return null; let 
   const sec=R.k==="fgr"?14:R.k==="ko"||R.k==="punt"?11:6; F.sec=Math.max(1,F.sec-(R.k==="muff"||R.k==="dbl"?5:sec));
   const d={home,q:fbfEndQ(fbfLeft(F)),start:null,pts:0,kind:R.td?"TD":"FUM",aggr:"balanced",note:null,converted:null,togo:null,rt:R.k,ry:R.y||0,secs:sec,left:fbfLeft(F),clocked:true,toH:F.toH,toA:F.toA,pf:0}; if(R.ez)d.bk=1;
   if(R.td){ const res={kind:"TD",pts:7}, m=home?st.h-st.a:st.a-st.h; fbfTry(rng,res,m,F); d.pts=res.pts; if(res.note)d.note=res.note; if(res.notry)d.notry=1; if(home)st.h+=d.pts; else st.a+=d.pts; st.prev="TD"; st.at=undefined }
-  else { d.stall=R.s; d.lost=R.s; d.retTo=Math.max(4,Math.min(95,100-R.s)); st.prev="FUM"; st.at=R.s }
+  else { const p=R.p==null?R.s:R.p; d.stall=p; d.lost=p; d.retTo=R.p==null?Math.max(4,Math.min(95,100-p)):100-p; st.prev="FUM"; st.at=R.s }
   d.h=st.h; d.a=st.a; d.n=st.drives.length+1; st.drives.push(d); F.k--; fbfHalf(st,fbfDone(F,home)); return {drive:d} }
 /* the words */
 const FBRT_W={int:["picks it off and goes all the way, {y} yards","returns the interception {y} yards for a touchdown","takes the interception {y} yards to the house"],fum:["scoops it up and scores from {y} yards out","picks up the fumble and runs it in from {y} yards out"],

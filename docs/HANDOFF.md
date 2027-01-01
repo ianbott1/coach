@@ -1,5 +1,7 @@
 # Handoff: start here (29 December 2026)
 
+**31 December 2026, afternoon:** engine 60.998 is live with everything that was on `after-184` and the pieces finished separately; the end of ARCHITECTURE.md says what and what was tested. Still off: 60.999 (realism fixes, own branch), the home screen part (docs/APP.md), and 61 to 63.
+
 For the Coach project. `CLAUDE.md` has the working rules, `ARCHITECTURE.md` the reference, `docs/RESUME.md` the next action. This page says where things stand.
 
 ## Where the work is
@@ -17,10 +19,14 @@ Where players came from and where they stop (`tools/counter/README.md`), release
 The 3D fixes, the game screens, The Moment with the playbooks, and the match shows, at engine 60.97, with the weekly leaderboard on (`MOMC.on`; its Worker and database are both `coach-moment`, apart from the player counter: tools/moment-worker/README.md). What each is: the end of ARCHITECTURE.md. The goldens were not re-recorded and are out of date in all seven; new ones need Ian's yes. Nobody has watched the 3D parts move on a real screen: the list below.
 
 ## Opponents who change their plan, and the analysts' new faces, are LIVE (31 December, Ian's yes)
-Engine 60.98: the end of ARCHITECTURE.md. New goldens need Ian's yes. Not built: football's opponents changing how they attack your defense, and a spoken line for any of it (the analysts' voices are recorded on the Mac).
+Engine 60.98: the end of ARCHITECTURE.md. New goldens need Ian's yes. Football's opponents changing how they attack your defense: built 31 December at 60.995 on `claude/project-thread-mmcbl1`, not merged (end of ARCHITECTURE.md, with what has to move at merge). Not built: a spoken line for any of it (the analysts' voices are recorded on the Mac).
 
 ## Football, every play called: built, not released (31 December)
-Branch `claude/project-thread-xm2kaq`, on top of the cornerbacks (60.99); no engine number. The end of ARCHITECTURE.md. Next in football: opponents changing how they attack your defense.
+Branch `claude/project-thread-xm2kaq`, on top of the cornerbacks (60.99); no engine number. The end of ARCHITECTURE.md.
+
+## Play now (31 December): built, NOT live, needs Ian's yes
+New players open in the last minutes of a close first game: the end of ARCHITECTURE.md. When ENGINE_NOW moves, run `test/opening.js` and, where it says so, `tools/openings.js`. Seen in the cloud as stills in 2D; the opening game in 3D has not been seen.
+
 
 ## What Round 183 has
 Ian's 91 notes of 27 December and the two tester reports, item by item in `docs/FEEDBACK-2026-12-27-ian.md`: crowds and bands, coaches reacting, injuries, spoken analysts, passes batted down, the game preview from the schedule, and more. Engine 60.5 is on.
@@ -57,7 +63,7 @@ Built in the cloud and seen only drawn in software, or not at all. Nothing here 
 - 31 December, play him hurt? (engine 60.993): the cards were seen as stills on a phone. Never watched: the star going down and walking off (it uses the injury picture there already was), who stands in for him in the picture while he is off, and him coming back.
 - 31 December, opponents who change their plan: the new cards were seen as stills on a phone and a wide screen. Whether the picture then shows the change (the zone, the two men at the ball handler, five round the net, your men playing the way you chose) has not been watched.
 - 31 December, match shows and the press room (seen in stills drawn in software): the best plays at the break and at full time; the clips from other matches; the seven pairs at the desk; the words written under the picture, whether they stay long enough and cover nothing; the walk into the press room, hands going up, a reporter standing to ask, you talking, the flashes and the shutter (never heard).
-- To record on the Mac once Ian has approved the pairs: a voice for each of the fourteen at the desk, the stories (`TALES` in `97_taledata.js`) and the analyst's answers. `tools/voice/phrases.js` and `phrases2.js` list them.
+- Recorded 31 December, live since the evening of that day (Central): a voice for each of the fourteen at the desk (every line, all seven games) and the commentators' stories. Test build: project files, `coach-test-build-31-dec-voices/`. Nobody has heard them in a match. Livelier shouts were recorded for Curtis, Rafael and Dre. The referee's nine missing calls are in: listen to "Illegal shift", which was heard as "a legal shift". The words in soccer's new commentator recordings were not checked. To add lines: `tools/voice/phrases3.js`, `tools/voice/cast_make/`, `pack3.py` (Mac only; the notes are in `~/.cache/coach-voice/cast/README.md`).
 - 31 December, the playbooks and The Moment (seen only as stills of the flat picture): a called football play and basketball set in 3D; a called pitch, the challenge picture and the mound visit; soccer's corners to the near post, the far post and the edge; hockey's called rush, cycle, point shot and one-timer. In each: is it the play that was called?
 - 31 December, game screens: Pearl and the bears a fifth smaller, at calls and on the touchline (never seen); the coaches' photographs and the tie, shirt and trousers (seen in software); the player's card that now waits until a call is answered; `test/tv-show.js`, which needs the chip.
 - 31 December, from the reviews: name tags moving off the caption (hockey most), the lighter grey text, and the G1, G2 buttons under a playoff series at 390px.
@@ -114,7 +120,7 @@ Keep the Mac usable: run `tools/session/room.sh` before a batch, use `nice`, and
 ## Known failures that are not new
 - 31 December, left open by the 3D work: a saved penalty never comes back out to an attacker for a second shot (a result, so it needs an engine number; `sc42Stretch` in soccer's `50_game.js`, where `sp9.k==="pen"` and `o==="v"`). Who is credited with an interception in the box (`record`, the back the pitch puts on the route) is not always the man the words name; the picture follows the words now (`fbWho`), the credit was left as it was.
 - `regressions-parts` on the Round 184 release: 4 of 11,323. Cases 9, 48 and 66 fail on Round 183 too. Case 76 (soccer) is the test's: the keeper-up card says what you chose in words of its own, not "You chose". It takes 41 minutes in the cloud at JOBS=4.
-- The hard test of many seasons (30 December, end of Round 184 in ARCHITECTURE.md), still open (the cornerbacks' tackles are done at 60.99, not released: the end of ARCHITECTURE.md): soccer scores 6 to 14 in 100 less late in a ten-season career than early (`longrun.js` wants 5), though each year is inside the real range.
+- The hard test of many seasons (30 December, end of Round 184 in ARCHITECTURE.md), still open (the cornerbacks' tackles are done at 60.99, not released: the end of ARCHITECTURE.md): soccer scores 6 to 14 in 100 less late in a ten-season career than early (`longrun.js` wants 5), though each year is inside the real range. Fixed at 60.996 on `claude/project-thread-loxog1`, not merged (the end of ARCHITECTURE.md).
 - Short goldens since the recording of 30 December: `screens` moved in all seven (rivals' words, then this test's wording fixes), and soccer's results move from the second season on (its spread, `recentre26`). Not re-recorded: it needs a new yes from Ian.
 - Evening of 30 December, at 60.95, each failing the same on that morning's build: `sc-touch` (one ball 34 pictures in a row more than 3 m from its man: the fault below), `bs-plays` (37 of 38), `bs-ninth` (Villa up), `hk-lastminute` (its simmed games are compared with another engine's), `fb-clips` (picks and punts brought back do not end where the next drive starts), `boxscores` in pro basketball (1 of 17). `goal-run` and `sc-shot3d` do not finish in the cloud.
 - Soccer, seen 30 December 2026, not fixed: once or twice in a match (3 in 411 passes met with 60.95 on, 1 in 416 at 60.5) a pass goes to a spot its man can't reach in time, the ball waits up to 10 m from him or slides to him, then jumps back to the plan's spot when the next touch starts (`spWarp` moves the touches to where the men were on the first tracking pass; the second pass moves the men again). Older than the realism work. `test/sc-ball.js` had also been counting balls already over the line; it no longer does.

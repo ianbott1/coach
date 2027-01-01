@@ -23,9 +23,9 @@ const fbeSide=(st,off)=>off?/off|both/.test(st.evAll||""):/def|both/.test(st.evA
 function fbeCovers(st,home){ return !!(st.F&&st.F.all)&&(home?st.humans.home:st.humans.away)&&fbeSide(st,true) }
 /* the setting takes hold with the next possession. Turned off again, the count of possessions is taken off the clock */
 function fbeLatch(st){ const F=st.F, on=st.evAll&&F.half<3?1:0; if(on===(F.all||0))return; if(on){ F.all=1; return } F.all=0; const H=fbfH(); F.k=F.sec<=F.W+90?H-2:Math.max(0,Math.min(H-3,Math.round((1800-F.sec)/(1800/H)))) }
-function fbeDrive(st,D,home){ D.all=1; const h=st.humans, my=home?h.home:h.away, th=home?h.away:h.home; D.mine=my?fbeSide(st,true):th?fbeSide(st,false):false; D.hist=(st.evH=st.evH||{home:[],away:[]})[home?"home":"away"]; if(D.ldn===undefined&&st.evSeen)D.ldn=1; return fbeQ(D,1) }
+function fbeDrive(st,D,home){ D.all=1; const h=st.humans, my=home?h.home:h.away, th=home?h.away:h.home; D.mine=my?fbeSide(st,true):th?fbeSide(st,false):false; D.mo=my?1:0; D.hist=(st.evH=st.evH||{home:[],away:[]})[home?"home":"away"]; if(D.ldn===undefined&&st.evSeen)D.ldn=1; return fbeQ(D,1) }
 /* is this one asked? Everything but a kneel, a heave at the gun, and a possession you have handed over */
-function fbeAsks(D,aim){ return !!D.all&&!!D.mine&&!D.noS&&D.sec>7&&!((aim==="kill"||aim==="sit"&&D.half===2)&&fbfKneels(D)) }
+function fbeAsks(D,aim){ return !!D.all&&!!D.mine&&!D.noS&&D.sec>7&&!((aim==="kill"||aim==="sit"&&D.half===2&&!D.mo)&&fbfKneels(D)) }
 const fbeLate=D=>D.half===2&&Math.abs(D.diff)<=8&&D.sec<=FBK.sec;
 /* a defense that has seen the same thing all day looks for it: what you have called on your last twelve snaps leans what they call */
 function fbeWise(D,w){ const H=D.hist; if(!H||H.length<4)return; const n=H.length; FBK_DS.forEach(d=>{ let m=0; H.forEach(o=>m+=fbkM(o,d)); w[d]*=Math.exp(-FBE.wise*m/n*Math.min(1,n/8)) }) }
@@ -33,15 +33,16 @@ function fbeSeen(D){ const H=D.hist; if(!H||H.length<6)return ""; const c={}; H.
 /* the card. On fourth down the kicking team is among the choices, and a play means going for it */
 function fbeCard(D,off){ const y=D.yd, goal=y+D.togo>=100, d=off?D.diff:-D.diff, q=fbeQ(D,1), left=D.sec>900?D.sec-900:D.sec, n=Math.max(0,off?D.toO:D.toD), first=!D.ldn; D.ldn=1;
   const at=y===50?"midfield":off?(y<50?`your own ${y}`:`their ${100-y}`):(y<50?`their own ${y}`:`your ${100-y}`), need=d===0?"Level":d<0?`Down ${-d}`:`Up ${d}`, tight=D.half===2&&Math.abs(d)<=8&&D.sec<=300;
-  const col=LEAGUE.id==="cfb", when=D.ot?`${need} in overtime. ${fbeOTSay(D,off)}`:`${need}, ${fbSecSay(left)} left in the ${["first","second","third","fourth"][q-1]} quarter${tight||D.sec<=120?`, ${fbTOSay(n)}`:""}.`;
+  const col=LEAGUE.id==="cfb", when=D.ot?`${need} in overtime. ${fbeOTSay(D,off)}`:`${need}, ${fbSecSay(left)} left in the ${["first","second","third","fourth"][q-1]} quarter${tight||D.ck||D.sec<=120?`, ${fbTOSay(n)}`:""}.${fbtSay(D,off)}`;
   const see=off?FBK_D[D.lk[1]].s[D.lk[2]]:`They line up ${["in the shotgun","under center","in the pistol"][D.oc[1]]}, ${FBK_LOOK[D.oc[2]]||""}.`, four=off&&D.down===4, dist=fgDistance(y), lost=D.ot&&fbeOTKind(D.ot)==="last"&&D.diff<0, kick=four&&dist<=68&&!(lost&&D.diff<-3), aim=fbfAim(D);
   const base={k:off?"snap":"snapd",v97:1,every:1,h:`${off?"":"They have "}${off?FBK_ORD(D.down):FBK_ORD(D.down).toLowerCase()} and ${goal?"goal":D.togo} at ${at}`,
-    b:`${when} ${see}${off?fbeSeen(D):fbkPast(D)}${four&&(kick||y<=70&&!(D.ot&&col)&&!lost)?" Call a play to go for it, or send the kicking team on.":""}`,sec:D.ot?undefined:D.sec+(D.half===1?1800:0),first};
-  const end=[["auto",four?"Do what your coordinator would":"Coordinator calls this one"],["normal","Coordinator calls this drive"],["quit","Coordinator calls the rest of the game"]];
-  if(!off)return Object.assign(base,{form:D.oc.slice(1),opts:FBK_DS.map(k=>[k,FBK_D[k].l]).concat(end)});
-  const S=fbkSheet(D), rest=FBK_PL.filter(o=>S.indexOf(o)<0&&(o!=="QB sneak"||D.togo<=1));
-  return Object.assign(base,{look:D.lk[1],sheet:S,opts:S.concat(rest).map(o=>[o,fbkName(o)]).concat(kick?[["kick",`Kick it \u00b7 ${dist} yds \u00b7 ${Math.round(fgOdds(y)*100)}% to make`]]:[],four&&y<=70&&!(D.ot&&col)&&!lost?[["punt","Punt it away"]]:[],aim==="kick"&&!four?[["set","Run the clock down and kick it"]]:[],end)}) }
-function fbeAnswer(D,v){ if(!D.mine)return false; const four=D.down===4&&D.c4&&D.lk&&D.lk[0]!=="off"; if(four&&(v==="kick"||v==="punt")){ D.do4=v; D.lk=null; D.c4=null; return true }
+    b:`${when} ${see}${off?fbeSeen(D):fbaTold(D)+fbkPast(D)}${four&&(kick||y<=70&&!(D.ot&&col)&&!lost)?" Call a play to go for it, or send the kicking team on.":""}`,sec:D.ot?undefined:D.sec+(D.half===1?1800:0),first};
+  if(D.try2){ base.h=off?"Your two-point try":"Their two-point try"; base.b=`${need} in overtime. ${fbtTrySay(D,off)} One play from the 3. ${see}` } if(fbtShort(D))return fbtCard(D,base,need); const clk=fbtOpts(D,off);
+  const end=D.try2?[["auto","Coordinator calls it"]]:[["auto",four?"Do what your coordinator would":"Coordinator calls this one"],["normal","Coordinator calls this drive"],["quit","Coordinator calls the rest of the game"]];
+  if(!off)return Object.assign(base,{form:D.oc.slice(1),opts:FBK_DS.map(k=>[k,FBK_D[k].l]).concat(clk,end)});
+  const S=D.try2?fbtSheet(D):fbkSheet(D), rest=FBK_PL.filter(o=>S.indexOf(o)<0&&(o!=="QB sneak"||D.togo<=1));
+  return Object.assign(base,{look:D.lk[1],sheet:S,opts:S.concat(rest).map(o=>[o,fbkName(o)]).concat(kick?[["kick",`Kick it \u00b7 ${dist} yds \u00b7 ${Math.round(fgOdds(y)*100)}% to make`]]:[],four&&y<=70&&!(D.ot&&col)&&!lost?[["punt","Punt it away"]]:[],fbtKick(D)?[["kick",`Kick it now \u00b7 ${dist} yds \u00b7 ${Math.round(fgOdds(y)*100)}% to make`]]:[],clk,aim==="kick"&&!four?[["set","Run the clock down and kick it"]]:[],end)}) }
+function fbeAnswer(D,v){ if(!D.mine)return false; if(fbtAnswer(D,v))return true; const four=D.down===4&&D.c4&&D.lk&&D.lk[0]!=="off"; if(four&&(v==="kick"||v==="punt")){ D.do4=v; D.lk=null; D.c4=null; return true }
   if(FBK_C[v]||FBK_D[v]||v==="set"){ D.c4=null; if(FBK_C[v]&&D.hist){ D.hist.push(v); while(D.hist.length>12)D.hist.shift() } return false }
   D.auto=1; if(v!=="auto")D.noS=1; if(four){ D.do4=D.c4; D.lk=null } D.c4=null; return true }
 /* what came of the calls, for the page after the match: counted, not graded one by one. The last minutes of a close game are graded as they were */

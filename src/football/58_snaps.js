@@ -65,6 +65,7 @@ function fbkLook(D,r,shown){ const w=fbkDW(D);
 const fbkLean=(tm,k)=>0.55+1.2*((strHash("lean|"+(tm||"")+"|"+k)>>>0)%997)/997;
 function fbkOff(D,r){ const L=D.sec, room=100-D.yd, aim=fbfAim(D), hur=fbfTempo(D,aim)==="hurry", w=aim==="kill"||aim==="kick"?{qo:0.5,qi:1,mid:0.35,sm:0.3,dp:0.12,sc:0.9,ri:4.2,ro:2.6}:hur?{qo:3,qi:2.4,mid:2.4,sm:2.4,dp:1.5,sc:0.9,ri:0.25,ro:0.2}:{qo:1.8,qi:2.2,mid:1.6,sm:1.3,dp:0.9,sc:1,ri:2.4,ro:1.7};
   if(D.togo<=2){ w.ri*=hur?4:2; w.qi*=1.3; w.dp*=0.6 } if(D.togo>=8&&D.down>=3){ w.mid*=1.6; w.sm*=1.5; w.dp*=1.4; w.qo*=0.7; w.ri*=0.2; w.ro*=0.3; if(aim==="kill"){ w.mid*=2.2; w.sm*=2; w.sc*=1.6 } } if(room<=12){ w.dp=0; w.sm*=0.6; w.ri*=2.2; w.ro*=1.4; w.sc*=0.6 } if(hur&&L<35&&room>45){ w.dp*=1.8; w.qo*=0.7; w.sc*=0.4 }
+  if(D.atk)fbaOffW(D,w);   /* 60.995 */
   const B=fbBook(D.tm||"",null), k=fbkW(FBK_KS,FBK_KS.map(x=>w[x]*fbkLean(D.tm,x)),r()), P=FBK_PL.filter(o=>FBK_C[o][0]===k&&(o!=="QB sneak"||D.togo<=1)), o=fbkW(P,P.map(n=>{ const i=FB_PASS.indexOf(n), j=FB_RUNS.indexOf(n); return i>=0?B.pw[i]:j>=0?B.rw[j]:3 }),r());
   return [o,...fbkForm(D.tm,o,r)] }
 /* a formation the play goes in, by the club's own habits: [family, which] */
@@ -84,7 +85,7 @@ function fbkCard(D,off){ if(D.all&&D.mine)return fbeCard(D,off); const y=D.yd, g
   const need=d===0?"Level":d<0?`Down ${-d}`:`Up ${d}`, at=y===50?"midfield":off?(y<50?`your own ${y}`:`their ${100-y}`):(y<50?`their own ${y}`:`your ${100-y}`), long=D.sec>150;
   const lead=!first?"":off?(d>0?"Your ball, and a lead to keep. First downs run the clock out. ":long?"Your ball. ":d===0?"A score wins it. ":d>=-3?(d===-3?"A field goal ties it, and a touchdown wins it. ":"A field goal wins it. "):"It has to be a touchdown. "):(d<0?"Their ball, and you need it back. ":long?"Their ball. ":d===0?"One score beats you. One stop, and it's yours. ":d<=3?"A field goal hurts you. ".replace("hurts you",d===3?"ties it":"beats you"):"Keep them out of the end zone. ");
   const see=off?FBK_D[D.lk[1]].s[D.lk[2]]:`They line up ${["in the shotgun","under center","in the pistol"][D.oc[1]]}, ${FBK_LOOK[D.oc[2]]||""}.`, past=off?"":fbkPast(D);
-  const base={k:off?"snap":"snapd",v97:1,h:`${off?"":"They have "}${off?FBK_ORD(D.down):FBK_ORD(D.down).toLowerCase()} and ${goal?"goal":D.togo} at ${at}`,b:`${lead}${need}, ${fbSecSay(D.sec)} left, ${fbTOSay(n)}. ${see}${past}${off&&aim==="kick"?` It would be a ${fgDistance(y)}-yard kick from here.`:""}`,sec:D.sec,first};
+  const base={k:off?"snap":"snapd",v97:1,h:`${off?"":"They have "}${off?FBK_ORD(D.down):FBK_ORD(D.down).toLowerCase()} and ${goal?"goal":D.togo} at ${at}`,b:`${lead}${need}, ${fbSecSay(D.sec)} left, ${fbTOSay(n)}. ${see}${past}${off&&aim==="kick"?` It would be ${fbAn(fgDistance(y))}-yard kick from here.`:""}`,sec:D.sec,first};
   if(!off)return Object.assign(base,{form:D.oc.slice(1),opts:FBK_DS.map(k=>[k,FBK_D[k].l]).concat([["normal","Let your coordinator call the rest"]])});
   const S=fbkSheet(D), rest=FBK_PL.filter(o=>S.indexOf(o)<0&&(o!=="QB sneak"||D.togo<=1));
   return Object.assign(base,{look:D.lk[1],sheet:S,opts:S.concat(rest).map(o=>[o,fbkName(o)]).concat(aim==="kick"?[["set","Run the clock down and kick it"]]:[],[["normal","Let your coordinator call the rest"]])}) }

@@ -8,7 +8,7 @@ let SEL={k:null,t0:0,tm:[]};      // the region on screen, when it began, and it
 /* the order they are read out in: the best No. 1 seed's region first */
 function selOrder(){ return REGIONS.slice().sort((a,b)=>SEA.overall[SEA.bracket[a][1]]-SEA.overall[SEA.bracket[b][1]]) }
 /* the last six at-large teams in and the first six out: the men on the line */
-function selBubble(){ const F=SEA.field, inn=F.filter(t=>SEA.notes[t]==="At-large").slice(-6), inel=LEAGUE.playoff.ineligible, inF=new Set(F), out=NAMES.filter(t=>!inF.has(t)&&inel.indexOf(t)<0).sort((a,b)=>SEA.resume(b)-SEA.resume(a)).slice(0,6); return {inn,out,all:inn.concat(out).sort()} }
+function selBubble(){ const F=SEA.field, inn=F.filter(t=>SEA.notes[t]==="At-large").slice(-6), inel=LEAGUE.playoff.ineligible, inF=new Set(F), out=atlOrder(SEA,NAMES.filter(t=>!inF.has(t)&&inel.indexOf(t)<0).sort((a,b)=>SEA.resume(b)-SEA.resume(a))).slice(0,6); return {inn,out,all:inn.concat(out).sort()} }
 /* whether there is anything for you to wait for: you are in, or you are on the line. Anybody else goes straight to the field, as ever */
 function selOpen(){ if(!S||!S.myTeam||isHotSeat()||!SEA.field||!SEA.field.length)return false; const my=S.myTeam; if(SEA.field.indexOf(my)<0&&selBubble().out.indexOf(my)<0)return false; S.sel={y:SEA.year,k:-1}; SEL={k:null,t0:0,tm:[]}; return true }
 function selOn(){ return !!(S&&S.sel&&typeof SEA!=="undefined"&&SEA&&S.sel.y===SEA.year&&SEA.phase==="open"&&SEA.field.length&&!isHotSeat()) }
