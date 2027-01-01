@@ -20,6 +20,8 @@ function scoutPrior(n){
   if(n<=0)return {none:true, lead:"No games on them yet, so this is your scouts' read of how the side is built"};
   if(n<6)return {few:n, lead:`Only ${n} game${n>1?"s":""} on them so far, so this leans on how the side is built`};
   return {full:true, lead:null} }
+/* a row of that report: "3 of 6" once they have played six, and words before then ("only 1 game on them" stood above rows that said "of 6": Instinct, 31 December 2026) */
+function scoutRow(v,n,gp){ return scoutPrior(gp).full?`${v} of ${n}`:v>=n*0.5?"most of the time":v>=n*0.3?"often":v>0?"now and then":"hardly ever" }
 
 function strHash(x){ let h=2166136261; x=String(x); for(let i=0;i<x.length;i++)h=Math.imul(h^x.charCodeAt(i),16777619)>>>0; return h }
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);
