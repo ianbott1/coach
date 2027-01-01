@@ -10074,3 +10074,13 @@ Ian's yes, from the move library he found. Both basketball games.
 - Openings keep their games (`OPENINGS.e`); The Moment stays on 60.999.
 - Tests: test/bigmoments.js (all seven), carry-on from the live pages, one-name, moment, opening, bb-swing. `tools/measure/big-moments.js` counts a season. No tiers; goldens not run.
 - Seen in stills only, drawn in software: the storm and the All-Star matches have not been watched moving.
+
+## Hockey moves as 14 real NHL games do (1 January 2027; drawing only, no engine number; NOT released)
+- Real data: DeepHockeyVision, CC BY 4.0 (docs/REAL-MOVEMENT-DATA.md). `HKRD` in hockey/71_realdata.js holds 1800 anonymous touches and where the ten men stand by where the puck is.
+- The puck: in between the counted things each touch is a real one from near there (`hkHop`, 71_shape.js). The men: `hkShape(...,re=1)`, from `hpTrk` only, takes the real places, plus the system's own shifts (`HKR_SYS`) and the pressure on the puck (`HKR_PRS`). The credits for hits, blocks and takeaways still use the old shape, so no result moves. `hkShape.old=1` draws the old way.
+- Skating: `TKR` in `hpTrk` (own slow drifts, curls with the puck, softer pulls); defencemen top out 4% lower.
+- Real / before / now: puck in front of the net 10 / 31 / 11% of its time in the attacking end; half wall 22 / 8 / 19%; side to side 8 / 19 / 7 times a minute; change of pace or way 2.3 / 4.3 / 3.1 m/s2.
+- `test/hk-real.js` holds all four: main fails 6 of 18, this passes. hk-track.js read the last minute (its own stretch since 60.95) as five minutes, which looked like men standing about; that was the tool.
+- Fast golden: every field the same as main. Same as main too: hk-lastminute, hk-shootout, hk-goals-shown and hk-pb fail (pb 93 against 87). Passing: styles, clipjoin, lines, words, ledger, goal-order, ot-board, fight, moment, carry-on.
+- A whole match drawn on each (hk-physics, Boston 7): free pucks that turn by themselves 11 against 5, that speed up by themselves 3 against 15; moments with a man skating over 14 m/s 14 against 9, all men catching up after a chance.
+- **Credits** are behind a small "Credits" at the foot of each game's title screen and nowhere else (Ian: not on the main page). Basketball's moved there too. Leave them in while the data is.
