@@ -9819,7 +9819,7 @@ Loading times and the fixes for the game pages: docs/LOADING-2026-12-31.md.
 - New: `test/fb-attack.js` (needs `ENGINE_NOW=60.995` until then; fails at 60.99). Not built: a spoken line for it, new formations or your defense standing differently in the picture. Never watched on a real screen in 3D.
 - Checked: at 60.99 both short fingerprints match the build before in every field; at 60.995 a simmed season is the same score for score; `carry-on` from the live pages, `turn`, `fb-every`, `fb-snaps`, `fb-reads`, `fb-verdicts`, `confirm-taps` and `fb-live-names` MATCH. Failing, and failing the same on the build before: `fb-playbook`, `fb-leadup`, `live-stats` (college), `call-phone` (pro, the called defense at 375 by 553). `fb-returns` needs a graphics chip.
 
-### Coach like an app (31 December 2026, not released)
+### Coach like an app (31 December 2026; live 1 January 2027)
 Home screen name and icon, opened games kept on the phone and checked against version.json at every opening, and an off
 switch in version.json. No engine change, no change to a career. Everything, with the release steps, is in docs/APP.md;
 the test is test/app.js.
@@ -9957,8 +9957,12 @@ Branch `claude/project-thread-olzbox`, on `main` at 6a89696. The check itself: p
 - Passed on this build: `plain-faults`, `carry-on` from the live pages, `opening` and `moment` in all seven, `play-hurt-live`, `bs-staff`. Fail here and on the live pages in the same way: `hurt` (the reporter's voice, 13 against 14), `injury-games` (its wording for season-long absences is out of date, 1416 against 1414), `hl-hurt` (nobody was hurt in baseball's 30 games; live fails on two hockey clips that name a hurt man).
 - Not run: the fast tier and the goldens (out of date, need Ian's yes).
 
-## Crunch Time Coach (31 December 2026, not live until Ian says yes)
+## Crunch Time Coach (31 December 2026, live since 6:16 PM Central, Ian's yes)
 
 The new name in the site and all seven games, and the move to crunchtimecoach.com: docs/MOVE.md has what changed, the switch step by step and what is
 open. No engine change. The published build of 24fd028 rebuilt byte for byte first. Run once on the result: old-address (7 checks, new), app (both halves),
 tally for hockey, moment-board: all MATCH. Golden `screens` hashes move with the title screen's words; not re-recorded.
+
+### A voice for each of the fourteen at the desk (31 December 2026; live 1 January 2027)
+- `tools/voice/cast.py` says who sounds how; `tools/voice/cast_make/` made the voices (VoxCPM2 and Qwen3-TTS, both Apache 2.0; nobody real copied) and Ian picked them. `phrases3.js` lists one person's lines, `pack3.py` packs a game's pair into `voice/us/desk-<league>.js` (soccer `voice/desk-epl.js`), and `voxReady` asks for it, or for the old `show` files if it is not there.
+- The commentators' stories are recorded too. Livelier shouts for Curtis, Rafael and Dre. Still not recorded: soccer's numbers from a hundred and fifty-five up. A player downloads 0.5 to 1.4 MB more per game than with the old pair (loaded only when the voices are on); the site grows by 24 MB.
