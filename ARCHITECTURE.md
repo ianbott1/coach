@@ -9809,6 +9809,17 @@ page with the published address served locally: the counter is sent the same lin
 `cfb open twitter`), `#moment` links open The Moment, Back clears the loading screen, and "Don't count me" works.
 Loading times and the fixes for the game pages: docs/LOADING-2026-12-31.md.
 
+### Players' faces, second pass (31 December 2026; display only, not published)
+Players and officials only (`L.np`, set in `m3Vary`; it reaches the shader as a flip of 2 in place of 1, `nw`). The analysts, the coaches and your own
+coach have `L.np=0` and are drawn as they were: the same picture to the byte in pro basketball and soccer.
+- **What was wrong up close:** eyes whiter than the light allowed, so they glared; brows a solid block; noses with a box for a tip (all of it from `nbulb` under
+  about -0.1); ears like handles; salt on the forehead, from pores finer than the picture's own dots; coily hair in hard squares, and its shadow a straight
+  bar across the forehead; freckles in little triangles; a side parting that stood off the temple (`M3_COMB.side`, coaches' too); one orange patch under a fair beard.
+- **Same man, same face:** the seven shape weights checked are the same at 22, 28 and 34. Existing players keep their own face with these limits on it (`M3.oldFc` puts back the shapes and
+  the shading, not the two hair changes).
+- Seen only drawn in software. A wall of faces: `tools/measure/m3-faces.js`. In the cloud, open the page with `?3d=soft`, then set `M3.soft=0; M3PH.gl=null` to see the full hair.
+- Still open: a big afro is a little blurred in front; long loose hair shows the scalp at its parting.
+- Buzz cuts (their own commit) are dots of short hair over the scalp with a broken edge, in place of a flat coat.
 ### Football opponents change how they attack your defense (31 December 2026, a cloud thread, branch `claude/project-thread-mmcbl1`, on top of "every play called"; engine 60.995, off until `ENGINE_NOW` moves)
 `src/football/61_attack.js`, both football games: the other half of `58_turn.js`. Once a game, at their first possession after the half, a club whose drives weren't getting points (`FBA.held`, else `FBA.hot`) goes to the ground, to quick throws, or deep, and says so (card `atk`). You stay as you were, load the box, crowd the receivers, keep two deep, or leave it to the assistant.
 - **It is so.** Their drives from there carry `d.atk`: the drawn plays, and the box score made of them, follow it (`fbaDraw`), and so do the plays called when each snap is played (`fbaOffW`, `fbfSnap`). Counted over 240 games a league, share of runs before: pro 37 in 100, college 43; after going to the ground 58 and 65, quick 30 and 33, deep 24 and 31.
@@ -9966,3 +9977,10 @@ tally for hockey, moment-board: all MATCH. Golden `screens` hashes move with the
 ### A voice for each of the fourteen at the desk (31 December 2026; live 1 January 2027)
 - `tools/voice/cast.py` says who sounds how; `tools/voice/cast_make/` made the voices (VoxCPM2 and Qwen3-TTS, both Apache 2.0; nobody real copied) and Ian picked them. `phrases3.js` lists one person's lines, `pack3.py` packs a game's pair into `voice/us/desk-<league>.js` (soccer `voice/desk-epl.js`), and `voxReady` asks for it, or for the old `show` files if it is not there.
 - The commentators' stories are recorded too. Livelier shouts for Curtis, Rafael and Dre. Still not recorded: soccer's numbers from a hundred and fifty-five up. A player downloads 0.5 to 1.4 MB more per game than with the old pair (loaded only when the voices are on); the site grows by 24 MB.
+
+### Players' faces, the bigger step finished (1 January 2027; display only, no engine number)
+- Faces that move: `m3Feel` (97_men3d.js) turns `mad`, `jaw`, `sad` and `blink` into brows (rec 36 inner ends, 37 both up), lids (38, under 0 the lower one up as in a laugh) and a calmer downturned mouth. The vertex shader moves the skin; players and officials only. Before this a lowered `blink` above 0.35 drew nothing.
+- Eight head types by name (`M3_TYPES`, 97_heads3d.js), the square one softened. `M3.oldTy=true` turns the whole step off but for the stronger corners of the mouth.
+- Five cuts: `mid`, `sweep`, `taper`, `taperfro`, `topknot`. A man gets one only if his old cut was the nearest to it (`N` in m3Vary), so most keep their hair. `wavyp` and `longp` are players' long hair with the bare parting closed; coaches, fans and cheerleaders keep `wavy` and `long`.
+- Measured: analysts W and A in pro basketball and a coach with five kinds of hair pixel for pixel as in main (daa99dc); a coach with an afro differs (smoother hair, from the first pass). Hockey's short season has one fingerprint (see the golden check's output) with and without the faces. photo-whole matches in pro basketball and soccer. Live matches in pro basketball and hockey without errors.
+- Seen in stills only, drawn by a processor: a sheet of moods, walls of men, one dunk close up. Not seen: a goal or a beaten side close up in a match, and anything in motion.
