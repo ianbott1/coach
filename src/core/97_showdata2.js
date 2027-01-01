@@ -102,3 +102,7 @@
    tStat:["Look at that number. That is your match right there.","You do not need me for this one. The numbers tell you.","If you want to know the difference, there it is."],
    tMan:["That is a fine day's work.","He has been outstanding.","Every manager wants a player like that."] } };
   for(const s in M)Object.assign(SHOWL.A[s]=SHOWL.A[s]||{},M[s]) }
+/* 1 January 2027: the picks before a match, and a club's place in the league on the strip during one (97_ranks.js). Who, how much and which place are on the screen; these go with them */
+(function(){ Object.assign(SHOWL.A.all,{ pkA:["Here is who I like, and why.","This is how I see it going."], pkNo:["I am going the other way on this one.","No, I do not see it like that."], pkOk:["We agree for once.","I have it going the same way."],
+   rkTop:["They do that as well as anybody.","That number is no accident. They work at it."], rkLow:["That has been a problem for them.","Look at that number. That has to get better."] });
+  Object.assign(SHOWL.W.us=SHOWL.W.us||{},{pkW:["Time for our picks.","Let us see who you like today."]}); Object.assign(SHOWL.W.uk=SHOWL.W.uk||{},{pkW:["Time for our predictions.","Let us see who you fancy today."]}) })();
