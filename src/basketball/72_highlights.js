@@ -824,6 +824,8 @@ const HL_SPORT=(function(){
     // a name under each man, except where two stand close enough for the names to collide: there, only the attacker's
     const scr=att.map(p=>P(W,H,c,p[0],p[1])), crowd=(px,py)=>scr.some(q=>Math.abs(q[0]-px)<r*5&&Math.abs(q[1]-py)<r*2.6);
     def.forEach((p,i)=>{ const [px,py]=P(W,H,c,p[0],p[1]), q=c.dn&&c.dn[i]; hlDot(x,px,py,r,dink,"rgba(0,0,0,.6)","",q?{num:q[0],sub:crowd(px,py)?"":q[1]}:null) });
+    /* a highlight that starts while the full match is in the picture is a new play some minutes on, so it is a cut: the men ran from where the match had them, and the ball was up to seven and a half metres from the hands it was thrown from (1 January 2027) */
+    if(D3&&!M3.oldHC&&t<0.08&&c._cut!==M3.world){ c._cut=M3.world; const B=M3.buf||[], l=B[B.length-1]; if(l&&typeof l.key==="string")m3Hint({cutk:"hl|"+c.m+"|"+c.nm+"|"+c.base}) }
     att.forEach((p,i)=>{ const [px,py]=P(W,H,c,p[0],p[1]); const q=c.an&&c.an[i]; hlDot(x,px,py,r,ink,"rgba(0,0,0,.6)",i===c.rec[n-1]&&t>=ts?c.nm:"",q?{num:q[0],sub:q[1]}:null); if(K3?K3.oa===i:i===own3)m3Own(); if(K3&&K3.soon===i)m3Part("s") }); m3Hint({kn:1,shot:K3?(K3.shot?1:0):t>=tb&&t<ts?1:0}); if(K3){ m3Hint({air:K3.p?1:0,mk:K3.mk?1:0,tr:K3.tr!=null?K3.tr:null,ti:K3.ti||0}); const q=K3.p||att[K3.oa]; bx=q[0]; by=q[1]; z=K3.p?K3.p[2]/((M3.world&&M3.world.mx)||0.03)/W:0 }
     const [qx,qy]=P(W,H,c,bx,by); hlBall(x,qx,qy,r*0.62,z*W,null,{fill:"#E8702A",ring:"#2a1406"});
     if(cheer>=0){ const [cx,cy]=P(W,H,c,att[cheer][0],att[cheer][1]); hlCheer(x,cx,cy,r,ink,cu) }
