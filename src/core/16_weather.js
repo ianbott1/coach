@@ -54,7 +54,9 @@ function wxFor(home,away,year,step){
   /* temperature: a cosine over the year between the zone's coldest and warmest means, then a few degrees of day
      to day variation. July is the peak, January the trough. */
   const mid=(Z[0]+Z[1])/2, amp=(Z[1]-Z[0])/2;
-  const season=-Math.cos((mon-0)/12*2*Math.PI);                   /* -1 in January, +1 in July */
+  /* 1 January 2027, from 60.9998: baseball's year begins on the 25th of March and was played in the cold of the 1st (31 degrees on opening day in Cleveland): there the day counts too, up to July (the summer holds on into September) */
+  const day=mon<7&&ENGINE_V>=60.9998&&typeof SPORT!=="undefined"&&SPORT.id==="baseball"?Math.max(0,Math.min(30,(+(String((LEAGUE.dates||[])[step]||"").split(" ")[1])||1)-1))/30.5:0;
+  const season=-Math.cos((mon+day)/12*2*Math.PI);                 /* -1 in January, +1 in July */
   const temp=Math.round(mid+amp*season+(pick(0,15)-7));
   const wind=Math.round(2+pick(1,9)+Z[3]*2);                      /* mph, a touch windier in windy zones */
   const wet=pick(2,100)<12+Z[2]*9;                                /* does precipitation fall at all */

@@ -30,7 +30,7 @@ function rkTape(g,rows){ const A=rkAll(g.home); if(!A)return rows; const T=[g.ho
 /* the same place as the commentator says it: the club by name, then one of these, each a recording of its own (tools/voice/phrases.js lists them; 1 January 2027). Without the recording he says nothing and the strip stands alone.
    sp: the game, wh: "in the league" and so on */
 const RK_BAND=["first","second","third","fourth","fifth","in the top ten","in the top twenty","in the top fifty","near the bottom","last"];
-function rkBand(r,n){ return r===n?9:r>n/2?8:r<=5?r-1:r<=10?5:r<=20?6:r<=50?7:-1 }
+function rkBand(r,n){ return r===n?9:r>n/2?8:r<=5?r-1:r<=10?5:r<=20?6:7 }
 function rkWords(b,w,sp,wh){ return b<0?"":(sp==="soccer"?"are ":b>4&&b<8?"is ":"ranks ")+RK_BAND[b]+" "+wh+(sp==="soccer"?" for ":" in ")+w }
 function rkVox(q,n,tm){ if(!voxOn()||typeof CALLS==="undefined")return 0; const p=rkWords(rkBand(q.r,n),q.c.w,SPORT.id,rkWhere()); if(!p||!VOX.log&&(!VOX.L[p]||!voxBytes("~t|"+tm))||VOX.cur&&VOX.cur.end>Date.now())return 0; voxSay([["rank",{t:tm,p}]]); return 1 }
 /* during it: one thing worth saying about the side with the ball or the side without it, each once a match. {s: whose, k, x: the words} */
