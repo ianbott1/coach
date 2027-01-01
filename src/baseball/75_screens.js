@@ -38,7 +38,7 @@ function bsEventText(g,e){
   if(e.k==="bk")return {team:tm,tag:e.n?"RUN":"",text:e.n?`${e.r1} scores on a balk by ${who}`:`move up on a balk by ${who}`};
   if(e.k==="d3")return {team:tm,tag:e.n?"RUN":"",text:e.n?`strike three gets away: ${who} reaches first and ${e.r1||"a run"} scores`:`${who} strikes out but reaches first: the ball got away`};
   if(e.k==="sh")return {team:tm,tag:"",text:`${who} lays down a sacrifice bunt`};
-  if(e.k==="hurt")return {team:tm,tag:"INJURY",text:phSay(e)};
+  if(e.k==="hurt")return {team:tm,tag:phTag(e),text:phSay(e)};
   if(e.k==="ph")return {team:tm,tag:"",text:e.nm?`${e.nm} pinch-hits${e.was?" for "+e.was:""}`:`send up a pinch hitter`};
   // engine 26: the pitching change and the intentional walk
   if(e.k==="pc"&&e.role==="pos")return {team:tm,tag:"",text:`${e.nm} comes off the bench to pitch. He is not a pitcher: the game is gone, and the bullpen gets a rest`};
@@ -243,7 +243,7 @@ function liveCallView(){
   const mine=live.ask.mine, theirs=live.ask.theirs, last=live.drives[live.drives.length-1]||null;
   const whose=!live.h2h?"Your call"
     :esc((my===S.myTeam?S.career.name:S.coaches[live.h2h.coach].career.name)+"'s call · "+my);
-  const desc=o=>dp.k==="turn"||dp.k==="hurt"?tnDesc(dp,o):(dp.k==="read"||dp.k==="prep")&&ANSWERS[o]?ANSWERS[o].d:"";
+  const desc=o=>dp.k==="turn"||dp.k==="hurt"||dp.k==="rule"?tnDesc(dp,o):(dp.k==="read"||dp.k==="prep")&&ANSWERS[o]?ANSWERS[o].d:"";
   return `<div class="watchwrap">
     ${liveScoreboard()}
     <div class="callbox">
@@ -325,9 +325,9 @@ function readNote0(e){
     return ` The report was split${by}, a coin flip, so it isn't graded either way.` }
   return "";
 }
-function readPickLabel(e){ if(e.k==="turn"||e.k==="hurt")return e.lab; if(e.waited)return "Wait and see"; const o=ANSWERS[e.pick]; return o?o.l:"" }
+function readPickLabel(e){ if(e.k==="turn"||e.k==="hurt"||e.k==="rule")return e.lab; if(e.waited)return "Wait and see"; const o=ANSWERS[e.pick]; return o?o.l:"" }
 function readText(e){ return readTextBase(e)+readNote(e) }
-function readTextBase(e){ if(e.k==="turn"||e.k==="hurt")return tnRead(e);
+function readTextBase(e){ if(e.k==="turn"||e.k==="hurt"||e.k==="rule")return tnRead(e);
   const A=k=>APP_ING[k]||k;
   if(e.waited)return e.unclear?`You waited and saw: the report was split. Their hitters were ${A(e.truth)}.`:e.right?`You waited, and it paid: the report pointed to ${A(e.fav)}, and they weren't.`:`The report was right: they were ${A(e.truth)}. Setting up for it would have helped from the first pitch.`;
   if(e.k==="atbat"||e.k==="pitchto")return bs9Read(e); if(e.k==="pitch"||e.k==="swing")return bpRead(e); if(e.k==="abs")return absRead(e); if(e.k==="visit")return visRead(e);

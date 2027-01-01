@@ -423,7 +423,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     // engine 22 on common dice, 16 matchups x 3,000 games), so it's played at 1/1.2 there; the pros 0.79x, played at 1.27
     if(humans[sd]&&planVsV()){ const fa=planAmp(f,BB17); return M[pl]=(fa-f+BB23_PLAY[LEAGUE.id]*(planVsTot(fa,-bbVsOf(SH[other(sd)],pl),BB17.cap)-fa))*BB17.hg }
     return M[pl]=(planAmp(f,BB17)-f)*(humans[sd]?BB17.hg:1) };   // hg: a person's plan also sets his offence, so his path plays the extra louder (scratch r94 person.js: the pros 1.61x the shown change at 1, college 1.14x)
-  const PX=st.ph=typeof phDeal==="function"?phDeal(ctx,humans):null, phE=[];   /* 60.993: a star hurt in a big game (core 59_playhurt.js) */
+  const PX=st.ph=typeof phDeal==="function"?phDeal(ctx,humans):null, phE=[], CL9=typeof bclPlan==="function"?bclPlan(ctx,humans):[];   /* CL9: the close whistles (56_bbchal.js). 60.993: a star hurt in a big game (core 59_playhurt.js) */
   const pxM=(sd,f)=>PX&&PX.side===sd&&(phOut(PX)||PX.st==="ask1")&&ctx.tm?phWith([ctx.tm[sd==="home"?0:1],PX.i],f):f();   /* the men a late play is drawn up for: not one who is off hurt */
   const starOn=(X,s)=>!X.out&&!(s<X.sitTo)&&!(PX&&X===st.S[PX.side]&&phOut(PX));
   const playSeg=(s)=>{
@@ -526,10 +526,19 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     for(;i9<dealt;i9++){ if(st.want&&callTO()){ st.lpFinish=()=>{ remod(); return deal() }; return null }
       let b0=pl?snapL(st.lines.h):null;
       const x0=pl?pl.length:0; let xh=0;
-      if(bbXV()){ delete st.lines.h.x9; delete st.lines.a.x9; const x=bbXtra(rng,st.lines.h); if(x){ dh+=x[0]; if(pl){ plRec(0,st.lines.h,b0); b0=snapL(st.lines.h) } } }
-      dh+=possession(rng,ehH,mH,st.lines.h,pressA,modH); if(pl){ plRec(0,st.lines.h,b0); b0=snapL(st.lines.a) } xh=pl?pl.length-x0:0;
-      if(bbXV()){ const x=bbXtra(rng,st.lines.a); if(x){ da+=x[0]; if(pl){ plRec(1,st.lines.a,b0); b0=snapL(st.lines.a) } } }
-      da+=possession(rng,ehA,mA,st.lines.a,pressH,modA); if(pl)plRec(1,st.lines.a,b0); if(pl&&fl9)pl.push(...pl.splice(x0,xh));
+      /* a close whistle on the trip that is about to be played: somebody may ask them to look at it again (56_bbchal.js) */
+      let wh9=CL9.length?CL9.find(z=>z.s===s&&!z.done&&i9===Math.floor(z.at*dealt)):null;
+      if(wh9){ const C=wh9, v=C.sd, L=lead(v)+(v==="home"?dh-da:da-dh), fs=fl9?"away":"home"; C.kind=bclKind(C,v===fs);
+        if(C.v===undefined&&(st.TO[v]<=0||Math.abs(L)>BCL.reach||(st.ch9&&st.ch9[v]&&(st.ch9[v].lost||st.ch9[v].n>1)))){ C.done=1; wh9=null }
+        else{ C.n=st.ch9&&st.ch9[v]?st.ch9[v].n:0; C.L=L; C.late=s>=SEGS/2;
+          if(C.v===undefined&&humans[v]){ st.lpD=soFar(st.h+dh,st.a+da); st.lpFinish=()=>{ remod(); return deal() }; st.cl9=C; queueCall(v,bclCard(C,{opp:ctx.tm?ctx.tm[v==="home"?1:0]:"them",left:st.TO[v]})); return null }
+          if(C.v===undefined)C.v=ruWorth(C,L,C.late,BCL.near)?"chal":"let";
+          C.done=1; C.won=C.v==="chal"&&C.wrong; C.tr=fs; if(C.v==="chal"){ const Q=(st.ch9=st.ch9||{})[v]||(st.ch9[v]={n:0,lost:0}); if(C.won)Q.n++; else{ Q.lost=1; st.TO[v]-- } ev.push({side:v,k:"chal",ok:C.won?1:0,c:C.kind,left:st.TO[v],pi:x0,u:C.u%100}) } } }
+      const w9=(sd,L)=>wh9&&wh9.tr===sd?bclTrip(wh9,L):null;
+      if(bbXV()){ delete st.lines.h.x9; delete st.lines.a.x9; const x=wh9&&wh9.tr==="home"?null:bbXtra(rng,st.lines.h); if(x){ dh+=x[0]; if(pl){ plRec(0,st.lines.h,b0); b0=snapL(st.lines.h) } } }
+      { const z=w9("home",st.lines.h); dh+=z!=null?z:possession(rng,ehH,mH,st.lines.h,pressA,modH) } if(pl){ plRec(0,st.lines.h,b0); b0=snapL(st.lines.a) } xh=pl?pl.length-x0:0;
+      if(bbXV()){ const x=wh9&&wh9.tr==="away"?null:bbXtra(rng,st.lines.a); if(x){ da+=x[0]; if(pl){ plRec(1,st.lines.a,b0); b0=snapL(st.lines.a) } } }
+      { const z=w9("away",st.lines.a); da+=z!=null?z:possession(rng,ehA,mA,st.lines.a,pressH,modA) } if(pl)plRec(1,st.lines.a,b0); if(pl&&fl9)pl.push(...pl.splice(x0,xh));
       // the stars' fouls: on defense, while on the floor
       // a star who fouls out mid-stretch is gone at once (Muse: an "8th foul" in a six-foul league); the
       // dice are drawn as before, so nothing else in the game moves
@@ -652,6 +661,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     st.log.push({side:side,h:dp.h,k:"read",pick:pick,truth:t,right:ok,evid:dp.best,sig:readSig(dp),fe:DEFENSES[pick].beats===dp.best||readFlags(dp).includes(DEFENSES[pick].beats),unclear:!ok&&!shownOf(dp,t)}) };
   const apply=(side,dp,v)=>{
     const X=st.S[side];
+    if(dp.k==="rule"){ const C=st.cl9; if(!C)return; const own=ruNamed(dp,v); C.v=own?v:ruWorth(C,C.L,C.late,BCL.near)?"chal":"let"; if(own)st.log.push(ruLog(side,dp,v,bclRead(C))); else st.autoDid=C.v==="chal"?(C.wrong?"challenged it, and was right":"challenged it, and was wrong"):"let it go"; return }
     if(dp.k==="hurt"){ const R=phTake(PX,dp,v,lead(side)); phE.push(phEv(PX,R.to==="on"?"back":R.to==="late"?"wait":"off")); if(R.to==="late")PX.left=SEGS-PH.basketball.late; if(R.log)st.log.push(Object.assign({side},R.log)); else st.autoDid=R.did; return }
     if(dp.k==="turn"){ const R=tnTake(st.tn[side],dp,v); X.off=R.to; if(R.log)st.log.push(Object.assign({side},R.log)); else st.autoDid=R.did; return }
     if(dp.k==="timeout"){ if(v==="save")return; useTO(side);

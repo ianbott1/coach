@@ -180,7 +180,7 @@ const HK_CUE={
   cycle:["{t} cycle it low below {o}'s goal line for a whole shift","{t} grind down the boards and won't give it up","{t} work it low-to-high, back to the point","{t} win another battle along the wall, keeping it in"]
 };
 function pickOf(a,u){return a[u%a.length]}
-function hkEventText(g,e,swapped,used){ if(e.px!==undefined&&PH_NOW===undefined)return phWith(e.px,()=>hkEventText(g,e,swapped,used)); if(e.k==="hurt")return {team:e.side==="home"?g.home:g.away,tag:"INJURY",text:phSay(e)};
+function hkEventText(g,e,swapped,used){ if(e.px!==undefined&&PH_NOW===undefined)return phWith(e.px,()=>hkEventText(g,e,swapped,used)); if(e.k==="hurt")return {team:e.side==="home"?g.home:g.away,tag:phTag(e),text:phSay(e)};
   const surname=n=>surnameIn(n,g);   // an initial when both sides have the surname
   const tm=e.side==="home"?g.home:g.away, opp=e.side==="home"?g.away:g.home, u=e.u||0, w=e.w!==undefined?e.w:u;
   if(e.k==="goal"){
@@ -417,7 +417,7 @@ function liveCallView(){
   const mine=live.ask.mine, theirs=live.ask.theirs, last=live.drives[live.drives.length-1]||null;
   const whose=!live.h2h?"Your call"
     :esc((my===S.myTeam?S.career.name:S.coaches[live.h2h.coach].career.name)+"'s call · "+my);
-  const desc=o=>dp.k==="turn"||dp.k==="hurt"?tnDesc(dp,o):(dp.k==="read"||dp.k==="prep"||dp.k==="third")&&ANSWERS[o]?ANSWERS[o].d:"";
+  const desc=o=>dp.k==="turn"||dp.k==="hurt"||dp.k==="rule"?tnDesc(dp,o):(dp.k==="read"||dp.k==="prep"||dp.k==="third")&&ANSWERS[o]?ANSWERS[o].d:"";
   return `<div class="watchwrap">
     ${liveScoreboard()}
     <div class="callbox">
@@ -495,9 +495,9 @@ function readNote(e){
 }
 /* what you chose, for the start of the card's line: one line said "First read and second read: ... the answer was
    'Go long'" when that was the pre-match pick and the cross was for a later one (Grokbot) */
-function readPickLabel(e){ if(e.k==="turn"||e.k==="hurt")return e.lab; if(e.waited)return "Wait and see"; const o=ANSWERS[e.pick]; return o?o.l:e.k==="goalie"?(e.pick==="swap"?"Put in the backup":"Keep him in"):"" }
+function readPickLabel(e){ if(e.k==="turn"||e.k==="hurt"||e.k==="rule")return e.lab; if(e.waited)return "Wait and see"; const o=ANSWERS[e.pick]; return o?o.l:e.k==="goalie"?(e.pick==="swap"?"Put in the backup":"Keep him in"):"" }
 function readText(e){ return readTextBase(e)+readNote(e) }
-function readTextBase(e){ if(e.k==="turn"||e.k==="hurt")return tnRead(e);
+function readTextBase(e){ if(e.k==="turn"||e.k==="hurt"||e.k==="rule")return tnRead(e);
   if(e.waited)return e.unclear?`You waited and saw: the report was split, so there was nothing to set up for. They came out playing ${SYSTEM[e.truth].l}.`:e.right?`You waited, and it paid: the report pointed to ${SYSTEM[e.fav].l}, and they came out playing ${SYSTEM[e.truth].l}.`:`You waited, and it cost you: the report was right, they came out playing ${SYSTEM[e.truth].l}.`;
   if(e.k==="draw"||e.k==="drawd")return hklRead(e); if(e.k==="cha"||e.k==="chd")return cldRead(e);
   if(e.k==="read")return e.right?`Your read was right: they were playing ${SYSTEM[e.truth].l}.`

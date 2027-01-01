@@ -143,7 +143,7 @@ function scEventText(g,e,used){
   if(e.k==="cue"){ const line=fillTok(fillTok(fillTok(pickOf(CUE[e.cue],u),"t",tm),"o",opp),"s",u%2?"left":"right");
     return {team:tm,tag:"",text:line,cue:true} }
   // engine 26: a change (the names the engine kept when it was made) and a change of approach
-  if(e.k==="hurt")return {team:tm,tag:"INJURY",text:phSay(e)};
+  if(e.k==="hurt")return {team:tm,tag:phTag(e),text:phSay(e)};
   if(e.k==="sub")return {team:tm,tag:"SUB",text:`${surname(e.pin||"")} on for ${surname(e.pout||"")}${e.u!=null&&SC_UNITW[e.u]?" ("+SC_UNITW[e.u]+")":""}`};
   if(e.k==="shift")return {team:tm,tag:"",text:`${tm} ${SC_SHIFT[e.app]||"change their approach"}`};
   return {team:tm,tag:"",text:""};
@@ -345,7 +345,7 @@ function liveCallView(){
   const mine=live.ask.mine, theirs=live.ask.theirs, last=live.drives[live.drives.length-1]||null;
   const whose=!live.h2h?"Your call"
     :esc((my===S.myTeam?S.career.name:S.coaches[live.h2h.coach].career.name)+"'s call · "+my);
-  const desc=o=>dp.k==="turn"||dp.k==="hurt"?tnDesc(dp,o):(dp.k==="read"||dp.k==="prep")&&COUNTERS[o]?COUNTERS[o].d:(dp.k==="final"?finalSub(my,o):"");
+  const desc=o=>dp.k==="turn"||dp.k==="hurt"||dp.k==="rule"?tnDesc(dp,o):(dp.k==="read"||dp.k==="prep")&&COUNTERS[o]?COUNTERS[o].d:(dp.k==="final"?finalSub(my,o):"");
   return `<div class="watchwrap">
     ${liveScoreboard()}
     <div class="callbox">
@@ -426,9 +426,9 @@ function readNote(e){
 }
 /* what you chose, for the start of the card's line: one line said "First read and second read: ... the answer was
    'Go long'" when that was the pre-match pick and the cross was for a later one (Grokbot) */
-function readPickLabel(e){ if(e.k==="turn"||e.k==="hurt")return e.lab; if(e.waited)return "Wait and see"; const o=COUNTERS[e.pick]; return o?o.l:e.k==="flank"?`Overload the ${e.pick}`:"" }
+function readPickLabel(e){ if(e.k==="turn"||e.k==="hurt"||e.k==="rule")return e.lab; if(e.waited)return "Wait and see"; const o=COUNTERS[e.pick]; return o?o.l:e.k==="flank"?`Overload the ${e.pick}`:"" }
 function readText(e){ return readTextBase(e)+readNote(e) }
-function readTextBase(e){ if(e.k==="turn"||e.k==="hurt")return tnRead(e);
+function readTextBase(e){ if(e.k==="turn"||e.k==="hurt"||e.k==="rule")return tnRead(e);
   if(e.waited)return e.unclear?`You waited and saw: the report was split, so there was nothing to set up for. They came out ${APP_ING[e.truth]}.`:e.right?`You waited, and it paid: the report pointed to ${APPROACH[e.fav].l}, and they came out ${APP_ING[e.truth]}.`:`You waited, and it cost you: the report was right, they came out ${APP_ING[e.truth]}.`;
   if(e.k==="read")return e.right?`Your read was right: they were ${APP_ING[e.truth]}.`
     :`They were ${APP_ING[e.truth]}: the answer was "${COUNTERS[APPROACH[e.truth].counter].l}".`;

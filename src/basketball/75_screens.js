@@ -49,7 +49,8 @@ function bbEventText(g,e,d){
   if(e.k==="foul"){ const n=bbStar(tm); return {team:tm,tag:e.f>=BB.foulOut-2?"FOULS":"",text:`${n} picks up his ${ordw(e.f)} foul`} }
   if(e.k==="sit"){ return {team:tm,tag:"BENCH",text:e.again?`${bbStar(tm)} stays on the bench to start the half, still on ${e.f} fouls`:`${bbStar(tm)} heads to the bench with ${e.f} fouls`} }   // review round: the second sit on the same fouls read as a repeat
   if(e.k==="out"){ return {team:tm,tag:"FOULED OUT",text:`${bbStar(tm)} has fouled out`} }
-  if(e.k==="hurt")return {team:tm,tag:"INJURY",text:phSay(e)};
+  if(e.k==="hurt")return {team:tm,tag:phTag(e),text:phSay(e)};
+  if(e.k==="chal")return {team:tm,tag:e.ok?"OVERTURNED":"CHALLENGE",text:bclSay(e)};
   if(e.k==="to")return {team:tm,tag:"TIMEOUT",text:`${e.mine||e.late?"Timeout":"Timeout to stop the run"}${e.left!=null?` (${e.left} left)`:""}`};
   if(e.k==="rot")return {team:tm,tag:"BENCH",text:e.rot==="tight"?"Tighten the rotation: the starters play heavy minutes":e.rot==="deep"?"Go deep into the bench: fresh legs, more minutes for the second unit":"Back to the usual rotation"};
   if(e.k==="cue")return {team:tm,tag:"",text:fillTok(pickOf(BB_CUE[e.cue],u),"t",tm),cue:true};
@@ -211,7 +212,7 @@ function liveCallView(){
   const mine=live.ask.mine, theirs=live.ask.theirs, last=live.drives[live.drives.length-1]||null;
   const whose=!live.h2h?"Your call"
     :esc((my===S.myTeam?S.career.name:S.coaches[live.h2h.coach].career.name)+"'s call · "+my);
-  const desc=o=>{ if((dp.k==="turn"||dp.k==="hurt"))return tnDesc(dp,o); const k=String(o).replace(/^to:/,""); return (dp.k==="read"||dp.k==="prep"||dp.k==="close"||dp.k==="timeout"||dp.k==="tomine")&&DEFENSES[k]?DEFENSES[k].d:"" };
+  const desc=o=>{ if((dp.k==="turn"||dp.k==="hurt"||dp.k==="rule"))return tnDesc(dp,o); const k=String(o).replace(/^to:/,""); return (dp.k==="read"||dp.k==="prep"||dp.k==="close"||dp.k==="timeout"||dp.k==="tomine")&&DEFENSES[k]?DEFENSES[k].d:"" };
   return `<div class="watchwrap">
     ${liveScoreboard()}
     <div class="callbox">
@@ -289,9 +290,9 @@ function readNote(e){
 }
 /* what you chose, for the start of the card's line: one line said "First read and second read: ... the answer was
    'Go long'" when that was the pre-match pick and the cross was for a later one (Grokbot) */
-function readPickLabel(e){ if(e.k==="turn"||e.k==="hurt")return e.lab; if(e.waited)return "Wait and see"; const o=DEFENSES[e.pick]; return o?o.l:"" }
+function readPickLabel(e){ if(e.k==="turn"||e.k==="hurt"||e.k==="rule")return e.lab; if(e.waited)return "Wait and see"; const o=DEFENSES[e.pick]; return o?o.l:"" }
 function readText(e){ return readTextBase(e)+readNote(e) }
-function readTextBase(e){ if(e.k==="turn"||e.k==="hurt")return tnRead(e);
+function readTextBase(e){ if(e.k==="turn"||e.k==="hurt"||e.k==="rule")return tnRead(e);
   if(e.waited)return e.unclear?`You waited and saw: the report was split, so there was nothing to set up for. They came out ${STYLE[e.truth].l}.`:e.right?`You waited, and it paid: the report pointed to ${STYLE[e.fav].l}, and they came out ${STYLE[e.truth].l}.`:`You waited, and it cost you: the report was right, they came out ${STYLE[e.truth].l}.`;
   if(e.k==="read")return e.right?`Your read was right: they were ${STYLE[e.truth].l}.`
     :`They were ${STYLE[e.truth].l}: the answer was "${DEFENSES[STYLE[e.truth].answer].l}".`;

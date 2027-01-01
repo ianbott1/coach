@@ -898,7 +898,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
     if(PX.st!=="down"||PX.miss<1)return; if(Math.abs(L)>=25){ PX.st="off"; pxEv.push(phEv(PX,"off")); return } if(humans[PX.side])return;
     PX.st=phRule(PX,L,17); PX.left=Math.max(1,12-PX.own); pxEv.push(phEv(PX,PX.st==="on"?"back":"off")) };
   const pxSeg=d=>{ if(!d||d.phs)return; const out=phOut(PX), own=d.home===(PX.side==="home")&&d.start!=null; Object.defineProperty(d,"phs",{value:1,enumerable:false}); if(out)d.phx=[ctx.tm&&ctx.tm[PX.side==="home"?0:1],PX.i];
-    if(pxEv.length)d.ev=(d.ev||[]).concat(pxEv.splice(0)); if(!own)return; PX.own++;
+    if(PX.tg){ const e=ruTarget(PX,d); if(e)d.ev=(d.ev||[]).concat([e]); return } if(pxEv.length)d.ev=(d.ev||[]).concat(pxEv.splice(0)); if(!own)return; PX.own++;
     if(!PX.st){ if(PX.own===PX.at&&d.q<=3&&Math.abs(st.h-st.a)<=PH.football.reach)d.ev=(d.ev||[]).concat([phDown(PX,st.drives.length)]); else if(PX.own>=PX.at)PX.at=-1 }
     else if(PX.st==="down")PX.miss++; else if(PX.st==="on"&&d.q<=4&&!d.ot&&phAgain(PX,PX.left))d.ev=(d.ev||[]).concat([phBreak(PX,st.drives.length)]) };
   fbeActs(st,humans,ctx);

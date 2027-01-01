@@ -122,7 +122,7 @@ const PEARL_SYS={
   patient:"They're taking everything and waiting us out! Attack the zone!",
   contact:"They just keep putting it in play! Change speeds on them!"
 };
-function staffTake(dp, ctx){ if((dp.k==="turn"||dp.k==="hurt"))return tnStaff(dp,(ctx.mine||0)*7+(ctx.theirs||0)*3+(ctx.q||0));
+function staffTake(dp, ctx){ if((dp.k==="turn"||dp.k==="hurt"||dp.k==="rule"))return tnStaff(dp,(ctx.mine||0)*7+(ctx.theirs||0)*3+(ctx.q||0));
   const diff = (ctx.mine||0)-(ctx.theirs||0);
   const seed = (ctx.mine||0)*7+(ctx.theirs||0)*3+(ctx.q||0)+((typeof live!=="undefined"&&live&&typeof liveSeed==="function")?(liveSeed(live.step)%9973):0);
   const R=[];

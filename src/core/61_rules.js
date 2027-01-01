@@ -1,0 +1,51 @@
+/* ============ engine 60.9999 (1 January 2027): the rules real coaches use ============
+   Ian said yes to ejections (football, basketball), the coach's challenge (pro and college basketball, pro hockey), choosing who takes your penalties and the ban for collecting bookings (soccer), and pinch runners and
+   late gloves (baseball). Here is what they share: one kind of card (k:"rule") that carries its own words, close calls by the officials, and the man who may be thrown out.
+   ctx.ru is set by startLive alone: a match somebody is watching, against the computer. A simmed game, The Moment and two people on one device have none of it, and both sides go by the same rules, so watching costs nothing.
+   All of it is dealt from the game's own seed: a match begun again asks the same and plays the same. */
+function ruOn(ctx,humans){ return ruV()&&!!ctx&&!!ctx.ru&&!ctx.mom&&!!humans&&!!humans.home!==!!humans.away }
+function ruDice(seed,tag){ return mulberry32(strHash("rule|"+(seed||0)+"|"+tag)>>>0) }
+function ruSet(ctx,g){ if(!ctx||ctx.mom||!ruV())return; ctx.ru=1; if(typeof SEA==="undefined"||!SEA||!SEA.roster)return; const p=RU_TH[LEAGUE.id]; if(LEAGUE.id==="cfb"){ const h=ruBack(g.home,ctx.seed), a=ruBack(g.away,ctx.seed); if(h&&a)ctx.tgM={home:h,away:a} } if(!p||ruDice(ctx.seed,"eject")()>=p)return; const h=ruMan(g.home), a=ruMan(g.away); if(h&&a)ctx.hot={home:h,away:a} }
+/* ---- the card. o: {rk, h, q, rows:[[what,words]], opts:[[id,label,what it means]], say:{bears:[id,line],pearl:[id,line],capy:[id,line]}} ---- */
+function ruCard(o){ return {k:"rule",rk:o.rk,stage:o.stage||"",h:o.h,q:o.q,b:o.q,top:o.top||o.h,rows:o.rows||[],ds:o.opts.reduce((a,x)=>(a[x[0]]=x[2]||"",a),{}),say:o.say,opts:o.opts.map(x=>[x[0],x[1]]).concat([typeof ASSIST!=="undefined"?ASSIST:["normal","Leave it to your assistant"]])} }
+/* the answer, for the card at the end: read is what it came to, in words. Nothing here is graded right or wrong */
+function ruLog(side,dp,v,read){ return {side,h:dp.h,k:"rule",rk:dp.rk,pick:v,lab:(dp.opts.find(o=>o[0]===v)||["",""])[1],unclear:true,read} }
+function ruNamed(dp,v){ return dp.ds[v]!==undefined }
+function ruTop(dp){ return dp.rows.length?`<div class="evid ruev"><div class="evh">${esc(dp.top)}</div>${dp.rows.map(r=>`<div class="evr"><span class="evk">${esc(r[0])}</span><span class="evv">${esc(r[1])}</span></div>`).join("")}</div>`:"" }
+function ruStaff(dp,seed){ const say=typeof pearlSay==="function"?t=>pearlSay(t,seed):t=>t, S1=dp.say||{}; return ["bears","pearl","capy"].filter(w=>S1[w]).map(w=>({who:w,pick:S1[w][0],line:w==="pearl"?say(S1[w][1]):S1[w][1]})) }
+/* ---- a close call by the officials, for a coach's challenge. wrong: they got it wrong. look: what your own people make of the replay (0 they think it is wrong, 1 too close, 2 they think it is right), and they are not always right ---- */
+const RU_CH={ mix:[0.3,0.7], p:[0.8,0.45,0.18] };
+function ruCall(r){ const m=r(), look=m<RU_CH.mix[0]?0:m<RU_CH.mix[1]?1:2; return {look,wrong:r()<RU_CH.p[look]} }
+/* the computer's rule, and your assistant's: when it looks wrong, or when it is too close to say and the game is close and getting late */
+function ruWorth(C,L,late,near){ return C.look===0||C.look===1&&late&&Math.abs(L)<=near }
+const RU_LOOK=["Your video room thinks they got it wrong","Your video room can't tell","Your video room thinks they got it right"];
+function ruChSay(C,last,nm){ return {bears:["chal",["CHALLENGE. THEY ARE ALWAYS WRONG.","THE OFFICIALS ARE BLIND. TELL THEM."][C.u%2]],pearl:[C.look<2?"chal":"let",C.look===0?"I saw it! I saw it! They got it wrong!":C.look===1?"Maybe they got it wrong! Let's find out!":"Hmm, I think that one was fair!"],
+  capy:[C.look===0?"chal":C.look===1&&!last?"chal":"let",C.look===0?"I think you have a case. I'd ask them to look.":C.look===2?"I'd let this one go. They had a good view of it.":last?`It could be either. I'd want to keep the ${nm}.`:"It could be either. You can afford to ask, I think."]} }
+/* ---- thrown out of the game. It runs on the same rails as a star who is hurt (59_playhurt): he comes off, and you decide whether to send him back out. Here it is his temper: one more and he is gone.
+   Both men are always given the same, so nobody shoots or gains a yard for it. How often: about one in seven of the matches you watch in football, one in ten or more in basketball, and about two in five of them end with him gone.
+   The NFL has thrown out 11 to 19 men a season since 2021, about one game in twenty ---- */
+const RU_TH={nfl:0.13,cfb:0.13,nba:0.07,ncaab:0.1};
+const RU_T={ straight:0.25, mix:[0.35,0.75], again:[0.1,0.24,0.42] };
+function ruMan(t){ const R=SEA.roster[t]; if(!R)return null; const h=new Set((SEA.talent?SEA.talent.active(t):[]).map(e=>e.idx)); let b=null;
+  if(SPORT.id==="football"){ (POS.length>10?[1,2,3,10]:[1,2,3]).forEach(i=>{ const j=typeof fbOn==="function"?fbOn(R,i,h,0):i; if(j!=null&&R[j]&&(b==null||R[j].r>R[b].r))b=j }); if(b==null)return null; const k=fbOn(R,b%POS.length,new Set([...h,b]),0); return {i:b,n:R[b].n,bk:k!=null&&R[k]?R[k].n:null,c:phWorth(t,b)} }   /* not the quarterback: they hardly ever are */
+  const z=typeof phMan==="function"?phMan(t,R,h):null; return z&&Object.assign(z,{c:phWorth(t,z.i)}) }
+/* college football: the first targeting flag of the match puts the man it is on out of it, as the rule has it. Who it would be on each side: a linebacker, a corner or a safety */
+function ruBack(t,seed){ const R=SEA.roster[t]; if(!R||typeof fbOn!=="function")return null; const h=new Set((SEA.talent?SEA.talent.active(t):[]).map(e=>e.idx)), s=[9,7,8][strHash("tg|"+(seed||0)+"|"+t)%3], j=fbOn(R,s,h,0); if(j==null||!R[j])return null; const k=fbOn(R,s,new Set([...h,j]),0); return {i:j,n:R[j].n,bk:k!=null&&k!==j&&R[k]?R[k].n:null} }
+/* the drive it came on, and the man (football/50_drives pxSeg) */
+function ruTarget(X,d){ if(!X.tg||X.st||!Array.isArray(d.pf)||!d.pf.some(q=>FBP[q[0]]&&FBP[q[0]][0]==="Targeting"))return null; const sd=d.home?"away":"home", m=X.M[sd]; X.side=sd; X.i=m.i; X.n=m.n; X.bk=m.bk; X.st="broke"; d.tg=m.i; return phEv(X,"target") }
+function ruDeal(ctx,humans){ if(ruOn(ctx,humans)&&ctx.tgM&&!ctx.hot)return {tg:1,th:1,side:"",M:ctx.tgM,c:0,sev:0,at:-1,u:[],k:0,st:"",h:0,stay:0,see:[]};
+  const M=ctx&&ctx.hot, T=PH[SPORT.id]; if(!ruOn(ctx,humans)||!M||!T)return null; const r=ruDice(ctx.seed,"thrown"), sd=r()<0.5?"home":"away", at=T.at[Math.floor(r()*T.at.length)%T.at.length], s=r(), x=r(), w=r(), u=[]; for(let i=0;i<24;i++)u.push(r());
+  return {side:sd,at,i:M[sd].i,n:M[sd].n,bk:M[sd].bk,c:M[sd].c||25,sev:s<RU_T.mix[0]?0:s<RU_T.mix[1]?1:2,b:null,w:0,u,k:0,st:"",h:Math.floor(w*1e6),stay:0,see:[],th:1,now:x<RU_T.straight?1:0} }
+const RU_MOOD=["He has calmed down.","He is still talking to the officials.","He is still boiling, and they know it."];
+function ruEjCard(X,o){ const nm=X.n, sn=String(nm).split(" ").slice(-1)[0], bk=X.bk||"The next man", bb=SPORT.id==="basketball", q=`${nm} and his man got ${bb?"a technical":"an unsportsmanlike conduct flag"} each. One more and he is thrown out. He has been sitting next to you since. ${RU_MOOD[X.sev]}`, end=bb?"night":"day";
+  return {k:"hurt",th:1,sev:X.sev,n:nm,bk:X.bk||"the next man",part:null,stay:0,h:`${nm} is one away from being thrown out`,q,b:q,late:!!o.late,opts:[["on",`Send ${sn} back out`]].concat(o.late?[["late",`Save ${sn} for the finish`]]:[]).concat([["off",`${sn} is done for the ${end}`],typeof ASSIST!=="undefined"?ASSIST:["normal","Leave it to your assistant"]])} }
+function ruEjRule(X,L,big){ return X.sev<2||Math.abs(L)<=(big||8)/2?"on":"off" }
+function ruEjSay(e){ const n=e.n, bb=SPORT.id==="basketball", nt=bb?"night":"day", one=bb?"a technical":"a flag for unsportsmanlike conduct";
+  return e.w==="down"?`${n} and his man go nose to nose after the whistle: ${one} each. One more and he is thrown out, so he is taken off to cool down`:e.w==="target"?`The flag on ${n} is for targeting. They have looked at the replay, and he is thrown out of the game${e.bk?`. ${e.bk} takes his place`:""}`:e.w==="thrown"?[`${n} throws a punch in a scuffle after the whistle, and one comes back. Both of them are thrown out of the game`,`${n} and his man come to blows, and both are thrown out of the game`][(e.u||0)%2]+(e.bk?`. ${e.bk} takes his place`:"")
+    :e.w==="back"?`${n} is back out there, one away from being thrown out`:e.w==="wait"?`${n} stays on the bench. They are saving him for the finish`:e.w==="off"?`${n} is done for the ${nt}: they won't risk him getting thrown out${e.bk?`. ${e.bk} takes his place`:""}`:e.w==="broke"?`${n} and his man are at it again: ${one} each. It is his second, and he is thrown out of the game`:"" }
+function ruEjRows(dp){ return [["How he looks",["Calm again","Still talking","Boiling"][dp.sev]],["If he plays",["He should be all right","One more word and he is gone","He may well get another, and then he is gone"][dp.sev]],["If he doesn't",`${dp.bk==="the next man"?"The next man":dp.bk} plays`]] }
+function ruEjDesc(dp,o){ return {on:["He has had his say","You need him, and he has to keep his mouth shut","Any little thing could set him off"][dp.sev],late:"Let him cool off, and have him when it matters",off:"No risk. You finish without him"}[o]||"" }
+function ruEjRead(e){ const E=e.end, n=e.n; return e.pick==="off"?`You kept ${n} on the bench, one away from being thrown out.`:E==="broke"?`You sent ${n} back out, and he got himself thrown out.`:E==="gone"?`You were saving ${n} for a finish that never needed him.`:`You sent ${n} back out${e.pick==="late"?" for the finish":""}, and he kept his head.` }
+function ruEjStaff(dp,seed){ const i=Math.abs(seed||0), sn=String(dp.n).split(" ").slice(-1)[0], cp=dp.sev<2?"on":dp.late?"late":"off"; return ruStaff({say:{bears:["on",["ANGRY IS GOOD. SEND HIM.",`${sn.toUpperCase()} IS FINALLY PLAYING LIKE A BEAR.`][i%2]],pearl:[dp.sev===2?"off":"on",dp.sev===2?`${sn} needs a hug and a sit down!`:`${sn} said sorry! Well, he said something!`],
+  capy:[cp,{on:"I had a word with him. I think he heard it.",late:"Give him a while longer. He'll be no use to anybody thrown out.",off:"Some days a man is best off watching."}[cp]]}},seed) }
+const phTag=e=>e.th?(/thrown|broke|target/.test(e.w)?"EJECTED":"ONE AWAY"):"INJURY";
