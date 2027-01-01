@@ -2130,6 +2130,7 @@ function gameLine(g,mine,step){
   else if(g.margin<=((typeof SPORT!=="undefined"&&SPORT.closeMargin)||3))chips.push(`<span class="chip">${(typeof SPORT!=="undefined"&&SPORT.closeLabel)||"One score"}</span>`);   // baseball: one run (round 56: "ONE SCORE" on 4-1 and 7-4: Instinct)
   const rv=LEAGUE.rivals.name(g.home,g.away);
   if(rv)chips.push(`<span class="chip riv">${esc(rv)}</span>`);
+  if(typeof bmChip==="function"){ const c=bmChip(g); if(c)chips.push(c) }
   // round 136 (Ian): tap a played game to open its page
   const gp=step!==undefined&&step!==null&&g.hp!==undefined?` data-gamepage="${gpKey(g,step)}" role="button" tabindex="0" style="cursor:pointer"`:"";
   return `<article class="${cls}"${gp}><div class="edge" style="${mine?`background:${teamInk(g.winner)}`:""}"></div><div class="gbody">
@@ -3622,6 +3623,7 @@ function nextUpHTML(my,rk){
   // the race, late in the season (round 57, baseball: magic numbers and the scoreboard; both testers lost interest by September)
   if(LEAGUE.ui.raceCard&&SEA.phase==="week")try{ h+=LEAGUE.ui.raceCard(my)||"" }catch(e){}
   if(typeof tdOfferCard==="function"&&SEA.phase==="week")try{ h+=(typeof dlCard==="function"&&dlCard()?"":tdOfferCard())||(typeof tdReminder==="function"?tdReminder():"") }catch(e){}   // round 84: a trade offer near the deadline; round 136: else a reminder of it
+  if(typeof bmNews==="function")h+=bmNews();   // 1 January 2027: firings, fans on the field (62_bigmoments.js)
   if(typeof cpuNewsCard==="function")try{ h+=(typeof dlAfter==="function"&&dlAfter())||cpuNewsCard() }catch(e){}   // round 85: deadline deals around the league
   let ng=SEA.nextGame(my), ngStep=SEA.step;
   // a league with a game most days (LEAGUE.skipIdle): the button plays through
@@ -3649,7 +3651,7 @@ function nextUpHTML(my,rk){
       <div class="nextcard ${riv?'riv':''}${cupNight?' cupcard':''}">
       <div class="nlabel">${cupNight?esc(ng.title.toUpperCase())+" &middot; "+(ng.neutral?"AT "+esc((ng.site||"").toUpperCase()):ng.home===my?"HOME vs":"AWAY at"):ng.neutral?"NEUTRAL SITE"+(ng.site?" &middot; "+esc(ng.site.toUpperCase()):"")+" &middot; vs":ng.home===my?"HOME vs":"AWAY at"}</div>
       <div class="nopp">${rkTag(rk[opp])}${TL(opp)}</div>
-      <div class="nrec">${oppLine(opp)}</div>${ng.sn>1?`<div class="nrec serline">${serLine(ng,my)}</div>`:""}
+      <div class="nrec">${oppLine(opp)}</div>${typeof bmOpp==="function"?bmOpp(opp):""}${ng.sn>1?`<div class="nrec serline">${serLine(ng,my)}</div>`:""}
       ${ng.home!==my&&!ng.neutral?`<div class="venue">Road game at ${esc(opp)} &mdash;
         ${esc(venueLabel((SEA.hfa&&SEA.hfa[opp])||LEAGUE.tuning.hfa,SEA.hfa?NAMES.map(t=>SEA.hfa[t]):null))}.${typeof bsParkWords==="function"&&bsParkWords(opp)?` ${esc(bsParkWords(opp))}.`:""}</div>`:""}
       ${ser?`<div class="series"><b>${ser.w}-${ser.l}${ser.d?"-"+ser.d:""}</b> in the series${
@@ -3909,6 +3911,7 @@ function weekNews(W){
       b:`An open date. Everyone else kept playing.`});
   }
 
+  if(typeof bmHeads==="function")bmHeads(items);
   // who's left unbeaten
   const unb=NAMES.filter(t=>SEA.rec[t][1]===0&&SEA.rec[t][0]>0);
   if(unb.length&&SEA.step>=4){
@@ -4230,7 +4233,7 @@ function coachCard(c){
   const dd=LEAGUE.draws?(c.d||0):0, pct=(c.w+c.l+dd)?(c.w/(c.w+c.l+dd)).toFixed(3).replace(/^0/,""):"\u2013";
   let h=`<div class="idcard" data-cphbig="${esc(c.team)}" style="border-left:4px solid ${c.you?"var(--vote)":teamInk(c.team)}">
     <div class="iname" style="color:${c.you?"var(--vote)":teamInk(c.team)}">${esc(c.n)}</div>
-    <div class="imeta">${c.you?"You &middot; ":""}${bossWord()}, ${esc(c.team)} &middot; year ${coachYear(c)}
+    <div class="imeta">${c.you?"You &middot; ":""}${c.interim?"Interim ":""}${c.interim?bossWord().toLowerCase():bossWord()}, ${esc(c.team)} &middot; year ${coachYear(c)}
       &middot; ${esc(grade)}</div>
     <div class="stats">
       <div><b>${LEAGUE.draws?`${c.w}-${dd}-${c.l}`:(c.you&&bankedRec(c.w,c.l))||`${c.w}-${c.l}`}</b><span>Career</span></div>
@@ -4263,11 +4266,11 @@ function coachesView(){
   rows.sort((a,b)=>b.titles-a.titles||b.confs-a.confs||(b.w-b.l)-(a.w-a.l));
   let h=`<div class="seedrow"><input id="cfind" class="seedbox findbox"
     placeholder="Search coaches or ${LEAGUE.text.orgs}..." value="${esc(coachQ)}"></div>`;
-  if(!ql)h+=rivTable();
+  if(!ql)h+=rivTable()+(typeof bmGone==="function"?bmGone():"");
   h+=`<div class="grouphead">${rows.length} ${bossWord()}${bossWord()==="manager"?"s":"es"} &middot; ranked by what they've won</div>`;
   h+=rows.slice(0,60).map(c=>`<div class="frow cpick ${c.you?'mine':''}" data-coach="${esc(c.team)}">
     <span class="dot" style="background:${teamColor(c.team)}"></span>
-    <div class="fmain"><div class="fname">${esc(c.n)}${c.you?' <span class="youtag">YOU</span>':''}</div>
+    <div class="fmain"><div class="fname">${esc(c.n)}${c.you?' <span class="youtag">YOU</span>':''}${bmInt(c)}</div>
     <div class="fnote">${esc(c.team)} &middot; year ${coachYear(c)}${
       c.stops&&c.stops.length>1?" &middot; "+c.stops.length+" jobs":""}</div></div>
     <div class="tstat"><span class="trec">${wdl(c.w,c.l,c.d)}</span>
@@ -4504,7 +4507,7 @@ function teamCard(t){
     </div>
     ${U&&U.coach&&U.coach[t]?`<div class="coachbar plain cpick" data-coach="${esc(t)}">
       <div class="cleft"><div class="cname">${esc(U.coach[t].n)}</div>
-      <div class="cmeta">${bossWord(1)} &middot; ${coachYear(U.coach[t])<=1?"first season":"year "+coachYear(U.coach[t])}
+      <div class="cmeta">${U.coach[t].interim?"Interim "+bossWord():bossWord(1)} &middot; ${coachYear(U.coach[t])<=1?"first season":"year "+coachYear(U.coach[t])}
       &middot; ${coachGrade(U.coach[t].q)}</div></div></div>
       ${U.oc&&U.oc[t]?`<div class="staffbar plain">
         <div class="stline"><span class="stlab">${SPORT.staff.oc.short}</span><span class="stn">${esc(U.oc[t].n)}</span>

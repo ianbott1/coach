@@ -384,6 +384,7 @@ class Season{
      (core 93_morale). An open question is settled as your club's next game starts (_resolve) */
   advance(){
     const ph=this.phase, st=this.step; this._adv(); if(this.phHurt&&typeof phSeason==="function")phSeason(this); if(this.cu&&typeof cuStep==="function")cuStep(this);
+    if(typeof bmStep==="function")bmStep(this,ph,st);   /* 1 January 2027: firings in the season, fans on the field (62_bigmoments.js) */
     if(this.ppl&&typeof pplStep==="function")pplStep(this,ph,st);
   }
   _adv(){
