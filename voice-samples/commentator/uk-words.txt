@@ -1,0 +1,20 @@
+uk-01  Now it's Smith
+uk-02  Long ball forward from Johnson
+uk-03  Clumsy from Miller
+uk-04  Foul by Walker
+uk-05  Carter delivers
+uk-06  Lovely bit of defending from Wright
+uk-07  Oh, he's hit that on the volley! Murphy!
+uk-08  Bailey with the cross
+uk-09  Cooper swings it in
+uk-10  Oh, that's a wonderful save from Parker!
+uk-11  Good tackle by Foster
+uk-12  Silva hits it long
+uk-13  Martin gives away the free kick
+uk-14  Swung in by Taylor
+uk-15  Strong from Evans
+uk-16  Green stands over the free kick
+uk-17  An overhead kick! That is outrageous! Parker!
+uk-18  Johnson keeps it out!
+uk-19  Collins goes past his man
+uk-20  A big game so far from Ward
