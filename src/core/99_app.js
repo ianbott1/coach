@@ -152,7 +152,7 @@ function liveSeed(step){
 }
 
 function startLive(g,step,slot){
-  if(MOM||!S.open||S.open.t)tally(MOM?"moment":"play");   /* the opening (98_opening) counts when you take over */
+  if(MOM&&MOM.as); else if(MOM||!S.open||S.open.t)tally(MOM?"moment":"play");   /* the opening (98_opening) counts when you take over */
   // round 112 (baseball, engine 26): deadline day's computer deals before your game, as the season makes them before
   // its games (80_season _adv). Your opponent took the field with a man he'd traded away that morning, and his line
   // fell out of the box score. Nothing is drawn, so the deals are the same ones a step later; other sports keep theirs
@@ -216,9 +216,10 @@ function startLive(g,step,slot){
   /* round 174 (Muse: "a reload loses the match"): the calls were kept and the same match was played, but from the first
      whistle, with nothing said. Reopened, it goes straight to the stretch you left (liveMark, written as each one starts,
      because a save is too heavy for that). */
-  if(MOM){ live.back=Math.max(1,MOM.from||MOM.m.at)+1; live.kicked=true }   /* taken over where it stands: straight to the first call, not the stretch before it (five minutes of soccer to sit through) */
+  if(MOM&&MOM.as); /* the All-Star Game (98_allstar): from the first whistle, and kept nowhere */ else if(MOM){ live.back=Math.max(1,MOM.from||MOM.m.at)+1; live.kicked=true }   /* taken over where it stands: straight to the first call, not the stretch before it (five minutes of soccer to sit through) */
   else if(!h2h){ if(S.liveAt===live.ckey){ live.back=Math.max(1,liveMark()); if(live.back>1||live.replay.length)live.kicked=true; else live.back=0 } else { S.liveAt=live.ckey; liveMark(0); try{ save() }catch(e){} } }
   if(opnLive()){ live.back=Math.max(S.open.at+1,live.back||0); live.kicked=true }   /* the opening (98_opening): taken over where it stands */
+  if(MOM&&MOM.sim)return;   /* played at once, out of sight (98_allstar) */
   reveal=null; watch=null;
   liveTick();
 }
@@ -376,7 +377,7 @@ function liveTick(){
         live.eng.reply(live.replay[live.ri++]);
         continue;
       }
-      if(MOM||opnLive()){ const pre=live.drives.length<opnAt(), v=impactDefault(r.ask);   /* The Moment: his until you take over, and then every one is yours but those that never matter */
+      if(MOM&&!MOM.coach&&MOM.as||MOM&&!MOM.as||opnLive()){ const pre=MOM&&MOM.as||live.drives.length<opnAt(), v=impactDefault(r.ask);   /* The Moment: his until you take over, and then every one is yours but those that never matter */
         if(pre||neverAsk(r.ask.k)){ const k=live.ckey, j=live.replay.length; S.calls=S.calls||{}; S.calls[k]=(S.calls[k]||[]).concat([v]); S.callAuto=S.callAuto||{}; S.callAuto[k]=(S.callAuto[k]||[]).concat([j]);
           live.replay.push(v); live.ri=live.replay.length; live.eng.reply(v); continue }
         live.back=0; if(opnWait()){ presentAsk(r,true); return } if(!live.ff&&pbPartialStart(r,true))return; if(!live.ff&&hlLeadUpStart(r,true))return; presentAsk(r,true); return }
@@ -714,6 +715,7 @@ function finishLive(){ liveEndedAt=Date.now(); try{ document.querySelectorAll(".
   // soccer: a drawn game, or who won a shoot-out (from your side: mine / theirs)
   if(LEAGUE.draws){played.draw=!!live.eng.draw;
     if(live.eng.pens)played.pens=((live.eng.pens==="home")===(live.g.home===S.myTeam))?"mine":"theirs"}
+  if(MOM&&MOM.as){ asEnd(played); return }
   if(MOM){ momEnd(played); return }   /* The Moment ends here: no season for it to go into */
   SEA.forcedList=SEA.forcedList||[];
   SEA.forcedList.push(played);
@@ -1097,8 +1099,8 @@ function backupNagHTML(){ if(!S||!S.myTeam||S.h2h||S.backedUp===SEA.year||(S.his
 function staleTabHTML(){ return newerHTML()+saveFailHTML()+(staleTab?`<div class="staletab" id="staletab" role="alert">This career was changed in another tab or window, so this one has stopped saving.
   <button class="skip small" id="stalego">Reload to pick up where it is now</button></div>`:"") }
 function save(){
-  if(MOM){ momKeep(); return Promise.resolve(false) }   /* The Moment is no career: nothing of it goes near a slot. Its own go is kept (98_moment) */
-  if(typeof memSync==="function")memSync(); if(typeof rivSync==="function")rivSync();   /* (and the other clubs' coaches, 94_rivals) */   /* what your players will remember of the games since the last save (core 94_memory) */
+  if(MOM){ if(!MOM.as)momKeep(); return Promise.resolve(false) }   /* The Moment is no career: nothing of it goes near a slot. Its own go is kept (98_moment) */
+  if(typeof asNote==="function")asNote(); if(typeof memSync==="function")memSync(); if(typeof rivSync==="function")rivSync();   /* (and the other clubs' coaches, 94_rivals) */   /* what your players will remember of the games since the last save (core 94_memory) */
   if(savePending)return savePending;
   savePending=(async()=>{
     if(typeof requestAnimationFrame==="function")
@@ -1515,7 +1517,7 @@ let seatPick=null;   /* round 172 (engine 63): the slot whose "someone else here
 if(typeof document!=="undefined"&&document.addEventListener)document.addEventListener("click",e=>{ const x=e.target&&e.target.closest?e.target.closest("[data-lsp]"):null; if(!x||!live||live.done||MOM)return;
   const [tm,sn]=x.dataset.lsp.split("|"), R=(SEA.roster&&SEA.roster[tm])||[], p=x.dataset.lsn?R.find(q=>q&&q.n===x.dataset.lsn):R.find(q=>q&&String(q.n).split(" ").slice(-1)[0]===sn); if(!p)return;   /* round 136: by his full name where the panel gives it (hockey 44: a goalie's surname opened a skater's page) */
   leaveLive(); try{ window.scrollTo(0,0) }catch(e2){} playerSel={team:tm,name:p.n}; render(); try{ window.scrollTo(0,0) }catch(e2){} atTopNext(); });   // round 121: the team page (sportTacticsView); round 137: at the top before the draw as well as after
-function leaveLive(){ if(!live||live.done)return; if(MOM){ momKeep(); momDrop(); MOM.scr="menu"; MOM.pick=MOM.id; render(); return } live.leavePause=!live.paused; if(!live.paused)live.hlStop=true; live.paused=true; if(live.timer){clearTimeout(live.timer);live.timer=null} if(live.pb&&live.pb.frozen==null)live.pb.frozen=mNow()-live.pb.at;
+function leaveLive(){ if(!live||live.done)return; if(MOM&&MOM.as){ asLeave(); return } if(MOM){ momKeep(); momDrop(); MOM.scr="menu"; MOM.pick=MOM.id; render(); return } live.leavePause=!live.paused; if(!live.paused)live.hlStop=true; live.paused=true; if(live.timer){clearTimeout(live.timer);live.timer=null} if(live.pb&&live.pb.frozen==null)live.pb.frozen=mNow()-live.pb.at;
   liveAway=true; if(view!=="team"&&view!=="stand"&&view!=="scores")view="team"; render(); try{ window.scrollTo(0,0) }catch(e){} }
 if(typeof document!=="undefined"&&document.addEventListener)document.addEventListener("keydown",e=>{ if((e.key==="Enter"||e.key===" ")&&e.target&&e.target.classList&&e.target.classList.contains("lsp")){ e.preventDefault(); e.target.click() } });
 /* round 152 (Ian, item 3: "leave the game and come back"). Leaving pauses the match, which is what the button
@@ -3600,6 +3602,7 @@ function oldEngineHTML(){ if(typeof ENGINE_V==="undefined"||ENGINE_V>=ENGINE_NOW
   return `<div class="note" style="margin:8px 0 0">This season began on an older version of the game, and it plays on that version to the end so your save replays exactly. From next season: plans priced by your roster, attributes that play in the game${SPORT.id==="soccer"?", and the 80th-minute read on their legs":""}.</div>` }
 function nextUpHTML(my,rk){
   let h="";
+  if(SEA.phase==="superbowl"&&typeof asCard==="function")try{ h+=asCard() }catch(e){}   // pro football's All-Star Game is the week before the final
   if(SEA.phase!=="week"&&SEA.phase!=="done"){
     const pn=SEA.postNext(my);
     if(pn){
@@ -5204,13 +5207,15 @@ function render0(){
     let h=""; try{ h=dlHTML() }catch(e){ DL_UP=""; DL_MEMO.err=String(e&&e.message||e) }
     if(h){ el("app").innerHTML=h; dlBind(); return }
   }
+  /* the All-Star Game's page (98_allstar) */
+  if(typeof asOn==="function"&&asOn()){ let h=""; try{ h=asHTML() }catch(e){ AS_PG=0; S.asErr=String(e&&e.message||e) } if(h){ el("app").innerHTML=h; asBind(); return } }
   { const old=document.getElementById("tocall"); if(old&&old.remove)old.remove() }
   if(live&&S.myTeam&&!live.done&&!liveAway){
     // a highlight still playing: the page as it stood before its stretch (round 66)
     const AQ=live.ask&&live.askScore&&live.askScore.n===live.drives.length&&live.askScore.h>=live.eng.h&&live.askScore.a>=live.eng.a?live.askScore:null, Hd=live.hold&&!live.ask?live.hold:AQ /* a call inside a stretch: the score it is asked at */, sv=Hd?[live.drives,live.eng.h,live.eng.a]:null;
     if(Hd){ live.cutD=sv[0][Hd.n]||null; live.drives=sv[0].slice(0,Hd.n); live.eng.h=Hd.h; live.eng.a=Hd.a }
     try{
-    el("app").innerHTML=live.ask?liveCallView().replace('<div class="callbox">',(typeof liveWPHTML==="function"?liveWPHTML(true):"")+(opnLive()?opnNote():guideForCall(live.ask.dp))+(typeof filmMemoryHTML==="function"?filmMemoryHTML(live.ask.dp):"")+'<div class="callbox">'):autoNoteIn(liveView()).replace('<div class="actionbar">',livePlanBarHTML()+'<div class="actionbar">');
+    el("app").innerHTML=live.ask?liveCallView().replace('<div class="callbox">',(typeof liveWPHTML==="function"?liveWPHTML(true):"")+(opnLive()?opnNote():guideForCall(live.ask.dp))+(typeof filmMemoryHTML==="function"?filmMemoryHTML(live.ask.dp):"")+'<div class="callbox">'):autoNoteIn(liveView()).replace('<div class="actionbar">',(typeof asWatch==="function"&&asWatch()?"":livePlanBarHTML())+'<div class="actionbar">'); if(MOM&&MOM.as)el("app").innerHTML=asTidy(el("app").innerHTML);
       el("app").innerHTML+=liveStatsHTML();
         /* round 153: the conditions, put in just above the score. One site in core covers football, baseball and
            soccer; the indoor games get nothing because wxFor returns null for them. The bindings below run after
@@ -5226,7 +5231,7 @@ function render0(){
          page and no way to leave either. Measured on the published build: 9 of 10 cases missing a control, the
          break missing both in all five games. CALL_HOT_SEL has listed #wleave and #wtactics since they were
          written, so a press on them at a call was always meant to count. */
-      if(!live.h2h){   /* round 152: at a break too (see below) */ const A=el("app"), bar=`<div class="leavebar" style="display:flex;justify-content:flex-end;margin:4px 0">${!MOM&&(typeof sportTacticsView==="function"||typeof teamPageView==="function")?`<button class="spbtn" id="wtactics" style="margin-right:6px">Team and tactics</button>`:""}<button class="spbtn" id="wleave"${MOM?">Leave this moment":` title="The game waits, paused, until you come back">Leave the game for now`}</button></div>`; if(A.insertAdjacentHTML)A.insertAdjacentHTML("afterbegin",bar); else A.innerHTML=bar+A.innerHTML }
+      if(!live.h2h){   /* round 152: at a break too (see below) */ const A=el("app"), bar=`<div class="leavebar" style="display:flex;justify-content:flex-end;margin:4px 0">${!MOM&&(typeof sportTacticsView==="function"||typeof teamPageView==="function")?`<button class="spbtn" id="wtactics" style="margin-right:6px">Team and tactics</button>`:""}<button class="spbtn" id="wleave"${MOM?">"+(MOM.as?"Leave the All-Star Game":"Leave this moment"):` title="The game waits, paused, until you come back">Leave the game for now`}</button></div>`; if(A.insertAdjacentHTML)A.insertAdjacentHTML("afterbegin",bar); else A.innerHTML=bar+A.innerHTML }
       /* round 152: bind them HERE, not only in the no-call branch below. The onPress pass at the foot of this
          function sits inside `else` (line 4636's `}else{`), so once the bar was allowed at a break its buttons
          were drawn and never wired: measured, 10 of 10 presses at a break moved nothing. Same press-then-click

@@ -27,7 +27,7 @@ const bmCol=()=>LEAGUE.id==="cfb"||LEAGUE.id==="ncaab";
 /* does this win bring them down out of the stands? A home win, over a side they were not supposed to beat: a top ten side for a club outside the top 25, or a top five side for anybody well below it. Not the big clubs, who expect it */
 function bmStorm(g,hr,ar,prog){ if(!bmCol()||!g||g.neutral||g.winner!==g.home)return 0; const fb=LEAGUE.id==="cfb"; if(!ar||ar>25)return 0; const h=hr||999; if(ar<=(fb?12:10)&&h>25||ar<=5&&h>ar+8)return prog!=null&&prog>(fb?1850:1950)?0:1; return 0 }
 function bmStorms(sea,ph,st){ if(!bmCol()||ph!=="week")return; const W=(sea.weeks||[])[sea.weeks.length-1]; ((W&&W.games)||[]).forEach(g=>{ if(bmStorm(g,g.hrank,g.arank,sea._u&&sea._u.program[g.home]))(sea.bm=sea.bm||[]).push({k:"storm",s:st,home:g.home,away:g.away,rk:g.arank}) }) }
-function bmStep(sea,ph,st){ try{ if(bmV())bmFire(sea,ph,st); bmStorms(sea,ph,st) }catch(e){ sea.bmErr=String(e&&e.message||e) } }
+function bmStep(sea,ph,st){ try{ if(bmV())bmFire(sea,ph,st); bmStorms(sea,ph,st); if(typeof asPick==="function")asPick(sea,ph,st) }catch(e){ sea.bmErr=String(e&&e.message||e) } }
 
 /* ---- where you read about it ---- */
 const bmBoss=()=>/^(epl|mlb)$/.test(LEAGUE.id)?"manager":"head coach", bmAsst=()=>/^(epl|mlb)$/.test(LEAGUE.id)?"Coach":"Assistant", bmPlace=()=>LEAGUE.id==="cfb"?"field":"court";

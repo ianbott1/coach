@@ -280,6 +280,7 @@ function playerView(){
   }
   /* round 142 (Grokbot and Ian: "No hometown anywhere, in any sport"): where he is from, read from his own name
      by hash inside his known country and never stored, so a replay of an old season shows the same town */
+  if(typeof asHonour==="function")h+=asHonour(p.n);   // 1 January 2027: the years he was an All-Star (98_allstar)
   if(typeof homeOf==="function"){ const tn=homeOf(p.n);
     if(tn)h+=`<div class="fnote homeline" style="margin:-6px 0 10px">From ${esc(tn)}</div>` }
   if(typeof personHTML==="function")h+=personHTML(p,F.team);   // round 111: his character and morale
