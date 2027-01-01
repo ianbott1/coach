@@ -242,7 +242,7 @@ class Season{
         if(!cup&&this.countsInRecord()){this.rec[win][0]++; this.rec[lose][1]++}
       }
       if(LEAGUE.tracksOT&&F.ot&&this.phase==="week"){this.otl=this.otl||{}; this.otl[lose]=(this.otl[lose]||0)+1}
-      if(typeof sportAfterGame==="function")sportAfterGame(this,a,b,F.drives);   // soccer (engine 26): the minutes off each man's condition
+      if(typeof sportAfterGame==="function")sportAfterGame(this,a,b,F.drives,cup||!this.countsInRecord());   // soccer (engine 26): the minutes off each man's condition
       if(this.roster&&ENGINE_V>=4&&typeof teamLines==="function")this._creditV4(a,b,fh,fa,F.drives);   // round 74
       else if(this.roster){
         [[a,fh,fa],[b,fa,fh]].forEach(pair=>{
@@ -336,7 +336,7 @@ class Season{
     }
     // leagues that count overtime losses (hockey): a point for losing in OT
     if(LEAGUE.tracksOT&&gs.ot&&this.phase==="week"){this.otl=this.otl||{}; this.otl[lose]=(this.otl[lose]||0)+1}
-    if(typeof sportAfterGame==="function")sportAfterGame(this,a,b,gs.drives);   // soccer (engine 26): the minutes off each man's condition
+    if(typeof sportAfterGame==="function")sportAfterGame(this,a,b,gs.drives,cup||!this.countsInRecord());   // soccer (engine 26): the minutes off each man's condition
     if(this.roster&&ENGINE_V>=4&&typeof teamLines==="function"){ this._creditV4(a,b,hp,ap,gs.drives);   // round 74
       // round 81: the names the credit put on the plays (football's who-played, the scorers and assists), kept with the
       // dice so a replay names the same men as the box score even after injuries and moves. (Inside this branch: placed

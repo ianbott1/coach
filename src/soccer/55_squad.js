@@ -110,7 +110,7 @@ function scRedSuspend(sea,a,b,drives){ if(typeof ENGINE_V==="undefined"||ENGINE_
 /* a stretch of extra time. Added time is a stretch past the ninetieth minute too, and it was counted as thirty minutes: every man on at the end of a league match
    had 120 minutes in the box and a third too much tiredness. Put right at 60.95, because it moves condition */
 function scPastFT(d){ return !!d&&d.seg>=SEGS&&(ENGINE_V<60.95||!!d.ot||!!d.so) }
-function sportAfterGame(sea,a,b,drives){ if(Array.isArray(drives))scRedSuspend(sea,a,b,drives); if(!scV26()||!sea||!Array.isArray(drives)||!drives.length)return;
+function sportAfterGame(sea,a,b,drives,cup){ if(Array.isArray(drives)){ scRedSuspend(sea,a,b,drives); if(!cup&&typeof sycAfter==="function")sycAfter(sea,a,b,drives) } if(!scV26()||!sea||!Array.isArray(drives)||!drives.length)return;
   const d0=drives.find(d=>d&&d.xi0); if(!d0)return;
   const w=scWhen(sea), day=scDayOf(w.step,w.half), et=drives.some(scPastFT), C=scCndOf(sea);
   if(d0.xi0.v===30){ [[a,"home"],[b,"away"]].forEach(([t,sd])=>{ const R=sea.roster&&sea.roster[t]; if(!R||!d0.xi0[sd])return;   // engine 30: man by man

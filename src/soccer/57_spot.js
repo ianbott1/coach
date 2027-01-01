@@ -1,0 +1,26 @@
+/* ============ engine 60.9999 (1 January 2027): who takes your penalty, and bans for bookings ============
+   Ian said yes to both on 1 January.
+   PENALTIES. In a match you watch, a penalty is its own moment now: about one every four matches, yours as often as theirs (the Premier League: .27 a match, 79 in 100 scored, 16 saved), and when it is yours you say who takes
+   it. Three of the men who are on: who strikes it best, who has the coolest head, and one more. How he strikes it is most of it; late on in a close match the head counts for more. Nobody tells you who is best. The computer, and
+   your assistant, send up the man most likely to score. The ones that used to come out of open play are open play again in such a match, and a side makes that much less of it, so as many go in as did.
+   BANS. League matches only, as in the Premier League: five bookings in a club's first 19 matches is one match out, ten in its first 32 (37 of 46 in the lower divisions) is two, fifteen in the season is three. Counted for every club. */
+const SPK={ rate:0.27, saved:0.76, base:0.8, k:0.0045, nerve:0.0055, lo:0.58, hi:0.92 };
+function spkPlan(ctx,humans){ return ruOn(ctx,humans)&&scXV() }
+const spkTight=(s,L)=>s>=12&&Math.abs(L)<=1;
+/* the men who could take it: how each strikes a ball, and his head. p: how likely he is to score */
+function spkMen(X,Q,tm,s,L){ const R=(typeof SEA!=="undefined"&&SEA&&SEA.roster&&SEA.roster[tm])||[], M=[]; for(let u=1;u<6;u++)(sc43On(X,u)||[]).forEach(j=>{ const p=R[j], A=p&&attrOf(p); if(!A||A.fin==null||!Q.u[u].m.some(m=>m.j===j)||M.some(m=>m.j===j))return; M.push({u,j,n:p.n,hit:(A.fin+A.set)/2,cmp:A.cmp}) }); if(M.length<3)return null;
+  const top=Math.max(...M.map(m=>m.hit)), mc=M.reduce((t,m)=>t+m.cmp,0)/M.length, T=spkTight(s,L); M.forEach(m=>{ m.p=Math.max(SPK.lo,Math.min(SPK.hi,SPK.base+SPK.k*(m.hit-top)+(T?SPK.nerve:0.0015)*(m.cmp-mc)-(T?0.02:0))) }); return M }
+function spkThree(M){ const a=M.slice().sort((x,y)=>y.hit-x.hit)[0], r=M.filter(m=>m!==a), b=r.slice().sort((x,y)=>y.cmp-x.cmp)[0], c=r.filter(m=>m!==b).sort((x,y)=>y.p-x.p)[0]; return [a,b,c].sort((x,y)=>x.n<y.n?-1:1) }
+const spkBest=M=>M.slice().sort((x,y)=>y.p-x.p)[0];
+function spkWord(v,all){ const s=all.slice().sort((a,b)=>b-a), i=s.indexOf(v); return i<2?2:i<5?1:0 }
+function spkCard(C,M,L){ const t=spkThree(M), H=M.map(m=>m.hit), N=M.map(m=>m.cmp), ln=n=>String(n).split(" ").slice(-1)[0], hw=m=>["Ordinary from a dead ball","Strikes it well","Strikes it as well as anybody you have"][spkWord(m.hit,H)], cw=m=>["nerves can get to him","a steady head","ice in his veins"][spkWord(m.cmp,N)], two=t.map(m=>ln(m.n)), nm=m=>two.filter(x=>x===ln(m.n)).length>1?m.n:ln(m.n);
+  return ruCard({rk:"pen",stage:"pen"+C.s,h:`Penalty to you, ${C.m} minutes`,q:`He's pointed to the spot. ${L===0?"It's level":L===-1?"You're one down":L===1?"You're one up":L<0?`You're ${-L} down`:`You're ${L} up`}${C.s>=12?" and there isn't long left":""}. Who takes it?`,top:"Who wants it",rows:t.map(m=>[`${m.n}, ${(POS[m.u]||{}).p||""}`,`${hw(m)}; ${cw(m)}`]),opts:t.map(m=>["pk:"+m.j,nm(m),`${hw(m)}; ${cw(m)}`]),
+    say:{bears:["pk:"+t.slice().sort((a,b)=>b.hit-a.hit)[0].j,"HIT IT HARD. HIT IT VERY HARD."],pearl:["pk:"+t[C.u%3].j,`${nm(t[C.u%3])} has asked for the ball! Look at that face!`],capy:["pk:"+t.slice().sort((a,b)=>b.cmp-a.cmp)[0].j,`I'd want somebody calm. ${nm(t.slice().sort((a,b)=>b.cmp-a.cmp)[0])} hasn't blinked.`]}}) }
+const spkRead=C=>`You gave the penalty to ${C.t.n}, and ${C.o==="g"?"he scored":C.o==="v"?"it was saved":"he missed"}.`;
+/* ---- bookings ---- */
+const SYC={ cuts:n=>[[5,19,1],[10,n>40?37:32,2],[15,99,3]] };
+function sycAfter(sea,a,b,drives){ if(!ruV()||!sea||!sea.roster||!sea.talent)return; const Y=sea.yc=sea.yc||{}, cuts=SYC.cuts(LEAGUE.weeks||38); [a,b].forEach((t,i)=>{ const sd=i?"away":"home", C=Y[t]=Y[t]||{g:0,n:{}}, R=sea.roster[t]||[], I=sea.talent.inj&&sea.talent.inj[t]; C.g++; const off=new Set(); drives.forEach(d=>(d&&d.ev||[]).forEach(e=>{ if(e.k==="red"&&e.side===sd)off.add(e.nm) }));
+  drives.forEach(d=>(d&&d.ev||[]).forEach(e=>{ if(e.k!=="yellow"||e.side!==sd||!e.nm||off.has(e.nm))return;   /* sent off for two: the red is the one that counts */ const c=C.n[e.nm]=(C.n[e.nm]||0)+1, K=cuts.find(k=>k[0]===c&&C.g<=k[1]); if(!K||!I)return; const j=R.findIndex(p=>p&&p.n===e.nm); if(j<0||I.some(x=>x.idx===j))return;
+    const m=typeof injuryCost==="function"&&(j<POS.length||scDeep(R))?injuryCost(R,j):0; I.push({m,w:1+K[2],k:(R[j]&&R[j].p)||"SUSP",idx:j,who:e.nm,rating:R[j].r,susp:true,yb:c}); (sea.talent.log[t]=sea.talent.log[t]||[]).push({wk:sea.step||0,kind:"suspension",what:c+" bookings",who:e.nm,mag:Math.round(m),weeks:K[2]}) })) }) }
+function sycNext(t){ const C=ruV()&&typeof SEA!=="undefined"&&SEA&&SEA.yc&&SEA.yc[t]; if(!C)return []; const cuts=SYC.cuts(LEAGUE.weeks||38), out=new Set((SEA.talent?SEA.talent.active(t):[]).map(e=>e.who)); return Object.keys(C.n).map(n=>{ const K=cuts.find(k=>k[0]===C.n[n]+1&&C.g+1<=k[1]); return K&&!out.has(n)&&(SEA.roster[t]||[]).some(p=>p&&p.n===n)?{n,w:K[2],c:K[0]}:null }).filter(Boolean) }
+function sportBookHTML(t){ const L=sycNext(t); return L.length?`<div class="stkey">One booking from a ban: ${L.map(x=>`${plSafe(t,x.n)} (${x.c-1} so far, ${x.w} match${x.w===1?"":"es"})`).join(", ")}.</div>`:"" }

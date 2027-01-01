@@ -498,7 +498,7 @@ const OG={rate:0.034};
 const SCX={pen:{g:0.079,v:0.0066,x:0.0013},fk:{g:0.024,v:0.04,x:0.036},red:0.0021,yel:2.5,second:0.14,rk:[["dogso",0.35,[0,3,2,1,0,0]],["serious",0.42,[0,3,2,4,1,1]],["violent",0.23,[0,2,1,2,1,2]]]};
 function scXV(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=60.95 }
 function scTaker(X,Q,fk){ let b=null; for(let u=1;u<6;u++)(sc43On(X,u)||[]).forEach(j=>{ const L=sc43L(Q,u,j), m=Q.u[u].m.find(x=>x.j===j); if(!L||!m)return; const v=(L.set||0)+0.3*((fk?L.lsh:L.fin)||0)+(u===1?-0.05:0); if(!b||v>b.v)b={v,u,j,n:m.n} }); return b }
-function scSetPiece(rng,X,Q,a,o,m){ const x=rng.r(), k=x<SCX.pen[o]?"pen":x<SCX.pen[o]+SCX.fk[o]?"fk":""; if(!k)return null; const t=scTaker(X,Q,k==="fk"); if(!t)return null;
+function scSetPiece(rng,X,Q,a,o,m,spk){ const x=rng.r(), k=x<SCX.pen[o]?"pen":x<SCX.pen[o]+SCX.fk[o]?"fk":""; if(!k||spk&&k==="pen")return null; /* in a match you watch a penalty is dealt on its own (57_spot.js) */ const t=scTaker(X,Q,k==="fk"); if(!t)return null;
   for(let i=a.length-1;i>=0;i--)if(a[i][2]==="a"||a[i][2]==="s")a.splice(i,1); a.push([t.u,t.j,"s",t.n]); return {k,t} }
 /* a straight red: the last man, a bad one, or a loss of temper; the harder the side plays the likelier */
 function scStraight(rng,X,XI,f){ if(X.red||!(rng.r()<SCX.red*f))return null; let v=rng.r(), k=SCX.rk[2]; for(const q of SCX.rk){ v-=q[1]; if(v<0){ k=q; break } } const w=k[2], T=w.reduce((s,y)=>s+y,0); let z=rng.r()*T, u=1; for(let i=0;i<6;i++){ z-=w[i]; if(z<0){ u=i; break } }
@@ -548,7 +548,7 @@ function sc42Stretch(rng,s,st,XI,lam,fin,ev){ const C43=scV43()&&XI&&XI.home&&XI
         if(SC43_DBG){ const D=globalThis.__s43=globalThis.__s43||{}, k=sd+(sh?sh.u:"x"), d=D[k]=D[k]||{n:0,za:0,es:0,q:0}; d.n++; d.za+=za; d.es+=E.s; d.q+=Math.max(0.3,Math.min(3,1+SC43C.shot*(za-E.s)-SC43C.keep*(zg-E.g))) }
         o=rng.r()<pg?"g":rng.r()<(pT-pG)/Math.max(1e-9,pS-pG)?"v":"x";
         if(o==="g"&&as&&!(rng.r()<SC42.assisted)){ a.splice(a.findIndex(z=>z[2]==="a"),1); as=null } }   // a goal's last ball three times in four, as before
-      if(C43&&sh&&scXV()){ sp9=scSetPiece(rng,X,Q,a,o,m); if(sp9){ sh=sp9.t; as=null; X9=sp9.k } }
+      if(C43&&sh&&scXV()){ sp9=scSetPiece(rng,X,Q,a,o,m,st.spk); if(sp9){ sh=sp9.t; as=null; X9=sp9.k } }
       if(o==="g"){ out[sd]++; ev.push({m:m,side:sd,k:"goal",u:rng.int(100),nm:sh?sh.n:undefined,un:sh?POS[sh.u].p:undefined,as:as&&o==="g"?as.n:undefined}); const oe=ev[ev.length-1], og=sp9?null:scOG(O,QO,oe,sh,keeper); if(sp9)oe.x9=sp9.k; if(og){ oe.og=og; delete oe.as } }
       else if(keeper&&o==="v")a.push([keeper.u,keeper.j,"v",keeper.n]);
     } else { o=rng.r()<0.62?"t":"out";   // lost: a tackle or an interception, or the ball out
@@ -776,18 +776,22 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knockout, ctx){
         if(rng.r()<p*(scXV()?SCX.yel:1)){ const bu=X.bookedJ==null?-1:X.on.findIndex(J=>J&&J.indexOf(X.bookedJ)>=0);   // (a booked man taken off sees no second)
           const red=!!(X.booked&&!X.red&&bu>=0&&rng.r()<0.42*(scXV()?SCX.second:1)); K[sd]={red:red,bu:bu,at:rng.r()*(red?0.6:1)} } if(scXV()&&!K[sd]&&XI[sd]&&XI[sd].u[0].m[0]&&XI[sd].u[0].m[0].L){ const q=scStraight(rng,X,XI[sd],p/SC.yellow); if(q)K[sd]=q } }); st.c43=K }
     if(C42)st.m43=m;
+    if(st.spk){ lamH*=1-SCX.pen.g; lamA*=1-SCX.pen.g }
     if(C42){ const r=sc42Stretch(rng,s,st,XI,{home:lamH,away:lamA},{home:fH,away:fA},ev);
       if(st.cld&&st.cld.s===s&&!st.cld.done){ const C=st.cld, a=C.att?C.w2:other(C.w2), o=other(a), [p,as]=cldPlay(C), X=st.S[a], Q=XI[a], man=(q,L)=>{ for(const k of [L[rng.int(L.length)],3,4,5,2,1]){ const z=sc42Man(rng,X,q,k); if(z)return z } return null }; C.done=1; const sh=man(Q,{wing:[5,5,4],through:[5,5,4],distance:[3,3,4],far:[1,1,5],near:[5,1,4],edge:[3,3,4]}[as]), kp=sc42Man(rng,st.S[o],XI[o],0);
         if(sh){ let am=null; for(let t=0;t<5&&!am;t++){ const z=man(Q,{wing:[4,2],through:[3,4],distance:[3,4],far:[3,4],near:[3,4],edge:[3,4]}[as]); if(z&&z.j!==sh.j)am=z } const pg=p*Math.exp((a==="home"?e:-e)/2), go=rng.r()<pg?"g":rng.r()<0.52?"v":"x", A=[]; const w=man(Q,[3,2]); if(w&&!/far|near|edge/.test(as))A.push([w.u,w.j,"p",w.n]); if(am)A.push([am.u,am.j,"a",am.n]); A.push([sh.u,sh.j,"s",sh.n]); if(go==="v"&&kp)A.push([0,kp.j,"v",kp.n]);
           r.ch.unshift({sd:a,m:t0+1,st:"won",a:A,o:go,cp:as}); if(go==="g")r[a==="home"?"h":"a"]++;
           ev.unshift(Object.assign({m:t0+1,side:a,k:go==="g"?"goal":go==="v"?"save":"miss",u:rng.int(100),nm:sh.n,un:POS[sh.u].p,cp:as},go==="g"&&am?{as:am.n}:null,go==="v"&&kp?{gk:kp.n}:null)) } }
+      { const C=st.spC; if(C&&C.s===s&&!C.done&&C.t){ C.done=1; const a=C.sd, t=C.t, kp=sc42Man(rng,st.S[other(a)],XI[other(a)],0); let go=C.r1<t.p?"g":C.r2<SPK.saved?"v":"x"; if(go==="v"&&!kp)go="x"; C.o=go; const A=[[t.u,t.j,"s",t.n]]; if(go==="v")A.push([0,kp.j,"v",kp.n]);
+          r.ch.unshift({sd:a,m:C.m,st:"won",a:A,o:go,x9:"pen",spk:1}); if(go==="g")r[a==="home"?"h":"a"]++; if(C.lg)C.lg.read=spkRead(C);
+          ev.unshift(Object.assign({m:C.m,side:a,k:go==="g"?"goal":go==="v"?"save":"miss",u:C.u%100,nm:t.n,un:POS[t.u].p,x9:"pen"},go==="v"?{gk:kp.n}:null)) } }
       gH=r.h; gA=r.a; ch42=r; st.h+=gH; st.a+=gA;
       // shots and the chances the commentary calls, from the chains: every shot a shot, every save on target
       ["home","away"].forEach(sd=>{ const X=st.S[sd], C=r.ch.filter(c=>c.sd===sd), shots=C.filter(c=>c.o!=="t"&&c.o!=="out").length, sot=C.filter(c=>c.o==="g"||c.o==="v").length;
         X.sh+=shots; X.sot+=sot; st.lines[sd==="home"?"h":"a"].sog+=sot;
         // the big chances read out: engine 41 called about 0.9 a unit of chance, 55% saves; here each save the chains made
         // is read out at 0.9 x 0.55 / sotK and each miss at 0.9 x 0.45 / (shotK - sotK), the same counts
-        C.filter(c=>(c.o==="v"||c.o==="x")&&!c.cp).forEach(c=>{ if(!(rng.r()<(c.o==="v"?0.9*0.55/SC42.sotK:0.9*0.45/(SC42.shotK-SC42.sotK)))&&c.x9!=="pen")return; const shm=c.a.find(z=>z[2]==="s"); const gk=c.a.find(z=>z[2]==="v"); ev.push(Object.assign({m:c.m,side:sd,k:c.o==="v"?"save":"miss",u:rng.int(100),nm:shm?shm[3]:undefined,un:shm?POS[shm[0]].p:undefined,gk:gk?gk[3]:undefined},c.x9?{x9:c.x9}:null)) }) }) }
+        C.filter(c=>(c.o==="v"||c.o==="x")&&!c.cp&&!c.spk).forEach(c=>{ if(!(rng.r()<(c.o==="v"?0.9*0.55/SC42.sotK:0.9*0.45/(SC42.shotK-SC42.sotK)))&&c.x9!=="pen")return; const shm=c.a.find(z=>z[2]==="s"); const gk=c.a.find(z=>z[2]==="v"); ev.push(Object.assign({m:c.m,side:sd,k:c.o==="v"?"save":"miss",u:rng.int(100),nm:shm?shm[3]:undefined,un:shm?POS[shm[0]].p:undefined,gk:gk?gk[3]:undefined},c.x9?{x9:c.x9}:null)) }) }) }
     else{ gH=poisson(rng,lamH); gA=poisson(rng,lamA);
     for(let i=0;i<gH;i++)ev.push({m:minute(),side:"home",k:"goal",u:rng.int(100)});
     for(let i=0;i<gA;i++)ev.push({m:minute(),side:"away",k:"goal",u:rng.int(100)});
@@ -890,6 +894,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knockout, ctx){
   st.log=[];            // the person's reads, and what was true (for the result screen)
   const apply=(side,dp,v)=>{
     const X=st.S[side];
+    if(dp.k==="rule"){ const C=st.spC; if(!C)return; const j=ruNamed(dp,v)?+String(v).slice(3):-1, t=C.M.find(m=>m.j===j); C.t=t||spkBest(C.M); if(t)st.log.push(C.lg=ruLog(side,dp,v,"")); else st.autoDid=`gave it to ${C.t.n}`; return }
     if(dp.k==="hurt"){ const R=phTake(PX,dp,v,lead(side),1); pxE(phEv(PX,R.to==="on"?"stay":"off",{stay:1,bk:null})); if(R.to!=="on")pxOff(); if(R.log)st.log.push(Object.assign({side},R.log)); else st.autoDid=R.did; return }
     if(dp.k==="turn"){ const R=tnTake(st.tn[side],dp,v); X.app=R.to; if(R.log)st.log.push(Object.assign({side},R.log)); else st.autoDid=R.did; return }
     if(dp.k==="prep"){ if(COUNTERS[v]){ const t=st.S[other(side)].app; X.ctr=v; X.prepd=true; X.ctrMine=true;
@@ -975,6 +980,10 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knockout, ctx){
     /* 60.95: the last corner (56_lastcorner.js), once added time is up */
     if(s>=SEGS&&sclOn()&&XI&&D30&&st.addT&&!st.lcX&&!st.playoffET){ const z=lastCorner(); if(z)return z }
     if(s>=SEGS){ if(st.h===st.a){ if(st.playoff&&!(ctx&&ctx.leg))extraTime(); else st.draw=true } st.done=true; return fin() }
+    /* a penalty in this stretch, and who takes it (57_spot.js) */
+    if(st.spk===undefined)st.spk=!!(XI&&D30&&scV43()&&ctx.tm&&typeof spkPlan==="function"&&spkPlan(ctx,humans));
+    if(st.spk&&st.spS!==s){ st.spS=s; st.spC=null; for(const sd of ["home","away"]){ const r=ruDice(ctx.seed,"pen"+s+sd), x=r(); if(x>=SPK.rate/2/SEGS*Math.exp((sd==="home"?gap:-gap)*SC.edge/2))continue; const M=spkMen(st.S[sd],XI[sd],ctx.tm[sd]||ctx.tm[sd==="home"?0:1],s,lead(sd)); if(!M)continue;
+        const C=st.spC={s,sd,m:s*5+1,M,r1:r(),r2:r(),u:Math.floor(r()*1000)}; if(humans[sd]){ st.queue.push({side:sd,dp:spkCard(C,M,lead(sd))}); return st.next() } C.t=spkBest(M); break } }
     const d=pxSeg(segment(s),s); st.seg++;
     return {drive:d,h:st.h,a:st.a};
   };

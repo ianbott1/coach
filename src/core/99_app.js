@@ -3326,12 +3326,13 @@ function injuryHTML(inj,team){
     h+=`<div class="grouphead">${anySusp?"Injuries and suspensions":"Injury report"}</div>`;
     h+=inj.map(e=>`<div class="injrow"><span class="ipos">${esc(e.k)}</span>
       <div class="iwho"><div class="pname">${plSafe(team,e.who||e.k)}</div>
-      <div class="psub">${((u)=>e.susp?"suspended for "+u.n+" more "+u.w
+      <div class="psub">${((u)=>e.susp?"suspended for "+u.n+" more "+u.w+(e.yb?", for "+e.yb+" bookings":"")
         :"out "+(injSeason(e.w)?"for the season":u.n+" more "+u.w))(outUnit(e.w,team))}${
         e.rating?" &middot; rated "+e.rating:""}${typeof cuWhy==="function"&&cuWhy(e)?"<br>"+esc(cuWhy(e))+".":""}</div></div>
       <span class="imag ${e.susp?"susp":injHurt(e.m).c}">${e.susp?"Suspended":injHurt(e.m).l}</span></div>`).join("")
       +`<div class="stkey">How much each absence hurts depends on how good he is and how good the man replacing him is.</div>`;
   }
+  if(team&&typeof sportBookHTML==="function")h+=sportBookHTML(team);
   return h;
 }
 
