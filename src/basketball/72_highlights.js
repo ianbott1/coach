@@ -467,7 +467,7 @@ const HL_SPORT=(function(){
     // in the five drawn (two men named at one spot in a possession left the first under the second's name)
     const nj=(tm,j,q)=>j!=null?(hlNamed(tm,[j])[0]||q):q; let anD=an, dnD=dn;
     // phases: bring it up (to tb), work it round (to tw), then the possession's acts share the rest
-    const acts=cur.acts, na=acts.length, G=cur.w/plan.tot*spanOf(d)*60, gs=(d.seg*spanOf(d)+f*spanOf(d))*60, PT=BB_RT?pbTimes(G,acts,cur.trans):null, tb=PT?PT.tb:0.22, tw=PT?PT.tw:0.42;
+    const acts=cur.acts, na=acts.length, G=cur.w/plan.tot*spanOf(d)*60, gs=(d.seg*spanOf(d)+f*spanOf(d))*60, PT=BB_RT?pbTimes(G,acts,cur.trans):null, tb=PT?PT.tb:0.22, tw=PT?PT.tw:0.42; if(u>=tw)for(let z=Math.min(na-1,Math.floor(pbV(acts,u,tw)))-1;z>=0;z--)if(acts[z].kp){ if(home)hs+=acts[z].m; else as+=acts[z].m } /* the free throws they made before they kept the ball stay on the board (1 January 2027) */
     const seed=pbSeed(d,pi,"p"), rr=mulberry32(seed>>>0);
     const passes=[]; { let h=0; const n=PT?PT.np:1+Math.floor(rr()*3); for(let k=0;k<n;k++){ let q=Math.floor(rr()*5); if(q===h)q=(q+1)%5; passes.push(q); h=q } }
     const clkS=BB_RT?gs:mNow()/1000;   // round 111: the men's drift on the game's clock (a frozen frame is still)
