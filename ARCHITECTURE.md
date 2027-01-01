@@ -10031,7 +10031,7 @@ tally for hockey, moment-board: all MATCH. Golden `screens` hashes move with the
 - Baseball's weather goes by the day of the month up to July (northern cities on 26 March: 44 degrees on average for 34, no snow).
 - Open: hockey's dense panels; the man named first for the losing side is the best rated, not always the top scorer. Never seen on a real screen: the pass in and the sideline.
 
-## 1 January 2027, the March update (display only, no engine number, not released)
+## 1 January 2027, the March update (display only, no engine number; RELEASED 1 January 2027, Ian's yes)
 Ian's yes: Selection Sunday as a live show, college football's selection too, and cutting down the nets, in one update.
 - **The show** (`src/college/97_selshow.js`, in both college games; build.py adds the folder): a title card, the two analysts at their desk, a board that fills as the names are read by the commentator, an upset pick, and your team in front of a television, who wait, jump up or slump. With 3D there is one part more at the end, about who was left out. `selTl(k)` is the running order of a part in seconds; `selFate` is the only thing that knows your fate, and only from its moment on. A league gives `LEAGUE.sel` (parts, mine, out): 87_march.js and the new 87_selection.js. Without 3D: the cards as before, and now in football too. Who gets it: a team in the field or near it, not a shared seat.
 - **Rooms** (`src/college/97_rooms3d.js`): `rmGo(key,box,R)` runs a room R (draw, men, pose, cam, hud, sky, tick) on the press room's road (`M3.ask.rm`). `R.real` draws in the real arena, `R.cast` puts men in their uniforms there. While a room is on, nobody is paced or jostled (m3Stride, m3Jostle).
