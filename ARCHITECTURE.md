@@ -9966,3 +9966,9 @@ tally for hockey, moment-board: all MATCH. Golden `screens` hashes move with the
 ### A voice for each of the fourteen at the desk (31 December 2026; live 1 January 2027)
 - `tools/voice/cast.py` says who sounds how; `tools/voice/cast_make/` made the voices (VoxCPM2 and Qwen3-TTS, both Apache 2.0; nobody real copied) and Ian picked them. `phrases3.js` lists one person's lines, `pack3.py` packs a game's pair into `voice/us/desk-<league>.js` (soccer `voice/desk-epl.js`), and `voxReady` asks for it, or for the old `show` files if it is not there.
 - The commentators' stories are recorded too. Livelier shouts for Curtis, Rafael and Dre. Still not recorded: soccer's numbers from a hundred and fifty-five up. A player downloads 0.5 to 1.4 MB more per game than with the old pair (loaded only when the voices are on); the site grows by 24 MB.
+
+### Press conferences you can hear (1 January 2027, not released)
+- Ian: "You can't actually hear anything in the press conferences right now ideally you could hear questions in different voices". `prTalk` (97_pressroom.js) has the reporters call out when hands go up, the one you take ask aloud, and say a word to your answer. One file a reporter, `voice/us/press-<0 to 7>.js` (British for soccer, `voice/press-..`), fetched for those in the room. Your own answers stay silent.
+- Each question is a recording, so its words are fixed: who it is about is written above it (`on` in `PC_Q`). Change a word and it has to be recorded again (`tools/voice/phrases4.js`, `press_cast.py`).
+- After a defeat "How much of this is down to your assistant?" is another question with other answers (`ql`, `al`); what the answers do is the same.
+- Test: `test/press-heard.js` (`FILES=1` once the recordings are in).
