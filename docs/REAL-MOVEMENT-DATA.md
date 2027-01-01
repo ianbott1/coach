@@ -15,6 +15,7 @@ What was found on GitHub, Hugging Face, Kaggle, Zenodo, Figshare and the open we
 | Football | NFL Big Data Bowl | Non-commercial, no redistribution | Not used. Published speeds and distances as targets |
 | Baseball | SMT Data Challenge | Entrants only | Not used. Published Statcast averages as targets |
 | Any | CMU motion capture | Free for all uses | Already in the games: how a body moves |
+| Basketball | Booca All Sports (booca.org), moves made by hand and with AI, on a skeleton | CC BY 4.0: credit where players see it, and say it was changed | Six moves in both basketball games (`src/basketball/97_moves3d_bb.js`). Take it from their own repository only: the copies retouched by war-zone.gr have no licence |
 | Any | OpenBiomechanics, MLSE SPL-Open-Data, SportsMOT, MultiSports, Bandai-Namco motion | Non-commercial | Not used |
 | Basketball | NBA 2015-16 tracking logs copied round the web | None | Not used |
 

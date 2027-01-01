@@ -10039,3 +10039,13 @@ Ian's yes: Selection Sunday as a live show, college football's selection too, an
 - Voices: 78 lines for the two pairs are not recorded (`tools/voice/phrases5.js`); until then the words are on the screen. The team names are the commentator's own.
 - Tests: test/selshow.js (both games). One short season a game against f7793f5f: every result the same; only football's screens differ, by the new show. test/march.js fails one check, "louder each round", on f7793f5f too.
 - Seen in stills only, drawn in software: nothing here has been watched moving.
+
+## 1 January 2027, ten basketball moves (display only, no engine number, not released)
+Ian's yes, from the move library he found. Both basketball games.
+- **The moves** (`src/basketball/97_moves3d_bb.js`, baked by `tools/motion/bake_bball.py`): dunk, hook, step-back, euro step, rebound and block from Booca All Sports; spin, drive, pivot and defensive slide from Carnegie Mellon subject 102. About 22 KB. `97_moves3d_bbp.js` says which man makes which, and when (`m3BbPick`, called from `m3MvPick`). `M3.oldBm=1` draws the old way.
+- **Feet.** Shots and jumps run on the clock of their moment. Drive and slide run on the metres he has gone and spin and pivot on how far he has turned (channel 28), and `mc.pin` holds a foot that is down by the recorded man's own foot. `mc.am` is how much of the arms is taken, so a dribble goes on. Measured on two to four games, pictures in which a low foot moves faster than 0.6 m/s, new against old: slide 21% and 21%, euro 14 and 32, rebound 24 and 16, hook 18 and 31, pivots about the same.
+- **Rebounds** had never left the floor: `get` carries y 1.2 always. The height is now read from the ball's own last picture in the air.
+- **A hook or a euro step** has the ball in the one raised hand (`m3BbBall`), not half way between two.
+- **Credit** (the licence asks for it where players see it): `M3_CREDIT` at the foot of the basketball title screens, and a line on the front page. Do not take it out while the moves are in.
+- One short season in each basketball game: every result and screen the same as before. Soccer, football and baseball draw the same 750 pictures; hockey came out one of two ways from run to run, on one and the same build, and one of them is the old build's.
+- To look at them: `tools/measure/bb-moves-look.js`, with pages from `bb-moves-force.py` where every shot is one of them.
