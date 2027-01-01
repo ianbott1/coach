@@ -3,46 +3,39 @@
    2. The bracket on one page, filling in: while you play, with the scores of the other games of the round as they stand (97_around.js plays them ahead on the season's own dice), and on the Scores page after.
    3. How loud a knockout is (97_crowd.js reads it), and that both schools bring their bands and their end of the hall.
    Nothing here decides anything. The field is picked before the show begins; what is shown beside your match is what goes in the book (test/march.js). */
-const SEL_GAP=1.1, SEL_LEAD=0.7, SEL_LEN=(SEL_LEAD+SEL_GAP*7+0.9)*1000;
-let SEL={k:null,t0:0,tm:[]};      // the region on screen, when it began, and its timers: never saved
+/* The running of the show, its picture and what is said are college's own, shared with football's (src/college/97_selshow.js). */
 /* the order they are read out in: the best No. 1 seed's region first */
 function selOrder(){ return REGIONS.slice().sort((a,b)=>SEA.overall[SEA.bracket[a][1]]-SEA.overall[SEA.bracket[b][1]]) }
 /* the last six at-large teams in and the first six out: the men on the line */
 function selBubble(){ const F=SEA.field, inn=F.filter(t=>SEA.notes[t]==="At-large").slice(-6), inel=LEAGUE.playoff.ineligible, inF=new Set(F), out=atlOrder(SEA,NAMES.filter(t=>!inF.has(t)&&inel.indexOf(t)<0).sort((a,b)=>SEA.resume(b)-SEA.resume(a))).slice(0,6); return {inn,out,all:inn.concat(out).sort()} }
 /* whether there is anything for you to wait for: you are in, or you are on the line. Anybody else goes straight to the field, as ever */
 function selOpen(){ if(!S||!S.myTeam||isHotSeat()||!SEA.field||!SEA.field.length)return false; const my=S.myTeam; if(SEA.field.indexOf(my)<0&&selBubble().out.indexOf(my)<0)return false; S.sel={y:SEA.year,k:-1}; SEL={k:null,t0:0,tm:[]}; return true }
-function selOn(){ return !!(S&&S.sel&&typeof SEA!=="undefined"&&SEA&&S.sel.y===SEA.year&&SEA.phase==="open"&&SEA.field.length&&!isHotSeat()) }
-function selClose(){ SEL.tm.forEach(clearTimeout); SEL={k:null,t0:0,tm:[]}; if(S)delete S.sel }
 /* the two sides of a first-round game, each one team or the two who play for the place */
 function selSide(r,line){ const og=(SEA.openGames||[]).find(o=>o.region===r&&o.line===line); return og?[og.a,og.b]:[SEA.bracket[r][line]] }
 /* where a team comes up: [region, which game of it] */
 function selWhere(t){ if(!SEA.region[t])return null; const s=SEA.seeds[t]; return [SEA.region[t],R64_PAIRS.findIndex(p=>p.indexOf(s)>=0)] }
-const selAt=i=>(SEL_LEAD+SEL_GAP*i).toFixed(2);
-function selHTML(){ const my=S.myTeam, R=selOrder(), k=S.sel.k, inF=SEA.field.indexOf(my)>=0, B=selBubble(), bub=B.all.indexOf(my)>=0, rec=SEA.rec[my][0]+"-"+SEA.rec[my][1], c=CONF[my], tm=teamColor(my);
+/* what the show reads out */
+LEAGUE.sel={ on:()=>SEA.phase==="open"&&SEA.field.length>0, get sub(){ return SEA.field.length+" TEAMS  \u00b7  FOUR REGIONS  \u00b7  ONE CHAMPION" },
+  parts:()=>selOrder().map((r,k)=>({t:r,say:r,sayi:k===0?0:k===3?2:1,kind:k%2?"rg":"up",rows:R64_PAIRS.map(p=>p.map(l=>({s:l,t:selSide(r,l)})))})),
+  mine(){ const w=selWhere(S.myTeam); return w?[selOrder().indexOf(w[0]),w[1]]:null }, out:()=>SEA.firstOut.slice(0,4), gap:(a,b)=>Math.abs(SEA.resume(a)-SEA.resume(b)) };
+function selHTML(){ const my=S.myTeam, R=selOrder(), k=S.sel.k, tv=selTv(), inF=SEA.field.indexOf(my)>=0, B=selBubble(), bub=B.all.indexOf(my)>=0, rec=SEA.rec[my][0]+"-"+SEA.rec[my][1], c=CONF[my], tm=teamColor(my);
   const five=(SEA.roster&&SEA.roster[my]||[]).slice(0,5).filter(Boolean), W=inF?selWhere(my):null, at=W?R.indexOf(W[0]):9, now=k===at, been=k>at;
-  const room=five.length?`<div class="selroom${been?" up":now?" call":""}"${now?` style="--d:${selAt(W[1])}s"`:""}>${five.map(p=>`<span>${typeof faceSVG==="function"?faceSVG(p.n,tm,52,20):""}<i>${esc(String(p.n).split(" ").slice(1).join(" ")||p.n)}</i></span>`).join("")}</div>`:"";
-  const head=s=>`<div class="mtg sel"><div class="dateline"><h2>Selection Sunday</h2><span>${s}</span></div>`;
+  const room=tv?"":five.length?`<div class="selroom${been?" up":now?" call":""}"${now?` style="--d:${selAt(W[1])}s"`:""}>${five.map(p=>`<span>${typeof faceSVG==="function"?faceSVG(p.n,tm,52,20):""}<i>${esc(String(p.n).split(" ").slice(1).join(" ")||p.n)}</i></span>`).join("")}</div>`:"";
+  const head=s=>`<div class="mtg sel${tv?" seltv":""}">${tv?`<div class="selstage" data-selroom></div>`:""}<div class="dateline"><h2>Selection Sunday</h2><span>${s}</span></div>`;
   if(k<0){ const own=SEA.champs[c]===my, aq=inF&&!own&&SEA.notes[my]!=="At-large";
     return head(String(SEA.year+1))+`<div class="mtline">${own?`You won the ${esc(c)} Tournament, so you are in. Tonight you find out your seed, your region and who you play first.`:aq?`The champion of the ${esc(c)} can't take its place this year, and it has come to you. Tonight you find out your seed, your region and who you play first.`:bub?`You are ${rec} and right on the line. Of the twelve teams there, ${["none","one","two","three","four","five","six"][B.inn.length]} get in. Nobody has told you anything.`:`You are ${rec}, and your staff think you are safely in. Tonight you find out your seed, your region and who you play first.`}</div>${room}
       <div class="mtline mtnum">The field is read out a region at a time. Your players are in front of the television.</div>
       <div class="mtskips"><button class="advance" data-sel="on">Watch the selection show</button></div><div class="mtskips"><button class="skip" data-sel="end">Just show me the bracket</button></div></div>` }
+  if(k>3){ const row=(t,x)=>`<div class="brow ${t===my?'mine':''}">${esc(t)} &middot; ${SEA.selRec[t]} &middot; ${esc(CONF[t])}</div>`, O=LEAGUE.sel.out(), I=SEA.field.filter(t=>SEA.notes[t]==="At-large").slice(-4); return head("The argument")+`<div class="selreg"><h3>Left out</h3></div><div class="bkick">First four out</div>${O.map(row).join("")}<div class="bkick" style="margin-top:12px">Last four in</div>${I.map(row).join("")}<div class="mtskips"><button class="advance" data-sel="end">${inF?"See the whole field":"See how close it was"}</button></div></div>` }
   const r=R[k], nm=t=>`<b class="${t===my?"me":""}" style="--tc:${teamInk(t)}">${esc(t)} <em>${SEA.selRec[t]}</em></b>`, side=l=>{ const T=selSide(r,l); return `<div class="selt${T.indexOf(my)>=0?" me":""}${T.length>1?" two":""}"><i>${l}</i><u>${T.map(nm).join("<s>or</s>")}</u></div>` };
   const games=R64_PAIRS.map(([a,b],i)=>`<div class="selg" style="--d:${selAt(i)}s">${side(a)}${side(b)}</div>`).join("");
   /* the others on the line, as they come up */
   const last=B.inn.map(t=>{ const w=selWhere(t); return [R.indexOf(w[0]),w[1]] }).sort((a,b)=>b[0]-a[0]||b[1]-a[1])[0], done=last[0]<k, dnow=last[0]===k;
   const chips=bub?`<div class="selbub"><div class="bkick">On the line: ${B.inn.length} of these ${B.all.length} get in</div>${B.all.map(t=>{ const w=B.inn.indexOf(t)>=0?selWhere(t):null, i=w?R.indexOf(w[0]):9; const cl=w&&i<k?"in":w&&i===k?"in now":!w&&done?"out":!w&&dnow?"out now":""; return `<span class="${cl}${t===my?" me":""}"${/now/.test(cl)?` style="--d:${selAt(w?w[1]:last[1])}s"`:""}>${esc(t)}</span>` }).join("")}</div>`:"";
   const left=3-k, wait=left>0?`No sign of you yet. ${left===1?"One region":left===2?"Two regions":"Three regions"} to come.`:"", got=W?`${SEA.seeds[my]} seed in the ${esc(W[0])}`:"", first=inF?selFirst(my):"";
-  const say=been?`<div class="selsay"><p class="got"><b>${got}</b>${first}</p></div>`:now?`<div class="selsay call" style="--d:${selAt(W[1])}s"><p class="wait">${k?"Still waiting.":"Here we go."}</p><p class="got"><b>You're in: ${got}</b>${first}</p></div>`:`<div class="selsay late"><p class="wait">${k===3?"This is the last one.":k?"Still waiting.":"Here we go."}</p><p class="${left?"":"no"}">${left?wait:`<b>That's all of them.</b>Your name was not read out.`}</p></div>`;
+  const say=been?`<div class="selsay"><p class="got"><b>${got}</b>${first}</p></div>`:now?`<div class="selsay call" style="--d:${selAt(W[1])}s"><p class="wait">${k?"Still waiting.":"Here we go."}</p><p class="got"><b>You're in: ${got}</b>${first}</p></div>`:`<div class="selsay late" style="--d:${(+selAt(7)+(tv?1.4:0.5)).toFixed(2)}s"><p class="wait">${k===3?"This is the last one.":k?"Still waiting.":"Here we go."}</p><p class="${left?"":"no"}">${left?wait:`<b>That's all of them.</b>Your name was not read out.`}</p></div>`;
   return head(`${k+1} of 4`)+`<div class="selreg"><h3>${r}</h3><div class="selgs">${games}</div></div>${say}${room}${chips}
-    <div class="mtskips"><button class="advance" data-sel="on">${SEL.done===k?(k<3?`On to the ${R[k+1]}`:inF?"See the whole field":"See how close it was"):`Show the rest of the ${r}`}</button></div>${k<3||SEL.done!==k?`<div class="mtskips"><button class="skip" data-sel="end">Go straight to the field</button></div>`:""}</div>` }
-function selAnswer(id){ if(!selOn())return false; if(id==="end"){ selClose(); view="scores"; postTab="field"; return true } if(id!=="on")return false; const X=S.sel;
-  if(X.k>=0&&SEL.done!==X.k){ SEL.done=X.k; return true } if(X.k>=3){ selClose(); view="scores"; postTab="field"; return true } X.k++; return true }
-/* on the page: a region begins when it is first drawn, and a redraw in the middle of it picks it up where it was. Its state is told to the style sheet here and not in the markup */
-function selBind(){ const X=S.sel, q=document.querySelector(".sel"); if(X.k>=0&&SEL.k!==X.k){ SEL.tm.forEach(clearTimeout); SEL={k:X.k,t0:Date.now(),tm:[],done:SEL.done}; const y=X.y, still=()=>selOn()&&S.sel.y===y&&S.sel.k===SEL.k&&SEL.done!==SEL.k, my=S.myTeam, w=selWhere(my), here=w&&selOrder()[X.k]===w[0];
-      if(prefersReduced())SEL.done=X.k; else { if(here)SEL.tm.push(setTimeout(()=>{ if(still()){ sfx("score"); buzz([40,60,90]) } },+selAt(w[1])*1000+150)); SEL.tm.push(setTimeout(()=>{ if(still()){ SEL.done=SEL.k; render() } },SEL_LEN+900)) } if(prefersReduced()){ render(); return } }
-  if(q&&q.style&&q.style.setProperty){ q.style.setProperty("--e",(X.k>=0?SEL.done===X.k?-99:-(Date.now()-SEL.t0)/1000:0).toFixed(2)+"s") }
-  document.querySelectorAll("[data-sel]").forEach(b=>b.onclick=e=>{ if(strayTap(e))return; const was=S.sel&&S.sel.k; if(!selAnswer(b.dataset.sel))return; save(); render(); if(!S.sel||S.sel.k!==was)try{ window.scrollTo({top:0}) }catch(x){} }) }
-
+    <div class="mtskips"><button class="advance" data-sel="on">${SEL.done===k?(k<3?`On to the ${R[k+1]}`:tv?"Who was left out":inF?"See the whole field":"See how close it was"):`Show the rest of the ${r}`}</button></div>${k<3||tv||SEL.done!==k?`<div class="mtskips"><button class="skip" data-sel="end">Go straight to the field</button></div>`:""}</div>` }
 /* ---- how much is riding on it ---- */
 const MARCH_LV={ct1:0.25,ct2:0.35,ct3:0.45,ct4:0.65,open:0.5,r64:0.6,r32:0.7,s16:0.8,e8:0.9,f4:1,final:1};
 LEAGUE.stakesLoud=g=>{ if(!g||typeof SEA==="undefined"||!SEA||typeof MOM!=="undefined"&&MOM)return 0; if(/^NIT/.test(g.label||g.title||""))return 0.4; return MARCH_LV[SEA.phase]||0 };

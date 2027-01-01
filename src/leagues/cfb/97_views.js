@@ -275,7 +275,7 @@ LEAGUE.ui={
   },
   /* after a step is played, open the sub-tab that step filled in */
   afterAdvance(ph){
-    if(ph==="selection")postTab="field";
+    if(ph==="selection"){ postTab="field"; selOpen() }
     else if(ph==="bowls")postTab="bowls";
     else if(ph==="r1"||ph==="qf"||ph==="sf"||ph==="final")postTab="bracket";
   },

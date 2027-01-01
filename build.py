@@ -59,7 +59,7 @@ def build(league="cfb"):
     boot = boot.replace("<!--NAME-->", (title if os.path.exists(tfile) else "Coach").split(" \u2014 ")[0])
     head = head.replace("<!--BOOT-->", boot)
     tail = open(os.path.join(SRC, "_tail.html"), encoding="utf-8").read()
-    files = [f for d in (os.path.join(SRC, "core"), gdir, ldir)
+    files = [f for d in [os.path.join(SRC, "core"), gdir, ldir] + ([os.path.join(SRC, "college")] if league in ("cfb", "ncaab") else [])   # what only the college games have
              for f in glob.glob(os.path.join(d, "*.js"))]
     names = [os.path.basename(m) for m in files]
     dup = sorted({n for n in names if names.count(n) > 1})
