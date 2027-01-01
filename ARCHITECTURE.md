@@ -10027,6 +10027,7 @@ tally for hockey, moment-board: all MATCH. Golden `screens` hashes move with the
 - **Football's sideline**: 34 men a side for 24, only where nothing is being left out (`M3.q` 0). About 4% more of the page's own work a picture, measured on the processor.
 - **The commentator on ranks** (97_ranks `rkVox`): the words are in and on the recorder's list (`tools/voice/phrases.js`: 274 new, 28 of them soccer's), and he is silent until they are recorded. `test/rank-voice.js`.
 - **Photos**: college men keep one face at every age (`faceAge`), cards put up later get their photo (`facePhWatch`).
+- **A football season that came out another way when it was opened again** (live from 60.9995, found by carry-on): `fbrQ`, how good the returner is, was kept for a week and took its injuries from a match still open on screen. It now comes from the season alone (`fbrMan(..,1)`) and is kept only while the squad is the same. It needed a match left open while the next week was played, or a squad changed after kick-off, so it should have been rare in real play.
 - Baseball's weather goes by the day of the month up to July (northern cities on 26 March: 44 degrees on average for 34, no snow).
 - Open: hockey's dense panels; the man named first for the losing side is the best rated, not always the top scorer. Never seen on a real screen: the pass in and the sideline.
 
