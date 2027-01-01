@@ -11,7 +11,7 @@
    file, test builds on another address and the browser tests are not counted, nor is anyone who pressed "Don't count
    me" on the games page. */
 const TALLY={url:"https://coach-counts.limitless-game.workers.dev/p",key:"coach_count",off:"coach_count_off",day:"",sent:{},bad:0};
-function tallyOn(){ return typeof location!=="undefined"&&location.hostname==="ianbott1.github.io"&&typeof navigator!=="undefined"&&!navigator.webdriver&&typeof fetch==="function" }
+function tallyOn(){ return typeof location!=="undefined"&&/^(crunchtimecoach\.com|ianbott1\.github\.io)$/.test(location.hostname)&&typeof navigator!=="undefined"&&!navigator.webdriver&&typeof fetch==="function" }
 function tallyDay(){ return new Intl.DateTimeFormat("en-CA",{timeZone:"America/Chicago",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date()) }
 function tallyFrom(){ const q=/[?&]from=([a-z0-9-]{1,20})(?:&|$)/i.exec(location.search||""); if(q)return q[1].toLowerCase();
   let h=""; try{ h=new URL(document.referrer).hostname.replace(/^www\./,"") }catch(x){} return h!==location.hostname&&/^[a-z0-9.-]{1,60}$/.test(h)?h:"direct" }

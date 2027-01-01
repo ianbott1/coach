@@ -3,12 +3,12 @@ Words are here; pictures are in media/pages/ (pictures.py, card.js). docs/SEARCH
 import os, sys, json, html, re
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 OUT = sys.argv[1] if len(sys.argv) > 1 else ROOT
-SITE = "https://ianbott1.github.io/coach/"
+SITE = "https://crunchtimecoach.com/"
 DAY = "2026-12-31"
 
 P = [
  dict(k="cfb", dir="college-football", file="football-coach.html", n="College Football", c="#F4A63A",
-  title="College Football Coach: free browser dynasty game",
+  title="College Football Game: Build a Dynasty | Crunch Time Coach",
   desc="Run a college football program: recruit, work the transfer portal, set the game plan and decide on fourth down. Free in your browser, on a phone or a computer.",
   h1="A college football dynasty you can play in your browser",
   lede="Take over a program, sign your recruits, make the calls on Saturday, and try to still have the job in ten years.",
@@ -26,7 +26,7 @@ P = [
      ("Where is my dynasty saved?", "In your own browser, on that device, in one of three slots. Clearing your browser's data would erase it, so download a backup file now and then. The same file moves a career to another device."),
      ("Can I call every play?", "Yes. Turn on Call every play for your offense, your defense or both, and you pick every snap from the first one. Leave it off and you set the plan, answer the big decisions, and can call the plays at the end of a close one.")]),
  dict(k="nfl", dir="pro-football", file="football-coach-pro.html", n="Pro Football", c="#E45B4E",
-  title="Pro Football Coach: free football GM and coaching game",
+  title="Pro Football GM and Coaching Game, Free | Crunch Time Coach",
   desc="Coach a pro football team and run the front office: the draft, free agency, trades and a hard salary cap, then the two-minute drill. Free, in your browser.",
   h1="Run a pro football team, from the draft to the last drive",
   lede="You're the coach and the general manager. Build the roster under the salary cap, then win the close ones yourself.",
@@ -43,7 +43,7 @@ P = [
      ("Can I play it on my phone at lunch?", "Yes. It runs in a phone's browser, and a match you leave part way through can wait for you."),
      ("Will I lose my team if I close the page?", "No. It saves as you go, in the browser you play in. Three careers fit side by side. Make a backup file if you plan to clear your browser or change device.")]),
  dict(k="ncaab", dir="college-basketball", file="basketball-coach.html", n="College Basketball", c="#46B583",
-  title="College Basketball Coach: free browser coaching game",
+  title="College Basketball Coaching Game, Free | Crunch Time Coach",
   desc="Pick any of 365 college basketball programs, recruit, get through your conference and make a run in a 76-team tournament in March. Free, with no sign-up.",
   h1="Take a small college basketball program to the big bracket",
   lede="365 programs, one 76-team tournament, and one loss sends you home.",
@@ -60,7 +60,7 @@ P = [
      ("Phone or computer?", "Either. It's a web page, so there's nothing to install."),
      ("Is my career safe?", "It's kept in your browser on the device you play on, not on a server. That means nobody else can see it, and also that wiping your browser wipes it. The title screen can restore a career from a backup file, which you download from inside the game.")]),
  dict(k="nba", dir="pro-basketball", file="basketball-coach-pro.html", n="Pro Basketball", c="#8B9FE8",
-  title="Pro Basketball Coach: free basketball manager game",
+  title="Pro Basketball Manager Game, Free | Crunch Time Coach",
   desc="Coach 82 games, manage the salary cap, trades and the draft lottery, and draw up the last shot with a play from your own board. Free in any browser.",
   h1="Coach a pro basketball team, and draw up the last shot",
   lede="82 games, a salary cap, a draft lottery, and a timeout with the season on the line.",
@@ -77,7 +77,7 @@ P = [
      ("Which devices does it run on?", "Phones, tablets and computers with an up-to-date browser. If 3D is slow on yours, the 2D view shows the same game."),
      ("How do saves work?", "Three careers are stored in your browser. They stay on that device unless you download a backup file and restore it somewhere else.")]),
  dict(k="nhl", dir="pro-hockey", file="hockey-coach-pro.html", n="Pro Hockey", c="#7FC8E8",
-  title="Pro Hockey Coach: free hockey management game",
+  title="Free Hockey Management Game | Crunch Time Coach",
   desc="A hockey management game in your browser: forecheck or trap, ride your goalie or rest him, pull him late, and chase the Cup. Free, with nothing to install.",
   h1="A hockey management game that lets you pull the goalie",
   lede="32 teams, 84 games, and four rounds between you and the Cup.",
@@ -93,7 +93,7 @@ P = [
      ("Can I play on an iPhone or an Android phone?", "Yes, open the page in the phone's browser. Nothing comes from an app store."),
      ("What happens to my career if I stop for a month?", "It should still be in its slot. But some browsers, Safari among them, can clear a site's data when you haven't visited for a while, so download a backup file before a long break.")]),
  dict(k="epl", dir="soccer", file="soccer-coach.html", n="Soccer", c="#E9E5DA",
-  title="Soccer Coach: run an English club, free in your browser",
+  title="Free English Soccer Manager Game | Crunch Time Coach",
   desc="Manage one of 164 English clubs across seven divisions: transfers, tactics, promotion and relegation, and cup nights. Free online, no download.",
   h1="Manage an English football club, from the bottom of the pyramid to the top",
   lede="164 clubs, seven divisions, and a board that expects better.",
@@ -110,7 +110,7 @@ P = [
      ("Will it run on my phone?", "Yes, in the browser, upright in one hand. The same page works on a laptop."),
      ("Where does it keep my club?", "In your browser's storage on that device, with room for three careers. You can download any of them as a file and restore it on another device.")]),
  dict(k="mlb", dir="pro-baseball", file="baseball-coach-pro.html", n="Pro Baseball", c="#E8A07F",
-  title="Pro Baseball Coach: free baseball manager game",
+  title="Free Baseball Manager Game | Crunch Time Coach",
   desc="Manage a baseball team: visit the mound, send the runner, pinch hit in the ninth and challenge ball four, then rebuild in the winter. Free in your browser.",
   h1="Manage a baseball team, one decision in the dugout at a time",
   lede="162 games to find out what you've got, and October to use it.",
@@ -155,7 +155,7 @@ def page(p):
     k, url = p["k"], SITE + p["dir"] + "/"
     src = "page-" + k
     play, mom = f'../{p["file"]}?from={src}', f'../{p["file"]}?from={src}#moment'
-    name = p["n"] + " Coach"
+    name = "Crunch Time Coach: " + p["n"]
     from PIL import Image
     def img(n, alt, lazy=True):
         w, h = Image.open(os.path.join(ROOT, "media", "pages", f"{k}-{n}.webp")).size
@@ -169,7 +169,7 @@ def page(p):
 <title>{e(p["title"])}</title>
 <meta name="description" content="{e(p["desc"])}">
 <link rel="canonical" href="{url}">
-<meta property="og:type" content="website"><meta property="og:site_name" content="Coach"><meta property="og:url" content="{url}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Crunch Time Coach"><meta property="og:url" content="{url}">
 <meta property="og:title" content="{e(p["title"])}"><meta property="og:description" content="{e(p["desc"])}">
 <meta property="og:image" content="{SITE}media/pages/{k}-card.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="{e(name)}: a picture from the game">
 <meta name="twitter:card" content="summary_large_image">
@@ -179,11 +179,11 @@ def page(p):
 <script type="application/ld+json">{json.dumps(ld)}</script>
 <style>{CSS}</style></head>
 <body style="--c:{p["c"]}"><div class="w">
-<nav class="top" aria-label="Coach"><a href="../"><b>Coach</b> &nbsp;All seven games</a></nav>
+<nav class="top" aria-label="Crunch Time Coach"><a href="../"><b>Crunch Time Coach</b> &nbsp;All seven games</a></nav>
 <main>
 <h1>{e(p["h1"])}</h1>
 <p class="lede">{e(p["lede"])}</p>
-<div class="go"><a class="btn" href="{play}">Play {e(name)}</a><a href="{mom}">Or try one close finish first</a></div>
+<div class="go"><a class="btn" href="{play}">Play {e(p["n"])}</a><a href="{mom}">Or try one close finish first</a></div>
 <figure>{img("play", p["play"], False)}<figcaption>{e(p["play"])}</figcaption></figure>
 <div class="txt three">
 {"".join(f'<section><h2>{e(h)}</h2>{"".join(f"<p>{e(x)}</p>" for x in ps)}</section>' + chr(10) for h, ps in p["s"])}</div>
@@ -191,10 +191,10 @@ def page(p):
 {"".join(f'<figure>{img(n, a)}<figcaption>{e(c)}</figcaption></figure>' + chr(10) for n, a, c in zip(("call", "team", "player"), alts, p["cap"]))}</div>
 <section class="faq"><h2>Questions</h2>
 {"".join(f"<h3>{e(q)}</h3><p>{e(a)}</p>" + chr(10) for q, a in p["q"])}</section>
-<div class="go"><a class="btn" href="{play}">Play {e(name)}</a></div>
+<div class="go"><a class="btn" href="{play}">Play {e(p["n"])}</a></div>
 </main>
 <nav class="rest" aria-label="The other six games"><h2>The other six games</h2><ul>{"".join(f'<li><a href="../{o["dir"]}/">{e(o["n"])}</a></li>' for o in P if o is not p)}</ul></nav>
-<footer>Coach is an independent game. It isn't connected with, or approved by, any league, team, club or school. The players' names are made up.</footer>
+<footer>Crunch Time Coach is an independent game. It isn't connected with, or approved by, any league, team, club or school. The players' names are made up.</footer>
 </div>
 <script>/* somebody who came by one of our own links keeps that link's word (the play counter's ?from=) */
 (function(){{var q=/[?&]from=([a-z0-9-]{{1,20}})(?:&|$)/i.exec(location.search);if(q)document.querySelectorAll('a[href*="?from="]').forEach(function(a){{a.href=a.href.replace(/from=[a-z0-9-]+/,"from="+q[1])}})}})()</script>

@@ -1,27 +1,27 @@
-/* Coach kept on a phone (src/app, docs/APP.md). A real browser on https://ianbott1.github.io/coach/, with every address
+/* Coach kept on a phone (src/app, docs/APP.md). A real browser on https://crunchtimecoach.com/, with every address
    answered by this file, so nothing leaves the machine and nothing is counted. One player goes through all of it with
    one real career: the first visit, a release, a poor and a lost connection, half a page, a late server, and each way
    of switching it off.   node test/app.js   last line: MATCH or MISMATCH.   Reads DIST (default dist/site). */
 const {chromium}=require('playwright'), https=require('https'), zlib=require('zlib'), fs=require('fs'), path=require('path'), os=require('os'), {execFileSync}=require('child_process');
-const DIST=path.resolve(process.env.DIST||path.join(__dirname,'..','dist','site')), G='hockey-coach-pro.html', G2='soccer-coach.html', HOME='https://ianbott1.github.io/coach/';
+const DIST=path.resolve(process.env.DIST||path.join(__dirname,'..','dist','site')), G='hockey-coach-pro.html', G2='soccer-coach.html', HOME='https://crunchtimecoach.com/';
 let bad=0, n=0; const ok=(c,m)=>{ n++; if(!c)bad++; console.log(`  ${c?'ok ':'BAD'} ${m}`) }, rest=ms=>new Promise(r=>setTimeout(r,ms));
 const read=f=>fs.readFileSync(path.join(DIST,f)), V0=JSON.parse(read('version.json')), A=V0[G];
 /* the site as it stands: build is the stamp hockey carries, vbuild what version.json says, app the switch */
 const W={build:A,vbuild:A,app:'on',sw:read('sw.js').toString(),net:'ok',half:false,plain:false,log:[],counted:[]};
 const socks=new Set();
 function body(u){
-  if(u==='version.json'){ const v=Object.assign({},V0,{[G]:W.vbuild}); if(W.app===null)delete v.app; else v.app=W.app; return JSON.stringify(v) }
+  if(u==='version.json'){ const v=Object.assign({},V0,{[G]:W.vbuild}); if(W.app===null)delete v.keep; else v.keep=W.app; return JSON.stringify(v) }
   if(u==='sw.js')return W.sw;
   let t=read(u); if(u===G)t=t.toString().replace(`BUILD_ID="${A}"`,`BUILD_ID="${W.build}"`);
   if(W.plain&&/html$/.test(u))t=t.toString().replace(/<script id="appkeep">[\s\S]*?<\/script>/,'');
   return t }
-const T=os.tmpdir()+'/coachapp-'+process.pid; execFileSync('openssl',['req','-x509','-newkey','rsa:2048','-nodes','-keyout',T+'.key','-out',T+'.crt','-days','2','-subj','/CN=ianbott1.github.io'],{stdio:'ignore'});
+const T=os.tmpdir()+'/coachapp-'+process.pid; execFileSync('openssl',['req','-x509','-newkey','rsa:2048','-nodes','-keyout',T+'.key','-out',T+'.crt','-days','2','-subj','/CN=crunchtimecoach.com'],{stdio:'ignore'});
 const srv=https.createServer({key:fs.readFileSync(T+'.key'),cert:fs.readFileSync(T+'.crt')},(q,r)=>{ const host=q.headers.host.split(':')[0];
   if(W.net==='lost')return q.socket.destroy(); if(W.net==='hang')return;
   if(host==='fonts.googleapis.com'){ W.log.push('font'); r.writeHead(200,{'content-type':'text/css','access-control-allow-origin':'*','cache-control':'no-store'}); return r.end('body{--fontcame:1}') }
   if(host.endsWith('workers.dev')){ let b=''; q.on('data',d=>b+=d); q.on('end',()=>{ W.counted.push(host.split('.')[0]+' '+b); r.writeHead(200,{'access-control-allow-origin':'*'}); r.end('{}') }); return }
-  const u=q.url.split('?')[0].replace(/^\/coach\//,'')||'index.html'; W.log.push(u); const f=path.join(DIST,u);
-  if(host!=='ianbott1.github.io'||(u==='sw.js'?!W.sw:!fs.existsSync(f))){ r.writeHead(404); return r.end() }
+  const u=q.url.split('?')[0].replace(/^\//,'')||'index.html'; W.log.push(u); const f=path.join(DIST,u);
+  if(host!=='crunchtimecoach.com'||(u==='sw.js'?!W.sw:!fs.existsSync(f))){ r.writeHead(404); return r.end() }
   if(W.net==='slowversion'&&u==='version.json')return setTimeout(send,4000); send();
   function send(){ const t=Buffer.from(body(u)), tag='"'+require('crypto').createHash('md5').update(t).digest('hex')+'"', type={html:'text/html; charset=utf-8',json:'application/json',js:'text/javascript',webp:'image/webp',png:'image/png',webmanifest:'application/manifest+json'}[u.split('.').pop()]||'application/octet-stream';
     if(q.headers['if-none-match']===tag){ r.writeHead(304,{etag:tag,'cache-control':'max-age=600'}); return r.end() }

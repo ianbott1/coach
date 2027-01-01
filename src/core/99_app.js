@@ -5291,8 +5291,7 @@ function render0(){
   if(S.title){
     if(!S._slots){allSlots().then(v=>{S._slots=v;render()});
       el("app").innerHTML=`<div class="titlewrap">${LOGO}
-        <div class="kicker wm-league">${esc(LEAGUE.text.eyebrow||"")}</div><h1 class="wordmark${SPORT.word.length>8?" wm-long":""}"><span class="wm-a">${esc(SPORT.word)}</span><br>
-        <span class="wm-b">Coach</span></h1></div>`;return}
+        <div class="kicker wm-league">Crunch Time Coach</div><h1 class="wordmark${SPORT.word.length>8?" wm-long":""}"><span class="wm-b">${esc(LEAGUE.text.eyebrow||"")}</span><br><span class="wm-a">${esc(SPORT.word)}</span></h1></div>`;return}
     renderTitle();return}
   if(!S.myTeam&&S.setup&&!S.setup.ready){renderSetup();return}
   if(!S.myTeam){renderStart();return}
@@ -5730,12 +5729,12 @@ function copyHTML(s){
 function renderTitle(){
   const slots=S._slots||[];
   el("app").innerHTML=`${newerHTML()}<div class="titlewrap">
-    <a class="family" href="index.html">&larr; <b>Coach</b> &middot; all seven games</a>
+    <a class="family" href="index.html">&larr; All seven games</a>
     <div class="owlstage">
       <div class="logowrap" id="owltap">${LOGO}</div>
       ${owlTaps>=5?`<div class="bubble"><span>${esc(OWL_LINE)}</span></div>`:""}
     </div>
-    <div class="kicker wm-league">${esc(LEAGUE.text.eyebrow||"")}</div><h1 class="wordmark${SPORT.word.length>8?" wm-long":""}"><span class="wm-a">${esc(SPORT.word)}</span><br><span class="wm-b">Coach</span></h1>
+    <div class="kicker wm-league">Crunch Time Coach</div><h1 class="wordmark${SPORT.word.length>8?" wm-long":""}"><span class="wm-b">${esc(LEAGUE.text.eyebrow||"")}</span><br><span class="wm-a">${esc(SPORT.word)}</span></h1>
     <div class="tagline">${esc(LEAGUE.text.tagline||"Build a program. Win it all.")}</div>
     ${(()=>{ const free=slots.find(x=>x.empty); if(!free||slots.some(x=>!x.empty))return "";
       firstJobPicks=firstJobPicks||firstJobs(); const J=firstJobPicks[1];

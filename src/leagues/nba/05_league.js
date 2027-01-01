@@ -91,8 +91,8 @@ const LEAGUE={
     week:"night",                                // the digest: "The night that was"
     pickIntro:"Every franchise is a different job with different expectations. Win with a contender and it's what they pay you for; win with a rebuild and you'll have your pick of the jobs.",
     tagline:"Build a franchise. Win it all.",
-    gameName:"Pro Basketball Coach", eyebrow:"Pro",
-    site:"Pro Basketball Coach: ianbott1.github.io/coach",
+    gameName:"Crunch Time Coach: Pro Basketball", eyebrow:"Pro",
+    site:"Crunch Time Coach: crunchtimecoach.com",
     tiers:[
       {max:5,  l:"Contender",  d:"Built to win now. Anything short of a deep playoff run is a failure.",c:"flag"},
       {max:12, l:"Playoff team",d:"Make the playoffs and win a series.",c:"sod"},

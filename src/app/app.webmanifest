@@ -1,7 +1,7 @@
 {
-  "id": "/coach/",
-  "name": "Coach",
-  "short_name": "Coach",
+  "id": "/",
+  "name": "Crunch Time Coach",
+  "short_name": "Crunch Time",
   "description": "Seven sports management games. Take over a team and build a dynasty.",
   "start_url": "./",
   "scope": "./",

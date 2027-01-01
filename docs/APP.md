@@ -25,7 +25,7 @@ trailer are never touched, and the worker cannot reach localStorage and never op
 2. On top of the usual copy: `cp dist/site/sw.js dist/site/app.webmanifest .` and commit `media/app/`. If the build has a
    `data/` folder, copy it **without deleting the old files**: a kept older page asks for the names it was built with.
 3. All seven pages change their stamp, so publish them together with version.json and index.html.
-4. **A version.json written by hand must keep `"app": "on"`.** Without it, everybody's kept pages are thrown away at
+4. **A version.json written by hand must keep `"app": "off", "keep": "on"`.** ("keep" is the switch; "app" stays off for good, docs/MOVE.md.) Without it, everybody's kept pages are thrown away at
    their next opening. That is on purpose (going back to an older release switches this off by itself) and harmless, but
    don't do it by accident.
 5. Afterwards, on a real iPhone and a real Android phone: open a game, wait ten seconds, turn on airplane mode, open it.
@@ -36,7 +36,7 @@ Set `APP = "off"` in build.py (or run `APP=off python3 build.py site`). The page
 back to "on" and building again is all it takes later.
 
 ## Switching it off for everybody
-- **Quickest:** in the live version.json change `"app": "on"` to `"app": "off"`. Nothing else. At each player's next
+- **Quickest:** in the live version.json change `"keep": "on"` to `"keep": "off"`. Nothing else. At each player's next
   opening the page comes from the site, the kept pages are deleted and the worker removes itself. Careers stay.
 - **If sw.js itself is at fault:** also copy `src/app/sw-off.js` over `sw.js` at the root. Leave it there; deleting
   sw.js is slower to reach people.

@@ -1,5 +1,5 @@
 /* The play counter in the games (core 15_tally; the counter itself is tools/counter). 30 December 2026.
-   Each page is served as https://ianbott1.github.io/coach/ by the test itself, and the counter's address is answered
+   Each page is served as https://crunchtimecoach.com/ by the test itself, and the counter's address is answered
    here too, so nothing leaves the machine and nothing is ever counted.
      1 counted   open, career, each step of a season and the season arrive, once each, under one random number, with
                  nothing else in them but the site that sent them, on open alone; the start of a new career's screens too
@@ -10,7 +10,7 @@
      5 left out  a test browser, a copy on another address, and a browser that said "Don't count me" send nothing
    DIST=<folder> [ONLY=nfl] node test/tally.js */
 const {chromium}=require('playwright'), fs=require('fs'), path=require('path');
-const DIST=path.resolve(process.env.DIST||path.join(__dirname,'..','dist')), HOME='https://ianbott1.github.io/coach/', COUNTER='https://coach-counts.limitless-game.workers.dev/p';
+const DIST=path.resolve(process.env.DIST||path.join(__dirname,'..','dist')), HOME='https://crunchtimecoach.com/', COUNTER='https://coach-counts.limitless-game.workers.dev/p';
 const G=[['nfl','football-coach-pro.html','Green Bay'],['cfb','football-coach.html','Auburn'],['nba','basketball-coach-pro.html','Boston'],['ncaab','basketball-coach.html','Kentucky'],
   ['nhl','hockey-coach-pro.html','Winnipeg'],['epl','soccer-coach.html','Arsenal'],['mlb','baseball-coach-pro.html','Houston']].filter(g=>!process.env.ONLY||g[0]===process.env.ONLY);
 let bad=0, checks=0; const ok=(c,m)=>{ checks++; if(!c)bad++; console.log(`  ${c?'ok ':'BAD'} ${m}`) };

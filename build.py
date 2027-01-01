@@ -125,7 +125,7 @@ def site():
     # pro football page two builds old for a whole review, and a college page with the last build's stamp on first load)
     import json
     with open(os.path.join(out, "version.json"), "w", encoding="utf-8") as f:
-        json.dump(dict({OUTNAME[lg]: st for lg, st in zip(OUTNAME, stamps)}, app=APP), f)
+        json.dump(dict({OUTNAME[lg]: st for lg, st in zip(OUTNAME, stamps)}, app="off", keep=APP), f)   # "app" stays off for good: docs/MOVE.md
     sw = open(os.path.join(SRC, "app", "sw.js" if APP == "on" else "sw-off.js"), encoding="utf-8").read()
     with open(os.path.join(out, "sw.js"), "w", encoding="utf-8") as f:
         f.write(sw.replace("/*PAGES*/[]", json.dumps(list(OUTNAME.values()))))

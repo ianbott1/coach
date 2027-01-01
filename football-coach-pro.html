@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Pro Football Coach — build a franchise, win it all</title>
+<title>Crunch Time Coach: Pro Football — build a franchise, win it all</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 72'%3E%3Crect width='72' height='72' fill='%2310131C'/%3E%3Cpath d='M24 14c-1.4-6.4 0-9.2 2.4-9.8 2.1 2.7 3.6 5.8 4.4 8.7z' fill='%23C98A63'/%3E%3Cpath d='M48 14c1.4-6.4 0-9.2-2.4-9.8-2.1 2.7-3.6 5.8-4.4 8.7z' fill='%23C98A63'/%3E%3Cpath d='M24 34c0-2 4.5-3.5 12-3.5s12 1.5 12 3.5l.6 11c0 3.6-5.2 5.4-12.6 5.4s-12.6-1.8-12.6-5.4z' fill='%232C3C6E'/%3E%3Cellipse cx='36' cy='32.6' rx='13.2' ry='4.4' fill='%233A4C89'/%3E%3Cpath d='M36 5.8c10.8 0 16.6 7 16.6 15.8v4.8c0 6.2-6.8 10-16.6 10s-16.6-3.8-16.6-10v-4.8c0-8.8 5.8-15.8 16.6-15.8z' fill='%23EDE7D8'/%3E%3Ccircle cx='28' cy='20.6' r='7.7' fill='%23B5744E'/%3E%3Ccircle cx='44' cy='20.6' r='7.7' fill='%23B5744E'/%3E%3Ccircle cx='28' cy='20.6' r='4.9' fill='%23F2C14E'/%3E%3Ccircle cx='44' cy='20.6' r='4.9' fill='%23F2C14E'/%3E%3Ccircle cx='28' cy='20.6' r='3.45' fill='%2314171F'/%3E%3Ccircle cx='44' cy='20.6' r='3.45' fill='%2314171F'/%3E%3Cpath d='M36 22.6l-3.1 5.2q3.1 2.3 6.2 0z' fill='%23F2C14E'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1357,7 +1357,7 @@ details.audit{margin:12px 0 4px;text-align:left}details.audit>summary{cursor:poi
 .tacman.tpout{opacity:.55}
 .tacman.sel .pface{outline:3px solid var(--accent,#F4C95D);outline-offset:1px}
 .setbtn .pface{vertical-align:middle}
-</style><link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="media/app/icon-180.png"><meta name="apple-mobile-web-app-title" content="Coach"><meta name="theme-color" content="#10131C">
+</style><link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="media/app/icon-180.png"><meta name="apple-mobile-web-app-title" content="Crunch Time"><meta name="theme-color" content="#10131C">
 <script id="appkeep">/* the home screen and the kept pages (src/app, docs/APP.md). Nothing in the game waits for this or reads it. */
 (function(){ try{
   if(!/^https?:$/.test(location.protocol))return;
@@ -1370,7 +1370,7 @@ details.audit{margin:12px 0 4px;text-align:left}details.audit>summary{cursor:poi
   function box(id,html,before){ var m=document.querySelector(before); if(!m||document.getElementById(id))return null; var d=document.createElement("div"); d.id=id;
     d.style.cssText="margin:18px 0;padding:14px 16px;border:1px solid #2A3145;border-radius:10px;background:#191E2C;color:#E9E5DA;font-size:15px;line-height:1.5"; d.innerHTML=html; m.parentNode.insertBefore(d,m); return d }
   var B='style="font:inherit;font-weight:600;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid #F4A63A;background:none;color:#F4A63A;cursor:pointer"';
-  function button(){ if(app)return; var d=box("appadd",'<button type="button" '+B+'>Add Coach to your home screen</button>',"footer"); if(!d)return;
+  function button(){ if(app)return; var d=box("appadd",'<button type="button" '+B+'>Add Crunch Time Coach to your home screen</button>',"footer"); if(!d)return;
     d.firstChild.onclick=function(){ if(ask){ ask.prompt(); ask=null; d.remove() }
       else d.innerHTML="Tap the <b>Share</b> button in Safari, then <b>Add to Home Screen</b>.<br>Careers you've already started stay in Safari. To bring one over, press <b>Back up</b> beside it on that game's first screen, then choose <b>Restore a career from a backup file</b> in the app." } }
   function show(){ if(!front)return;
@@ -1382,7 +1382,7 @@ details.audit{margin:12px 0 4px;text-align:left}details.audit>summary{cursor:poi
     .then(function(){ return window.caches?caches.keys():[] }).then(function(k){ return Promise.all(k.filter(function(x){ return /^coach-app-/.test(x) }).map(function(x){ return caches.delete(x) })) }) }
   function go(){ show(); if(!("serviceWorker" in N)||!window.isSecureContext)return;
     fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){ return r.ok?r.json():r.status===404?{}:null }).then(function(V){ if(!V)return;
-      if(V.app!=="on")return mine();
+      if(V.keep!=="on")return mine();
       return N.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(){ return N.serviceWorker.ready }).then(function(r){ if(r.active)r.active.postMessage({keep:location.pathname+location.search}) })
     }).catch(function(){}) }
   addEventListener("load",function(){ setTimeout(go,2500) });
@@ -1395,7 +1395,7 @@ details.audit{margin:12px 0 4px;text-align:left}details.audit>summary{cursor:poi
 #boot p{margin:0}#boot .late{visibility:hidden;animation:bootlate 0s 15s forwards}#boot a{color:#F4A63A;display:inline-block;padding:10px}
 @keyframes bootbob{50%{transform:translateY(-6px)}}@keyframes bootlate{to{visibility:visible}}
 @media (prefers-reduced-motion:reduce){#boot i{animation:none}}
-</style><i><svg class="owl" viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"> <g fill="none" stroke="var(--sodium)" stroke-width="4.4" stroke-linecap="square"> <path d="M9 13 V50"/><path d="M63 13 V50"/><path d="M9 50 H63"/><path d="M36 50 V62"/> </g> <ellipse cx="36" cy="65" rx="11.5" ry="3" fill="none" stroke="var(--line)" stroke-width="2.2"/> <g> <path d="M24 14 C22.6 7.6 24 4.8 26.4 4.2 C28.5 6.9 30 10 30.8 12.9 Z" fill="#C98A63"/> <path d="M48 14 C49.4 7.6 48 4.8 45.6 4.2 C43.5 6.9 42 10 41.2 12.9 Z" fill="#C98A63"/> <path d="M24 34 C24 32 28.5 30.5 36 30.5 C43.5 30.5 48 32 48 34 L48.6 45 C48.6 48.6 43.4 50.4 36 50.4 C28.6 50.4 23.4 48.6 23.4 45 Z" fill="#2C3C6E"/> <path d="M23.8 35.5 C20.6 37.4 19.2 41.6 20.4 46.2 C22.9 45.4 24.6 42.6 25 38.6 Z" fill="#C98A63"/> <path d="M48.2 35.5 C51.4 37.4 52.8 41.6 51.6 46.2 C49.1 45.4 47.4 42.6 47 38.6 Z" fill="#C98A63"/> <ellipse cx="36" cy="32.6" rx="13.2" ry="4.4" fill="#3A4C89"/> <path d="M36 5.8 C46.8 5.8 52.6 12.8 52.6 21.6 L52.6 26.4 C52.6 32.6 45.8 36.4 36 36.4 C26.2 36.4 19.4 32.6 19.4 26.4 L19.4 21.6 C19.4 12.8 25.2 5.8 36 5.8 Z" fill="#EDE7D8"/> <path d="M36 5.8 C43.9 5.8 49.2 9.7 51.5 15.5 C46.8 12.4 41.8 10.9 36 10.9 C30.2 10.9 25.2 12.4 20.5 15.5 C22.8 9.7 28.1 5.8 36 5.8 Z" fill="#C98A63" opacity=".6"/> <circle cx="28" cy="20.6" r="7.7" fill="#B5744E"/> <circle cx="44" cy="20.6" r="7.7" fill="#B5744E"/> <circle cx="28" cy="20.6" r="4.9" fill="#F2C14E"/> <circle cx="44" cy="20.6" r="4.9" fill="#F2C14E"/> <circle cx="28" cy="20.6" r="3.45" fill="#14171F"/> <circle cx="44" cy="20.6" r="3.45" fill="#14171F"/> <circle cx="29.15" cy="19.35" r="1.12" fill="#FFFFFF"/> <circle cx="45.15" cy="19.35" r="1.12" fill="#FFFFFF"/> <path d="M36 22.6 L32.9 27.8 Q36 30.1 39.1 27.8 Z" fill="#F2C14E"/> <path d="M18.6 22 C17.6 10.8 25.4 3.2 36 3.2 C46.6 3.2 54.4 10.8 53.4 22 C50.8 17.6 44.6 14.6 36 14.6 C27.4 14.6 21.2 17.6 18.6 22 Z" fill="#3A6FB8"/> <path d="M33.6 3.4 C34.4 3.25 35.2 3.2 36 3.2 C36.8 3.2 37.6 3.25 38.4 3.4 L38.4 14.7 L33.6 14.7 Z" fill="#F2F2F2"/> <circle cx="19.6" cy="22.6" r="2.3" fill="#3A6FB8"/> <circle cx="52.4" cy="22.6" r="2.3" fill="#3A6FB8"/> <circle cx="19.6" cy="22.6" r="0.9" fill="#14171F"/> <circle cx="52.4" cy="22.6" r="0.9" fill="#14171F"/> <path d="M20.6 24.8 C24.6 31.6 30 33.6 36 33.6 C42 33.6 47.4 31.6 51.4 24.8" fill="none" stroke="#C9CDD6" stroke-width="1.6" stroke-linecap="round"/> <path d="M24.4 29.6 C28 31.4 31.6 31.9 36 31.9 C40.4 31.9 44 31.4 47.6 29.6" fill="none" stroke="#C9CDD6" stroke-width="1.3" stroke-linecap="round"/> <path d="M31 30.9 V33.3 M41 30.9 V33.3" stroke="#C9CDD6" stroke-width="1.3" stroke-linecap="round"/> <path d="M24 14 C22.6 7.6 24 4.8 26.4 4.2 C28.5 6.9 30 10 30.8 12.9 Z" fill="#C98A63"/> <path d="M48 14 C49.4 7.6 48 4.8 45.6 4.2 C43.5 6.9 42 10 41.2 12.9 Z" fill="#C98A63"/> <path d="M30.5 50.2 v3 M41.5 50.2 v3" stroke="#F2C14E" stroke-width="2.8" stroke-linecap="round" fill="none"/> <path d="M28.2 53.2 h4.6 M39.2 53.2 h4.6" stroke="#F2C14E" stroke-width="2.4" stroke-linecap="round" fill="none"/> </g> </svg></i><b>Pro Football Coach</b><p>Loading. The first time can take a few seconds.</p><p class="late">Still not here? <a href="" onclick="location.reload();return false">Reload the page</a></p></div></div>
+</style><i><svg class="owl" viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"> <g fill="none" stroke="var(--sodium)" stroke-width="4.4" stroke-linecap="square"> <path d="M9 13 V50"/><path d="M63 13 V50"/><path d="M9 50 H63"/><path d="M36 50 V62"/> </g> <ellipse cx="36" cy="65" rx="11.5" ry="3" fill="none" stroke="var(--line)" stroke-width="2.2"/> <g> <path d="M24 14 C22.6 7.6 24 4.8 26.4 4.2 C28.5 6.9 30 10 30.8 12.9 Z" fill="#C98A63"/> <path d="M48 14 C49.4 7.6 48 4.8 45.6 4.2 C43.5 6.9 42 10 41.2 12.9 Z" fill="#C98A63"/> <path d="M24 34 C24 32 28.5 30.5 36 30.5 C43.5 30.5 48 32 48 34 L48.6 45 C48.6 48.6 43.4 50.4 36 50.4 C28.6 50.4 23.4 48.6 23.4 45 Z" fill="#2C3C6E"/> <path d="M23.8 35.5 C20.6 37.4 19.2 41.6 20.4 46.2 C22.9 45.4 24.6 42.6 25 38.6 Z" fill="#C98A63"/> <path d="M48.2 35.5 C51.4 37.4 52.8 41.6 51.6 46.2 C49.1 45.4 47.4 42.6 47 38.6 Z" fill="#C98A63"/> <ellipse cx="36" cy="32.6" rx="13.2" ry="4.4" fill="#3A4C89"/> <path d="M36 5.8 C46.8 5.8 52.6 12.8 52.6 21.6 L52.6 26.4 C52.6 32.6 45.8 36.4 36 36.4 C26.2 36.4 19.4 32.6 19.4 26.4 L19.4 21.6 C19.4 12.8 25.2 5.8 36 5.8 Z" fill="#EDE7D8"/> <path d="M36 5.8 C43.9 5.8 49.2 9.7 51.5 15.5 C46.8 12.4 41.8 10.9 36 10.9 C30.2 10.9 25.2 12.4 20.5 15.5 C22.8 9.7 28.1 5.8 36 5.8 Z" fill="#C98A63" opacity=".6"/> <circle cx="28" cy="20.6" r="7.7" fill="#B5744E"/> <circle cx="44" cy="20.6" r="7.7" fill="#B5744E"/> <circle cx="28" cy="20.6" r="4.9" fill="#F2C14E"/> <circle cx="44" cy="20.6" r="4.9" fill="#F2C14E"/> <circle cx="28" cy="20.6" r="3.45" fill="#14171F"/> <circle cx="44" cy="20.6" r="3.45" fill="#14171F"/> <circle cx="29.15" cy="19.35" r="1.12" fill="#FFFFFF"/> <circle cx="45.15" cy="19.35" r="1.12" fill="#FFFFFF"/> <path d="M36 22.6 L32.9 27.8 Q36 30.1 39.1 27.8 Z" fill="#F2C14E"/> <path d="M18.6 22 C17.6 10.8 25.4 3.2 36 3.2 C46.6 3.2 54.4 10.8 53.4 22 C50.8 17.6 44.6 14.6 36 14.6 C27.4 14.6 21.2 17.6 18.6 22 Z" fill="#3A6FB8"/> <path d="M33.6 3.4 C34.4 3.25 35.2 3.2 36 3.2 C36.8 3.2 37.6 3.25 38.4 3.4 L38.4 14.7 L33.6 14.7 Z" fill="#F2F2F2"/> <circle cx="19.6" cy="22.6" r="2.3" fill="#3A6FB8"/> <circle cx="52.4" cy="22.6" r="2.3" fill="#3A6FB8"/> <circle cx="19.6" cy="22.6" r="0.9" fill="#14171F"/> <circle cx="52.4" cy="22.6" r="0.9" fill="#14171F"/> <path d="M20.6 24.8 C24.6 31.6 30 33.6 36 33.6 C42 33.6 47.4 31.6 51.4 24.8" fill="none" stroke="#C9CDD6" stroke-width="1.6" stroke-linecap="round"/> <path d="M24.4 29.6 C28 31.4 31.6 31.9 36 31.9 C40.4 31.9 44 31.4 47.6 29.6" fill="none" stroke="#C9CDD6" stroke-width="1.3" stroke-linecap="round"/> <path d="M31 30.9 V33.3 M41 30.9 V33.3" stroke="#C9CDD6" stroke-width="1.3" stroke-linecap="round"/> <path d="M24 14 C22.6 7.6 24 4.8 26.4 4.2 C28.5 6.9 30 10 30.8 12.9 Z" fill="#C98A63"/> <path d="M48 14 C49.4 7.6 48 4.8 45.6 4.2 C43.5 6.9 42 10 41.2 12.9 Z" fill="#C98A63"/> <path d="M30.5 50.2 v3 M41.5 50.2 v3" stroke="#F2C14E" stroke-width="2.8" stroke-linecap="round" fill="none"/> <path d="M28.2 53.2 h4.6 M39.2 53.2 h4.6" stroke="#F2C14E" stroke-width="2.4" stroke-linecap="round" fill="none"/> </g> </svg></i><b>Crunch Time Coach: Pro Football</b><p>Loading. The first time can take a few seconds.</p><p class="late">Still not here? <a href="" onclick="location.reload();return false">Reload the page</a></p></div></div>
 <style>
 /* round 153: the weather line. CSS is invisible to the screens hash, so this costs no re-record. */
 .wxline{font:12px/1.5 'Barlow',system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--ash,#9aa);text-align:center;padding:2px 0}
@@ -1444,7 +1444,7 @@ HV.n=[].concat.apply([],HV.f.map(function(f){ return f.k }));
 HV.n.forEach(function(k){ if(k!=="SCRD_R")Object.defineProperty(window,k,{get:function(){ return HV.get(k) },configurable:true}) });
 if(location.protocol==="file:")HV.f.forEach(function(f){ document.write('<script src="'+f.u+'"><\/script>') });
 else addEventListener("load",function(){ setTimeout(function(){ HV.go(0) },50) });
-</script><script>const BUILD_ID="36b4629";
+</script><script>const BUILD_ID="f737a02";
 const LEAGUE={
 id:"nfl",
 rankAll:true,
@@ -1532,8 +1532,8 @@ orgNote:base=>`Franchise strength is the slow-moving baseline &mdash; ownership,
       front office. Measured against where each franchise stood in ${base}.`,
 pickIntro:"Every franchise is a different job with different expectations. Win with a contender and it's what they pay you for; win with a rebuild and you'll have your pick of the jobs.",
 tagline:"Build a franchise. Win it all.",
-gameName:"Pro Football Coach",eyebrow:"Pro",
-site:"Pro Football Coach: ianbott1.github.io/coach",
+gameName:"Crunch Time Coach: Pro Football",eyebrow:"Pro",
+site:"Crunch Time Coach: crunchtimecoach.com",
 tiers:[
 {max:5,l:"Contender",d:"The roster is built to win now. Anything short of a deep run is a failure.",c:"flag"},
 {max:12,l:"Playoff team",d:"Get in, win a game in January, and keep the owner happy.",c:"sod"},
@@ -2490,7 +2490,7 @@ prev=e;
 return decodeURIComponent(escape(out.join("")));
 }
 const TALLY={url:"https://coach-counts.limitless-game.workers.dev/p",key:"coach_count",off:"coach_count_off",day:"",sent:{},bad:0};
-function tallyOn(){return typeof location!=="undefined"&&location.hostname==="ianbott1.github.io"&&typeof navigator!=="undefined"&&!navigator.webdriver&&typeof fetch==="function"}
+function tallyOn(){return typeof location!=="undefined"&&/^(crunchtimecoach\.com|ianbott1\.github\.io)$/.test(location.hostname)&&typeof navigator!=="undefined"&&!navigator.webdriver&&typeof fetch==="function"}
 function tallyDay(){return new Intl.DateTimeFormat("en-CA",{timeZone:"America/Chicago",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date())}
 function tallyFrom(){const q=/[?&]from=([a-z0-9-]{1,20})(?:&|$)/i.exec(location.search||"");if(q)return q[1].toLowerCase();
 let h="";try{h=new URL(document.referrer).hostname.replace(/^www\./,"")}catch(x){}return h!==location.hostname&&/^[a-z0-9.-]{1,60}$/.test(h)?h:"direct"}
@@ -13027,12 +13027,13 @@ return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${CARD_W} ${CARD_H}"
       preserveAspectRatio="xMidYMid meet">${owlSVG("cardowl",false)}</svg>
     <text x="166" y="986" fill="#F4A63A" font-size="44"
       font-family="Impact,'Arial Black','Helvetica Neue',sans-serif"
-      letter-spacing="2">${esc((LEAGUE.text.gameName||"Football Coach").toUpperCase())}</text>
+      letter-spacing="2">CRUNCH TIME COACH</text>
     <text x="166" y="1020" fill="#7C879C" font-size="23"
       font-family="ui-monospace,Menlo,Consolas,monospace"
-      letter-spacing="2">ianbott1.github.io/coach</text>
+      letter-spacing="2">${esc(gameShort())} &#183; crunchtimecoach.com</text>
   </svg>`;
 }
+function gameShort(){return String(LEAGUE.text.gameName||SPORT.word).replace(/^Crunch Time Coach: /,"")}
 function seasonCardText(h,team){
 const c={conf:h.group.name,confRec:h.group.rec,bestWin:h.bestWin,coach:h.coach.name};
 const bits=[`${team} ${h.rec} (${c.confRec} ${c.conf})`];
@@ -15030,7 +15031,7 @@ function m3FreeSay(x,W,H){if(M3FC.moved||M3.clean)return;const t=W<480?"Drag to 
 function m3Snap(){const w=M3.world,W=w.W,H=w.H,k=m3ck(1600/W,1,4),o=document.createElement("canvas"),x=o.getContext("2d");o.width=Math.round(W*k);o.height=Math.round(H*k);const q0=M3.q,now=HLK.now;M3.clean=1;M3.q=M3.soft?q0:0;try{x.setTransform(k,0,0,k,0,0);m3Frame(x,W,H,k,()=>{},"snap")}finally{M3.clean=0;M3.q=q0;HLK.now=now}
 const p=document.createElement("canvas"),PW=o.width,sh=Math.round(PW*0.092),z=p.getContext("2d");p.width=PW;p.height=o.height+sh;z.drawImage(o,0,0);z.fillStyle="#0B0E15";z.fillRect(0,o.height,PW,sh);const L=typeof live!=="undefined"&&live&&live.g?live:null,WT=typeof watch!=="undefined"&&watch&&watch.g?watch:null,G=L?L.g:WT?WT.g:null,ink=m3TvInk(w),F=(s,b)=>{z.font=`${b||800} ${Math.round(s)}px 'Barlow Condensed',Impact,sans-serif`},y=o.height+sh/2+1;z.textBaseline="middle";let X=sh*0.35;
 if(G){const hd=L&&!L.done&&L.hold&&!L.ask&&L.hold.h!=null?L.hold:null,sc=L?[hd?hd.h:liveH(),hd?hd.a:liveA()]:null,OD=LEAGUE.id==="epl"?[0,1]:[1,0],nm=[G.home,G.away];OD.forEach(s=>{z.fillStyle=ink[s];z.fillRect(X,o.height+sh*0.2,sh*0.12,sh*0.6);X+=sh*0.26;F(sh*0.4);z.fillStyle="#fff";z.textAlign="left";const t=String(nm[s]).toUpperCase();z.fillText(t,X,y,PW*0.24);X+=Math.min(PW*0.24,z.measureText(t).width)+sh*0.2;if(sc){F(sh*0.52);z.fillStyle="#F2D24B";z.fillText(String(sc[s]),X,y);X+=z.measureText(String(sc[s])).width}X+=sh*0.45})}
-z.textAlign="right";F(sh*0.3,700);z.fillStyle="#C9CEDA";z.fillText(String(LEAGUE.text.gameName||"Coach"),PW-sh*0.35,o.height+sh*0.36);F(sh*0.24,500);z.fillStyle="#8D96A8";z.fillText("ianbott1.github.io/coach",PW-sh*0.35,o.height+sh*0.7);return p}
+z.textAlign="right";F(sh*0.3,700);z.fillStyle="#C9CEDA";z.fillText("Crunch Time Coach",PW-sh*0.35,o.height+sh*0.36);F(sh*0.24,500);z.fillStyle="#8D96A8";z.fillText("crunchtimecoach.com",PW-sh*0.35,o.height+sh*0.7);return p}
 async function m3SnapSave(b){const say=t=>{b.textContent=t;setTimeout(()=>{b.textContent="Save the picture"},2200)};try{const c=m3Snap(),bl=await new Promise((ok,no)=>c.toBlob(q=>q?ok(q):no(new Error("no picture")),"image/jpeg",0.92)),nm="coach-"+Date.now()+".jpg",f=new File([bl],nm,{type:"image/jpeg"});
 if(navigator.canShare&&navigator.canShare({files:[f]})&&(navigator.maxTouchPoints||0)>0){try{await navigator.share({files:[f]});say("Shared")}catch(e){say(e&&e.name==="AbortError"?"Not shared":"It couldn't be shared")}return}const a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download=nm;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);say("Saved")}catch(e){say("It couldn't be saved")}}
 const M3_GT={walk:[1.53,1.4,0.6,"455 0 0 -3 0 0 0 0 -2 0 0 0 0 -13 0 0 10 -7 0 0 1 -3 0 0 1 0 0 -92 -37 0 0 -2 -4 0 0 -1 2 0 0 0 20 0 0 0 0 -3 0 0 0 -1 0 0 0 -16 -27 0 0 -2 -1 0 0 0 0 0 0 0 -45 -49 0 0 0 3 0 0 2 2 0 0 -17 168 19 12 -27 5 -4 -1 -5 -1 -1 -1 -1 16 10 -24 -7 -4 1 2 -1 0 0 1 0 0 63 -7 -33 -12 11 5 3 2 -1 0 -1 0 0 108 -191 -167 -95 141 31 14 -27 12 5 17 -4 1 -4 -70 -51 -17 -7 -10 11 1 4 0 6 1 1 -8 -22 -2 1 -3 0 1 1 0 0 0 0 0 20 -17 -6 2 -1 0 1 0 0 0 1 0 0 -152 -1 0 1 0 0 0 0 0 0 0 0 0 80 -50 -10 0 -8 0 0 1 0 0 0 0 0 45 -19 -12 2 3 0 3 0 1 0 1 0 0 -246 -28 -8 5 -1 0 1 0 0 0 0 0 0"],
@@ -18799,7 +18800,7 @@ async function mbGet(w){const h=MOMC.got[w];if(h&&Date.now()-h.at<30000)return h
 function momBoardHTML(w){return mbOn()?`<div id="mboardbox" data-w="${w}"><div class="mbhead"><div class="grouphead">Leaderboard</div></div><p role="status">Getting the board&hellip;</p></div>`:""}
 function mbOrd(n){const t=n%100,u=n%10;return n.toLocaleString()+(t>10&&t<14?"th":u===1?"st":u===2?"nd":u===3?"rd":"th")}
 function mbBody(j,w,now){const me=mbMe(),named=me&&me.name,wk=w===now?"This week":w===now-1?"Last week":"",rows=j.top.map((x,i)=>{const rk=1+j.top.findIndex(y=>y[1]===x[1]);return`<tr${x[4]?' class="me"':""}><td>${rk}</td><td>${esc(x[0])}</td><td>${x[2]} ${x[2]===1?"day":"days"}, ${x[3]} won</td><td>${x[1].toLocaleString()}</td></tr>`}),shown=j.top.some(x=>x[4]);
-return`<div class="mbhead"><div class="grouphead">${esc(LEAGUE.text.gameName||SPORT.word).replace(/ Coach$/,"")} &middot; ${wk}</div><button class="mlink" data-mbweek="${w===now?now-1:now}">${w===now?"Last week":"This week"}</button></div>
+return`<div class="mbhead"><div class="grouphead">${esc(gameShort())} &middot; ${wk}</div><button class="mlink" data-mbweek="${w===now?now-1:now}">${w===now?"Last week":"This week"}</button></div>
     ${rows.length?`<table class="mtab"><tbody>${rows.join("")}${j.me&&!shown?`<tr class="me"><td>${j.me[0]}</td><td>${esc(named||"You")}</td><td>${j.me[2]} ${j.me[2]===1?"day":"days"}</td><td>${j.me[1].toLocaleString()}</td></tr>`:""}</tbody></table>`:`<p>${w===now?"Nobody is on it yet this week. The first name on it could be yours.":"Nobody was on it last week."}</p>`}
     ${j.me?`<p>You ${w===now?"are":"finished"} ${mbOrd(j.me[0])} of ${j.n.toLocaleString()}.</p>`:j.n>rows.length?`<p>${j.n.toLocaleString()} coaches ${w===now?"so far":"in all"}.</p>`:""}
     ${named&&!MOMC.edit?`<p>You are on it as <b>${esc(named)}</b>, in all seven games. <button class="mlink" id="mbedit">Change it</button> &middot; <button class="mlink" id="mbbye">${MOMC.sure?"Tap again to take every score away":"Leave the board"}</button></p>`
@@ -18874,9 +18875,9 @@ if(first){v.day[n]={s:z.s,r:z.r,c:z.c,m:P.mine,t:P.theirs,k:marks,a:JSON.stringi
 if(v.go&&v.go.n===n)delete v.go;momWrite(v);
 MOM.res={won,level,mine:P.mine,theirs:P.theirs,ot:P.ot,over:momOver(P.drives),so:P.so||(P.pens?1:0),pens:P.pens,marks,s:z.s,r:z.r,c:z.c,first,day:v.day[n]||null,streak:momStreak(v)};MOM.scr="result";live=null;liveAway=false;render();if(first)momSend(n);try{window.scrollTo(0,0)}catch(e){}}
 const MOM_SQ={"2":"\u{1F7E9}","1":"\u{1F7E8}","0":"\u2B1C","9":"\u2B1C","-1":"\u{1F7E5}"},MOM_W={"2":["Good call","g"],"1":["Fooled","f"],"0":["Level",""],"9":["Handed over",""],"-1":["Costly","b"]};
-function momLink(id){let b="https://ianbott1.github.io/coach/"+momPage();try{if(/^https?:/.test(location.protocol))b=location.origin+location.pathname}catch(e){}return b+"?from=friend#moment-"+id.n}
+function momLink(id){let b="https://crunchtimecoach.com/"+momPage();try{if(/^https?:/.test(location.protocol))b=location.origin+location.pathname}catch(e){}return b+"?from=friend#moment-"+id.n}
 function momPage(){return{cfb:"football-coach.html",nfl:"football-coach-pro.html",ncaab:"basketball-coach.html",nba:"basketball-coach-pro.html",nhl:"hockey-coach-pro.html",epl:"soccer-coach.html",mlb:"baseball-coach-pro.html"}[LEAGUE.id]||""}
-function momShareText(){const m=MOM.m,r=MOM.res,d=r.day&&!r.first?r.day:null,won=d?d.r===600:r.won,over=!d&&r.over&&!r.pens&&!r.so?(/innings/.test(r.over)?" in ":" after ")+r.over:"";return[`The Moment: ${LEAGUE.text.gameName||LEAGUE.text.eyebrow||SPORT.word}, ${momDate(m.id.n)}`,
+function momShareText(){const m=MOM.m,r=MOM.res,d=r.day&&!r.first?r.day:null,won=d?d.r===600:r.won,over=!d&&r.over&&!r.pens&&!r.so?(/innings/.test(r.over)?" in ":" after ")+r.over:"";return[`The Moment: ${gameShort()}, ${momDate(m.id.n)}`,
 `${m.me}. ${momSit(m)}.`,`${won?"Won":(d?d.r===300:r.level)?"Drew":"Lost"} ${d?d.m:r.mine}-${d?d.t:r.theirs}${over}${r.first||d?`: ${d?d.s:r.s} points`:""}`,(d?d.k:r.marks).map(x=>MOM_SQ[x]).join(""),momLink(m.id)].join("\n")}
 async function momShare(){const t=momShareText();try{if(navigator.share&&(navigator.maxTouchPoints||0)>0){await navigator.share({text:t});return"Shared"}}catch(e){if(e&&e.name==="AbortError")return"Not shared"}
 try{await navigator.clipboard.writeText(t);return"Copied: paste it anywhere"}catch(e){return"The clipboard is blocked here"}}
@@ -18911,7 +18912,7 @@ shell("The Moment &middot; "+momDate(m.id.n),`<h2 class="mres ${r.won?"w":"l"}">
       <button class="advance" id="mshare">Share it</button><button class="introskip wide" data-momgo="${m.id.n}">Play it again, not scored</button>${momRules()}<div class="mk" id="msaid" role="status"></div>`);
 if(r.first)momBoardFill(momWeek(m.id.n));const sh=el("mshare");if(sh)sh.onclick=async()=>{const s=await momShare(),o=el("msaid");if(o)o.textContent=s};return true}
 const s=momStreak(v),n=MOM.pick&&MOM.pick.n<=today?MOM.pick.n:today,w=momWeek(n);
-shell(esc(String(LEAGUE.text.gameName||SPORT.word).replace(/ Coach$/,"")),`<h2 class="introh">The Moment</h2><p>One situation a day, the same for everybody: the end of a tight game, with every call that is left yours to make. Your first go counts.</p>
+shell(esc(gameShort()),`<h2 class="introh">The Moment</h2><p>One situation a day, the same for everybody: the end of a tight game, with every call that is left yours to make. Your first go counts.</p>
     ${momCard(momRow({k:"d",n}),v,n===today?`Today, ${momDate(today)}${s>1?` &middot; ${s} days running`:""}`:momDate(n))}
     ${momWeekHTML(v,w)}${momBoardHTML(momWeek(today))}${momRules()}`);momBoardFill(momWeek(today));
 return true}
@@ -23360,8 +23361,7 @@ return;
 if(S.title){
 if(!S._slots){allSlots().then(v=>{S._slots=v;render()});
 el("app").innerHTML=`<div class="titlewrap">${LOGO}
-        <div class="kicker wm-league">${esc(LEAGUE.text.eyebrow||"")}</div><h1 class="wordmark${SPORT.word.length>8?" wm-long":""}"><span class="wm-a">${esc(SPORT.word)}</span><br>
-        <span class="wm-b">Coach</span></h1></div>`;return}
+        <div class="kicker wm-league">Crunch Time Coach</div><h1 class="wordmark${SPORT.word.length>8?" wm-long":""}"><span class="wm-b">${esc(LEAGUE.text.eyebrow||"")}</span><br><span class="wm-a">${esc(SPORT.word)}</span></h1></div>`;return}
 renderTitle();return}
 if(!S.myTeam&&S.setup&&!S.setup.ready){renderSetup();return}
 if(!S.myTeam){renderStart();return}
@@ -23752,12 +23752,12 @@ return`<button class="introskip wide copyback" data-copyback="${s.n}">Bring back
 function renderTitle(){
 const slots=S._slots||[];
 el("app").innerHTML=`${newerHTML()}<div class="titlewrap">
-    <a class="family" href="index.html">&larr; <b>Coach</b> &middot; all seven games</a>
+    <a class="family" href="index.html">&larr; All seven games</a>
     <div class="owlstage">
       <div class="logowrap" id="owltap">${LOGO}</div>
       ${owlTaps>=5?`<div class="bubble"><span>${esc(OWL_LINE)}</span></div>`:""}
     </div>
-    <div class="kicker wm-league">${esc(LEAGUE.text.eyebrow||"")}</div><h1 class="wordmark${SPORT.word.length>8?" wm-long":""}"><span class="wm-a">${esc(SPORT.word)}</span><br><span class="wm-b">Coach</span></h1>
+    <div class="kicker wm-league">Crunch Time Coach</div><h1 class="wordmark${SPORT.word.length>8?" wm-long":""}"><span class="wm-b">${esc(LEAGUE.text.eyebrow||"")}</span><br><span class="wm-a">${esc(SPORT.word)}</span></h1>
     <div class="tagline">${esc(LEAGUE.text.tagline||"Build a program. Win it all.")}</div>
     ${(()=>{const free=slots.find(x=>x.empty);if(!free||slots.some(x=>!x.empty))return"";
 firstJobPicks=firstJobPicks||firstJobs();const J=firstJobPicks[1];

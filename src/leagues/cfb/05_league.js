@@ -251,8 +251,8 @@ const LEAGUE={
     ranking:"the poll", top:"the top 25", entered:"Entered the poll at #",
     orgNote:base=>`Program strength is the slow-moving baseline &mdash; recruiting,
       resources, coaching. Measured against where each program stood in ${base}.`,
-    gameName:"College Football Coach", eyebrow:"College",
-    site:"College Football Coach: ianbott1.github.io/coach",
+    gameName:"Crunch Time Coach: College Football", eyebrow:"College",
+    site:"Crunch Time Coach: crunchtimecoach.com",
     tiers:[
  {max:15, l:"Blue blood",   d:"A playoff berth is the expectation. Miss twice and you're gone.",
   c:"flag"},

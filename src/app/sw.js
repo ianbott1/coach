@@ -5,6 +5,9 @@
    fonts, and a game's own data files. Everything else (version.json, the counter, the leaderboard, voices, music, the trailer) never comes near it.
    It cannot reach localStorage and never opens IndexedDB, which is where careers live.
 
+   The switch in version.json is "keep". "app" was its name at the old address, ianbott1.github.io/coach: it must stay
+   "off" for good, because that is what tells the workers still installed there to let go (docs/MOVE.md).
+
    The rule: version.json is asked first, every time. A kept game is used only when its own build stamp is the one the
    site names, or when the site can't be reached. A page is kept whole or not at all. */
 const PAGES=/*PAGES*/[];
@@ -44,14 +47,14 @@ async function off(){ stopped=true; try{ for(const k of await caches.keys())if(M
 
 async function page(f,q,hold){
   const old=await kept(f), V=site();
-  hold.push(V.then(v=>v&&v.app!=="on"?off():null));
+  hold.push(V.then(v=>v&&v.keep!=="on"?off():null));
   let v="";
   if(old){
     const s=await soon(V,WAIT);
-    if(s&&s.app!=="on")return fetch(q);
+    if(s&&s.keep!=="on")return fetch(q);
     if(f!==FRONT){ const mine=old.headers.get("x-coach-build");
       if(s&&s[f]===mine)return old;
-      if(!s){ hold.push(V.then(w=>{ if(w&&w.app==="on"&&w[f]&&w[f]!==mine){ const h=[]; return fresh(f,w[f],h).then(()=>Promise.all(h)) } })); return old }   /* the answer came late: the new one is kept for next time, and the page itself says it's old */
+      if(!s){ hold.push(V.then(w=>{ if(w&&w.keep==="on"&&w[f]&&w[f]!==mine){ const h=[]; return fresh(f,w[f],h).then(()=>Promise.all(h)) } })); return old }   /* the answer came late: the new one is kept for next time, and the page itself says it's old */
       v=s[f]||"" }
     else if(!s)return old;
   }
@@ -59,7 +62,7 @@ async function page(f,q,hold){
   if(r&&(r.ok||r.status===404))return r;
   return old||r||none(f);
 }
-function none(f){ return new Response(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Coach</title><style>body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;box-sizing:border-box;text-align:center;background:#10131C;color:#E9E5DA;font:17px/1.5 system-ui,sans-serif}p{margin:0;max-width:340px;color:#98A2B8}a{color:#F4A63A;padding:10px}</style></head><body><h1>No connection</h1><p>${f===FRONT?"Coach":"This game"} hasn't been opened on this device before, so it needs a connection the first time.</p><a href="" onclick="location.reload();return false">Try again</a>${f===FRONT?"":'<a href="./">All the games</a>'}</body></html>`,{status:503,headers:{"content-type":"text/html; charset=utf-8"}}) }
+function none(f){ return new Response(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Crunch Time Coach</title><style>body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;box-sizing:border-box;text-align:center;background:#10131C;color:#E9E5DA;font:17px/1.5 system-ui,sans-serif}p{margin:0;max-width:340px;color:#98A2B8}a{color:#F4A63A;padding:10px}</style></head><body><h1>No connection</h1><p>${f===FRONT?"Crunch Time Coach":"This game"} hasn't been opened on this device before, so it needs a connection the first time.</p><a href="" onclick="location.reload();return false">Try again</a>${f===FRONT?"":'<a href="./">All the games</a>'}</body></html>`,{status:503,headers:{"content-type":"text/html; charset=utf-8"}}) }
 
 async function font(q,hold){ if(stopped)return fetch(q); const c=await caches.open(FONTS), old=await c.match(q.url), css=q.url.startsWith("https://fonts.googleapis.com/");
   const get=()=>fetch(q.url,{mode:"cors",credentials:"omit"}).then(async r=>{ if(r.ok&&!stopped)await c.put(q.url,r.clone()).catch(()=>{}); return r });
@@ -81,7 +84,7 @@ self.addEventListener("fetch",e=>{ const q=e.request; if(q.method!=="GET")return
 });
 /* a page opened before this was in charge asks for itself to be kept, and the front page with it */
 self.addEventListener("message",e=>{ const u=e.data&&e.data.keep; if(typeof u!=="string")return;
-  e.waitUntil((async()=>{ const V=await site(); if(!V)return; if(V.app!=="on")return off();
+  e.waitUntil((async()=>{ const V=await site(); if(!V)return; if(V.keep!=="on")return off();
     for(const f of new Set([fileOf(u),FRONT])){ if(!f)continue; if(busy[f]){ await busy[f]; continue }
       const old=await kept(f); if(old&&(f===FRONT||old.headers.get("x-coach-build")===V[f]))continue;
       await keep(f,await fetch(f===fileOf(u)?u:at(f)).catch(()=>null));      /* the browser's own copy from a moment ago, when it still has it */
