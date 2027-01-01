@@ -5,6 +5,16 @@
 const PVW={k:"",D:null,open:false,at:0,held:0,tm:0,err:null};
 function pvOrd(n){ const t=n%100; return n+(t>10&&t<14?"th":["th","st","nd","rd"][n%10]||"th") }
 function pvStat(p,y){ if(p.drafted&&p.joined===y+1)return ""; /* a rookie has no last season here */ const h=(p.hist||[]).filter(x=>x.y===y).slice(-1)[0]; if(!h||!h.s)return ""; try{ return statLine(p.p,h.s)||"" }catch(e){ return "" } }
+/* who the season is sold on (31 December 2026, Ian: "My leader the player to watch batted .271 and only 50 RBIs last season - are you always choosing the best player"). The list went by rating alone, and a rating is a man among his own kind: a guard, a goalkeeper
+   and a closer were the stars of the season. What he did last year and the place he plays count with it */
+const PV_UP={QB:9,RB:4,WR:4,WR2:2,EDGE:4,TE:2,CB:1,LB:1,S:1,OT:-12,OG:-12,OC:-12,K:-30,P:-30,ST:4,W:3,GK:-6,FB:-3,CL:-13,RP:-13,SU:-13};
+function pvW(m,y){ const p=m.p, h=(p.hist||[]).filter(x=>x.y===y-1).slice(-1)[0], s=h&&h.s||{}, n=k=>+s[k]||0, id=SPORT.id, P=m.i!=null&&POS[m.i]?POS[m.i].p:p.p, g=n("g")||1; let v=p.r;
+  if(id==="football")return v+(P==="C"?-12:PV_UP[P]||0)+n("ptd")*0.15+n("ryd")/500+n("cyd")/500+n("sck")*0.3+n("ints")*0.4;
+  if(id==="basketball")return v+(n("pts")*0.45+n("ast")*0.4+n("reb")*0.2)/Math.max(g,15);
+  if(id==="hockey")return v+(P==="G"?3:n("pts")*0.07);
+  if(id==="soccer")return v+(P==="CB"?-4:PV_UP[P]||0)+n("goals")*0.45+n("ast")*0.2;
+  if(id==="baseball")return v+(/^(CL|RP|SU)/.test(P)?-13:n("ab")>200?(n("h")/n("ab")-0.25)*60+n("hr")*0.18+n("rbi")*0.04:/^SP/.test(P)&&n("ip")>200?n("w")*0.35+(4-n("er")*27/n("ip"))*1.5+n("k")*0.01:-3);
+  return v }
 function pvData(){ const my=S.myTeam, y=SEA.year, mates=NAMES.filter(t=>CONF[t]===CONF[my]), xw={}, D={my,y}; let R=SEA.rankMap();
   mates.forEach(t=>{ const w=expectedWins(t); xw[t]=w==null?0:w }); D.table=mates.slice().sort((a,b)=>xw[b]-xw[a]||(R[a]||999)-(R[b]||999)); D.xw=xw; D.pos=D.table.indexOf(my)+1; D.R=R;
   const top=LEAGUE.id==="epl"?mates:NAMES;
@@ -12,9 +22,9 @@ function pvData(){ const my=S.myTeam, y=SEA.year, mates=NAMES.filter(t=>CONF[t]=
   if(!/^(cfb|ncaab)$/.test(LEAGUE.id)){ top.forEach(t=>{ if(xw[t]==null){ const w=expectedWins(t); xw[t]=w==null?0:w } }); R={}; top.slice().sort((a,b)=>xw[b]-xw[a]).forEach((t,i)=>{ R[t]=i+1 }); D.R=R }
   D.fav=top.slice().sort((a,b)=>(R[a]||999)-(R[b]||999)).slice(0,5);
   /* every regular in the land, best first */
-  const A=[]; top.forEach(t=>(SEA.roster[t]||[]).slice(0,POS.length*2).forEach((p,i)=>{ if(i<POS.length)A.push({t,i,p}) })); A.sort((a,b)=>b.p.r-a.p.r);
+  const A=[]; top.forEach(t=>(SEA.roster[t]||[]).slice(0,POS.length*2).forEach((p,i)=>{ if(i<POS.length)A.push({t,i,p}) })); A.forEach(m=>{ m.v=pvW(m,y) }); A.sort((a,b)=>b.v-a.v);
   const men=[], seen={}, add=(m,k,w)=>{ if(m&&!men.some(x=>x.p===m.p)){ men.push(Object.assign({k,w},m)); seen[m.t]=1 } }, col=/^(cfb|ncaab)$/.test(LEAGUE.id), pos={};
-  const mine=(SEA.roster[my]||[]).slice(0,POS.length).map((p,i)=>({t:my,i,p})).sort((a,b)=>b.p.r-a.p.r); add(mine[0],"Your leader","The man your season leans on.");
+  const mine=(SEA.roster[my]||[]).slice(0,POS.length).map((p,i)=>({t:my,i,p,v:pvW({i,p},y)})).sort((a,b)=>b.v-a.v); add(mine[0],"Your leader","The man your season leans on.");
   const kid=mine.slice().filter(m=>m!==mine[0]&&(m.p.pot||0)-m.p.r>=3).sort((a,b)=>(b.p.pot-b.p.r)-(a.p.pot-a.p.r))[0]; add(kid,"One to watch at your place","He starts now, and there is a good deal more to come.");
   A.forEach(m=>{ if(men.filter(x=>x.k==="Star of the season").length<3&&!seen[m.t]&&!pos[m.p.p]&&m.t!==my){ pos[m.p.p]=1; add(m,"Star of the season",(R[m.t]||99)<=5?"The best man on one of the favorites.":"Among the very best there is at his place.") } });
   const mv=A.filter(m=>{ const h=(m.p.hist||[]).filter(x=>x.y===y-1).slice(-1)[0]; return h&&h.t&&h.t!==m.t&&m.t!==my&&NAMES.indexOf(h.t)>=0&&(h.s&&h.s.g||0)>4 })[0]; if(mv){ const h=mv.p.hist.filter(x=>x.y===y-1).slice(-1)[0]; add(mv,"New colors",`He was at ${h.t} last season.`) }
