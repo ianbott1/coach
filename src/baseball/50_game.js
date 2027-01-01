@@ -537,7 +537,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     p.hr*=Math.exp(K.pul*v("pul")+K.bsp*v("bsp")-K.mov*q("mov")-0.5*K.spn*q("spn")-0.5*K.cmd*q("cmd")-K.gbr*q("gbr")-0.5*K.dec*q("dec"));
     p.bb*=Math.exp(K.dis*v("dis")-K.cmd*q("cmd")-K.frm*fr) }
   // the extra base (his Baserunning) and the double play (the infield's and the pitcher's)
-  const adv44=(pr,bat,nm)=>AT&&bsV44()&&nm?Math.min(0.95,pr*Math.exp(BS44.bsr*(dOf(bat,nm).bsr||0))):pr;
+  const adv44=(pr,bat,nm)=>AT&&bsV44()&&nm?Math.min(0.95,pr*Math.exp(BS44.bsr*(dOf(bat,nm).bsr||0)+(st.pr9&&st.pr9[nm]||0))):pr;   /* pr9: a pinch runner, for how much quicker he is (58_bench.js) */
   const dp44=fs=>AT&&bsV44()?BS.dp*Math.exp(BS44.dp*(dpDev[fs]||0)+BS44.gbr*(dOf(fs,pNow).gbr||0)):BS.dp;
   const pitN=fs=>{ const X=st.S[fs]; return X.cur?X.cur.n:X.sp.n };
   // the pinch hitter is worth it: he's the better hitter, and you're not ahead (the computer's rule, and your assistant's)
@@ -734,6 +734,8 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
   st.log=[];
   const apply=(side,dp,v)=>{
     const X=st.S[side];
+    if(dp.k==="rule"){ const own=ruNamed(dp,v); if(dp.rk==="prun"){ const R=st.bnR, n=own?(String(v).indexOf("pr:")===0?String(v).slice(3):null):bnRRule(bnSee(side),R)?R.F[0][0]:null; if(n)bnRun(side,R,n); if(own)st.log.push(ruLog(side,dp,v,n?`${n} ran for ${R.nm}.`:`You left ${R.nm} out there.`)); else st.autoDid=n?`sent ${n} in to run`:`left ${R.nm} out there` }
+      else{ const Z=st.bnG, z=own?(String(v).indexOf("gl:")===0?Z[+String(v).slice(3)]:null):bnGRule(bnSee(side),Z)?Z[0]:null; if(z)bnGlove(side,z); if(own)st.log.push(ruLog(side,dp,v,z?`${z.n} went into the field for ${z.nm}.`:"You left your bats in.")); else st.autoDid=z?`put ${z.n} in the field for ${z.nm}`:"left them as they were" } return }
     if(dp.k==="hurt"){ const R=phTake(PX,dp,v,lead(side),2); if(R.to!=="on")pxOff(); pxE.push(Object.assign({inn:st.seg+1},phEv(PX,R.to==="on"?"stay":"off",{stay:1}))); if(R.log)st.log.push(Object.assign({side},R.log)); else st.autoDid=R.did; return }
     if(dp.k==="turn"){ const R=tnTake(st.tn[side],dp,v); X.app=R.to; if(R.log)st.log.push(Object.assign({side},R.log)); else st.autoDid=R.did; return }
     if(dp.k==="prep"){ if(ANSWERS[v]){ const t=st.S[other(side)].app; X.ans=v; X.prepd=true;
@@ -760,8 +762,17 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     if(dp.k==="steal"){ const go=v==="send"||(v==="normal"&&dp.p>=BS_SEND); if(v==="normal")st.autoDid=go?"sent him (a good jump to be had)":"held him"; if(go&&H&&H.b[0]&&!H.b[1])steal(side); return }
   };
   /* the calls due before the next at-bat (people only; the computer manages as above) */
+  /* a pinch runner, a late glove (58_bench.js): who goes, and what it changes */
+  const bnSee=(sd,o)=>Object.assign({H,inn:inn(),L:lead(sd),px:PX&&PX.st&&PX.side===sd?PX.n:null,c:catcherOf(sd),bench:bench26(sd),at:n=>atOf(sd,n),rate:n=>rateOf(sd,n),score:bsScoreH(inn(),lead(sd)),slot:n=>{ for(let i=0;i<9;i++)if(who(sd,i)===n)return i; return -1 }},o||{});
+  const bnRun=(sd,R,n)=>{ const f=R.F.find(z=>z[0]===n); if(!f||!H||H.bn[R.i]!==R.nm)return; sub[sd][R.slot]=n; H.bn[R.i]=n; if(onFirst[sd]===R.nm)onFirst[sd]=n; (st.pr9=st.pr9||{})[n]=BBN.run*f[1]; const Q=bsBoxSide(st,other(sd)).resp; if(Q&&Q[R.nm]){ Q[n]=Q[R.nm]; delete Q[R.nm] } H.ev.push({k:"prun",side:sd,nm:n,was:R.nm,inn:inn(),u:(st.seg*13+H.n*7)%100}) };
+  const bnGlove=(sd,z)=>{ if(who(sd,z.slot)!==z.nm)return; sub[sd][z.slot]=z.n; fldDev[sd]=(fldDev[sd]||0)+z.d/9*BBN.fld; H.ev.push({k:"glove",side:sd,nm:z.n,was:z.nm,inn:inn(),u:(st.seg*17+3)%100}) };
+  function bnDue(){ if(!AT||!ctx.bench26||inn()<BBN.from||!ruOn(ctx,humans))return false; const bat=H.bat, fs=H.fs, Q=st.bnQ=st.bnQ||{};
+    if(!Q["r"+bat]&&H.outs<3){ const o=bnSee(bat), R=bbnRunner(o); if(R){ if(humans[bat]){ Q["r"+bat]=1; st.bnR=R; st.queue.push({side:bat,dp:bbnRunCard(R,o)}); return true } if(bnRRule(o,R)){ Q["r"+bat]=1; bnRun(bat,R,R.F[0][0]) } } }
+    if(!Q["g"+fs]&&halfStart()&&lead(fs)>0&&lead(fs)<4){ const o=bnSee(fs,{lu:[0,1,2,3,4,5,6,7,8].map(i=>who(fs,i)),pos:n=>(bsPlayer(ctx.team&&ctx.team[fs],n)||{}).p}), Z=bbnGlove(o); if(Z){ if(humans[fs]){ Q["g"+fs]=1; st.bnG=Z; st.queue.push({side:fs,dp:bbnGloveCard(Z,o)}); return true } if(bnGRule(o,Z)){ Q["g"+fs]=1; bnGlove(fs,Z[0]) } } }
+    return false }
+  const bnRRule=(o,R)=>R.F[0][1]>=BBN.rule&&(o.inn>=9||(o.rate(R.nm)||0)-(o.rate(R.F[0][0])||0)<=12), bnGRule=(o,Z)=>Z[0].d>=BBN.grule&&(o.inn>=9||o.L===1);
   function callsDue(){
-    const bat=H.bat, fs=H.fs;
+    const bat=H.bat, fs=H.fs; if(typeof bbnRunner==="function"&&bnDue())return true;
     // engine 26: your bullpen. Who comes in when you call for him (the button), when your starter tires, and when your
     // reliever is done late in a close game; and the intentional walk
     if(humans[fs]&&st.S[fs].v26){ const X=st.S[fs], sc=lead(fs);

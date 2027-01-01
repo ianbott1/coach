@@ -39,6 +39,7 @@ function bsEventText(g,e){
   if(e.k==="d3")return {team:tm,tag:e.n?"RUN":"",text:e.n?`strike three gets away: ${who} reaches first and ${e.r1||"a run"} scores`:`${who} strikes out but reaches first: the ball got away`};
   if(e.k==="sh")return {team:tm,tag:"",text:`${who} lays down a sacrifice bunt`};
   if(e.k==="hurt")return {team:tm,tag:phTag(e),text:phSay(e)};
+  if(e.k==="prun"||e.k==="glove")return {team:tm,tag:"",text:bbnSay(e)};
   if(e.k==="ph")return {team:tm,tag:"",text:e.nm?`${e.nm} pinch-hits${e.was?" for "+e.was:""}`:`send up a pinch hitter`};
   // engine 26: the pitching change and the intentional walk
   if(e.k==="pc"&&e.role==="pos")return {team:tm,tag:"",text:`${e.nm} comes off the bench to pitch. He is not a pitcher: the game is gone, and the bullpen gets a rest`};
