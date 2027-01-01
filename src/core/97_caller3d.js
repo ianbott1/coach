@@ -48,7 +48,7 @@ function voxScore(o){ if(o.hs!=null&&!HL.dry&&typeof TAL!=="undefined"&&typeof l
   if(sp==="soccer"&&Math.max(h,a)<=5){ const N=["nil","one","two","three","four","five"], hi=Math.max(h,a), lo=Math.min(h,a), w=N[hi].charAt(0).toUpperCase()+N[hi].slice(1)+" "+(hi===lo?"all":N[lo]); VOX.after={t:Date.now(),c:[["num1",{num:w}]]} }
   else if(is!==was&&h+a>(sp==="basketball"?12:1))VOX.after={t:Date.now(),c:is?[["lead",{t:is>0?o.home:o.away}]]:[["tie",{}]]}; else return;
   const A=VOX.after; setTimeout(()=>{ if(VOX.after===A){ VOX.after=null; voxSay(A.c,2.2) } },sp==="soccer"?2600:sp==="hockey"?2400:sp==="football"?3200:1100) }
-CALLS.all.num1=[1,["{#}"]]; if(CALLS.hockey)CALLS.hockey.oop=[1,["Up and out of play"]]; CALLS.all.num0=[0,["{#}"]];
+CALLS.all.num1=[1,["{#}"]]; if(CALLS.hockey)CALLS.hockey.oop=[1,["Up and out of play"]]; CALLS.all.num0=[0,["{#}"]]; CALLS.all.rank=[0,["{t}|{p}"]];
 /* a number said aloud: 7 "seven", 104 "one oh four"; a score of nothing the way each game says it */
 function voxNo(n){ n=Math.max(0,Math.round(+n||0)); return n===0?(voxSport()==="soccer"?"nil":"nothing"):n<100?voxNum(n):n<200?"one "+(n===100?"hundred":n<110?"oh "+voxNum(n-100):voxNum(n-100)):"" }
 /* the show round the match (Ian, 24 December 2026: "pre-game, half-time and end of game shows"): over the pictures the ground already has, and only what is on them */

@@ -11,4 +11,6 @@ for(let b=0;b<4;b++)for(let s=0;s<3;s++)if(b+s&&!(b===3&&s===2))put('baseball',c
 for(let h=0;h<=5;h++)for(let a=0;a<=h;a++)if(h)put('soccer',cap(num(h))+' '+(h===a?'all':a?num(a):'nil'),1,1);
 for(let i=0;i<200;i++)put('all',i<100?num(i):'one '+(i===100?'hundred':i<110?'oh '+num(i-100):num(i-100)),0,1); c.Q.forEach(p=>put('hockey',p,0,1));
 /* the referee's: 'ref' keeps them out of the caller's files */ c.R.forEach(p=>put('ref','R:'+p,0,1)); for(let i=0;i<100;i++)put('ref','R:'+num(i),0,1);
+/* where a club ranks (97_ranks.js rkWords, 1 January 2027): soccer's for the British voice, the rest for the American one. A place past the tenth is only ever said of a college, there being 32 clubs or fewer elsewhere */
+{const k={};vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../../src/core/97_ranks.js'),'utf8')+';this.K=RKC;this.W=rkWords',k);for(const sp in k.K)for(const wh of sp==='soccer'?['in the division']:/ball$/.test(sp)&&sp!=='baseball'?['in the league','in the country']:['in the league'])k.K[sp].forEach(c=>{for(let b=0;b<10;b++)if(b<5||b>7||wh==='in the country'&&(b<7||sp==='basketball'))put(sp,k.W(b,c[2],sp,wh),0)})}
 process.stdout.write(JSON.stringify(Object.values(out)));
