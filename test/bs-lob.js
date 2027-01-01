@@ -9,7 +9,7 @@ ev(`globalThis.bl={pos:0, games:()=>SEA.weeks.map(w=>(w.games||w).map(G=>[G.home
 ev('newDynasty(NAMES[13],13,"T"); bl.run(400); 1');   /* one career first: the second in a process is the one that met the 42 */
 if(part.includes('a')){ const sd=17; ev(`newDynasty(NAMES[${sd}%30],${sd},"T")`); ev('bl.run(400)'); const t=ev('bl.top()'), n=ev('bl.pos'); ok(t<=32,`seed ${sd}: the most runs in a game ${t}`); ok(n>=2,`${n} position players in the games whose plays are kept (a season has about 113)`) }
 /* a season begun on 60.98 (its rules asked for by number, with no mark: as the build before wrote it), opened again part of the way through */
-if(part.includes('b')){ ev(`newDynasty(NAMES[17],17,"T"); S.uStart.engV=60.98; rebuild(); delete S.lob; 1`); const at=ev('bl.run(60)'), a=JSON.stringify(ev('bl.games()'));
+if(part.includes('b')){ /* the league as it was before baseball moved to 2027 (engine 60.9995): the 42 is that league's */ ev(`{ const e=NEW_ENG; NEW_ENG=60.999; try{ newDynasty(NAMES[17],17,"T") }finally{ NEW_ENG=e } } S.uStart.engV=60.98; rebuild(); delete S.lob; 1`); const at=ev('bl.run(60)'), a=JSON.stringify(ev('bl.games()'));
   ok(!ev('S.lob')&&ev('SEA._u.engV')===60.98,`played to day ${at} as the build before played it, with no mark`);
   ev('bl.end=JSON.stringify(S); bl.run(400); 1'); const old=ev(`bl.top(${at+1})`), oldG=ev('bl.games()'); ok(old===42,`left as it was, a side has ${old} later on`);
   ev('S=JSON.parse(bl.end); rebuild(); 1'); ok(JSON.stringify(ev('bl.games()'))===a,'opened again: every day played is the same'); ok(ev('S.lob&&S.lob.s')===at+1,'the mark is tomorrow: '+JSON.stringify(ev('S.lob')));

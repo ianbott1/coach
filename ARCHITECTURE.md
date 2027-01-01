@@ -9992,3 +9992,8 @@ tally for hockey, moment-board: all MATCH. Golden `screens` hashes move with the
 - After a defeat "How much of this is down to your assistant?" is another question with other answers (`ql`, `al`); what the answers do is the same.
 - Test: `test/press-heard.js` (`FILES=1` once the recordings are in).
 
+### Ian's New Year's Eve feedback (1 January 2027, engine 60.9995, not released)
+- What changed and what is open, item by item: end of docs/FEEDBACK-2026-12-31-ian.md. Gate: `rlV()`.
+- `NEW_ENG` is the engine a new career is made on when it isn't `ENGINE_NOW`: The Moment stays on 60.999 and the openings on `OPENINGS.e`. `newDynasty` puts the old lists of names back for those (`OLD_NAMES`): attributes come off a name, so a changed list moves The Moment's games.
+- Baseball starts in 2027 (`LEAGUE.y0`): `17_real27.js`, made by `tools/real/mlb.py`, gives each man of 15_real.js his age and 2026 line.
+- `97_ranks.js`: team ranks and the desk's picks. `boxFlags` (74_box.js): who was flagged.

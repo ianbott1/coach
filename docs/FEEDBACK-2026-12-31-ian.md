@@ -103,3 +103,66 @@ Ideas for Ian to choose from, not agreed: a minute nobody quits, a dare link for
 
 Ian, 7:48 PM: "I just think the games aren't quite at the level to put in front of sports fans, there are so many things I shared that make them not fully playable even though they have a ton of potential". Order of work: what makes a match unbelievable first, then coaching that should follow real life, then atmosphere.
 
+
+# What happened to each item (1 January 2027, engine 60.9995, branch claude/project-thread-kbyx2e, NOT released)
+
+**Nothing in 3D here has been seen moving on a real screen**: checked by measuring where men and ball are, and by still pictures. F = it was a fault and is fixed. N = new. H = it was there already. O = open.
+
+## All games
+- Kickoff shown after your call in The Moment: F. The Moment starts with your call; in a match you see the kickoff first, then call.
+- "Losing by one scores 100", finish level: F (wording). By one goal, run or score; level means overtime and you play it. A tie is only possible in soccer and, after overtime, pro football.
+- Teams' ranks: N. Table at the top of Leaders, places beside the pre-match comparison, a strip during matches, now and then. Shown, not yet spoken: the lines have to be recorded.
+- Pundits' predictions: N. Both pick a winner, a score and a reason before a match; they disagree in 7 to 33 of a hundred matches. Silent for now. The side-by-side comparison: H.
+- Records after a final around the league: F, also in the half-time highlights.
+- Press conferences you can hear: N (other thread). All seven games; eight reporters, British ones in soccer.
+- Fire an assistant at any time: N. Three men out of work to choose from.
+- Changing ends: O, Ian's choice. Recommended: yes. Soccer already changes at half-time.
+- Team stats on screen at breaks: H at half-time, N between quarters and periods (whole show only).
+- Rival's photo and the waiting press in 2D: F. Photos stay 3D.
+- Doctors waving: F. They kneel by the hurt part with their hands on it.
+
+## Football
+- Returners: N. No figures for them existed and the man made little difference. Kick returns of quick men 27.3 yards, of slow men 22.9 (pro), 28.1 and 21.7 (college); punts 8.6 and 7.7, 16.1 and 12. In the box score. No season totals yet: O.
+- Batted punt by an invisible force: F. Enough men on the sideline: 24 a side are drawn (9 on slow devices); in life about 37 (pro), more in college. More would cost speed: O, needs a real screen.
+- Live-ball penalties: F. The play is played out, then the flag; holding can be declined.
+- Going out of bounds late: N, more of it when behind and out of timeouts. Spike after a catch in bounds: F (4 in 13 matches).
+- Onside kicks, fake punts and field goals, taunting: H.
+- Sacker freezing: F. Evading in the pocket: N, he steps away from the rush. Ball balanced on the head: F.
+- Cheerleaders: F, women's figures, sleeves and hair. Records in the half-time show: F.
+- Fumbles: F. The ball comes out into the open, one man gets to it, and it is shown again. Out of bounds and into the end zone: H.
+- Milestones: N, all sports: big numbers in a match, season and career marks, on a card, and the commentator says the match ones.
+- Celebration after a batted pass: N. Call after the kickoff: F.
+
+## Basketball
+- 2D by default: F. Offensive rebounds off missed free throws: N. Missing on purpose: H. Fouling late: H; choosing the poor shooter: N.
+- Guarding the inbounds pass tighter for a steal, and the five-second inbounds violation: O, not built. Other violations: H.
+- Bench celebrating: H, on the far side; changing ends would show both. Shot clock stuck at 1: F, it runs to 0.
+- The man to watch scored 3: the best man is named; bad nights happen. How often was not counted. Baseball's choice was wrong (see there).
+- "How much of this is...": F (other thread), another question with other answers after a defeat.
+
+## Hockey
+- Faceoff never shown: F. "Nothing he could do" after a blunder: F. Puck changing direction: F for a loose puck. Side netting called a goal: F.
+
+## Soccer
+- Play on off the post: F. Ball changing direction: F, the worst was a three-metre jump at throw-ins. Replays of near misses: N. Whistle and flag: H. Yellow card out of nowhere: F, a booking has a moment of its own.
+
+## Baseball
+- Season preview overlapping: F, seen at phone width. Shared by all seven games.
+- 2027: F. Every real man is a year older with his real 2026 line behind him. New careers only.
+- Player to watch: F. Chosen by the season he had, not by rating alone.
+- Spanish accent: the new voices went out at 7:45 PM, about when this was written.
+- Challenge result: F. Caught stealing, throw and tag: F. Crowd after a great catch: H, made louder.
+- Pop-up nobody could reach: F. Foul ones were right when measured; fair ones were late in 4 of 52, now 0 of 52.
+- Hurt men coming back in: H, they cannot. Gum: F, one in nine, and other things to do. Ejections, arguing, benches clearing: H.
+- Base coaches on the diamond: F. Left and right, batting and pitching, and in the choice of pitcher: H.
+
+## Muse
+- Penalties by man and kind: N. Hockey's picture a goal behind, soccer's shootout score: F. Ice time: H. Baseball's "15 December" stamp: no date exists in the page. College basketball giving away the final: not reproduced. College football's clock slip: not found. Season totals that count today: O.
+
+## Instinct
+- Reasons in The Moment, cards piling up or cut, relief pitcher's line, "level with 22 more", hockey's captions, level calls in one line, three coordinators out of their depth, hockey's "of 6", long names, corners in a row: F.
+- Pro basketball, answer a zone while the card showed threes: O. Hockey's dense panels: O.
+
+## Found by reading one full match in each game
+- Fixed: coaches with the surnames of real ones ("Kirk Ferentz"); "also scored" when nobody had been said to score; "they won, 2-6".
+- For Ian: a 31 degree opening day in Cleveland; the man named first for the losing side is not always its top scorer; football's win chance reads 50% one down with 1:35 left on your own 19.
