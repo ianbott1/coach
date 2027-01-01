@@ -391,11 +391,13 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
     const gaps=[]; let f0=0; anchors.forEach(a=>{ gaps.push({f0:f0,f1:a.f,a:a,m:[]}); f0=a.f }); gaps.push({f0:f0,f1:1,a:null,m:[]});
     const room=gaps.map(q=>Math.max(0.0001,q.f1-q.f0)), tot=room.reduce((s,x)=>s+x,0);
     fl.forEach(m=>{ let x=r()*tot, j=0; while(j<gaps.length-1&&x>room[j]){ x-=room[j]; j++ } gaps[j].m.push(m) });
-    const capOf=j=>!gaps[j].a&&room[j]<0.06?0:Math.max(0,Math.floor(room[j]/(0.03/SK))-(gaps[j].a?1:0));   /* a chance in the last seconds: no new move crammed in behind it */
+    /* the call was for a faceoff in one end: the stretch starts with it, and what comes off it is the chance (31 December 2026, Ian: "in the moment it says face off in their end but then never shows the face off") */
+    const DZ=!hpPlan.oldDz&&!d.lm&&gaps[0].a&&gaps[0].a.end==="clip"&&gaps[0].a.c.e&&gaps[0].a.c.e.dz?{w:gaps[0].a.side,d:1-gaps[0].a.side}:null, LM=d.lm||DZ;
+    const capOf=j=>!j&&DZ?0:!gaps[j].a&&room[j]<0.06?0:Math.max(0,Math.floor(room[j]/(0.03/SK))-(gaps[j].a?1:0));   /* a chance in the last seconds: no new move crammed in behind it */
     for(let j=0;j<gaps.length;j++){ const q=gaps[j], cap=capOf(j);
       while(q.m.length>cap){ const m=q.m.pop(); let k=-1; for(let z=1;z<gaps.length&&k<0;z++){ for(const jj of [j+z,j-z]){ if(jj>=0&&jj<gaps.length&&gaps[jj].m.length<capOf(jj)){ k=jj; break } } } if(k<0){ q.m.push(m); break } gaps[k].m.push(m) } }
     // the start: a faceoff at centre to open each period, else where the stretch before left it
-    let ball=d.lm?{side:d.lm.w,fo:1,kind:"faceoff",zone:"d",def:d.lm.d,x:d.lm.d===1?0.155:0.845,y:d.sh%2?0.24:0.76}:d.seg%4===0?{side:null,kind:"faceoff",zone:"centre",x:0.5,y:0.5}:null;
+    let ball=LM?{side:LM.w,fo:1,kind:"faceoff",zone:"d",def:LM.d,x:LM.d===1?0.155:0.845,y:d.sh%2?0.24:0.76}:d.seg%4===0?{side:null,kind:"faceoff",zone:"centre",x:0.5,y:0.5}:null;
     if(!ball){ let q=null; try{ q=pv&&pv.seg===d.seg-1?hpPlan(L,pv).last:null }catch(e){} ball=q?Object.assign({},q):{side:r()<0.5?0:1,kind:"won",x:0.5,y:0.5} }
     // a faceoff's winner from the stretch's hash
     /* 25 December: and by the men who take them: the two sides' centers, on their faceoffs */
