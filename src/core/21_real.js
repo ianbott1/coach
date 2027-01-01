@@ -30,7 +30,8 @@ function realManName1(rg,e){ const c=e[5];
       if(pool&&pool.f&&pool.l)for(let k=0;;k++){ const n=pool.f[rg.int(pool.f.length)]+" "+pool.l[rg.int(pool.l.length)]; if(!natReal(n)||k>=20)return n } } }   // never a real player's name
   return playerName(rg) }
 function realRosters(u){ if(!realOn(u))return false; const CN=new Map();   // each real man's birth country, for renaming
-  const D=REAL_DATA, PL=POS.length, teams=LEAGUE.teams.map(t=>t[0]);
+  /* a league whose first season has moved on a year (baseball's 2027, 17_real27): each man a year older, with the season since behind him */
+  const on27=typeof REAL_27!=="undefined"&&u.year>REAL_DATA.season?REAL_27:null, D=on27?Object.assign({},REAL_DATA,{season:u.year,clubs:Object.fromEntries(Object.entries(REAL_DATA.clubs).map(([t,C])=>[t,C.map(e=>{ const x=on27[e[3]]; if(!x)return e; const q=e.slice(); q[2]=x[0]; if(x[1])q[4]=(e[4]||[]).concat([x[1]]); return q })]))}):REAL_DATA, PL=POS.length, teams=LEAGUE.teams.map(t=>t[0]);
   // each spot's generated ratings across the league, best first: pooled over every depth, or (REAL_DATA.tier, college)
   // by depth, starters' ratings to the real starters and so on: without numbers for the line or the front seven, a
   // school's four men there read alike, and pooled they'd lose the gap between a starter and his backup

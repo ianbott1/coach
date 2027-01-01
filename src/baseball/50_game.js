@@ -165,7 +165,7 @@ function pullCall26(inn,lead,P,R,on){
 }
 function penCall26(inn,lead,C,R,on){
   return {k:"pen",inn:inn,h:bsScoreH(inn,lead)+(on?"":""),
-    q:`${C.n} has thrown ${C.np} pitches${C.outs?`, got ${nOf(C.outs,"out")}`:""}${C.ra?`${C.outs?" and":","} given up ${nOf(C.ra,"run")}`:""}. ${on} Make a change?`,
+    q:`${C.n} has thrown ${C.np} pitches since coming in${C.outs?`${C.ra?",":" and"} got ${nOf(C.outs,"man","men")} out`:""}${C.ra?` and given up ${nOf(C.ra,"run")}`:""}. ${on} Make a change?`,
     opts:[["keep",`Leave ${C.n} in`]].concat(R.map(penOpt26)).concat([ASSIST]), cur:penInfo26(C), pen:R.map(penInfo26), v26:1};
 }
 function penuCall(inn,lead,X,R,want){

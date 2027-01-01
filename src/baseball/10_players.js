@@ -245,7 +245,7 @@ function bsFam43(p,A,g){ const W=ATTRS.w43[g]||{}, t={}, w={}; for(const k in W)
    plate appearances / 4.1: 116 of 1,609 seasons over 162, the most 184) and a pitcher's ip its innings where the game
    keeps outs (every past ERA read three times too high, the innings a third: a 3.23 season showed 9.70 in 60.1). From
    MLB's feed (16_realg REAL_G, tools/real/mlb_games.py): his games, and a pitcher's outs. Older careers as they were. */
-function REAL_SEASON(u,e,j,s,pos){ if(!u||!(u.engV>=44))return; const G=typeof REAL_G!=="undefined"&&REAL_G&&REAL_G[e[3]], x=G&&G[j];
+function REAL_SEASON(u,e,j,s,pos){ if(!u||!(u.engV>=44))return; const G=typeof REAL_G!=="undefined"&&REAL_G&&REAL_G[e[3]], L=typeof REAL_27!=="undefined"&&REAL_27[e[3]], x=L&&L[1]&&e[4][j]&&e[4][j][0]===L[1][0]?L[2]:G&&G[j];
   if(isPitcher(pos)){ if(Array.isArray(x)){ s.g=x[0]; s.ip=x[1] } else if(s.ip!=null)s.ip=Math.round(s.ip*3) }
   else if(x!=null)s.g=Math.min(162,x) }
 function REAL_SHAPES(u){ if(!bsV43()||typeof attrGrp!=="function")return; const men=[];

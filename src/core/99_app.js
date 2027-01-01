@@ -1290,7 +1290,7 @@ function newDynasty(team,seed,coachName,roster){
   /* built on the career's own engine: ENGINE_V still held the last career's, or 1 in a page just opened, so one club and one seed gave two different careers
      (27 December 2026: baseball's relievers under other names) */
   if(ENGINE_NOW>=60)COACH_ID=1; const u=ENGINE_NOW>=60?atEngine(NEW_ENG||ENGINE_NOW,()=>newUniverse(seed)):newUniverse(seed); syncConf(u);
-  S.coaches.forEach(c=>{
+  S.coaches.forEach(c=>{ if(c.career&&c.career.stops[0])c.career.stops[0].from=u.year;
     u.coach[c.myTeam]={id:0,n:c.career.name,q:0,t:0,hired:true,you:true,
                        w:0,l:0,titles:0,confs:0,fired:0,stops:[]};
   });
