@@ -3221,7 +3221,7 @@ function goTo(k){ const my=S.myTeam; flash=null; playerSel=null; gameSel=null; a
       try{ if(LEAGUE.ui&&LEAGUE.ui.subtab)LEAGUE.ui.subtab({dataset:{et:cc}}) }catch(e){} }
   save(); render(); window.scrollTo({top:0}) }
 function teamCardHTML(my,rk,co){
-  let h=`<div class="idcard" style="--tc:${teamInk(my)};border-left:4px solid ${teamInk(my)}">
+  let h=(typeof asCard==="function"?asCard():"")+`<div class="idcard" style="--tc:${teamInk(my)};border-left:4px solid ${teamInk(my)}">
     <div class="iname" style="color:${teamInk(my)}">${GO("team",esc(my),"Your "+clubWord()+"'s page")}</div>
     <div class="imeta">${esc(LEAGUE.conf.names[CONF[my]])} &middot; ${SEA.year} season</div>
     <div class="stats">
@@ -3602,7 +3602,6 @@ function oldEngineHTML(){ if(typeof ENGINE_V==="undefined"||ENGINE_V>=ENGINE_NOW
   return `<div class="note" style="margin:8px 0 0">This season began on an older version of the game, and it plays on that version to the end so your save replays exactly. From next season: plans priced by your roster, attributes that play in the game${SPORT.id==="soccer"?", and the 80th-minute read on their legs":""}.</div>` }
 function nextUpHTML(my,rk){
   let h="";
-  if(SEA.phase==="superbowl"&&typeof asCard==="function")try{ h+=asCard() }catch(e){}   // pro football's All-Star Game is the week before the final
   if(SEA.phase!=="week"&&SEA.phase!=="done"){
     const pn=SEA.postNext(my);
     if(pn){
@@ -5276,7 +5275,7 @@ function render0(){
       onPress(el("wpause"),()=>{live.paused=!live.paused;S.watchStep=live.paused;save();
         if(live.paused){ if(live.timer){clearTimeout(live.timer);live.timer=null} if(live.pb&&live.pb.frozen==null)live.pb.frozen=mNow()-live.pb.at; live.hlStop=true; render() }else liveTick()});   // pausing stops on the play shown; it used to play one more first
       onPress(el("wstep"),()=>{live.paused=true;S.watchStep=true;liveTick()});
-      onPress(el("wskip"),()=>skipLive()); { const k=el("wskip"); if(k&&typeof HTMLElement!=="undefined"&&k instanceof HTMLElement)k.title="Plays on at once and stops at your next call" }   /* its key is gone (24 December 2026) */
+      onPress(el("wskip"),()=>typeof asWatch==="function"&&asWatch()?asSkip():skipLive()); { const k=el("wskip"); if(k&&typeof HTMLElement!=="undefined"&&k instanceof HTMLElement)k.title="Plays on at once and stops at your next call" }   /* its key is gone (24 December 2026) */
       document.querySelectorAll("[data-midplan]").forEach(x=>onPress(x,()=>pressPlanMidGame(x.dataset.midplan)));
       document.querySelectorAll("[data-midsub]").forEach(x=>onPress(x,()=>pressSubMidGame(x.dataset.midsub)));
       document.querySelectorAll("[data-midact]").forEach(x=>onPress(x,()=>pressActMidGame(x.dataset.midact)));
