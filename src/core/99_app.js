@@ -773,7 +773,7 @@ function resolveWeek(step){
 function weekSlow(end){ const L=live; if(!L||!L.finished||!weighCan())return false;
   const E=SEA, it=E.advSteps(), ch=new MessageChannel(), t0=Date.now(), cov=document.createElement("div"); let note=null, over=false; cov.style.cssText="position:fixed;inset:0;z-index:60"; document.body.appendChild(cov);   /* nothing is pressed while the week is half played */
   const off=()=>{ over=true; L.wk9=null; if(cov.parentNode)cov.parentNode.removeChild(cov); ch.port1.onmessage=null; ch.port1.close() };
-  const go=all=>{ if(over)return; if(SEA!==E){ off(); return } if(live!==L)all=true; const u=performance.now()+12; let d=false; while(!(d=it.next().done)&&(all||performance.now()<u)); if(d){ off(); end(); return }
+  const go=all=>{ if(over)return; if(SEA!==E){ off(); return } if(live!==L||document.hidden)all=true; /* a tab nobody looks at is given a moment a second */ const u=performance.now()+12; let d=false; while(!(d=it.next().done)&&(all||performance.now()<u)); if(d){ off(); end(); return }
     if(!note&&Date.now()-t0>200){ note=document.createElement("div"); note.className="gradenote"; note.setAttribute("role","status"); note.textContent="The other results are coming in."; cov.appendChild(note) }
     setTimeout(()=>{ if(!over)ch.port2.postMessage(0) },0) };
   L.wk9=()=>go(true); ch.port1.onmessage=()=>go(false); go(false); return true }
@@ -802,6 +802,7 @@ function skipLive(){
   live.kicked=true; live.ff=true; liveTick();
 }
 function endLive(){
+  if(live&&live.wk9){ live.wk9(); return }
   if(live&&live.tailQ){ while(live.tailQ.length)live.drives.push(live.tailQ.shift()); live.tailQ=null; live.tailShow=null }   // (an overtime still being shown: all of it)
   const was=live;                              // finishing can start your next game (a cup tie): keep that one
   if(live&&live.timer)clearTimeout(live.timer);
