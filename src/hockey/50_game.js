@@ -483,9 +483,10 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     /* engine 60.95 (30 December 2026, the realism audit): not every penalty is two minutes. High-sticking that draws blood is a double minor, four; a check from behind or a cross-check to the face can be five, and the power
        play goes on whatever is scored in it (a double minor ends its first half on a goal, and has the second to come). L: how long this one is; a long one is called early enough to be served in its own five minutes */
     const penL=(sd)=>{ if(!hkXV())return 2; const u=rng.r(), L=span<5?2:u<HKX.dm?4:u<HKX.dm+HKX.maj?5:2; (st.penLen=st.penLen||{})[sd]=L; return L }, penEv=(sd,L,m)=>{ m=L>2?t0+(m-t0)/span*Math.max(0.2,5-L):m; return Object.assign({m:penAt(sd,m),side:sd,k:"pen",u:rng.int(100)},L>2?{mn:L}:{}) };
-    if(rng.r()<HK.pens/SEGS*span/5){ const pL=penL("away"); ppH=shotsIn(rng,HK.ppShots*pL/2); ev.push(penEv("away",pL,minute()));
+    /* a challenge lost: two minutes, from the faceoff (57_hkchal.js) */ const dl=st.clP; st.clP=null;
+    if(rng.r()<HK.pens/SEGS*span/5||dl==="away"){ const D9=dl==="away", pL=D9?((st.penLen=st.penLen||{}).away=2):penL("away"); ppH=shotsIn(rng,HK.ppShots*pL/2); { const q=penEv("away",pL,D9?t0+0.02:minute()); if(D9)q.dl=1; ev.push(q) }
       const g=shoot("home",ppH,HK.ppSh*(1+e*HK.finishEdge)*(kH+finG("home",true))+st.S.away.form,true,kH); if(ENGINE_V>=27)ppH=taken; gH+=g; Lh.ppg+=g; Lh.pp++; La.pim+=pL }
-    if(rng.r()<HK.pens/SEGS*span/5){ const pL=penL("home"); ppA=shotsIn(rng,HK.ppShots*pL/2); ev.push(penEv("home",pL,minute()));
+    if(rng.r()<HK.pens/SEGS*span/5||dl==="home"){ const D9=dl==="home", pL=D9?((st.penLen=st.penLen||{}).home=2):penL("home"); ppA=shotsIn(rng,HK.ppShots*pL/2); { const q=penEv("home",pL,D9?t0+0.02:minute()); if(D9)q.dl=1; ev.push(q) }
       const g=shoot("away",ppA,HK.ppSh*(1-e*HK.finishEdge)*(kA+finG("away",true))+st.S.home.form,true,kA); if(ENGINE_V>=27)ppA=taken; gA+=g; La.ppg+=g; La.pp++; Lh.pim+=pL }
     /* and another man from the same side a minute later, with the first still in the box: five on three until he is out (30 December 2026; about one game in four has one). The extra shots are the two-man advantage's, and better ones */
     if(hkXV()&&span>=5)["away","home"].forEach(sd=>{ const Q=ev.filter(x=>x.k==="pen"&&x.side===sd); if(Q.length!==1||Q[0].mn||Math.floor(Q[0].m)+1>=t0+5||rng.r()>=HKX.two)return; const o=other(sd), H=o==="home", Lo=H?Lh:La, Ls=H?La:Lh, n=shotsIn(rng,HK.ppShots*HKX.twoSh);
@@ -582,6 +583,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
   st.log=[];            // the person's reads, and what was true (for the result screen)
   const apply=(side,dp,v)=>{
     const X=st.S[side];
+    if(dp.k==="rule"){ const C=st.cl9; if(!C)return; const own=ruNamed(dp,v); C.v9=own?v:ruWorth(C,lead(side),st.seg>=8,HCL.near)?"chal":"let"; if(own)st.log.push(ruLog(side,dp,v,hclRead(C))); else st.autoDid=C.v9==="chal"?(C.wrong?"challenged it, and was right":"challenged it, and was wrong"):"let it go"; return }
     if(dp.k==="hurt"){ const R=phTake(PX,dp,v,lead(side),1); pxEv(R.to==="on"?"back":R.to==="late"?"wait":"off",st.seg); if(R.to==="late")PX.left=SEGS-8; if(R.log)st.log.push(Object.assign({side},R.log)); else st.autoDid=R.did; return }
     if(dp.k==="turn"){ const R=tnTake(st.tn[side],dp,v); X.sys=R.to; if(R.log)st.log.push(Object.assign({side},R.log)); else st.autoDid=R.did; return }
     if(dp.k==="prep"){ if(ANSWERS[v]){ const t=st.S[other(side)].sys; X.ans=v; X.prepd=true;
@@ -620,6 +622,9 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
       const r={ask:Q.dp,mine:Q.side==="home"?st.h:st.a,theirs:Q.side==="home"?st.a:st.h,q:st.seg,side:Q.side};
       st.waiting=r; return r}
     const s=st.seg;
+    /* their goal at the end of the stretch just played, and whether it was good (57_hkchal.js) */
+    if(st.cl9&&!st.cl9.done){ const C=st.cl9, v=C.v; if(C.v9===undefined&&humans[v]){ queueCall(v,hclCard(C,lead(v))); if(st.queue.length)return st.next() } if(C.v9===undefined)C.v9=ruWorth(C,lead(v),s>=8,HCL.near)?"chal":"let"; C.done=1;
+      if(C.v9==="chal"){ (st.pendEv=st.pendEv||[]).push({m:s*5,side:v,k:"chal",ok:C.wrong?1:0,c:C.w,u:C.u%100}); if(C.wrong)hclOff(st,C); else st.clP=v } }
     if(HK_GSTART&&s===0&&!st.gq){ st.gq=true; ["home","away"].forEach(sd=>{ if(humans[sd]&&GK[sd]&&GK[sd].b2b)queueCall(sd,goalStartCall(GK[sd])) }); if(st.queue.length)return st.next() }
     if(s===0&&!st.p0){st.p0=true; ["home","away"].forEach(sd=>{ const o=other(sd);
       if(humans[sd]&&!humans[o]&&fav[o])queueCall(sd,prepCall(scoutReport(fav[o],(ctx.seed||0)+(o==="home"?1:2)),ctx&&ctx.gp?ctx.gp[o]:null)) });
@@ -684,7 +689,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     if(st.lmF){ const d=pxSeg(lastMinute()); if(!d)return st.next(); return {drive:d,h:st.h,a:st.a} }
     if(s>=SEGS&&HK_OTQ&&st.h===st.a&&!st.playoff&&!st.otq){ st.otq=true; ["home","away"].forEach(sd=>queueCall(sd,otCall())); if(st.queue.length)return st.next() }
     if(s>=SEGS){ if(st.h===st.a){ overtime(); pxSeg(st.drives[st.drives.length-1]) } st.done=true; return fin() }
-    const d=pxSeg(segment(s)); st.seg++;
+    const d=pxSeg(segment(s)); st.seg++; if(s<SEGS-1&&typeof hclDeal==="function"&&ruOn(ctx,humans)){ st.cl9=hclDeal(ctx.seed,d,s); if(st.cl9)st.cl9.d=d }
     return {drive:d,h:st.h,a:st.a};
   };
   st.reply=function(v){ st.answer=v; st.waiting=null };

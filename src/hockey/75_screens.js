@@ -201,6 +201,8 @@ function hkEventText(g,e,swapped,used){ if(e.px!==undefined&&PH_NOW===undefined)
   if(e.k==="pen"){ const n=hkSkater(tm,u); return {team:tm,tag:"PENALTY",text:`${n} ${hkPenSay(e)}`} }
   if(e.k==="save"&&e.cp)return {team:tm,tag:"",text:cldText(e,surname(hkShotName(opp,{m:e.m,u:u})),surname(hkGoalie(tm,swapped&&swapped[e.side])))};
   if(e.k==="save"){ const gk=hkGoalie(tm,swapped&&swapped[e.side]); return {team:tm,tag:"",text:fillTok(fillTok(pickFresh(HK_SAVE,u,"save",used),"g",surname(gk)),"s",surname(hkSkater(opp,u)))} }
+  if(e.k==="chal")return {team:tm,tag:e.ok?"NO GOAL":"CHALLENGE",text:hclSay(e)};
+  if(e.k==="nogoal")return {team:tm,tag:"NO GOAL",text:`have one taken off the board by a challenge`};
   if(e.k==="pull")return {team:tm,tag:"",text:`pull the goalie for an extra attacker`};
   if(e.k==="gback")return {team:tm,tag:"",text:`put the goalie back in`};
   if(e.k==="to")return {team:tm,tag:"TIMEOUT",text:`call their timeout`};
