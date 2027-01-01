@@ -5788,7 +5788,7 @@ function renderTitle(){
         : `<button class="introskip wide" id="tnew">Start a new career</button>` })()}
     <label class="introskip wide restorelbl">Restore a career from a backup file<input type="file" id="restorefile" accept=".coach,.txt,text/plain" hidden></label>
     <a class="tellme" href="mailto:ianlawrencebott@gmail.com?subject=Coach">Played a season? Tell me what you think.</a>${onHomeScreen()?`<a class="tellme" href="./">All the games</a>`:""}
-    <div class="buildid">Build ${typeof BUILD_ID!=="undefined"?BUILD_ID:"dev"}</div>
+    <div class="buildid">Build ${typeof BUILD_ID!=="undefined"?BUILD_ID:"dev"}${typeof M3_CREDIT!=="undefined"?M3_CREDIT:""}</div>
   </div>`;
   // Erase is its own button beside the slot (it was text inside the slot's button: anything that
   // pressed "Erase" as a control, a keyboard, a screen reader, a test agent, pressed the slot and loaded the career)
