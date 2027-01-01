@@ -116,7 +116,7 @@ Ian, 7:48 PM: "I just think the games aren't quite at the level to put in front 
 - Records after a final around the league: F, also in the half-time highlights.
 - Press conferences you can hear: N (other thread). All seven games; eight reporters, British ones in soccer.
 - Fire an assistant at any time: N. Three men out of work to choose from.
-- Changing ends: O, Ian's choice. Recommended: yes. Soccer already changes at half-time.
+- Changing ends: D (Ian chose yes, 1 January). Hockey every period, basketball at half-time, football after the 1st and 3rd quarters and for the second half. Soccer already did. Benches, boxes and coaches stay where they are.
 - Team stats on screen at breaks: H at half-time, N between quarters and periods (whole show only).
 - Rival's photo and the waiting press in 2D: F. Photos stay 3D.
 - Doctors waving: F. They kneel by the hurt part with their hands on it.
@@ -136,7 +136,7 @@ Ian, 7:48 PM: "I just think the games aren't quite at the level to put in front 
 ## Basketball
 - 2D by default: F. Offensive rebounds off missed free throws: N. Missing on purpose: H. Fouling late: H; choosing the poor shooter: N.
 - Guarding the inbounds pass tighter for a steal, and the five-second inbounds violation: O, not built. Other violations: H.
-- Bench celebrating: H, on the far side; changing ends would show both. Shot clock stuck at 1: F, it runs to 0.
+- Bench celebrating: H; since teams change ends, goals are scored in front of both benches. Shot clock stuck at 1: F, it runs to 0.
 - The man to watch scored 3: the best man is named; bad nights happen. How often was not counted. Baseball's choice was wrong (see there).
 - "How much of this is...": F (other thread), another question with other answers after a defeat.
 
