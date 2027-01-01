@@ -32,7 +32,7 @@ function bbFinish(o){
   const LN=i=>i?st.lines.a:st.lines.h, lead=i=>{ const d=st.h+o.dh+F.h-(st.a+o.da+F.a); return i?-d:d }, U=(a,b)=>a+(b-a)*rng.r();
   const snap=L=>[L.to,L.fta,L.ftm,L.tpa,L.tpm,L.fga2,L.fgm2,L.oreb];
   /* the trip is over: its points, its seconds, whose ball next */
-  const end=(i,b0,pts,t,late,kind,same)=>{ if(i)F.a+=pts; else F.h+=pts; const u=Math.min(F.sec,Math.max(0.1,t)); if(o.pl){ o.rec(i,LN(i),b0,late); F.r.push([Math.round(F.sec*10),Math.round(u*10),F.to||0,kind||""]) }
+  const end=(i,b0,pts,t,late,kind,same)=>{ if(i)F.a+=pts; else F.h+=pts; const u=Math.min(F.sec,Math.max(0.1,t)); if(o.pl){ o.rec(i,LN(i),b0,late); F.r.push([Math.round(F.sec*10),Math.round(u*10),F.to||0,kind||""]) } else if(rlV())delete LN(i).x9;
     F.sec=Math.max(0,F.sec-u); if(F.sec<0.3)F.sec=0; F.to=0; F.adv=false; F.pick=null; F.no=false; if(F.bk){ if(!F.bk.off&&F.bk.o){ const R=st.bkR=st.bkR||{}; (R[F.bk.side]=R[F.bk.side]||[]).push(F.bk.o) } F.bk=null } if(!same)F.b=1-i; F.n++ };
   /* one trip from the floor: up goes the shot after t seconds; w what share of them are threes, q3 and q2 what the shots are worth against an ordinary one */
   const shot=(i,t,w,q3,q2,kind,pressed,xto)=>{ const L=LN(i), b0=snap(L), m=i?o.modA:o.modH, e0=i?o.ea:o.eh; let e=e0, left=F.sec-t, used=t, pts=0, lastTo=false;
@@ -55,7 +55,7 @@ function bbFinish(o){
     if(kind==="up3"){ L.fta+=2; const one=ftTrip(rng,1,L); if(one&&left<5){ /* he needs two more and there is no time for another trip: the second is missed on purpose */
         const own=left>0.5&&rng.r()<BBF.own; if(own)L.oreb++; end(i,b0,one,t,1,"miss",own); if(!own){ F.dead=false; return } const b1=snap(L); L.fga2++; const ok=rng.r()<BB.two*0.85; if(ok)L.fgm2++; F.last={side:SD[i],choice:"two",made:ok,won:false,sec:Math.max(0,F.sec-0.8),pi:o.pl?o.pl.length:0}; F.dead=ok; end(i,b1,ok?2:0,Math.min(F.sec,U(0.4,1.2)),0,"tip"); return }
       end(i,b0,one+ftTrip(rng,1,L),t,1,"up3"); return }
-    end(i,b0,foulTrip(rng,L),t,1,"foul") };
+    const m9=L.fta-L.ftm, z9=foulTrip(rng,L), own=rlV()&&left>0.8&&L.fta-L.ftm>m9&&!L.x9&&rng.r()<BB.ftor; if(own){ L.oreb++; L.x9="kp" } end(i,b0,z9,t,1,"foul",own); if(own)F.dead=false };
   /* a timeout: the clock stands, a play is drawn up, and in the pros the ball goes to the front court. Two a side in the last three minutes there */
   const tmo=i=>{ const s=SD[i]; if(!BB_GD||!st.TO||st.TO[s]<=0||F.tw[i]>=2)return false; st.TO[s]--; F.tw[i]++; F.to=i+1; F.adv=true; o.ev.push({side:s,k:"to",left:st.TO[s],late:1,pi:(o.pl?o.pl.length:0),u:(F.n*37+st.h*3+st.a)%100}); return true };
   /* 60.97: the playbook (57_sets.js). What the record says of a side in this place: its share of threes */

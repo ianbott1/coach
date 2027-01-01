@@ -81,7 +81,7 @@ for(const [f,team] of CASES.filter(c=>!process.argv[2]||c[0].startsWith(process.
         let gn=0; Dr.forEach(d=>{ try{ (A.HL_SPORT.clips({g:g,drives:Dr},d,'goals')||[]).forEach(c=>{ if(c.kind==='goal'&&(c.gno||0)>=3&&m.who.split(' ').slice(-1)[0]===c.nm)gn++ }) }catch(e){} });
         ok(gn===k-2,`${tag}: ${k} goals for ${m.who} but ${gn} hat-trick clips`) }
       if(m.k==='walkoff'){ const pv=Dr[Dr.length-2]; ok(meHome&&g.winner===my&&last.seg>=A.SEGS-1&&(pv?pv.sh:0)<=last.sa&&last.sh>last.sa,`${tag}: a walk-off that wasn't`) }
-      if(m.k==='buzzer')ok(last.seg==='last'&&last.side===side&&last.made&&g.winner===my,`${tag}: a buzzer-beater that wasn't`);
+      if(m.k==='buzzer')ok(g.winner===my&&(last.seg==='last'&&last.side===side&&last.made||!!(last.last&&last.last.won&&last.last.made&&last.last.side===side)/* on the clock since engine 60.5 */),`${tag}: a buzzer-beater that wasn't`);
       if(m.k==='shutout')ok(g.winner===my&&(meHome?g.ap:g.hp)===0,`${tag}: a shutout that conceded`);
       if(m.k==='comeback'){ let down=0; Dr.forEach(d=>{ const s=d.sh!==undefined?[d.sh,d.sa]:[d.h,d.a]; if(s[0]===undefined)return; const x=meHome?s[0]-s[1]:s[1]-s[0]; if(-x>down)down=-x });
         ok(g.winner===my&&new RegExp('^'+down+' down').test(m.l),`${tag}: comeback "${m.l}" but ${down} down at worst`) }

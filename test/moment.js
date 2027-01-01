@@ -4,11 +4,11 @@ const fs=require('fs'), path=require('path'), {evalPage}=require('../tools/_eval
 const P=process.argv.slice(2), pages=P.length?P:['football-coach.html','football-coach-pro.html','basketball-coach.html','basketball-coach-pro.html','hockey-coach-pro.html','soccer-coach.html','baseball-coach-pro.html'];
 let bad=0; const ok=(c,m)=>{ if(!c)bad++; console.log((c?'ok   ':'FAIL ')+m) };
 for(const p of pages){ const LS={}; global.localStorage={getItem:k=>k in LS?LS[k]:null,setItem:(k,v)=>{LS[k]=String(v)},removeItem:k=>{delete LS[k]}}; const ev=evalPage(path.join(DIST,p)); ev(fs.readFileSync(path.join(__dirname,'..','tools','moments_find.js'),'utf8'));
-  const R=JSON.parse(ev(`(function(){ const O={e:MOMENTS.e,now:String(ENGINE_NOW),day:MOMENTS.day.length,n:0,few:0,pts:[],moved:0,held:0,win:0,noway:0,live:0,liveBad:[],calls:0,lost:0,won:0,html:0,dup:0};
+  const R=JSON.parse(ev(`(function(){ const O={e:MOMENTS.e,now:(momWorld(NAMES[0]),String(U.engV)),day:MOMENTS.day.length,n:0,few:0,pts:[],moved:0,held:0,win:0,noway:0,live:0,liveBad:[],calls:0,lost:0,won:0,html:0,dup:0};
     const seen={}; MOMENTS.day.forEach(r=>{ if(seen[r[3]])O.dup++; seen[r[3]]=1 });
     const ids=MOMENTS.day.map((x,i)=>({k:"d",n:i})).filter((x,i)=>i%5===0), by={}; ids.forEach(id=>{ const m=momRow(id); (by[m.me]=by[m.me]||[]).push(m) });
     const rnd=mulberry32(7), int=n=>Math.floor(rnd()*n), store=()=>JSON.stringify(Object.keys(localStorage).length);
-    Object.keys(by).forEach(t=>by[t].forEach((m,mi)=>{ MOM={scr:"live",m:m,calls:[]}; if(!mi)newDynasty(t,MOMENTS.w,"You"); const A=momArgs(m), D=momPlayOut(A,m.seed,m.at,null), meH=!m.side; O.n++;
+    Object.keys(by).forEach(t=>by[t].forEach((m,mi)=>{ MOM={scr:"live",m:m,calls:[]}; if(!mi)(NEW_ENG=+MOMENTS.e,newDynasty(t,MOMENTS.w,"You"),NEW_ENG=null); const A=momArgs(m), D=momPlayOut(A,m.seed,m.at,null), meH=!m.side; O.n++;
       if((meH?D.h:D.a)!==m.mine||(meH?D.a:D.h)!==m.theirs||(meH?D.fh:D.fa)!==m.alone[0]||(meH?D.fa:D.fh)!==m.alone[1]||(SPORT.id==="football"&&D.left!==m.clk))O.moved++; if(D.v(meH)===0)O.held++;
       let W=null; for(let q=0;q<400&&!W;q++){ const ans=[], z=momPlayOut(A,m.seed,m.at,a=>{ const v=momRand(a,int); ans.push(v); return v }); if(z.v(meH)===1)W={ans,z} } if(m.nc<7||m.nc>18||m.odds<20||m.odds>65)O.few++; if(W)O.win++; else O.noway++;
       if(!W||m.id.n%20)return;

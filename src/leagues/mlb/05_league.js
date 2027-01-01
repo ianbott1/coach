@@ -44,6 +44,7 @@ const LEAGUE={
   showRest:true,
   midBreak:"All-Star break",                 // what the days packSeries keeps clear in mid-season are called
 
+  y0:2027,
   dates:MLB_DATES,
   classes:[],
   classTag:c=>"Age "+c,

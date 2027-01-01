@@ -333,7 +333,7 @@ function bbNameStretch(d,NM,seed){ if(!NM||!Array.isArray(d.pl))return; const rn
     const V=ENGINE_V>=60?{t:bbMan60(M,w3,"tpm"),d:bbMan60(M,w2,"pts2"),f:bbMan60(M,w1,"pts1")}:null;
     return {M:M,w3:w3,w2:w2,w1:w1,m3:V?V.t.a.map((v,j)=>v*(1-V.t.p[j])):mw(w3,pr(L.tpm,L.tpa),"tpm"),m2:V?V.d.a.map((v,j)=>v*(1-V.d.p[j])):mw(w2,pr(L.fgm2,L.fga2),"pts2"),
       /* a trip to the line, n tried and m made: whose is it; and of a basket and the foul, whose with that free throw */
-      ftw:V?(m,n,one)=>V.f.a.map((v,j)=>(one?w2[j]:v)*Math.pow(V.f.p[j],m)*Math.pow(1-V.f.p[j],n-m)):null,wr:w("reb"),wo:bbV43()?w("orb"):w("reb"),wa:w("ast"),ws:w("stl"),wb:w("blk"),
+      fp:V?V.f.p:null,ftw:V?(m,n,one)=>V.f.a.map((v,j)=>(one?w2[j]:v)*Math.pow(V.f.p[j],m)*Math.pow(1-V.f.p[j],n-m)):null,wr:w("reb"),wo:bbV43()?w("orb"):w("reb"),wa:w("ast"),ws:w("stl"),wb:w("blk"),
       wt:M.P.map((x,j)=>on[j]*(0.55*x.R.ast+0.45*x.R.pts)*x.st/(x.la||Math.sqrt(bbLean(x.pl,"ast"))))} });
   const LT=typeof bblOn==="function"&&bblOn()&&d.seg>=SEGS-1&&typeof d.sh==="number"?(()=>{ const p=q=>q[3]+3*q[5]+2*q[7]; let m=d.sh-d.sa; d.pl.forEach(q=>{ m-=q[0]?-p(q):p(q) }); return d.pl.map((q,i)=>{ const a=Math.abs(m); m+=q[0]?-p(q):p(q); return a<=5&&(d.seg>=SEGS||!!d.tp&&i>=d.tp.k) }) })():null;
   const hot9=[-1,-1]; d.nm=d.pl.map((q,qi)=>{ const o=q[0], df=1-o, D=W[df], tk=[]; let A=W[o]; if(!A)return ""; const [, to, fta, ftm, tpa, tpm, fga2, fgm2, ob]=q;
@@ -349,7 +349,7 @@ function bbNameStretch(d,NM,seed){ if(!NM||!Array.isArray(d.pl))return; const rn
     const ast=j=>{ if(rng.r()<BB_AST43)put(o,"a",A,pick(A.wa,j)) };
     for(let i=0;i<tpm;i++)ast(put(o,"3",A,pick(A.w3)));
     let j2=-1; for(let i=0;i<fgm2;i++){ j2=put(o,"2",A,pick(A.ftw&&fta===1&&i===fgm2-1?A.ftw(ftm,1,1):A.w2)); ast(j2) }
-    if(fta){ const j=(fgm2&&fta===1&&j2>=0)?j2:pick(A.ftw?A.ftw(ftm,fta):A.w1);
+    if(fta){ const V9=A.ftw?A.ftw(ftm,fta):A.w1, late9=q[9]&&typeof rlV==="function"&&rlV()&&A.fp; /* fouled on purpose: the side that fouls goes for the men who miss */ const j=(fgm2&&fta===1&&j2>=0)?j2:pick(late9?V9.map((v,k)=>v*Math.exp(-5*(A.fp[k]-0.75))):V9);
       for(let i=0;i<ftm;i++)put(o,"F",A,j); for(let i=0;i<fta-ftm;i++)put(o,"f",A,j) }   // (an and-one's free throw is the scorer's)
     /* engine 60.5: the man who gets his own side's board is most often the man who goes back up with it (Ian, 27 December 2026: "Do we have players tipping the offensive rebound into the net"; 600 NBA games of 2024-25: three in four of the twos that follow one are his own, 9.6 a game). Whose shot it is stays as it was; the board goes to him as often as it can without anybody getting more boards than he had coming (pick2) */
     const pick2=(X,s,q)=>{ let P=0, Q=0; X.forEach(v=>P+=v); q.forEach(v=>Q+=v); if(!(P>0)||!(Q>0)||s<0)return pick(X); const p=j=>X[j]/P, z=j=>q[j]/Q; if(rng.r()<Math.min(1,p(s)/Math.max(1e-9,z(s))))return s; const R=X.map((v,j)=>Math.max(0,p(j)-z(j))); return R.some(v=>v>0)?pick(R):pick(X) };

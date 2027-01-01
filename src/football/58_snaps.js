@@ -104,7 +104,7 @@ function fbkSnap(D,rng,o,d,f){ const L=D.sec, room=100-D.yd, k=FBK_C[o][0], K=FB
   if(u<sk+it){ P.t="int"; P.g=Math.min(room-1,Math.round(rng.range(4,k==="dp"?38:20))); return P }
   const pf=k==="sc"?0.004:k==="dp"?0.05:0.022; if(u<sk+it+pf){ P.t="pen"; const pi=k==="dp"&&room>14||rng.r()<0.4&&room>14; P.g=pi?Math.min(room-1,Math.round(LEAGUE.id==="nfl"?(k==="dp"?rng.range(14,36):rng.range(6,18)):15)):Math.min(5,room-1); P.x=pi?"Defensive pass interference":"Defensive holding"; P.live=5; return P }
   const short=room<K.a+8?(room<8?0.12:0.06)*(k==="dp"?1.7:1):0; if(rng.r()>K.c+FBK.cat*M+0.05*e-short){ P.t="inc"; return P }
-  P.t="pass"; const g=K.a-Math.log(1-rng.r()*0.998)*K.m*(1+FBK.yd*M)*(1+0.09*e)*G9.y; P.g=Math.max(-4,Math.round(Math.min(K.x,g))); P.live=5.5+Math.min(7,Math.max(0,P.g)/7); if(P.g<room&&rng.r()<K.o)P.x="o"; if(rng.r()<FBF.fum*0.6*D.tf)P.t="fum"; return P }
+  P.t="pass"; const g=K.a-Math.log(1-rng.r()*0.998)*K.m*(1+FBK.yd*M)*(1+0.09*e)*G9.y; P.g=Math.max(-4,Math.round(Math.min(K.x,g))); P.live=5.5+Math.min(7,Math.max(0,P.g)/7); if(P.g<room&&rng.r()<(rlV()&&fbfTempo(D,fbfAim(D))==="hurry"?Math.min(0.9,K.o*1.7):K.o))P.x="o"; if(rng.r()<FBF.fum*0.6*D.tf)P.t="fum"; return P } /* in a hurry he gets to the sideline if he can (Ian, 31 December 2026) */
 /* the snap somebody has called. your: your answer (a play of yours, or a defense of yours against theirs) */
 function fbkPlay(D,rng,your){ const r=fblDice(rng,D); if(FBK_C[your]){ const f=fbkForm(D.tm,your,r); return fbkSnap(D,rng,your,D.lk[0],f) } return fbkSnap(D,rng,D.oc[0],your,D.oc.slice(1)) }
 /* how a call is remembered: was it a play for the defense they were in, a defense for the play they ran */

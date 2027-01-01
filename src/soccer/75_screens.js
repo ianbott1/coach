@@ -110,6 +110,15 @@ function scFinish(s,u,used){ const L=ENGINE_V>=60.95&&FINISH95[s.unit]||FINISH[s
 /* the words for one event as the match has them so far: every earlier goal counted, so a row and its clip agree */
 /* the man a big game may lose (core 59_playhurt): the best of those who start, the goalkeeper aside */
 function phMan(t,R,h,ctx,sd){ const Q=ctx&&ctx.xi&&ctx.xi[sd]; if(!Q||Q.v!==30&&ctx.xi.v!==30)return null; let b=-1; Q.u.forEach((q,u)=>{ if(u&&Array.isArray(q.on))q.on.forEach(j=>{ if(R[j]&&!h.has(j)&&(b<0||R[j].r>R[b].r))b=j }) }); return b<0?null:{i:b,n:R[b].n,bk:null} }
+/* the kicks of a shoot-out (31 December 2026), made from the tie: the engine settles who wins it and no more */
+function scKicks(g,pens,sh,sa){ const win=pens===g.home?"home":pens===g.away?"away":pens;
+  for(let tr=0;tr<80;tr++){ const r=mulberry32(strHash("pk|"+g.home+"|"+g.away+"|"+(sh||0)+"|"+(sa||0)+"|"+tr)>>>0), A=[], sc={home:0,away:0}, n={home:0,away:0}, ord=r()<0.5?["home","away"]:["away","home"]; let w=null;
+    for(let k=0;k<16&&!w;k++)for(const sd of ord){ const z=r(), ok=z<0.755; n[sd]++; if(ok)sc[sd]++; A.push({side:sd,k:ok?"goal":z<0.93?"save":"miss",how:z<0.955?"wide":z<0.98?"over":"post",u:Math.floor(r()*100),n:n[sd],h:sc.home,a:sc.away}); const L=x=>Math.max(0,5-n[x]), o=sd==="home"?"away":"home";
+      if(k<5?sc.home>sc.away+L("away"):sd===ord[1]&&sc.home>sc.away){ w="home"; break } if(k<5?sc.away>sc.home+L("home"):sd===ord[1]&&sc.away>sc.home){ w="away"; break } }
+    if(w===win){ A.forEach(a=>{ a.win=w }); return A } }
+  return [] }
+function scKickScore(g,pens,sh,sa){ const A=scKicks(g,pens,sh,sa), z=A[A.length-1]; return z?Math.max(z.h,z.a)+"-"+Math.min(z.h,z.a):"" }
+function scKickText(e){ const a=String(e.nm||"").split(" ").slice(-1)[0], u=e.u||0; return e.k==="goal"?[`${a} sends the keeper the wrong way`,`${a} puts it in the corner`,`${a} rolls it in`,`${a} finds the top corner`][u%4]:e.k==="save"?[`The keeper guesses right and keeps out ${a}`,`${a}'s penalty is saved`][u%2]:e.hw==="over"?`${a} puts it over the bar`:e.hw==="post"?`${a} hits the post`:`${a} puts it wide` }
 function scEventTextIn(g,drives,e){ const used={__D:drives}; for(const d of drives||[])for(const x of d.ev||[]){ if(x===e)return scEventText(g,x,used); if(x.k==="goal")scEventText(g,x,used) }
   return scEventText(g,e) }
 function scEventText(g,e,used){
@@ -148,7 +157,7 @@ function driveScript(g,drives){
   drives.forEach(d=>{
     if(d.seg>=SEGS){ const hw=d.pens?d.pens==="home":d.sh>d.sa, tm=hw?g.home:g.away;
       (d.ev||[]).forEach(e=>{const t=scEventText(g,e,used); out.push({seg:d.seg,clock:e.m+"'",team:t.team,outcome:t.tag,text:t.text,h:d.sh,a:d.sa})});
-      if(d.ot||d.so)out.push({seg:d.seg,clock:d.so?"PENS":"ET",team:tm,outcome:d.so?"PENALTIES":"",text:d.so?`win it on penalties`:`win it in extra time`,h:d.sh,a:d.sa});
+      if(d.ot||d.so)out.push({seg:d.seg,clock:d.so?"PENS":"ET",team:tm,outcome:d.so?"PENALTIES":"",text:d.so?`win it ${scKickScore(g,d.pens,d.sh,d.sa)} on penalties`.replace("  "," "):`win it in extra time`,h:d.sh,a:d.sa});
       return }
     let sh=d.sh-d.h, sa=d.sa-d.a;
     const ev=(d.ev||[]).filter(e=>e.k!=="cue"||((e.u||0)%3===0));
@@ -235,7 +244,7 @@ function reportHTML(dp,g,my){
     :e<-60?`${esc(oppName)} are the weaker side today: sides like that sit deeper or go direct more often than usual.`
     :`An even game on paper: they're likeliest to play their usual way.`;
   return `<div class="evid"><div class="evh">${(function(){ var P=(typeof scoutPrior==="function")?scoutPrior(dp.gp):{full:true}; return P.full?esc(oppName)+": their last "+n+" games" : P.none?esc(oppName)+": how this side is built" : esc(oppName)+": how this side is built, with only "+P.few+" game"+(P.few>1?"s":"")+" on them"; })()}</div>${styleRosterLine(oppName)}
-    ${APPROACH_KEYS.map(k=>`<div class="evr"><span class="evk">${esc(APPROACH[k].l)}</span><span class="evv">${R[k]} of ${n}</span></div>`).join("")}
+    ${APPROACH_KEYS.map(k=>`<div class="evr"><span class="evk">${esc(APPROACH[k].l)}</span><span class="evv">${scoutRow(R[k],n,dp.gp)}</span></div>`).join("")}
     <div class="evn">Most clubs have a usual way of playing, but not every week. ${tilt} Get it right and the work you did all week shows; get it wrong and you're out of shape until you change it.</div>${splitNote(R)}${prepExtraHTML()}</div>`;
 }
 function evidenceHTML(g,my,d,kind){
@@ -282,7 +291,7 @@ function tableStakesHTML(g,my){
   const div=NAMES.filter(t=>CONF[t]===CONF[my]), P=t=>LEAGUE.points(t,SEA), me=P(my);
   const left=SEA.sched.filter(x=>x.week>SEA.step&&!x.cup&&(x.home===my||x.away===my)).length;
   const place=pts=>1+div.filter(t=>t!==my&&P(t)>pts).length, tied=pts=>div.filter(t=>t!==my&&P(t)===pts);
-  const say=pts=>{ const T=tied(pts); return `${ordinal(place(pts))}${T.length?`, level with ${esc(T[0])}${T.length>1?` and ${T.length-1} more`:""}`:""}` };
+  const say=pts=>{ const T=tied(pts); return `${ordinal(place(pts))}${T.length>5?", level with most of the table":T.length?`, level with ${esc(T[0])}${T.length>1?` and ${T.length-1} more`:""}`:""}` };
   return `<div class="evid"><div class="evh">What it means in the table <span>before tonight's other results</span></div>
     <div class="evr"><span class="evk">Now</span><span class="evv">${say(me)} on ${me} point${me===1?"":"s"}</span></div>
     <div class="evr"><span class="evk">A win (three)</span><span class="evv">${me+3} points: ${say(me+3)}</span></div>

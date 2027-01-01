@@ -107,8 +107,11 @@ class Season{
   }
   /* Make a change now: the interim is worse, and you hire properly in the offseason. */
   fireCoordinator(team,side){
+    /* 31 December 2026 (Ian: "I think you should be able to fire an assistant coach at any time and then be in the market for a new one"): "oc:1" is the second man on the list hired; he takes over from the next game and stays on after the summer */
+    if(side.indexOf(":")>0){ const [sd,i]=side.split(":"), S0=sd==="oc"?this.oc:this.dc; if(!S0||!S0[team]||!S0[team].interim)return false; const c=coordMarket(this,team,sd)[+i]; if(!c)return false; const m={n:c.n,q:c.q,t:0,s:c.s}; S0[team]=m; const u=this._u, B=u&&(sd==="oc"?u.oc:u.dc); if(B)B[team]=Object.assign({},m);
+      if(this.oc[team]&&this.dc[team])this.staffAdj[team]=(stfQ(this.oc[team],"oc","game")*OFF_SHARE+stfQ(this.dc[team],"dc","game")*DEF_SHARE)*STAFF_ELO; this.midFired[sd]=false; return true }
     const st=side==="oc"?this.oc:this.dc;
-    if(!st||!st[team]||this.midFired[side])return false;
+    if(!st||!st[team]||(rlV()?st[team].interim:this.midFired[side]))return false;
     const old=st[team];
     // an interim is replacement level: a step down from anyone decent,
     // a genuine upgrade on someone who is drowning

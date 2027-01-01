@@ -308,6 +308,8 @@ function pbPartialStart(r,floorCall){
 function hlLeadUpStart(r,floorCall){
   if(live.paused||typeof hlMode!=="function"||typeof HL_SPORT==="undefined"||typeof HL_SPORT.leadUp!=="function"||typeof hlCan!=="function"||!hlCan()||typeof hlPlay!=="function")return false;
   /* 31 December 2026 (Ian: "you currently don't see every play you call, which I think you should right?"): short of the full match, the plays you called yourself are shown all the same, and only those (HL_SPORT.called) */
+  if(typeof HL_SPORT.koFirst==="function"&&/^(full|all)$/.test(hlMode())){ let K=null; try{ K=HL_SPORT.koFirst(live,r) }catch(e){ K=null }
+    if(K){ live.koShown=K.ko; /* The Moment starts with your call, not with a kick (Ian, 31 December 2026) */ if(!(typeof MOM!=="undefined"&&MOM&&MOM.scr==="live"&&!(MOM.calls||[]).length)){ render(); const tok={leadUp:true}; HL.pending={drive:tok,clips:K.clips}; const ms=hlPlay(live,tok); if(ms){ live.askPend={r:r,floorCall:floorCall}; live.timer=setTimeout(liveTick,ms); return true } HL.pending=null } } }
   const own=hlMode()!=="full"; if(own&&(hlMode()==="off"||typeof HL_SPORT.called!=="function"||!HL_SPORT.called(live,r)))return false;
   let U=null; try{ U=HL_SPORT.leadUp(live,r) }catch(e){ U=null } if(own&&U&&U.key&&!HL_SPORT.called(live,r,U)){ live.leadShown=U.key; return false } if(!U||!U.clips||!U.clips.length)return false;
   if(own)U.clips.forEach(c=>c.own=1);
@@ -892,7 +894,7 @@ function fireCoord(side){
   const k=stepKey();
   S.fires[k]=S.fires[k]||[];
   S.fires[k].push(side);
-  save(); render();
+  save(); render(); if(side.indexOf(":")<0&&rlV()&&typeof stfHire==="function"&&typeof document!=="undefined"&&document.body&&document.body.appendChild)stfHire(side);
 }
 
 function swapRoles(a,b){
@@ -1269,9 +1271,18 @@ async function allSlots(){
   return out;
 }
 
-const COACH_FIRST=["Ray","Mack","Dabo","Kirby","Lane","Deion","Marcus","Hugh","Bronco",
-"Kalani","Sonny","Jimbo","Willie","Herm","Brent","Curt","Vic","Sherrone","Fran","Bo"];
+const COACH_FIRST=["Ray","Mack","Dale","Kent","Lane","Deion","Marcus","Hugh","Bronco",
+"Kalani","Sonny","Jesse","Willie","Herm","Brent","Curt","Vic","Sherman","Fran","Bo"];
 function newDynasty(team,seed,coachName,roster){
+  /* the lists of names as they were until this engine: The Moment's games were found with them, and some things come off a name. Football's list of men's names had a woman's in it;
+     and the coaches' surnames were those of real coaches, so "Kirk Ferentz" was hitting coach at Boston (1 January 2027) */
+  if(!(NEW_ENG&&NEW_ENG<60.9995))return newDynasty1(team,seed,coachName,roster);
+  const A=OLD_NAMES.filter(x=>x[0]), put=(A,f,t)=>A.forEach(x=>{ const i=x[0].indexOf(x[f]); if(i>=0)x[0][i]=x[t] });
+  put(A,2,1); try{ return newDynasty1(team,seed,coachName,roster) }finally{ put(A,1,2) } }
+const OLD_NAMES=[[SPORT.id==="football"&&typeof PNAMES_F!=="undefined"?PNAMES_F:null,"Leilani","Keanu"]].concat(
+  [["Petrino","Petrakis"],["Kiffin","Kirwan"],["Ferentz","Ferrante"],["Pelini","Pellerin"],["Cristobal","Corrales"],["Satterfield","Satterlee"],["Stallings","Stanfill"],["Bowden","Bowers"]].map(x=>[LAST].concat(x)),
+  [["Dabo","Dale"],["Kirby","Kent"],["Jimbo","Jesse"],["Sherrone","Sherman"]].map(x=>[COACH_FIRST].concat(x)));
+function newDynasty1(team,seed,coachName,roster){
   const rng0=new RNG(seed^0x5f3a);
   const people = (roster&&roster.length) ? roster
     : [{team:team, name:coachName||(rng0.pick(COACH_FIRST)+" "+rng0.pick(LAST))}];
@@ -1287,14 +1298,14 @@ function newDynasty(team,seed,coachName,roster){
   COACH_FIELDS.forEach(k=>{S[k]=S.coaches[0][k]});
   /* built on the career's own engine: ENGINE_V still held the last career's, or 1 in a page just opened, so one club and one seed gave two different careers
      (27 December 2026: baseball's relievers under other names) */
-  if(ENGINE_NOW>=60)COACH_ID=1; const u=ENGINE_NOW>=60?atEngine(ENGINE_NOW,()=>newUniverse(seed)):newUniverse(seed); syncConf(u);
-  S.coaches.forEach(c=>{
+  if(ENGINE_NOW>=60)COACH_ID=1; const u=ENGINE_NOW>=60?atEngine(NEW_ENG||ENGINE_NOW,()=>newUniverse(seed)):newUniverse(seed); syncConf(u);
+  S.coaches.forEach(c=>{ if(c.career&&c.career.stops[0])c.career.stops[0].from=u.year;
     u.coach[c.myTeam]={id:0,n:c.career.name,q:0,t:0,hired:true,you:true,
                        w:0,l:0,titles:0,confs:0,fired:0,stops:[]};
   });
   NAT_ENG=u.engV; distinctLeague(u); distinctNewcomers(u,new Set()); NAT_ENG=0;   // college: one first name and one surname a roster (core 21_names); round 115: names by origin on the career's engine
   u.schedV=4;                                            // a schedule drawn the same way every time (schedOrder); 3: round 71's spreads; 4: round 79, no back-to-back sets (baseball)
-  u.engV=ENGINE_NOW;                                     // round 71: new careers on the current engine
+  u.engV=NEW_ENG||ENGINE_NOW;                                     // round 71: new careers on the current engine
   if(typeof sportAdopt==="function")sportAdopt(u);
   atEngine(u.engV,()=>attrSync(u));                      // round 87: every player's attributes (core 93_attrs); round 130: on the career's engine (soccer's engine 43 carries its own set)
   S.uStart=snap(u); S.origProgram=snap(u.program);
@@ -1711,15 +1722,15 @@ function openOffseason(){
   if(titles.natl)st.titles++;
   st.to=SEA.year;
   const staffCands={};
-  if(A.staffOpen&&A.staffOpen.oc)staffCands.oc=coordCandidates(rng,U.program[my],"oc",mgrRep(C.rep,"staff"));
-  if(A.staffOpen&&A.staffOpen.dc)staffCands.dc=coordCandidates(rng,U.program[my],"dc",mgrRep(C.rep,"staff"));
+  if(A.staffOpen&&A.staffOpen.oc)staffCands.oc=coordFloor(coordCandidates(rng,U.program[my],"oc",mgrRep(C.rep,"staff")));
+  if(A.staffOpen&&A.staffOpen.dc)staffCands.dc=coordFloor(coordCandidates(rng,U.program[my],"dc",mgrRep(C.rep,"staff")));
   // an assistant you fired during the season doesn't come back: his job is open (Muse: he returned the next season)
   // no two candidates with one name (two "Scott Blackmon"s, one unproven, one among the best: Instinct).
   // Renamed without dice, so nothing else changes.
   ["oc","dc"].forEach(side=>{ const L=staffCands[side]; if(!L)return; const seen=new Set();
     L.forEach((c,i)=>{ let k=0; while(seen.has(c.n)&&k<COACH_FIRST.length){ c.n=COACH_FIRST[(i*7+k++)%COACH_FIRST.length]+" "+c.n.split(" ").slice(1).join(" ") } seen.add(c.n) }) });
   ["oc","dc"].forEach(side=>{ if(SEA.midFired&&SEA.midFired[side]&&!staffCands[side]){
-    staffCands[side]=coordCandidates(rng,U.program[my],side,C.rep); A.staffOpen=Object.assign({},A.staffOpen||{},{[side]:true}) } });
+    staffCands[side]=coordFloor(coordCandidates(rng,U.program[my],side,C.rep)); A.staffOpen=Object.assign({},A.staffOpen||{},{[side]:true}) } });
   // review round (playtest: "Trent Tuiasosopo" was hired and joined the staff as "Wes Tuiasosopo"): the staff's rule
   // (distinctStaff: no two first names among the head coach and his assistants) renamed him after the hire. The
   // candidates take distinct first names now, against the head coach, an assistant staying and each other, so the man
@@ -2687,6 +2698,9 @@ function readsHTML(step){
     lines.push({t:(pk?`You chose "${pk}". `:"")+readText(x),right:x.right,un:!!x.unclear,n:1,lb:lb?[lb]:[],pk:pk}) });
   // round 72: every graded read wrong in a win says so plainly (Instinct: "both calls graded wrong and the team still won
   // 124-109"); what a wrong read cost isn't measured, so the line claims no more than the result
+  /* the calls that neither helped nor hurt go in one line, under the ones that were graded (Instinct, 31 December 2026: seven of them buried the two that mattered) */
+  { const M=lines.filter(x=>x.un&&/neither helped nor hurt/.test(x.t)); if(M.length>1){ M.forEach(x=>lines.splice(lines.indexOf(x),1)); const C=new Map(); M.forEach(x=>{ const q=(/^"([^"]+)"/.exec(x.t)||[])[1]||x.pk; if(q)C.set(q,(C.get(q)||0)+1) });
+      lines.push({t:`${M.length} other calls neither helped nor hurt${C.size?": "+[...C].map(([q,n])=>`"${q}"${n>1?` (${n})`:""}`).join(", "):""}.`,right:false,un:true,n:1,lb:[],pk:""}) } }
   const gr=lines.filter(x=>!x.un&&!x.fair), last=P[P.length-1], won=last&&last.mine>last.theirs;
   const anyway=won&&gr.length&&gr.every(x=>!x.right)?`<div class="readnone">${gr.length===1?"That read was":"Those reads were"} wrong, and you won anyway.</div>`:"";
   // round 120 (Ian: "too long, people won't read it all"): one short line a read (the call, your answer, the mark); the
@@ -3556,7 +3570,7 @@ function attentionHTML(my){
       h:`Your ${SPORT.staff[side].long} is under fire`,
       // says why he's under fire (Grokbot: "under fire" after a 1-5 run, no reason given)
       b:`${st[my].n} &mdash; ${coordGrade(st[my].q)}. ${st[my].q<=-25?"One of the weakest at the job in the league.":`You're ${recStr(my)}, and he isn't good enough to be spared it.`}
-        An interim would be replacement level; you'd hire properly in the offseason.`});
+        ${rlV()?"Let him go and you can hire one of three men who are out of work now, or wait for the summer.":"An interim would be replacement level; you'd hire properly in the offseason."}`});
   });
   const tk=typeof talkHTML==="function"?talkHTML(my):"";   // round 111: one of your players, or the press (core 93_morale)
   if(!out.length)return tk?`<div class="grouphead">Needs a decision</div>`+tk:"";
@@ -3636,7 +3650,7 @@ function nextUpHTML(my,rk){
           ? "you've won "+ser.streak.n+" straight"
           : esc(ser.streak.team)+" has won "+ser.streak.n+" straight"}`:""}
         ${ser.games[0]?` &middot; last year ${ser.games[0].w===my?"you won":esc(ser.games[0].w)+" won"} ${ser.games[0].s}`:""}
-      </div>`:(H=>H?`<div class="series"><b>${H.w}-${LEAGUE.draws?H.d+"-":""}${H.l}${!LEAGUE.draws&&H.d?"-"+H.d:""}</b> against them in your games${H.s?` &middot; last time ${H.won===1?"you won":H.won===0?"they won":"a draw"}, ${H.s}${H.y!==SEA.year?" ("+H.y+")":""}`:""}</div>`:"")(h2hWith(opp))}${typeof nemLine==="function"?nemLine(opp):""}${typeof rivalLine==="function"?rivalLine(opp):""}${typeof filmLine==="function"?filmLine(opp):""}
+      </div>`:(H=>H?`<div class="series"><b>${H.w}-${LEAGUE.draws?H.d+"-":""}${H.l}${!LEAGUE.draws&&H.d?"-"+H.d:""}</b> against them in your games${H.s?` &middot; last time ${H.won===1?"you won":H.won===0?"they won":"a draw"}, ${H.won===0?String(H.s).split("-").reverse().join("-"):H.s}${H.y!==SEA.year?" ("+H.y+")":""}`:""}</div>`:"")(h2hWith(opp))}${typeof nemLine==="function"?nemLine(opp):""}${typeof rivalLine==="function"?rivalLine(opp):""}${typeof filmLine==="function"?filmLine(opp):""}
       ${(()=>{ /* round 153: the forecast. wxFor is pure, so the sky shown here is the sky the match is played in.
             A neutral tie is keyed on its site where there is one, and an unlisted ground reads as mild rather
             than borrowing the home club's climate, which would be a quiet lie. */
