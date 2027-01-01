@@ -10053,7 +10053,7 @@ Ian's yes, from the move library he found. Both basketball games.
 - One short season in each basketball game: every result and screen the same as before. Soccer, football and baseball draw the same 750 pictures; hockey came out one of two ways from run to run, on one and the same build, and one of them is the old build's.
 - To look at them: `tools/measure/bb-moves-look.js`, with pages from `bb-moves-force.py` where every shot is one of them.
 
-## Real rules and coaching choices (1 January 2027, engine 60.9999, `ruV()`; on claude/project-thread-6nagvf, not live)
+## Real rules and coaching choices (1 January 2027, engine 60.9999, `ruV()`; LIVE 1 January 2027 with the ten basketball moves, Ian's yes)
 - New files: core/61_rules.js (the shared card, log and dice; ejections), basketball/56_bbchal.js, hockey/57_hkchal.js, soccer/57_spot.js, baseball/58_bench.js. Everything but soccer's bans is only in a match one person is watching:
   never in a simmed game, The Moment or with two people. Every roll comes from the game's seed, so a match played again with the same answers is the same match.
 - Football and basketball: a starter near the edge can be thrown out (asked first: keep him in or sit him). College football: a first targeting flag ejects the named man.
