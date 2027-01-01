@@ -1444,7 +1444,7 @@ HV.n=[].concat.apply([],HV.f.map(function(f){ return f.k }));
 HV.n.forEach(function(k){ if(k!=="SCRD_R")Object.defineProperty(window,k,{get:function(){ return HV.get(k) },configurable:true}) });
 if(location.protocol==="file:")HV.f.forEach(function(f){ document.write('<script src="'+f.u+'"><\/script>') });
 else addEventListener("load",function(){ setTimeout(function(){ HV.go(0) },50) });
-</script><script>const BUILD_ID="6e7e447";
+</script><script>const BUILD_ID="c370f4f";
 const NBA_DATES=(()=>{const out=[],d=new Date(Date.UTC(2026,9,20));
 const M=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 for(let i=0;i<90;i++){out.push(M[d.getUTCMonth()]+" "+d.getUTCDate());d.setUTCDate(d.getUTCDate()+(i%5===4?3:2))}
@@ -12783,7 +12783,7 @@ function voxLines(o){Object.assign(VOX.L,o)}
 function voxName(k,b){VOX.N[k]=b}
 if(typeof window!=="undefined"){window.voxLines=voxLines;window.voxName=voxName}
 function voxSur(n){return String(n||"").replace(/^(?:[A-ZÀ-Ž]\.\s*)+/,"").replace(/ (Jr|Sr|II|III|IV)\.?$/,"").trim()}
-function voxReady(g){if(!voxOn()||VOX.gone)return;const k=g?g.home+"|"+g.away:"";voxGet("lines-"+voxSport(),()=>{VOX.gone=1});if(voxSport()==="football")voxGet("lines-ref");voxGet("show");voxGet("show-"+voxSport());if(VOX.g===k||!g)return;VOX.g=k;VOX.sc=null;VOX.last={};VOX.said="";
+function voxReady(g){if(!voxOn()||VOX.gone)return;const k=g?g.home+"|"+g.away:"";voxGet("lines-"+voxSport(),()=>{VOX.gone=1});if(voxSport()==="football")voxGet("lines-ref");voxGet("desk-"+LEAGUE.id,()=>{voxGet("show");voxGet("show-"+voxSport())});if(VOX.g===k||!g)return;VOX.g=k;VOX.sc=null;VOX.last={};VOX.said="";
 [g.home,g.away].forEach(t=>{voxGet("n/"+voxHash("t|"+t));const R=typeof SEA!=="undefined"&&SEA&&SEA.roster&&SEA.roster[t]||[];R.forEach(p=>{if(p&&p.n)voxGet("n/"+voxHash(voxSur(p.n.split(" ").slice(1).join(" "))))})})}
 function voxBytes(k){return k.charAt(0)==="~"?VOX.N[voxHash(k.slice(1))]:VOX.L[k]}
 function voxBuf(ac,k){const h=VOX.B.get(k);if(h&&h.ac===ac)return h.p;const b=voxBytes(k);if(!b)return null;const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);const o={ac};o.p=new Promise((y,n)=>{const p=ac.decodeAudioData(u.buffer,y,n);if(p&&p.then)p.then(y,n)}).then(v=>o.b=v).catch(()=>null);VOX.B.set(k,o);if(VOX.B.size>160)VOX.B.delete(VOX.B.keys().next().value);return o.p}
