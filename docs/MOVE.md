@@ -1,7 +1,7 @@
 # The move to crunchtimecoach.com (31 December 2026)
 
 Coach is **Crunch Time Coach** at crunchtimecoach.com, which Ian owns (Cloudflare). **Done on 31 December 2026 with Ian's yes: new name live 6:13 PM
-Central, new address with Enforce HTTPS on at 6:16 PM.** Step 8 below (Google) and step 9 (links) were still open then.
+Central, new address with Enforce HTTPS on at 6:16 PM.** Step 8 (Google) was done minutes later: never delete the google-site-verification TXT record in Cloudflare. Step 9 (links) is Ian's.
 GitHub Pages stays the host: it knows its new name, and answers every old ianbott1.github.io/coach link with a redirect to the
 same page at the new address. Releases stay as they are: a push to main.
 
