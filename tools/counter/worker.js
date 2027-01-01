@@ -11,7 +11,7 @@ const RUNG="max(CASE h.e WHEN 'open' THEN 1 WHEN 'moment' THEN 1 WHEN 'setup' TH
 const SITE=[[/^(t\.co|x|(mobile\.|m\.)?x\.com)$|(^|\.)twitter(\.|$)/,"twitter"],[/(^|\.)reddit(\.|$)/,"reddit"],[/^google$|(^|\.)google\.[a-z.]+$/,"google"],[/(^|\.)(facebook|fb)(\.com)?$/,"facebook"],[/(^|\.)instagram(\.com)?$/,"instagram"],
   [/(^|\.)(youtube(\.com)?|youtu\.be)$/,"youtube"],[/(^|\.)(discord|discordapp)(\.com)?$/,"discord"],[/(^|\.)substack(\.com)?$/,"substack"],[/(^|\.)github(\.com)?$/,"github"],[/(^|\.)bing(\.com)?$/,"bing"],[/(^|\.)duckduckgo(\.com)?$/,"duckduckgo"],[/(^|\.)tiktok(\.com)?$/,"tiktok"]];
 const site=s=>(SITE.find(x=>x[0].test(s))||[0,s])[1];
-const FROM="https://ianbott1.github.io", BOT=/bot|crawl|spider|headless|preview|lighthouse/i;
+const FROM=["https://crunchtimecoach.com","https://ianbott1.github.io"], BOT=/bot|crawl|spider|headless|preview|lighthouse/i;
 const day=t=>new Intl.DateTimeFormat("en-CA",{timeZone:"America/Chicago",year:"numeric",month:"2-digit",day:"2-digit"}).format(t||Date.now());
 const HEAD={"cache-control":"no-store","x-robots-tag":"noindex, nofollow","referrer-policy":"no-referrer","x-content-type-options":"nosniff","x-frame-options":"DENY",
   "content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; img-src data:; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"};
@@ -21,7 +21,7 @@ const pass=key=>hex("coach-counts "+key);
 const json=(o,s,h)=>new Response(JSON.stringify(o),{status:s||200,headers:{...HEAD,"content-type":"application/json",...h}});
 
 async function count(q,env){
-  if(q.headers.get("origin")!==FROM||BOT.test(q.headers.get("user-agent")||"")||+(q.headers.get("content-length")||0)>200)return;
+  if(!FROM.includes(q.headers.get("origin"))||BOT.test(q.headers.get("user-agent")||"")||+(q.headers.get("content-length")||0)>200)return;
   /* the address is only the limiter's key for a minute: it is never written down */
   if(env.LIMIT&&!(await env.LIMIT.limit({key:"p"+q.headers.get("cf-connecting-ip")})).success)return;
   const [id,game,e,from]=(await q.text()).slice(0,200).split(" ");

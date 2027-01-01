@@ -51,8 +51,8 @@ function momQuit(){ momDrop(); MOM=null; try{ if(/^#moment/.test(location.hash))
 function momDrop(){ if(typeof live!=="undefined"&&live){ if(live.timer)clearTimeout(live.timer); live.done=true; live=null } liveAway=false; PLAN_ARM=null; try{ if(typeof hlSkip==="function"&&typeof HL!=="undefined"&&HL.cur)hlSkip() }catch(e){} try{ if(typeof voxHush==="function")voxHush() }catch(e){} }
 /* is this the go that counts? Today's, or the one begun before midnight, once */
 function momCounts(id,v){ v=v||momRead(); return !v.day[id.n]&&(id.n===momToday()||!!momHeld(id.n,v)) }
-/* 60.98 moved nothing in The Moment, so a go begun on 60.97 goes on */
-function momHeld(n,v){ const g=(v||momRead()).go; return g&&g.n===n&&n>=momToday()-1&&(g.e===MOMENTS.e||g.e==="60.97"&&MOMENTS.e==="60.98")&&g.seed===momRow({k:"d",n}).seed&&(g.calls||[]).length?g:null }
+/* 60.98 to 60.999 moved nothing in The Moment, so a go begun on 60.97 or later goes on */
+function momHeld(n,v){ const g=(v||momRead()).go; return g&&g.n===n&&n>=momToday()-1&&(g.e===MOMENTS.e||/^60\.9(7|8|9|93|95|98)$/.test(g.e)&&MOMENTS.e==="60.999")&&g.seed===momRow({k:"d",n}).seed&&(g.calls||[]).length?g:null }
 function momWarm(m){ MOM.id=m.id; MOM.m=m; MOM.calls=[]; MOM.res=null; MOM.from=0; MOM.counts=momCounts(m.id); MOM.go=MOM.counts?momHeld(m.id.n):null; MOM.scr="load"; render(); const M=MOM;
   /* two pictures first, so that the screen says what it is doing while the world is made */
   const go=()=>{ if(MOM===M&&M.m===m)momPlay(m) }; if(typeof requestAnimationFrame==="function")requestAnimationFrame(()=>setTimeout(go,30)); else setTimeout(go,30) }
@@ -85,9 +85,9 @@ function momEnd(P){ const m=MOM.m, n=m.id.n, v=momRead(), pens=P.pens==="mine", 
   if(v.go&&v.go.n===n)delete v.go; momWrite(v);
   MOM.res={won,level,mine:P.mine,theirs:P.theirs,ot:P.ot,over:momOver(P.drives),so:P.so||(P.pens?1:0),pens:P.pens,marks,s:z.s,r:z.r,c:z.c,first,day:v.day[n]||null,streak:momStreak(v)}; MOM.scr="result"; live=null; liveAway=false; render(); if(first)momSend(n); try{ window.scrollTo(0,0) }catch(e){} }
 const MOM_SQ={"2":"\u{1F7E9}","1":"\u{1F7E8}","0":"\u2B1C","9":"\u2B1C","-1":"\u{1F7E5}"}, MOM_W={"2":["Good call","g"],"1":["Fooled","f"],"0":["Level",""],"9":["Handed over",""],"-1":["Costly","b"]};
-function momLink(id){ let b="https://ianbott1.github.io/coach/"+momPage(); try{ if(/^https?:/.test(location.protocol))b=location.origin+location.pathname }catch(e){} return b+"?from=friend#moment-"+id.n }
+function momLink(id){ let b="https://crunchtimecoach.com/"+momPage(); try{ if(/^https?:/.test(location.protocol))b=location.origin+location.pathname }catch(e){} return b+"?from=friend#moment-"+id.n }
 function momPage(){ return {cfb:"football-coach.html",nfl:"football-coach-pro.html",ncaab:"basketball-coach.html",nba:"basketball-coach-pro.html",nhl:"hockey-coach-pro.html",epl:"soccer-coach.html",mlb:"baseball-coach-pro.html"}[LEAGUE.id]||"" }
-function momShareText(){ const m=MOM.m, r=MOM.res, d=r.day&&!r.first?r.day:null, won=d?d.r===600:r.won, over=!d&&r.over&&!r.pens&&!r.so?(/innings/.test(r.over)?" in ":" after ")+r.over:""; return [`The Moment: ${LEAGUE.text.gameName||LEAGUE.text.eyebrow||SPORT.word}, ${momDate(m.id.n)}`,
+function momShareText(){ const m=MOM.m, r=MOM.res, d=r.day&&!r.first?r.day:null, won=d?d.r===600:r.won, over=!d&&r.over&&!r.pens&&!r.so?(/innings/.test(r.over)?" in ":" after ")+r.over:""; return [`The Moment: ${gameShort()}, ${momDate(m.id.n)}`,
   `${m.me}. ${momSit(m)}.`, `${won?"Won":(d?d.r===300:r.level)?"Drew":"Lost"} ${d?d.m:r.mine}-${d?d.t:r.theirs}${over}${r.first||d?`: ${d?d.s:r.s} points`:""}`, (d?d.k:r.marks).map(x=>MOM_SQ[x]).join(""), momLink(m.id)].join("\n") }
 async function momShare(){ const t=momShareText(); try{ if(navigator.share&&(navigator.maxTouchPoints||0)>0){ await navigator.share({text:t}); return "Shared" } }catch(e){ if(e&&e.name==="AbortError")return "Not shared" }
   try{ await navigator.clipboard.writeText(t); return "Copied: paste it anywhere" }catch(e){ return "The clipboard is blocked here" } }
@@ -125,7 +125,7 @@ function momView(){
       <button class="advance" id="mshare">Share it</button><button class="introskip wide" data-momgo="${m.id.n}">Play it again, not scored</button>${momRules()}<div class="mk" id="msaid" role="status"></div>`);
     if(r.first)momBoardFill(momWeek(m.id.n)); const sh=el("mshare"); if(sh)sh.onclick=async()=>{ const s=await momShare(), o=el("msaid"); if(o)o.textContent=s }; return true }
   const s=momStreak(v), n=MOM.pick&&MOM.pick.n<=today?MOM.pick.n:today, w=momWeek(n);
-  shell(esc(String(LEAGUE.text.gameName||SPORT.word).replace(/ Coach$/,"")),`<h2 class="introh">The Moment</h2><p>One situation a day, the same for everybody: the end of a tight game, with every call that is left yours to make. Your first go counts.</p>
+  shell(esc(gameShort()),`<h2 class="introh">The Moment</h2><p>One situation a day, the same for everybody: the end of a tight game, with every call that is left yours to make. Your first go counts.</p>
     ${momCard(momRow({k:"d",n}),v,n===today?`Today, ${momDate(today)}${s>1?` &middot; ${s} days running`:""}`:momDate(n))}
     ${momWeekHTML(v,w)}${momBoardHTML(momWeek(today))}${momRules()}`); momBoardFill(momWeek(today));
   return true }

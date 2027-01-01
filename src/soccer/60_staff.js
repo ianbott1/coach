@@ -126,9 +126,9 @@ const PEARL_READ={
 function pearlRecall(dp,seed){
   const a=dp.pearl1&&APPROACH[dp.pearl1], b=dp.ht1&&APPROACH[dp.ht1]; if(!a||!b)return "";
   const n=Math.abs(seed|0)%3;
-  if(dp.pearl1===dp.ht1)return [`At 25 minutes I said they were ${a.l}, and the first half bore it out. `,
+  if(dp.pearl1===dp.ht1)return [`At 25 minutes I said they were ${APP_ING[dp.pearl1]}, and the first half bore it out. `,
     `The first half was what I saw at 25 minutes: ${a.l}. `,`I called them ${a.l} early on, and the numbers stayed with me all half. `][n];
-  return [`At 25 minutes I thought they were ${a.l}. The first half's numbers look more like ${b.l}. `,
+  return [`At 25 minutes I thought they were ${APP_ING[dp.pearl1]}. The first half's numbers look more like ${b.l}. `,
     `I said ${a.l} at 25 minutes. Looking at the whole half, it's more ${b.l}. `,`My early read was ${a.l}; the first half says ${b.l}, and the numbers watched it all. `][n];
 }
 /* Pearl on the flanks: she backs the side the last attack got through, and says so when the half's count points the
@@ -138,7 +138,7 @@ function pearlFlank(dp,p,seed){ const F=dp.flank||[0,0], cnt=F[0]>F[1]?"left":F[
   if(cnt&&cnt!==p)return [`I know the count says ${cnt}, but the last one we got through came down the ${p}. Go ${p}!`,`The numbers like the ${cnt}. My eyes saw the ${p} open up just now. Go ${p}!`,`Forget the half's count: the ${p} just opened up. Go ${p}!`][n];
   return [`And we just got through on the ${p} again! Go ${p}!`,`The ${p} is where it's happening. Go ${p}!`,`Their ${p==="left"?"right":"left"}-back is struggling. Go ${p}, and keep going ${p}!`][n];
 }
-function staffTake(dp, ctx){ if(dp.k==="turn")return tnStaff(dp,(ctx.mine||0)*7+(ctx.theirs||0)*3+(ctx.q||0));
+function staffTake(dp, ctx){ if((dp.k==="turn"||dp.k==="hurt"))return tnStaff(dp,(ctx.mine||0)*7+(ctx.theirs||0)*3+(ctx.q||0));
   const diff=(ctx.mine||0)-(ctx.theirs||0), seed=(ctx.mine||0)*7+(ctx.theirs||0)*3+(ctx.q||0)+((typeof live!=="undefined"&&live&&typeof liveSeed==="function")?(liveSeed(live.step)%9973):0), R=[];   // and the match (Muse: last match's line, word for word)
   const behind=diff<0, ahead=diff>0, o=dp.opts.map(x=>x[0]);
   if(dp.k==="read"){
@@ -147,7 +147,7 @@ function staffTake(dp, ctx){ if(dp.k==="turn")return tnStaff(dp,(ctx.mine||0)*7+
     // the second read against her first, as in basketball (Muse: at 55' she didn't refer to it at all)
     // whether anything has moved is the numbers' question (as in basketball and hockey: Instinct); her eyes can differ
     const again=dp.stage===2&&dp.best1&&dp.best&&APPROACH[dp.best];
-    const moved=again?(dp.best1===dp.best?`The numbers haven't moved since half-time's: still ${APPROACH[dp.best].l}. `:`Has anything moved? The numbers say yes: they look ${APPROACH[dp.best].l} now. `):"";
+    const moved=again?(dp.best1===dp.best?`The numbers haven't moved since half-time's: still ${APPROACH[dp.best].l}. `:`Has anything moved? The numbers say yes: they are ${APP_ING[dp.best]} now. `):"";
     const off=dp.pearl&&dp.best&&APPROACH[dp.best]&&dp.pearl!==dp.best;
     R.push({who:"pearl", pick:p, line:pearlSay(!(dp.pearl&&PEARL_READ[dp.pearl])?moved+"I haven't seen enough yet. Let the assistant decide!"
       :moved+(off?`My eyes say otherwise, and I might be wrong: ${PEARL_READ[dp.pearl]}`:(again?"My eyes agree. ":"I just saw it! ")+PEARL_READ[dp.pearl]),seed)});
@@ -157,7 +157,7 @@ function staffTake(dp, ctx){ if(dp.k==="turn")return tnStaff(dp,(ctx.mine||0)*7+
   if(dp.k==="prep"){
     const top=dp.pearl, p=top&&APPROACH[top]?APPROACH[top].counter:"normal";
     R.push({who:"bears", pick:"long", line:bearYell("read",seed)});
-    R.push({who:"pearl", pick:p, line:pearlSay(`${(function(){ var P=(typeof scoutPrior==="function")?scoutPrior(dp.gp):{full:true}, L=APPROACH[top].l; return P.full?"They were "+L+" in "+dp.report[top]+" of their last "+dp.n+"!" : P.none?"They have not played yet, but this side is built to be "+L+"!" : "Only "+P.few+" game"+(P.few>1?"s":"")+" on them, but this side is built to be "+L+"!"; })()} Let's get ready for that!`,seed)});
+    R.push({who:"pearl", pick:p, line:pearlSay(`${(function(){ var P=(typeof scoutPrior==="function")?scoutPrior(dp.gp):{full:true}, L=APP_TO[top]; return P.full?"They were "+APP_ING[top]+" in "+dp.report[top]+" of their last "+dp.n+"!" : P.none?"They have not played yet, but this side is built to "+L+"!" : "Only "+P.few+" game"+(P.few>1?"s":"")+" on them, but this side is built to "+L+"!"; })()} Let's get ready for that!`,seed)});
     R.push({who:"capy", pick:"normal", line:"I'd rather see them first, myself. Twenty-five minutes of watching never hurt anybody. Well. Rarely."});
     return R;
   }

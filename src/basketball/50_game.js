@@ -420,7 +420,9 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     // engine 22 on common dice, 16 matchups x 3,000 games), so it's played at 1/1.2 there; the pros 0.79x, played at 1.27
     if(humans[sd]&&planVsV()){ const fa=planAmp(f,BB17); return M[pl]=(fa-f+BB23_PLAY[LEAGUE.id]*(planVsTot(fa,-bbVsOf(SH[other(sd)],pl),BB17.cap)-fa))*BB17.hg }
     return M[pl]=(planAmp(f,BB17)-f)*(humans[sd]?BB17.hg:1) };   // hg: a person's plan also sets his offence, so his path plays the extra louder (scratch r94 person.js: the pros 1.61x the shown change at 1, college 1.14x)
-  const starOn=(X,s)=>!X.out&&!(s<X.sitTo);
+  const PX=st.ph=typeof phDeal==="function"?phDeal(ctx,humans):null, phE=[];   /* 60.993: a star hurt in a big game (core 59_playhurt.js) */
+  const pxM=(sd,f)=>PX&&PX.side===sd&&(phOut(PX)||PX.st==="ask1")&&ctx.tm?phWith([ctx.tm[sd==="home"?0:1],PX.i],f):f();   /* the men a late play is drawn up for: not one who is off hurt */
+  const starOn=(X,s)=>!X.out&&!(s<X.sitTo)&&!(PX&&X===st.S[PX.side]&&phOut(PX));
   const playSeg=(s)=>{
     /* round 152 (Ian, Tier 1 item 3), ENGINE 52: your pace axis, re-read at a quarter break. The other two axes
        already followed a mid-match change, because styleMod and bbTacShare are recomputed in this function every
@@ -458,7 +460,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     let moE=GD&&s<SEGS?BB_GD.momentum*(st.mo.home-st.mo.away):0;   // round 111: a run carried in (none for a side that stopped it)
     const gbR=Math.min(s,SEGS-1)>=5&&Math.abs(st.h-st.a)>=BB.garbage;   // a decided game: the benches are in whatever the rotation
     if(GD&&!gbR&&(st.rot.home!=="normal"||st.rot.away!=="normal"||st.xm.home||st.xm.away))moE+=(rotElo("home",s)-rotElo("away",s))*BB.gapPerPoss/2;
-    let ehH=g.eH-(onH?0:so)+(onA?0:sd)-rH+rA+moE, ehA=-g.eH-(onA?0:so)+(onH?0:sd)-rA+rH-moE;
+    let ehH=g.eH-(onH?0:so)+(onA?0:sd)-rH+rA+moE, ehA=-g.eH-(onA?0:so)+(onH?0:sd)-rA+rH-moE; if(PX&&PX.st==="on"){ const l=phLose(PX); if(PX.side==="home"&&onH){ ehH-=l*so; ehA+=l*sd } else if(PX.side==="away"&&onA){ ehA-=l*so; ehH+=l*sd } }
     const mods9=()=>{ const TH=st.tn&&st.tn.home, TA=st.tn&&st.tn.away, modH=styleMod(H.off,TH?null:A.def,A.prepd), modA=styleMod(A.off,TA?null:H.def,H.prepd);
     if(TH){ const w=tnWorth(st,"home",H.off); modH.p2+=w; modH.p3+=w*0.8 } if(TA){ const w=tnWorth(st,"away",A.off); modA.p2+=w; modA.p3+=w*0.8 }   /* 60.98: they have changed how they stop you (core 58_turn.js) */
     /* round 151: shot selection, and what the other end does about it. share moves where the shots come from and to
@@ -531,7 +533,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
       if(s<SEGS){ if(onH&&rng.r()<pStarH){ const u=rng.int(100); if(!H.out){ H.f++; ev.push({side:"home",k:"foul",f:H.f,u:u}); if(H.f>=BB.foulOut){H.out=true; H.outEv={side:"home",k:"out"}; ev.push(H.outEv)} } }
         if(onA&&rng.r()<pStarA){ const u=rng.int(100); if(!A.out){ A.f++; ev.push({side:"away",k:"foul",f:A.f,u:u}); if(A.f>=BB.foulOut){A.out=true; A.outEv={side:"away",k:"out"}; ev.push(A.outEv)} } } }
     }
-    if(FIN)R9=bbFinish(O9={mom:ctx&&ctx.mom,tm:ctx&&ctx.tm,men:sd=>ctx&&ctx.tm?bbkMen(ctx.tm[sd==="home"?0:1],st.S[sd].out):null,rng,st,sec:span*(cnt9-dealt)/cnt9,first:st.flip?1:0,m:span/(2*cnt9),eh:ehH,ea:ehA,modH,modA,mode:[humans.home?st.mode.home:planH,humans.away?st.mode.away:planA],press:[pressH,pressA],dh,da,pl,rec:(i,L,b,late)=>plRec(i,L,b,late),ot:s>=SEGS,ev,
+    if(FIN)R9=bbFinish(O9={mom:ctx&&ctx.mom,tm:ctx&&ctx.tm,men:sd=>ctx&&ctx.tm?pxM(sd,()=>bbkMen(ctx.tm[sd==="home"?0:1],st.S[sd].out)):null,rng,st,sec:span*(cnt9-dealt)/cnt9,first:st.flip?1:0,m:span/(2*cnt9),eh:ehH,ea:ehA,modH,modA,mode:[humans.home?st.mode.home:planH,humans.away?st.mode.away:planA],press:[pressH,pressA],dh,da,pl,rec:(i,L,b,late)=>plRec(i,L,b,late),ot:s>=SEGS,ev,
       lean:["home","away"].map((sd,i)=>ctx.tm?bbfLean(ctx.tm[i],ctx.tm[2]):BBF.up3),
       foul:i=>{ if(s>=SEGS)return; const X=i?A:H, on=i?onA:onH, q=i?pStarA:pStarH; if(on&&rng.r()<q){ const u=rng.int(100); if(!X.out){ X.f++; ev.push({side:i?"away":"home",k:"foul",f:X.f,u:u}); if(X.f>=BB.foulOut){ X.out=true; ev.push({side:i?"away":"home",k:"out",u:rng.int(100)}) } } } },want:()=>!!st.want&&callTO()});
     [["home",H],["away",A]].forEach(([sd,X])=>{ if(X.outEv&&X.outEv.u===undefined){ X.outEv.u=rng.int(100); delete X.outEv }   // drawn where it always was
@@ -596,8 +598,8 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     };
     /* on the clock: on to the horn, or to a call of yours, and on from it */
     if(R9){ const go=()=>{ const c=R9.run(); if(c&&c.k==="mine9"){ st.lpFinish=()=>{ remod(); return go() }; return null } if(c){ st.lpD=soFar(st.h+dh+R9.h,st.a+da+R9.a,{tp:{k:R9.k0,sec:Math.round(R9.sec0*10),r:R9.r.slice()},wh:R9.wh?R9.wh.slice():undefined}); st.lpFinish=go;
-          if(c.k==="bset"||c.k==="bsetd"){ st.F9=R9; const B=R9.bk, tm=c.k==="bset"?c.side:other(c.side), q=bbkCard(Object.assign(c,{SC:BBF.SC}),B,c.left,c.adv,ctx&&ctx.tm?bbkMen(ctx.tm[tm==="home"?0:1],st.S[tm].out):null); q.sec=Math.round(R9.sec); q.stage="#"+R9.n; queueCall(c.side,q); return null }
-          const q=c.k==="last2"||c.k==="guard"?bblCard(c,c.left,c.adv&&c.k==="last2",R9.bl.nm=ctx.tm?(z=>bblMen(ctx.tm[z==="home"?0:1],st.S[z].out))(c.k==="last2"?c.side:other(c.side)):null):c.k==="defend"?defendCall(-c.down,c.ftm,c.fta):lastCall(c.left); q.sec=Math.round(R9.sec); if(c.k==="last2"||c.k==="guard")st.F9=R9; else if(c.k==="defend"){ q.h=`Down ${c.down}, ${q.sec} seconds left`; q.b="Foul now, stop the clock and send them to the line, or let them use it and get a stop?" } else q.h=`Down 2, ${q.sec} seconds left`; queueCall(c.side,q); return null }
+          if(c.k==="bset"||c.k==="bsetd"){ st.F9=R9; const B=R9.bk, tm=c.k==="bset"?c.side:other(c.side), q=bbkCard(Object.assign(c,{SC:BBF.SC}),B,c.left,c.adv,ctx&&ctx.tm?pxM(tm,()=>bbkMen(ctx.tm[tm==="home"?0:1],st.S[tm].out)):null); q.sec=Math.round(R9.sec); q.stage="#"+R9.n; queueCall(c.side,q); return null }
+          const q=c.k==="last2"||c.k==="guard"?bblCard(c,c.left,c.adv&&c.k==="last2",R9.bl.nm=ctx.tm?(z=>pxM(z,()=>bblMen(ctx.tm[z==="home"?0:1],st.S[z].out)))(c.k==="last2"?c.side:other(c.side)):null):c.k==="defend"?defendCall(-c.down,c.ftm,c.fta):lastCall(c.left); q.sec=Math.round(R9.sec); if(c.k==="last2"||c.k==="guard")st.F9=R9; else if(c.k==="defend"){ q.h=`Down ${c.down}, ${q.sec} seconds left`; q.b="Foul now, stop the clock and send them to the line, or let them use it and get a stop?" } else q.h=`Down 2, ${q.sec} seconds left`; queueCall(c.side,q); return null }
         dh+=R9.h; da+=R9.a; return tail() }; return go() }
     const lh=GD&&lastSeg&&!st.lpAsked?(trail<0&&trail>=-8&&humans.home?"home":trail>0&&trail<=8&&humans.away?"away":null):null;
     if(lh){ st.lpAsked=true; const o=other(lh), Lo=st.lines[o==="home"?"h":"a"];
@@ -620,7 +622,14 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     st.drives.push({seg:"last",side:side,choice:choice,made:made,sh:st.h,sa:st.a,ln:{home:Object.assign({},st.lines.h),away:Object.assign({},st.lines.a)}});
   };
   // foul trouble: the computer (and your assistant) sits him, as most coaches do
-  const troubleAt=(s,X)=>{ if(X.out||s<X.sitTo)return 0;
+  /* the end of a stretch: he goes down in it, or it goes again */
+  const phSeg=(d,s)=>{ if(!PX||!d||typeof d.seg!=="number")return d; const X=st.S[PX.side]; if(!PX.st){ if(s+1===PX.at&&!X.out&&s+1>=X.sitTo&&Math.abs(st.h-st.a)<=PH.basketball.reach)d.ev.push(phDown(PX,st.drives.length)); else if(s+1>=PX.at)PX.at=-1 }
+    else if(PX.st==="on"&&s+1<SEGS&&!X.out&&phAgain(PX,PX.left))d.ev.push(phBreak(PX,st.drives.length)); return d };
+  const phDue=s=>{ if(!PX||s>=SEGS)return false; const sd=PX.side, L=lead(sd); if(PX.st==="wait"&&s>=PH.basketball.late){ PX.st="on"; PX.left=SEGS-s; phE.push(phEv(PX,"back")) }
+    if(PX.st!=="down"||s<(PX.at===4?6:PX.at+1))return false; PX.left=SEGS-s; if(Math.abs(L)>=18){ PX.st="off"; phE.push(phEv(PX,"off")); return false }
+    if(!humans[sd]){ PX.st=phRule(PX,L); phE.push(phEv(PX,PX.st==="on"?"back":"off")); return false }
+    PX.st="ask1"; PX.asked=1; queueCall(sd,phCard(PX,{late:s<PH.basketball.late,at:`He has been in the back since he went down, and ${PX.bk||"the next man"} has had his minutes.`})); return st.queue.length>0 };
+  const troubleAt=(s,X)=>{ if(X.out||s<X.sitTo||PX&&X===st.S[PX.side]&&(phOut(PX)||PX.st==="ask1"))return 0;
     if(s>=1&&s<=3&&!X.asked1&&X.f>=BB.foulOut-3)return 1;
     if(s>=4&&s<=6&&!X.asked2&&X.f>=BB.foulOut-2)return 2; return 0 };
   const sitStar=(X,half)=>{ X.sitTo=half===1?4:6 };
@@ -640,6 +649,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     st.log.push({side:side,h:dp.h,k:"read",pick:pick,truth:t,right:ok,evid:dp.best,sig:readSig(dp),fe:DEFENSES[pick].beats===dp.best||readFlags(dp).includes(DEFENSES[pick].beats),unclear:!ok&&!shownOf(dp,t)}) };
   const apply=(side,dp,v)=>{
     const X=st.S[side];
+    if(dp.k==="hurt"){ const R=phTake(PX,dp,v,lead(side)); phE.push(phEv(PX,R.to==="on"?"back":R.to==="late"?"wait":"off")); if(R.to==="late")PX.left=SEGS-PH.basketball.late; if(R.log)st.log.push(Object.assign({side},R.log)); else st.autoDid=R.did; return }
     if(dp.k==="turn"){ const R=tnTake(st.tn[side],dp,v); X.off=R.to; if(R.log)st.log.push(Object.assign({side},R.log)); else st.autoDid=R.did; return }
     if(dp.k==="timeout"){ if(v==="save")return; useTO(side);
       const d=typeof v==="string"&&v.indexOf("to:")===0?v.slice(3):null;
@@ -684,7 +694,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
               theirs:Q.side==="home"?sa:sh,q:st.seg<4?1:st.seg<SEGS?2:3,side:Q.side};
       const r=st.ask; st.ask=null; st.waiting=r; return r}
     // round 111: the rest of a stretch that stopped for a call inside it
-    if(st.lpFinish){ const f=st.lpFinish; st.lpFinish=null; st.lpD=null; const d=f(); if(!d)return st.next(); st.seg++; return {drive:d,h:st.h,a:st.a} }
+    if(st.lpFinish){ const f=st.lpFinish; st.lpFinish=null; st.lpD=null; const d=f(); if(!d)return st.next(); phSeg(d,st.seg); st.seg++; return {drive:d,h:st.h,a:st.a} }
     const s=st.seg;
     if(s===0&&!st.p0){st.p0=true; ["home","away"].forEach(sd=>{ const o=other(sd);
       if(humans[sd]&&!humans[o]&&fav[o])queueCall(sd,prepCall(scoutReport(fav[o],(ctx.seed||0)+(o==="home"?1:2)),ctx&&ctx.gp?ctx.gp[o]:null)) });
@@ -699,6 +709,8 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
           queueCall(sd,timeoutCall(run,st.TO[sd],st.S[sd].def,st.S[o].tell,st.S[o].lastCue,!(s===2||s===SEGS-1),s)) }
         else useTO(sd) });
       if(st.queue.length)return st.next() }
+    if(phDue(s))return st.next();
+    if(phE.length)st.pendEv=(st.pendEv||[]).concat(phE.splice(0));
     // foul trouble, either side, before any segment of regulation
     if(s<SEGS&&st.ft!==s){ st.ft=s; ["home","away"].forEach(sd=>{ const X=st.S[sd], h=troubleAt(s,X); if(!h)return;
         if(h===1)X.asked1=true; else X.asked2=true;
@@ -732,6 +744,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     if(s>=SEGS&&st.h!==st.a){st.done=true; return {done:true,h:st.h,a:st.a,drives:st.drives}}
     if(s>=SEGS+6){ if(rng.r()<0.5)st.h++; else st.a++; st.done=true; return {done:true,h:st.h,a:st.a,drives:st.drives} }
     const d=playSeg(s); if(!d)return st.next();   // a call inside the stretch (round 111): asked first
+    phSeg(d,s);
     st.seg++;
     return {drive:d,h:st.h,a:st.a};
   };

@@ -5,6 +5,8 @@
 
 /* ---- names ---- */
 const HK_UNIT={C:0,LW:1,RW:2,D:3,D2:4,G:5};
+/* the man a big game may lose (core 59_playhurt): the best skater of the first line and pair */
+function phMan(t,R,h){ let b=-1; for(let i=0;i<5;i++)if(R[i]&&!h.has(i)&&(b<0||R[i].r>R[b].r))b=i; if(b<0)return null; const k=R[BK(b)]; return {i:b,n:R[b].n,bk:k&&!h.has(BK(b))?k.n:null} }
 function hkPlayer(team,unit,u){
   const R=SEA.roster&&SEA.roster[team]; if(!R)return null;
   const i=HK_UNIT[unit], hurt=new Set(SEA.talent?SEA.talent.active(team).map(x=>x.idx):[]);
@@ -33,14 +35,15 @@ function hkNetIdx(g,drives,d,sd,L){ const team=sd==="home"?g.home:g.away, R=(SEA
   for(const x of drives){ if(x.gIn&&x.gIn[sd])sw=true; if(x===d)break }
   if(G){ const nm=sw&&G.o?G.o:G.s, i=R.findIndex(p=>p&&p.n===nm); if(i>=0)return i }
   const H=L&&L.hurt0&&L.hurt0[team]||new Set(SEA.talent&&SEA.talent.inj&&SEA.talent.inj[team]?SEA.talent.active(team).map(x=>x.idx):[]); return sw||(d0.bk&&d0.bk[sd])||H.has(5)||!R[5]?BK(5):5 }
-function hkOTSv(g,d){ if(!d||typeof SEGS==="undefined"||d.seg<SEGS)return []; if(Array.isArray(d.sv))return d.sv;
+function hkOTSv(g,d){ const L=hkOTSv0(g,d); if(d&&d.phx)L.forEach(x=>{ if(x.px===undefined)x.px=d.phx }); return L }   /* off hurt, and he has no shot in overtime either */
+function hkOTSv0(g,d){ if(!d||typeof SEGS==="undefined"||d.seg<SEGS)return []; if(Array.isArray(d.sv))return d.sv;
   const gm=(d.ev||[]).find(e=>e.k==="goal"), until=d.so?65:gm?gm.m:65, r=mulberry32(strHash("ot|"+g.home+"|"+g.away+"|"+(d.sh||0)+"|"+(d.sa||0))>>>0), n=2+Math.floor(r()*3), out=[], end=Math.max(60.5,Math.min(65,until));
   for(let i=0;i<n;i++){ const m=Math.min(64,60+Math.floor((end-60)*(i+0.3+r()*0.5)/n)); out.push({m,side:r()<0.5?"home":"away",k:"sv",u:Math.floor(r()*100),ot:1}) }
   return out.sort((a,b)=>a.m-b.m) }
 // (shots are less bunched than goals: each man's weight to the HK43_SP power, 0.6: the leader 330-420 at 0.5-0.7; at the goals' own weights the shots leader
 // took 488 a season against the NHL's 330-405)
 const HK43_SP=+((typeof process!=="undefined"&&process.env&&process.env.HK43_SP)||0.6);
-function hkShotName(tm,e){ if(e.nm)return e.nm; const D=hkDressed(tm,HK_SW,"sht").map(o=>Object.assign({},o,{w:Math.pow(o.w,HK43_SP)})); return hkWPick(D,((strHash(tm+"|sv|"+(e.m||0)+"|"+(e.u||0)+"|"+(e.pp?1:0))>>>0)%1000+0.5)/1000)||"a forward" }   // (a hash of the save: its minute and number alone bunched on a few men)
+function hkShotName(tm,e){ if(e.nm)return e.nm; if(e.px!==undefined&&PH_NOW===undefined)return phWith(e.px,()=>hkShotName(tm,e)); const D=hkDressed(tm,HK_SW,"sht").map(o=>Object.assign({},o,{w:Math.pow(o.w,HK43_SP)})); return hkWPick(D,((strHash(tm+"|sv|"+(e.m||0)+"|"+(e.u||0)+"|"+(e.pp?1:0))>>>0)%1000+0.5)/1000)||"a forward" }   // (a hash of the save: its minute and number alone bunched on a few men)
 function hkSkater(team,u){
   const x=u%100, unit=x<30?"C":x<52?"LW":x<74?"RW":x<88?"D":"D2";
   return hkPlayer(team,unit,u)||"a forward";
@@ -79,7 +82,8 @@ function hkLean(p,k){ if(typeof ENGINE_V==="undefined"||ENGINE_V<12||!k||typeof 
   if(A[k]==null)return 1;
   const v=hkV17()?{lk:HK17C.lk,lmin:HK13.lmin,lmax:HK17C.lmax}:hkV13()?HK13:{lk:0.22,lmin:0.6,lmax:1.6};
   return Math.max(v.lmin,Math.min(v.lmax,Math.exp(v.lk*(A[k]-p.r)/(attrScale().s*ATTR_SPREAD)))) }
-function hkDressed(tm,W,lk){
+function hkDressed(tm,W,lk){ if(typeof PH_NOW!=="undefined"&&PH_NOW&&PH_NOW[0]===tm&&typeof ENGINE_V!=="undefined"&&ENGINE_V>=60.993){ const z=PH_NOW, L=phWith(null,()=>hkDressed(tm,W,lk)), Q=L.filter(o=>o.i!==z[1]); return Q.length?Q:L }   /* a man goes off hurt: the others dressed have his shifts, and nobody comes out of the stand */
+ 
   const R=SEA.roster&&SEA.roster[tm]; if(!R)return [];
   const hurt=new Set(SEA.talent?SEA.talent.active(tm).map(x=>x.idx):[]), dep=typeof deployOf==="function"?deployOf(SEA,tm):{}, out=[];
   if(hkDeep(R)){   // engine 28: every man dressed, by his line's share of the ice, his level and his lean (11_deep)
@@ -99,7 +103,7 @@ function hkWPick(L,x,not){ const T=L.reduce((t,o)=>t+(o.n===not?0:o.w),0); if(!(
   for(const o of L){ if(o.n===not)continue; v-=o.w; if(v<0)return o.n } const r=L.filter(o=>o.n!==not); return r.length?r[r.length-1].n:null }
 /* the men the roster doesn't carry (the bottom six, the third pair) score about one goal in six: the log says which line */
 const HK_UNNAMED=0.17, HK_DEPTH_WHO=["The fourth line","The third line","A depth forward","The third pair"];
-function hkGoalNames(tm,e){ if(e.nm)return {n:e.nm, a:e.an||null, a2:e.an2||null, depth:!!e.dp};
+function hkGoalNames(tm,e){ if(e.nm)return {n:e.nm, a:e.an||null, a2:e.an2||null, depth:!!e.dp}; if(e.px!==undefined&&PH_NOW===undefined)return phWith(e.px,()=>hkGoalNames(tm,e));   /* 60.993: not a man who was off hurt */
   if(typeof ENGINE_V!=="undefined"&&ENGINE_V<4){ const u=e.u||0, n=hkSkater(tm,u), a=hkSkater(tm,(u*7+3)%100);   // a season begun before round 74 names as it did
     return {n:n, a:(e.en||e.extra||!a||a===n||a==="a forward")?null:a} }
   const u=e.u||0, D=hkDressed(tm,HK_GW,"sht"), T=D.reduce((t,o)=>t+o.w,0), x=(u+0.5)/100;
@@ -170,11 +174,11 @@ function pickFresh(a,u,key,used){
 // again", of her own Toronto): the cue's side can be yours
 const HK_CUE={
   forecheck:["{t} two men in deep on the forecheck again; {o} can't get it out","{t} hem {o} in their own end: another giveaway","{t} pressure the puck carrier behind {o}'s net","{t} on {o}'s D before he can turn: iced it again"],
-  trap:["{t} sit back in a 1-3-1; {o} can't get through the middle","Another failed zone entry against {t}'s trap","{t} clog up the neutral zone and wait","{o} dump it in again; {t} won't let them carry it"],
-  cycle:["{t} cycle it low below {o}'s goal line for a whole shift","{t} grind down the boards and won't give it up","{t} work it low-to-high and get it to the point","{t} win another battle along the wall and keep it in"]
+  trap:["{t} sit back in a 1-3-1; {o} can't get through the middle","Another failed zone entry against {t}'s trap","{t} clog up the neutral zone, waiting","{o} dump it in again; {t} won't let them carry it"],
+  cycle:["{t} cycle it low below {o}'s goal line for a whole shift","{t} grind down the boards and won't give it up","{t} work it low-to-high, back to the point","{t} win another battle along the wall, keeping it in"]
 };
 function pickOf(a,u){return a[u%a.length]}
-function hkEventText(g,e,swapped,used){
+function hkEventText(g,e,swapped,used){ if(e.px!==undefined&&PH_NOW===undefined)return phWith(e.px,()=>hkEventText(g,e,swapped,used)); if(e.k==="hurt")return {team:e.side==="home"?g.home:g.away,tag:"INJURY",text:phSay(e)};
   const surname=n=>surnameIn(n,g);   // an initial when both sides have the surname
   const tm=e.side==="home"?g.home:g.away, opp=e.side==="home"?g.away:g.home, u=e.u||0, w=e.w!==undefined?e.w:u;
   if(e.k==="goal"){
@@ -411,7 +415,7 @@ function liveCallView(){
   const mine=live.ask.mine, theirs=live.ask.theirs, last=live.drives[live.drives.length-1]||null;
   const whose=!live.h2h?"Your call"
     :esc((my===S.myTeam?S.career.name:S.coaches[live.h2h.coach].career.name)+"'s call · "+my);
-  const desc=o=>dp.k==="turn"?tnDesc(dp,o):(dp.k==="read"||dp.k==="prep"||dp.k==="third")&&ANSWERS[o]?ANSWERS[o].d:"";
+  const desc=o=>dp.k==="turn"||dp.k==="hurt"?tnDesc(dp,o):(dp.k==="read"||dp.k==="prep"||dp.k==="third")&&ANSWERS[o]?ANSWERS[o].d:"";
   return `<div class="watchwrap">
     ${liveScoreboard()}
     <div class="callbox">
@@ -489,9 +493,9 @@ function readNote(e){
 }
 /* what you chose, for the start of the card's line: one line said "First read and second read: ... the answer was
    'Go long'" when that was the pre-match pick and the cross was for a later one (Grokbot) */
-function readPickLabel(e){ if(e.k==="turn")return e.lab; if(e.waited)return "Wait and see"; const o=ANSWERS[e.pick]; return o?o.l:e.k==="goalie"?(e.pick==="swap"?"Put in the backup":"Keep him in"):"" }
+function readPickLabel(e){ if(e.k==="turn"||e.k==="hurt")return e.lab; if(e.waited)return "Wait and see"; const o=ANSWERS[e.pick]; return o?o.l:e.k==="goalie"?(e.pick==="swap"?"Put in the backup":"Keep him in"):"" }
 function readText(e){ return readTextBase(e)+readNote(e) }
-function readTextBase(e){ if(e.k==="turn")return tnRead(e);
+function readTextBase(e){ if(e.k==="turn"||e.k==="hurt")return tnRead(e);
   if(e.waited)return e.unclear?`You waited and saw: the report was split, so there was nothing to set up for. They came out playing ${SYSTEM[e.truth].l}.`:e.right?`You waited, and it paid: the report pointed to ${SYSTEM[e.fav].l}, and they came out playing ${SYSTEM[e.truth].l}.`:`You waited, and it cost you: the report was right, they came out playing ${SYSTEM[e.truth].l}.`;
   if(e.k==="draw"||e.k==="drawd")return hklRead(e); if(e.k==="cha"||e.k==="chd")return cldRead(e);
   if(e.k==="read")return e.right?`Your read was right: they were playing ${SYSTEM[e.truth].l}.`

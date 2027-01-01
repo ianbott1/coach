@@ -46,7 +46,7 @@ function sportBoxPlayers(g,BL){
    catches his): no bucket, every catch is a named man's */
 function fbBoxOff44(R,nm,out){ const sub=t=>` <span style="color:var(--muted)">${t}</span>`, z=v=>v||0, Q=R.filter(x=>x.pos==="QB"&&(z(x.s.att)||z(x.s.car))), q0=R.find(x=>x.pos==="QB");
   (Q.length?Q:q0?[q0]:[]).forEach(q=>{ if(z(q.s.att)||!Q.length)out.push({c:[nm(q)+sub("passing"),`${z(q.s.cmp)}/${z(q.s.att)}`,z(q.s.pyd),z(q.s.ptd),z(q.s.int)].map(String)}) });
-  Q.concat(R.filter(x=>x.pos==="RB")).filter(x=>z(x.s.car)||z(x.s.rtd)).forEach(x=>out.push({c:[nm(x)+sub("rushing"),`${z(x.s.car)} car`,z(x.s.ryd),z(x.s.rtd),""].map(String)}));
+  Q.concat(R.filter(x=>x.pos==="RB"),R.filter(x=>fbCatcher(x.pos))).filter(x=>z(x.s.car)||z(x.s.rtd)).forEach(x=>out.push({c:[nm(x)+sub("rushing"),`${z(x.s.car)} car`,z(x.s.ryd),z(x.s.rtd),""].map(String)}));
   R.filter(x=>(x.pos==="WR"||x.pos==="WR2"||x.pos==="TE"||x.pos==="RB")&&(z(x.s.rec)||z(x.s.ctd))).sort((a,b)=>z(b.s.cyd)-z(a.s.cyd)).forEach(x=>out.push({c:[nm(x)+sub("receiving"),`${z(x.s.rec)} rec`,z(x.s.cyd),z(x.s.ctd),""].map(String)})) }
 
 /* round 151 (Ian: "In top performers on the game page, it shows my quarterback in a game even when he had a weak

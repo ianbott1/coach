@@ -18,9 +18,10 @@ function fblDice(rng,D){ return mulberry32(strHash("ld|"+[rng.a,D.sec,D.yd,D.dow
 /* is this one his to call? */
 function fblAsk(D,aim){ return fblOn()&&!D.noS&&D.half===2&&D.diff<=0&&D.diff>=-8&&D.start<100&&(D.ldr||D.sec<=FBL.sec)&&D.sec>7&&aim!=="kill"&&aim!=="sit" }
 function fblLook(rng,D){ const r=fblDice(rng,D), t=FBL_D[Math.floor(r()*3)], s=r()<FBL.true_?t:FBL_D.filter(k=>k!==t)[Math.floor(r()*2)]; D.lk=[t,s,Math.floor(r()*2)]; D.ldr=1 }
+const fbAn=n=>(/^(8|11$|18$)/.test(String(n))?"an ":"a ")+n;   /* an 18-yard kick */
 function fblCard(D){ const y=D.yd, at=y===50?"midfield":y<50?`your own ${y}`:`their ${100-y}`, need=D.diff===0?"Level":`Down ${-D.diff}`, goal=y+D.togo>=100, first=!D.ldn; D.ldn=1; const aim=fbfAim(D), n=Math.max(0,D.toO);
   const opts=Object.keys(FBL_P).map(k=>[k,FBL_P[k].l]); if(aim==="kick")opts.unshift(["set","Run the clock down and kick it"]);
-  return {k:"snap",h:`${["","First","Second","Third","Fourth"][D.down]} and ${goal?"goal":D.togo} at ${at}`,b:`${first?(D.diff===0?"The last drive, and a score wins it. ":D.diff>=-3?"The last drive: a field goal ties it or wins it, and a touchdown wins it. ".replace(/a field goal ties it or wins it/,D.diff===-3?"a field goal ties it":"a field goal wins it"):"The last drive, and it has to be a touchdown. "):""}${need}, ${fbSecSay(D.sec)} left, ${fbTOSay(n)}. ${FBL_SAY[D.lk[1]][D.lk[2]]}${aim==="kick"?` It would be a ${fgDistance(y)}-yard kick from here.`:""}`,
+  return {k:"snap",h:`${["","First","Second","Third","Fourth"][D.down]} and ${goal?"goal":D.togo} at ${at}`,b:`${first?(D.diff===0?"The last drive, and a score wins it. ":D.diff>=-3?"The last drive: a field goal ties it or wins it, and a touchdown wins it. ".replace(/a field goal ties it or wins it/,D.diff===-3?"a field goal ties it":"a field goal wins it"):"The last drive, and it has to be a touchdown. "):""}${need}, ${fbSecSay(D.sec)} left, ${fbTOSay(n)}. ${FBL_SAY[D.lk[1]][D.lk[2]]}${aim==="kick"?` It would be ${fbAn(fgDistance(y))}-yard kick from here.`:""}`,
     opts:opts.concat([["normal","Let your coordinator call the rest"]]),sec:D.sec,look:D.lk[1],first} }
 function fblAnswer(D,v){ if(FBL_P[v]||v==="set")D.doS=v; else D.noS=1 }
 /* the snap he called */

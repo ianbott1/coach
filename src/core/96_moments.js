@@ -274,7 +274,7 @@ function boxLines(g,step,all){
       for(let j=p.gl.length-w;j>=0;j-=w){ if(p.gl[j]<step)break;
         // (round 82: and the score: a cup week can hold a league game and a cup tie with the same club at the same ground,
         // and the box score showed the other game's lines)
-        if(p.gl[j]===step&&p.gl[j+1]===oi&&(p.gl[j+2]&1)===hf&&((p.gl[j+2]&2)>0)===!!g.cup&&(p.gl[j+3]===undefined||p.gl[j+3]===(sd==="home"?g.hp:g.ap))&&(p.gl[j+4]===undefined||p.gl[j+4]===(sd==="home"?g.ap:g.hp))){ const P=POS[p.gl[j+5]]; if(!P)break; const o={}; (STAT_KEYS[P.p]||[]).forEach((k,q)=>o[k]=p.gl[j+6+q]);
+        if(p.gl[j]===step&&p.gl[j+1]===oi&&(p.gl[j+2]&1)===hf&&((p.gl[j+2]&2)>0)===!!g.cup&&(p.gl[j+3]===undefined||p.gl[j+3]===(sd==="home"?g.hp:g.ap))&&(p.gl[j+4]===undefined||p.gl[j+4]===(sd==="home"?g.ap:g.hp))){ const P=POS[p.gl[j+5]]; if(!P)break; const o={}; (STAT_KEYS[P.p]||[]).forEach((k,q)=>o[k]=p.gl[j+6+q]); if(typeof logMore==="function"){ const n0=(STAT_KEYS[P.p]||[]).length; logMore(P.p).forEach((k,q)=>{ if(p.gl[j+6+n0+q])o[k]=p.gl[j+6+n0+q] }) }
           out[sd].push({n:p.n,i:i,pos:P.p,s:o}); break } } }) });
   return out.home.length||out.away.length?out:null;
 }
@@ -302,7 +302,7 @@ function boxTeams(g,rows,homeFirst){ const L=homeFirst?["home","away"]:["away","
    the columns their player pages use, and the sport's own note (baseball's decisions). Engine 4 seasons on. */
 function gameSheet(g,step){
   const BL=boxLines(g,step,true); if(!BL)return "";
-  const side=sd=>{ const groups=[]; BL[sd].forEach(x=>{ const cols=typeof statCols==="function"?statCols(x.pos):[], key=cols.map(c=>c[0]).join("|");
+  const side=sd=>{ const groups=[]; BL[sd].forEach(x=>{ const cols=(typeof statCols==="function"?statCols(x.pos):[]).concat(typeof logMoreCols==="function"?logMoreCols(x.pos,BL[sd]):[]), key=cols.map(c=>c[0]).join("|");
       const o=Object.assign({g:1},x.s); if(!Object.keys(x.s).some(k=>x.s[k]))return;
       let G=groups.find(y=>y.key===key); if(!G){ G={key:key,cols:cols,rows:[]}; groups.push(G) }
       G.rows.push({c:[esc(boxName(x.n))+` <span style="color:var(--muted)">${esc(x.pos)}</span>`].concat(cols.map(c=>esc(String(c[1](o)))))}) });

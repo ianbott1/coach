@@ -218,6 +218,8 @@ const APPROACH = {
   wing:  {l:"overloading the flanks", own:1.05, opp:1.01, legs:[1.0,1.0,1.15],  counter:"double"},
   direct:{l:"going direct",           own:1.00, opp:1.02, legs:[1.0,0.85,1.1],  counter:"second"}
 };
+/* the same four inside a sentence: "they came out pressing high", "built to press high" */
+const APP_ING={press:"pressing high",block:"sitting in a low block",wing:"overloading the flanks",direct:"going direct"}, APP_TO={press:"press high",block:"sit in a low block",wing:"overload the flanks",direct:"go direct"};
 const APPROACH_KEYS=["press","block","wing","direct"];
 const COUNTERS = {
   long:  {beats:"press",  l:"Go long over the press", d:"Skip midfield and turn their high line"},
@@ -718,8 +720,22 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knockout, ctx){
   const assistantRead=(side,stage)=>readIt(side,stage===2?0.3:0.45);
   // the flank: spotted about four times in ten
   const aimIt=(side)=>{ if(rng.r()<0.4)st.S[side].aim=st.S[other(side)].weak };
+  /* 60.993: a star hurt in a big game (core 59_playhurt.js). Nobody comes back on once he is off, so it is asked while he is still being looked at */
+  const PX=st.ph=XI&&D30&&typeof phDeal==="function"?phDeal(ctx,humans):null, pxU=PX?PX.i%POS.length:0, pxOn=()=>st.S[PX.side].on[pxU].indexOf(PX.i)>=0;
+  const pxIn=()=>{ const X=st.S[PX.side], q=XI[PX.side].u[pxU]; return X.subs<SC26.subs&&winAv(PX.side)?q.m.filter(x=>X.on[pxU].indexOf(x.j)<0&&X.off[pxU].indexOf(x.j)<0).sort((a,b)=>b.r-a.r||a.j-b.j)[0]||null:null };
+  const pxE=(ev)=>{ (st.subEv=st.subEv||[]).push(ev) };
+  const pxOff=()=>{ const z=pxIn(); if(z)doSub30x(PX.side,pxU,z.j,PX.i); return z };
+  /* what he costs his side while he plays hurt, in Elo: part of what he is worth over the man who would come on */
+  const pxLose=sd=>{ if(!PX||PX.side!==sd||PX.st!=="on"||!pxOn())return 0; const X=st.S[sd], q=XI[sd].u[pxU], z=PX.zj!=null?PX.zj:null; if(z==null)return 0; const on=X.on.map((a,u)=>u===pxU?a.map(j=>j===PX.i?z:j):a); return phLose(PX)*Math.max(12,scXiElo30(XI[sd],X.on)-scXiElo30(XI[sd],on)) };
+  const pxSeg=(d,s)=>{ if(!PX||!d)return d; const sd=PX.side;
+    if(!PX.st){ if(s+1===PX.at&&pxOn()){ const z=pxIn(); if(z&&Math.abs(st.h-st.a)<=PH.soccer.reach){ PX.bk=z.n; PX.zj=z.j; d.ev.push(Object.assign({m:s*5+5},phDown(PX,st.drives.length))) } else PX.at=-1 } else if(s+1>=PX.at)PX.at=-1 }
+    else if(PX.st==="on"){ if(!pxOn())PX.st="ok"; else if(s+1<SEGS&&pxIn()&&phAgain(PX,PX.left)){ d.ev.push(Object.assign({m:s*5+5},phBreak(PX,st.drives.length))); pxOff() } }
+    return d };
+  const pxDue=s=>{ if(!PX)return false; if(PX.due){ PX.due=0; pxOff() } if(PX.st!=="ask"||PX.asked)return false; if(!pxOn()){ PX.st="ok"; return false }   /* you have changed him yourself */ const sd=PX.side; PX.left=SEGS-s;
+    if(!humans[sd]){ PX.st=phRule(PX,lead(sd),1); pxE(phEv(PX,PX.st==="on"?"stay":"off",{stay:1,bk:null})); if(PX.st==="off")pxOff(); return false }
+    PX.asked=1; queueCall(sd,phCard(PX,{at:`He went down off the ball. ${PX.bk} is warming up.`})); return st.queue.length>0 };
   const segment=(s,lenF)=>{   /* round 154: lenF scales a stretch to a part of the usual five minutes, which is what added time is */
-    const H=st.S.home, A=st.S.away, e=(gap+(XI?(xiE("home")-xiE("away"))*GS:0))*SC.edge, ev=[];
+    const H=st.S.home, A=st.S.away, e=(gap+(XI?(xiE("home")-xiE("away")-(PX?pxLose("home")-pxLose("away"):0))*GS:0))*SC.edge, ev=[];
     if(st.subEv){ st.subEv.forEach(x=>ev.push(Object.assign({m:Math.max(1,s*5)},x))); st.subEv=null }   // engine 26: the changes made as this stretch starts
     const m={home:modeOf(s,"home"), away:modeOf(s,"away")};
     const rateOf=(side)=>{
@@ -874,6 +890,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knockout, ctx){
   st.log=[];            // the person's reads, and what was true (for the result screen)
   const apply=(side,dp,v)=>{
     const X=st.S[side];
+    if(dp.k==="hurt"){ const R=phTake(PX,dp,v,lead(side),1); pxE(phEv(PX,R.to==="on"?"stay":"off",{stay:1,bk:null})); if(R.to!=="on")pxOff(); if(R.log)st.log.push(Object.assign({side},R.log)); else st.autoDid=R.did; return }
     if(dp.k==="turn"){ const R=tnTake(st.tn[side],dp,v); X.app=R.to; if(R.log)st.log.push(Object.assign({side},R.log)); else st.autoDid=R.did; return }
     if(dp.k==="prep"){ if(COUNTERS[v]){ const t=st.S[other(side)].app; X.ctr=v; X.prepd=true; X.ctrMine=true;
       st.log.push({side:side,h:dp.h,k:"prep",pick:v,truth:t,right:COUNTERS[v].beats===t,split:(()=>{const a=Object.values(dp.report).sort((x,y)=>y-x);return a[0]===a[1]?a.filter(x=>x>0).join("-"):false})()}); { const L=st.log[st.log.length-1]; if(L.split)L.unclear=true } { const L=st.log[st.log.length-1], ks=Object.keys(dp.report).sort((a,b)=>dp.report[b]-dp.report[a]); if(!L.split&&COUNTERS[v]&&COUNTERS[v].beats===ks[0]){ L.followed=true; L.fav=ks[0] } }   /* round 71: set up for what the report said most */   // a split report is a coin flip: not graded either way (Grokbot: 3-3 graded "right")
@@ -915,6 +932,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knockout, ctx){
       const d=readCall(1,st.S[other(sd)].tell,st.S[other(sd)].lastCue,null,`${s*5} minutes, ${["","one","two","three","four","five"][-lead(sd)]||-lead(sd)} down`); (st.p1=st.p1||{})[sd]=d.pearl; (st.b1=st.b1||{})[sd]=d.best; queueCall(sd,d) }); if(st.queue.length)return st.next()}
     if(s===5&&!st.r1){st.r1=true; ["home","away"].forEach(sd=>{cpuRead(sd,0.45); if((st.r1e||{})[sd])return;
       { const d=readCall(1,st.S[other(sd)].tell,st.S[other(sd)].lastCue); (st.p1=st.p1||{})[sd]=d.pearl; (st.b1=st.b1||{})[sd]=d.best; queueCall(sd,d) }}); if(st.queue.length)return st.next()}
+    if(pxDue(s))return st.next();
     if(s===7&&!st.tnq){ st.tnq=true; if(typeof tnOn==="function"&&tnOn(ctx,humans)&&ctx.sh)["home","away"].forEach(sd=>{ if(!humans[sd])return; const X=st.S[sd], O=st.S[other(sd)], M=ctx.sh[sd], E=ctx.sh[other(sd)], T=X.tell, ans=APPROACH[X.app].counter;
         const C=tnDeal({seed:ctx.seed,side:sd,cur:X.app,known:O.ctr===ans,L:lead(sd),raw:{press:(M.sta+M.tck)/2-E.pas,block:M.pac-E.pac,wing:M.hed-E.hed,direct:M.fin-E.tck}}); if(!C)return; (st.tn=st.tn||{})[sd]=C; O.ctr=ans; O.prepd=false;
         queueCall(sd,tnCard(C,"They've changed how they play you",X.app==="press"?`You've won the ball back in their half ${T.to} times.`:X.app==="wing"?`You've put in ${T.cr} crosses.`:X.app==="direct"?`You've hit ${T.lb} long balls.`:`You've had ${Math.round(50+T.pos/Math.max(1,T.n))}% of the ball.`)) });
@@ -957,7 +975,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knockout, ctx){
     /* 60.95: the last corner (56_lastcorner.js), once added time is up */
     if(s>=SEGS&&sclOn()&&XI&&D30&&st.addT&&!st.lcX&&!st.playoffET){ const z=lastCorner(); if(z)return z }
     if(s>=SEGS){ if(st.h===st.a){ if(st.playoff&&!(ctx&&ctx.leg))extraTime(); else st.draw=true } st.done=true; return fin() }
-    const d=segment(s); st.seg++;
+    const d=pxSeg(segment(s),s); st.seg++;
     return {drive:d,h:st.h,a:st.a};
   };
   const lastCorner=()=>{ if(!st.lc){ const C=sclStart(st,ctx&&ctx.seed,lead); if(!C){ st.lcX=true; return null } st.lc=C; sclLook(C,lead(C.sd),!!humans[C.sd],!!humans[other(C.sd)]) }

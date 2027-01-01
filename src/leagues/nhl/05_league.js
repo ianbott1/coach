@@ -97,8 +97,8 @@ const LEAGUE={
     week:"night",                                // the digest: "The night that was"
     pickIntro:"Every franchise is a different job with different expectations. Win with a contender and it's what they pay you for; win with a rebuild and you'll have your pick of the jobs.",
     tagline:"Build a franchise. Win it all.",
-    gameName:"Pro Hockey Coach", eyebrow:"Pro",
-    site:"Pro Hockey Coach: ianbott1.github.io/coach",
+    gameName:"Crunch Time Coach: Pro Hockey", eyebrow:"Pro",
+    site:"Crunch Time Coach: crunchtimecoach.com",
     tiers:[
       {max:5,  l:"Contender",  d:"Built to win now. Anything short of a long playoff run is a failure.",c:"flag"},
       {max:12, l:"Playoff team",d:"Make the playoffs and win a round.",c:"sod"},
@@ -127,7 +127,7 @@ const LEAGUE={
       ["Rating (player)","0\u201399 scale. The goalie matters most; the depth lines play about "+
        "a third of the time, and the backup goalie starts about a fifth of games."],
       ["Points","Two for a win, one for an overtime or shootout loss. Standings go by points."],
-      ["Salary cap","A hard limit of $104 million (the NHL's 2026-27 cap; $90 million in careers begun before round 115) on the players the game tracks, with no exceptions. "+
+      ["Salary cap","A hard limit of $104 million (the NHL's 2026-27 cap; $90 million in older careers) on the players the game tracks, with no exceptions. "+
        "A max contract is about $21 million. Entry-level deals are the cheapest good players in the league."],
       ["Wild card","After the top three in each division, the two best remaining teams in each "+
        "conference get in. Ties go to regulation wins."],

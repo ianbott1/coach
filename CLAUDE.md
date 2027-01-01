@@ -2,7 +2,8 @@
 
 Seven single-file browser sports-management games on one engine: College and Pro Football, College and Pro
 Basketball, Pro Hockey, Soccer, Pro Baseball. Source `src/` (core plus one folder per sport, leagues in `src/leagues`),
-built by `build.py` into `dist/*.html`. Published at ianbott1.github.io/coach from the built pages at the repo root.
+built by `build.py` into `dist/*.html`. Published from the built pages at the repo root at ianbott1.github.io/coach, moving to
+crunchtimecoach.com as Crunch Time Coach (docs/MOVE.md says whether that has happened).
 Owner: Ian. ARCHITECTURE.md is the reference (engine versions, round notes, calibration targets);
 docs/MATCH-ENGINE.md covers the bottom-up match engines; ROADMAP.md the plan.
 
@@ -462,6 +463,11 @@ Ian merges and releases. Everything below up to the merge is mine; the last step
    readable without zooming. A MISSING line means a screen never came up, which is itself a bug.
 6. Copy to the repo root, which is what GitHub Pages serves:
    `cp dist/site/*.html dist/site/version.json .`
+   and, once the home screen work is released (docs/APP.md), `cp dist/site/sw.js dist/site/app.webmanifest .`. A version.json
+   written by hand must keep `"app": "off", "keep": "on"` (docs/MOVE.md): without it every player's kept pages are thrown away at their next opening.
+   and `cp -r dist/site/data .` if that folder exists (tools/slim.js, 31 December 2026), without deleting the old files in
+   data/: a page a browser kept still asks for them. The site's pages are then the tested ones slimmed, so compare the root
+   with dist/site in step 7, not with dist/ (docs/LOADING-2026-12-31.md).
 7. Check each root page is the build the tests ran, byte for byte: `for f in dist/site/*.html; do cmp "$f" "$(basename $f)"; done`
    and `for f in dist/*.html; do cmp "$f" "dist/site/$(basename $f)"; done` (nothing printed means equal). version.json's
    stamps must match each page's own BUILD_ID.

@@ -6,7 +6,7 @@ const core=fs.readFileSync(path.join(__dirname,'..','src','core','20_engine.js')
 const rngSrc=core.slice(core.indexOf('function mulberry32'),core.indexOf('\n}\n',core.indexOf('class RNG'))+3);
 const eng=fs.readFileSync(path.join(__dirname,'..','src','soccer','50_game.js'),'utf8')+'\n'+fs.readFileSync(path.join(__dirname,'..','src','soccer','56_lastcorner.js'),'utf8');
 const over=process.env.SC?JSON.parse(process.env.SC):{};
-const G=new Function('OVER',rngSrc+'function blankTeamLine(){return {sog:0,pp:0,ppg:0,pim:0}}\nconst LEAGUE={tuning:{sc:OVER}};\n'+eng+';return {RNG,playGame};')(over);
+const G=new Function('OVER',rngSrc+'function cldOn(){return false} function blankTeamLine(){return {sog:0,pp:0,ppg:0,pim:0}}\nconst LEAGUE={tuning:{sc:OVER}};\n'+eng+';return {RNG,playGame};')(over);
 const N=+(process.argv[2]||20000), SD=+(process.env.SD||60), HFA=+(process.env.HFA||30);
 const rng=new G.RNG(7); let goals=0,hw=0,dr=0,aw=0,nil=0,favW=0,favN=0,eqH=0,eqD=0,eqN=0,marg=0;
 for(let i=0;i<N;i++){

@@ -82,13 +82,15 @@ function seasonCardSVG(h, team){
       preserveAspectRatio="xMidYMid meet">${owlSVG("cardowl",false)}</svg>
     <text x="166" y="986" fill="#F4A63A" font-size="44"
       font-family="Impact,'Arial Black','Helvetica Neue',sans-serif"
-      letter-spacing="2">${esc((LEAGUE.text.gameName||"Football Coach").toUpperCase())}</text>
+      letter-spacing="2">CRUNCH TIME COACH</text>
     <text x="166" y="1020" fill="#7C879C" font-size="23"
       font-family="ui-monospace,Menlo,Consolas,monospace"
-      letter-spacing="2">ianbott1.github.io/coach</text>
+      letter-spacing="2">${esc(gameShort())} &#183; crunchtimecoach.com</text>
   </svg>`;
 }
 
+/* which of the seven this is, without the family's name (31 December 2026: "Crunch Time Coach: Pro Hockey") */
+function gameShort(){ return String(LEAGUE.text.gameName||SPORT.word).replace(/^Crunch Time Coach: /,"") }
 /* The same season as a line of text, for anywhere an image won't go. */
 function seasonCardText(h, team){
   const c={conf:h.group.name, confRec:h.group.rec, bestWin:h.bestWin, coach:h.coach.name};

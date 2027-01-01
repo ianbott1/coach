@@ -5,10 +5,10 @@
      {op:"board",g,w,id?}         a week's board                      {top:[[name,points,days,won,1 if it is you]],n:how many coaches,me:[place,points,days] or null}
      {op:"bye",id}                everything of this browser's goes   {ok:1} */
 import {rude,skel,shape} from "./names.js";
-const GAMES=new Set(["cfb","nfl","ncaab","nba","nhl","epl","mlb"]), FROM="https://ianbott1.github.io", BOT=/bot|crawl|spider|headless|preview|lighthouse/i;
+const GAMES=new Set(["cfb","nfl","ncaab","nba","nhl","epl","mlb"]), FROM=["https://crunchtimecoach.com","https://ianbott1.github.io"], BOT=/bot|crawl|spider|headless|preview|lighthouse/i;
 /* the free plan's rows are shared with the play counter: a board holds this many coaches a week in each game */
 const MOST=2500, BEST=5, TOP=25;
-const HEAD={"content-type":"application/json","cache-control":"no-store","access-control-allow-origin":FROM,"vary":"origin","x-robots-tag":"noindex, nofollow","x-content-type-options":"nosniff"};
+const HEAD={"content-type":"application/json","cache-control":"no-store","access-control-allow-origin":FROM[0],"vary":"origin","x-robots-tag":"noindex, nofollow","x-content-type-options":"nosniff"};
 const say=(o,s)=>new Response(JSON.stringify(o),{status:s||200,headers:HEAD});
 /* day 0 is 1 December 2026; it is somebody's today from fourteen hours early to twelve late. Weeks run Monday to Sunday */
 const now=()=>Math.floor((Date.now()-Date.UTC(2026,11,1))/864e5), week=n=>Math.floor((n+1)/7), int=(x,a,b)=>Number.isInteger(x)&&x>=a&&x<=b;
@@ -35,10 +35,13 @@ async function board(q,D){ const w=week(now()); if(!GAMES.has(q.g)||!int(q.w,w-2
 
 async function bye(q,D){ for(const t of ["score","week","who"])await D.prepare(`DELETE FROM ${t} WHERE id=?`).bind(q.id).run(); return {ok:1} }
 
-export default { async fetch(q,env){ const u=new URL(q.url); if(u.pathname!=="/"||q.method!=="POST")return new Response("Not found",{status:404});
-  try{ if(q.headers.get("origin")!==FROM||BOT.test(q.headers.get("user-agent")||""))return say({},403);
+/* two addresses while the old one still answers (docs/MOVE.md): each is told its own name */
+export default { async fetch(q,env){ const r=await answer(q,env), o=q.headers.get("origin"); if(FROM.includes(o))r.headers.set("access-control-allow-origin",o); return r } };
+
+async function answer(q,env){ const u=new URL(q.url); if(u.pathname!=="/"||q.method!=="POST")return new Response("Not found",{status:404});
+  try{ if(!FROM.includes(q.headers.get("origin"))||BOT.test(q.headers.get("user-agent")||""))return say({},403);
     /* the address is only the limiter's key for a minute: it is never written down */
     if(env.LIMIT&&!(await env.LIMIT.limit({key:"b"+q.headers.get("cf-connecting-ip")})).success)return say({no:"slow"},429);
     if(+(q.headers.get("content-length")||0)>8000)return say({},400); let b; try{ b=JSON.parse((await q.text()).slice(0,8001)) }catch(e){ return say({},400) }
     if(!b||typeof b!=="object"||(b.id!==undefined||b.op!=="board")&&!/^[0-9a-f]{32}$/.test(String(b.id)))return say({},400);
-    const F={name,score,board,bye}, f=Object.hasOwn(F,b.op)?F[b.op]:null, r=f&&await f(b,env.DB); return r?say(r):say({},400) }catch(e){ return say({},503) } } };
+    const F={name,score,board,bye}, f=Object.hasOwn(F,b.op)?F[b.op]:null, r=f&&await f(b,env.DB); return r?say(r):say({},400) }catch(e){ return say({},503) } }

@@ -24,6 +24,12 @@ LEAGUE.post={
     sea.bracket=null; sea.rounds={}; NCAA_ROUNDS.forEach(r=>sea.rounds[r]=[]); sea.bowls=[];
   }
 };
+/* no at-large bid without a winning record (31 December 2026: West Virginia went in at 14-17). The real committee has no
+   written rule, but it never happens. From engine ATL_V the at-large order is the teams with more wins than losses, best
+   resume first, then the rest in the same order, who are reached only if the winners run out. Conference champions may
+   have any record. Selection, the first four out, the projection and the bubble all read it here. */
+const ATL_V=60.997, atlOn=()=>typeof ENGINE_V==="number"&&ENGINE_V>=ATL_V;
+const atlOrder=(sea,L)=>{ if(!atlOn())return L; const won=t=>sea.rec[t][0]>sea.rec[t][1]; return L.filter(won).concat(L.filter(t=>!won(t))) };
 extendSeason({
   buttonLabel(){
     const p=this.phase;
@@ -122,9 +128,9 @@ extendSeason({
       if(!t||!ok(t)){ t=this.confRank(c).find(ok); }        // an ineligible champion: the bid goes down the table
       aq.push(t); this.notes[t]=c+" champion";
     });
-    const al=byRes.filter(t=>ok(t)&&aq.indexOf(t)<0).slice(0,LEAGUE.playoff.atLarge);
+    const rest=atlOrder(this,byRes.filter(t=>ok(t)&&aq.indexOf(t)<0)), al=rest.slice(0,LEAGUE.playoff.atLarge);
     al.forEach(t=>this.notes[t]=this.notes[t]||"At-large");
-    this.firstOut=byRes.filter(t=>ok(t)&&aq.indexOf(t)<0&&al.indexOf(t)<0).slice(0,4);
+    this.firstOut=rest.slice(LEAGUE.playoff.atLarge,LEAGUE.playoff.atLarge+4);
     const field=aq.concat(al).sort((a,b)=>this.resume(b)-this.resume(a));
     this.field=field; this.overall={}; field.forEach((t,i)=>this.overall[t]=i+1);   // the committee's 1-76
     // the Opening Round: the 12 lowest at-large, the 12 lowest automatic qualifiers
@@ -238,7 +244,7 @@ extendSeason({
     return seeds.indexOf(t)>=0&&!((this.ctGames&&this.ctGames[c])||[]).some(g=>g.loser===t) },
   marchHope(t){ if(this.field&&this.field.length)return this.field.indexOf(t)>=0; if(this.ctAlive(t))return true;
     const r=this.rec[t]; if(!r||r[0]<=r[1])return false; const inel=LEAGUE.playoff.ineligible; if(inel.indexOf(t)>=0)return false;
-    const al=NAMES.filter(x=>inel.indexOf(x)<0&&this.champs[CONF[x]]!==x).sort((a,b)=>this.resume(b)-this.resume(a));
+    const al=atlOrder(this,NAMES.filter(x=>inel.indexOf(x)<0&&this.champs[CONF[x]]!==x).sort((a,b)=>this.resume(b)-this.resume(a)));
     return al.indexOf(t)<LEAGUE.playoff.atLarge+32 },
   seasonResult(my){
     if(this.champion===my)return "NATIONAL CHAMPIONS";

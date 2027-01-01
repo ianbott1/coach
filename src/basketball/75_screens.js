@@ -29,6 +29,8 @@ function bbOff(d,side,team){ if(ENGINE_V<25)return null; try{ const x=d&&d.star&
 function bbStar(team){ const R=SEA.roster&&SEA.roster[team]; if(!R)return "his star";
   const hurt=new Set(SEA.talent?SEA.talent.active(team).map(x=>x.idx):[]);
   let best=-1; for(let i=0;i<5;i++)if(R[i]&&!hurt.has(i)&&(best<0||R[i].r>R[best].r))best=i; return best>=0?R[best].n:"his star" }
+/* the man a big game may lose (core 59_playhurt): the one the engine's star is */
+function phMan(t,R,h){ let b=-1; for(let i=0;i<5;i++)if(R[i]&&!h.has(i)&&(b<0||R[i].r>R[b].r))b=i; if(b<0)return null; const k=R[BK(b)]; return {i:b,n:R[b].n,bk:k&&!h.has(BK(b))?k.n:null} }
 // a surname shared on the ice or pitch gets its initial ("Sissoko scored on Sissoko": Instinct)
 const surname=n=>{ if(!n)return ""; const L=n.split(" ").slice(-1)[0]; try{ const g=typeof live!=="undefined"&&live&&live.g; if(g&&typeof surnameIn==="function")return surnameIn(n,g) }catch(e){} return L };
 const ordw=n=>["","first","second","third","fourth","fifth","sixth"][n]||n+"th";
@@ -47,6 +49,7 @@ function bbEventText(g,e,d){
   if(e.k==="foul"){ const n=bbStar(tm); return {team:tm,tag:e.f>=BB.foulOut-2?"FOULS":"",text:`${n} picks up his ${ordw(e.f)} foul`} }
   if(e.k==="sit"){ return {team:tm,tag:"BENCH",text:e.again?`${bbStar(tm)} stays on the bench to start the half, still on ${e.f} fouls`:`${bbStar(tm)} heads to the bench with ${e.f} fouls`} }   // review round: the second sit on the same fouls read as a repeat
   if(e.k==="out"){ return {team:tm,tag:"FOULED OUT",text:`${bbStar(tm)} has fouled out`} }
+  if(e.k==="hurt")return {team:tm,tag:"INJURY",text:phSay(e)};
   if(e.k==="to")return {team:tm,tag:"TIMEOUT",text:`${e.mine||e.late?"Timeout":"Timeout to stop the run"}${e.left!=null?` (${e.left} left)`:""}`};
   if(e.k==="rot")return {team:tm,tag:"BENCH",text:e.rot==="tight"?"Tighten the rotation: the starters play heavy minutes":e.rot==="deep"?"Go deep into the bench: fresh legs, more minutes for the second unit":"Back to the usual rotation"};
   if(e.k==="cue")return {team:tm,tag:"",text:fillTok(pickOf(BB_CUE[e.cue],u),"t",tm),cue:true};
@@ -65,7 +68,7 @@ function rowsOf(g,drives){
     if(d.last&&Array.isArray(d.nm)){ const sd=d.last.side, tm=sd==="home"?g.home:g.away, t=String(d.nm[d.last.pi]||"").split(" ").find(t=>t[0]===sd[0]&&"32xy".indexOf(t[1])>=0), j=t?+t.slice(2):-1, R=(SEA.roster&&SEA.roster[tm])||[], n=R[j]&&R[j].n;
       if(n)rows.push({m:"0:0"+Math.max(1,Math.min(9,Math.ceil(d.last.sec))),team:tm,tag:d.last.made?"GOOD":"MISS",text:`${n} ${t[1]==="3"||t[1]==="x"?"pulls up from three":"goes for two"}: ${d.last.made?"good!":"no good."}`,h:d.sh,a:d.sa,goal:d.last.made}) }
     const run=Math.abs(d.h-d.a)>=8, tm=d.h>=d.a?g.home:g.away;
-    rows.push({m:lab,team:run?tm:"",tag:run?"RUN":"",text:run?`${aN(Math.max(d.h,d.a))} ${Math.max(d.h,d.a)}-${Math.min(d.h,d.a)} stretch`:`${d.h}-${d.a} stretch, ${g.home} first`,h:d.sh,a:d.sa,seg:true,run:run});
+    rows.push({m:lab,team:run?tm:"",tag:run?"RUN":"",text:run?`${aN(Math.max(d.h,d.a))} ${Math.max(d.h,d.a)}-${Math.min(d.h,d.a)} stretch`:d.h===d.a?`${d.h} each in the stretch`:`${tm} win the stretch ${Math.max(d.h,d.a)}-${Math.min(d.h,d.a)}`,h:d.sh,a:d.sa,seg:true,run:run});
   });
   return rows;
 }
@@ -208,7 +211,7 @@ function liveCallView(){
   const mine=live.ask.mine, theirs=live.ask.theirs, last=live.drives[live.drives.length-1]||null;
   const whose=!live.h2h?"Your call"
     :esc((my===S.myTeam?S.career.name:S.coaches[live.h2h.coach].career.name)+"'s call · "+my);
-  const desc=o=>{ if(dp.k==="turn")return tnDesc(dp,o); const k=String(o).replace(/^to:/,""); return (dp.k==="read"||dp.k==="prep"||dp.k==="close"||dp.k==="timeout"||dp.k==="tomine")&&DEFENSES[k]?DEFENSES[k].d:"" };
+  const desc=o=>{ if((dp.k==="turn"||dp.k==="hurt"))return tnDesc(dp,o); const k=String(o).replace(/^to:/,""); return (dp.k==="read"||dp.k==="prep"||dp.k==="close"||dp.k==="timeout"||dp.k==="tomine")&&DEFENSES[k]?DEFENSES[k].d:"" };
   return `<div class="watchwrap">
     ${liveScoreboard()}
     <div class="callbox">
@@ -286,9 +289,9 @@ function readNote(e){
 }
 /* what you chose, for the start of the card's line: one line said "First read and second read: ... the answer was
    'Go long'" when that was the pre-match pick and the cross was for a later one (Grokbot) */
-function readPickLabel(e){ if(e.k==="turn")return e.lab; if(e.waited)return "Wait and see"; const o=DEFENSES[e.pick]; return o?o.l:"" }
+function readPickLabel(e){ if(e.k==="turn"||e.k==="hurt")return e.lab; if(e.waited)return "Wait and see"; const o=DEFENSES[e.pick]; return o?o.l:"" }
 function readText(e){ return readTextBase(e)+readNote(e) }
-function readTextBase(e){ if(e.k==="turn")return tnRead(e);
+function readTextBase(e){ if(e.k==="turn"||e.k==="hurt")return tnRead(e);
   if(e.waited)return e.unclear?`You waited and saw: the report was split, so there was nothing to set up for. They came out ${STYLE[e.truth].l}.`:e.right?`You waited, and it paid: the report pointed to ${STYLE[e.fav].l}, and they came out ${STYLE[e.truth].l}.`:`You waited, and it cost you: the report was right, they came out ${STYLE[e.truth].l}.`;
   if(e.k==="read")return e.right?`Your read was right: they were ${STYLE[e.truth].l}.`
     :`They were ${STYLE[e.truth].l}: the answer was "${DEFENSES[STYLE[e.truth].answer].l}".`;

@@ -108,6 +108,8 @@ function scFinish(s,u,used){ const L=ENGINE_V>=60.95&&FINISH95[s.unit]||FINISH[s
   const k=s.unit+"|"+s.n, S=used[k]=used[k]||new Set(); if(S.size>=L.length)S.clear();
   const n=L.length, i0=((u>>2)%n+n)%n; for(let j=0;j<n;j++){ const i=(i0+j)%n; if(!S.has(i)){ S.add(i); return L[i] } } return L[i0] }
 /* the words for one event as the match has them so far: every earlier goal counted, so a row and its clip agree */
+/* the man a big game may lose (core 59_playhurt): the best of those who start, the goalkeeper aside */
+function phMan(t,R,h,ctx,sd){ const Q=ctx&&ctx.xi&&ctx.xi[sd]; if(!Q||Q.v!==30&&ctx.xi.v!==30)return null; let b=-1; Q.u.forEach((q,u)=>{ if(u&&Array.isArray(q.on))q.on.forEach(j=>{ if(R[j]&&!h.has(j)&&(b<0||R[j].r>R[b].r))b=j }) }); return b<0?null:{i:b,n:R[b].n,bk:null} }
 function scEventTextIn(g,drives,e){ const used={__D:drives}; for(const d of drives||[])for(const x of d.ev||[]){ if(x===e)return scEventText(g,x,used); if(x.k==="goal")scEventText(g,x,used) }
   return scEventText(g,e) }
 function scEventText(g,e,used){
@@ -132,6 +134,7 @@ function scEventText(g,e,used){
   if(e.k==="cue"){ const line=fillTok(fillTok(fillTok(pickOf(CUE[e.cue],u),"t",tm),"o",opp),"s",u%2?"left":"right");
     return {team:tm,tag:"",text:line,cue:true} }
   // engine 26: a change (the names the engine kept when it was made) and a change of approach
+  if(e.k==="hurt")return {team:tm,tag:"INJURY",text:phSay(e)};
   if(e.k==="sub")return {team:tm,tag:"SUB",text:`${surname(e.pin||"")} on for ${surname(e.pout||"")}${e.u!=null&&SC_UNITW[e.u]?" ("+SC_UNITW[e.u]+")":""}`};
   if(e.k==="shift")return {team:tm,tag:"",text:`${tm} ${SC_SHIFT[e.app]||"change their approach"}`};
   return {team:tm,tag:"",text:""};
@@ -333,7 +336,7 @@ function liveCallView(){
   const mine=live.ask.mine, theirs=live.ask.theirs, last=live.drives[live.drives.length-1]||null;
   const whose=!live.h2h?"Your call"
     :esc((my===S.myTeam?S.career.name:S.coaches[live.h2h.coach].career.name)+"'s call · "+my);
-  const desc=o=>dp.k==="turn"?tnDesc(dp,o):(dp.k==="read"||dp.k==="prep")&&COUNTERS[o]?COUNTERS[o].d:(dp.k==="final"?finalSub(my,o):"");
+  const desc=o=>dp.k==="turn"||dp.k==="hurt"?tnDesc(dp,o):(dp.k==="read"||dp.k==="prep")&&COUNTERS[o]?COUNTERS[o].d:(dp.k==="final"?finalSub(my,o):"");
   return `<div class="watchwrap">
     ${liveScoreboard()}
     <div class="callbox">
@@ -414,14 +417,14 @@ function readNote(e){
 }
 /* what you chose, for the start of the card's line: one line said "First read and second read: ... the answer was
    'Go long'" when that was the pre-match pick and the cross was for a later one (Grokbot) */
-function readPickLabel(e){ if(e.k==="turn")return e.lab; if(e.waited)return "Wait and see"; const o=COUNTERS[e.pick]; return o?o.l:e.k==="flank"?`Overload the ${e.pick}`:"" }
+function readPickLabel(e){ if(e.k==="turn"||e.k==="hurt")return e.lab; if(e.waited)return "Wait and see"; const o=COUNTERS[e.pick]; return o?o.l:e.k==="flank"?`Overload the ${e.pick}`:"" }
 function readText(e){ return readTextBase(e)+readNote(e) }
-function readTextBase(e){ if(e.k==="turn")return tnRead(e);
-  if(e.waited)return e.unclear?`You waited and saw: the report was split, so there was nothing to set up for. They came out ${APPROACH[e.truth].l}.`:e.right?`You waited, and it paid: the report pointed to ${APPROACH[e.fav].l}, and they came out ${APPROACH[e.truth].l}.`:`You waited, and it cost you: the report was right, they came out ${APPROACH[e.truth].l}.`;
-  if(e.k==="read")return e.right?`Your read was right: they were ${APPROACH[e.truth].l}.`
-    :`They were ${APPROACH[e.truth].l}: the answer was "${COUNTERS[APPROACH[e.truth].counter].l}".`;
-  if(e.k==="prep")return e.right?`Your preparation was right: they came out ${APPROACH[e.truth].l}.`
-    :`You set up for the wrong thing: they came out ${APPROACH[e.truth].l}.`;
+function readTextBase(e){ if(e.k==="turn"||e.k==="hurt")return tnRead(e);
+  if(e.waited)return e.unclear?`You waited and saw: the report was split, so there was nothing to set up for. They came out ${APP_ING[e.truth]}.`:e.right?`You waited, and it paid: the report pointed to ${APPROACH[e.fav].l}, and they came out ${APP_ING[e.truth]}.`:`You waited, and it cost you: the report was right, they came out ${APP_ING[e.truth]}.`;
+  if(e.k==="read")return e.right?`Your read was right: they were ${APP_ING[e.truth]}.`
+    :`They were ${APP_ING[e.truth]}: the answer was "${COUNTERS[APPROACH[e.truth].counter].l}".`;
+  if(e.k==="prep")return e.right?`Your preparation was right: they came out ${APP_ING[e.truth]}.`
+    :`You set up for the wrong thing: they came out ${APP_ING[e.truth]}.`;
   // "Right flank:" meant "correct" and read as the right-hand flank, naming the wrong side beside a tick (Muse)
   if(e.k==="corner"||e.k==="cornerd")return sclRead(e); if(e.k==="cha"||e.k==="chd")return cldRead(e);
   if(e.k==="flank")return e.right?`You read it correctly: the ${e.truth} flank was their weak one.`

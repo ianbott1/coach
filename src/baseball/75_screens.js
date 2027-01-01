@@ -16,9 +16,9 @@ const HR_WORD=["a solo home run","a two-run homer","a three-run homer","a grand 
 const HR_HOW=["to left","to right","to centre","over the wall in left-centre","into the second deck","just inside the foul pole"];
 function pickOf(a,u){return a[u%a.length]}
 /* round 61: more ways to say the same things (the log's filler "on loop": Muse), and how far a homer went (Instinct) */
-const KK_LINE=[on=>`strike out the side's best chance: ${on}, nothing across`,on=>`leave ${on} stranded with a strikeout`,
+const KK_LINE=[on=>`strike out the side's best chance: ${on}, nothing across`,on=>`strand ${on} with a strikeout`,
   on=>`get the big strikeout with ${on}`,on=>`escape: ${on}, and the inning ends on a swing and a miss`,on=>`strand ${on}; the threat dies on strike three`];
-const DP_LINE=["turn the double play to end the threat","get two on one ground ball","turn two, and the inning's over","a 6-4-3 double play kills the rally"];
+const DP_LINE=["turn the double play to end the threat","get two on one ground ball","turn two, and the inning's over","turn a 6-4-3 double play to kill the rally"];
 const QUIET_LINE=["Both sides go quietly","Three up, three down, both ways","The pitchers trade zeroes","A quick inning","Nothing doing"];
 function hrFeet(e){ return 355+(strHash("ft|"+(e.u||0)+"|"+(e.nm||"")+"|"+(e.n||1))%11)*10+(e.n===4?10:0) }
 /* one event as a line of commentary */
@@ -38,6 +38,7 @@ function bsEventText(g,e){
   if(e.k==="bk")return {team:tm,tag:e.n?"RUN":"",text:e.n?`${e.r1} scores on a balk by ${who}`:`move up on a balk by ${who}`};
   if(e.k==="d3")return {team:tm,tag:e.n?"RUN":"",text:e.n?`strike three gets away: ${who} reaches first and ${e.r1||"a run"} scores`:`${who} strikes out but reaches first: the ball got away`};
   if(e.k==="sh")return {team:tm,tag:"",text:`${who} lays down a sacrifice bunt`};
+  if(e.k==="hurt")return {team:tm,tag:"INJURY",text:phSay(e)};
   if(e.k==="ph")return {team:tm,tag:"",text:e.nm?`${e.nm} pinch-hits${e.was?" for "+e.was:""}`:`send up a pinch hitter`};
   // engine 26: the pitching change and the intentional walk
   if(e.k==="pc"&&e.role==="pos")return {team:tm,tag:"",text:`${e.nm} comes off the bench to pitch. He is not a pitcher: the game is gone, and the bullpen gets a rest`};
@@ -242,7 +243,7 @@ function liveCallView(){
   const mine=live.ask.mine, theirs=live.ask.theirs, last=live.drives[live.drives.length-1]||null;
   const whose=!live.h2h?"Your call"
     :esc((my===S.myTeam?S.career.name:S.coaches[live.h2h.coach].career.name)+"'s call · "+my);
-  const desc=o=>dp.k==="turn"?tnDesc(dp,o):(dp.k==="read"||dp.k==="prep")&&ANSWERS[o]?ANSWERS[o].d:"";
+  const desc=o=>dp.k==="turn"||dp.k==="hurt"?tnDesc(dp,o):(dp.k==="read"||dp.k==="prep")&&ANSWERS[o]?ANSWERS[o].d:"";
   return `<div class="watchwrap">
     ${liveScoreboard()}
     <div class="callbox">
@@ -318,16 +319,16 @@ function readNote(e){ const t=readNote0(e);
 function readNote0(e){
   if(sigOff(e))return sigNote(e).replace("a short stretch","three innings");
   if(e.k==="read"&&e.evid&&e.evid!==e.truth&&APPROACH[e.evid])
-    return e.right?` The numbers pointed to ${APPROACH[e.evid].l.toLowerCase()}; your read was better than they were.`
-      :` The numbers at the time pointed to ${APPROACH[e.evid].l.toLowerCase()}: three innings can mislead.`;
+    return e.right?` The numbers pointed to ${APP_ING[e.evid]}; your read was better than they were.`
+      :` The numbers at the time pointed to ${APP_ING[e.evid]}: three innings can mislead.`;
   if(e.k==="prep"&&e.split){ const by=typeof e.split==="string"?" "+e.split:"";
     return ` The report was split${by}, a coin flip, so it isn't graded either way.` }
   return "";
 }
-function readPickLabel(e){ if(e.k==="turn")return e.lab; if(e.waited)return "Wait and see"; const o=ANSWERS[e.pick]; return o?o.l:"" }
+function readPickLabel(e){ if(e.k==="turn"||e.k==="hurt")return e.lab; if(e.waited)return "Wait and see"; const o=ANSWERS[e.pick]; return o?o.l:"" }
 function readText(e){ return readTextBase(e)+readNote(e) }
-function readTextBase(e){ if(e.k==="turn")return tnRead(e);
-  const A=k=>APPROACH[k]?APPROACH[k].l.toLowerCase():k;
+function readTextBase(e){ if(e.k==="turn"||e.k==="hurt")return tnRead(e);
+  const A=k=>APP_ING[k]||k;
   if(e.waited)return e.unclear?`You waited and saw: the report was split. Their hitters were ${A(e.truth)}.`:e.right?`You waited, and it paid: the report pointed to ${A(e.fav)}, and they weren't.`:`The report was right: they were ${A(e.truth)}. Setting up for it would have helped from the first pitch.`;
   if(e.k==="atbat"||e.k==="pitchto")return bs9Read(e); if(e.k==="pitch"||e.k==="swing")return bpRead(e); if(e.k==="abs")return absRead(e); if(e.k==="visit")return visRead(e);
   if(e.k==="read")return e.right?`Your read was right: their hitters were ${A(e.truth)}.`
@@ -361,3 +362,5 @@ function bsPenCardHTML(my){ if(typeof bsV26!=="function"||!bsV26())return ""; co
     return `<div class="prow2" style="align-items:center"><div class="pmain"><div class="pname"><span style="color:var(--muted);font-size:12px;display:inline-block;min-width:78px">${esc(BS26_ROLE[role]||"relief")}</span>${plSafe(my,n)} <span style="color:var(--muted)">${l?"LHP":"RHP"}</span></div>
       <div class="psub">${esc(rest)} &middot; ${esc(line)}${OWN[n]?` &middot; age ${OWN[n].age} &middot; ${money2(OWN[n].k.sal)} a year, ${OWN[n].k.yrs} year${OWN[n].k.yrs===1?"":"s"} left${OWN[n].car&&OWN[n].car.g?` &middot; career ${OWN[n].car.g} G, ${(OWN[n].car.er*27/Math.max(1,OWN[n].car.outs)).toFixed(2)} ERA`:""}`:""}</div></div><span class="prate">${r}</span></div>` }).join("");
   return `<div class="grouphead">Bullpen today</div><div class="card" style="padding:6px 12px">${rows}</div>` }
+/* the man a big game may lose (core 59_playhurt): the best bat in the day's nine, the catcher aside */
+function phMan(t,R,h,ctx,sd){ const L=ctx&&ctx.lineup&&ctx.lineup[sd]||[], c=ctx&&ctx.catcher&&ctx.catcher[sd]; let b=-1; L.forEach(n=>{ if(n===c)return; const i=R.findIndex(p=>p&&p.n===n); if(i>=0&&!h.has(i)&&(b<0||R[i].r>R[b].r))b=i }); return b<0?null:{i:b,n:R[b].n,bk:null} }

@@ -16,7 +16,7 @@ function glStride(){ if(!GL_STRIDE)GL_STRIDE=6+Math.max(...Object.keys(STAT_KEYS
    the same club at the same ground and the same score, and their lines were one game's: 2 of 7,760 soccer team-games) */
 let LOG_CUP=false;
 function logGame(pl,pos,line,step,tm,a,b,pa,pb){
-  const keys=STAT_KEYS[pos]||[], home=tm===a, gl=pl.gl||(pl.gl=[]), w=glStride();
+  const keys=(STAT_KEYS[pos]||[]).concat(typeof logMore==="function"?logMore(pos):[]), home=tm===a, gl=pl.gl||(pl.gl=[]), w=glStride();
   gl.push(step,NAMES.indexOf(home?b:a),(home?1:0)|(LOG_CUP?2:0),home?pa:pb,home?pb:pa,POS.findIndex(P=>P.p===pos));
   for(let i=0;i<w-6;i++)gl.push(i<keys.length?(line[keys[i]]||0):0) }
 /* round 74: the old way, a line per player drawn from his rating and the score (a sport's fallback) */
@@ -218,6 +218,7 @@ class Season{
       const F=list[fi];
       list.splice(fi,1);
       this.forcedList=list; this.forced=null;
+      if(F.hurt&&ENGINE_V>=60.993)(this.phHurt=this.phHurt||[]).push(F.hurt);   /* the man who was played hurt, and it went again (59_playhurt) */
       if(F.rested){ this.restAt=this.restAt||{}; this.restAt[F.team]=this.step }   // a game whose starters you rested
       const userScore = F.mine, oppScore = F.theirs;
       let fh = (a===F.team)?userScore:oppScore;
@@ -225,8 +226,9 @@ class Season{
       let fm = fh-fa;
       // a level score: a draw (soccer), a shoot-out's winner, or (other sports) never
       let fdraw=false, fpens=F.pens?(a===F.team?(F.pens==="mine"?"home":"away"):(F.pens==="mine"?"away":"home")):null;
-      if(fm===0&&!(LEAGUE.draws&&(F.draw||fpens))){ if(this.rng.r()<0.5)fh+=3; else fa+=3; fm=fh-fa; }  // should never fire
-      if(fm===0&&LEAGUE.draws&&!fpens)fdraw=true;
+      const tie=fm===0&&LEAGUE.ties&&!LEAGUE.draws&&this.phase==="week"&&ENGINE_V>=60.995;   /* 60.995: pro football's ten minutes ran out level in a match you watched, and it stands: a coin gave one side a field goal it never kicked */
+      if(fm===0&&!tie&&!(LEAGUE.draws&&(F.draw||fpens))){ if(this.rng.r()<0.5)fh+=3; else fa+=3; fm=fh-fa; }  // should never fire
+      if(tie||fm===0&&LEAGUE.draws&&!fpens)fdraw=true;
       const win=fdraw?null:fpens?(fpens==="home"?a:b):(fm>0?a:b), lose=fdraw?null:(win===a?b:a);
       let fsh=0;
       if(fdraw)this._drawn(a,b,neutral);
@@ -377,7 +379,7 @@ class Season{
   /* round 111: a step closes with the people's reckoning: morale, the fans, the room, and perhaps the next question
      (core 93_morale). An open question is settled as your club's next game starts (_resolve) */
   advance(){
-    const ph=this.phase, st=this.step; this._adv();
+    const ph=this.phase, st=this.step; this._adv(); if(this.phHurt&&typeof phSeason==="function")phSeason(this);
     if(this.ppl&&typeof pplStep==="function")pplStep(this,ph,st);
   }
   _adv(){

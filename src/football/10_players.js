@@ -127,6 +127,12 @@ const STAT_KEYS={
 /* engine 26 (stats): the keys a season begun before didn't keep (a quarterback's runs, a linebacker's picks), so its
    lines replay as they were */
 const FB_KEYS26={QB:["car","ryd","rtd"],LB:["ints"]};
+/* what a game's log keeps of a man past his position's own keys: a receiver's runs (the jet sweep, the end-around). The panel of a live game counted them and the box score had no place for them (31 December 2026). In the row's spare
+   places, so no other reader of the log sees a change; not in STAT_KEYS, which season lines, player pages and what position a line belongs to all read */
+const FB_RUNK=["car","ryd","rtd"], fbCatcher=pos=>pos==="WR"||pos==="WR2"||pos==="TE";
+function logMore(pos){ return fbCatcher(pos)?FB_RUNK:[] }
+/* any game's sheet: the receivers' columns grow those three only where one of them ran it */
+function logMoreCols(pos,side){ return fbCatcher(pos)&&side.some(x=>fbCatcher(x.pos)&&FB_RUNK.some(k=>x.s[k]))?FB_RUNK.map(k=>[(typeof STAT_ABBR!=="undefined"&&STAT_ABBR[k])||k.toUpperCase(),s=>String(s[k]||0)]):[] }
 function blankStats(pos){
   const o={g:0}, old=typeof ENGINE_V!=="undefined"&&ENGINE_V<26?FB_KEYS26[pos]||[]:[];
   (STAT_KEYS[pos]||[]).forEach(k=>{ if(old.indexOf(k)<0)o[k]=0 });
@@ -352,7 +358,9 @@ function teamLines44(rng,c){
   // each spot's next men
   c.drives.forEach(d=>{ d.by=d.by||{}; const rs=d.rs===me;
     if(d.home===home){ [0,1,2,3].forEach(i=>{ const p=rs?(kth(i,1)||slot[i]&&slot[i].pl):slot[i]&&slot[i].pl; if(p)d.by[i]=p.n }); [1,2,3].forEach(i=>{ const p=rs?kth(i,2):bkOf(i); if(p)d.by[BK(i)]=p.n }); if(POS.length>10){ const p=kth(10,rs?1:0)||kth(10,0); if(p)d.by[10]=p.n } if(d.rt)d.by.ret=fbrMan(R0,tm) }
-    else { [7,8,9].forEach(i=>{ const p=rs?(kth(i,1)||slot[i]&&slot[i].pl):slot[i]&&slot[i].pl; if(p)d.by["d"+i]=p.n }); [8,9].forEach(i=>{ const p=rs?kth(i,2):bkOf(i); if(p)d.by["d"+BK(i)]=p.n }) } });
+    else { [7,8,9].forEach(i=>{ const p=rs?(kth(i,1)||slot[i]&&slot[i].pl):slot[i]&&slot[i].pl; if(p)d.by["d"+i]=p.n }); [8,9].forEach(i=>{ const p=rs?kth(i,2):bkOf(i); if(p)d.by["d"+BK(i)]=p.n }) }
+    /* 60.993: a man off hurt for it (59_playhurt): the next men at his spot have his place and his backup's */
+    if(d.phx&&d.phx[0]===tm&&R0[d.phx[1]]){ const n=R0[d.phx[1]].n, i=d.phx[1]%POS.length, H=new Set([...H0,d.phx[1]]), at=k=>{ const j=fbOn(R0,i,H,k); return j!=null?R0[j].n:null }; if(d.by[i]===n){ const a=at(d.rs===me?1:0)||at(0), b=at(d.rs===me?2:1); if(a)d.by[i]=a; if(d.by[BK(i)]){ if(b&&b!==a)d.by[BK(i)]=b; else delete d.by[BK(i)] } } } });
   const rows=typeof driveScript==="function"?driveScript(g,c.drives,[sea.roster[c.home],sea.roster[c.away]]):[];
   try{ if(typeof fbTacSimSet==="function")fbTacSimSet(typeof SEA!=="undefined"?SEA:null,c.tm) }catch(e){}   /* round 151 */
   const L={}; c.act.forEach(x=>{ L[x.i]=gameStats(rng,x.pl,x.i,c.pf,c.pa,c.pf>c.pa) });
@@ -530,10 +538,13 @@ function statProd(pos,s){
   if(pos==="WR2") return s.cyd*0.046 + s.ctd*3.4;
   if(pos==="TE")  return s.cyd*0.056 + s.ctd*4.4 + s.rec*0.30;
   if(fbLineP(pos))return s.pan*0.55 - s.ska*0.9;
+  /* 60.998: the front and the safeties make fewer tackles, and a lineman who rests now and then fewer sacks (11_deep.js), so each is worth more: who is hot or cold, the draft and the awards judge him as before */
+  if(fbRot8()){ if(pos==="EDGE")return s.sck*6.4+s.tfl*2.3+s.tkl*0.32; if(pos==="DT")return s.sck*6.2+s.tfl*2.3+s.tkl*0.40; if(pos==="LB")return s.tkl*0.66+s.tfl*2.2+s.pd*1.1+(s.ints||0)*6; if(pos==="S")return s.ints*7.2+s.pd*1.7+s.tkl*0.49 }
   if(pos==="EDGE")return s.sck*5.2 + s.tfl*1.9 + s.tkl*0.30;
   if(pos==="DT")  return s.sck*4.6 + s.tfl*1.7 + s.tkl*0.28;
   if(pos==="LB")  return s.tkl*0.55 + s.tfl*2.1 + s.pd*1.1 + (s.ints||0)*6;
-  return s.ints*7.2 + s.pd*1.7 + s.tkl*0.38;
+  /* 60.99: a corner has half the tackles he had (11_deep.js), so each is worth twice as much: the draft, the award race and who is hot or cold read this, and he is as good as he was */
+  return s.ints*7.2 + s.pd*1.7 + s.tkl*(pos==="CB"&&fbRotOn()?0.72:0.38);
 }
 
 

@@ -1,11 +1,18 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Coach &middot; seven games, five sports</title>
+<title>Crunch Time Coach &middot; free sports management games in your browser</title>
+<meta name="description" content="Football, basketball, hockey, soccer and baseball. Take over a team, make the calls and build a dynasty. Free, with no download and no sign-up.">
+<link rel="canonical" href="https://crunchtimecoach.com/">
+<meta property="og:type" content="website"><meta property="og:url" content="https://crunchtimecoach.com/">
+<meta property="og:title" content="Crunch Time Coach: seven free sports management games">
+<meta property="og:description" content="Take over a team, make the calls and build a dynasty. Free in your browser, with no download and no sign-up.">
+<meta property="og:image" content="https://crunchtimecoach.com/media/front/card.jpg"><meta name="twitter:card" content="summary_large_image">
 <!--ICON-->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<!-- the fonts never hold the page back: it draws in the fallback and swaps -->
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{--ink:#10131C;--panel:#191E2C;--panel2:#141928;--line:#2A3145;--bone:#E9E5DA;
  --muted:#98A2B8;--sodium:#F4A63A;--flag:#E45B4E;--turf:#46B583;--vote:#8B9FE8;
@@ -14,108 +21,89 @@
 *{box-sizing:border-box;margin:0;padding:0}
 html{background:var(--ink)}
 body{background:radial-gradient(900px 520px at 72% -80px,rgba(244,166,58,.13),transparent 70%) no-repeat,var(--ink);color:var(--bone);font-family:var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
-main{max-width:1020px;margin:0 auto;padding:0 16px 64px}
-.hero{position:relative;padding:58px 0 30px;border-bottom:1px solid var(--line)}
-.kicker{font-family:var(--mono);font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:var(--sodium)}
-h1{font-family:var(--cond);font-weight:700;font-size:clamp(64px,21vw,210px);line-height:.8;letter-spacing:-.01em;text-transform:uppercase}
+main{max-width:1120px;margin:0 auto;padding:0 16px 64px}
+.hero{padding:34px 0 20px}
+h1{font-family:var(--cond);font-weight:700;font-size:clamp(46px,9vw,112px);line-height:.86;letter-spacing:-.01em;text-transform:uppercase}
 h1 span{color:var(--sodium)}
-.lede{color:var(--muted);font-size:16px;line-height:1.55;max-width:580px;margin-top:18px}
-.lede b{color:var(--bone);font-weight:600}
-.bench{display:flex;justify-content:space-between;gap:6px;margin-top:34px;max-width:720px}
-.bench a{flex:1 1 0;min-width:0;display:block;text-decoration:none;color:inherit;text-align:center}
-.bench svg{width:100%;max-width:92px;height:auto;display:block;margin:0 auto;animation:bob 3.2s ease-in-out infinite;transform-origin:50% 90%}
-.bench a:nth-child(2) svg{animation-delay:-.45s}.bench a:nth-child(3) svg{animation-delay:-.9s}.bench a:nth-child(4) svg{animation-delay:-1.35s}
-.bench a:nth-child(5) svg{animation-delay:-1.8s}.bench a:nth-child(6) svg{animation-delay:-2.25s}.bench a:nth-child(7) svg{animation-delay:-2.7s}
-.bench a span{display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bench a:hover svg,.bench a:focus-visible svg{animation-play-state:paused;transform:translateY(-4px) scale(1.06)}
-.bench a:hover span,.bench a:focus-visible span{color:var(--bone)}
-@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
-.film{display:block;width:100%;aspect-ratio:16/9;margin-top:30px;border:1px solid var(--line);border-radius:12px;background:#000}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px;margin-top:14px}
-a.game{position:relative;display:flex;flex-direction:column;gap:9px;text-decoration:none;color:inherit;background:var(--panel);
- border:1px solid var(--line);border-top:3px solid var(--c);border-radius:10px;padding:18px 18px 16px;overflow:hidden;
- transition:transform .15s ease,border-color .15s ease,background .15s ease}
-a.game:hover,a.game:focus-visible{transform:translateY(-2px);background:#1D2334;border-color:var(--c);outline:none}
-.top{display:flex;align-items:center;justify-content:space-between;padding-right:76px}
-.lvl{font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--c)}
-.cowl{position:absolute;top:10px;right:10px;width:72px;height:72px}
-.cowl svg{width:100%;height:100%}
-.game h3{font-family:var(--cond);font-weight:700;font-size:30px;line-height:.95;text-transform:uppercase;padding-right:70px}
-.game p{color:var(--muted);font-size:14px;line-height:1.5}
-.go{margin-top:auto;font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--bone)}
-.go b{color:var(--c)}
-.mo{margin-top:26px;border:1px solid rgba(244,166,58,.4);border-radius:10px;padding:18px;background:rgba(244,166,58,.06)}
-.mo h2{font-family:var(--cond);font-weight:700;font-size:30px;line-height:1;text-transform:uppercase}.mo p{color:var(--muted);font-size:14px;line-height:1.5;margin:8px 0 12px;max-width:560px}
-.mo div{display:flex;flex-wrap:wrap;gap:8px}.mo a{font-family:var(--mono);font-size:12px;color:var(--bone);text-decoration:none;border:1px solid var(--line);border-radius:6px;padding:12px 14px}.mo a:hover,.mo a:focus-visible{border-color:var(--sodium);outline:none}
+.lede{font-size:19px;line-height:1.35;margin-top:16px}
+.free{color:var(--sodium);font-size:15px;font-weight:600;margin-top:5px}
+/* every game on the first screen, on a phone as on a computer: seven tiles and The Moment make the eighth */
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+a.game{position:relative;display:block;aspect-ratio:16/11;border-radius:10px;overflow:hidden;text-decoration:none;color:#fff;background:var(--panel);border-bottom:4px solid var(--c);transition:transform .15s ease}
+a.game img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+a.game:not(.mot)::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(16,19,28,0) 30%,rgba(16,19,28,.95) 92%)}
+a.game:hover{transform:translateY(-3px)}
+a.game:focus-visible{outline:3px solid var(--c);outline-offset:3px}
+.nm{position:absolute;left:14px;right:8px;bottom:9px;z-index:1;font-family:var(--cond);text-transform:uppercase;line-height:1}
+.nm i{display:block;font-style:normal;font-weight:600;font-size:16px;letter-spacing:.04em;color:var(--bone)}
+.nm b{display:block;font-weight:700;font-size:34px}
+.pch{position:absolute;right:8px;bottom:8px;width:52px;height:52px;z-index:1}.pch svg{width:100%;height:100%;display:block}
+a.mot{background:#2A2114}
+.mot .clk{position:absolute;left:14px;top:10px;font-family:var(--cond);font-weight:700;font-size:62px;line-height:1;color:var(--sodium)}
+.film{display:block;width:100%;aspect-ratio:16/9;margin-top:34px;border:1px solid var(--line);border-radius:12px;background:#000}
+.mo{margin-top:30px;border-radius:10px;padding:20px;background:#2A2114}
+.mo h2{font-family:var(--cond);font-weight:700;font-size:34px;line-height:1;text-transform:uppercase}.mo p{color:#C9C3B4;font-size:16px;line-height:1.45;margin:8px 0 14px;max-width:580px}
+.mo div{display:flex;flex-wrap:wrap;gap:8px}.mo a{font-size:15px;font-weight:600;color:var(--bone);text-decoration:none;border:1px solid #5B4A2B;border-radius:6px;padding:12px 14px}.mo a:hover,.mo a:focus-visible{border-color:var(--sodium);outline:none}
+/* a game is about 2 MB and its own page is blank until all of it is in, so the tap is answered here */
+#ld{position:fixed;inset:0;z-index:9;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:24px;background:var(--ink)}
+#ld.on{display:flex}#ld .art{width:120px;height:120px}#ld .art svg{width:100%;height:100%;animation:bob 1.1s ease-in-out infinite}
+#ld b{font-family:var(--cond);font-weight:700;font-size:38px;line-height:1;text-transform:uppercase}#ld p{color:var(--muted);font-size:16px}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.about{margin-top:34px;color:var(--muted);font-size:15px;line-height:2.4}.about a{color:var(--bone);display:inline-block;line-height:1.2;padding:9px 0}
 footer{margin-top:40px;color:var(--muted);font-size:12px;font-family:var(--mono);letter-spacing:.04em;line-height:1.7}
 /* the one thing in the footer a player can act on: the post asks for exactly this line */
-footer .say{color:var(--sodium);text-decoration:none;border-bottom:1px solid rgba(244,166,58,.38)}
+footer .say{display:inline-block;padding:10px 0 4px;margin-bottom:8px;color:var(--sodium);text-decoration:none;border-bottom:1px solid rgba(244,166,58,.38)}
 #cntb{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;border-bottom:1px solid currentColor;padding:6px 0;cursor:pointer}#cntb:hover,#cntb:focus-visible{color:var(--sodium);outline:none}
 footer .say:hover,footer .say:focus-visible{border-bottom-color:var(--sodium);outline:none}
-@media (max-width:560px){.hero{padding-top:40px}.bench{gap:2px}.bench a span{font-size:8.5px;letter-spacing:.06em;white-space:normal;line-height:1.25}}
-@media (prefers-reduced-motion:reduce){a.game{transition:none}a.game:hover{transform:none}.bench svg{animation:none}}
+@media (max-width:760px){.hero{padding:22px 0 14px}.grid{grid-template-columns:1fr 1fr;gap:9px}a.game{aspect-ratio:auto;height:clamp(92px,calc((100svh - 212px)/4),124px)}
+ .lede{font-size:16.5px;margin-top:12px}.nm{left:10px;bottom:6px}.nm i{font-size:14px}.nm b{font-size:26px}.pch{width:38px;height:38px;right:5px;bottom:5px}.mot .clk{left:10px;top:8px;font-size:44px}}
+@media (prefers-reduced-motion:reduce){a.game{transition:none}a.game:hover{transform:none}#ld .art svg{animation:none}}
 </style></head>
 <body><main>
 <header class="hero">
-  <h1>Coach<span>.</span></h1>
-  <!-- round 137 (Ian: "build it into a dynasty", and the read-the-game sentence is fluff) -->
-  <p class="lede">Take over a team and build it into a <b>dynasty</b>.</p>
-  <nav class="bench" aria-label="The games">
-    <a href="football-coach.html"><!--OWL:cfb--><span>College FB</span></a>
-    <a href="football-coach-pro.html"><!--OWL:nfl--><span>Pro FB</span></a>
-    <a href="basketball-coach.html"><!--OWL:ncaab--><span>College BB</span></a>
-    <a href="basketball-coach-pro.html"><!--OWL:nba--><span>Pro BB</span></a>
-    <a href="hockey-coach-pro.html"><!--OWL:nhl--><span>Hockey</span></a>
-    <a href="soccer-coach.html"><!--OWL:epl--><span>Soccer</span></a>
-    <a href="baseball-coach-pro.html"><!--OWL:mlb--><span>Baseball</span></a>
-  </nav>
+  <h1>Crunch Time <span>Coach</span></h1>
+  <p class="lede">Pick a sport. Take over a team. Build a dynasty.</p>
+  <p class="free">Free in your browser. No download, no sign-up.</p>
 </header>
-<video class="film" controls playsinline preload="none" poster="media/coach-trailer.jpg" aria-label="The Coach trailer"><source src="media/coach-trailer.mp4" type="video/mp4"></video>
-<div class="grid">
-  <a class="game" href="football-coach.html" style="--c:#F4A63A">
-    <div class="cowl"><!--OWL:cfb--></div>
-    <div class="top"><span class="lvl">College</span></div>
-    <h3>College Football Coach</h3>
-    <span class="go">Play <b>&rarr;</b></span></a>
-  <a class="game" href="football-coach-pro.html" style="--c:#E45B4E">
-    <div class="cowl"><!--OWL:nfl--></div>
-    <div class="top"><span class="lvl">Pro</span></div>
-    <h3>Pro Football Coach</h3>
-    <span class="go">Play <b>&rarr;</b></span></a>
-  <a class="game" href="basketball-coach.html" style="--c:#46B583">
-    <div class="cowl"><!--OWL:ncaab--></div>
-    <div class="top"><span class="lvl">College</span></div>
-    <h3>College Basketball Coach</h3>
-    <span class="go">Play <b>&rarr;</b></span></a>
-  <a class="game" href="basketball-coach-pro.html" style="--c:#8B9FE8">
-    <div class="cowl"><!--OWL:nba--></div>
-    <div class="top"><span class="lvl">Pro</span></div>
-    <h3>Pro Basketball Coach</h3>
-    <span class="go">Play <b>&rarr;</b></span></a>
-  <a class="game" href="hockey-coach-pro.html" style="--c:#7FC8E8">
-    <div class="cowl"><!--OWL:nhl--></div>
-    <div class="top"><span class="lvl">Pro</span></div>
-    <h3>Pro Hockey Coach</h3>
-    <span class="go">Play <b>&rarr;</b></span></a>
-  <a class="game" href="soccer-coach.html" style="--c:#E9E5DA">
-    <div class="cowl"><!--OWL:epl--></div>
-    <div class="top"><span class="lvl">English football</span></div>
-    <h3>Soccer Coach</h3>
-    <span class="go">Play <b>&rarr;</b></span></a>
-  <a class="game" href="baseball-coach-pro.html" style="--c:#E8A07F">
-    <div class="cowl"><!--OWL:mlb--></div>
-    <div class="top"><span class="lvl">Pro</span></div>
-    <h3>Pro Baseball Coach</h3>
-    <span class="go">Play <b>&rarr;</b></span></a>
-</div>
-<section class="mo"><h2>The Moment</h2><p>No career, no setup. You take over in the last minutes of a tight game and make every call that is left. A new one every day in each sport, the same for everybody.</p>
-<div><a href="football-coach-pro.html#moment">Pro Football</a><a href="football-coach.html#moment">College Football</a><a href="basketball-coach-pro.html#moment">Pro Basketball</a><a href="basketball-coach.html#moment">College Basketball</a><a href="hockey-coach-pro.html#moment">Pro Hockey</a><a href="soccer-coach.html#moment">Soccer</a><a href="baseball-coach-pro.html#moment">Pro Baseball</a></div></section>
-<footer><a class="say" href="mailto:ianlawrencebott@gmail.com?subject=Coach">Played a season? Tell me what you think.</a><br>Source: github.com/ianbott1/coach<br><span id="cnt">Visits, plays and the site you came from are counted under a random number, never a name or an email. Join the leaderboard in The Moment and it keeps your nickname and scores until you leave it. <button id="cntb" type="button">Don't count me</button></span><br><!--BUILDS--></footer>
-</main><script>
+<nav class="grid" aria-label="The games">
+  <a class="game" href="football-coach.html" data-n="College Football" style="--c:#F4A63A"><img src="media/front/cfb.webp" width="480" height="300" alt="">
+    <span class="pch"><!--OWL:cfb--></span><span class="nm"><i>College</i><b>Football</b></span></a>
+  <a class="game" href="football-coach-pro.html" data-n="Pro Football" style="--c:#E45B4E"><img src="media/front/nfl.webp" width="480" height="300" alt="">
+    <span class="pch"><!--OWL:nfl--></span><span class="nm"><i>Pro</i><b>Football</b></span></a>
+  <a class="game" href="basketball-coach.html" data-n="College Basketball" style="--c:#46B583"><img src="media/front/ncaab.webp" width="480" height="300" alt="">
+    <span class="pch"><!--OWL:ncaab--></span><span class="nm"><i>College</i><b>Basketball</b></span></a>
+  <a class="game" href="basketball-coach-pro.html" data-n="Pro Basketball" style="--c:#8B9FE8"><img src="media/front/nba.webp" width="480" height="300" alt="">
+    <span class="pch"><!--OWL:nba--></span><span class="nm"><i>Pro</i><b>Basketball</b></span></a>
+  <a class="game" href="hockey-coach-pro.html" data-n="Pro Hockey" style="--c:#7FC8E8"><img src="media/front/nhl.webp" width="480" height="300" alt="">
+    <span class="pch"><!--OWL:nhl--></span><span class="nm"><i>Pro</i><b>Hockey</b></span></a>
+  <a class="game" href="soccer-coach.html" data-n="Soccer" style="--c:#E9E5DA"><img src="media/front/epl.webp" width="480" height="300" alt="">
+    <span class="pch"><!--OWL:epl--></span><span class="nm"><i>English</i><b>Soccer</b></span></a>
+  <a class="game" href="baseball-coach-pro.html" data-n="Pro Baseball" style="--c:#E8A07F"><img src="media/front/mlb.webp" width="480" height="300" alt="">
+    <span class="pch"><!--OWL:mlb--></span><span class="nm"><i>Pro</i><b>Baseball</b></span></a>
+  <a class="game mot" href="#the-moment" style="--c:#F4A63A"><span class="clk" aria-hidden="true">0:58</span><span class="nm"><i>One quick finish</i><b>The Moment</b></span></a>
+</nav>
+<video class="film" controls playsinline preload="none" poster="media/front/trailer.webp" aria-label="The Crunch Time Coach trailer"><source src="media/coach-trailer.mp4" type="video/mp4"></video>
+<section class="mo" id="the-moment"><h2>The Moment</h2><p>No career, no setup. You take over in the last minutes of a tight game and make every call that is left. A new one every day in each sport, the same for everybody.</p>
+<div><a href="football-coach-pro.html#moment" data-n="Pro Football">Pro Football</a><a href="football-coach.html#moment" data-n="College Football">College Football</a><a href="basketball-coach-pro.html#moment" data-n="Pro Basketball">Pro Basketball</a><a href="basketball-coach.html#moment" data-n="College Basketball">College Basketball</a><a href="hockey-coach-pro.html#moment" data-n="Pro Hockey">Pro Hockey</a><a href="soccer-coach.html#moment" data-n="Soccer">Soccer</a><a href="baseball-coach-pro.html#moment" data-n="Pro Baseball">Pro Baseball</a></div></section>
+<p class="about">More about each game: <a href="college-football/">College Football</a>, <a href="pro-football/">Pro Football</a>, <a href="college-basketball/">College Basketball</a>, <a href="pro-basketball/">Pro Basketball</a>, <a href="pro-hockey/">Pro Hockey</a>, <a href="soccer/">Soccer</a>, <a href="pro-baseball/">Pro Baseball</a></p>
+<footer><a class="say" href="mailto:ianlawrencebott@gmail.com?subject=Crunch%20Time%20Coach">Played a season? Tell me what you think.</a><br>Crunch Time Coach, by Bott's Bots<br>Source: github.com/ianbott1/coach<br><span id="cnt">Visits, plays and the site you came from are counted under a random number, never a name or an email. Join the leaderboard in The Moment and it keeps your nickname and scores until you leave it. <button id="cntb" type="button">Don't count me</button></span><br><!--BUILDS--></footer>
+</main>
+<div id="ld" role="status"><span class="art"></span><b></b><p>Loading. The first time can take a few seconds.</p></div>
+<script>
 /*TALLY*/
 tally("visit","site");
 /* the switch the games read (core 15_tally) */
 (function(){ var c=document.getElementById("cnt"), b=document.getElementById("cntb"), K="coach_count_off";
-  function say(){ var off=localStorage.getItem(K); c.firstChild.nodeValue=off?"This browser isn't counted. ":"Visits, plays and the site you came from are counted under a random number, never a name or an email. "; b.textContent=off?"Count me":"Don't count me" }
+  function say(){ var off=localStorage.getItem(K); c.firstChild.nodeValue=(off?"This browser isn't counted. ":"Visits, plays and the site you came from are counted under a random number, never a name or an email. ")+"Join the leaderboard in The Moment and it keeps your nickname and scores until you leave it. "; b.textContent=off?"Count me":"Don't count me" }
   try{ say(); b.onclick=function(){ if(localStorage.getItem(K))localStorage.removeItem(K); else localStorage.setItem(K,"1"); say() } }catch(e){ b.remove() } })();
+/* the tap is answered at once, and a mouse resting on a game starts its download (never a finger: that may be a scroll) */
+(function(){ var ld=document.getElementById("ld"), got={}, off;
+  function hide(){ clearTimeout(off); ld.classList.remove("on") }
+  document.querySelectorAll("a[data-n]").forEach(function(a){ var u=a.getAttribute("href").split("#")[0], t;
+    a.addEventListener("click",function(e){ if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+      ld.querySelector("b").textContent=a.dataset.n; var o=document.querySelector('a.game[href="'+u+'"] .pch'); ld.querySelector(".art").innerHTML=o?o.innerHTML:""; ld.classList.add("on"); off=setTimeout(hide,45000) });
+    a.addEventListener("pointerenter",function(e){ if(e.pointerType!=="mouse"||got[u]||(navigator.connection&&navigator.connection.saveData))return;
+      t=setTimeout(function(){ got[u]=1; var l=document.createElement("link"); l.rel="prefetch"; l.href=u; document.head.appendChild(l) },150) });
+    a.addEventListener("pointerleave",function(){ clearTimeout(t) }) });
+  addEventListener("pageshow",function(e){ if(e.persisted)hide() }) })();
 </script></body></html>

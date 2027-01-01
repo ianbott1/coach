@@ -122,14 +122,14 @@ const PEARL_SYS={
   patient:"They're taking everything and waiting us out! Attack the zone!",
   contact:"They just keep putting it in play! Change speeds on them!"
 };
-function staffTake(dp, ctx){ if(dp.k==="turn")return tnStaff(dp,(ctx.mine||0)*7+(ctx.theirs||0)*3+(ctx.q||0));
+function staffTake(dp, ctx){ if((dp.k==="turn"||dp.k==="hurt"))return tnStaff(dp,(ctx.mine||0)*7+(ctx.theirs||0)*3+(ctx.q||0));
   const diff = (ctx.mine||0)-(ctx.theirs||0);
   const seed = (ctx.mine||0)*7+(ctx.theirs||0)*3+(ctx.q||0)+((typeof live!=="undefined"&&live&&typeof liveSeed==="function")?(liveSeed(live.step)%9973):0);
   const R=[];
   if(dp.k==="prep"){
     const top=Object.keys(dp.report).reduce((a,k)=>dp.report[k]>dp.report[a]?k:a,"pull");
     R.push({who:"bears", pick:"zone", line:bearYell("read",seed)});
-    R.push({who:"pearl", pick:APPROACH[top]?APPROACH[top].counter:"normal", line:pearlSay(`${(function(){ var P=(typeof scoutPrior==="function")?scoutPrior(dp.gp):{full:true}, L=APPROACH[top].l.toLowerCase(); return P.full?"They were "+L+" in "+dp.report[top]+" of their last six!" : P.none?"They have not batted yet, but this lineup is built to be "+L+"!" : "Only "+P.few+" game"+(P.few>1?"s":"")+" on them, but this lineup is built to be "+L+"!"; })()} Let's plan for that!`,seed)});
+    R.push({who:"pearl", pick:APPROACH[top]?APPROACH[top].counter:"normal", line:pearlSay(`${(function(){ var P=(typeof scoutPrior==="function")?scoutPrior(dp.gp):{full:true}, L=APP_TO[top]; return P.full?"They were "+APP_ING[top]+" in "+dp.report[top]+" of their last six!" : P.none?"They have not batted yet, but this lineup is built to "+L+"!" : "Only "+P.few+" game"+(P.few>1?"s":"")+" on them, but this lineup is built to "+L+"!"; })()} Let's plan for that!`,seed)});
     R.push({who:"capy", pick:"normal", line:"I would rather see an inning or two first. One finds lineups are not always who they were last week."});
   }
   else if(dp.k==="read"){
