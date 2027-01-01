@@ -50,6 +50,7 @@ Re-recording goldens needs his yes each time. So does any data under a non-comme
 
 ## To look at on the Mac, with a graphics chip
 
+- The March update (1 January, only stills): a whole selection show in each college game with sound (do the voices, the board and the cuts keep time; the jump when your name comes), and cutting down the nets (the climb, the net coming loose in your hand and following it, confetti, frame rate on a phone).
 - Players' faces (1 January): a goal, a touchdown and a beaten side close up (brows, lids, mouth), the five new cuts from the side and behind, and the frame rate (tools/measure/head-fps.js), then a phone.
 Built in the cloud and seen only drawn in software, or not at all. Nothing here changes a result.
 - 31 December, players' faces, second pass (only stills): eyes, brows, skin and coily hair in a match's close-ups, moving, and the frame rate there (`tools/measure/head-fps.js`).
