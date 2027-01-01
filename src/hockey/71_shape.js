@@ -57,9 +57,13 @@ function hkShape(a,y,so,sd,re){ if(!re||hkShape.old)return hkShape0(a,y,so,sd,re
   const nz=Math.max(0,Math.min(1,(a-0.62)/0.08))*HKR_NET, fw=y<0.5?5:4, fd=y<0.5?2:1, to=(p,x,z,w)=>{ p[0]+=(x-p[0])*w; p[1]+=(z-p[1])*w }; to(R.A[fw],0.877,0.5+(0.5-y)*0.12,nz); to(R.D[fd],0.884,0.5+(0.5-y)*0.05,nz);
   const gx=0.933-a, gy=0.5-y, gl=Math.max(0.03,Math.hypot(gx,gy*0.43)), pr=[a+gx/gl*0.027,y+gy/gl*0.027], ws=R.D.map((p,i)=>i?Math.exp(-(((p[0]-pr[0])*60)**2+((p[1]-pr[1])*26)**2)/16):0), tw=ws.reduce((q,v)=>q+v,0)+1e-4;
   R.D.forEach((p,i)=>{ if(!i)return; const w=ws[i]/tw*Math.min(1,tw*4)*HKR_PRS; p[0]+=(pr[0]-p[0])*w; p[1]+=(pr[1]-p[1])*w }); [R.A,R.D].forEach(A=>A.forEach(p=>{ p[0]=Math.max(0.035,Math.min(0.965,p[0])); p[1]=Math.max(0.05,Math.min(0.95,p[1])) })); return R }
-let HKR_SYS=1.25, HKR_PRS=0.6, HKR_NET=0.9;
+let HKR_SYS=1.45, HKR_PRS=0.5, HKR_NET=0.9;
 /* one real touch for a man who gets the puck at (a, y): how long he keeps it, where he lets it go, where the next man has it. Of the real ones that began nearest to here (eighteen of them, the far side of the ice turned over), one that still leaves
    the puck able to be at (ta, ty) in the time there is after it. rf: the play's dice. ok: what the game will not have (a pass from in front of the net, back over the blue line) */
+/* a man at (x, y) in metres who stands in a goal or its crease: the nearest place round it, or null */
+function hkRound(x,y,m){ const v=x<0?-1:1, dx=x*v-24.9, a=1.9+m, b=1.8+m, r=Math.hypot(dx/a,y/b); if(r>=1)return null; if(r<0.02)return [(24.9-a)*v,y]; return [(24.9+dx/r)*v,y/r] }
+/* does the straight way from one place to the other go through a goal? */
+function hkNetWay(a,y,c,z){ for(let k=0;k<=16;k++){ const u=k/16, p=a+(c-a)*u, q=Math.abs(y+(z-y)*u-0.5)*26; if(q<1.25&&(p>0.908&&p<0.934||p<0.092&&p>0.066))return true } return false }
 function hkHop(a,y,ta,ty,left,rf,ok){ const H=HKR.hop(), n=H.length>>3, m=y<0.5, yy=m?1-y:y, B=[]; for(let i=0;i<n;i++){ const o=i*8, dx=(H[o]/255-a)*60, dz=(H[o+1]/255-yy)*26, d=dx*dx+dz*dz*1.6; if(B.length<18){ B.push([d,o]); if(B.length===18)B.sort((p,q)=>p[0]-q[0]) } else if(d<B[17][0]){ let k=17; while(k>0&&B[k-1][0]>d){ B[k]=B[k-1]; k-- } B[k]=[d,o] } }
   let best=null, bs=1e9; for(const [d,o] of B){ const fx=a-H[o]/255, fy=yy-H[o+1]/255, Y=v=>{ v=Math.max(0.03,Math.min(0.97,v)); return m?1-v:v }, X=v=>Math.max(0.03,Math.min(0.975,v)), q={ca:X(H[o+2]/255+fx),cy:Y(H[o+3]/255+fy),a:X(H[o+4]/255+fx*0.5),ay:Y(H[o+5]/255+fy*0.5),hold:Math.max(0.35,H[o+6]/50),fly:H[o+7]/100}; if(!ok(q))continue;
-    const rm=left-q.hold-q.fly, D=Math.hypot((ta-q.a)*60,(ty-q.ay)*26); if(rm<0.8)continue; const s=Math.sqrt(d)*0.15+Math.max(0,D-3.5*rm-2)*0.6+rf()*3; if(s<bs){ bs=s; best=q } } return best }
+    const rm=left-q.hold-q.fly, D=Math.hypot((ta-q.a)*60,(ty-q.ay)*26); if(rm<0.8)continue; const s=Math.sqrt(d)*0.15+Math.max(0,D-3.5*rm-2)*0.6+Math.max(0,(ta>a?a-q.a:q.a-a)*60-4)*0.12+rf()*3; if(s<bs){ bs=s; best=q } } return best }
