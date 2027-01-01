@@ -30,3 +30,6 @@ Reference `<key>-v<n>`: VoxCPM2, `pool.py v <n>`; `-q<n>`: Qwen VoiceDesign, `po
 - Lines: `q/bin/python press/say.py <us|uk>` (Qwen3-TTS Base copies the picked clip, takes 0 to 2, seed `n*100000 + take*1000 + place`; the calls across the room also by VoxCPM2, takes 7 to 9). `../v/bin/python press/hear.py <side>` writes what whisper hears, `chk/bin/python press/pickt.py <side>` picks the best take of each and lists the failed in `press/redo-<side>.json`; say them again with `q/bin/python press/say.py <side> 3,4,5 press/redo-<side>.json`.
 - `press/pickt.py` asks: right words, same person, natural (UTMOS22, MIT), and a yes or no question must climb or stay high at its end.
 - Pack: `../v/bin/python press/pack.py <side>`, check with `node press/verify.js <side>` and `chk/bin/python press/loud.py`.
+
+## New desk lines (1 January 2027)
+When `phrases3.js` gains lines: `python3 deskmiss.py` lists the missing, `q/bin/python desksay.py 0 3` says each three times (seed (31+take)*10000), `../v/bin/python deskhear.py`, `chk/bin/python deskpick.py`, then `../v/bin/python deskpack.py` adds them to the packed files and leaves every old clip as it was.
