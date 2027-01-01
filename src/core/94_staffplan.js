@@ -461,11 +461,13 @@ let lsMemo=null;
 function lsHalf(d,i,bot){ if(i>9)return d>0?1:d<0?0:0.5; if(bot&&i===9&&d>0)return 1; const k=d+"|"+i+"|"+bot; lsMemo=lsMemo||{}; if(lsMemo[k]==null)lsMemo[k]=lsRuns("000",0).reduce((s,p,r)=>s+p*(bot?lsHalf(d+r,i+1,0):lsHalf(d-r,i,1)),0); return lsMemo[k] }
 function lsBase(d,i,bot,o,b){ const R=lsRuns(b,Math.min(2,o)), w=x=>x>0?1:x<0?0:0.5; if(i<=9)return R.reduce((s,p,r)=>s+p*(bot?lsHalf(d+r,i+1,0):lsHalf(d-r,i,1)),0);
   return bot?R.reduce((s,p,r)=>s+p*w(d+r),0):R.reduce((s,p,r)=>s+p*lsRuns("010",0).reduce((t,q,j)=>t+q*w(d-r+j),0),0) }
-const LS_FB={nfl:[3.049,-4.249,-0.401,1.521,0.793,-1.834,-0.363,0.384,-3.114],cfb:[2.276,-3.624,-0.187,2.725,1.082,-1.511,-0.426,-0.54,-2.813]};
+/* 1 January 2027 (Ian's list: "50% one down with 1:35 left on your own 19"): refitted on 29,000 games' calls in the pros and 10,000 in college, half of them kept back. A side one to three down in its own half inside the last two minutes read 34% and won 26%:
+   the model let it get the ball back after a drive that came to nothing, as if the other side would not run the clock out. Now the time a drive takes depends on who leads, and the swings left shrink faster than the clock at the very end. At Ian's spot sides win about 30% here. */
+const LS_FB={nfl:[2.619,-4.441,-0.74,1.893,1.379,-4.506,-0.079,2.73,0.338,-1.048,4.194,-3.748],cfb:[2.515,-4.337,-0.999,1.72,0.281,-3.977,0.572,3.141,-0.063,0.73,4.714,-2.614]};
 /* a drive under way, for the side with the ball: a touchdown, a field goal or neither, by the yards to go, the down and the clock, and what the game is worth after each */
 function lsDrive(m,D,pre){ const x=LS_FB[LEAGUE.id], dg=100-D.yd, y=dg/100, s=Math.max(0,D.sec+(D.half===1?1800:0)), dn=(D.down-1)*Math.min(20,D.togo)/10, sig=LIVE_SIG[LEAGUE.id];
   let T=Math.exp(x[0]+x[1]*Math.sqrt(y)+x[2]*dn+x[3]*Math.min(0,Math.log((s+3)/(dg+12)))), G=Math.exp(x[4]+x[5]*y+x[6]*dn+x[7]*Math.min(0,Math.log((s+3)/(Math.max(0,dg-33)+4)))); if(m+3<0&&s<240)G=0;
-  const all=1+T+G, s2=Math.max(0,s-Math.exp(x[8])*Math.min(s,dg*2.6+15)), F=v=>{ const c=liveChance(v,s2/3600,[pre,0],sig,-1); return c[0]+c[1]/2 }; return (T*F(m+7)+G*F(m+3)+F(m))/all }
+  const all=1+T+G, s2=Math.max(0,s-Math.exp(m>0?x[11]:x[8])*Math.min(s,(5-D.down)*20)), se=s2*s2/(s2+Math.exp(x[9])), po=s2?-s2/(s2+Math.exp(x[10])):0, F=v=>{ const c=liveChance(v,se/3600,[pre,0],sig,po); return c[0]+c[1]/2 }; return (T*F(m+7)+G*F(m+3)+F(m))/all }
 /* soccer: the stretches left played out a goal at a time. A side behind comes forward and pulls goals back (one up at the hour read 81% and won 72%), eleven against ten, the corner or the attack being asked about, and the last corner of all.
    Fitted on 7,000 games' calls outside the league and read back on others, and on league games, which can be drawn. [win, draw, loss] at the end of ninety minutes. */
 const LS_SC={r:-2.42,edge:0.64,one:0.52,two:0.4,red:0.35,cha:0.78,chd:0.2,add:0.55,pens:0.54,corner:0.13,up:0.15,brk:0.035};
