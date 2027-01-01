@@ -105,7 +105,7 @@ function boxHTML(g,open,step){
   if(!MOMENTS_ON||!g||!g.drives||!g.drives.length||typeof sportBox!=="function")return "";
   let b=""; try{ b=sportBox(g)||"" }catch(e){ b="" } if(!b)return "";
   // round 74: the players' lines, where they come from the game's own record (engine 4) and so add up to it
-  let p=""; try{ const L=boxLines(g,step,true); if(L&&typeof sportBoxPlayers==="function")p=(typeof sportSheetNote==="function"?sportSheetNote(g,L):"")+(sportBoxPlayers(g,L)||"") }catch(e){ p="" }
+  let p=""; try{ const L=boxLines(g,step,true); if(L&&typeof sportBoxPlayers==="function")p=(typeof sportSheetNote==="function"?sportSheetNote(g,L):"")+(sportBoxPlayers(g,L,step)||"") }catch(e){ p="" }
   return `<details class="boxscore"${open?" open":""}><summary>Box score</summary>${b}${p}</details>` }
 /* each side's players' lines for one game, from their game logs (round 74): [{n, i (roster place), pos, s (the line)}] */
 // all (round 81): also the men who have moved clubs since (their row for that game is in their log wherever they are

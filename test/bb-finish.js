@@ -19,7 +19,7 @@ const R=JSON.parse(ev(`(function(){
     const L={g,drives:[],eng:e}; live=L; let n=0,k=0; while(n++<200){ const r=e.next(); if(!r||r.done)break; if(r.ask){ if(see)see(L,r); const o=r.ask.opts.map(x=>x[0]); e.reply(o[(sd+k++)%o.length]); continue } L.drives=e.drives; if(see&&r.drive)see(L,null,r.drive) } L.drives=e.drives; return {L,e} };
   for(let sd=1;sd<=${N};sd++){ let parts=[];
     const see=(L,r,d)=>{ const id="game "+sd+" stretch "+(d?d.seg:"at a call");
-      if(r){ if(r.ask.sec==null){ if(r.ask.k==="last"||r.ask.k==="defend")no("asked",id+" asks "+r.ask.k+" with no clock"); return } G.asked++; const D=L.eng.lpD; if(!D||!D.tp||!Array.isArray(D.nm))no("part",id+" has no stretch to show"); else parts.push({D:JSON.parse(JSON.stringify(D)),sec:r.ask.sec}); if(!r.ask.h.includes(r.ask.sec+" seconds left"))no("asked",id+" reads "+r.ask.h); return }
+      if(r){ if(r.ask.sec==null){ if(r.ask.k==="last"||r.ask.k==="defend")no("asked",id+" asks "+r.ask.k+" with no clock"); return } G.asked++; const D=L.eng.lpD; if(!D||!D.tp||!Array.isArray(D.nm))no("part",id+" has no stretch to show"); else parts.push({D:JSON.parse(JSON.stringify(D)),sec:r.ask.sec}); if(!r.ask.h.includes(r.ask.sec+" seconds left")&&!(r.ask.sec===60&&r.ask.h.includes("1:00 left")))no("asked",id+" reads "+r.ask.h); return }
       const plan=__pb.plan(d), P=plan.P, span=plan.tot;
       const cf=__pb.common(d,plan); Object.keys(cf).forEach(i=>{ G.common++; if(!cf[i].of&&cf[i].n>${/pro/.test(PAGE)?4:6})no("common",id+" trip "+i+": foul "+cf[i].n+" with the bonus on and nobody at the line"); if(d.tp&&+i>=d.tp.k)no("common",id+": a foul the clock never had") });
       if(!d.tp){ if(d.seg===SEGS-1||d.seg>=SEGS&&d.pl)no("windows",id+" has no clock"); return }

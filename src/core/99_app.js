@@ -2993,7 +2993,7 @@ function rosterStatsHTML(t){
     const th=(h,c)=>`<th data-rsort="${esc(G.key)}" data-rcol="${c}" role="button" tabindex="0" style="text-align:right;padding:4px 6px;color:${sorted&&rosterSort.c===c?"var(--accent,#F4C95D)":"var(--muted)"};font-weight:600;white-space:nowrap;cursor:pointer">${esc(h)}${sorted&&rosterSort.c===c?(rosterSort.dir<0?" &#9660;":" &#9650;"):""}</th>`;
     return `<div style="overflow-x:auto;margin:4px 0 12px"><table style="border-collapse:collapse;font:12px/1.3 var(--mono);width:100%">
       <tr style="border-bottom:1px solid var(--line)"><th style="text-align:left;padding:4px 6px;color:var(--muted);font-weight:600">Player</th>${heads.map(th).join("")}</tr>
-      ${rows.map(r=>`<tr style="border-bottom:1px solid rgba(255,255,255,.05)"><td style="text-align:left;padding:4px 6px;white-space:nowrap">${plLink(t,r.p.n)} <span style="color:var(--muted)">${esc(r.pos)}</span></td>${r.txt.map(x=>`<td style="text-align:right;padding:4px 6px;white-space:nowrap">${esc(x)}</td>`).join("")}</tr>`).join("")}</table></div>` }).join("") }
+      ${rows.map(r=>`<tr style="border-bottom:1px solid rgba(255,255,255,.05)"><td style="text-align:left;padding:4px 6px;white-space:nowrap">${plLink(t,r.p.n)} <span style="color:var(--muted)">${esc(r.pos)}</span></td>${r.txt.map(x=>`<td style="text-align:right;padding:4px 6px;white-space:nowrap">${esc(x)}</td>`).join("")}</tr>`).join("")}</table></div>` }).join("")+(typeof sportStatsExtra==="function"?sportStatsExtra(t):"") }
 
 function starBar(r){
   const pct=Math.max(0,Math.min(100,(r-38)/(99-38)*100));

@@ -287,7 +287,7 @@ function playerView(){
   if(typeof attrGridHTML==="function")h+=attrGridHTML(p,F.team);   // round 87: his attributes
   // this season, and per game where a sport counts that way
   const st=p.st2||blankStats(pos);
-  h+=`<div class="grouphead">${SEA.year}</div>`+(st.g?`<div class="fnote" style="margin:2px 0 4px">${esc(statLine(pos,st))}</div>`:`<div class="fnote">No games yet this season.</div>`);
+  h+=`<div class="grouphead">${SEA.year}</div>`+(st.g?`<div class="fnote" style="margin:2px 0 4px">${esc(statLine(pos,st))}</div>`:(X9=>X9?"":`<div class="fnote">No games yet this season.</div>`)(typeof sportLineExtra==="function"&&sportLineExtra(F.team,p.n)))+(X9=>X9?`<div class="fnote" style="margin:2px 0 4px">${esc(X9)}</div>`:"")(typeof sportLineExtra==="function"?sportLineExtra(F.team,p.n):"");
   // season by season
   const rows=[], H=p.hist||[], car=p.car;
   if(car&&car.yrs>H.length){ const e=Object.assign({},car); H.forEach(x=>Object.keys(x.s).forEach(k=>{ if(typeof e[k]==="number")e[k]-=x.s[k]||0 })); rows.push(line(`Before ${H.length?H[0].y:SEA.year}`,e)) }
@@ -317,7 +317,7 @@ function leadersView(){
   const teams=LEAGUE.groupFilter&&typeof CONF!=="undefined"?NAMES.filter(t=>CONF[t]===CONF[S.myTeam]):NAMES;   // soccer: your division
   let G=0; teams.forEach(t=>(SEA.roster[t]||[]).forEach(p=>{ if(p&&p.st2&&p.st2.g>G)G=p.st2.g }));
   if(!G)return `<div class="fnote">The leaders appear once the season starts.</div>`;
-  const board=(L,n)=>{ const E=[]; teams.forEach(t=>(SEA.roster[t]||[]).forEach((p,i)=>{ if(!p||!p.st2||!p.st2.g)return; const pos=p.p||POS[i%POS.length].p;
+  const board=(L,n)=>{ const E=[]; teams.forEach(t=>(SEA.roster[t]||[]).forEach((p,i)=>{ if(!p)return; if(L.vp){ /* what is kept beside the lines: a man who only brings kicks back has none */ const v=L.vp(t,p); if(v)E.push({p:p,t:t,v}); return } if(!p.st2||!p.st2.g)return; const pos=p.p||POS[i%POS.length].p;
       if(L.pos&&L.pos.indexOf(pos)<0)return; if(L.min&&!L.min(p.st2,G))return; E.push({p:p,t:t,v:L.v(p.st2)}) }));
     E.sort((a,b)=>L.low?a.v-b.v:b.v-a.v); const f=L.f||(v=>String(Math.round(v*10)/10));
     return E.slice(0,n).map((e,k)=>({you:e.t===S.myTeam,c:[String(k+1),plLink(e.t,e.p.n),(typeof tNm==="function"?tNm(e.t,tAb(e.t)):esc(tAb(e.t))),"<b>"+esc(f(e.v))+"</b>"]})) };

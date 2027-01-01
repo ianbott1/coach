@@ -43,6 +43,14 @@ function fbrText(d,nm){ if(d.rt==="dbl")return FBRT_W.dbl[0]; const L=FBRT_W[d.r
 const FBRT_Q={nfl:[63,4.8],cfb:[55,10.5]}, FBRT_C=new WeakMap();
 function fbrQ(t){ const R=typeof SEA!=="undefined"&&SEA&&SEA.roster&&SEA.roster[t]; if(!R||!fbDeep(R))return 0; const k=SEA.step, c=FBRT_C.get(R); if(c&&c[0]===k)return c[1]; let q=0; try{ const n=fbrMan(R,t), p=R.find(p=>p&&p.n===n), A=p&&attrOf(p), z=FBRT_Q[LEAGUE.id]; if(A&&z)q=Math.round(Math.max(-2,Math.min(2,((A.spd+A.acl+A.agl)/3-z[0])/z[1]))*1000)/1000 }catch(e){} FBRT_C.set(R,[k,q]); return q }
 function fbrKp(K,h,a){ return K&&typeof rlV==="function"&&rlV()?{home:K.home.concat(fbrQ(h)),away:K.away.concat(fbrQ(a))}:K }
+/* the season's returns (1 January 2027, Ian): who brought each club's kicks back in every game and what he made of them, off the figures the box score has. Kept on the season, which a save plays again, so nothing is saved
+   and no result moves. R: club -> man -> [kickoffs, yards, longest, touchdowns, punts, yards, longest, touchdowns]; W: game -> who it was */
+function sportGameExtra(sea,a,b,drives){ if(ENGINE_V<60||!drives||!drives.length||typeof HL_SPORT==="undefined"||!HL_SPORT.kickStats)return; let K=null; try{ K=HL_SPORT.kickStats({g:{home:a,away:b},drives}) }catch(e){ return } const X=sea.ret9=sea.ret9||{R:{},W:{}};
+  [[a,"home"],[b,"away"]].forEach(([t,sd])=>{ const k=K[sd], R=sea.roster&&sea.roster[t]; if(!R||!(k.kr+k.pr))return; let n=null; try{ n=fbrMan(R,t) }catch(e){} if(!n)return; X.W[sea.step+"|"+t]=n; const T=X.R[t]=X.R[t]||{}, o=T[n]=T[n]||[0,0,0,0,0,0,0,0];
+    o[0]+=k.kr; o[1]+=k.kry; o[2]=Math.max(o[2],k.krl); o[3]+=k.rtk||0; o[4]+=k.pr; o[5]+=k.pry; o[6]=Math.max(o[6],k.prl); o[7]+=k.rtp||0 }) }
+function fbRetOf(t,n){ const X=typeof SEA!=="undefined"&&SEA&&SEA.ret9, T=X&&X.R[t]; return T&&T[n]||null }
+/* his season's returns in words, for the lines that say what he has done */
+function sportLineExtra(t,n){ const o=fbRetOf(t,n); if(!o)return ""; const f=(c,y,l,d,w)=>c?`${c} ${w} return${c===1?"":"s"}, ${y} yds (${(y/c).toFixed(1)} each, longest ${l})${d?`, ${d} TD`:""}`:""; return [f(o[0],o[1],o[2],o[3],"kick"),f(o[4],o[5],o[6],o[7],"punt")].filter(Boolean).join("; ") }
 /* who brings kicks back: the quickest of the reserves at receiver, back and in the secondary, as the picture has it (72_highlights fbUnits) */
 function fbrMan(R,tm){ if(!R||!fbDeep(R))return R&&R[3]&&R[3].n||"The returner"; const t=tm||Object.keys(SEA.roster).find(k=>SEA.roster[k]===R), H=typeof live!=="undefined"&&live&&live.hurt0&&live.hurt0[t]||new Set(t?SEA.talent.active(t).map(x=>x.idx):[]);
   const F=POS.map((_,s)=>fbFit(R,s,H)), used=new Set(F.map(f=>f[0])), q=j=>{ const A=attrOf(R[j])||{}; return (A.spd||50)+(A.acl||50)+(A.agl||50) }, A=[...new Set([1,2,3,8,9].flatMap(s=>F[s]))].filter(j=>!used.has(j)).sort((a,b)=>q(b)-q(a)||a-b); return A.length?R[A[0]].n:R[3].n }

@@ -151,6 +151,7 @@ class Season{
         if(typeof noteGame==="function")noteGame(this,pl,pos,o.line,tm);
         addStats(pl.st2,o.line); pl.last={line:o.line,pos:pos,week:this.step,team:tm}; logGame(pl,pos,o.line,this.step,tm,a,b,hp,ap) });
     });
+    if(typeof sportGameExtra==="function")sportGameExtra(this,a,b,drives);
   }
   /* round 120 (Instinct, hockey: "OUT 8 games" froze through thirteen playoff games): from engine 34 a postseason game
      counts down both sides' injuries by the steps since they last did (a bye week heals too; college basketball's

@@ -558,7 +558,8 @@ const LEADERS=[
   {l:"Rushing yards",pos:["RB","QB"],v:s=>s.ryd||0},{l:"Rushing touchdowns",pos:["RB","QB"],v:s=>s.rtd||0},
   {l:"Receiving yards",pos:["WR","WR2","TE"],v:s=>s.cyd||0},{l:"Receptions",pos:["WR","WR2","TE"],v:s=>s.rec||0},{l:"Receiving touchdowns",pos:["WR","WR2","TE"],v:s=>s.ctd||0},
   {l:"Sacks",pos:["EDGE","DT","LB"],v:s=>s.sck||0,f:v=>v.toFixed(1).replace(/\.0$/,"")},{l:"Tackles",pos:["EDGE","DT","LB","CB","S"],v:s=>s.tkl||0},
-  {l:"Interceptions",pos:["CB","S","LB"],v:s=>s.ints||0}];
+  {l:"Interceptions",pos:["CB","S","LB"],v:s=>s.ints||0},
+  {l:"Kick return yards",vp:(t,p)=>(fbRetOf(t,p.n)||[])[1]},{l:"Punt return yards",vp:(t,p)=>(fbRetOf(t,p.n)||[])[5]}];
 
 /* round 87: attributes (core 93_attrs), by position group: they make up the rating and grow with age. Round 91
    (engine 14): they play in the drive engine (50_drives fbShapeOf, FB14), and training focus comes to football. */
