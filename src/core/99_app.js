@@ -1274,6 +1274,10 @@ async function allSlots(){
 const COACH_FIRST=["Ray","Mack","Dabo","Kirby","Lane","Deion","Marcus","Hugh","Bronco",
 "Kalani","Sonny","Jimbo","Willie","Herm","Brent","Curt","Vic","Sherrone","Fran","Bo"];
 function newDynasty(team,seed,coachName,roster){
+  /* football's list of men's names had a woman's in it until this engine: The Moment's games were found with it, and a man's attributes come off his name */
+  const fx=NEW_ENG&&NEW_ENG<60.9995&&SPORT.id==="football"?PNAMES_F.indexOf("Keanu"):-1; if(fx<0)return newDynasty1(team,seed,coachName,roster);
+  PNAMES_F[fx]="Leilani"; try{ return newDynasty1(team,seed,coachName,roster) }finally{ PNAMES_F[fx]="Keanu" } }
+function newDynasty1(team,seed,coachName,roster){
   const rng0=new RNG(seed^0x5f3a);
   const people = (roster&&roster.length) ? roster
     : [{team:team, name:coachName||(rng0.pick(COACH_FIRST)+" "+rng0.pick(LAST))}];
@@ -2689,6 +2693,9 @@ function readsHTML(step){
     lines.push({t:(pk?`You chose "${pk}". `:"")+readText(x),right:x.right,un:!!x.unclear,n:1,lb:lb?[lb]:[],pk:pk}) });
   // round 72: every graded read wrong in a win says so plainly (Instinct: "both calls graded wrong and the team still won
   // 124-109"); what a wrong read cost isn't measured, so the line claims no more than the result
+  /* the calls that neither helped nor hurt go in one line, under the ones that were graded (Instinct, 31 December 2026: seven of them buried the two that mattered) */
+  { const M=lines.filter(x=>x.un&&/neither helped nor hurt/.test(x.t)); if(M.length>1){ M.forEach(x=>lines.splice(lines.indexOf(x),1)); const C=new Map(); M.forEach(x=>{ const q=(/^"([^"]+)"/.exec(x.t)||[])[1]||x.pk; if(q)C.set(q,(C.get(q)||0)+1) });
+      lines.push({t:`${M.length} other calls neither helped nor hurt${C.size?": "+[...C].map(([q,n])=>`"${q}"${n>1?` (${n})`:""}`).join(", "):""}.`,right:false,un:true,n:1,lb:[],pk:""}) } }
   const gr=lines.filter(x=>!x.un&&!x.fair), last=P[P.length-1], won=last&&last.mine>last.theirs;
   const anyway=won&&gr.length&&gr.every(x=>!x.right)?`<div class="readnone">${gr.length===1?"That read was":"Those reads were"} wrong, and you won anyway.</div>`:"";
   // round 120 (Ian: "too long, people won't read it all"): one short line a read (the call, your answer, the mark); the
