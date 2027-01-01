@@ -510,12 +510,12 @@ LEAGUE.goals={
     if(xw!=null){ const w=Math.round(xw);
       if(xw>=24)return {w:w,par:1.2,l:"A deep March run. The Sweet 16 is the floor.",t:"SECOND WEEKEND"};
       if(xw>=21)return {w:w,par:0.6,l:"Make the NCAA tournament and win a game when you get there.",t:"WIN IN MARCH"};
-      if(xw>=18)return {w:w,par:0.2,l:"Get into the field. Selection Sunday should be a good day.",t:"DANCE"};
+      if(xw>=18)return {w:w,par:0.2,l:"Get into the field. Selection Day should be a good day.",t:"DANCE"};
       if(xw>=14.5)return {w:w,par:0,l:"A winning season and a real run at the conference title.",t:"CONTEND"};
       return {w:w,par:0,l:"Show progress. A winning conference record would be real movement.",t:"BUILD SOMETHING"} }
     if(p>=1950)return {w:24,par:1.2,l:"A deep March run. The Sweet 16 is the floor.",t:"SECOND WEEKEND"};
     if(p>=1800)return {w:21,par:0.6,l:"Make the NCAA tournament and win a game when you get there.",t:"WIN IN MARCH"};
-    if(p>=1650)return {w:18,par:0.2,l:"Get into the field. Selection Sunday should be a good day.",t:"DANCE"};
+    if(p>=1650)return {w:18,par:0.2,l:"Get into the field. Selection Day should be a good day.",t:"DANCE"};
     if(p>=1480)return {w:15,par:0,l:"A winning season and a real run at the conference title.",t:"CONTEND"};
     return {w:11,par:0,l:"Show progress. A winning conference record would be real movement.",t:"BUILD SOMETHING"};
   },
@@ -526,7 +526,7 @@ LEAGUE.goals={
     const sea=SEA, inF=sea.field&&sea.field.indexOf(my)>=0, picked=sea.field&&sea.field.length>0;
     const wins=NCAA_ROUNDS.filter(r=>r!=="open").reduce((n,r)=>n+((sea.rounds&&sea.rounds[r])||[]).filter(g=>g.winner===my).length,0);
     const want=e.par>=1.2?2:e.par>=0.6?1:0, what=want===2?"reach the Sweet 16":want===1?"win a game in the tournament":"";
-    if(!picked)return typeof sea.marchHope==="function"&&!sea.marchHope(my)?`Missed the field: out of the conference tournament, and too far down for an at-large bid.`:`Still to do: get into the field. Selection Sunday decides.`;
+    if(!picked)return typeof sea.marchHope==="function"&&!sea.marchHope(my)?`Missed the field: out of the conference tournament, and too far down for an at-large bid.`:`Still to do: get into the field. Selection Day decides.`;
     if(!inF)return `Missed the field.`;
     if(wins>=want)return want?`In the field, and ${want===2?"into the Sweet 16":"a tournament win"}: done.`:`In the field: done.`;
     const alive=!((sea.rounds&&NCAA_ROUNDS.some(r=>(sea.rounds[r]||[]).some(g=>g.loser===my))));

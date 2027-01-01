@@ -13,7 +13,7 @@ function selClose(){ SEL.tm.forEach(clearTimeout); SEL={k:null,t0:0,tm:[]}; if(t
 /* ---- what they say. True whoever is in it, and nobody is named: who it is about is on the board ---- */
 const SEL_SAY={
   ncaab:{W:{
-    hi:["It is Selection Sunday. Somebody's season is about to change.","Welcome to Selection Sunday. We have the bracket, and we are about to show it to you.","Every team in the country is watching this. Let us get to it."],
+    hi:["It is selection day. Somebody's season is about to change.","Welcome to selection day. We have the bracket, and we are about to show it to you.","Every team in the country is watching this. Let us get to it."],
     East:["We start in the East.","On to the East.","One region left. Here is the East."],South:["We start in the South.","On to the South.","One region left. Here is the South."],Midwest:["We start in the Midwest.","On to the Midwest.","One region left. Here is the Midwest."],West:["We start in the West.","On to the West.","One region left. Here is the West."],
     all:["That is the whole bracket.","And that is every name there is."],
     bye:["That is your bracket. Fill yours out before they tip off.","Enjoy this. The games start in a couple of days."]},
@@ -70,7 +70,7 @@ function selTune(){ try{ if(!soundOn())return; const ac=audio(); if(!ac||ac.stat
 
 /* ===== the picture ===== */
 const SEL_INK={bg:"#0B1326",bar:"#15224A",gold:"#F2C230",pale:"#F5F1E6"};
-const selName=()=>LEAGUE.id==="cfb"?"SELECTION DAY":"SELECTION SUNDAY";
+const selName=()=>"SELECTION DAY";
 /* the board: what has been read out so far */
 function selBoard(g,s){ const C=SEL_ROOM.b||(SEL_ROOM.b=rmSheet(1280,720)), L=s.k>=0?selTl(s.k):null, pk=L&&L.pick>=0&&(s.sh==="pick"||s.e>=1e6)?L.pick:-1, out=L&&!L.n, key=[s.k,s.n,pk,out?1:0,S.myTeam,SEA.year].join(); if(SEL_ROOM.bk===key&&SEL_ROOM.gl===g)return SEL_ROOM.bt; if(SEL_ROOM.gl!==g)SEL_ROOM.bt=null; SEL_ROOM.bk=key; SEL_ROOM.gl=g; const x=C.x, I=SEL_INK, my=S.myTeam; { const q=x.createLinearGradient(0,0,1280,720); q.addColorStop(0,"#16255A"); q.addColorStop(0.55,I.bg); q.addColorStop(1,"#1C1236"); x.fillStyle=q; x.fillRect(0,0,1280,720) } x.fillStyle="rgba(255,255,255,.035)"; for(let i=0;i<9;i++){ x.beginPath(); x.moveTo(i*190-120,0); x.lineTo(i*190-30,0); x.lineTo(i*190-330,720); x.lineTo(i*190-420,720); x.fill() }
   x.fillStyle=I.gold; x.fillRect(0,92,1280,6); x.textAlign="left"; x.fillStyle="#fff"; const P=LEAGUE.sel.parts(), p=P[s.k];

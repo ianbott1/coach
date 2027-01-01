@@ -34,7 +34,7 @@ extendSeason({
   buttonLabel(){
     const p=this.phase;
     if(p==="week")return `Play ${LEAGUE.dates[this.step]||"game "+(this.step+1)}`;
-    if(p==="selection")return "Selection Sunday";
+    if(p==="selection")return "Selection Day";
     if(p==="done")return "Enter the offseason";
     return (CT_ROUNDS.indexOf(p)>=0?"Conference tournaments: ":"")+"Play the "+ROUND_NAME[p];
   },
