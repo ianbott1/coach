@@ -16,8 +16,13 @@ function sportBox(g){
   const list=D.map((d,i)=>[d,i]).filter(([d])=>d.pts>0||d.saf>0).map(([d,i])=>({c:[d.q>=5||d.ot?"OT":"Q"+d.q,
     esc(tAb((d.saf?!d.home:d.home)?g.home:g.away)),
     esc(d.kind==="SAF"||d.kind==="TWO"?word(d):(R[i]&&R[i].text||word(d)))+(d.kind==="TD"&&d.pts!==7?` <span style="color:var(--muted)">(${d.pts===8?"two-point try good":d.pts===6?(d.two===false||/two-point|went for two/.test(d.note||"")?"two-point try failed":/extra point/.test(d.note||"")?"extra point missed":"no extra point"):d.pts+" pts"})</span>`:""),`${d.a}&ndash;${d.h}`]}));
-  return boxTeams(g,rows,false)+(list.length?`<div class="boxhead">Scoring</div>`+statTable(["","","",""],list,3):"");
+  return boxTeams(g,rows,false)+(list.length?`<div class="boxhead">Scoring</div>`+statTable(["","","",""],list,3):"")+boxFlags(g);
 }
+/* whose the penalties were and what for, each club's together, the most yards first */
+function boxFlags(g){ let F=[]; try{ if((g.drives||[]).some(d=>d&&d.pf!==undefined))F=HL_SPORT.flagMen(g) }catch(e){ F=[] } if(!F.length)return ""; const rows=[];
+  [false,true].forEach(h=>{ const M=new Map(); F.filter(f=>f[0]===h).forEach(f=>{ const k=f[1]||"", o=M.get(k)||{n:f[1],no:f[2],k:new Map(),y:0}; o.k.set(f[3],(o.k.get(f[3])||0)+1); o.y+=f[4]; M.set(k,o) });
+    [...M.values()].sort((a,b)=>b.y-a.y).forEach(o=>rows.push({c:[esc(tAb(h?g.home:g.away)),o.n?boxNm(h?g.home:g.away,o.n)+(o.no!=null?` <span style="color:var(--muted)">${o.no}</span>`:""):'<span style="color:var(--muted)">Team</span>',`<span style="white-space:normal">${[...o.k].map(([f,n],i)=>esc(i?f.charAt(0).toLowerCase()+f.slice(1):f)+(n>1?` (${n})`:"")).join(", ")}</span>`,String(o.y)]})) });
+  return `<div class="boxhead">Penalties</div>`+statTable(["","","","Yds"],rows,3) }
 
 /* round 74: each side's passer, runner, receivers (and the receivers the roster doesn't carry, the tight ends and backs:
    the rest of the catches and yards; review round: named for who they are, not a row that reads like a missing man) and the defenders who made a play */

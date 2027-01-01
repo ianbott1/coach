@@ -1800,7 +1800,10 @@ const HL_SPORT=(function(){
   /* round 136 (engine 44): what a live game keeps of each drive for the box score: what the page showed (d._pb), or for a
      drive it didn't show, its plays as the full match draws them */
   const recAll=(L,d)=>{ if(Array.isArray(d._pb))return d._pb; if(!d||d.start==null)return null; try{ const X=clips(L,d,"full")||[], c=X.find(x=>x.kind==="drive"); return c?c.rec:Array.isArray(d.tp)&&X.rec||null }catch(e){ return null } };
-  return {fbMissMen,liveStats, recAll, stNums, drivePos:()=>driveFrame.pos||null,
+  /* whose the flags were, for the box score (Muse, 31 December 2026: twelve penalties and no name): the same man the picture shows, off the same plays. [home side, his name, number, the foul, yards] */
+  function flagMen(g){ const L={g,drives:(g.drives||[]).map(d=>Object.assign({},d)),done:true}, out=[]; L.drives.forEach(d=>{ if(!(Array.isArray(d.pf)&&d.pf.length)&&!Array.isArray(d.tp)&&!d.rk)return; let c=null; try{ c=playsFor1(L,d) }catch(e){ } if(c)(c.plays||[]).forEach(pl=>{ if(pl.t!=="pen")return; let m=null; try{ m=foulBy(c,pl) }catch(e){ } out.push([!!pl.own===!!d.home,m?m.nm:null,m?m.no:null,String(pl.flag||"Penalty"),Math.abs(pl.g||0)]) }) }); return out }
+  const playsFor1=(L,d)=>mkDrive(L,d,clips0(L,d,"full"));
+  return {fbMissMen,flagMen,liveStats, recAll, stNums, drivePos:()=>driveFrame.pos||null,
     /* round 151, for measurement only (as drivePos is): which roster man stands in each defensive clip slot,
        so a test can say whether the missed tackle can ever fall on the first-choice men */
     defMap:(L,d)=>{ try{ const c=(clips(L,d,"full")||[]).find(x=>x.kind==="drive");
