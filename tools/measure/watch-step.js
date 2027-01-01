@@ -8,7 +8,8 @@ const thrown=`RU_TH[LEAGUE.id]=1; RU_T.straight=1;`, gone=`q=>q.after&&(q.after.
 const aft=(t,s,pre,f)=>`(()=>{ ${pre} W0.start('${t}',${s}); let g,c=0; for(let w=0;w<8;w++){ g=W0.game(); c=W0.go(g,null,${f}); if(c>=0)break; live=null; SEA.advance(); S.steps++ } if(c<0)return null; const e=live.drives[c].ev; W0.go(g,c+1); W0.run(); return [g.home,g.away,c,JSON.stringify(e).slice(0,300)] })()`;
 const S={
  'k-nba':['basketball-coach-pro',brk('Miami',5,1),16],'k-nfl':['football-coach-pro',brk('Dallas',5,2),16],'k-nhl':['hockey-coach-pro',brk('Boston',5,1),16],'k-epl':['soccer-coach',brk('Arsenal',5,1),16],
- 'e-nba':['basketball-coach-pro',aft('Miami',5,thrown,gone),14],'e-nfl':['football-coach-pro',aft('Dallas',5,thrown,gone),14],'e-cfb':['football-coach',aft('Georgia',5,'',gone),14],
+ 'e-nba':['basketball-coach-pro',aft('Miami',5,thrown,gone),14],'e-nfl':['football-coach-pro',aft('Dallas',5,thrown,gone),14],'w-nba':['basketball-coach-pro',aft('Miami',5,'RU_TH[LEAGUE.id]=1; RU_T.straight=0;','q=>q.after&&(q.after.ev||[]).some(e=>e.th===1&&e.w==="down")'),10],
+ 'e-cfb':['football-coach',aft('Georgia',5,'',gone),14],
  'out':['basketball-coach',`(()=>{ newDynasty('Houston',4,'Coach'); S.title=false; S.guide=false; S.watchMode='never'; let g=0; while(!SEA.field.length&&g++<200)doAdvance(); S.sel=null; S.myTeam=LEAGUE.sel.out()[0]; selOpen(); const P=LEAGUE.sel.parts().length; S.sel.k=P-1; S.watchMode='ask'; render(); return [S.myTeam,P] })()`,40],
  'pen':['soccer-coach',`W0.find(W0.seeds(40,5),q=>q.ask&&q.ask.rk==='pen',null,'key')`,40],
  'chal':['basketball-coach-pro',`BCL.p=[1,1,1]; W0.find(W0.seeds(12,5),q=>q.ask&&q.ask.rk==='chal','chal','key')`,40],

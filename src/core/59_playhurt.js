@@ -80,5 +80,5 @@ function phStaff(dp,seed){ if(dp.th)return ruEjStaff(dp,seed); const i=Math.abs(
     {who:"pearl",pick:dp.sev===2?"off":"on",line:say(dp.sev===2?`Look at his face! Give ${sn} a rest!`:`${sn} says he's fine! He told me so twice!`)},
     {who:"capy",pick:cp,line:{on:`He looks all right to me. The doctor thinks so too, more or less.`,late:`There's a while to go yet. I'd keep him warm.`,off:`There will be other games. There is only one ${sn}.`}[cp]}] }
 /* the picture (97_hurt's own): null when nobody is hurt in this match, so its own knocks go on; else how long it takes. While this one is on, no other knock is made up */
-function phPic(){ const X=live&&live.eng&&live.eng.ph; if(!X||X.th)return null; const n=live.drives.length, z=X.see.find(q=>!q.done&&q.n<=n); if(!z)return X.st?0:null; z.done=1; if(z.n<n)return 0;
+function phPic(){ const X=live&&live.eng&&live.eng.ph; if(X&&X.th)return ejPic(); if(!X)return null; const n=live.drives.length, z=X.see.find(q=>!q.done&&q.n<=n); if(!z)return X.st?0:null; z.done=1; if(z.n<n)return 0;
   const s=X.side==="home"?0:1, p=SEA.roster[ijTm(s)][X.i]; if(!p||p.n!==X.n)return 0; return ijShow({s,ix:X.i,st:z.st,b:X.b,h:X.h,wk:X.w},p,z.st) }
