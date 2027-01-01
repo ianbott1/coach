@@ -9,6 +9,7 @@ What was found on GitHub, Hugging Face, Kaggle, Zenodo, Figshare and the open we
 | Basketball | SkillCorner opendata-basketball, ten Spanish league games, ten men and the ball at 25 pictures a second, about 2,000 possessions marked up | MIT, credit | In both basketball games (`src/basketball/71_realdata.js`) |
 | Basketball, soccer, handball | TeamTrack, university games filmed from above, every player boxed | MIT, as its author states it | A second source if one is needed |
 | Hockey | HockeyAI and HockeyRink (Simula), about 2,000 single pictures of Swedish league games with every skater boxed, and 661 with the rink's marks | MIT | Where men stand in the attacking end (`tools/hockey/rink_map.py`, `test/hk-real.js`). Single pictures, so no movement. A wider rink than the NHL's |
+| Hockey | DeepHockeyVision (Marc Stogaitis, DeepHockey.com; huggingface.co/datasets/marcsto/deephockeyvision-games), 77 NHL games, mostly Montreal's, every skater and the puck ten times a second, made from TV broadcasts | CC BY 4.0: credit him, link the licence, say it was changed. Code Apache 2.0 | In the game since 1 January 2027, from 14 games, no names kept (`src/hockey/71_realdata.js`; `tools/hockey/real_load.py`, `bake_real.py`). About one moment in eleven in the attacking end has all ten skaters in view |
 | Hockey | Big Data Cup 2021, 2024, 2025, 2026 (Stathletes) | None stated | Not without their permission |
 | Hockey | Big Data Cup 2027 | CC BY-NC-SA | Not in a game that may earn money |
 | Hockey | The league's own goal replays | Its terms: private, non-commercial, no derivative works | Not used, not fetched |
@@ -56,7 +57,7 @@ No published figure was found for a receiver's speed as the ball arrives. The li
 
 ## Hockey's targets (read 25 December 2026)
 
-No free data shows how real hockey players move from one moment to the next, so speeds are held to the NHL's published figures and places to still pictures.
+Until 1 January 2027 no free data showed how real hockey players move from one moment to the next, so speeds were held to the NHL's published figures and places to still pictures. They still are, and DeepHockeyVision's games now set the puck's routes and how hard men turn (`tools/measure/hk-real-games.py`).
 
 | Measure | Real | Where from |
 |---|---|---|
