@@ -49,6 +49,8 @@ Re-recording goldens needs his yes each time. So does any data under a non-comme
 - Green Bay is GB on the scoreboard (done).
 
 ## To look at on the Mac, with a graphics chip
+
+- Players' faces (1 January): a goal, a touchdown and a beaten side close up (brows, lids, mouth), the five new cuts from the side and behind, and the frame rate (tools/measure/head-fps.js), then a phone.
 Built in the cloud and seen only drawn in software, or not at all. Nothing here changes a result.
 - 31 December, players' faces, second pass (only stills): eyes, brows, skin and coily hair in a match's close-ups, moving, and the frame rate there (`tools/measure/head-fps.js`).
 - 31 December, ballparks (only stills): a homer over a high wall (Boston, left) and over a low one; a ball off a high wall and the outfielder playing it; robbed homers; the frame rate in the open parks with a city behind (San Francisco, Pittsburgh, Boston); the join of fence and stand where the wall turns sharply (Houston, Boston).
