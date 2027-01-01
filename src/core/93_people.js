@@ -325,4 +325,5 @@ function leadersView(){
   if(leadCat>=0&&LEADERS[leadCat]){ const L=LEADERS[leadCat]; return `<div style="padding:0 12px">`+h+`<div class="grouphead">${esc(L.l)}</div>`+statTable(["","Player","Team",""],board(L,25),3)+`</div>` }
   LEADERS.forEach(L=>{ h+=`<div class="grouphead">${esc(L.l)}</div>`+statTable(["","Player","Team",""],board(L,5),3) });
   if(typeof sportLeadersExtra==="function")h=sportLeadersExtra()+h;   // round 81: soccer's monthly awards
+  h=(typeof rkHTML==="function"?rkHTML():"")+h;
   return `<div style="padding:0 12px">${h}${LEAGUE.groupFilter?`<div class="fnote">Your division.</div>`:""}</div>` }
