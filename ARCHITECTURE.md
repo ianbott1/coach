@@ -9986,20 +9986,20 @@ tally for hockey, moment-board: all MATCH. Golden `screens` hashes move with the
 - Measured: analysts W and A in pro basketball and a coach with five kinds of hair pixel for pixel as in main (daa99dc); a coach with an afro differs (smoother hair, from the first pass). Hockey's short season has one fingerprint (see the golden check's output) with and without the faces. photo-whole matches in pro basketball and soccer. Live matches in pro basketball and hockey without errors.
 - Seen in stills only, drawn by a processor: a sheet of moods, walls of men, one dunk close up. Not seen: a goal or a beaten side close up in a match, and anything in motion.
 
-### Press conferences you can hear (1 January 2027, not released)
+### Press conferences you can hear (1 January 2027, released that morning)
 - Ian: "You can't actually hear anything in the press conferences right now ideally you could hear questions in different voices". `prTalk` (97_pressroom.js) has the reporters call out when hands go up, the one you take ask aloud, and say a word to your answer. One file a reporter, `voice/us/press-<0 to 7>.js` (British for soccer, `voice/press-..`), fetched for those in the room. Your own answers stay silent.
 - Each question is a recording, so its words are fixed: who it is about is written above it (`on` in `PC_Q`). Change a word and it has to be recorded again (`tools/voice/phrases4.js`, `press_cast.py`).
 - After a defeat "How much of this is down to your assistant?" is another question with other answers (`ql`, `al`); what the answers do is the same.
 - Test: `test/press-heard.js` (`FILES=1` once the recordings are in).
 
-### Ian's New Year's Eve feedback (1 January 2027, engine 60.9995, not released)
+### Ian's New Year's Eve feedback (1 January 2027, engine 60.9995, released that morning)
 - What changed and what is open, item by item: end of docs/FEEDBACK-2026-12-31-ian.md. Gate: `rlV()`.
 - `NEW_ENG` is the engine a new career is made on when it isn't `ENGINE_NOW`: The Moment stays on 60.999 and the openings on `OPENINGS.e`. `newDynasty` puts the old lists of names back for those (`OLD_NAMES`): attributes come off a name, so a changed list moves The Moment's games.
 - Baseball starts in 2027 (`LEAGUE.y0`): `17_real27.js`, made by `tools/real/mlb.py`, gives each man of 15_real.js his age and 2026 line.
 - `97_ranks.js`: team ranks and the desk's picks. `boxFlags` (74_box.js): who was flagged.
 - Tests, 1 January: carry-on from the released pages and The Moment match in all seven; opening in all but the two college games; statsum, ledgers, full matches in a browser, laws, penalties, press, scores around the league match. Fail here and on main too: box scores with two passers or a safety (the test's own limits), bb-real at the edge of its ranges, hk-shootout (meets one shoot-out in 84 matches). fb-clips' "long touchdowns chased" 19 of 24 and 14 of 19 against a floor of 80 percent (main 23 of 28, 16 of 20). Cannot run in the cloud (they need the Mac's graphics): bb-jump, fb-trench, fb-returns, sc-touch, sc-shot3d, feet-hold. Goldens not run, not re-recorded.
 
-### Injuries and call-ups (1 January 2027, engine 60.9997, not released)
+### Injuries and call-ups (1 January 2027, engine 60.9997, released that morning)
 - Ian said yes to more injuries, you choosing who steps in, and "injuries come into effect after the game sometimes too". All of it is `src/core/60_callups.js`, behind `cuV()`. Built on claude/project-thread-kbyx2e (7be1f32).
 - Injuries: `cuDraw` replaces the old draw and football's `sportInjExtra`; `Talent.advance` and the full match (`ijWeek`) both call it, so the match knows who the week rules out. Rates and lengths in `CU_R`, in the club's own games. Anybody who plays can be hurt; a spot is never left without cover. `cuRe` counts what every absence costs again after any move.
 - About half come to light after the game (`how`: knock, tight, scan, train). A knock is among the match's own (`ijPlan`), so he is seen taking it and playing on; `cuWhy` says it on the injury list, his page and the news.
@@ -10012,6 +10012,10 @@ tally for hockey, moment-board: all MATCH. Golden `screens` hashes move with the
 - Changing ends (display only, no engine number): plays are still worked out with the home side going one way; `hkRev`, `bbRev` and `fbTurn` say when the picture is turned half round, and `P`/`toS` turn it. Anything fixed to the ground (bench door, penalty box, substitutes, the wall a scorer jumps into) is turned back. `tools/measure/ends.js` plays one match twice on one clock, with and without (`ENDS_OFF`), and compares every man and the ball.
 - Found by bb-full on the way, in 7be1f32b only and never live: free throws made before a side kept the ball (`kp`) fell off the score on screen until the trip ended. Tests for changing ends: hk-fight, hk-ledger, hk-styles, hk-clipjoin, bb-motion, bb-ledger, bb-finish, fb-spot (in one frame: it sets `ENDS_OFF`), carry-on and moment on three and two games match; hk-cage, hk-pb, fb-flat, fb-clips and bb-second fail as they did before. bb-facing needs a real graphics card.
 
-### The American commentator recorded again (1 January 2027, not released)
+### The American commentator recorded again (1 January 2027, released that morning)
 - Ian: "make sure there are no super robotic voices in the games anymore". Every recording was scored for how natural it sounds: the American commentator and the surnames came last. All 941 lines and 2,379 names were made again with Qwen3-TTS (Apache 2.0), each said inside a sentence and cut out; 20 joined calls scored 4.19 against 3.98. Ian heard both and chose the new one. The voice has to be all new or all old, so `lines-*.js` and `n/` in `voice/us/` change together. The referee is as he was.
 - Soccer's British commentator was made again too and is not in use (branch `claude/analyst-voices`, `voice-new/`).
+
+### Release of 1 January 2027, morning (engine 60.9997)
+- Ian's yes: "Okay we can publish what you've built", and "Yes, with the morning build" for the American commentator. In it: everything above dated 1 January, the players' faces, and the recordings. Soccer keeps its British commentator. Engines 61 to 63 stay off; The Moment's games are the same.
+- Run on the pages at the root: carry-on from the live pages (all seven), _stampcheck, confirm-taps, app, 28 phone shots read, the recordings loading in five games, and the regressions-parts cases that touch squads, injuries and replays. Most of cases 28 and 42 to 89 were skipped (Ian: no unnecessary tests); case 48 fails on the live pages too, it is out of date. Case 9 used a made-up cost for an absence, which this engine works out itself; the test now takes the game's own figure. A season takes as long to play as before. Goldens not run or re-recorded; nothing watched in 3D on a real screen.

@@ -11,7 +11,7 @@ const off=A=>{ A.openOffseason(); for(let c=0;c<5&&A.S.off;c++){ if(A.S.off.act&
 const strip=h=>String(h||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ');
 const GAMES=[['football-coach.html','Alabama'],['football-coach-pro.html','Denver'],['basketball-coach.html','Duke'],
   ['basketball-coach-pro.html','Orlando'],['hockey-coach-pro.html','Vegas'],['soccer-coach.html','Dover Athletic'],['baseball-coach-pro.html','Seattle']];
-const EXP=['S','SEA','U','POS','NAMES','LEAGUE','newDynasty','doAdvance','live','liveTick','answerLive','openOffseason','commitOffseason',
+const EXP=['S','SEA','U','POS','NAMES','LEAGUE','cuRe','newDynasty','doAdvance','live','liveTick','answerLive','openOffseason','commitOffseason',
   'rosterView','weekNews','teamPanel','attentionHTML','advLabel','ordinal','coachCard','careerNow','hkEventText','bbEventText','scEventText','nflPickSlot','BUILD_ID',
   'winProb','ownEdge','rosterOf','promote','fireCoord','migrateSave','standingsView','dynastyView','teamCard','milestones','BK','stConf','dynTab','seasonRowsFor','allTime','FEATURE_EDGE','nflAsk','nflFreeAgentPreview','MAX_SAL','recStr','oddsHTML','noteChoice','simAdvance','rebuild','coachRows','careerNow','yourSeasonsHTML','dynastyView','claimSlot','save','staleTab','store','REVKEY','slot','allSlots','ownMark','readsHTML','callKey','impactHTML','bearYell','evidenceHTML','makeLiveGame','RNG','playGame','PLANS','staffPlanHTML','stakesFor','objStatus','seasonObjectives','attentionHTML','plan','heroGame','checkAchievements','seatBadge','fixtureLine','simStops','portalChance','eloToRating','dynastyView','collegePlanHTML','openOffseason'];
 const SET=['stConf','dynTab','live','flash','plan'];
@@ -117,13 +117,14 @@ for(const [f] of GAMES){ const A=load({settable:SET,file:D(f),expose:EXP}); ok(/
 { const A=load({settable:SET,file:D('basketball-coach.html'),expose:EXP}); A.newDynasty('Duke',4,'T');
   const my=A.S.myTeam, E=A.SEA, R=E.roster[my], i=0, st=R[i], bk=R[A.BK(i)];
   E.talent.inj[my].push({m:-60,w:4,k:st.p,idx:i,who:st.n,rating:st.r});
-  const before=E.talent.eff(my,E.step); A.promote(i);
+  if(A.cuRe)A.cuRe(E.talent,my);   /* engine 60.9997 works out what an absence costs from who is there, so the made-up 60 is not kept */
+  const m0=E.talent.inj[my].slice(-1)[0].m, before=E.talent.eff(my,E.step); A.promote(i);
   const rv=A.rosterView(), outName=(rv.match(/<div class="pname[^"]*">(?:<span[^>]*>#\d+<\/span>)?(?:<span class="plink"[^>]*>)?([^<]+)[\s\S]{0,120}?outtag/)||[])[1]||'';
   ok(outName.trim()===st.n,`college basketball: after promoting ${bk.n}, the OUT tag is on "${outName.trim()}", not the injured ${st.n}`);
   ok(E.roster[my][i]===bk&&E.talent.active(my).some(e=>e.idx===A.BK(i)),'college basketball: the injury stayed on the starter slot');
   ok(E.talent.eff(my,E.step)>=before-0.01,`college basketball: promoting the healthy backup cost strength (${before.toFixed(0)} to ${E.talent.eff(my,E.step).toFixed(0)})`);
   // promoting him back puts the injury (and its cost) back where it was
-  A.promote(i); ok(E.talent.active(my).some(e=>e.idx===i&&e.m===-60),'college basketball: promoting the injured starter back lost his injury');
+  A.promote(i); ok(E.talent.active(my).some(e=>e.idx===i&&Math.abs(e.m-m0)<1e-6),'college basketball: promoting the injured starter back lost his injury');
   // an old save's promotion (a plain number) still replays the old way
   const saved=JSON.parse(JSON.stringify(A.S.promos)); ok(Object.values(saved).every(L=>L.every(x=>typeof x==='object')),'new promotions are not marked as moving injuries'); }
 /* 10. featuring moves the shown win probability (it never did) */
