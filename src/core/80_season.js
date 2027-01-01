@@ -382,7 +382,7 @@ class Season{
   /* round 111: a step closes with the people's reckoning: morale, the fans, the room, and perhaps the next question
      (core 93_morale). An open question is settled as your club's next game starts (_resolve) */
   advance(){
-    const ph=this.phase, st=this.step; this._adv(); if(this.phHurt&&typeof phSeason==="function")phSeason(this);
+    const ph=this.phase, st=this.step; this._adv(); if(this.phHurt&&typeof phSeason==="function")phSeason(this); if(this.cu&&typeof cuStep==="function")cuStep(this);
     if(this.ppl&&typeof pplStep==="function")pplStep(this,ph,st);
   }
   _adv(){

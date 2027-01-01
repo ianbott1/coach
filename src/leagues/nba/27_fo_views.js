@@ -8,7 +8,7 @@ LEAGUE.reservesHTML=function(my,hurt){
   let h=`<div class="grouphead">Bench</div><div class="note">${typeof bbDeep==="function"&&bbDeep(R)?"The end of the bench: a few minutes a night (more when the game's decided), and the backup's minutes when a man ahead of him is hurt. Move one up and he joins the rotation in his place.":"They play when a man ahead of them at their spot is hurt: the third man takes the backup's minutes. Move one up and he joins the rotation in his place."}</div>`;
   h+=POS.map((P,i)=>{ const c=R[BK(BK(i))], b=R[BK(i)]; if(!c)return `<div class="depth"><div class="dpos">${esc(P.p)}</div><div class="dbody"><div class="fnote">Nobody: an injury here goes to a walk-on.</div></div></div>`;
     return `<div class="depth"><div class="dpos">${esc(P.p)}</div><div class="dbody"><div class="prow2 bk">
-      <div class="pmain"><div class="pname sm">${plLink(my,c.n)}${natTag(c.n)}${hurt&&hurt[BK(BK(i))]?` <span class="outtag">OUT</span>`:""}</div>
+      <div class="pmain"><div class="pname sm">${plLink(my,c.n)}${natTag(c.n)}${typeof cuTag==="function"?cuTag(c):""}${hurt&&hurt[BK(BK(i))]?` <span class="outtag">OUT</span>`:""}</div>
         <div class="psub">${c.p!==P.p?esc(c.p)+" playing "+esc(P.p)+" &middot; ":""}age ${c.age} &middot; ${c.pot>c.r?"ceiling "+c.pot:"at ceiling"} &middot; ${nbaMoney(c.k.sal)}${b?` &middot; ${b.r-c.r>0?(b.r-c.r)+" behind "+plSafe(S.myTeam,b.n):b.r===c.r?"even with "+plSafe(S.myTeam,b.n):"ahead of "+plSafe(S.myTeam,b.n)}`:""}</div></div>
       ${b?`<button class="promo" data-promo="${BK(i)}">Move up</button>`:""}<span class="prate sm">${c.r}</span></div></div></div>` }).join("");
   return h };

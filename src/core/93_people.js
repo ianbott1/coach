@@ -275,7 +275,7 @@ function playerView(){
   if(SEA&&SEA.talent&&typeof SEA.talent.active==="function"&&typeof outFor==="function"){
     try{
       const ie=SEA.talent.active(F.team).find(x=>x&&x.idx===F.i);
-      if(ie)h+=`<div class="fnote" style="margin:-6px 0 10px"><span class="outtag">OUT ${outFor(ie.w,F.team)}</span></div>`;
+      if(ie)h+=`<div class="fnote" style="margin:-6px 0 10px"><span class="outtag">OUT ${outFor(ie.w,F.team)}</span>${typeof cuWhy==="function"&&cuWhy(ie)?" "+esc(cuWhy(ie))+".":""}</div>`;
     }catch(e){}
   }
   /* round 142 (Grokbot and Ian: "No hometown anywhere, in any sport"): where he is from, read from his own name

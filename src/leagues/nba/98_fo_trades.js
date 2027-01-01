@@ -63,7 +63,7 @@ function ntVal(R,fut){ let s=0; POS.forEach((P,i)=>{ const v=x=>x?(fut?tdFut(x):
 const ntPay=R=>R.reduce((s,p)=>s+(p&&p.k&&p.k.sal||0),0);
 const ntSum=L=>L.reduce((s,p)=>s+(p&&p.k?p.k.sal:0),0);
 /* traded this season? a free agent signed this summer can't be until Dec 15 */
-function ntLocked(p){ return !!(p&&p.faY===SEA.year&&tdDay((LEAGUE.dates||[])[SEA.step]||"")<tdDay("Dec 15")) }
+function ntLocked(p){ return !!(p&&p.cu)||!!(p&&p.faY===SEA.year&&tdDay((LEAGUE.dates||[])[SEA.step]||"")<tdDay("Dec 15")) }
 /* the salary rule for one side: what it sends, what it takes back */
 function ntMatch(pay0,out,inn,nOut,nIn,maxOut){
   const pay1=pay0-out+inn; if(inn<=out+0.001)return {ok:true,pay1:pay1};

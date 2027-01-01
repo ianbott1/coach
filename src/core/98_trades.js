@@ -47,7 +47,7 @@ function tdState(){
   return {open:true,why:`The trade deadline is ${T.by}.`};
 }
 const tdGrp=i=>POS[i%POS.length].p.replace(/\d+$/,"");      // baseball's SP, SP2 and SP3 are all starters
-function tdHurt(t,i){ return SEA.talent.active(t).some(e=>e.idx===i) }
+function tdHurt(t,i){ const p=(SEA.roster[t]||[])[i]; return !!(p&&p.cu)||SEA.talent.active(t).some(e=>e.idx===i) }   /* nor a man who is up for somebody (60_callups) */
 // a man whose deal ends this season counts for 40% of himself in two years (he may re-sign; he may not: a rental); 80%
 // at 26 or younger (round 85: a rebuilding club had sold a 63-rated 23-year-old for a 53-rated 31-year-old)
 function tdFut(p){ const a=p.age||27, young=Math.max(0,27-a)/5;

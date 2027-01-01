@@ -821,6 +821,9 @@ function snap(u){return JSON.parse(JSON.stringify(u))}
    the injury stayed on the slot (Muse: "promote the healthy backup and the
    roster shows him as OUT"). */
 function swapDepth(sea,i,team){
+  const cu=typeof cuV==="function"&&cuV(); if(cu&&i&&(i.cu||i.ck||i.cd))return cuReplay(sea,i,team||S.myTeam);   /* who steps in (60_callups) */
+  swapDepth0(sea,i,team); if(cu&&sea.talent)(i&&i.tr?NAMES:[team||S.myTeam]).forEach(t=>cuRe(sea.talent,t)) }   /* what each absence costs, for the line-up as it is now */
+function swapDepth0(sea,i,team){
   const tm=team||S.myTeam;   // round 84: whose move it is (a shared seat replays every coach's)
   if(i&&i.tr){ if(typeof tdApply==="function")tdApply(sea,i.tr); return }   // round 83: a trade, kept in its place among the day's moves
   // round 82: two roles traded (baseball's staff: a starter to the closer's job and back), kept like a promotion
@@ -990,7 +993,7 @@ function rebuild(){
 // round 87: training focus, by coach: {team: {group: attribute}} (yours, and every coach's in a shared seat)
 function trainFocus(){ const o={}; if(isHotSeat())(S.coaches||[]).forEach((c,i)=>{ const T=i===(S.turn||0)?S.train:c.train; if(T)o[i===(S.turn||0)?S.myTeam:c.myTeam]=T });
   else if(S.train)o[S.myTeam]=S.train; return o }
-function carryTrades(){ if(SEA&&SEA.phase==="done"&&typeof tdCarry==="function")tdCarry(U) }
+function carryTrades(){ if(SEA&&SEA.phase==="done"&&typeof tdCarry==="function"){ tdCarry(U); if(typeof cuCarry==="function")cuCarry(U) } }
 /* Opening the offseason runs the league's coaching carousel, and it changes the league itself:
    head coaches hired and fired, coordinators hired away, every coach's record. A reload rebuilt
    the league from the season's start without it, so a coordinator hired away was still on your
@@ -1996,6 +1999,7 @@ function endSeason(rng,choices,act,seasonTeam){
   const {confChamps,post,pnote,cfpOf}=SEA.postRecord();
   LEAGUE.rivals.record(U,SEA);
   if(typeof tdCarry==="function")tdCarry(U);   // round 83: the season's trades into next season's rosters, before the careers are banked
+  if(typeof cuCarry==="function"){ cuCarry(U); cuHome(SEA) }   /* the men who came up, and the ones who sat out for them (60_callups) */
   SEA.bankCareers(U);
   SEA.bankPeople(U);   // round 111
   if(S.calls){ const keep={}, pre=SEA.year+":";
@@ -2027,6 +2031,7 @@ function endSeason(rng,choices,act,seasonTeam){
   const before=!isHotSeat()&&U.roster&&U.roster[my]?U.roster[my].filter(Boolean).map(p=>({n:p.n,r:p.r})):null;
   const B=LEAGUE.offseason.run(U,rng,SEA.healthy(),SEA.elo,SEA.rec,choices);
   if(eng26())U.rc26=recentre26(U);   // engine 26: the league held to its opening level and spread (core 20_engine)
+  if(typeof cuSummer==="function")cuSummer(U,B,isHotSeat()?S.coaches.map(c=>c.myTeam):[my]);
   if(typeof peopleDepart==="function"&&before)peopleDepart(before,entry,my);   // round 111: who left, and how
   const off=Object.assign({},act,B);
   const exp=S.expNow||expectations();
@@ -3127,14 +3132,14 @@ function rosterView(){
       <div class="dbody">
         <div class="prow2 ${feat?'feat':''}" data-feat="${i}">
           ${typeof faceSVG==="function"?faceSVG(s.n,teamColor(my),34,s.age):""}<div class="pmain"><div class="pname"><span style="font-family:var(--mono);color:var(--muted);margin-right:5px">#${shirtNo(my,i)}</span>${plLink(my,s.n)}${natTag(s.n)}
-            ${inj?`<span class="outtag">OUT ${outFor(inj.w,my)}</span>${typeof sportFillInNote==="function"?sportFillInNote(my,i,hurt):""}`:`<span class="startag">STARTER</span>`}${(typeof oopCostAt==="function"&&oopCostAt(s,i))?`<span class="outtag" style="background:var(--warn,#8a5a00)">OUT OF POSITION</span>`:""}
+            ${inj?`<span class="outtag">OUT ${outFor(inj.w,my)}</span>${typeof sportFillInNote==="function"?sportFillInNote(my,i,hurt):""}${typeof cuRowBtn==="function"?cuRowBtn(my,i):""}`:`<span class="startag">STARTER</span>`}${(typeof oopCostAt==="function"&&oopCostAt(s,i))?`<span class="outtag" style="background:var(--warn,#8a5a00)">OUT OF POSITION</span>`:""}
             ${feat?`<span class="feattag">FEATURED</span>`:""}</div>
             ${(typeof oopWords==="function"&&oopWords(s,i))?`<div class="fnote">${esc(oopWords(s,i))}</div>`:""}<div class="psub">${tag(s)}${college&&s.c>=3?" &middot; <span class='gradtag'>graduates</span>":
               (college&&s.c>=2&&s.r>=76?" &middot; <span class='draftag'>draft risk</span>":"")}</div></div>
           ${starBar(s.r)}<span class="prate">${s.r}</span></div>
         ${s.st2&&s.st2.g?`<div class="sline2">${esc(statLine(typeof oopStatPos==="function"?oopStatPos(s,i):P.p,s.st2))}</div>`:""}
         ${(typeof oopHas==="function"&&oopHas()&&(seatPick===i||seatPick===BK(i)))?seatListHTML(my,seatPick):""}<div class="prow2 bk">
-          <div class="pmain"><div class="pname sm"><span style="font-family:var(--mono);color:var(--muted);margin-right:5px">#${shirtNo(my,BK(i))}</span>${plLink(my,b.n)}${(typeof sportDepthPos==="function"&&sportDepthPos(i,1))?`<span class="dpos2">${esc(sportDepthPos(i,1))}</span>`:""}${natTag(b.n)}${hurt[BK(i)]?` <span class="outtag">OUT ${outFor(hurt[BK(i)].w,my)}</span>`:st2(i)?` <span class="startag">STARTER</span>`:""}</div>
+          <div class="pmain"><div class="pname sm"><span style="font-family:var(--mono);color:var(--muted);margin-right:5px">#${shirtNo(my,BK(i))}</span>${plLink(my,b.n)}${(typeof sportDepthPos==="function"&&sportDepthPos(i,1))?`<span class="dpos2">${esc(sportDepthPos(i,1))}</span>`:""}${natTag(b.n)}${hurt[BK(i)]?` <span class="outtag">OUT ${outFor(hurt[BK(i)].w,my)}</span>${typeof cuRowBtn==="function"?cuRowBtn(my,BK(i)):""}`:st2(i)?` <span class="startag">STARTER</span>`:""}${typeof cuTag==="function"?cuTag(b):""}</div>
             <div class="psub">${tag(b)}${st2(i)?"":` &middot; ${s.r-b.r>0?(s.r-b.r)+" behind":"even"}`}${(typeof oopCostAt==="function"&&oopCostAt(b,i))?" &middot; <span style=\"color:var(--warn,#c98a00)\">not his spot</span>":""}</div></div>
           <button class="promo" data-promo="${i}">${st2(i)?"Move up":"Start him"}</button>${(typeof oopHas==="function"&&oopHas())?`<button class="promo" data-seat="${i}">Someone else</button><button class="promo" data-seat="${BK(i)}">${(typeof oopStarts==="function"&&oopStarts(my,BK(i)))?"Alongside him":"Behind him"}</button>`:""}
           <span class="prate sm">${b.r}</span></div>
@@ -3142,6 +3147,7 @@ function rosterView(){
       </div></div>`;   // the backup's season too, where you decide whether to start him (Muse: 3 goals the roster wouldn't show)
   }).join("");
   if(LEAGUE.reservesHTML)h+=LEAGUE.reservesHTML(my,hurt);   // pro basketball's fifteen: the men behind the rotation
+  if(typeof cuFarmHTML==="function")h+=cuFarmHTML(my);
   h+=rosterStatsHTML(my);
   const hz=SEA.mvpRace(30).filter(x=>x.t===my);
   if(hz.length){
@@ -3322,7 +3328,7 @@ function injuryHTML(inj,team){
       <div class="iwho"><div class="pname">${plSafe(team,e.who||e.k)}</div>
       <div class="psub">${((u)=>e.susp?"suspended for "+u.n+" more "+u.w
         :"out "+(injSeason(e.w)?"for the season":u.n+" more "+u.w))(outUnit(e.w,team))}${
-        e.rating?" &middot; rated "+e.rating:""}</div></div>
+        e.rating?" &middot; rated "+e.rating:""}${typeof cuWhy==="function"&&cuWhy(e)?"<br>"+esc(cuWhy(e))+".":""}</div></div>
       <span class="imag ${e.susp?"susp":injHurt(e.m).c}">${e.susp?"Suspended":injHurt(e.m).l}</span></div>`).join("")
       +`<div class="stkey">How much each absence hurts depends on how good he is and how good the man replacing him is.</div>`;
   }
@@ -3572,7 +3578,7 @@ function attentionHTML(my){
       b:`${st[my].n} &mdash; ${coordGrade(st[my].q)}. ${st[my].q<=-25?"One of the weakest at the job in the league.":`You're ${recStr(my)}, and he isn't good enough to be spared it.`}
         ${rlV()?"Let him go and you can hire one of three men who are out of work now, or wait for the summer.":"An interim would be replacement level; you'd hire properly in the offseason."}`});
   });
-  const tk=typeof talkHTML==="function"?talkHTML(my):"";   // round 111: one of your players, or the press (core 93_morale)
+  const cuC=typeof cuCards==="function"?cuCards(my):[], tk=cuC.join("")+(typeof talkHTML==="function"?talkHTML(my):"");   // round 111: one of your players, or the press (core 93_morale)
   if(!out.length)return tk?`<div class="grouphead">Needs a decision</div>`+tk:"";
   return `<div class="grouphead">Needs a decision</div>`+tk+
     out.slice(0,3).map((x,xi)=>`<div class="attn">
@@ -3965,17 +3971,17 @@ function weekNews(W){
     const hurt=[];
     NAMES.forEach(t=>{
       const rk=SEA.poll.rankMap()[t];
-      if(rk>30)return;
+      if(rk>30&&!(t===S.myTeam&&typeof cuV==="function"&&cuV()))return;
       SEA.talent.log[t].forEach(x=>{
         if(x.kind==="injury"&&x.wk===SEA.step&&x.who)
-          hurt.push({t:t,rk:rk,who:x.who,p:x.what,w:x.weeks});
+          hurt.push({t:t,rk:rk,who:x.who,p:x.what,w:x.weeks,x:x});
       });
     });
-    hurt.sort((a,b)=>a.rk-b.rk);
+    hurt.sort((a,b)=>a.rk-b.rk); const cuOn=typeof cuV==="function"&&cuV(); if(cuOn)hurt.sort((a,b)=>(b.t===S.myTeam)-(a.t===S.myTeam)||cuTop(b.x.idx)-cuTop(a.x.idx)||b.w-a.w);   /* 60.9997: there are enough of them now that the one worth a headline is the one that costs most, and your own first */
     if(hurt.length){const x=hurt[0];
       items.push({p:70,k:"inj",tone:"flag",
         h:`${rankTxt(x.rk)}${x.t} loses ${x.who} (${x.p})`,
-        b:`Out ${injSeason(x.w)?"for the season":((u)=>"about "+u.n+" "+u.w)(outUnit(x.w,x.t))}.`+
+        b:`Out ${injSeason(x.w)?"for the season":((u)=>"about "+u.n+" "+u.w)(outUnit(x.w,x.t))}.${cuOn&&cuWhy(x.x)?" "+cuWhy(x.x)+".":""}`+
           (hurt.length>1?` ${hurt.length-1} other ranked team${hurt.length>2?"s":""} took a hit too.`:"")});
     }
   }
@@ -4880,10 +4886,10 @@ const SIM_WHY={big:"A big game is next.",slide:"Three defeats in a row: worth a 
 function starsOutForSeason(t){ const R=SEA.roster&&SEA.roster[t]; if(!R)return []; const left=LEAGUE.weeks-SEA.step;
   const top=R.map((p,i)=>[p&&p.r||0,i]).sort((a,b)=>b[0]-a[0]).slice(0,2).map(x=>x[1]);
   return SEA.talent.active(t).filter(e=>top.indexOf(e.idx)>=0&&e.w>=left).map(e=>e.idx) }
-function hurtCount(t){ return SEA.talent.active(t).length }
+function hurtCount(t){ const L=SEA.talent.active(t); return (typeof cuV==="function"&&cuV()?L.filter(e=>cuBig(e,t)):L).length }   /* 60.9997: the ones that matter; a bench man out for two games does not stop the sim */
 function attnCount(t){ return (attentionHTML(t).match(/class="attn"/g)||[]).length }
 /* the decisions on screen, by name (data-fire="oc", data-promo="3") */
-function attnKeys(t){ return (attentionHTML(t).match(/data-(fire|promo)="[^"]*"/g)||[]) }
+function attnKeys(t){ return (attentionHTML(t).match(/data-(fire|promo|cu)="[^"]*"/g)||[]) }
 /* a decision sim-ahead hasn't already stopped for this season: one under fire
    comes and goes as the record crosses .500, and stopped every time it came back */
 function newDecision(t){
@@ -4944,7 +4950,9 @@ function digestSnap(){
 function digestIncidents(){
   const my=S.myTeam, F=flash, out=[];
   // your injuries
-  (SEA.talent.log[my]||[]).filter(x=>x.kind==="injury"&&x.who&&x.wk>F.from&&x.wk<=F.to).forEach(x=>
+  const IJL=(SEA.talent.log[my]||[]).filter(x=>x.kind==="injury"&&x.who&&x.wk>F.from&&x.wk<=F.to), IJS=typeof cuV==="function"&&cuV()&&F.to-F.from>1?IJL.filter(x=>x.idx!=null&&(!cuTop(x.idx)||(x.g||0)<cuR().out)):[];   /* a run of results names the ones that mattered and counts the rest */
+  if(IJS.length>1)out.push(`${IJS.length} ${IJS.length===IJL.length?"":"other "}players missed a little time with knocks and strains.`);
+  (IJS.length>1?IJL.filter(x=>IJS.indexOf(x)<0):IJL).forEach(x=>
     out.push(`<b>${esc(x.who)}</b> (${esc(x.what)}) got hurt: out ${injSeason(x.weeks)?"for the season":((u)=>"about "+u.n+" "+u.w)(outUnit(x.weeks,my,x.wk))}.`));
   // the games that stood out: the biggest win, the worst defeat, a rival met
   const G=[]; for(let i=F.from;i<Math.min(SEA.weeks.length,F.to+1);i++)(SEA.weeks[i]&&SEA.weeks[i].games||[]).forEach(g=>{ if((g.home===my||g.away===my)&&(g.cup||i>F.from||!(F.snap&&F.snap.half)))G.push(g) });
@@ -5570,6 +5578,7 @@ function render0(){
   if(tacticsOpen&&typeof sportTacticsBind==="function")sportTacticsBind(); else if(tacticsOpen&&typeof teamPageBind==="function")teamPageBind();
   document.querySelectorAll("[data-newsx]").forEach(b=>b.onclick=(ev)=>{ ev.stopPropagation(); S.newsHide=S.newsHide||{}; S.newsHide[b.dataset.newsx]=b.dataset.newssig; save(); render() });   // round 120: squad news dismissed
   /* round 172: open or close a slot's list, and seat a man in it */
+  if(typeof cuBind==="function")cuBind();
   document.querySelectorAll("[data-seat]").forEach(b=>b.onclick=()=>{ const v=+b.dataset.seat;
     seatPick=(v<0||seatPick===v)?null:v; render() });
   document.querySelectorAll("[data-seatto]").forEach(b=>b.onclick=()=>{ const parts=String(b.dataset.seatto).split(":");
