@@ -27,6 +27,10 @@ const BBT={at:[80,60,45,34,28,24,19,14,10,7,4,0],
 function bbfLean(t,y){ const u=(strHash(t+"|"+y+"|up3")%1000)/1000; return Math.max(0,Math.min(1,0.5+(u-0.66)*2.2)) }
 /* o: {rng, st, sec, first (0 home, 1 away), m (seconds a trip, the pace's), eh, ea (edges), modH, modA, mode [home, away], press [home, away], dh, da (this stretch so far), pl, rec(side,line,before,late),
    lean [home, away], ot, foul(side): a star's foul on the defending side, ev}. run() plays on to the horn, or stops and hands back a call for a person ({side, dp}) */
+/* engine 60.9998: the pass in. A side behind in the last minute has every man up on his own before the ball is thrown in. st: how often it is picked off, five: how often nobody gets open in five seconds and there is no timeout to save
+   it (with one left it is called, tc of the time). About one finish in five that is within six points with half a minute left sees one lost. deny: what the call to sell out for it is worth, and what it costs when it is beaten: behind everybody is a way to the basket,
+   and it takes longer to foul */
+const BBI={s:60, st:BB.quarters?0.05:0.06, five:BB.quarters?0.035:0.03, tc:0.85, deny:3, over:0.3};
 function bbFinish(o){
   const rng=o.rng, st=o.st, SC=BBF.SC, F={sec:o.sec,sec0:o.sec,b:o.first,h:0,a:0,r:[],tw:[0,0],last:null,k0:o.pl?o.pl.length:0,dead:false,n:0}, SD=["home","away"], ck=(v,a,b)=>v<a?a:v>b?b:v;
   const LN=i=>i?st.lines.a:st.lines.h, lead=i=>{ const d=st.h+o.dh+F.h-(st.a+o.da+F.a); return i?-d:d }, U=(a,b)=>a+(b-a)*rng.r();
@@ -72,7 +76,12 @@ function bbFinish(o){
       if(!theirB&&!(KB&&st.bkC&&st.bkC[opp]&&st.bkC[opp].no)&&hum[opp]&&!o.ot&&!st.lpAsked&&s<=60&&s>SC+2&&D<=8&&can){ st.lpAsked=true; F.wait=opp; return {side:opp,k:"defend",down:D,ftm:LN(i).ftm,fta:LN(i).fta} }
       const an=theirB?(F.bk.v==="foul"?"foul":BBK_D[F.bk.v]?"defend":null):F.wait===opp?(st.lf&&st.lf[opp]):null; F.wait=null; const p=an==="foul"?1:an==="defend"?0:BBT.foul[D<=2?0:D===3?1:D<=6?2:D<=9?3:4][K]*(D>14?0:1);
       F.toNo=F.toNo||rng.r()>=BBT.to.up[K]*(D<=3?1.15:D<=6?0.6:0.15); if(!F.toNo&&s>0.6)tmo(i); F.toNo=false;
-      if(s>0.5&&rng.r()<p){ line(i,Math.min(s-0.1,Math.max(0.3,LG(BBT.fsec[K],0.5))),"foul"); return null }
+      /* the pass in, with every man of the side behind up on his own */
+      let late9=0; if(ibV()&&(F.dead||F.adv)&&s<=BBI.s&&D<=9&&s>0.6){ const dn=theirB&&F.bk.v==="deny", x=dn?BBI.deny:1, b0=snap(LN(i));
+        if(rng.r()<BBI.five*x){ if(!(st.TO&&st.TO[me]>0&&rng.r()<BBI.tc&&tmo(i))){ LN(i).to++; LN(i).x9="ib5"; F.dead=true; end(i,b0,0,0.1,0,"ib"); F.nr=1; return null } }
+        if(rng.r()<BBI.st*x){ LN(i).to++; LN(i).x9="ibs"; F.dead=false; end(i,b0,0,Math.min(s*0.5,U(0.7,1.6)),0,"ib"); F.nr=1; return null }
+        if(dn){ if(rng.r()<BBI.over&&s>3){ F.dead=false; shot(i,Math.min(s-0.3,LG(4,0.25)),0,1,1.5,"quick"); return null } late9=1.2 } }
+      if(s>0.5&&rng.r()<p){ line(i,Math.min(s-0.1,Math.max(0.3,LG(BBT.fsec[K],0.5)+late9)),"foul"); return null }
       if(z<=24){ const lost=s>4?(D<=3?0.5:D<=6?0.32:0.12):0.06, b0=snap(LN(i));
         if(rng.r()<lost){ LN(i).to++; o.foul(1-i,true); F.dead=false; end(i,b0,0,Math.min(s*0.9,LG(2.6+s*0.12,0.5)),0,"lost"); return null }
         if(D<=6&&z>7&&rng.r()<(D<=3?0.85:0.4)){ const M=theirB?bbkMeet(F,o):null; called(i,M); shot(i,ck(LG(4.5,0.4),1.5,s-0.5),M?M.w*0.5:0.08,0.8*(M?M.m:1),1.05*(M?M.m:1),"quick",false,M?M.to:0); return null }
@@ -97,6 +106,7 @@ function bbFinish(o){
     else if(D>=-3){ kind=late?"last":s<SC+19?"quick":""; q3=q2=1.04; if(late){ q2=s<7?0.72:s<10?0.8:0.95; q3=D===-3?(s<14?0.6:0.72):q2 } }
     else { kind="quick"; q3=q2=s>SC?1.07:s>14?1:s>7?0.95:0.8; if(s<14)q3=0.86*(s<7?0.85:1) }
     if(pick)w=pick==="three"?1:0; if(M9){ w=M9.w; q3*=M9.m; q2*=M9.m; if(M9.quick){ m=Math.min(m,4.5); q2*=1.12 } if(!KB&&(M9.who||M9.db)&&o.pl)(F.wh=F.wh||[]).push([o.pl.length,i,M9.who||"",M9.db]) }
+    if(F.nr){ /* they have it under the other side's basket, with nobody set */ F.nr=0; if(D<0){ m=Math.min(m,4); q2*=1.15; q3*=1.05 } }
     let t=D===0&&late&&s>4?s-Math.abs(G(0,1.6))-0.4:D===0&&z<34?G(m-0.8,m*0.16):D>=0?G(m-1.2,m*0.28):LG(m*0.9,0.36);
     t=ck(t,minT,Math.min(SC-0.3,s-0.2)); shot(i,t,w,q3*noTO,q2*noTO,kind,o.press[1-i],M9&&M9.to||0); return null };
   F.run=()=>{ let g=0; while(F.sec>0&&g++<120){ const c=step(); if(c)return c } return null };

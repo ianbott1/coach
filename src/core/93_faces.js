@@ -17,7 +17,9 @@ const FACE_BY_NAT={NGA:[0,0,0,0,10,45,45],GHA:[0,0,0,0,10,45,45],CIV:[0,0,0,0,10
   POR:[18,24,22,16,10,6,4],ESP:[18,26,26,18,8,3,1],ITA:[20,28,26,18,6,1,1],GRE:[18,28,28,20,6,0,0]};
 const FACE_LIGHT=[46,34,12,6,2,0,0];   // the rest of Europe and North America's hockey countries
 function faceW(w,h){ let t=w.reduce((a,b)=>a+b,0)||1, x=h%1000/1000*t; for(let i=0;i<w.length;i++){ if(x<w[i])return i; x-=w[i] } return w.length-1 }
-function faceOf(n,age){ const H=k=>strHash(n+"|face|"+k)>>>0, nat=typeof natOf==="function"?natOf(n):null;
+/* one man, one face: a college player has no age in the game, so a page that gives one (20 in the March bracket and the portal) gave him another beard. Only a grown man's age counts there: coaches and the hall */
+function faceAge(age){ return age==null||!(age>0)||age<30&&typeof pplCollege==="function"&&pplCollege()?null:age }
+function faceOf(n,age){ age=faceAge(age); const H=k=>strHash(n+"|face|"+k)>>>0, nat=typeof natOf==="function"?natOf(n):null;
   const sp=typeof SPORT!=="undefined"?SPORT.id:"football";
   const home=!nat||nat==="USA"||nat==="CAN"&&sp!=="hockey";
   const tw=nat&&FACE_BY_NAT[nat]?FACE_BY_NAT[nat]:home?(FACE_HOME[sp]||FACE_HOME.football):FACE_LIGHT;
@@ -34,7 +36,7 @@ function faceOf(n,age){ const H=k=>strHash(n+"|face|"+k)>>>0, nat=typeof natOf==
   return {tone:FACE_TONES[tone],hair:hairC,style,beard,eye:H("eye")%3,brow:H("brow")%3,nose:H("nose")%3,mouth:H("mouth")%3,jaw:H("jaw")%3,ear:H("ear")%2,
     eyeC:dark||tone>=3?"#2B1C12":["#2B1C12","#3E6E8E","#5A7A3A","#6B4A2A"][H("eyec")%4]} }
 /* the face as SVG, size in px; ink: his club's colour for the collar */
-function faceSVG(n,ink,size,age,fc){ if(!n)return ""; if(typeof M3PH!=="undefined"&&!fc){ const c=/^#[0-9a-f]{6}$/i.test(ink||"")?ink:"#555566"; if(M3PH.reg.size>4000)M3PH.reg.clear(); M3PH.reg.set(n+"|"+(ink||"#556"),{n,ink:c,age,k:n+"|"+c+"|"+(age==null?"":age)}) }   // what the 3D photo needs (core 97_photo3d); the markup is the same
+function faceSVG(n,ink,size,age,fc){ if(!n)return ""; age=faceAge(age); if(typeof M3PH!=="undefined"&&!fc){ const c=/^#[0-9a-f]{6}$/i.test(ink||"")?ink:"#555566"; if(M3PH.reg.size>4000){ let k=2000; for(const q of M3PH.reg.keys()){ M3PH.reg.delete(q); if(!--k)break } } /* the oldest half: clearing all of them left a page's own faces drawn */ M3PH.reg.set(n+"|"+(ink||"#556"),{n,ink:c,age,k:n+"|"+c+"|"+(age==null?"":age)}) }   // what the 3D photo needs (core 97_photo3d); the markup is the same
   const f=fc||faceOf(n,age), s=size||48, sh="rgba(0,0,0,.18)";
   const jw=[[30,58],[28,60],[32,56]][f.jaw];   // jaw width at the chin, the head's widest
   const head=`<path d="M20 34 C20 18 30 12 40 12 C50 12 60 18 60 34 C60 44 ${jw[1]} 54 48 59 C44 62 36 62 32 59 C${jw[0]-2} 54 20 44 20 34 Z" fill="${f.tone}"/>`;

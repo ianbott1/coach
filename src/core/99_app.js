@@ -301,7 +301,7 @@ function pbPartialStart(r,floorCall){
   const PA=HL_SPORT.playAt, st=PA?PA(live,d,to,ms):ms, off=PA?PA(live,d,from,ms):0; if(st-off<300)return false;
   const [h1,a1]=pbHeld(d,from,h0,a0); live.hold={n:live.drives.length,h:h1,a:a1,clock:null}; live.pb={d:d,at:mNow()-off,ms:ms,stop:st,h0:h0,a0:a0,from:from,to:to,frozen:null};
   live.pbSeen={seg:D.seg,n:to}; live.askPend={r:r,floorCall:floorCall};
-  render(); live.timer=setTimeout(liveTick,mWait(Math.max(0,live.pb.at+st-mNow())+hlLate())); return true }
+  render(); live.timer=setTimeout(liveTick,mWait(Math.max(0,live.pb.at+st-mNow())+hlLate()+hlStopLeft())); return true }
 /* round 101: a sport whose full match plays a stretch as clips (football's drives) shows the stretch up to a call before
    asking it: the drive to its fourth down, or the drive and its touchdown before the two-point call (HL_SPORT.leadUp).
    The stretch, pushed after the answer, plays on from there. */
@@ -440,7 +440,7 @@ function liveTick(){
     break;
   }
   render();
-  if(fresh&&live.pb&&live.pb.d===fresh&&!live.done&&!live.ask){ if(!live.paused)live.timer=setTimeout(liveTick,mWait(Math.max(0,live.pb.at+live.pb.ms-mNow())+hlLate())); return }   /* from when it began, not from when it had been got ready: the wait for that was added on at the end, with the last picture held */
+  if(fresh&&live.pb&&live.pb.d===fresh&&!live.done&&!live.ask){ if(!live.paused)live.timer=setTimeout(liveTick,mWait(Math.max(0,live.pb.at+live.pb.ms-mNow())+hlLate()+hlStopLeft())); return }   /* from when it began, not from when it had been got ready: the wait for that was added on at the end, with the last picture held */
   /* round 99 (Ian: "Full match is not showing the full match"): in Full match the stretch is played before its moments, as
      a game is: the play runs with the score as it stood, then the stretch's goals and chances come at its end and the
      score moves with them, then the next stretch. (Elsewhere the moments play first, as before.) */
@@ -2285,7 +2285,7 @@ function gpRecap(g,w){ let h=""; try{
       return isPitcher(r.pos)?((L.ip||0)>=9?(L.ip||0)/3*1.5+(L.k||0)-(L.er||0)*2:0):(L.h||0)*2+(L.hr||0)*4+(L.rbi||0)*2+(L.bb||0)+(L.r||0) };
     const bsTxt=r=>{ const L=r.s||{}; return isPitcher(r.pos)?`${ip(L.ip||0)} IP, ${L.k||0} K, ${L.er||0} ER`:`${L.h||0} for ${L.ab||0}${L.hr?", "+(L.hr>1?L.hr+" HR":"HR"):""}${L.rbi?", "+L.rbi+" RBI":""}${L.bb?", "+L.bb+" BB":""}` };
     const top=sd=>(BL[sd]||[]).map(r=>({r,v:gs(r)})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v).slice(0,2);
-    const row=(sd,x)=>`<div class="fnote" style="display:flex;align-items:center;gap:8px;margin:3px 0">${typeof faceSVG==="function"?faceSVG(x.r.n,teamColor(g[sd]),30):""}<span><b>${plSafe(g[sd],x.r.n)}</b> <span class="dpos">${esc(String(x.r.pos).replace(/\d+$/,""))}</span> ${tNm(g[sd])}: ${esc(String(BS?bsTxt(x.r):statLine(x.r.pos,Object.assign({g:1},x.r.s))).replace(/ in 1 games?$/,"").replace(/,? (\d+ games?|1 game)$/,"").replace(/(\d+)(?:\.0)? (PPG|RPG|APG|BPG|SPG)/g,(m,n,k)=>n+" "+({PPG:"pts",RPG:"reb",APG:"ast",BPG:"blk",SPG:"stl"}[k])))}</span></div>`;   // one game's line, not a season's averages
+    const row=(sd,x)=>`<div class="fnote" style="display:flex;align-items:center;gap:8px;margin:3px 0">${typeof faceSVG==="function"?faceSVG(x.r.n,teamColor(g[sd]),30,((SEA.roster[g[sd]]||[]).find(p=>p&&p.n===x.r.n)||{}).age):""}<span><b>${plSafe(g[sd],x.r.n)}</b> <span class="dpos">${esc(String(x.r.pos).replace(/\d+$/,""))}</span> ${tNm(g[sd])}: ${esc(String(BS?bsTxt(x.r):statLine(x.r.pos,Object.assign({g:1},x.r.s))).replace(/ in 1 games?$/,"").replace(/,? (\d+ games?|1 game)$/,"").replace(/(\d+)(?:\.0)? (PPG|RPG|APG|BPG|SPG)/g,(m,n,k)=>n+" "+({PPG:"pts",RPG:"reb",APG:"ast",BPG:"blk",SPG:"stl"}[k])))}</span></div>`;   // one game's line, not a season's averages
     /* round 151: a sport may name its own top performers (football picks the best at each role across BOTH
        sides, after Ian saw his own weak quarterback listed for leading his club). The other six keep the
        best two of each side. */

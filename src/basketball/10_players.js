@@ -358,7 +358,7 @@ function bbNameStretch(d,NM,seed){ if(!NM||!Array.isArray(d.pl))return; const rn
     for(let i=0;i<fga2-fgm2;i++){ const y9=put(o,"y",A,pick(A.m2)); if(ob>0&&!fgm2&&!tpm&&!fta&&!(tpa-tpm)&&i===fga2-fgm2-1&&fga2-fgm2===ob+1&&typeof bbFinV==="function"&&bbFinV()){ j9=y9; q9=A.m2 } if(D&&rng.r()<(bbV44()?BB_BLK44:BB_BLK26))put(df,"b",D,pick(D.wb)) }
     for(let i=0;i<ob;i++)put(o,"r",A,i===ob-1&&j9>=0?pick2(A.wo,j9,q9):pick(A.wo));
     if(D&&fga2-fgm2>0){ const dr=Math.max(0,(tpa-tpm)+(fga2-fgm2)-ob); for(let i=0;i<dr;i++)if(rng.r()<BB_REB)put(df,"r",D,pick(D.wr)) }
-    for(let i=0;i<to;i++){ put(o,"t",A,pick(A.wt)); if(D&&rng.r()<BB_STL)put(df,"s",D,pick(D.ws)) }
+    for(let i=0;i<to;i++){ put(o,"t",A,pick(A.wt)); if(D&&(q[10]==="ibs"?(rng.r(),true):rng.r()<BB_STL&&q[10]!=="ib5"))put(df,"s",D,pick(D.ws)) }
     if(LT&&LT[qi]){ const z=tk.filter(t=>t[0]===ch[o]&&/[23xyFf]/.test(t[1])); if(z.length)hot9[o]=+z[z.length-1].slice(2) } return tk.join(" ") }) }
 // the box's tally of a side's named possessions (P: bbLines26's men, by roster index)
 function bbName43(rng,c,P,segs){ const me=c.side==="home"?"h":"a", R=c.R, byJ={};

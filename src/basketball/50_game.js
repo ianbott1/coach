@@ -682,7 +682,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
       if(pick&&DEFENSES[pick]){ st.log.push({side:side,h:dp.h,k:"close",pick:pick,truth:t,right:DEFENSES[pick].beats===t}); if(pick!==X.def)X.prepd=false; X.def=pick }
       else { const was=X.def; readIt(side,0.45); st.autoDid=X.def!==was&&DEFENSES[X.def]?"read their finish himself and switched to "+DEFENSES[X.def].l.split(":")[0].toLowerCase():"read their finish himself and kept the defense as it was" }
       return }
-    if(dp.k==="bset"||dp.k==="bsetd"){ const F=st.F9, e=bbkLog(F,dp,v); if(e)st.log.push(Object.assign({side},e)); if(BBK_S[v]||BBK_D[v]||v==="quick"||v==="foul"||v==="foul3"){ if(F&&F.bk)F.bk.v=v } else { st.bkC[side].no=1; if(F)F.bk=null; st.autoDid="called the rest himself" } return }
+    if(dp.k==="bset"||dp.k==="bsetd"){ const F=st.F9, e=bbkLog(F,dp,v); if(e)st.log.push(Object.assign({side},e)); if(BBK_S[v]||BBK_D[v]||v==="quick"||v==="foul"||v==="deny"||v==="foul3"){ if(F&&F.bk)F.bk.v=v } else { st.bkC[side].no=1; if(F)F.bk=null; st.autoDid="called the rest himself" } return }
     if(dp.k==="last2"||dp.k==="guard"){ const e=bblLog(st.F9,dp,v); if(e)st.log.push(Object.assign({side},e)); st.lsPick=v; if(v!=="foul3"&&!BBL_P[v]&&BBL_D.indexOf(v)<0)st.autoDid=dp.k==="guard"?"left the defense as it was":"drew one up for the best look they could get"; return }
     if(dp.k==="last"&&typeof bbFinV==="function"&&bbFinV()){ st.lastPick=v==="three"||v==="two"?v:null; if(!st.lastPick)st.autoDid="drew one up for the best look they could get"; return }
     if(dp.k==="last"){ lastShot(side,v==="three"?"three":"two"); st.lastDone=true }

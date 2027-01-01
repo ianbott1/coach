@@ -349,6 +349,8 @@ function m3Ff(){ return typeof m3On==="function"&&hlMode()==="full"&&(typeof liv
 function mRate(){ const x=MATCH_X[(typeof S!=="undefined"&&S&&S.watchSpeed)||"normal"]||1; if(x===1||MCK.in)return MCK.in?MCK.r:1; MCK.in=1; try{ return !m3Ff()||M3.op||M3.ask||M3.rp&&(M3.rp.man||M3.rp.show)||typeof live!=="undefined"&&live&&live.ask?1:x }catch(e){ return 1 }finally{ MCK.in=0 } }
 function mNow(){ const w=Date.now(); if(!MCK.w){ MCK.w=w; MCK.v=w } MCK.v+=(w-MCK.w)*MCK.r; MCK.w=w; MCK.r=mRate(); return MCK.v }
 function mWait(ms){ return ms/mRate() }
+/* a stoppage that began with the very first picture of a stretch (the draw inside render) holds the clock before the timer for the stretch is set: what is left of it is waited for too, or the next call came up in the middle of it (1 January 2027) */
+function hlStopLeft(){ const R=typeof M3!=="undefined"&&M3.rp; return R&&R.stop?Math.max(0,R.ms-R.el):0 }
 /* what of the match is shown at this speed: in 3D Fast and Very fast show what Normal does */
 function hlSpd(){ const k=(typeof S!=="undefined"&&S&&S.watchSpeed)||"normal"; return (k==="fast"||k==="rapid")&&hlMode()==="full"&&typeof m3On==="function"&&m3On()?"normal":k }
 function hlMult(){ const m=typeof speedMult==="function"?speedMult():1; return hlSpd()==="normal"?Math.min(m,0.52):m }
