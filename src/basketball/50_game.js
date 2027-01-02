@@ -515,11 +515,11 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     /* 31 December 2026 (Ian: "I called a timeout but it never appeared until after time had expired"). A timeout pressed while a stretch is being watched was kept for the next one, five or six minutes on, and in the last
        stretch there is no next one. st.want says at which trip of this stretch it was called: the stretch stops there, the floor is yours, and the rest of it is played with what you changed. The same draws as ever:
        a game nobody calls one in is the same game */
-    let R9=null, O9=null, i9=0;
+    let R9=null, O9=null, i9=0; const fr9=()=>dealt>0?i9/dealt*(FIN?1-BBF.W/span:1):0;   /* how much of the stretch's time has gone, for the clock in the picture */
     const callTO=()=>{ const W=st.want; if(!W||W.s!==s||!pl||pl.length<W.k||pl.length===0||!GD||st.TO[W.side]<=0)return false; st.want=null; st.wn9=s; const sd=W.side, o=other(sd), m0=st.mo[o]; st.TO[sd]--; st.mo[o]=0;
       ev.push({side:sd,k:"to",left:st.TO[sd],mine:true,pi:pl.length,late:R9?1:0,u:(s*37+st.h*3+st.a+pl.length)%100}); if(m0&&s<SEGS){ const d=BB_GD.momentum*(o==="home"?-1:1); ehH+=d; ehA-=d; if(O9){ O9.eh=ehH; O9.ea=ehA } }
       if(R9){ const i=sd==="home"?0:1; if(R9.b===i){ R9.to=i+1; R9.adv=true } R9.tw[i]++ }
-      st.lpD=R9?soFar(st.h+dh+R9.h,st.a+da+R9.a,{tp:{k:R9.k0,sec:Math.round(R9.sec0*10),r:R9.r.slice()},wh:R9.wh?R9.wh.slice():undefined}):soFar(st.h+dh,st.a+da);
+      st.lpD=R9?soFar(st.h+dh+R9.h,st.a+da+R9.a,{tp:{k:R9.k0,sec:Math.round(R9.sec0*10),r:R9.r.slice()},wh:R9.wh?R9.wh.slice():undefined}):soFar(st.h+dh,st.a+da,{fr:fr9()});
       queueCall(sd,myTimeoutCall(st.TO[sd],st.S[sd].def,st.S[o].tell,st.S[o].lastCue,s)); return true };
     const remod=()=>{ const M=mods9(); [modH,modA].forEach((m,k)=>{ Object.keys(m).forEach(q=>{ delete m[q] }); Object.assign(m,M[k]) }) };
     const deal=()=>{
@@ -531,7 +531,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
       if(wh9){ const C=wh9, v=C.sd, L=lead(v)+(v==="home"?dh-da:da-dh), fs=fl9?"away":"home"; C.kind=bclKind(C,v===fs);
         if(C.v===undefined&&(st.TO[v]<=0||Math.abs(L)>BCL.reach||(st.ch9&&st.ch9[v]&&(st.ch9[v].lost||st.ch9[v].n>1)))){ C.done=1; wh9=null }
         else{ C.n=st.ch9&&st.ch9[v]?st.ch9[v].n:0; C.L=L; C.late=s>=SEGS/2;
-          if(C.v===undefined&&humans[v]){ st.lpD=soFar(st.h+dh,st.a+da); st.lpFinish=()=>{ remod(); return deal() }; st.cl9=C; queueCall(v,bclCard(C,{opp:ctx.tm?ctx.tm[v==="home"?1:0]:"them",left:st.TO[v]})); return null }
+          if(C.v===undefined&&humans[v]){ st.lpD=soFar(st.h+dh,st.a+da,{fr:fr9()}); st.lpFinish=()=>{ remod(); return deal() }; st.cl9=C; queueCall(v,bclCard(C,{opp:ctx.tm?ctx.tm[v==="home"?1:0]:"them",left:st.TO[v]})); return null }
           if(C.v===undefined)C.v=ruWorth(C,L,C.late,BCL.near)?"chal":"let";
           C.done=1; C.won=C.v==="chal"&&C.wrong; C.tr=fs; if(C.v==="chal"){ const Q=(st.ch9=st.ch9||{})[v]||(st.ch9[v]={n:0,lost:0}); if(C.won)Q.n++; else{ Q.lost=1; st.TO[v]-- } ev.push({side:v,k:"chal",ok:C.won?1:0,c:C.kind,left:st.TO[v],pi:x0,u:C.u%100}) } } }
       const w9=(sd,L)=>wh9&&wh9.tr===sd?bclTrip(wh9,L):null;

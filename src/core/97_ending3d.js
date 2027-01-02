@@ -7,7 +7,7 @@
 function m3Close(){ if(typeof live==="undefined"||!live||!live.g||!live.eng||live.ff||live.closed||live.paused||!shwOn())return 0;
   if(!HL.cv||!HL.cv.isConnected||!M3.world)return 0;
   { const bb=!M3.ask&&stmIs(live.g,liveH()>liveA()?0:1)?0/* they are over the wall already */:bthBest({n:"end",end:1,per:9,of:9,t:"FULL TIME"}); if(bb)return bb }   /* the plays that mattered, once more, before the hands are shaken (31 December 2026) */ if(live.closed)return 0;
-  live.closed=1; if(HL.cur){ HL.cur=null; HL.clips=[]; hlNextOff("raf") } live.pb=null; const g=live.g, E=live.eng, h=liveH(), a=liveA(), K=m3Kind(), pk=E.pens||null, w=h>a?0:a>h?1:pk==="home"?0:pk==="away"?1:-1, sd=["home","away"];
+  live.closed=1; if(typeof document!=="undefined"&&document.querySelectorAll)document.querySelectorAll(".goalflash").forEach(e=>e.remove()); if(HL.cur){ HL.cur=null; HL.clips=[]; hlNextOff("raf") } live.pb=null; const g=live.g, E=live.eng, h=liveH(), a=liveA(), K=m3Kind(), pk=E.pens||null, w=h>a?0:a>h?1:pk==="home"?0:pk==="away"?1:-1, sd=["home","away"];
   try{ const A=[m3Starters(g.home,"home"),m3Starters(g.away,"away")], more=(s,n)=>{ const R=SEA.roster[[g.home,g.away][s]]||[], H=new Set(SEA.talent&&SEA.talent.active?SEA.talent.active([g.home,g.away][s]).map(x=>x.idx):[]), L=A[s].slice(); for(let i=0;i<R.length&&L.length<n;i++)if(R[i]&&!H.has(i)&&L.indexOf(i)<0)L.push(i); return L };
     const how=K==="baseball"?"five":K==="hockey"?(E.playoff||g.series!=null?"line":"goalie"):"mix", W=w<0?0:w, st=m3FinStars(K,[g.home,g.away]);
     if(how==="five")A[W]=more(W,18); else if(how==="goalie"){ A[W]=more(W,13); const gi=POS.findIndex(P=>/^G/.test(P.p)), at=A[W].indexOf(gi); if(at>0)A[W].splice(at,1); if(gi>=0&&at)A[W].unshift(gi) } else if(how==="line"){ A[0]=more(0,14); A[1]=more(1,14) }
@@ -36,7 +36,7 @@ function m3FinDraw(q,W,H,e){ const O=M3.op, F=O.fin, w=M3.world, K=w.K, C=w.C, g
   const put=(s,ix,x,z,a,pose,v)=>{ hlPlayer(q,px(x),py(z),6,w.kits[s],Object.assign({num:shirtNo(tm[s],ix),dir:a},K==="hockey"&&/^G/.test((POS[ix]||{}).p||"")?{gk:1}:{})); m3Pose(pose||(ph||s!==F.w?"easy":null),a,v) }, hs=(s,ix)=>strHash("fin|"+tm[s]+"|"+ix)>>>0, fin={ph,w:F.w,how:F.how};
   if(F.stm)fin.stm=stmDraw(q,O,e,put),fin.boss=fin.stm.boss,fin.ph=0;
   else if(ph===0&&F.bath){ const u=e/1000, A=O.A[F.w], run=m3ck(u/2,0,1), x0=-1.6+0.85*Math.min(u,2.3), hit=2.35, bk=hlLerp(7.6,0.82,1-(1-run)*(1-run)), bz=0.52*k, z0=1.5, g2=u>3.7?1.2*(u-3.7):0;
-    fin.boss=[null,null]; fin.boss[F.w]={x:x0,z:z0,a:u>3.3?Math.PI*0.5:0,v:u<2.3?0.85:0,vz:0,w:u-hit,p:u>hit-0.05?"wet":null}; fin.bath={t:u-hit,x:x0,z:z0,b:[x0-bk*k-g2*0.4,z0]};
+    fin.boss=[null,null]; fin.boss[F.w]={x:x0,z:z0,a:u>3.3?Math.PI*0.5:0,v:u<2.3?0.85:0,vz:0,w:u-hit,p:u>hit-0.05?"wet":null}; fin.bath={t:u-hit,x:x0,z:z0,b:[x0-bk*k-g2*0.4,z0],g:x0-bk*k};
     [1,2].forEach((n,i)=>put(F.w,A[n%A.length],x0-(bk+(u>3.7?0.5*g2:0))*k,z0+(i?1:-1)*(bz+g2*0.5),0,"bath",u-hit));
     A.slice(3,11).forEach((ix,i)=>{ const h=hs(F.w,ix), a=i*0.62+1.9, r=(2.7+(h%4)*0.55-0.5*m3ck((u-2.4)/1.2,0,1))*k; put(F.w,ix,x0+Math.cos(a)*r*1.15+(i%2?0.8:0),z0-Math.abs(Math.sin(a)*r)-0.7,Math.atan2(1,-Math.cos(a)),u>hit-0.2+0.05*(h%8)?"hrj":"easy",0) }) }
   else if(ph===0){ const u=e/1000, G=m3FinAt(K,F), A=O.A[F.w], B=O.A[1-F.w];

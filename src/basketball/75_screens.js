@@ -115,9 +115,10 @@ function liveScoreboard(){
   const g=live.g, my=S.myTeam, H=liveH(), A=liveA();
   const held=live.hold&&!live.ask, last=held?live.drives[live.hold.n-1]:live.drives[live.drives.length-1];   // round 93: while the score is held, the clock is the held one (pro basketball read END OF Q4 at 84-94, then finished 105-106)
   const q9=live.ask&&live.ask.dp&&live.ask.dp.sec!=null?live.ask.dp.sec:null, p9=q9!=null&&live.eng.partial?(live.eng.partial()||{}).seg:null;   /* a call on the clock (engine 60.5): the time it is asked at */
-  const lab=`<span class="live"></span>${p9!=null?(p9>=8?"OT"+(p9>8?p9-7:""):BB.quarters?"Q4":"2nd")+" "+Math.floor(q9/60)+":"+String(q9%60).padStart(2,"0"):live.hold&&!live.ask&&live.hold.clock?esc(live.hold.clock):!last?"TIP-OFF":esc(segLabel(last))}
+  /* a call inside a stretch, a challenge or a timeout: how far into it */ const Q9=p9==null&&live.ask&&!live.ask.done&&live.eng.partial?live.eng.partial():null, c9=Q9&&Q9.fr>0&&Q9.seg<8?segClockAt(Q9.seg,Q9.fr):null;
+  const lab=`<span class="live"></span>${c9?esc(c9):p9!=null?(p9>=8?"OT"+(p9>8?p9-7:""):BB.quarters?"Q4":"2nd")+" "+Math.floor(q9/60)+":"+String(q9%60).padStart(2,"0"):live.hold&&!live.ask&&live.hold.clock?esc(live.hold.clock):!last?"TIP-OFF":esc(segLabel(last))}
       ${g.label?" &middot; "+esc(liveLabel(g)):(g.neutral?"":(g.home===my?" &middot; at home":" &middot; on the road"))}`;
-  return scoreTop(g,H,A,lab,"",flowSVG(g,live.drives));
+  return scoreTop(g,c9?Q9.sh:H,c9?Q9.sa:A,lab,"",flowSVG(g,live.drives));
 }
 
 /* ---- the evidence ---- */

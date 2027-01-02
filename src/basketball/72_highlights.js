@@ -264,7 +264,7 @@ const HL_SPORT=(function(){
     /* the trips on the clock have their own seconds */
     if(d.tp){ let W0=0; out.forEach((q,i)=>{ if(i<K9)W0+=q.w }); const u9=W0>0&&n9>0?W0/n9:1; tot=0; out.forEach((q,i)=>{ if(i>=K9)q.w=Math.max(0.05,(d.tp.r[i-K9]||[0,1])[1]/10)*u9; q.at=tot; tot+=q.w }); tot=spanOf(d)*60*u9 }
     /* half a stretch, up to a call of yours: the rest of its time is still to come */
-    else if(d.partial)tot+=2.4*(PB_W.base+PB_W.att);
+    else if(d.partial)tot=d.fr>0?Math.max(tot*1.02,tot/d.fr) /* as far into it as it is (1 January 2027: the clock ran down to the end of the quarter before the card, and was back at 1:48 after it) */:tot+2.4*(PB_W.base+PB_W.att);
     d._pb={P:out,tot:tot}; pbRot(d,d._pb); return d._pb }
   const BB_CT=true, pbPer=(a,k,A)=>a.jb?4.2:a.tp?0.95:a.qk?1.9:a.t==="ft"?3*a.n:a.t==="to"?(a.fast?1.35:2):k>0&&A&&!pbDraw.old&&A[k-1].reb==="off"&&A[k-1].rb!=null&&A[k-1].rb!==a.who?4.2:2.6;
   /* each act of a trip takes its own seconds (28 December 2026): they had equal slices, so a tip-in and a trip to the line were as long as each other. pbV: which act, and how far through it, as one number; pbU: the other way; pbS: act k's share of the time the acts have */

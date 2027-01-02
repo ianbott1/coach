@@ -123,7 +123,7 @@ function feelFinal(L){
 /* the flash over the screen when someone scores: your colours for you.
    It lives on the page, not in the game view, so redrawing doesn't restart it. */
 function showFlash(L,who){
-  if(prefersReduced())return;
+  if(prefersReduced()||L.closed)return;   /* closed: the ending is on, and no word goes across it */
   try{
     const mine=who==="mine", tm=mine?S.myTeam:(L.g.home===S.myTeam?L.g.away:L.g.home);
     // a sport can choose which scores earn the flash (round 56, baseball: home runs and late lead changes, not every run: Muse)

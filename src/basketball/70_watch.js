@@ -25,6 +25,8 @@ function segMoment(s,frac){ if(s==="last")return "0:04"; const span=BB.quarters?
   if(s>=8)return "OT"+(s-7>1?(s-7):"")+" "+mm(5*(1-f));
   if(BB.quarters){ const q=Math.floor(s/2)+1, start=s%2?6:12; return "Q"+q+" "+mm(start-6*f) }
   const half=s<4?"1st":"2nd", start=20-5*(s%4); return half+" "+mm(start-5*f) }
+/* the clock f of the way through a stretch */
+function segClockAt(s,f){ const m=x=>Math.floor(Math.round(x*60)/60)+":"+String(Math.round(x*60)%60).padStart(2,"0"); return BB.quarters?"Q"+(Math.floor(s/2)+1)+" "+m((s%2?6:12)-6*f):(s<4?"1st":"2nd")+" "+m(20-5*(s%4)-5*f) }
 function segClock(s){
   if(s==="last")return "0:02";
   if(s>=8)return "OT"+(s-7>1?(s-7):"");
