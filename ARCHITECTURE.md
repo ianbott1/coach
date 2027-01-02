@@ -10148,6 +10148,24 @@ Ian's yes, from the move library he found. Both basketball games.
 - `live-stats` read the box score before the week was over (`live.wk9`): mended, football pro MATCH. `fb-caption` stopped there too, on the live pages as well; it now gets past that but did not finish in two minutes here, so it has no result.
 - The mascots this build first had were taken out on 2 January (Ian). Joined now on `claude/project-thread-hqimsb`, which holds all of `claude/project-thread-ufgbfo`.
 - Nothing here has been seen on a real graphics chip.
+### The counter tells a hand from a robot (2 January 2027, on a branch, NOT live)
+- Why: since the move no visitor was counted past the front page. Walked on the live site as a new visitor at phone size, front page to calls in a match: all seven in Chromium and in WebKit (Safari's engine; not a real iPhone), every step counted. Nothing is broken and the counter works. 17 browsers on 1 January sent one word each; nothing said whether they were people.
+- `tallyHand` (core/15_tally.js): the first real tap, click, wheel or key sends `touch` or `mouse`, on the games page and in each game. The private page then says how many of those who came ever touched the page, by finger or by mouse. Loading without a hand sends nothing more than before.
+- Order: the Worker (worker.js, page.html; no change to the tables) first, then the pages.
+- "Don't count me" is kept by address, so the move to crunchtimecoach.com forgot it: press it again there.
+- Seen, not changed: in football the first call can be followed by the whole drive from its start (called at 2:12, the picture began at 4:33 and ran about 45 seconds).
+
+## Filmed on the Mac, mended, released (2 January 2027, engine 60.99997, Ian's yes: "Publish after the Mac check")
+- The joined build was filmed on Ian's Mac (frame rate 55 to 60). Right: football's tackles and bench camera, baseball's slides and catches, soccer's slide tackles and shape, the clock still at free throws, captions. What it showed is mended below. The mends were filmed again there: no picture with broken legs in either goal, the sack, the dugout and the free-throw card right, frame rate as before. Two more faults came out of that and were mended and checked in the cloud only: the two lines marked * below.
+- A scorer after a diving header had no shorts or legs as he got up, two goals of two. He went into a slide on both knees while the last of the dive was fading out; the knee slide makes the foot's record anew without `kn`, and the knee became NaN. The guard is in `yw` (97_match3d). Measured on the Mac: 18 and 16 pictures with NaN, 0 and 0 with the guard. The other branches that make that record anew are covered by it too.
+- Apart from that, he got up with his chest high and his hips still at knee height (the recording ends with him flat out): `gu` in `M3_FXS` lifts the hips first.
+- A diving header is met with the head: he leaves the ground 1.5 m short (`bk`). Measured before the last half metre was added: head 0.5 to 0.6 m from the ball, where it had been a man's length.
+- A football man gets up from a recorded fall over about 0.6 s (he was upright in 0.15 to 0.2).
+- A new fielder is no longer filmed from inside the dugout wall, and a close-up picks another angle when somebody walks into the lens (`m3Near1`).
+- A pinch runner is seen coming on in an inning still under way (`pbItems`). The free-throw card waits for the end of the trip. A man out of the bullpen has a pitching line, not a batting one.
+- * A close-up that starts inside the lines went along with its man into the stand (2.5 seconds of blurred crowd before a corner): it now takes another angle, and leaves room for where he is going. Everton, seed 5, fourth stretch on: 76 pictures outside before, 0 after.
+- * A pinch runner who steals with the first thing he does is seen coming on and has his own name (that play has no list of who was on before it).
+- Left open, small: a man glides a metre or two on his chest after a diving header and some more as he rises; in one of two the ball turned over his back and not at his head (only the slow replay shows it); "goes down in the box" comes about a second before he does; "HOW IT WAS WON" comes up 1.1 s late; "bases empty" with the extra-inning runner on second; the card for two men who swap places names one place.
 
 ## Truer numbers and season realism (2 January 2027, engine 60.99998, `truV()`, `vetV()`, `fbTru()`; NOT released)
 Ian: "if it is like close to real life i am fine, it is only when it is far off that it is more of an issue". Each fault of the 31 December realism check was measured again first. `tools/measure/truth.js` and `tools/measure/season.js` print one line a season; before is a76648be, seasons played by the computer.

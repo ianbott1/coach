@@ -96,9 +96,9 @@ const ipStr=outs=>Math.floor(outs/3)+(outs%3?"."+(outs%3):"");
 /* a season line */
 function statLine(pos,s){
   if(!s||!s.g)return "";
-  if(pos==="CL"){ const era=s.ip?(s.er*27/s.ip):0; return `${nOf(s.sv||0,"save")}, ${era.toFixed(2)} ERA, ${s.k||0} K` }
-  if(isPitcher(pos)){ if(!s.gs)return ""; const era=s.ip?(s.er*27/s.ip):0; return `${s.w||0}-${s.l||0}, ${era.toFixed(2)} ERA, ${s.k||0} K in ${ipStr(s.ip||0)} IP` }
-  const avg=s.ab?(s.h/s.ab):0; return `${avg.toFixed(3).replace(/^0/,"")}, ${nOf(s.hr||0,"home run")}, ${s.rbi||0} RBI`;
+  if(pos==="CL"||pos==="RP"||s.ip!=null&&s.ab==null&&!s.gs){ /* a man out of the bullpen had a batting line (2 January 2027) */ const era=s.ip?(s.er*27/s.ip):0; return `${nOf(s.sv||0,"save")}, ${era.toFixed(2)} ERA, ${s.k||0} K` }
+  if(isPitcher(pos)||s.ip!=null&&s.ab==null){ if(!s.gs)return ""; const era=s.ip?(s.er*27/s.ip):0; return `${s.w||0}-${s.l||0}, ${era.toFixed(2)} ERA, ${s.k||0} K in ${ipStr(s.ip||0)} IP` }
+  if(!s.ab&&!s.rbi&&!s.hr)return ""; const avg=s.ab?(s.h/s.ab):0; return `${avg.toFixed(3).replace(/^0/,"")}, ${nOf(s.hr||0,"home run")}, ${s.rbi||0} RBI`;
 }
 /* award production, from what a player actually did */
 function statProd(pos,s){
