@@ -10154,3 +10154,12 @@ Ian's yes, from the move library he found. Both basketball games.
 - Order: the Worker (worker.js, page.html; no change to the tables) first, then the pages.
 - "Don't count me" is kept by address, so the move to crunchtimecoach.com forgot it: press it again there.
 - Seen, not changed: in football the first call can be followed by the whole drive from its start (called at 2:12, the picture began at 4:33 and ran about 45 seconds).
+
+## Filmed on the Mac, mended, released (2 January 2027, engine 60.99997, Ian's yes: "Publish after the Mac check")
+- The joined build was filmed on Ian's Mac (frame rate 55 to 60). Right: football's tackles and bench camera, baseball's slides and catches, soccer's slide tackles and shape, the clock still at free throws, captions. What it showed is mended below. The mends were looked at as software stills only, not filmed again.
+- A scorer after a diving header had no shorts or legs as he got up. The recording ends with him flat out, so on the way back to his own pose his chest was up with his hips still at knee height, and his legs lay under the grass or behind him. `gu` in `M3_FXS` lifts the hips first. Seen without it and with it, from the front (an injected dive).
+- A diving header is met with the head: he leaves the ground 1.5 m short (`bk`). Measured before the last half metre was added: head 0.5 to 0.6 m from the ball, where it had been a man's length.
+- A football man gets up from a recorded fall over about 0.6 s (he was upright in 0.15 to 0.2).
+- A new fielder is no longer filmed from inside the dugout wall, and a close-up picks another angle when somebody walks into the lens (`m3Near1`).
+- A pinch runner is seen coming on in an inning still under way (`pbItems`). The free-throw card waits for the end of the trip. A man out of the bullpen has a pitching line, not a batting one.
+- Left open, small: "goes down in the box" comes about a second before he does; "HOW IT WAS WON" comes up 1.1 s late; "bases empty" with the extra-inning runner on second; the card for two men who swap places names one place.
