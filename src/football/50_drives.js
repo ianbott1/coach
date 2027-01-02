@@ -267,6 +267,7 @@ function rollDrive1(rng, offElo, defElo, startYd, aggr, dmode, sm){
 function rollDrive0(rng, offElo, defElo, startYd, aggr, dmode, sm){
   const o = driveOdds(offElo, defElo, startYd, aggr, dmode, sm), PF=FBP_NOW&&FBP_NOW.length?FBP_NOW:null, PA=PF?fbpAutos(PF):0;
   if(fbrOn())o.td*=FBRT.td[fbpCfb()?1:0];   /* 57_returns.js: what the returns score comes out of here */
+  if(ENGINE_V>=60.99998)o.to*=0.8;   /* fewer given away: the worst passer threw up to 32 interceptions, 17 in the real league; those drives end in a punt or a fourth down */
   if(FBP_NOW){ const v=fbpOdds(FBP_NOW); o.td=Math.min(0.75,o.td*v); o.fg=Math.min(0.32,o.fg*(1+FBX.fg*(v-1))) }
   /* engine 61: the drive is PLAYED, down by down, by named men (football/51_plays.js). It reproduces this very
      o.td for a flat roster by construction (c = o.td^(1/N) per set of downs, and fbPlayP preserves a pair's mean

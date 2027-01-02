@@ -625,7 +625,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     /* their goal at the end of the stretch just played, and whether it was good (57_hkchal.js) */
     if(st.cl9&&!st.cl9.done){ const C=st.cl9, v=C.v; if(C.v9===undefined&&humans[v]){ queueCall(v,hclCard(C,lead(v))); if(st.queue.length)return st.next() } if(C.v9===undefined)C.v9=ruWorth(C,lead(v),s>=8,HCL.near)?"chal":"let"; C.done=1;
       if(C.v9==="chal"){ (st.pendEv=st.pendEv||[]).push({m:s*5,side:v,k:"chal",ok:C.wrong?1:0,c:C.w,u:C.u%100}); if(C.wrong)hclOff(st,C); else st.clP=v } }
-    if(HK_GSTART&&s===0&&!st.gq){ st.gq=true; ["home","away"].forEach(sd=>{ if(humans[sd]&&GK[sd]&&GK[sd].b2b)queueCall(sd,goalStartCall(GK[sd])) }); if(st.queue.length)return st.next() }
+    if(HK_GSTART&&s===0&&!st.gq){ st.gq=true; ["home","away"].forEach(sd=>{ if(humans[sd]&&GK[sd]&&GK[sd].b2b&&!GK[sd].rest)queueCall(sd,goalStartCall(GK[sd])) }); if(st.queue.length)return st.next() }
     if(s===0&&!st.p0){st.p0=true; ["home","away"].forEach(sd=>{ const o=other(sd);
       if(humans[sd]&&!humans[o]&&fav[o])queueCall(sd,prepCall(scoutReport(fav[o],(ctx.seed||0)+(o==="home"?1:2)),ctx&&ctx.gp?ctx.gp[o]:null)) });
       if(st.queue.length)return st.next()}
@@ -728,7 +728,9 @@ function gkCtx(t,step){
   try{ if(typeof SEA==="undefined"||!SEA||!SEA.sched||!SEA.roster||!SEA.roster[t])return null;
     const b2b=step>0&&SEA.sched.some(g=>g.week===step-1&&(g.home===t||g.away===t)), R=SEA.roster[t], st=R[5], bk=R[BK(5)];
     if(!st||!bk)return {b2b:b2b};
-    return {b2b:b2b, gap:st.r-bk.r, s:{n:st.n,r:st.r}, b:{n:bk.n,r:bk.r}} }catch(e){ return null } }
+    /* engine 60.99998: a night off now and then that isn't a back-to-back: 15 to 22 goalies started 60 games and the real league has one or two. The closer the backup, the more often. Never in the playoffs. A coach at the bench is not asked: his starter plays; simmed, it goes as it does for everyone */
+    const rest=!b2b&&truV()&&step<LEAGUE.weeks&&(strHash("net|"+t+"|"+SEA.year+"|"+step)>>>0)%100<Math.max(8,Math.min(36,36-(st.r-bk.r)*0.9));
+    return {b2b:b2b||rest, rest:rest||undefined, gap:st.r-bk.r, s:{n:st.n,r:st.r}, b:{n:bk.n,r:bk.r}} }catch(e){ return null } }
 /* round 94: tonight's goalie in the chance before a game. On the second night of a back-to-back the computer starts his
    backup (and your assistant does too, unless you start the tired starter), and the chance never counted it: after five
    weeks it read Edmonton +4.4, Toronto +4.3, Vegas -4.3 against the engine, and -0.5 to +1.2 with the back-to-backs

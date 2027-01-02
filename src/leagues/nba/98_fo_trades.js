@@ -191,8 +191,8 @@ function ntCpuDay(sea){
   if(sea._ntDay===sea.step)return; sea._ntDay=sea.step;
   const humans=sea.humans||[], clubs=NAMES.filter(t=>humans.indexOf(t)<0&&sea.roster[t]).sort((a,b)=>ntPct(b)-ntPct(a)||(a<b?-1:1));
   const done=(sea.cpuTr||[]).filter(x=>x.nba), used={}; done.forEach(x=>{ if(sea.step-x.step<7){ used[x.my]=1; used[x.t]=1 } });
-  const n=clubs.length, buyers=clubs.slice(0,Math.round(n*0.35)), sellers=clubs.slice(n-Math.round(n*0.4));
-  const most=left===0?3:1; let made=0;
+  const n=clubs.length, buyers=clubs.slice(0,Math.round(n*(truV()?0.5:0.35))), sellers=clubs.slice(n-Math.round(n*(truV()?0.5:0.4)));
+  const most=truV()?(left===0?8:3):left===0?3:1; let made=0;
   const L=ntLedger();
   buyers.forEach(B=>{ if(made>=most||used[B])return; let best=null;
     sellers.forEach(Sl=>{ if(used[Sl]||Sl===B)return; const RB=sea.roster[B], RS=sea.roster[Sl];

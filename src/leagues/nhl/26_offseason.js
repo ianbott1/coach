@@ -176,7 +176,7 @@ function nflProspects(rng,n,sh){
   for(let i=0;i<n;i++){
     const q=i/n;
     const posIdx=rng.int(POS.length);
-    const age=18+rng.int(2);                    // drafted at 18 or 19
+    const age=(truV()?20:18)+rng.int(2);                    // drafted at 18 or 19 (60.99998: 20 or 21, because they go straight into the team: 115 regulars of 21 or younger, 27 in the real league)
     // draftees: well below NHL level at 18, with ceilings
     const r0=Math.round(Math.max(42,Math.min(78,rng.gauss(52-11*Math.pow(q,0.7),3.5*DRAFT_K.sd))));
     const pot0=Math.round(Math.min(99,r0+Math.max(3,rng.gauss(15-6*q,5))));
@@ -222,11 +222,11 @@ function nflFreeAgentPreview(u,myTeam,users){
   const out=[];
   NAMES.forEach(t=>{
     if(t===myTeam)return;
-    const R=u.roster[t], plan=(users&&users[t]&&users[t].resign)||nflResignPlan(R);
+    const R=u.roster[t], plan=(users&&users[t]&&users[t].resign)||truPlan(nflResignPlan(R),R,t,u.year);
     R.forEach((p,i)=>{ if(!p||p.k.yrs>1||plan[i])return;
       // round 120 (testers: targets "weren't on the market"): the list is who the summer puts on it. A deal that ends
       // goes to market at 58 and up (step 1 below); 52 is the bar for a man released later in the summer, not on the list
-      if(p.r<58||(eng26()?!vetOK(p):p.age>=33))return;
+      if(p.r<(truV()?52:58)||(eng26()?!vetOK(p):p.age>=33))return;
       out.push({key:faKey(t,p),n:p.n,p:p.p,team:t,age:p.age+1,r:p.r,pot:p.pot,
                 ask:Math.round(Math.min(MAX_SAL,nflAsk(p.r,p.p,p.age+1)*1.1)*10)/10});   // a signing's markup never passes the maximum contract (Instinct: a $22.9M ask over a $20.8M max)
     });
@@ -347,7 +347,7 @@ function nflRun(u,rng,healthy,elo,rec,choices){
 
   NAMES.forEach(t=>{
     const before=u.program[t], c=u.coach[t], R=u.roster[t], ch=chFor(t);
-    const plan=(ch&&ch.resign)?ch.resign:nflResignPlan(R);
+    const plan=(ch&&ch.resign)?ch.resign:truPlan(nflResignPlan(R),R,t,u.year);
     // the organisation moves slowly: results nudge it, they don't define it
     u.program[t]+=0.05*(elo[t]-u.program[t])+c.q*COACH_BUILD*0.4+rng.gauss(0,9);
     u.program[t]=Math.max(1300,Math.min(1720,u.program[t]));   // round 54: hockey's own range (was pro football's 1480-1920: after one summer every weak club sat at 1480, and the rebuild and start-over jobs were gone)
@@ -361,7 +361,7 @@ function nflRun(u,rng,healthy,elo,rec,choices){
       const keep=!!plan[i];
       if(keep){p.k=ask;rep.resigned[t].push({n:p.n,p:p.p,r:p.r,sal:ask.sal,yrs:ask.yrs})}
       else{R[i]=null;rep.released[t].push({n:p.n,p:p.p,r:p.r,why:"expired"});
-        if(p.r>=vetPool(p,58)&&vetOK(p)){p.from=t;if(ENGINE_V>=60.95)p._mv=1;pool.push(p)} else leave(t,p,"released")}
+        if(p.r>=vetPool(p,truV()?52:58)&&vetOK(p)){p.from=t;if(ENGINE_V>=60.95)p._mv=1;pool.push(p)} else leave(t,p,"released")}
     }
     // 2. aging
     let devMod=(ch&&ch.phil&&PHILOSOPHY[ch.phil])?PHILOSOPHY[ch.phil].dev*0.5:0; const E26=eng26();
@@ -454,7 +454,7 @@ function nflRun(u,rng,healthy,elo,rec,choices){
     // few rebuild through youth
     return rk<8?"contend":rk>=28?"young":"balanced"};
   const limit={contend:0.99,balanced:0.93,young:0.85}, maxAge=vetMax({contend:34,balanced:31,young:27});
-  for(let round=0;round<4;round++){
+  for(let round=0;round<(truV()?8:4);round++){
     // free agents choose contenders: the better teams shop first (a little
     // luck in it); they still need the room. (By cap room, weak teams bought
     // every good free agent and the league flattened in a few years.)
@@ -469,7 +469,7 @@ function nflRun(u,rng,healthy,elo,rec,choices){
         if(cost>room)return;
         const v=nflGain(R,p)-cost/PAY*0.08;
         if(v>bv){bv=v;best=[p,cost]}});
-      if(!best||bv<0.8)return;
+      if(!best||bv<(truV()?0.3:0.8))return;
       const [p,cost]=best; p.signed=true;
       p.k={sal:cost,yrs:nflYears(p.age,p.p)}; p.yrsHere=0; p.joined=u.year+1;
       const out=nflPlace(R,p);
@@ -477,6 +477,7 @@ function nflRun(u,rng,healthy,elo,rec,choices){
       if(out){rep.released[t].push({n:out.n,p:out.p,r:out.r,why:"fa"}); if(out.r>=HK_POOL&&!out.signed){out.from=t;out.ask=nflAsk(out.r,out.p,out.age);pool.push(out)} else leave(t,out,"released")}
     });
   }
+  truLate(pool,U_CH,{R:t=>u.roster[t],pay:payroll,res:fillReserve,cap:t=>nhlCap(),end:(R,i)=>R[BK(i)],gain:nflGain,put:(t,p,c)=>{ p.signed=true; p.k={sal:c,yrs:1}; p.yrsHere=0; p.joined=u.year+1; const out=nflPlace(u.roster[t],p); rep.signed[t].push({n:p.n,p:p.p,r:p.r,age:p.age,sal:p.k.sal,yrs:1,from:p.from}); if(out){ rep.released[t].push({n:out.n,p:out.p,r:out.r,why:"fa"}); leave(t,out,"released") } }});
   pool.filter(p=>!p.signed).forEach(p=>leave(p.from,p,"unsigned"));
   moversYear(u,pool,rep,{leap:0.07,floor:35,age:a=>hk28Age(a)});   // engine 60.95 (core 20_engine)
   NAMES.forEach(t=>u.roster[t].forEach(p=>{if(p)delete p.keep}));

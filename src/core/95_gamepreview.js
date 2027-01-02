@@ -176,7 +176,7 @@ function gpvExtra(P,F){ const out=[];
   if(typeof spCtx==="function"&&typeof bsSeasonLine==="function"){ const m=F.map(t=>spCtx(t,P.w)); if(m[0]&&m[1])out.push(`<div class="grouphead">Probable starters</div>`+gpvTwo(F,t=>{ const p=m[F.indexOf(t)], f=findPl(t,p.n);
       return `<div class="gpvman">${typeof faceSVG==="function"?faceSVG(p.n,teamColor(t),40,f&&f.p.age):""}<div><div class="gpvnm">${plSafe(t,p.n)}</div><div class="gpvsub">${f?"rated "+f.p.r:""}</div><div class="gpvsub">${esc(bsSeasonLine(t,p.n))}</div></div></div>` })) }
   if(typeof bsParkCard==="function"&&!P.g.neutral)out.push(bsParkCard(P.g.home));
-  if(typeof gkCtx==="function"&&!P.post){ const B=F.filter(t=>{ const G=gkCtx(t,P.w); return G&&G.b2b&&G.b }); B.forEach(t=>{ const G=gkCtx(t,P.w); out.push(`<div class="gpvnote">${esc(t)} played the night before, so ${plSafe(t,G.b.n)} may start in goal instead of ${plSafe(t,G.s.n)}.</div>`) }) }
+  if(typeof gkCtx==="function"&&!P.post){ const B=F.filter(t=>{ const G=gkCtx(t,P.w); return G&&G.b2b&&G.b }); B.forEach(t=>{ const G=gkCtx(t,P.w); out.push(`<div class="gpvnote">${esc(t)} ${G.rest?`may give ${plSafe(t,G.s.n)} the night off, so`:`played the night before, so`} ${plSafe(t,G.b.n)} may start in goal instead of ${plSafe(t,G.s.n)}.</div>`) }) }
   return out.join("") }
 function gpvHTML(P){ const g=P.g, F=LEAGUE.homeFirst?[g.home,g.away]:[g.away,g.home], T=gpvSeason().T, both=gpvIn(g.home)&&gpvIn(g.away), C=gpvChance(P);
   const zero=F.filter(t=>gpvIn(t)&&!(T[t]&&T[t].g)), stats=both&&!zero.length?gpvStats(g.home,g.away):[], units=gpvUnits(g.home,g.away), ex=gpvExtra(P,F);

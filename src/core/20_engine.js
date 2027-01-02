@@ -236,6 +236,18 @@ function eng44(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=44 }   // roun
 /* engine 60.99998 (2 January 2027), hockey, baseball and pro basketball: the good ones play on. A career opened with about 74 hockey regulars, 73 in baseball and 17 in pro basketball of 34 or older, as the real leagues have (64, 55 and 14), and three summers
    later there were 9, 11 and 1: four in ten retired at 34 and nine in ten at 36 however good they still were, every man lost three to five points a summer from 33, no club kept or signed one past 33 unless he stood well above a starter, and three in ten of everybody
    under 55, which is half of hockey, retired each summer from 29. Now how good he still is decides it: who retires (retireOdds, 94_staffplan), who is kept (vetKeep) and who is signed (vetMax) */
+/* ---- engine 60.99998, season realism (Ian, 2 January 2027: "if it is like close to real life i am fine, it is only when it is far off"): what was far off in the realism check of 31 December. tr: trades on deadline day, at most; mk: in a hundred
+   men of 28 or more (and younger; of 32 and over one in ten, because a club that lets such a man go may be the last that wants him) whose deal is up, how many test the market though their club would have kept them; the best of the rest are signed late, for less, before anybody leaves the league */
+const TRU={tr:{nhl:20,mlb:22,nfl:10},mk:{nhl:[45,20],mlb:[45,20],nba:[30,12],nfl:[45,25]},min:{nhl:50,mlb:50,nba:46,nfl:54}};
+function truV(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=60.99998 }
+/* the men a computer club keeps (its plan, less those who would rather see what they are worth) */
+function truPlan(plan,R,t,y){ const M=truV()&&TRU.mk[LEAGUE.id]; if(!M)return plan; const o=Object.assign({},plan);
+  R.forEach((p,i)=>{ if(p&&o[i]&&p.k&&p.k.yrs<=1&&(strHash("mk|"+p.n+"|"+t+"|"+y)>>>0)%100<(p.age>=32?10:p.age>=28?M[0]:M[1]))o[i]=false }); return o }
+/* late in the summer: a good man nobody has signed takes less. X: {pay,res,cap(t),end(R,i),gain,put(t,p,cost)}; human: the coaches' own clubs, left alone */
+function truLate(pool,human,X){ if(!truV())return; const lo=TRU.min[LEAGUE.id]; if(!lo)return;
+  for(let q=0;q<2;q++)pool.filter(p=>!p.signed&&p.r>=lo-(p.age>=32?4:0)&&p.age<41).sort((a,b)=>b.r-a.r||(a.n<b.n?-1:1)).forEach(p=>{ if(p.signed)return; let b=null, bv=0.02;
+    NAMES.forEach(t=>{ if(human[t])return; const R=X.R(t), e=X.end(R,p.i); if(e&&e.keep)return; const c=Math.round(Math.max(0.9,p.ask*(q?0.45:0.7))*10)/10; if(X.pay(R)+c+X.res(R)>X.cap(t))return;
+      const v=X.gain(R,p)*(t===p.from?0.6:1); if(v>bv){ bv=v; b=[t,c] } }); if(b)X.put(b[0],p,b[1]) }) }
 const VET_V=60.99998, VETQ={d:{31:-0.5,32:-0.8,33:-1.1,34:-1.4,35:-1.8},d9:-2.3,ez:3,pool:50,ret:{32:0.03,33:0.05,34:0.08,35:0.12,36:0.17,37:0.23,38:0.31,39:0.41,40:0.52},r9:0.66,low:{29:0.03,30:0.05,31:0.08,32:0.12,33:0.16},l9:0.2};
 function vetV(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=VET_V&&(LEAGUE.id==="nhl"||LEAGUE.id==="mlb"||LEAGUE.id==="nba") }
 /* a: his age as his position counts it; bar: what the league asks of a starter */

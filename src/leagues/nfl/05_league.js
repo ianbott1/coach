@@ -74,8 +74,8 @@ const LEAGUE={
 
   tuning:{wpK:{safe:257,balanced:300,aggressive:393}, softDrive:[100,0.5], softWp:[100,0.5],   /* round 39: gapScale 2.2 -> 1.6 and a big mismatch softened past 100: favourites 73.5% -> 66% (NFL ~66%), margin 14.0 -> 11.9, best records 13-16 over 16 seasons (17-0 before), top chance shown ~94%; refit 210 -> 300, the plans in proportion */   /* the engine's own win chance per rating gap, by your gameplan (measured Nov 2026: p=1/(1+10^(-gap/k))) */
     wpK14:{safe:265,balanced:309,aggressive:405},
-    wpK25:{safe:249,balanced:290,aggressive:380},   // engine 25 (review round): with gap25 1.2 (below), refit on 80 seasons (22,800 games, test/realism.js + likelihood, k 288 best); the plans in proportion to wpK14
-    gap25:+((typeof process!=="undefined"&&process.env&&process.env.GAP25)||1.2),   /* engine 25 (review round): a rating gap counts 1.2 of itself on a drive (core gapScale25). Pro football played too even: favourites won 64.4% (NFL ~66%), wins sd 2.7 (2024: 3.65), home 52.3% (2024: 53.3%); now 65.7%, 2.9, 53.1%, margin 11.5 -> 11.8 */
+    get wpK25(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=60.99998?{safe:187,balanced:218,aggressive:285}:{safe:249,balanced:290,aggressive:380} },   // engine 25 (review round): with gap25 1.2 (below), refit on 80 seasons (22,800 games, test/realism.js + likelihood, k 288 best); the plans in proportion to wpK14
+    get gap25(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=60.99998?1.6:1.2 },   /* 60.99998: 1.6: clubs still finished too close together (a spread of 2.8 wins; the real league's 3.4 to 3.6) */   /* engine 25 (review round): a rating gap counts 1.2 of itself on a drive (core gapScale25). Pro football played too even: favourites won 64.4% (NFL ~66%), wins sd 2.7 (2024: 3.65), home 52.3% (2024: 53.3%); now 65.7%, 2.9, 53.1%, margin 11.5 -> 11.8 */
      hfa:20, drives:10, gapScale:1.6, gameState:true, fb14g:0.962,
      /* round 154 (engine 54): the NFL overtime. A kickoff starts it, the other side is guaranteed its possession
         (only a safety ends it sooner) and then it is sudden death. otTie would allow the ten-minute regular-season

@@ -178,9 +178,9 @@ function nflFreeAgentPreview(u,myTeam,users){
   const out=[];
   NAMES.forEach(t=>{
     if(t===myTeam)return;
-    const R=u.roster[t], plan=(users&&users[t]&&users[t].resign)||nflResignPlan(R);
+    const R=u.roster[t], plan=(users&&users[t]&&users[t].resign)||truPlan(nflResignPlan(R),R,t,u.year);
     R.forEach((p,i)=>{ if(!p||p.k.yrs>1||plan[i])return;
-      if(p.r<58||(eng26()?!vetOK(Object.assign({},p,{age:p.age+1}),33):p.age>=33))return;                  // likely to retire or go unsigned
+      if(p.r<(truV()?54:58)||(eng26()?!vetOK(Object.assign({},p,{age:p.age+1}),33):p.age>=33))return;                  // likely to retire or go unsigned
       out.push({key:faKey(t,p),n:p.n,p:p.p,team:t,age:p.age+1,r:p.r,pot:p.pot,
                 ask:Math.round(Math.min(nflMax(),nflAsk(p.r,p.p,p.age+1)*1.1)*10)/10});   // a signing's markup never passes the maximum contract (Instinct: a $22.9M ask over a $20.8M max)
     });
@@ -295,7 +295,7 @@ function nflRun(u,rng,healthy,elo,rec,choices){
   if(fbDeepNext())NAMES.forEach(t=>{ const R=u.roster[t]; if(R&&!fbDeepRoster(R))while(R.length<FB32_DEPTH*POS.length)R.push(null) });
   NAMES.forEach(t=>{
     const before=u.program[t], c=u.coach[t], R=u.roster[t], ch=chFor(t);
-    const plan=(ch&&ch.resign)?ch.resign:nflResignPlan(R);
+    const plan=(ch&&ch.resign)?ch.resign:truPlan(nflResignPlan(R),R,t,u.year);
     // the front office: the franchise tag (yours, or the computer's on its best man it can't keep), fifth-year options
     const tagI=FN?(ch&&ch.fo?(ch.tag!=null&&R[ch.tag]&&R[ch.tag].k.yrs<=1?ch.tag:null):foCpuTag(u,t,R,plan)):null;
     if(FN){ const OP=ch&&ch.fo?(ch.opt||{}):foOptPlan(R); R.forEach((p,i)=>{ if(foOptAble(p)&&OP[i]){ p.k.opt=foOptSal(p); p.k.yrs++; rep.opts=rep.opts||{}; (rep.opts[t]=rep.opts[t]||[]).push({n:p.n,p:p.p,sal:p.k.opt}) } }) }
@@ -314,7 +314,7 @@ function nflRun(u,rng,healthy,elo,rec,choices){
         rep.resigned[t].push({n:p.n,p:p.p,r:p.r,sal:p.k.sal,yrs:p.k.yrs,gt:p.k.gt,tag:tagI===i?1:undefined}) }
       else if(keep){p.k=ask;rep.resigned[t].push({n:p.n,p:p.p,r:p.r,sal:ask.sal,yrs:ask.yrs})}
       else{R[i]=null;rep.released[t].push({n:p.n,p:p.p,r:p.r});
-        if(p.r>=58&&vetOK(p,33)){p.from=t;if(ENGINE_V>=60.95)p._mv=1;pool.push(p)} else leave(t,p,"released")}
+        if(p.r>=(truV()?54:58)&&vetOK(p,33)){p.from=t;if(ENGINE_V>=60.95)p._mv=1;pool.push(p)} else leave(t,p,"released")}
     }
     if(FN)foSnap(u,t,R);   // the contracts the season ahead starts from: a release from here on leaves dead money
     // 2. aging
@@ -410,7 +410,7 @@ function nflRun(u,rng,healthy,elo,rec,choices){
     // few rebuild through youth
     return rk<8?"contend":rk>=28?"young":"balanced"};
   const limit={contend:0.99,balanced:0.93,young:0.85}, maxAge={contend:34,balanced:31,young:27};
-  for(let round=0;round<4;round++){
+  for(let round=0;round<(truV()?8:4);round++){
     const shoppers=NAMES.slice().sort((a,b)=>payroll(u.roster[a])-payroll(u.roster[b]));
     shoppers.forEach(t=>{
       const R=u.roster[t], st=styleOf(t), room=nflCapRoom(u,t)*limit[st]-payroll(R)-fillReserve(R);
@@ -421,7 +421,7 @@ function nflRun(u,rng,healthy,elo,rec,choices){
         if(cost>room)return;
         const v=nflGain(R,p)-cost/(PAY*foK())*0.08;
         if(v>bv){bv=v;best=[p,cost]}});
-      if(!best||bv<0.8)return;
+      if(!best||bv<(truV()?0.3:0.8))return;
       const [p,cost]=best; p.signed=true;
       p.k=FN?foContract(cost,nflYears(p.age,p.p),p.r,"ask",u.year+1):{sal:cost,yrs:nflYears(p.age,p.p)}; p.yrsHere=0; p.joined=u.year+1;
       const out=nflPlace(R,p);
@@ -429,6 +429,7 @@ function nflRun(u,rng,healthy,elo,rec,choices){
       if(out){rep.released[t].push({n:out.n,p:out.p,r:out.r}); if(out.r>=58&&!out.signed){out.from=t;out.ask=nflAsk(out.r,out.p,out.age);pool.push(out)} else leave(t,out,"released")}
     });
   }
+  truLate(pool,U_CH,{R:t=>u.roster[t],pay:payroll,res:fillReserve,cap:t=>nflCapRoom(u,t),end:(R,i)=>fbEndOf(R,i),gain:nflGain,put:(t,p,c)=>{ p.signed=true; p.k=FN?foContract(c,1,p.r,"ask",u.year+1):{sal:c,yrs:1}; p.yrsHere=0; p.joined=u.year+1; const out=nflPlace(u.roster[t],p); rep.signed[t].push({n:p.n,p:p.p,r:p.r,age:p.age,sal:p.k.sal,yrs:1,from:p.from}); if(out){ rep.released[t].push({n:out.n,p:out.p,r:out.r,why:"fa"}); leave(t,out,"released") } }});
   pool.filter(p=>!p.signed).forEach(p=>leave(p.from,p,"unsigned"));
   moversYear(u,pool,rep,{leap:0,floor:35});   // engine 60.95 (core 20_engine)
   NAMES.forEach(t=>u.roster[t].forEach(p=>{if(p)delete p.keep}));

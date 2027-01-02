@@ -484,6 +484,11 @@ function sc42Unit(rng,W){ let T=0; for(const k in W)T+=W[k]; let v=rng.r()*T; fo
 function sc42Lean(X,Q,i){ let J=X.on[i]; if(!J.length&&i===4)J=X.on[2]; const L=J.map(j=>{ const m=Q.u[i===4&&!X.on[4].length?2:i].m.find(x=>x.j===j); return m&&m.f!=null?m.f:1 }); return L.length?L.reduce((a,b)=>a+b,0)/L.length:1 }
 function sc42ShotW(X,Q){ const W={}; for(const k in SC_GOAL26){ const i=SC_UNIT[k], n=k==="FB"?X.on[i].length+(X.on[4].length?0:X.on[i].length*0.5):X.on[i].length; W[k]=SC_GOAL26[k]*n/SC30_NREF[i]*sc42Lean(X,Q,i) } return W }
 // the shooter within his unit: by his finishing lean
+/* engine 60.99998: who takes the shots that don't go in. A good finisher's lean counted in every shot, so the league's top man took 210 to 240 of them (the real one 130) for his 27 to 30 goals. Now it counts in full in the goals and a little in the rest: the same goals, from fewer shots */
+const SC_MISS=0.12;
+function scMissMan(rng,X,Q){ const W={}; for(const k in SC_GOAL26){ const i=SC_UNIT[k], n=k==="FB"?X.on[i].length+(X.on[4].length?0:X.on[i].length*0.5):X.on[i].length; W[k]=({CB:1.25,FB:1.3,CM:1.12,W:1,ST:0.84}[k]||1)*SC_GOAL26[k]*n/SC30_NREF[i]*Math.pow(sc42Lean(X,Q,i),SC_MISS) }
+  const u=SC_UNIT[sc42Unit(rng,W)]; let J=sc43On(X,u), uu=u; if((!J||!J.length)&&u===4){ J=sc43On(X,2); uu=2 } if(!J||!J.length)return sc42Man(rng,X,Q,u); const M=J.map(j=>Q.u[uu].m.find(x=>x.j===j)).filter(Boolean); if(!M.length)return null;
+  const w=M.map(m=>Math.pow(m.f||1,SC_MISS)); let v=rng.r()*w.reduce((a,b)=>a+b,0); for(let i=0;i<M.length;i++){ v-=w[i]; if(v<0)return {u:uu,j:M[i].j,n:M[i].n} } const m=M[M.length-1]; return {u:uu,j:m.j,n:m.n} }
 function sc42Shooter(rng,X,Q,u){ let J=sc43On(X,u), uu=u; if((!J||!J.length)&&u===4){ J=sc43On(X,2); uu=2 } if(!J||!J.length)return sc42Man(rng,X,Q,u);
   const M=J.map(j=>Q.u[uu].m.find(x=>x.j===j)).filter(Boolean); if(!M.length)return null; const T=M.reduce((t,m)=>t+(m.f||1),0); let v=rng.r()*T;
   for(const m of M){ v-=(m.f||1); if(v<0)return {u:uu,j:m.j,n:m.n} } const m=M[M.length-1]; return {u:uu,j:m.j,n:m.n} }
@@ -548,6 +553,7 @@ function sc42Stretch(rng,s,st,XI,lam,fin,ev){ const C43=scV43()&&XI&&XI.home&&XI
         if(SC43_DBG){ const D=globalThis.__s43=globalThis.__s43||{}, k=sd+(sh?sh.u:"x"), d=D[k]=D[k]||{n:0,za:0,es:0,q:0}; d.n++; d.za+=za; d.es+=E.s; d.q+=Math.max(0.3,Math.min(3,1+SC43C.shot*(za-E.s)-SC43C.keep*(zg-E.g))) }
         o=rng.r()<pg?"g":rng.r()<(pT-pG)/Math.max(1e-9,pS-pG)?"v":"x";
         if(o==="g"&&as&&!(rng.r()<SC42.assisted)){ a.splice(a.findIndex(z=>z[2]==="a"),1); as=null } }   // a goal's last ball three times in four, as before
+      if(C43&&sh&&o!=="g"&&truV()){ const q=scMissMan(rng,X,Q), i=a.findIndex(z=>z[2]==="s"); if(q&&q.j!==sh.j&&i>=0&&!(as&&as.j===q.j)){ sh=q; a[i]=[q.u,q.j,"s",q.n] } }
       if(C43&&sh&&scXV()){ sp9=scSetPiece(rng,X,Q,a,o,m,st.spk); if(sp9){ sh=sp9.t; as=null; X9=sp9.k } }
       if(o==="g"){ out[sd]++; ev.push({m:m,side:sd,k:"goal",u:rng.int(100),nm:sh?sh.n:undefined,un:sh?POS[sh.u].p:undefined,as:as&&o==="g"?as.n:undefined}); const oe=ev[ev.length-1], og=sp9?null:scOG(O,QO,oe,sh,keeper); if(sp9)oe.x9=sp9.k; if(og){ oe.og=og; delete oe.as } }
       else if(keeper&&o==="v")a.push([keeper.u,keeper.j,"v",keeper.n]);
@@ -777,7 +783,8 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knockout, ctx){
           const red=!!(X.booked&&!X.red&&bu>=0&&rng.r()<0.42*(scXV()?SCX.second:1)); K[sd]={red:red,bu:bu,at:rng.r()*(red?0.6:1)} } if(scXV()&&!K[sd]&&XI[sd]&&XI[sd].u[0].m[0]&&XI[sd].u[0].m[0].L){ const q=scStraight(rng,X,XI[sd],p/SC.yellow); if(q)K[sd]=q } }); st.c43=K }
     if(C42)st.m43=m;
     if(st.spk){ lamH*=1-SCX.pen.g; lamA*=1-SCX.pen.g }
-    if(C42){ const r=sc42Stretch(rng,s,st,XI,{home:lamH,away:lamA},{home:fH,away:fA},ev);
+    if(C42){ /* engine 60.99998: a side four up eases off, six up more (there were four wins by ten in 24 seasons; the real league has had none) */ if(truV()){ const L9=st.h-st.a, k9=Math.abs(L9)>=6?0.3:Math.abs(L9)>=4?0.6:1; if(k9<1){ if(L9>0)lamH*=k9; else lamA*=k9 } }
+      const r=sc42Stretch(rng,s,st,XI,{home:lamH,away:lamA},{home:fH,away:fA},ev);
       if(st.cld&&st.cld.s===s&&!st.cld.done){ const C=st.cld, a=C.att?C.w2:other(C.w2), o=other(a), [p,as]=cldPlay(C), X=st.S[a], Q=XI[a], man=(q,L)=>{ for(const k of [L[rng.int(L.length)],3,4,5,2,1]){ const z=sc42Man(rng,X,q,k); if(z)return z } return null }; C.done=1; const sh=man(Q,{wing:[5,5,4],through:[5,5,4],distance:[3,3,4],far:[1,1,5],near:[5,1,4],edge:[3,3,4]}[as]), kp=sc42Man(rng,st.S[o],XI[o],0);
         if(sh){ let am=null; for(let t=0;t<5&&!am;t++){ const z=man(Q,{wing:[4,2],through:[3,4],distance:[3,4],far:[3,4],near:[3,4],edge:[3,4]}[as]); if(z&&z.j!==sh.j)am=z } const pg=p*Math.exp((a==="home"?e:-e)/2), go=rng.r()<pg?"g":rng.r()<0.52?"v":"x", A=[]; const w=man(Q,[3,2]); if(w&&!/far|near|edge/.test(as))A.push([w.u,w.j,"p",w.n]); if(am)A.push([am.u,am.j,"a",am.n]); A.push([sh.u,sh.j,"s",sh.n]); if(go==="v"&&kp)A.push([0,kp.j,"v",kp.n]);
           r.ch.unshift({sd:a,m:t0+1,st:"won",a:A,o:go,cp:as}); if(go==="g")r[a==="home"?"h":"a"]++;

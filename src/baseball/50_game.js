@@ -909,6 +909,9 @@ function spCtx(t,step){
        hurt man's place is left out and the rest come round sooner. In a series the fit ones go first. What he costs his club is already in its strength (Talent), so the day's man is measured against the men who turn */
     let fit=null; if(ro&&ENGINE_V>=60.999){ const H=hurtSet(t), f=ro.filter(i=>!H.has(i)), lm=BK(BS_SP[2]); if(f.length<ro.length&&(f.length||R[lm]&&!H.has(lm))){
       if(R[lm]&&!H.has(lm)){ if(gk)f.push(lm); else f.splice(ro.findIndex(i=>H.has(i)),0,lm) } ro=fit=f } }
+    /* engine 60.99998: a sixth starter. Five men started all 162 games for every club, and 177 pitchers reached 162 innings (46 in the real league): the long man takes a turn every sixth to tenth game, by club, and the other five come round a day later */
+    const lm6=BK(BS_SP[2]), N6=ro&&!fit&&!gk&&truV()&&R[lm6]&&!hurtSet(t).has(lm6)?6+(strHash("six|"+t+"|"+SEA.year)>>>0)%4:0;
+    if(N6){ const all=ro.reduce((s,i)=>s+R[i].r,0)/ro.length, m6=(all*(N6-1)+R[lm6].r)/N6, p6=step%N6===N6-1?R[lm6]:R[ro[(step-Math.floor(step/N6))%ro.length]]; return {n:p6.n, q:(p6.r-m6)*(bsV5()?BS5.q:0.012)} }
     const k=gk?(gk-1)%4:fit?step%fit.length:ro?step%5:(step+strHash(t))%5, idx=ro?ro[k%ro.length]:k<3?BS_SP[k]:BK(BS_SP[k-3]), p=R[idx]; if(!p)return null;
     const mean=fit?fit.reduce((s,i)=>s+R[i].r,0)/fit.length:(R[BS_SP[0]].r+R[BS_SP[1]].r+R[BS_SP[2]].r+(R[BK(BS_SP[0])]||R[BS_SP[0]]).r+(R[BK(BS_SP[1])]||R[BS_SP[1]]).r)/5;
     return {n:p.n, q:(p.r-mean)*(bsV5()?BS5.q:0.012)} }catch(e){ return null } }

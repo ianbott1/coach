@@ -199,7 +199,7 @@ function nflFreeAgentPreview(u,myTeam,users){
   const out=[];
   NAMES.forEach(t=>{
     if(t===myTeam)return;
-    const R=u.roster[t], plan=(users&&users[t]&&users[t].resign)||nflResignPlan(R,u,t);
+    const R=u.roster[t], plan=(users&&users[t]&&users[t].resign)||truPlan(nflResignPlan(R,u,t),R,t,u.year);
     R.forEach((p,i)=>{ if(!p||!nbaExpiring(p)||plan[i])return;
       if(p.r<NBA_FA_R||(eng26()?!vetOK(Object.assign({},p,{age:p.age+1})):p.age>=33))return;                  // likely to retire or go unsigned
       out.push({key:faKey(t,p),n:p.n,p:p.p,team:t,age:p.age+1,r:p.r,pot:p.pot,
@@ -339,7 +339,7 @@ function nflRun(u,rng,healthy,elo,rec,choices){
 
   NAMES.forEach(t=>{
     const before=u.program[t], c=u.coach[t], R=u.roster[t], ch=chFor(t);
-    const plan=(ch&&ch.resign)?ch.resign:nflResignPlan(R,u,t);
+    const plan=(ch&&ch.resign)?ch.resign:truPlan(nflResignPlan(R,u,t),R,t,u.year);
     // the organisation moves slowly: results nudge it, they don't define it
     u.program[t]+=0.05*(elo[t]-u.program[t])+c.q*COACH_BUILD*0.4+rng.gauss(0,9);
     u.program[t]=Math.max(1320,Math.min(1740,u.program[t]));   // round 54: basketball's own range (was pro football's 1480-1920: after one summer every weak club sat at 1480, and the rebuild jobs were gone)
@@ -470,7 +470,7 @@ function nflRun(u,rng,healthy,elo,rec,choices){
         if(cost>room&&cost>nbaMin(p.age)+0.05){ if(room>=p.ask*0.8)cost=Math.round(room*10)/10; else return }   // what they have, if it's close
         const v=nflGain(R,p)-Math.max(0,cost-free)/PAY*0.08;
         if(v>bv){bv=v;best=[p,cost]}});
-      if(!best||bv<0.8)return;
+      if(!best||bv<(truV()?0.3:0.8))return;
       const [p,cost]=best;
       offers.push({t:t,p:p,sal:cost,yrs:nflYears(p.age,p.p,p.r),nz:rng.gauss(0,0.03),d:d});
     });
@@ -495,6 +495,7 @@ function nflRun(u,rng,healthy,elo,rec,choices){
       why=`signed with ${w.t} (${money2(w.sal)} for ${nOf(w.yrs,"year")}${r.length?": "+r.join(", "):""})` }
     else why=p.signed?"signed elsewhere":"didn't sign with anyone";
     rep.targets[t].push(Object.assign(e,{got:false,why:why,bid:o.sal})) }));
+  truLate(pool,U_CH,{R:t=>u.roster[t],pay:payroll,res:R=>0,cap:t=>nbaBudget(u,t),end:(R,i)=>R[BK(i)],gain:nflGain,put:(t,p,c)=>{ p.signed=true; p.k=nbaK(p,payroll(u.roster[t])+c<=NBA$.cap?c:nbaMin(p.age),1); p.yrsHere=0; p.joined=u.year+1; const out=nflPlace(u.roster[t],p); rep.signed[t].push({n:p.n,p:p.p,r:p.r,age:p.age,sal:p.k.sal,yrs:1,from:p.from}); if(out){ rep.released[t].push({n:out.n,p:out.p,r:out.r,why:"fa"}); leave(t,out,"released") } }});
   pool.filter(p=>!p.signed).forEach(p=>leave(p.from,p,"unsigned"));
   moversYear(u,pool,rep,{leap:0.07,floor:35});   // engine 60.95 (core 20_engine)
   NAMES.forEach(t=>u.roster[t].forEach(p=>{if(p)delete p.keep}));

@@ -24,6 +24,16 @@ function ctDeadline(){ const T=LEAGUE.trade, D=LEAGUE.dates||[]; if(!T)return -1
 function ctScore(sea,A,give,i,get,w){   // club A gives the man at slot i, gets "get": what it makes of that
   const R=sea.roster[A], R2=ctAfter(R,i,get), dNow=ctVal(R2,false)-ctVal(R,false);
   return {s:w*dNow+(1-w)*(ctVal(R2,true)-ctVal(R,true))-CT_PROP*Math.max(0,-dNow),R2:R2} }
+/* engine 60.99998: a busy deadline. There were four deals a league, always one man for one (hockey's real day has about 20, baseball's as many, pro football's ten). Now up to three rounds of calls and three deals a club, each a better pair than the one
+   it could have made next, and about a third of them carry a second man each way: a prospect for a useful reserve. Same lights as before, a little easier to please; a man moves once. Nothing is drawn */
+function ctBusy(sea,most,buyers,sellers,hurt,moved,cap,out){ const n={}, ok=(R2,R)=>!(cap&&ctPay(R2)>cap&&ctPay(R2)>ctPay(R));
+  const find=(B,Sl,need,flt)=>{ const RB=sea.roster[B], RS=sea.roster[Sl]; let best=null; RB.forEach((p,a)=>{ if(!p||hurt(B,a)||moved.has(p.n))return; RS.forEach((q,b)=>{ if(!q||ctGrp(a)!==ctGrp(b)||hurt(Sl,b)||moved.has(q.n)||flt&&!flt(p,q))return;
+    const xb=ctScore(sea,B,p,a,q,CT_BUY); if(xb.s<need)return; const xs=ctScore(sea,Sl,q,b,p,CT_SELL); if(xs.s<need||!ok(xb.R2,RB)||!ok(xs.R2,RS))return; const v=xb.s+xs.s; if(!best||v>best.v)best={v:v,B:B,Sl:Sl,a:a,b:b,gn:p.n,qn:q.n} }) }); return best };
+  for(let r=0;r<3&&out.length<most;r++)buyers.forEach(B=>{ if(out.length>=most||(n[B]||0)>r)return; let best=null; sellers.forEach(Sl=>{ if((n[Sl]||0)>r||Sl===B)return; const d=find(B,Sl,r?0.6:1.2); if(d&&(!best||d.v>best.v))best=d }); if(!best)return;
+    const x={my:best.B,t:best.Sl,a:best.a,b:best.b,gn:best.gn,qn:best.qn,y:sea.year,d:(LEAGUE.dates||[])[sea.step]||"",cpu:1,step:sea.step}; moved.add(x.gn); moved.add(x.qn);
+    if((strHash("two|"+x.gn+"|"+x.qn+"|"+sea.year)>>>0)%100<38){ const g0=ctGrp(x.a), e=find(best.B,best.Sl,-1.5,(p,q)=>p.age<=24&&q.age>=25&&ctGrp(sea.roster[best.B].indexOf(p))!==g0); if(e&&e.v>-1){ const RB=sea.roster[x.my], RS=sea.roster[x.t];
+      const B2=RB.map((p,i)=>i===x.a?RS[x.b]:i===e.a?RS[e.b]:p), S2=RS.map((q,i)=>i===x.b?RB[x.a]:i===e.b?RB[e.a]:q); if(ok(B2,RB)&&ok(S2,RS)){ x.a2=e.a; x.b2=e.b; x.gn2=e.gn; x.qn2=e.qn; moved.add(x.gn2); moved.add(x.qn2) } } }
+    if(tdApply(sea,x)){ out.push(x); n[x.my]=(n[x.my]||0)+1; n[x.t]=(n[x.t]||0)+1 } }) }
 function cpuDeadline(sea){
   if(LEAGUE.trade&&LEAGUE.trade.cpu&&LEAGUE.trade.cpu(sea))return;   // a league's own deadline (pro basketball's front office)
   if(!LEAGUE.trade||!sea.roster||sea._ctDone===sea.year)return;
@@ -32,13 +42,14 @@ function cpuDeadline(sea){
   const pct=t=>{ const r=rec[t]||[0,0]; return ((r[0]||0)+5)/((r[0]||0)+(r[1]||0)+10) };
   const hurt=(t,i)=>{ const p=sea.roster[t][i]; return !!(p&&(p.ln||p.sy))||sea.talent.active(t).some(e=>e.idx===i) };
   const groups={}; NAMES.forEach(t=>{ const g=LEAGUE.trade.sameDiv?CONF[t]:"all"; (groups[g]=groups[g]||[]).push(t) });
-  const out=[], used={}, most=Math.max(1,Math.round(NAMES.length/CT_PER));
+  const T6=truV()&&TRU.tr[LEAGUE.id]||0, out=[], used={}, most=T6||Math.max(1,Math.round(NAMES.length/CT_PER));
   // engine 26 (round 112): a man traded with a coach this season isn't dealt on again at the deadline (Atlanta sent on to
   // Washington the man Kansas City had just traded them, test/trades.js); gated, as the deadline's deals move results
   const moved=new Set(); if(typeof ENGINE_V!=="undefined"&&ENGINE_V>=26&&typeof tdAllTrades==="function")try{ tdAllTrades().forEach(x=>{ if(x&&!x.cpu&&(x.y===undefined||x.y===sea.year)){ moved.add(x.gn); moved.add(x.qn) } }) }catch(e){}
   Object.keys(groups).sort().forEach(g=>{
     const clubs=groups[g].filter(t=>humans.indexOf(t)<0&&sea.roster[t]).sort((a,b)=>pct(b)-pct(a)||(a<b?-1:1)), n=clubs.length;
-    const buyers=clubs.slice(0,Math.round(n*0.3)), sellers=clubs.slice(n-Math.round(n*0.35));
+    const buyers=clubs.slice(0,Math.round(n*(T6?0.5:0.3))), sellers=clubs.slice(n-Math.round(n*(T6?0.45:0.35)));
+    if(T6)return ctBusy(sea,T6,buyers,sellers,hurt,moved,cap,out);
     buyers.forEach(B=>{ if(out.length>=most||used[B])return; let best=null;
       sellers.forEach(Sl=>{ if(used[Sl]||Sl===B)return; const RB=sea.roster[B], RS=sea.roster[Sl];
         RB.forEach((p,a)=>{ if(!p||hurt(B,a)||moved.has(p.n))return; RS.forEach((q,b)=>{ if(!q||ctGrp(a)!==ctGrp(b)||hurt(Sl,b)||moved.has(q.n))return;
@@ -51,6 +62,6 @@ function cpuDeadline(sea){
 // the deals of the day, for the news (a buyer's new man, his old club)
 function cpuTradesHTML(){ const L=((SEA&&SEA.cpuTr)||[]).filter(x=>!LEAGUE.trade.sameDiv||CONF[x.my]===CONF[S.myTeam]); if(!L.length)return "";   // soccer: your division's
   return `<div class="grouphead">Around the league: deadline deals</div><div class="card" style="padding:6px 12px">`+L.map(x=>{ const g=SEA.roster[x.my].find(p=>p&&p.n===x.qn), q=SEA.roster[x.t].find(p=>p&&p.n===x.gn);
-    return `<div style="margin:4px 0">${esc(x.my)} get ${g?plLink(x.my,g.n):esc(x.qn)}${g?` <span style="color:var(--muted)">${esc(POS[SEA.roster[x.my].indexOf(g)%POS.length].p)} ${g.r}</span>`:""} from ${esc(x.t)} for ${q?plLink(x.t,q.n):esc(x.gn)}${q?` <span style="color:var(--muted)">${q.r}, ${q.age||""}</span>`:""}</div>` }).join("")+`</div>` }
+    return `<div style="margin:4px 0">${esc(x.my)} get ${g?plLink(x.my,g.n):esc(x.qn)}${g?` <span style="color:var(--muted)">${esc(POS[SEA.roster[x.my].indexOf(g)%POS.length].p)} ${g.r}</span>`:""} from ${esc(x.t)} for ${q?plLink(x.t,q.n):esc(x.gn)}${q?` <span style="color:var(--muted)">${q.r}, ${q.age||""}</span>`:""}${x.qn2?`. ${plSafe(x.my,x.qn2)} came too, and ${plSafe(x.t,x.gn2)} went the other way`:""}</div>` }).join("")+`</div>` }
 // on the home screen for a while after deadline day (three weeks of football, a week of the daily leagues)
 function cpuNewsCard(){ if(LEAGUE.trade&&LEAGUE.trade.on&&LEAGUE.trade.on())return LEAGUE.trade.news?LEAGUE.trade.news():""; const L=(SEA&&SEA.cpuTr)||[]; if(!L.length||SEA.phase!=="week")return ""; const k=SEA.step-L[0].step; if(k<1||k>(LEAGUE.daily?7:3))return ""; return cpuTradesHTML() }
