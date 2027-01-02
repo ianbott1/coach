@@ -10090,6 +10090,7 @@ Ian's yes, from the move library he found. Both basketball games.
   - Long giveaways go out to centre before they come back once. Spells in their own end over 15 s: 0.4 / 0 in ten minutes, over 10 s 1.7 / 1.2. Plain turn-backs hardly moved, 8.7 / 8.2: who has it when is counted in the box score, so the windows stay.
   - A man held onside skates to his place from there (`CU9`); he was there in one stride. The settling runs on the last two passes, not the last: on the last alone the carrier was late and offsides doubled. Entries with a man offside: 1.2 / 1.3 in ten minutes.
   - Season results: fast goldens on this Mac give the same hash as b47546e4 in pro hockey, pro basketball, pro football, soccer and baseball. Failing on b47546e4 too, with the same counts: hk-lastminute 189, hk-pb 90, hk-oneshift 1.
+  - Filmed: Boston, Dallas and `hk-full` (a penalty, two goals, two saves, changes). Open, not from this work: the PP badge stays up with no time once the two minutes are gone, and after the power play goal (a power play goes by whole minutes). In these films the score reads from 0-0 until the first goal, because they start partway into a game.
 - **Credits** are behind a small "Credits" at the foot of each game's title screen and nowhere else (Ian: not on the main page). Basketball's moved there too. Leave them in while the data is.
 
 ## What looked wrong in the 3D of 1 January, mended (1 January 2027; drawing only, no engine number; NOT released)
