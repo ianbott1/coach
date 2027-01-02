@@ -10143,3 +10143,11 @@ Ian's yes, from the move library he found. Both basketball games.
 - Tests: test/bb-events.js (new), opening in all seven, and for college basketball bb-calibrate, bb-screens, march, carry-on from the live page, moment; one-name. bb-nit fails "some of them were in it 0" the same way on the page before this work (it is pinned to 60.95).
 - Stills only, drawn in software: a mascot has not been seen moving, or on a real screen. His fur, speed and place with a graphics chip want a look on the Mac.
 - Not built: mascots in the other three sports, tournament floors with their own paint.
+
+## The joint build of 2 January 2027 (engine 60.99997; falls and dives, roster moves, tournaments, mascots; NOT released)
+- Everything above from the falls on, joined on `claude/project-thread-ufgbfo`. Only this file conflicted. Test build: project files, coach-test-build-2-jan/ (the try-*.html pages are not for the live site).
+- Fast goldens with `ENGINE_NOW=60.99995` against a build of `main` 5bce1842: the same hash in six. Baseball's moves only through `distinctLeague(U,1)` in the summer (reliever names, meant): with that call as it was the hash is the same too. Nothing re-recorded.
+- MATCH on the joined pages: `carry-on` from the live pages and `opening` in all seven, `roster-moves`, `bb-events`, `one-name`, `fb-finish`, `fb-header`, `fb-falls`, `bb-words`, `bb-finish`, `bb-swing`, `bb-timeout-now`, `bs-field`, `bs-motion`, `body-jumps`, `sc-follow`. Every page opened and a match played to the end.
+- `fb-falls` and `body-jumps` fail beside other tests and pass alone: run them alone. `sc-touch` gives 63% on its one match, under its 65%; over four matches 70 of 97 passes, the live page 55 of 75 over three, so nothing moved.
+- `live-stats` read the box score before the week was over (`live.wk9`): mended, football pro MATCH. `fb-caption` stopped there too, on the live pages as well; it now gets past that but did not finish in two minutes here, so it has no result.
+- Nothing here has been seen on a real graphics chip.
