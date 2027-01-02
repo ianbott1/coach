@@ -54,6 +54,7 @@ Re-recording goldens needs his yes each time. So does any data under a non-comme
 - Players' faces (1 January): a goal, a touchdown and a beaten side close up (brows, lids, mouth), the five new cuts from the side and behind, and the frame rate (tools/measure/head-fps.js), then a phone.
 Built in the cloud and seen only drawn in software, or not at all. Nothing here changes a result.
 - 2 January, real roster moves (core 63_moves, stills only at phone width): the minors on the Roster tab, the waiver wire and loans on the Trades tab, and their cards under Needs a decision.
+- 2 January, mascots (core 97_mascot3d, software stills only): the walk and the dance in motion, how many frames it costs, whether he stands in the way of the chains, a photographer or a cheerleader; both footballs and both basketballs, a timeout in basketball, and a March game with two.
 - 31 December, players' faces, second pass (only stills): eyes, brows, skin and coily hair in a match's close-ups, moving, and the frame rate there (`tools/measure/head-fps.js`).
 - 31 December, ballparks (only stills): a homer over a high wall (Boston, left) and over a low one; a ball off a high wall and the outfielder playing it; robbed homers; the frame rate in the open parks with a city behind (San Francisco, Pittsburgh, Boston); the join of fence and stand where the wall turns sharply (Houston, Boston).
 - 31 December, Ian's feedback of 30 December (what happened to each item: the end of docs/FEEDBACK-2026-12-30-ian.md). All seen only in stills or counted:
