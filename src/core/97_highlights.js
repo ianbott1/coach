@@ -430,6 +430,10 @@ function hlEvNames(L,d){ if(!d||!d._ev)return null; const g=L.g, out=[];
     const i=R.findIndex(p=>p&&p.n===c.who); if(i>=0)out.push([tm===g.home?0:1,"s",i]) });
   return out }
 function hlEvPlayback(L,d){ if(!HL_SPORT.evPB||!d||d.seg==null||typeof d.seg!=="number"||d.so||(HL_SPORT.evPB.skip&&HL_SPORT.evPB.skip(d)))return 0; return Math.round(hlEvPlan(L,d).tot) }
+/* the clock runs through a chance: it stood for as long as the chance took to draw and then went on. What the chance takes is spread over the play before it, so it comes to the second of the shot as the shot gets there (1 January 2027). f: how far through the stretch; c, ms: in a chance, and how far into it. Gives the f the clock shows */
+function hlRunF(d,f,c,ms,q0){ const S=HL_SPORT.evPB, P=d&&d._ev; if(!S||!S.run||!P)return f; const i=c?P.seg.findIndex(q=>q.c===c)-1:q0?P.seg.indexOf(q0):P.seg.findIndex(q=>q.k==="amb"&&f<q.f1), q=P.seg[i], n=P.seg[i+1]; if(!q||q.k!=="amb"||!n||q.reel)return f;
+  const D=hlClipMs(n.c,0,n.c.reveal!=null?n.c.reveal:HL_SPORT.reveal), A=q.ms, w=q.f1-q.f0; if(!(A>0)||!(w>0))return f; let lo=q.f0; (S.fixed?S.fixed(d):[]).forEach(z=>{ if(z>lo&&z<q.f1&&(q.f1-z)/w*A>2.5*D)lo=z }); if(!c&&f<=lo)return f;
+  const a=(q.f1-lo)/w*A, r=c?a+Math.min(D,ms||0):(f-lo)/w*A; return lo+(q.f1-lo)*Math.min(1,r/(a+D)) }
 let hlEvKey="", hlEvLab=0, hlEvClk="";
 function hlEvDraw(x,W,H){
   const PB=live.pb, d=PB.d, P=hlEvPlan(live,d), S=HL_SPORT.evPB, el=PB.frozen!=null?PB.frozen:mNow()-PB.at;
@@ -441,11 +445,11 @@ function hlEvDraw(x,W,H){
   if(q.k==="clip"){ const u=Math.min(1,(el-q.at)/Math.max(1,q.ms)), lf=!!q.c.life, t=lf?hlLifeT(q.c,u):u, rv0=q.c.reveal!=null?q.c.reveal:HL_SPORT.reveal, rv=rv0;   // the 3D picture runs M3_LAG behind: what the page says and the sound wait for it in hlPage
     if(rv!=null&&t>=rv&&HL_SPORT.feedClips&&q.c.text&&typeof hlFeedTick==="function"){ const c0=q.c; hlFeedTick(()=>[{k:"c|"+d.seg+"|"+c0.f, m:S.clock(d,c0.f), team:c0.tm||"", text:c0.text, big:c0.kind==="goal"?"goal":null}]) }   // round 111: the clip's line in the play by play
     if(rv!=null&&t>=rv){ goal(q.c); if(q.c.after&&!q.c._snd){ q.c._snd=1; const g0=live.g; hlPage(()=>{ if(!live||live.g!==g0)return; try{ if(HL_SPORT.sound)HL_SPORT.sound(q.c); else if(typeof sfx==="function"){ const mine=(q.c.e&&q.c.e.side==="home")===(live.g.home===S.myTeam); sfx(mine?"score":"against",1) } }catch(e){} }) } }
-    clock=(HL_SPORT.headClock&&HL_SPORT.headClock(q.c))||S.clock(d,q.f);
+    clock=S.run?S.clock(d,hlRunF(d,q.f,q.c,Math.min(el-q.at,q.ms))):(HL_SPORT.headClock&&HL_SPORT.headClock(q.c))||S.clock(d,q.f); HL.clk=clock;
     hold();
     if(q.c.l0>0)hlReelCut("c|"+d.seg+"|"+i,0,true); HL_SPORT.frame(x,W,H,q.c,t); if(typeof m3Cue==="function"&&(hlBig(q.c)||hlNear(q.c)))m3Cue(q.c,rv0!=null&&t>=rv0,t>=0.965) }
   else { let f=q.f0+(q.f1-q.f0)*Math.min(1,(el-q.at)/Math.max(1,q.ms)); const R=hlEvReel(live,d,q);
-    if(R){ const z=hlReelAt(R.W,(el-q.at)/Math.max(1,q.ms)); f=Math.max(q.f0,Math.min(q.f1,z[0]/(S.span(d)*60))); hlReelCut("e|"+d.seg+"|"+i,z[1],z[1]>0||R.W[0][0]>R.a+0.05) } clock=S.clock(d,f);
+    if(R){ const z=hlReelAt(R.W,(el-q.at)/Math.max(1,q.ms)); f=Math.max(q.f0,Math.min(q.f1,z[0]/(S.span(d)*60))); hlReelCut("e|"+d.seg+"|"+i,z[1],z[1]>0||R.W[0][0]>R.a+0.05) } clock=S.clock(d,hlRunF(d,f,null,0,q)); HL.clk=null;
     hold();
     if(HL_SPORT.amb)HL_SPORT.amb(x,W,H,d,f) }   // round 103: the stretch and how far through it (soccer plays its touches from them)
   // the page follows: a redraw when the score moves, the clock in the header otherwise
