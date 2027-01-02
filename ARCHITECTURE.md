@@ -10093,7 +10093,7 @@ Ian's yes, from the move library he found. Both basketball games.
   - Filmed: Boston, Dallas and `hk-full` (a penalty, two goals, two saves, changes). Open, not from this work: the PP badge stays up with no time once the two minutes are gone, and after the power play goal (a power play goes by whole minutes). In these films the score reads from 0-0 until the first goal, because they start partway into a game.
 - **Credits** are behind a small "Credits" at the foot of each game's title screen and nowhere else (Ian: not on the main page). Basketball's moved there too. Leave them in while the data is.
 
-## What looked wrong in the 3D of 1 January, mended (1 January 2027; drawing only, no engine number; NOT released)
+## What looked wrong in the 3D of 1 January, mended (1 January 2027; drawing only, no engine number; released 1 January, 11:10 PM Central)
 - All of 1 January's scenes were filmed at real speed on the Mac (`tools/measure/watch-real.js`): 171 faults, the list in project files, watch-1-jan/. `tools/measure/watch-step.js` films the same scenes a step at a time without a graphics card.
 - **Ejections have a picture** (core/97_eject3d.js): the two men nose to nose, the referee, the man walking off. Both challenges get their answer on the screen (`rvPic`), and hockey's score changes before the next thing is asked (`live.rq` holds the engine's next).
 - **Throw-ins** (basketball/72_highlights): a man walks to the ball, picks it up and passes it in.
