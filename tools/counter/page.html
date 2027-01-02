@@ -42,7 +42,7 @@ input{font:inherit;width:100%;padding:11px;border:1px solid var(--line);border-r
   <div class="card"><h2>People playing each day</h2><div class="key"><span><i style="background:var(--new)"></i>First time</span><span><i style="background:var(--back)"></i>Came back</span></div>
     <div id="plot"></div><details><summary>Show as a table</summary><table id="days"></table></details></div>
   <div class="card" id="fromCard"><h2>Where players came from</h2><p class="dim say" id="fromSay"></p><div class="wide"><table id="from"></table></div></div>
-  <div class="card" id="stopCard"><h2>Where people stop</h2><select id="which" aria-label="Game"></select><p class="say" id="stopSay"></p><div class="steps" id="stop"></div><p class="dim" style="margin-top:12px">"Stopped" means they got no further and have not been back today or yesterday.</p></div>
+  <div class="card" id="stopCard"><h2>Where people stop</h2><select id="which" aria-label="Game"></select><p class="say" id="stopSay"></p><p class="say dim" id="handSay" hidden></p><div class="steps" id="stop"></div><p class="dim" style="margin-top:12px">"Stopped" means they got no further and have not been back today or yesterday.</p></div>
   <div class="card"><h2>Game by game</h2><div class="wide"><table id="games"></table></div></div>
   <div class="card dim"><p>A person here is one browser with a random number. Someone who plays on a phone and a laptop counts twice, and someone who clears their browser counts again. Browsers that block counting are missed. "No site given" is a typed address, a message, or an app that does not say. Days are Central time.</p></div>
 </div>
@@ -74,6 +74,7 @@ function extra(D){ const none="Nobody new since this began being noted.", C=D.ca
   $("fromSay").textContent=C.length?"Each person's first visit."+since:none;
   if(C.length){ const h=mk("tr",null,T); ["","People","Played","Played another day"].forEach(x=>mk("th",x,h)); const L=C.slice(0,10), R=C.slice(10); if(R.length)L.push(R.reduce((a,r)=>({src:"",n:a.n+r.n,played:a.played+r.played,back:a.back+r.back}),{src:"",n:0,played:0,back:0})); const top=Math.max(...L.map(r=>r.n));
     L.forEach(r=>{ const t=mk("tr",null,T), c=mk("td",r.src?SRC[r.src]||r.src:"Others",t), b=mk("div",null,c); b.className="bar"; b.style.width=100*r.n/top+"%"; [r.n,r.played,r.back].forEach(n=>mk("td",num(n),t)) }) }
+  const H=D.hand||{}, hs=$("handSay"); hs.hidden=!(H.n&&which==="all"); if(H.n)hs.textContent="New since "+say(H.d)+": "+ppl(H.n)+", of whom "+num(H.phone+H.desk)+" touched the page ("+num(H.phone)+" by finger, "+num(H.desk)+" by mouse or keyboard). The other "+num(H.n-H.phone-H.desk)+" loaded it and did nothing, and are probably robots.";
   const W=$("which"); W.textContent=""; [["all","All seven games"],...Object.entries(GAME)].forEach(([k,v])=>{ const o=mk("option",v,W); o.value=k; o.selected=k===which });
   const S=(D.steps||[]).filter(s=>s.game===which), P=$("stop"); P.textContent=""; const all=S.reduce((a,s)=>a+s.n,0); if(!all){ $("stopSay").textContent=none; return }
   const from=which==="all"?0:1, G=STEP.map((x,i)=>{ const at=S.find(s=>s.m===i)||{n:0,gone:0,mo:0}; return {i,reach:S.reduce((a,s)=>a+(s.m>=i?s.n:0),0),gone:at.gone,mo:at.mo} }).slice(from);

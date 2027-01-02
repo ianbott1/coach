@@ -6,6 +6,9 @@
    And two things more (Ian: "Yes let's do those"): where someone came from, noted once, on the first visit, as the name
    of the site and never the page or the search (or the word in a link of Ian's own, ?from=twitter); and how far they
    get, from the first screen of a new career to a second season. The games page (src/landing.html) uses this same file.
+   And whether a hand was ever on the page (2 January 2027: of 18 visitors in two days 15 did nothing at all, and nothing
+   said whether they were people): the first real tap, click, scroll wheel or key, as "touch" or "mouse". A robot that only
+   loads the page never sends it.
    It can never matter to a game: the call is sent and forgotten (nothing waits for the answer), any error is swallowed,
    three failures stop it until the next visit, and it draws no number from the game's own dice. Copies opened from a
    file, test builds on another address and the browser tests are not counted, nor is anyone who pressed "Don't count
@@ -28,3 +31,6 @@ function tally(e,g){ try{
   fetch(TALLY.url,{method:"POST",mode:"no-cors",keepalive:true,credentials:"omit",body:r.id+" "+k+(r.from&&(e==="open"||e==="visit")?" "+r.from:"")}).catch(()=>{ TALLY.bad++; delete TALLY.sent[k];
     try{ const q=JSON.parse(L.getItem(TALLY.key)); delete q.sent[k]; L.setItem(TALLY.key,JSON.stringify(q)) }catch(x){} });
 }catch(x){ TALLY.bad++ } }
+function tallyHand(g){ try{ if(!tallyOn())return; const T=["pointerdown","touchstart","wheel","keydown"], o={capture:true,passive:true},
+  f=ev=>{ if(!ev.isTrusted)return; T.forEach(t=>removeEventListener(t,f,o)); tally(ev.type==="touchstart"||/touch|pen/.test(ev.pointerType||"")?"touch":"mouse",g) };
+  T.forEach(t=>addEventListener(t,f,o)) }catch(x){} }
