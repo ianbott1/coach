@@ -174,6 +174,9 @@ const BB_LEANMAX=1.4, BB_USE=_bbE("BB_USE")||0.33, BB_START26=_bbE("BB_START")||
 /* a starter's share of his spot's minutes. Engine 60.99998 (2 January 2027): the better he is than the men he starts with, the more he plays: the busiest man in the pros had 33 minutes a game and in college 29, against 38 and 36 to 40, because every starter had
    about two thirds. [the middle starter, for each point better, the least, the most] */
 const BB_FS61={nba:[0.68,0.026,0.54,0.9],ncaab:[0.79,0.018,0.62,0.97]};
+/* the same engine: who plays more takes a little less of each minute's shots (with the longer minutes alone 22 men scored 25 a game in a career's first season; about 9 to 14 do) */
+const BB_TIRE61=_bbE("BB_TIRE")||0.7;
+const bbTire=(p,avg)=>ENGINE_V>=60.99998&&LEAGUE.id==="nba"?Math.pow(BB_FS61.nba[0]/bbFs(p,avg),BB_TIRE61):1;
 const bbFs=(p,avg)=>{ const Q=typeof ENGINE_V!=="undefined"&&ENGINE_V>=60.99998?BB_FS61[LEAGUE.id]:null; return Q?Math.max(Q[2],Math.min(Q[3],Q[0]+Q[1]*(p.r-avg))):Math.max(0.6,Math.min(0.82,BB_START26+0.012*(p.r-avg))) };
 /* follow-up: blocks are the most bunched count in the game (the league's leader blocks 3.0 to 3.8 a game, more than half
    his team's): a rim protector's lean counts BB_BLKX times and a centre's role BB_BLKC more, and the team blocks BB_BLK26
@@ -215,7 +218,7 @@ function bbLines26(rng,c,M,O,L,sl,extra,at,line,t3,t2,t1){
   // a scorer's share grows with his rating by a constant factor a point (the best in the league take about a third of
   // their team's shots, a good team's second option a fifth)
   const ex=_bbE("BB_EXP")||BB_EXP26[LEAGUE.id]||1.9;
-  P.forEach(x=>{ x.st=starOf(x.pl); x.sc=Math.exp(ex*(x.pl.r-60)/20+bbScorer(x.pl)+rng.gauss(0,0.3)); x.L=x.j>=0?L[x.j]:(extra[x.pl.n]=extra[x.pl.n]||line()) });
+  P.forEach(x=>{ x.st=starOf(x.pl); x.sc=Math.exp(ex*(x.pl.r-60)/20+bbScorer(x.pl)+rng.gauss(0,0.3))*(x.t?1:bbTire(x.pl,avgR)); x.L=x.j>=0?L[x.j]:(extra[x.pl.n]=extra[x.pl.n]||line()) });
   const tot=P.reduce((t,x)=>t+x.min,0)||1;
   // a count shared by minutes, role, rating and lean; the scorers held to BB_USE of the kind each
   const share=(k,n,rk,sc)=>{ if(!(n>0))return; let w=P.map(x=>x.min/tot*x.R[rk]*(sc?x.sc:x.st)*Math.pow(bbLean(x.pl,rk),rk==="blk"?BB_BLKX:rk==="ast"?2:1)*(rk==="blk"&&x.pos==="C"?BB_BLKC:1));   // a rim protector's blocks and a point guard's assists lean twice
@@ -292,7 +295,7 @@ function bbNameMen(t,sea,seed){ const R=(sea&&sea.roster&&sea.roster[t])||[], hu
   const rg=new RNG(seed>>>0), ex=_bbE("BB_EXP")||BB_EXP26[LEAGUE.id]||1.9, avgR=act.reduce((a,x)=>a+x.pl.r,0)/Math.max(1,act.length);
   const star=act.reduce((b,x)=>!b||x.pl.r>b.pl.r?x:b,null);
   P.forEach(x=>{ x.j=R.indexOf(x.pl); x.R=ROLE26[x.pos]; if(x.R.pts2===undefined)x.R=Object.assign({},x.R,{pts2:x.R.pts,pts1:x.R.pts});
-    x.st=Math.max(0.55,1+(x.pl.r-60)/20*BB_SLOPE26+rg.gauss(0,0.22)); x.sc=Math.exp(ex*(x.pl.r-60)/20+bbScorer(x.pl)+rg.gauss(0,0.3));
+    x.st=Math.max(0.55,1+(x.pl.r-60)/20*BB_SLOPE26+rg.gauss(0,0.22)); x.sc=Math.exp(ex*(x.pl.r-60)/20+bbScorer(x.pl)+rg.gauss(0,0.3))*(x.t?1:bbTire(x.pl,avgR));
     // his leans and shooting (attrOf is the cost): kept with the man while his attributes and rating stand
     let C=BB_NLC.get(x.pl); if(!C||C.at!==x.pl.at||C.r!==x.pl.r||C.pos!==x.pos){ const nl={}; ["tpm","pts2","pts1","reb","orb","ast","stl","blk"].forEach(rk=>{ nl[rk]=Math.pow(bbLean(x.pl,rk),rk==="blk"?BB_BLKX43:rk==="ast"?2:1)*(rk==="blk"&&x.pos==="C"?BB_BLKC:1) });
       C={at:x.pl.at,r:x.pl.r,pos:x.pos,nl:nl,ef:{tpm:bbEff(x.pl,"tpm"),pts2:bbEff(x.pl,"pts2"),ftm:bbEff(x.pl,"ftm")},la:bbV43()?bbLean(x.pl,"to"):Math.sqrt(bbLean(x.pl,"ast"))}; BB_NLC.set(x.pl,C) }
