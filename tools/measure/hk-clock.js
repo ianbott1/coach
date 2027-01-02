@@ -1,0 +1,12 @@
+/* The clock on the screen while hockey is played: does it stand while play goes on, does it run back, is it at the goal's own second when the goal goes in. node tools/measure/hk-clock.js dist   GAMES=Boston:7,Dallas:11 (1 January 2027) */
+const {chromium}=require('playwright'),path=require('path'); const D=path.resolve(process.argv[2]||'dist'), GAMES=(process.env.GAMES||'Boston:7,Vegas:5,Dallas:11,Montreal:3').split(',').map(q=>q.split(':'));
+async function one(b,T,sd){ const p=await b.newPage(); p.on('pageerror',e=>console.log('page error',e.message)); await p.goto('file://'+path.join(D,'hockey-coach-pro.html'));
+  const r=await p.evaluate(([T,sd])=>{ newDynasty(T,+sd,'T'); S.title=false; S.guide=false; render(); for(let k=0;k<3&&!live;k++)doAdvance(); let n=0; while(live&&!live.done&&n++<5000){ if(live.ask){ answerLive(live.ask.dp.opts[0][0]); continue } liveTick() }
+    const sec=c=>{ const m=/(\d+):(\d\d)/.exec(c); return m?+m[1]*60+ +m[2]:null }, SP=HL_SPORT.evPB, o={clips:0,stand:[],back:[],goal:[],eg:null,amb:0,hold:[]};
+    for(const d of live.drives.filter(q=>typeof q.seg==='number')){ let P; try{ P=hlEvPlan(live,d) }catch(e){ o.eg=String(e); continue } let last=null, run=0;
+      for(const q of P.seg){ if(q.reel){ o.reel=1; continue } for(let t=0;t<q.ms;t+=250){ const f=q.k==='amb'?q.f0+(q.f1-q.f0)*t/q.ms:q.f, fs=q.k==='amb'?hlRunF(d,f,null,0,q):hlRunF(d,f,q.c,t), c=sec(SP.clock(d,fs)); if(c==null)continue;
+          const v=hkT0(d)*60+fs*hkSpan(d)*60; if(last!=null&&v<last-0.01)o.back.push([d.seg,q.k,+(v-last).toFixed(1)]); const D=q.k==='clip'?hlClipMs(q.c,0,q.c.reveal!=null?q.c.reveal:HL_SPORT.reveal):1e9;
+          if(last!=null&&v-last<0.005&&t<D){ run+=.25; o.stand.length||0 } else { if(run>1)o.hold.push([d.seg,q.k,run]); run=0 } last=v }
+        if(q.k==='clip'){ o.clips++; const D=hlClipMs(q.c,0,q.c.reveal!=null?q.c.reveal:HL_SPORT.reveal); o.goal.push(+(hkSpan(d)*60*(hlRunF(d,q.f,q.c,D)-q.f)).toFixed(2)) } } }
+    o.off=o.goal.filter(x=>Math.abs(x)>0.6).length; delete o.stand; o.goal=o.goal.slice(0,4); return o },[T,sd]); await p.close(); return r }
+(async()=>{ const b=await chromium.launch(); let bad=0; await Promise.all(GAMES.map(async g=>{ const r=await one(b,...g); console.log(g[0],'chances',r.clips,'| clock stands over 1 s while play goes on:',r.hold.length,JSON.stringify(r.hold.slice(0,5)),'| runs back:',r.back.length,JSON.stringify(r.back.slice(0,4)),'| not at its own second when it goes in:',r.off,r.eg||'') })); await b.close() })();
