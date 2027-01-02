@@ -10148,3 +10148,32 @@ Ian's yes, from the move library he found. Both basketball games.
 - `live-stats` read the box score before the week was over (`live.wk9`): mended, football pro MATCH. `fb-caption` stopped there too, on the live pages as well; it now gets past that but did not finish in two minutes here, so it has no result.
 - The mascots this build first had were taken out on 2 January (Ian). Joined now on `claude/project-thread-hqimsb`, which holds all of `claude/project-thread-ufgbfo`.
 - Nothing here has been seen on a real graphics chip.
+
+## Truer numbers and season realism (2 January 2027, engine 60.99998, `truV()`, `vetV()`, `fbTru()`; NOT released)
+Ian: "if it is like close to real life i am fine, it is only when it is far off that it is more of an issue". Each fault of the 31 December realism check was measured again first. `tools/measure/truth.js` and `tools/measure/season.js` print one line a season; before is a76648be, seasons played by the computer.
+
+| | Before | Now | Real |
+|---|---|---|---|
+| Pro football: throws, yards a carry | 39, 3.3 | 32.5, 4.6 | 32, 4.4 |
+| College football: throws, yards a carry | 40, 3.2 | 33.5, 4.7 | 31, 4.2 |
+| Regulars of 34 and over after the first season: hockey, baseball, pro basketball | 9 to 27, 9 to 26, 0 to 3 | 50 to 79, 69 to 85, 9 to 16 | 64, 55, 14 |
+| Regulars of 21 and under after four summers: hockey, baseball | 115, 100 | 55, 20 | 27, 6 |
+| Busiest man: pro basketball, college | 33 to 37, 30 to 33 | 37 to 39, 36 | 38, 36 to 40 |
+| Deadline trades: hockey, baseball, pro basketball, pro football | 4, 4, 7, 4 | 20, 22, 17, 10 | 20 on the day, -, 28 in the last week, - |
+| Regulars who change clubs a year (the same four) | 7, 5, 9, 7% | 18, 23, 15, 17% | not found |
+| Goalies with 60 starts; pitchers with 162 innings | 15 to 22; 104 (31 December) | 0 to 2; 56 | 1; 46 |
+| Soccer's top man, shots; biggest win | 209 to 238; 9 | 149 to 164; 7 | 130; 5 to 7 |
+| Worst passer's interceptions; spread of wins, pro football | 21 to 32; 2.8 | 19 to 28; 3.3 | 17; 3.5 |
+| Pro basketball home wins | 59.4% | 55.1% | 54.4% |
+
+- **Football** (72_highlights `FBT61`): runs short of the marker go for more, fewer passes, a sack share of its own, and backs and receivers behind the first five get snaps and throws. Drives start and end where the engine says.
+- **Veterans** (20_engine `VETQ`, `vetKeep`, `vetRet`): how good he still is decides who stays, not his age. Draft classes are 21 or 22 in baseball and 20 or 21 in hockey, because draftees go straight into the team.
+- **Basketball minutes** (`bbFs`): a starter's share follows how much better he is than the men he starts with. The box, the names and the live panel (97_men) use the same function.
+- **Trades** (`ctBusy`): up to three deals a club, some two for two. Pro basketball has its own (`ntCpuDay`). **Summers** (`truPlan`, `truLate`): some men test the market, and the best left over sign late for less.
+- **Rest**: `gkCtx` rests a starter on other nights than back-to-backs (a coach at the bench is not asked; his starter plays). `spCtx`: a sixth starter every sixth to ninth game.
+- **Soccer**: a finisher's lean counts in full in goals and little in misses (`scMissMan`); a side four up eases off.
+- **Pro football** `gap25` 1.2 to 1.6, `wpK25` with it (shown 70.3%, won 68.3% at 218; then set to 230). Turnovers a fifth fewer. **Pro basketball** `hfa` 60 to 40; four-game sweeps 27% of full series (22% before).
+- **Mended on the way**: a box score had a hole where a man now on no roster had been (`SEA_MEN`; hk-ledger 38 faults before, 6 now). `dn` and `wvc` stayed on a man over the summer.
+- **Checks**: with `ENGINE_NOW=60.99997` a whole season and its summer hash the same as a76648be in all seven. `opening` and `moment` MATCH in all seven (openings looked for again in five games; The Moment stays on 60.999). MATCH: fb-ledger, fb-numbers, fb-pace, fb-attack, live-stats, bb-ledger, bb-stars, trades, roster-moves, sim-parity, one-name, plain-faults (hockey, baseball), statsum (pro football, hockey). Failing the same way on a76648be: live-agree, game-preview (college basketball), bs-ledger, bs-reliever, hk-gameday, hk-decisions, sc-pb, draft-labels (football).
+- fb-front and fb-corners compare scores with an older engine, so those lines fail by design; college linebackers, safeties and edge men are one to three tackles outside their bands. No result in nine minutes: boxscores, bb-calibrate, fatargets, draft-night, statsum in basketball and baseball. Goldens not run or recorded.
+- **Left alone**: summer transfers in soccer (about 3% of regulars move between Premier League clubs).

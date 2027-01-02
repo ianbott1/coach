@@ -256,6 +256,9 @@ function gameStory(g,step){ try{
     }
     const told=sp==="football"?[bw,bl].filter(Boolean).reduce((t,x)=>{ const ph=storyMan(sp,x), o=x.s||{}; return t+(/interception/.test(ph)?(o.att?o.int||0:o.ints||0):0) },0):0, tf=storyTeamFact(sp,g,BL,told); if(tf&&out.length<4)out.push(tf.charAt(0).toUpperCase()+tf.slice(1)+".");
   return out.length>1?out.join(" "):"" }catch(e){ return "" } }
+/* every man who has had a line, with his: one who came up for a few games and went back, or passed through waivers and away, is on no roster, and his games' box scores had a hole where he was (2 January 2027) */
+const SEA_MEN=new Set();
+function boxGone(T){ const on=new Set(), o=new Map(); T.forEach(t=>(SEA.roster[t]||[]).concat(SEA.pen&&SEA.pen[t]||[]).forEach(p=>p&&on.add(p.n))); SEA_MEN.forEach(p=>{ if(!on.has(p.n)&&!p.rp)o.set(p.n,p) }); return [...o.values()].map(p=>[p,-1]) }
 function boxLines(g,step,all){
   if(typeof ENGINE_V==="undefined"||ENGINE_V<4||step===undefined||step===null||typeof SEA==="undefined"||!SEA||!SEA.roster)return null;
   const out={home:[],away:[]}, w=glStride();
@@ -270,7 +273,7 @@ function boxLines(g,step,all){
        for the six other sports every club is in NAMES, so `extra` is empty and nothing changes. */
     const extra=[g.home,g.away].filter(t=>t&&NAMES.indexOf(t)<0);
     const scan=all?(extra.length?NAMES.concat(extra):NAMES):null;
-    const pool=all?scan.flatMap(t=>(SEA.roster[t]||[]).map((p,i)=>[p,t===tm?i:-1])):(SEA.roster[tm]||[]).map((p,i)=>[p,i]);
+    const pool=all?scan.flatMap(t=>(SEA.roster[t]||[]).map((p,i)=>[p,t===tm?i:-1])).concat(boxGone(scan)):(SEA.roster[tm]||[]).map((p,i)=>[p,i]);
     pool.forEach(([p,i])=>{ if(!p||!p.gl)return;
       for(let j=p.gl.length-w;j>=0;j-=w){ if(p.gl[j]<step)break;
         // (round 82: and the score: a cup week can hold a league game and a cup tie with the same club at the same ground,

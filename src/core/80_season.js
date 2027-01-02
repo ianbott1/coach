@@ -16,7 +16,7 @@ function glStride(){ if(!GL_STRIDE)GL_STRIDE=6+Math.max(...Object.keys(STAT_KEYS
    the same club at the same ground and the same score, and their lines were one game's: 2 of 7,760 soccer team-games) */
 let LOG_CUP=false;
 function logGame(pl,pos,line,step,tm,a,b,pa,pb){
-  const keys=(STAT_KEYS[pos]||[]).concat(typeof logMore==="function"?logMore(pos):[]), home=tm===a, gl=pl.gl||(pl.gl=[]), w=glStride();
+  const keys=(STAT_KEYS[pos]||[]).concat(typeof logMore==="function"?logMore(pos):[]), home=tm===a, gl=pl.gl||(pl.gl=[]), w=glStride(); if(typeof SEA_MEN!=="undefined")SEA_MEN.add(pl);
   gl.push(step,NAMES.indexOf(home?b:a),(home?1:0)|(LOG_CUP?2:0),home?pa:pb,home?pb:pa,POS.findIndex(P=>P.p===pos));
   for(let i=0;i<w-6;i++)gl.push(i<keys.length?(line[keys[i]]||0):0) }
 /* round 74: the old way, a line per player drawn from his rating and the score (a sport's fallback) */
@@ -30,7 +30,7 @@ function splitDraw(rng,n,w){ const out=w.map(()=>0), T=w.reduce((t,x)=>t+Math.ma
   for(let k=0;k<n;k++){ let u=rng.r()*T; for(let i=0;i<w.length;i++){ u-=Math.max(0,w[i]); if(u<0||i===w.length-1){ out[i]++; break } } } return out }
 let REPLAY_ON=true;   // round 81: keep each computer game's dice to watch it later
 class Season{
-  constructor(u,seed){
+  constructor(u,seed){ if(typeof SEA_MEN!=="undefined")SEA_MEN.clear();
     this.rng=new RNG(seed);
     this.year=u.year;
     this.elo=Object.assign({},u.perceived);

@@ -43,7 +43,7 @@ function fbaHand(st,D){ if(D.atk)return; D.atk=st.atk.to; if(!st.atk.told){ st.a
 function fbaTold(D){ const T=FBA_T[D.atk]; if(!T||D.ot||D.atSaid)return ""; D.atSaid=1; return D.atNew?` They've changed how they attack you. ${T.did}`:" "+T.now }
 function fbaOffW(D,w){ const T=FBA_T[D.atk]; if(T)for(const k in T.w)if(w[k])w[k]*=T.w[k]; return w }
 /* the drawn drive: this league's numbers with theirs on top */
-function fbaDraw(d,F,X){ const T=FBA_T[d.atk]; if(!T||!F)return null; return {F:Object.assign({},F,{inc:F.inc+T.inc,f10:Math.max(0.3,Math.min(0.96,F.f10+T.f10)),f18:Math.max(0.4,Math.min(0.98,F.f18+T.f18))}),X:{pp:(X?X.pp:0)+T.pp,tw:X?X.tw:1,prs:(1+(X?X.prs:0))*(1+T.sk)-1}} }
+function fbaDraw(d,F,X){ const T=FBA_T[d.atk]; if(!T||!F)return null; return {F:Object.assign({},F,{inc:F.inc+T.inc*(ENGINE_V>=60.99998?1.8:1),f10:Math.max(0.3,Math.min(0.96,F.f10+T.f10)),f18:Math.max(0.4,Math.min(0.98,F.f18+T.f18))}),X:{pp:(X?X.pp:0)+T.pp,tw:X?X.tw:1,prs:(1+(X?X.prs:0))*(1+T.sk*(ENGINE_V>=60.99998?1.5:1))-1}} }
 /* ---- on the screen ---- */
 function fbaTop(g,my,dp){ if(!dp||dp.k!=="atk")return ""; const opp=g.home===my?g.away:g.home, by=FBA_T[dp.to].by, boss=typeof rivBoss==="function"&&rivBoss(opp);
   const row=(l,a)=>`<div class="evr"><span class="evk">${esc(l)}</span><span class="evv">${a}</span></div>`;
