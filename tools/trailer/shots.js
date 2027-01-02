@@ -147,4 +147,25 @@ S.N8_three=was('N5_three',{c:[1,1880],d:2.95,rate:1,cam:"const z=L.sm((u-1.22)/1
 S.N8_cel=was('N5_cel',{c:[1,4550],sk:0,d:1.9,rate:1.15,cam:"return {eye:[-13.1+.2*u,2.1,1.0],at:[-11.7,1.35,7.1],fov:32-1.2*u,k:'party'}"});
 /* the goalie who let it in: on his knees, his head down, the men who scored going off to celebrate behind him */
 S.N9_glum=was('N5_hjoy',{c:[2,3000],sk:2.6,d:1.5,cam:"return {eye:[21.6+.1*u,.95,3.0-.1*u],at:[23.6,.72,-1.2],fov:40-1.2*u,k:'cu'}"}); }
+/* ---- the sixth cut, 2 January 2027: the moves and moments the games have had since (engine 60.99998). V_ are rough looks at a whole moment, from the games' own cameras ---- */
+{ const R=(n,o)=>S[n]=Object.assign({cam:'return null'},o), on=k=>"M3.evs.some(e=>e.kind==='"+k+"')", at=(t,s,n,hl)=>`(()=>{ W0.start('${t}',${s},'${hl||'full'}'); const g=W0.game(); W0.go(g,${n}); W0.run(); return [g.home,g.away] })()`;
+R('V_dive',{g:'baseball-coach-pro',st:at('Boston',7,7),w:on('bdive'),d:4});
+R('V_head',{g:'soccer-coach',t:'Burnley',s:9,m:'goals',c:[2,8600],d:6}); R('V_slide',{g:'soccer-coach',t:'Chelsea',s:4,c:[4,7400],d:4});
+R('V_hit',{g:'football-coach-pro',t:'Dallas',s:5,m:'full',c:[2,37000],d:4}); R('V_hit2',{g:'football-coach-pro',t:'Dallas',s:5,m:'full',c:[2,4300],d:4}); R('V_hit3',{g:'football-coach-pro',t:'Dallas',s:5,m:'full',c:[5,7000],d:4});
+R('V_dunk',{g:'basketball-coach-pro',t:'Phoenix',s:9,c:[5,1200],d:5});
+R('V_hk1',{g:'hockey-coach-pro',t:'Boston',s:7,c:[1,1500],d:7}); R('V_hk4',{g:'hockey-coach-pro',t:'Boston',s:7,c:[4,1500],d:7});
+R('V_three',{g:'basketball-coach',t:'Kansas',s:5,c:[1,600],d:6}); R('V_crun',{g:'football-coach',t:'Oregon',s:5,m:'full',c:[3,2000],d:8}); R('V_snow',{g:'football-coach-pro',t:'Chicago',s:1,wk:15,c:[3,5000],d:8});
+R('V_storm',{g:'football-coach',st:"(()=>{ W0.start('Virginia',26); const g=SEA.nextGame(S.myTeam), N=W0.go(g,null); W0.go(g,N-1); W0.run(); return [g.home,g.away,N] })()",w:"M3.op&&M3.op.fin&&M3.op.fin.stm",d:11});
+/* first drafts of the real ones, from the same moments. c, sk, d, rate and cam are to be set by eye on the chip: each is what it should show */
+const own=(n,v,o)=>S[n]=Object.assign({},S[v],o), NEAR="let m=st.lk&&men.find(q=>q.id===st.lk&&q.w); if(!m){ m=L.sub(men,bl,{}); if(m)st.lk=m.id } if(!m)return null; const P=L.ease(st,'p',[m.w[0],0,m.w[1]],dt||1/60,10); ";
+own('N11_hit','V_hit',{c:[2,37700],d:1.9,rs:1,rate:[[0,.9],[.7,.45],[1.2,.5],[1.7,.9]],cam:NEAR+"return {eye:[P[0]+1.5,1.2,P[2]-6],at:[P[0],.85,P[2]],fov:36,k:'cu'}"});
+own('N11_drive','V_dunk',{c:[5,2250],d:2.4});
+own('N11_head','V_head',{c:[2,9500],d:2.6});
+own('N11_dive','V_dive',{d:2.2});
+own('N11_storm','V_storm',{d:5});
+const sel="(()=>{ newDynasty('Houston',4,'Coach'); S.title=false; S.guide=false; S.watchMode='never'; let g=0; while(!SEA.field.length&&g++<200)doAdvance(); if(!selOn()){ S.sel=null; selOpen() } const M=LEAGUE.sel.mine(), P=LEAGUE.sel.parts().length; S.sel.k=M?M[0]:0; S.watchMode='ask'; render(); return [S.myTeam,M,P,S.sel.k] })()";
+R('big_sel',{g:'basketball-coach',st:sel,at:20,d:6});
+R('big_star',{g:'basketball-coach-pro',st:"(()=>{ W0.start(NAMES[5],7); let g=0; while(!SEA.as&&g++<300){ SEA.advance(); S.steps++ } const L=SEA.as.lead[0][0]; S.myTeam=L; U.userTeam=L; SEA.userTeam=L; asNote(); AS_PG=1; render(); asGo(false); return [L] })()",at:14,d:6});
+R('big_nets',{g:'basketball-coach',st:"(()=>{ newDynasty('Houston',4,'Coach'); S.title=false; S.guide=false; S.watchMode='never'; let g=0; while(!SEA.field.length&&g++<200)doAdvance(); selClose(); while(SEA.phase!=='done'&&g++<300){ const ph=SEA.phase; doAdvance(); selClose(); const L=SEA.rounds[ph]; if(L&&L.length)S.myTeam=L[L.length-1].winner } reveal=null; render(); return [S.myTeam,netOpen()] })()",at:22,d:8});
+}
 return S; })()
