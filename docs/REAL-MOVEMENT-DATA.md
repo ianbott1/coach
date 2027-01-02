@@ -121,3 +121,10 @@ Still out: our men are over 7 m/s for 3 to 4% of the picture against 0.5% (the l
 Ten SkillCorner matches, open play, men at 4 to 9 m/s. Ball behind him (over 120 degrees off his way) 8%, ahead (under 60) 58%. A side's move goes with the ball's of 1.3 s before: 0.67 along the pitch, 0.72 across. All twenty-two together move at 1.5 m/s
 in the middle case, 4.6 at the 99th in 100, 5.4 at the 99.9th. The ball: 5.3 m/s in the middle case, 31 m of path and 21 m net in 5 s; it changes sides four times a minute. Ours: 13%, 56%, 0.55, 0.60; ball 3.9 m/s, 27 and 16 m, once a minute
 (the last three are the engine's). Test `test/sc-follow.js`.
+
+## Falls, slides, dives and soccer's shape (2 January 2027)
+Searched for the sports that had no recorded moves for men who leave their feet.
+- **Booca All Sports** (github.com/marcohildebrandmh-ops/booca-all-sports, commit e373472, CC BY 4.0, credited in `M3_CREDIT`): used for football's falls in a tackle, baseball's slides and diving catch, soccer's slide tackle, diving header and keeper's dives. Most of it is built by hand, not recorded. Converted outside the repo and repaired (elbows that snapped, feet under the ground); converters: project files, other-sports-movement/converters/.
+- **Seven Bundesliga matches** (Bassek et al. 2025, DFL, CC BY 4.0, credited): every man and the ball 25 times a second. Names stripped. `tools/soccer/read_dfl.py` and `dump_windows.py` make the passages in `src/soccer/71_realdata.js`.
+- Ours against those matches: length off the ball 25 to 26.5 m (29 to 33), back four's spread 5.2 to 5.8 m (6.3), nearest marker in the last third 4.2 to 4.5 m (3.2), the ball's travel in ten seconds 17 m (33; the match engine's, left alone).
+- Not usable: NFL Big Data Bowl and OpenBiomechanics (non-commercial), Bones SEED, Metrica, PFF, 3D Shot Posture, Mixamo's raw files. No open positions of whole teams were found for football or baseball.
