@@ -784,7 +784,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knockout, ctx){
           ev.unshift(Object.assign({m:t0+1,side:a,k:go==="g"?"goal":go==="v"?"save":"miss",u:rng.int(100),nm:sh.n,un:POS[sh.u].p,cp:as},go==="g"&&am?{as:am.n}:null,go==="v"&&kp?{gk:kp.n}:null)) } }
       { const C=st.spC; if(C&&C.s===s&&!C.done&&C.t){ C.done=1; const a=C.sd, t=C.t, kp=sc42Man(rng,st.S[other(a)],XI[other(a)],0); let go=C.r1<t.p?"g":C.r2<SPK.saved?"v":"x"; if(go==="v"&&!kp)go="x"; C.o=go; const A=[[t.u,t.j,"s",t.n]]; if(go==="v")A.push([0,kp.j,"v",kp.n]);
           r.ch.unshift({sd:a,m:C.m,st:"won",a:A,o:go,x9:"pen",spk:1}); if(go==="g")r[a==="home"?"h":"a"]++; if(C.lg)C.lg.read=spkRead(C);
-          ev.unshift(Object.assign({m:C.m,side:a,k:go==="g"?"goal":go==="v"?"save":"miss",u:C.u%100,nm:t.n,un:POS[t.u].p,x9:"pen"},go==="v"?{gk:kp.n}:null)) } }
+          ev.unshift(Object.assign({m:C.m,side:a,k:go==="g"?"goal":go==="v"?"save":"miss",u:C.u%100,nm:t.n,un:POS[t.u].p,x9:"pen"},C.lg?{pk:1}:null /* you were asked who takes it: the picture shows at once how it was won */,go==="v"?{gk:kp.n}:null)) } }
       gH=r.h; gA=r.a; ch42=r; st.h+=gH; st.a+=gA;
       // shots and the chances the commentary calls, from the chains: every shot a shot, every save on target
       ["home","away"].forEach(sd=>{ const X=st.S[sd], C=r.ch.filter(c=>c.sd===sd), shots=C.filter(c=>c.o!=="t"&&c.o!=="out").length, sot=C.filter(c=>c.o==="g"||c.o==="v").length;
