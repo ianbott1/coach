@@ -116,7 +116,7 @@ footer .say:hover,footer .say:focus-visible{border-bottom-color:var(--sodium);ou
 <section class="mo" id="the-moment"><h2>The Moment</h2><p>No career, no setup. You take over in the last minutes of a tight game and make every call that is left. A new one every day in each sport, the same for everybody.</p>
 <div><a href="football-coach-pro.html#moment" data-n="Pro Football">Pro Football</a><a href="football-coach.html#moment" data-n="College Football">College Football</a><a href="basketball-coach-pro.html#moment" data-n="Pro Basketball">Pro Basketball</a><a href="basketball-coach.html#moment" data-n="College Basketball">College Basketball</a><a href="hockey-coach-pro.html#moment" data-n="Pro Hockey">Pro Hockey</a><a href="soccer-coach.html#moment" data-n="Soccer">Soccer</a><a href="baseball-coach-pro.html#moment" data-n="Pro Baseball">Pro Baseball</a></div></section>
 <p class="about">More about each game: <a href="college-football/">College Football</a>, <a href="pro-football/">Pro Football</a>, <a href="college-basketball/">College Basketball</a>, <a href="pro-basketball/">Pro Basketball</a>, <a href="pro-hockey/">Pro Hockey</a>, <a href="soccer/">Soccer</a>, <a href="pro-baseball/">Pro Baseball</a></p>
-<footer><a class="say" href="mailto:ianlawrencebott@gmail.com?subject=Crunch%20Time%20Coach">Played a season? Tell me what you think.</a><br>Crunch Time Coach, by Bott's Bots<br>Source: github.com/ianbott1/coach<br><span id="cnt">Visits, plays and the site you came from are counted under a random number, never a name or an email. Join the leaderboard in The Moment and it keeps your nickname and scores until you leave it. <button id="cntb" type="button">Don't count me</button></span><br>Builds: 9075288 &middot; 1bec5bc &middot; a2c9e4a &middot; 8c64a2f &middot; ce630bb &middot; e234f48 &middot; f20a333</footer>
+<footer><a class="say" href="mailto:ianlawrencebott@gmail.com?subject=Crunch%20Time%20Coach">Played a season? Tell me what you think.</a><br>Crunch Time Coach, by Bott's Bots<br>Source: github.com/ianbott1/coach<br><span id="cnt">Visits, plays, phone or computer, and the site you came from are counted under a random number, never a name or an email. Join the leaderboard in The Moment and it keeps your nickname and scores until you leave it. <button id="cntb" type="button">Don't count me</button></span><br>Builds: 3ab6484 &middot; e1be45c &middot; ea28dac &middot; 6793c7b &middot; 126818e &middot; 22c95fc &middot; 4b40c03</footer>
 </main>
 <div id="ld" role="status"><span class="art"></span><b></b><p>Loading. The first time can take a few seconds.</p></div>
 <script>
@@ -128,6 +128,9 @@ footer .say:hover,footer .say:focus-visible{border-bottom-color:var(--sodium);ou
    And two things more (Ian: "Yes let's do those"): where someone came from, noted once, on the first visit, as the name
    of the site and never the page or the search (or the word in a link of Ian's own, ?from=twitter); and how far they
    get, from the first screen of a new career to a second season. The games page (src/landing.html) uses this same file.
+   And whether a hand was ever on the page (2 January 2027: of 18 visitors in two days 15 did nothing at all, and nothing
+   said whether they were people): the first real tap, click, scroll wheel or key, as "touch" or "mouse". A robot that only
+   loads the page never sends it.
    It can never matter to a game: the call is sent and forgotten (nothing waits for the answer), any error is swallowed,
    three failures stop it until the next visit, and it draws no number from the game's own dice. Copies opened from a
    file, test builds on another address and the browser tests are not counted, nor is anyone who pressed "Don't count
@@ -150,11 +153,14 @@ function tally(e,g){ try{
   fetch(TALLY.url,{method:"POST",mode:"no-cors",keepalive:true,credentials:"omit",body:r.id+" "+k+(r.from&&(e==="open"||e==="visit")?" "+r.from:"")}).catch(()=>{ TALLY.bad++; delete TALLY.sent[k];
     try{ const q=JSON.parse(L.getItem(TALLY.key)); delete q.sent[k]; L.setItem(TALLY.key,JSON.stringify(q)) }catch(x){} });
 }catch(x){ TALLY.bad++ } }
+function tallyHand(g){ try{ if(!tallyOn())return; const T=["pointerdown","touchstart","wheel","keydown"], o={capture:true,passive:true},
+  f=ev=>{ if(!ev.isTrusted)return; T.forEach(t=>removeEventListener(t,f,o)); tally(ev.type==="touchstart"||/touch|pen/.test(ev.pointerType||"")?"touch":"mouse",g) };
+  T.forEach(t=>addEventListener(t,f,o)) }catch(x){} }
 
-tally("visit","site");
+tally("visit","site"); tallyHand("site");
 /* the switch the games read (core 15_tally) */
 (function(){ var c=document.getElementById("cnt"), b=document.getElementById("cntb"), K="coach_count_off";
-  function say(){ var off=localStorage.getItem(K); c.firstChild.nodeValue=(off?"This browser isn't counted. ":"Visits, plays and the site you came from are counted under a random number, never a name or an email. ")+"Join the leaderboard in The Moment and it keeps your nickname and scores until you leave it. "; b.textContent=off?"Count me":"Don't count me" }
+  function say(){ var off=localStorage.getItem(K); c.firstChild.nodeValue=(off?"This browser isn't counted. ":"Visits, plays, phone or computer, and the site you came from are counted under a random number, never a name or an email. ")+"Join the leaderboard in The Moment and it keeps your nickname and scores until you leave it. "; b.textContent=off?"Count me":"Don't count me" }
   try{ say(); b.onclick=function(){ if(localStorage.getItem(K))localStorage.removeItem(K); else localStorage.setItem(K,"1"); say() } }catch(e){ b.remove() } })();
 /* the tap is answered at once, and a mouse resting on a game starts its download (never a finger: that may be a scroll) */
 (function(){ var ld=document.getElementById("ld"), got={}, off;
