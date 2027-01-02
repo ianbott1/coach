@@ -1,0 +1,15 @@
+/* A man who goes down (2 January 2027). The recorded moves of 97_moves3d.js keep a man upright: he leans and no more, so whoever fell was one stiff piece tipped over by A.tilt. These are moves of the whole body, tackles and
+   slides and dives, in a frame that goes over with his trunk as A.tilt does.
+   M3_FXV, filled by each sport that has some: the first picture's time from the instant that matters, how many at 30 a second, which way he faces, and 32 channels a picture in 97_moves3d.js's packing. 0: how high his hips are over
+   the ground; 1-5 as there; 6-10 and 11-15 the legs, from the hips; 16-27 the arms, from the shoulder; 28, 29 how far over he is and which way from where he faces; 30, 31 where his hips are.
+   M3_FXS: by the kind of the event, which move a man alone makes: {n, u the move's own time, w how much of it, face, am how much of the arms}. What he does, where and when is the play's. M3.oldFm=1 draws the old way */
+const M3_FXV={}, M3_FXS={}, M3_FXP={}, M3_FXH=0.93;   /* FXH: how high the hips are that his arms and legs are measured with */
+function m3FxAt(n,t,mir){ let g=M3_FXP[n]; if(!g){ const d=M3_FXV[n], A="0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz", a=new Float32Array(d[3].length/2); for(let i=0;i<a.length;i++)a[i]=(A.indexOf(d[3][2*i])*62+A.indexOf(d[3][2*i+1])-1922)/250; g=M3_FXP[n]={t0:d[0],n:d[1],fc:d[2],a} }
+  const x=m3ck((t-g.t0)*30,0,g.n-1.001), i=Math.floor(x), u=x-i, a=g.a, v=k=>a[i*32+k]*(1-u)+a[(i+1)*32+k]*u, m=mir?-1:1, leg=(b,h)=>({f:v(b),r:m*v(b+1),u:v(b+2)+M3_FXH,p:v(b+3),k:m*v(b+4),a:[v(h),m*v(h+1),v(h+2)],h:[v(h+3),m*v(h+4),v(h+5)]}), L=leg(6,16), R=leg(11,22);
+  return {hy:M3_FXH,py:m*v(1),lean:v(2),side:m*v(3),tw:m*v(4),hq:m*v(5),x:0,z:0,yaw:1,L:mir?R:L,R:mir?L:R,hip:v(0),tilt:v(28),td:m*v(29),fc:m*g.fc,at:[v(30),m*v(31)]} }
+/* laid over whatever pose he had */
+function m3FxPut(A,m,w,ta,face){ m.w=w; m.fx=1; A.mc=m; A.tilt=Math.max(0.001,m.tilt*w); A.ta=ta; A.face=face; A.fc=1; A.act=1; A.lean=0; A.wF=0; A.roll=0; A.wide=0; A.bl=0; A.sl=0; A.jump*=1-w; A.cr*=1-w }
+/* a man by himself. p stays under where his feet were, as it does when A.tilt tips him */
+function m3FxSolo(q,id,A,s,T){ if(M3.oldFm||q.pose||q.wo)return; for(let i=M3.evs.length-1;i>=0&&i>M3.evs.length-40;i--){ const e=M3.evs[i], f=e.id===id&&M3_FXS[e.kind]; if(!f||T<e.t-0.5||T>e.t+3)continue; const o=f(e,T-e.t,s,q,A); if(!o)continue; if(o.w<0.01||o.face==null)return; const m=m3FxAt(o.n,o.u,o.mir); m.am=o.am==null?1:o.am; m3FxPut(A,m,o.w,o.face+m.td,o.face); return } }
+/* his frame while he goes over, and his base so that his hips are as high as they were recorded. m.hp: p is where his hips are, not his feet */
+function m3FxFrame(A,mc,mw,base,F0,k,lift){ const e=A.tilt, D=[Math.cos(A.ta),0,Math.sin(A.ta)], U=[D[0]*Math.sin(e),Math.cos(e),D[2]*Math.sin(e)]; let R=m3Cross(F0,U); R=Math.hypot(R[0],R[1],R[2])<0.5?[-F0[2],0,F0[0]]:m3Norm(R); const F=m3Norm(m3Cross(U,R)), h=M3_FXH*k; if(mc.hp){ base[0]-=U[0]*h*mw; base[2]-=U[2]*h*mw } base[1]=hlLerp(base[1],mc.hip*k-U[1]*h,mw)+lift*Math.sin(e); return [F,R,U] }

@@ -19,7 +19,7 @@ const ONLY=process.argv[3]; const G0=[['soccer-coach.html','Arsenal','g'],['bask
       return {panel:!!el,filled:el?el.textContent.replace(/—/g,'').length>40:false,sum,hdr:wn.length===2?wn[0]+wn[1]:null} },k);
     if(!r)break; if(r.skip)continue; if(r.err){ ex.push(r.err); break } n++; panel=panel||r.panel; if(r.filled)filled++; if(r.hdr!=null&&(k==='pts'||k==='g')&&r.sum>r.hdr){ over++; if(ex.length<2)ex.push(`stats ${r.sum} over header ${r.hdr}`) } }
   // the whole game: skip to the end, then the totals against the final
-  await p.evaluate(()=>{ let n=0; while(live&&!live.done&&n++<5000){ if(live.ask){ answerLive(live.ask.dp.opts[0][0]); continue } if(live.timer){clearTimeout(live.timer);live.timer=null} live.pb=null; liveTick() } });
+  await p.evaluate(()=>{ let n=0; while(live&&!live.done&&n++<5000){ if(live.ask){ answerLive(live.ask.dp.opts[0][0]); continue } if(live.timer){clearTimeout(live.timer);live.timer=null} live.pb=null; liveTick() } if(live&&live.wk9)live.wk9() /* the rest of the week, played a game at a time since 1 January */ });
   const fin=await p.evaluate((k)=>{ if(!live)return {err:'no game'}; const g=live.g, T=HL_SPORT.liveStats(live), tot={}; Object.keys(T).filter(x=>x.indexOf('__')!==0).forEach(tm=>{ tot[tm]=0; T[tm].forEach(r=>{ let m;
       if(k==='pts'&&(m=/^(\d+) pts/.exec(r.line)))tot[tm]+=+m[1]; else if(k==='g'&&(m=/^(\d+) goals|^goal/.exec(r.line)))tot[tm]+=m[1]?+m[1]:1; else if(k==='h'&&(m=/^(\d+) for/.exec(r.line)))tot[tm]+=+m[1] }) });
     const L=live.drives[live.drives.length-1]||{}; let want=null;
