@@ -498,6 +498,8 @@ const HL_SPORT=(function(){
       else { const w=(W_ITEM[q.t]||8)+(bsRdn(q)?3.4:0); out.push({k:q.t,q:q,sf,at:tot,w:w,i:i,z:z}); tot+=w } }
     /* a man sent in to run (58_bench.js) is first on base in this play: he is seen coming on before it */
     (d.ev||[]).forEach(e=>{ if(e.k!=="prun")return; const C=out.find(c=>c.q&&c.k!=="change"&&(c.q.s===0)===(e.side==="home")&&(c.q.pre||[]).indexOf(e.nm)>=0); if(C&&(C.i===0||!L[C.i-1]||L[C.i-1].s!==C.q.s||(L[C.i-1].post||[]).indexOf(e.nm)<0))C.sub={nm:e.nm,was:e.was,b:C.q.pre.indexOf(e.nm)+1} });
+    /* an inning still under way has no events on it yet, and every one with a question in it is shown that way: the name on the base has changed since the play before (the Mac, 2 January 2027: nobody was ever seen coming on) */
+    out.forEach(c=>{ const v=c.i>0?L[c.i-1]:null; if(!c.q||c.sub||c.k==="change"||!v||v.s!==c.q.s||!c.q.pre||!v.post)return; const b=[0,1,2].find(k=>c.q.pre[k]&&v.post[k]&&c.q.pre[k]!==v.post[k]&&v.post.indexOf(c.q.pre[k])<0); if(b!=null)c.sub={nm:c.q.pre[b],was:v.post[b],b:b+1} });
     F=F0; return d._pb={key:key,P:out,tot:tot} }
   /* the wait is squeezed, not the play. On Normal the whole of it ran at twice life: a man went to first in two seconds and a
      liner left at 120 m/s (measured). An inning takes as long as it did; inside it the pitch, the hit, the run and the throw
