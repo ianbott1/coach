@@ -138,8 +138,8 @@ function gpvWords(P,C,stats,units){ const g=P.g, h=g.home, a=g.away, sc=SPORT.id
     if(best&&best.d>=Math.max(4,gpvPool(h).length*0.25)){ const r=best.r, H=best.t===h, o=H?a:h; out.push(`The widest gap is in ${esc(r.w)}: ${b(best.t)} ${gpvMany(best.t)?"rank":"ranks"} ${ordinal(H?r.rh:r.ra)}, ${b(o)} ${ordinal(H?r.ra:r.rh)}.`) } }
   const u=units.slice().sort((x,y)=>Math.abs(y.z)-Math.abs(x.z))[0];
   if(u&&Math.abs(u.z)>=0.8){ const w=u.z>0; out.push(u.n1===u.n2?`On the ratings, the biggest mismatch is the ${u.n1}, where ${b(w?u.t1:u.t2)} ${has(w?u.t1:u.t2)} the edge.`:`On the ratings, the biggest mismatch is ${gpvPoss(w?u.t1:u.t2)} ${w?u.n1:u.n2} against ${gpvPoss(w?u.t2:u.t1)} ${w?u.n2:u.n1}.`) }
-  [h,a].forEach(t=>{ const e=gpvOut(t).filter(x=>x.who).map(x=>({n:x.who,r:x.rating||((findPl(t,x.who)||{p:{}}).p.r)||0,s:x.susp,i:x.idx})).filter(x=>x.i==null||x.i<POS.length).sort((x,y)=>y.r-x.r)[0];
-    if(e)out.push(`${b(t)} ${is(t)} without ${plSafe(t,e.n)} as things stand${e.s?", suspended":""}.`) });
+  [h,a].forEach(t=>{ const e=gpvOut(t).filter(x=>x.who).map(x=>({n:x.who,r:x.rating||((findPl(t,x.who)||{p:{}}).p.r)||0,s:x.susp,o:x.par,i:x.idx})).filter(x=>x.i==null||x.i<POS.length).sort((x,y)=>y.r-x.r)[0];
+    if(e)out.push(`${b(t)} ${is(t)} without ${plSafe(t,e.n)} as things stand${e.o?`, who is on loan from them`.replace("them",esc(e.o)):e.s?", suspended":""}.`) });
   return `<div class="gstory">${out.join(" ")}</div>` }
 
 /* ---- the page ---- */
@@ -171,7 +171,7 @@ function gpvMeet(g){ const h=g.home, a=g.away, my=S.myTeam, mine=h===my||a===my,
   if(s&&s.w+s.l+(s.d||0)){ x+=`<div class="gpvnote">${s.name?esc(s.name)+": ":"The series: "}${s.w===s.l?`level at ${s.w} wins each`:`${esc(s.w>s.l?h:a)} ${gpvMany(s.w>s.l?h:a)?"lead":"leads"} ${Math.max(s.w,s.l)} to ${Math.min(s.w,s.l)}`}${s.d?`, ${s.d} drawn`:""}${s.streak&&s.streak.n>1?`; ${esc(s.streak.team)} won the last ${s.streak.n}`:""}.</div>` }
   return `<div class="grouphead">Earlier meetings</div><div class="gpvblock">${x}</div>` }
 function gpvHurt(F){ return `<div class="grouphead">Out injured or suspended</div>`+gpvTwo(F,t=>{ const L=gpvOut(t); return L.length?L.map(e=>{ const u=outUnit(e.w,t);
-    return `<div class="gpvrow top"><div><div class="gpvnm">${plSafe(t,e.who||e.k)}</div><div class="gpvsub">${esc(String(e.k||"").replace(/([A-Z])\d$/,"$1"))}${e.rating?", rated "+e.rating:""}</div><div class="gpvsub">${e.susp?`Suspended for ${u.n} more ${u.w}${e.yb?`, for ${e.yb} bookings`:""}`:u.season?"Out for the season":`Out ${u.n} more ${u.w}`}</div></div></div>` }).join(""):`<div class="gpvsub">${gpvIn(t)?"Nobody out":"Not known"}</div>` }) }
+    return `<div class="gpvrow top"><div><div class="gpvnm">${plSafe(t,e.who||e.k)}</div><div class="gpvsub">${esc(String(e.k||"").replace(/([A-Z])\d$/,"$1"))}${e.rating?", rated "+e.rating:""}</div><div class="gpvsub">${e.par?`On loan from ${esc(e.par)}: he can't play against them`:e.susp?`Suspended for ${u.n} more ${u.w}${e.yb?`, for ${e.yb} bookings`:""}`:u.season?"Out for the season":`Out ${u.n} more ${u.w}`}</div></div></div>` }).join(""):`<div class="gpvsub">${gpvIn(t)?"Nobody out":"Not known"}</div>` }) }
 function gpvExtra(P,F){ const out=[];
   if(typeof spCtx==="function"&&typeof bsSeasonLine==="function"){ const m=F.map(t=>spCtx(t,P.w)); if(m[0]&&m[1])out.push(`<div class="grouphead">Probable starters</div>`+gpvTwo(F,t=>{ const p=m[F.indexOf(t)], f=findPl(t,p.n);
       return `<div class="gpvman">${typeof faceSVG==="function"?faceSVG(p.n,teamColor(t),40,f&&f.p.age):""}<div><div class="gpvnm">${plSafe(t,p.n)}</div><div class="gpvsub">${f?"rated "+f.p.r:""}</div><div class="gpvsub">${esc(bsSeasonLine(t,p.n))}</div></div></div>` })) }

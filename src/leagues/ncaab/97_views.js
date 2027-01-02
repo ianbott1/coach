@@ -5,6 +5,8 @@ let pollTab="poll";            // Rankings: the Top 25 or Bracketology
 let postTab="ct";              // postseason: conference tournaments, the field, the bracket
 function pollView(){
   const prev=SEA.prevRank, cur=SEA.poll.rankMap();
+  if(SEA.ev&&SEA.ev.length){ const late=SEA.step>=8&&SEA.phase==="week", T=[["poll","Top 25"],["ev","Tournaments"]].concat(late?[["cfp","Bracketology"]]:[]), tab=T.some(t=>t[0]===pollTab)?pollTab:"poll";
+    return `<div class="dateline"><h2>${tab==="ev"?"Early-season tournaments":"Rankings"}</h2><span>${SEA.year}</span></div><div class="subtabs">${T.map(([k,l])=>`<button class="subtab" data-k="${k}" aria-pressed="${tab===k}">${l}</button>`).join("")}</div>`+(tab==="ev"?evView():tab==="cfp"?bracketology():pollRows(prev,cur)+(SEA.step>=LEAGUE.weeks?allAmericaHTML():"")) }
   if(SEA.step>=8&&SEA.phase==="week"){
     const bar=`<div class="dateline"><h2>Rankings</h2><span>${SEA.year}</span></div>
       <div class="subtabs">${[["poll","Top 25"],["cfp","Bracketology"]].map(([k,l])=>

@@ -841,7 +841,7 @@ function snap(u){return JSON.parse(JSON.stringify(u))}
    the injury stayed on the slot (Muse: "promote the healthy backup and the
    roster shows him as OUT"). */
 function swapDepth(sea,i,team){
-  const cu=typeof cuV==="function"&&cuV(); if(cu&&i&&(i.cu||i.ck||i.cd))return cuReplay(sea,i,team||S.myTeam);   /* who steps in (60_callups) */
+  const cu=typeof cuV==="function"&&cuV(); if(i&&i.ev){ if(typeof evReplay==="function")evReplay(sea,i.ev,team||S.myTeam); return }   /* college basketball: which early-season tournament (88_events) */ if(i&&i.mv)return mvReplay(sea,i.mv,team||S.myTeam);   /* minors, waivers, loans (63_moves) */ if(cu&&i&&(i.cu||i.ck||i.cd))return cuReplay(sea,i,team||S.myTeam);   /* who steps in (60_callups) */
   swapDepth0(sea,i,team); if(cu&&sea.talent)(i&&i.tr?NAMES:[team||S.myTeam]).forEach(t=>cuRe(sea.talent,t)) }   /* what each absence costs, for the line-up as it is now */
 function swapDepth0(sea,i,team){
   const tm=team||S.myTeam;   // round 84: whose move it is (a shared seat replays every coach's)
@@ -954,6 +954,7 @@ function rebuild(){
   if(S.schedLock&&S.schedLock.year===U.year)U.schedLock=S.schedLock;
   SEA=new Season(U,S.seasonSeed);
   SEA.humans=isHotSeat()?S.coaches.map(c=>c.myTeam):[S.myTeam];   // round 85: clubs the computer's deadline deals leave alone
+  mvInit(SEA,U);   /* the men below (63_moves) */
   if(SEA._lock&&!(S.schedLock&&S.schedLock.year===U.year)){ S.schedLock=SEA._lock; lockNew=true }   // kept from now on
   delete U.schedLock;
   SEA.userTeam=S.myTeam;
@@ -1013,7 +1014,7 @@ function rebuild(){
 // round 87: training focus, by coach: {team: {group: attribute}} (yours, and every coach's in a shared seat)
 function trainFocus(){ const o={}; if(isHotSeat())(S.coaches||[]).forEach((c,i)=>{ const T=i===(S.turn||0)?S.train:c.train; if(T)o[i===(S.turn||0)?S.myTeam:c.myTeam]=T });
   else if(S.train)o[S.myTeam]=S.train; return o }
-function carryTrades(){ if(SEA&&SEA.phase==="done"&&typeof tdCarry==="function"){ tdCarry(U); if(typeof cuCarry==="function")cuCarry(U) } }
+function carryTrades(){ if(SEA&&SEA.phase==="done"&&typeof tdCarry==="function"){ tdCarry(U); if(typeof cuCarry==="function")cuCarry(U); mvCarry(U) } }
 /* Opening the offseason runs the league's coaching carousel, and it changes the league itself:
    head coaches hired and fired, coordinators hired away, every coach's record. A reload rebuilt
    the league from the season's start without it, so a coordinator hired away was still on your
@@ -2019,8 +2020,8 @@ function endSeason(rng,choices,act,seasonTeam){
   const {confChamps,post,pnote,cfpOf}=SEA.postRecord();
   LEAGUE.rivals.record(U,SEA);
   if(typeof tdCarry==="function")tdCarry(U);   // round 83: the season's trades into next season's rosters, before the careers are banked
-  if(typeof cuCarry==="function"){ cuCarry(U); cuHome(SEA) }   /* the men who came up, and the ones who sat out for them (60_callups) */
-  SEA.bankCareers(U);
+  if(typeof cuCarry==="function"){ cuCarry(U); mvCarry(U); cuHome(SEA); mvHome(SEA) }   /* the men who came up, and the ones who sat out for them (60_callups) */
+  SEA.bankCareers(U); mvBank(U,SEA);
   SEA.bankPeople(U);   // round 111
   if(S.calls){ const keep={}, pre=SEA.year+":";
     Object.keys(S.calls).forEach(k=>{if(k.indexOf(pre)===0)keep[k]=S.calls[k]});
@@ -2087,7 +2088,7 @@ function endSeason(rng,choices,act,seasonTeam){
       league:LEAGUE.historyExtras(SEA,off,t)});
   });
   if(typeof hofPost==="function")hofPost(hofJ,off); mgrPost(mgrJ);
-  distinctLeague(U); distinctNewcomers(U,known);   // college: the summer's unmet newcomers take names free on their roster
+  distinctLeague(U,1); distinctNewcomers(U,known);   // college: the summer's unmet newcomers take names free on their roster
   U.schedV=4;                                            // (schedOrder; 3: round 71; 4: round 79)
   U.engV=ENGINE_NOW;                                     // a new season on the current engine (round 71)
   if(typeof sportAdopt==="function")sportAdopt(U);      // football's line and tight end: after the summer's choices, which are kept by the old places
@@ -2602,6 +2603,7 @@ function heroResult(){
     else if(!won&&g.winner&&(typeof SEA._nextFor==="function"?!SEA._nextFor(my):true))move=`<div class="hmove dn">Season over${g.title?`: beaten in the ${esc(String(g.title).replace(/^(the )/i,""))}`:""}</div>`;
     else if(won&&SEA.champion===my)move=`<div class="hmove up">Champions</div>` }
   const cupRes=LEAGUE.cup&&LEAGUE.cup.result?LEAGUE.cup.result(Object.assign({week:flash&&flash.step},g),my):null;   // a league's own line (the NBA Cup's group games, league games too)
+  if(LEAGUE.evRes&&flash&&flash.type==="week")move=(move||"")+LEAGUE.evRes(g,my);
   if(cupRes)move=g.cup?cupRes:(move||"")+cupRes;
   else if(g.cup&&LEAGUE.cup){ const _RS=cupRoundsFor(g), _CN=cupNameFor(g), nx=_RS[g.round+1];
     // a level tie says how it was settled: a 0-0 "into the second round" read as a mystery (Ian)
@@ -3208,7 +3210,7 @@ function myTeamView(){
   // tabs too (on a wide one it has its own column)
   const nextNarrow=()=>!wide&&reveal!=="half"?nextUpHTML(my,rk):"";
   if(teamTab==="roster")return h+nextNarrow()+rosterView();
-  if(teamTab==="trades"&&LEAGUE.trade&&SEA.roster)return h+nextNarrow()+tradesView();
+  if(teamTab==="trades"&&LEAGUE.trade&&SEA.roster)return h+nextNarrow()+(mvLoans()?mvLoanHTML():"")+tradesView()+mvWireHTML();
   { const o=opnHub(my,rk,co,inj); if(o)return o[0]+h+o[1] }   /* a career from the opening: the job comes in over its first games */
   if(!wide){h+=teamCardHTML(my,rk,co)+(reveal==="half"?"":attentionHTML(my))+injuryHTML(inj,my)+
     (reveal==="half"?"":taleHTML()+changedHTML(my)+rivNews()+nextUpHTML(my,rk)+(typeof cupsAheadHTML==="function"?cupsAheadHTML():"")+objectivesHTML(my)+(typeof whatIfHTML==="function"?whatIfHTML():"")+(typeof peopleSeasonHTML==="function"?peopleSeasonHTML():"")+starsHTML(my))}
@@ -3347,10 +3349,10 @@ function injuryHTML(inj,team){
     h+=`<div class="grouphead">${anySusp?"Injuries and suspensions":"Injury report"}</div>`;
     h+=inj.map(e=>`<div class="injrow"><span class="ipos">${esc(e.k)}</span>
       <div class="iwho"><div class="pname">${plSafe(team,e.who||e.k)}</div>
-      <div class="psub">${((u)=>e.susp?"suspended for "+u.n+" more "+u.w+(e.yb?", for "+e.yb+" bookings":"")
+      <div class="psub">${((u)=>e.susp?e.par?"can't play against "+esc(e.par)+", who own him":"suspended for "+u.n+" more "+u.w+(e.yb?", for "+e.yb+" bookings":"")
         :"out "+(injSeason(e.w)?"for the season":u.n+" more "+u.w))(outUnit(e.w,team))}${
         e.rating?" &middot; rated "+e.rating:""}${typeof cuWhy==="function"&&cuWhy(e)?"<br>"+esc(cuWhy(e))+".":""}</div></div>
-      <span class="imag ${e.susp?"susp":injHurt(e.m).c}">${e.susp?"Suspended":injHurt(e.m).l}</span></div>`).join("")
+      <span class="imag ${e.susp?"susp":injHurt(e.m).c}">${e.par?"On loan":e.susp?"Suspended":injHurt(e.m).l}</span></div>`).join("")
       +`<div class="stkey">How much each absence hurts depends on how good he is and how good the man replacing him is.</div>`;
   }
   if(team&&typeof sportBookHTML==="function")h+=sportBookHTML(team);
@@ -3600,7 +3602,7 @@ function attentionHTML(my){
       b:`${st[my].n} &mdash; ${coordGrade(st[my].q)}. ${st[my].q<=-25?"One of the weakest at the job in the league.":`You're ${recStr(my)}, and he isn't good enough to be spared it.`}
         ${rlV()?"Let him go and you can hire one of three men who are out of work now, or wait for the summer.":"An interim would be replacement level; you'd hire properly in the offseason."}`});
   });
-  const cuC=typeof cuCards==="function"?cuCards(my):[], tk=cuC.join("")+(typeof talkHTML==="function"?talkHTML(my):"");   // round 111: one of your players, or the press (core 93_morale)
+  const cuC=(typeof cuCards==="function"?cuCards(my):[]).concat(mvCards(my),typeof evCards==="function"?evCards(my):[]), tk=cuC.join("")+(typeof talkHTML==="function"?talkHTML(my):"");   // round 111: one of your players, or the press (core 93_morale)
   if(!out.length)return tk?`<div class="grouphead">Needs a decision</div>`+tk:"";
   return `<div class="grouphead">Needs a decision</div>`+tk+
     out.slice(0,3).map((x,xi)=>`<div class="attn">
@@ -3643,7 +3645,7 @@ function nextUpHTML(my,rk){
   // the race, late in the season (round 57, baseball: magic numbers and the scoreboard; both testers lost interest by September)
   if(LEAGUE.ui.raceCard&&SEA.phase==="week")try{ h+=LEAGUE.ui.raceCard(my)||"" }catch(e){}
   if(typeof tdOfferCard==="function"&&SEA.phase==="week")try{ h+=(typeof dlCard==="function"&&dlCard()?"":tdOfferCard())||(typeof tdReminder==="function"?tdReminder():"") }catch(e){}   // round 84: a trade offer near the deadline; round 136: else a reminder of it
-  if(typeof bmNews==="function")h+=bmNews();   // 1 January 2027: firings, fans on the field (62_bigmoments.js)
+  h+=mvNews(my); if(typeof evNews==="function")h+=evNews(); if(typeof bmNews==="function")h+=bmNews();   // 1 January 2027: firings, fans on the field (62_bigmoments.js)
   if(typeof cpuNewsCard==="function")try{ h+=(typeof dlAfter==="function"&&dlAfter())||cpuNewsCard() }catch(e){}   // round 85: deadline deals around the league
   let ng=SEA.nextGame(my), ngStep=SEA.step;
   // a league with a game most days (LEAGUE.skipIdle): the button plays through
@@ -3669,7 +3671,7 @@ function nextUpHTML(my,rk){
     const cupNight=ng.cup&&LEAGUE.cup;
     h+=`<div class="grouphead">Next up &mdash; ${esc(cupNight?LEAGUE.cup.date(ngStep):LEAGUE.dates[ngStep]||"")}</div>
       <div class="nextcard ${riv?'riv':''}${cupNight?' cupcard':''}">
-      <div class="nlabel">${cupNight?esc(ng.title.toUpperCase())+" &middot; "+(ng.neutral?"AT "+esc((ng.site||"").toUpperCase()):ng.home===my?"HOME vs":"AWAY at"):ng.neutral?"NEUTRAL SITE"+(ng.site?" &middot; "+esc(ng.site.toUpperCase()):"")+" &middot; vs":ng.home===my?"HOME vs":"AWAY at"}</div>
+      <div class="nlabel">${ng.evl?esc(ng.title.toUpperCase())+" &middot; "+esc(ng.site.toUpperCase())+" &middot; vs":cupNight?esc(ng.title.toUpperCase())+" &middot; "+(ng.neutral?"AT "+esc((ng.site||"").toUpperCase()):ng.home===my?"HOME vs":"AWAY at"):ng.neutral?"NEUTRAL SITE"+(ng.site?" &middot; "+esc(ng.site.toUpperCase()):"")+" &middot; vs":ng.home===my?"HOME vs":"AWAY at"}</div>
       <div class="nopp">${rkTag(rk[opp])}${TL(opp)}</div>
       <div class="nrec">${oppLine(opp)}</div>${typeof bmOpp==="function"?bmOpp(opp):""}${ng.sn>1?`<div class="nrec serline">${serLine(ng,my)}</div>`:""}
       ${ng.home!==my&&!ng.neutral?`<div class="venue">Road game at ${esc(opp)} &mdash;
@@ -3691,7 +3693,7 @@ function nextUpHTML(my,rk){
       ${typeof sportNextExtra==="function"?sportNextExtra(ng,my,ngStep):""}
       ${cupNight?`<div class="stake"><span class="stag">${esc(cupTagFor(ng))}</span><span class="sline">${LEAGUE.cup.stake(my,opp,ng)} ${esc(cupRuleFor(ng))}</span></div>
         <button class="rewatch seedraw" data-cupview="${cupViewTab(ng)}">${esc(cupViewLabel(ng))}</button>`
-        :((LEAGUE.cup&&LEAGUE.cup.groupLine&&LEAGUE.cup.groupLine(Object.assign({week:ngStep},ng)))?`<div class="stake"><span class="stag">${esc(LEAGUE.cup.tag)}</span><span class="sline">${LEAGUE.cup.groupLine(Object.assign({week:ngStep},ng))}</span></div><button class="rewatch seedraw" data-cupview="1">See the Cup</button>`:"")
+        :((LEAGUE.cup&&LEAGUE.cup.groupLine&&LEAGUE.cup.groupLine(Object.assign({week:ngStep},ng)))?`<div class="stake"><span class="stag">${esc(LEAGUE.cup.tag)}</span><span class="sline">${LEAGUE.cup.groupLine(Object.assign({week:ngStep},ng))}</span></div><button class="rewatch seedraw" data-cupview="1">See the Cup</button>`:"")+(LEAGUE.evCard?LEAGUE.evCard(Object.assign({week:ngStep},ng)):"")
         +st.map(x=>`<div class="stake"><span class="stag">${esc(x.tag)}</span>
         <span class="sline">${x.l}</span></div>`).join("")}
       ${guideNote("hub","The percentage is the game's own chance of winning, worked out from the lineup you've picked: start a backup and it moves. "+(typeof sportPlanFit==="function"&&(typeof SPORT_FIT_FROM==="undefined"||ENGINE_V>=SPORT_FIT_FROM)?"Your gameplan below is in it too: a plan that suits your roster, or a risky one when you're the underdog, moves it up, and the plan rows say which suits you. Each is judged on the result card.":"Your gameplan below trades safety for variance, and each is judged on the result card."))}
@@ -3771,6 +3773,7 @@ function scheduleHTML(team,compact){
     }
     gapSeen=true;
     if(gapFrom!=null)flushGap(w);
+    if(!all.length&&LEAGUE.evTbd){ const q=LEAGUE.evTbd(team,w); if(q){ rows.push(q); continue } }
     if(!all.length){rows.push(`<div class="srow byerow"><span class="spos">&ndash;</span>
       <span class="steam">${esc(LEAGUE.text.bye||"Bye week")}</span><span class="sconf byelbl">${label}</span></div>`);continue}
     all.forEach(g=>{
@@ -3783,12 +3786,12 @@ function scheduleHTML(team,compact){
       const otl=!won&&g.ot, drew=!!g.draw;             // hockey: a point for losing in overtime; soccer: a draw
       rows.push(`<div class="srow"><span class="spos ${won?'wl-w':drew||otl?'wl-o':'wl-l'}">${won?"W":drew?"D":otl?"OTL":"L"}</span>
         <span class="steam">${haWord(g,team)} ${rkTag(g.home===team?g.arank:g.hrank)}${TL(opp)}${
-          g.cup?` <em class="rivmark sod">${esc(g.title.replace(/^(FA|NBA) Cup /,"Cup "))}</em>`:riv?` <em class="rivmark">${esc(riv)}</em>`:""}</span>
+          g.cup?` <em class="rivmark sod">${esc(g.title.replace(/^(FA|NBA) Cup /,"Cup "))}</em>`:g.evl?` <em class="rivmark sod">${esc(g.evl)}</em>`:riv?` <em class="rivmark">${esc(riv)}</em>`:""}</span>
         <button class="sconf gplink" data-gamepage="${gpKey(g,w)}" title="Box score">${ms}-${os}${g.pens?" p":g.ot?(g.so?" SO":" OT"):""}</button></div>`);
     }else{
       rows.push(`<div class="srow up"><span class="spos">${LEAGUE.skipIdle?"":label.replace("Wk ","")}</span>
         <span class="steam">${haWord(g,team)} ${rkTag(rk)}${TL(opp)}${ranksMean()||!SEA.rec[opp]?"":` <span class="srec" style="font-family:var(--mono);font-size:10px;color:var(--muted);margin-left:4px">${recStr(opp)}</span>`}${
-          g.cup?` <em class="rivmark sod">${esc(g.title.replace(/^(FA|NBA) Cup /,"Cup "))}</em>`:riv?` <em class="rivmark">${esc(riv)}</em>`:""}</span>
+          g.cup?` <em class="rivmark sod">${esc(g.title.replace(/^(FA|NBA) Cup /,"Cup "))}</em>`:g.evl?` <em class="rivmark sod">${esc(g.evl)}</em>`:riv?` <em class="rivmark">${esc(riv)}</em>`:""}</span>
         ${gpvDate(g,w,g.cup&&LEAGUE.cup?LEAGUE.cup.date(w):LEAGUE.dates[w]||"")}</div>`);
     }
     });
@@ -4927,7 +4930,7 @@ function simRun(to){
   S.plans=S.plans||{};
   while(SEA.phase==="week"&&SEA.step<to){
     // before your game: is it one you'd want to play yourself?
-    if(SEA.step>from&&stops.big&&(weekWeight(SEA.step)>=3||myGamesIn(SEA.step).some(g=>g.cup||g.title))){why="big";break}
+    if(SEA.step>from&&stops.big&&(weekWeight(SEA.step)>=3||myGamesIn(SEA.step).some(g=>g.cup||g.title&&(g.ev===undefined||g.evBig)))){why="big";break}
     /* round 144: the trade deadline is a day, not a line of text. Every sim in every sport ran straight past
        it (Grokbot, Instinct), so the one afternoon a season when the market is open and shutting went by
        unseen. It was unconditional in the first cut of this, and `sim-ahead.js` was right to fail it: with every
@@ -5604,7 +5607,7 @@ function render0(){
   if(tacticsOpen&&typeof sportTacticsBind==="function")sportTacticsBind(); else if(tacticsOpen&&typeof teamPageBind==="function")teamPageBind();
   document.querySelectorAll("[data-newsx]").forEach(b=>b.onclick=(ev)=>{ ev.stopPropagation(); S.newsHide=S.newsHide||{}; S.newsHide[b.dataset.newsx]=b.dataset.newssig; save(); render() });   // round 120: squad news dismissed
   /* round 172: open or close a slot's list, and seat a man in it */
-  if(typeof cuBind==="function")cuBind();
+  if(typeof cuBind==="function")cuBind(); mvBind(); if(typeof evBind==="function")evBind();
   document.querySelectorAll("[data-seat]").forEach(b=>b.onclick=()=>{ const v=+b.dataset.seat;
     seatPick=(v<0||seatPick===v)?null:v; render() });
   document.querySelectorAll("[data-seatto]").forEach(b=>b.onclick=()=>{ const parts=String(b.dataset.seatto).split(":");

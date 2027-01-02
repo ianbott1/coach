@@ -65,7 +65,7 @@ const BS31_KEEP=+((typeof process!=="undefined"&&process.env&&process.env.BS31_K
    shown when you decide */
 function bsPenRetireP(age){ return age>=38?0.8:age>=36?0.45:age>=34?0.2:0 }
 function bsPenStaffKeep(p){ return p.r>=BS6_RP+BS31_KEEP&&p.age+1<=35 }
-function bsPenSummer(u,t,rep,ch){ const L=u.pen&&u.pen[t]; if(!L)return; const mine=ch&&ch.pen||null; const rng=bsPenRng([t,"summer",u.year].join("|")), taken=new Set();
+function bsPenSummer(u,t,rep,ch){ const L=u.pen&&u.pen[t]; if(!L)return; const mine=ch&&ch.pen||null; const rng=bsPenRng([t,"summer",u.year].join("|")), taken=ENGINE_NOW>=60.99996?new Set([].concat(...Object.values(u.roster),...Object.values(u.pen),...Object.values(u.farm||{})).filter(Boolean).map(p=>p.n)):new Set();   /* 60.99996: no reliever arrives with the name of a man already there */
   NAMES.forEach(x=>{ (u.roster[x]||[]).forEach(p=>{ if(p&&p.n)taken.add(p.n) }); ((u.pen&&u.pen[x])||[]).forEach(p=>{ if(p&&p.n)taken.add(p.n) }) });
   const out=[];
   L.forEach(p=>{ if(!p)return; p.yrsHere=(p.yrsHere||0)+1; p.age++; p.c=p.age;

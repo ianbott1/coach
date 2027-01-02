@@ -6,9 +6,10 @@
    real ones do. Non-conference: everyone paired with a school from another
    conference each date, no repeats; the stronger side usually hosts (the
    buy game), and some games are at early-season tournaments. */
-const EARLY_EVENTS=["Maui Invitational","Battle 4 Atlantis","Players Era Festival","Empire Classic",
-  "Jimmy V Classic","Champions Classic","CBS Sports Classic","Legends Classic","Charleston Classic",
-  "Arizona Tip-Off","Emerald Coast Classic","Diamond Head Classic"];
+/* made-up names for one-night doubleheaders at a neutral floor (2 January 2027; they were real events' names). The tournaments with a bracket: 88_events.js */
+const EARLY_EVENTS=["Holiday Hoops Night","Winter Showcase","Arena Doubleheader","Big Stage Showcase",
+  "Northern Lights Showcase","Evergreen Showcase","Main Street Showcase","Capital Showcase","Coastal Showcase",
+  "Desert Showcase","Heartland Showcase","Bayou Showcase"];
 function rrRoundsBB(teams){
   const t=teams.slice(); if(t.length%2)t.push(null);
   const n=t.length, rounds=[];

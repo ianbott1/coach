@@ -385,7 +385,7 @@ class Season{
   /* the same step either way: all at once, or a game at a time (advSteps) so that the page can go on moving while the others play (resolveWeek, core 99) */
   advance(){ const it=this.advSteps(); while(!it.next().done); }
   *advSteps(){
-    const ph=this.phase, st=this.step; yield* this._adv(); if(this.phHurt&&typeof phSeason==="function")phSeason(this); if(this.cu&&typeof cuStep==="function")cuStep(this);
+    const ph=this.phase, st=this.step; yield* this._adv(); if(this.phHurt&&typeof phSeason==="function")phSeason(this); if(this.cu&&typeof cuStep==="function")cuStep(this); if(typeof mvStep==="function")mvStep(this,ph);   /* 63_moves.js */
     if(typeof bmStep==="function")bmStep(this,ph,st);   /* 1 January 2027: firings in the season, fans on the field (62_bigmoments.js) */
     if(this.ppl&&typeof pplStep==="function")pplStep(this,ph,st);
   }

@@ -22,7 +22,7 @@ const LEAGUE={
   },
   /* the regular season: one game date a step (11 non-conference, 19 conference) */
   weeks:30,
-  dates:["Nov 3","Nov 7","Nov 11","Nov 14","Nov 18","Nov 22","Nov 26","Dec 2","Dec 6","Dec 13","Dec 20",
+  dates:["Nov 3","Nov 7","Nov 11","Nov 14","Nov 18","Nov 23","Nov 25","Nov 27","Dec 6","Dec 13","Dec 20",
     "Dec 30","Jan 3","Jan 7","Jan 10","Jan 14","Jan 17","Jan 21","Jan 24","Jan 28","Jan 31","Feb 4","Feb 7",
     "Feb 11","Feb 14","Feb 18","Feb 21","Feb 25","Feb 28","Mar 4"],
   classes:["Fr","So","Jr","Sr"],
