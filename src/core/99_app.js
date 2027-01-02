@@ -6119,6 +6119,6 @@ function watchOtherTabs(){
   S={myTeam:null,uStart:null,seasonSeed:0,steps:0,history:[],seed:0,title:true};
   S._slots=await allSlots();
   if(!momHash())render();
-  versionCheck(); tally("open");
+  versionCheck(); tally("open"); tallyHand();
 })();
 

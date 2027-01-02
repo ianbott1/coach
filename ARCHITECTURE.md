@@ -10148,3 +10148,9 @@ Ian's yes, from the move library he found. Both basketball games.
 - `live-stats` read the box score before the week was over (`live.wk9`): mended, football pro MATCH. `fb-caption` stopped there too, on the live pages as well; it now gets past that but did not finish in two minutes here, so it has no result.
 - The mascots this build first had were taken out on 2 January (Ian). Joined now on `claude/project-thread-hqimsb`, which holds all of `claude/project-thread-ufgbfo`.
 - Nothing here has been seen on a real graphics chip.
+### The counter tells a hand from a robot (2 January 2027, on a branch, NOT live)
+- Why: since the move no visitor was counted past the front page. Walked on the live site as a new visitor at phone size, front page to calls in a match: all seven in Chromium and in WebKit (Safari's engine; not a real iPhone), every step counted. Nothing is broken and the counter works. 17 browsers on 1 January sent one word each; nothing said whether they were people.
+- `tallyHand` (core/15_tally.js): the first real tap, click, wheel or key sends `touch` or `mouse`, on the games page and in each game. The private page then says how many of those who came ever touched the page, by finger or by mouse. Loading without a hand sends nothing more than before.
+- Order: the Worker (worker.js, page.html; no change to the tables) first, then the pages.
+- "Don't count me" is kept by address, so the move to crunchtimecoach.com forgot it: press it again there.
+- Seen, not changed: in football the first call can be followed by the whole drive from its start (called at 2:12, the picture began at 4:33 and ran about 45 seconds).
