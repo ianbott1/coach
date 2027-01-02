@@ -292,7 +292,7 @@ function playerView(){
   // season by season
   const rows=[], H=p.hist||[], car=p.car;
   if(car&&car.yrs>H.length){ const e=Object.assign({},car); H.forEach(x=>Object.keys(x.s).forEach(k=>{ if(typeof e[k]==="number")e[k]-=x.s[k]||0 })); rows.push(line(`Before ${H.length?H[0].y:SEA.year}`,e)) }
-  H.forEach(x=>rows.push(line(`${x.y} ${tAb(x.t)}`,x.s)));
+  H.forEach(x=>rows.push(line(`${x.y} ${tAb(x.ln||x.t)}${x.ln?" (loan)":""}`,x.s)));
   // round 136: where a sport banks the regular season only (sportBankStats), this season's row is its regular season, and
   // the playoffs a row of their own, out of the career line
   const SR=st.g&&typeof sportBankStats==="function"&&sportBankStats(p)||null, cs=SR||st;

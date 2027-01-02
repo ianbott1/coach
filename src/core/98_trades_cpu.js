@@ -30,7 +30,7 @@ function cpuDeadline(sea){
   if(sea.step!==ctDeadline())return; sea._ctDone=sea.year;
   const humans=sea.humans||[], cap=LEAGUE.taxLine||LEAGUE.cap, rec=sea.rec||{};
   const pct=t=>{ const r=rec[t]||[0,0]; return ((r[0]||0)+5)/((r[0]||0)+(r[1]||0)+10) };
-  const hurt=(t,i)=>sea.talent.active(t).some(e=>e.idx===i);
+  const hurt=(t,i)=>{ const p=sea.roster[t][i]; return !!(p&&(p.ln||p.sy))||sea.talent.active(t).some(e=>e.idx===i) };
   const groups={}; NAMES.forEach(t=>{ const g=LEAGUE.trade.sameDiv?CONF[t]:"all"; (groups[g]=groups[g]||[]).push(t) });
   const out=[], used={}, most=Math.max(1,Math.round(NAMES.length/CT_PER));
   // engine 26 (round 112): a man traded with a coach this season isn't dealt on again at the deadline (Atlanta sent on to

@@ -1,3 +1,3 @@
 /* The opening's games: made by tools/openings.js, never by hand. One row: your club, seed, stretches played when you take over, score yours, theirs, clock (football: seconds left), their club, in 100 sets of guesses how many win it, about how many calls */
-const OPENINGS={e:"60.99995",
+const OPENINGS={e:"60.99996",
  rows:[[121,796913,7,46,46,0,86,48,7],[22,775966,7,43,43,0,277,80,5],[229,762471,7,54,51,0,9,43,7],[95,321741,7,54,54,0,287,65,7],[233,685636,7,64,66,0,104,50,8],[279,626695,7,68,64,0,72,73,4],[107,481625,7,69,68,0,30,60,4],[25,620139,7,52,49,0,287,53,5],[258,794108,7,58,60,0,275,83,5],[106,137058,7,56,55,0,233,80,6],[61,151655,7,60,56,0,337,68,7],[69,996662,7,66,66,0,260,45,6]]};
