@@ -563,7 +563,7 @@ if(typeof makeLiveGame==="function"){ const _mlg=makeLiveGame;
    who is no longer good enough asked one rating of every division, so half of a lower-division squad met it at 29. Now the bar is the division's own bottom quarter or so and the odds grow with age. The same one draw as ever.
    A lineman lasts a year longer than his position's decline says (real guards and centres start at 32) */
 const RET_BAR=[55,55,47,41,36,29,26,26];
-function retireOdds(p,a,t){ const V=typeof ENGINE_V!=="undefined"&&ENGINE_V>=60.96&&(LEAGUE.id==="epl"||LEAGUE.id==="nfl"), b=V&&LEAGUE.id==="nfl"&&/^(OT|OG|C)$/.test(p.p)?a-1:a;
+function retireOdds(p,a,t){ if(vetV())return vetRet(p,a,RS_BAR); const V=typeof ENGINE_V!=="undefined"&&ENGINE_V>=60.96&&(LEAGUE.id==="epl"||LEAGUE.id==="nfl"), b=V&&LEAGUE.id==="nfl"&&/^(OT|OG|C)$/.test(p.p)?a-1:a;
   const odds=b>=36?0.9:b>=35?0.6:b>=34?0.35:b>=33?0.18:b>=32?0.08:0;
   if(!V)return odds+(p.r<55&&a>=29?0.3:0);
   const bar=typeof lcupTier==="function"&&t?RET_BAR[lcupTier(t)]||55:55; return odds+(p.r<bar?b>=33?0.3:b>=32?0.2:b>=31?0.1:b>=30?0.04:0:0) }

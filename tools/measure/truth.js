@@ -1,0 +1,24 @@
+/* League numbers a fan would check against real seasons, every season of a career played by the computer.
+     DIST=dist node tools/measure/truth.js <lg> [seasons] [seed]      ENGINE_NOW=<n> for an older engine
+   football: passes, runs, yards a carry, leaders; basketball: minutes; hockey, baseball, basketball: how old the regulars are. One line a season. */
+const path=require('path'), {load}=require('../../test/harness.js'), DIST=path.resolve(process.env.DIST||path.join(__dirname,'../../dist'));
+const G={nfl:['football-coach-pro.html','Kansas City'],cfb:['football-coach.html','Alabama'],nba:['basketball-coach-pro.html','Boston'],ncaab:['basketball-coach.html','Duke'],nhl:['hockey-coach-pro.html','Boston'],epl:['soccer-coach.html','Arsenal'],mlb:['baseball-coach-pro.html','Seattle']};
+const lg=process.argv[2], N=+(process.argv[3]||1), seed=+(process.argv[4]||5), fb=lg==='nfl'||lg==='cfb', bb=lg==='nba'||lg==='ncaab';
+const A=load({file:path.join(DIST,G[lg][0]),expose:['S','SEA','U','POS','NAMES','LEAGUE','STAT_KEYS','glStride','ENGINE_V','newDynasty','simAdvance','commitOffseason'],settable:['S'],keepNodes:true});
+A.newDynasty(G[lg][1],seed,'T'); A.S.watchMode='never';
+const f1=x=>x.toFixed(1), f2=x=>x.toFixed(2);
+function read(y){ const W=A.glStride(), R=[], T={}, seen=new Set(); let games=0, pts=0; A.SEA.weeks.slice(0,A.LEAGUE.weeks).forEach(w=>w.games.forEach(g=>{ if(g.hp!=null){ games++; pts+=g.hp+g.ap } }));
+  A.NAMES.forEach(t=>(A.SEA.roster[t]||[]).concat(A.SEA.pen&&A.SEA.pen[t]||[]).forEach((p,i)=>{ if(!p||seen.has(p))return; seen.add(p); const o={g:0,i,t,p,age:p.age||p.c,r:p.r}, gl=p.gl||[];
+    for(let j=0;j+W<=gl.length;j+=W){ if(gl[j]>=A.LEAGUE.weeks||gl[j+2]&2)continue; const Q=A.POS[gl[j+5]]; if(!Q)continue; o.g++; o.pos=Q.p; (A.STAT_KEYS[Q.p]||[]).forEach((k,q)=>{ const v=gl[j+6+q]||0; o[k]=(o[k]||0)+v; T[k]=(T[k]||0)+v }) } if(o.g)R.push(o) }));
+  const top=k=>R.map(r=>r[k]||0).sort((a,b)=>b-a), n=(k,v)=>R.filter(r=>(r[k]||0)>=v).length, tg=games*2, rec=A.NAMES.map(t=>A.SEA.rec[t]).map(r=>r[0]), m=rec.reduce((a,b)=>a+b,0)/rec.length, sd=Math.sqrt(rec.reduce((a,b)=>a+(b-m)**2,0)/rec.length);
+  let s=`${lg} e${A.ENGINE_V} s${seed} y${y} | pts ${f2(pts/tg)} wins sd ${f2(sd)}`;
+  if(fb){ const rb=R.filter(r=>r.pos==='RB'), c=rb.reduce((a,r)=>a+(r.car||0),0), yd=rb.reduce((a,r)=>a+(r.ryd||0),0), qb=R.filter(r=>r.pos==='QB'), qc=qb.reduce((a,r)=>a+(r.car||0),0), qy=qb.reduce((a,r)=>a+(r.ryd||0),0), P=top('pyd'), Y=top('ryd'), C=top('cyd'), K=top('rec');
+    s+=` | att ${f1(T.att/tg)} cmp ${f1(T.cmp/tg)} pyd ${f1(T.pyd/tg)} ptd ${f2(T.ptd/tg)} int ${f2(T.int/tg)} sck ${f2((T.sck||0)/tg)} | car ${f1(T.car/tg)} ryd ${f1(T.ryd/tg)} ypc ${f2(T.ryd/T.car)} RB ${f2(yd/c)} QB ${f1(qc/tg)}/${f2(qy/qc)} rtd ${f2(T.rtd/tg)} | pass ${P[0]} 10th ${P[9]} 30th ${P[29]} | rush ${Y[0]} 10th ${Y[9]} n1000 ${n('ryd',1000)} | rec ${C[0]} 10th ${C[9]} 30th ${C[29]} n1000 ${n('cyd',1000)} | catches ${K[0]} 10th ${K[9]} | ints ${top('ints')[0]} thrown ${top('int')[0]} sacks ${top('sck')[0]} tkl ${top('tkl')[0]} car ${top('car')[0]}` }
+  else { const reg=R.filter(r=>bb?r.min/r.g>=20&&r.g>=20:lg==='nhl'?(r.pos==='G'?r.g>=25:r.g>=50):/^SP/.test(r.pos)?r.g>=10:r.p.rp||r.pos==='CL'?r.g>=30:r.g>=60), b=(lo,hi)=>reg.filter(r=>r.age>=lo&&r.age<=hi).length;
+    s+=` | regulars ${reg.length} <=19 ${b(0,19)} <=21 ${b(0,21)} 22-25 ${b(22,25)} 26-29 ${b(26,29)} 30-33 ${b(30,33)} 34+ ${b(34,99)} 37+ ${b(37,99)} oldest ${Math.max(...reg.map(r=>r.age))} mean age ${f1(reg.reduce((a,r)=>a+r.age,0)/reg.length)} r ${f1(reg.filter(r=>!r.p.rp).reduce((a,r)=>a+r.r,0)/Math.max(1,reg.filter(r=>!r.p.rp).length))}`;
+    if(bb){ const M=R.filter(r=>r.g>=20).map(r=>r.min/r.g).sort((a,b)=>b-a), by={}; R.forEach(r=>(by[r.t]=by[r.t]||[]).push(r.g>=15?r.min/r.g:0)); const tt=Object.values(by).map(a=>a.sort((x,y)=>y-x)), av=k=>f1(tt.reduce((a,x)=>a+(x[k]||0),0)/tt.length), pg=k=>R.filter(r=>r.g>=20).map(r=>r[k]/r.g).sort((a,b)=>b-a);
+      s+=` | min ${f1(M[0])} 10th ${f1(M[9])} 50th ${f1(M[49])} | by man in a team ${[0,1,2,3,4,5,6,7,8,9,10].map(av).join(' ')} | ppg ${f1(pg('pts')[0])} 10th ${f1(pg('pts')[9])} n25 ${pg('pts').filter(x=>x>=25).length} n20 ${pg('pts').filter(x=>x>=20).length} reb ${f1(pg('reb')[0])} ${f1(pg('reb')[9])} ast ${f1(pg('ast')[0])} ${f1(pg('ast')[9])} stl ${f1(pg('stl')[0])} blk ${f1(pg('blk')[0])} ${f1(pg('blk')[9])} 3s ${f1(pg('tpm')[0])} to ${f1(pg('to')[0])}` }
+    if(lg==='nhl')s+=` | g ${top('goals')[0]} a ${top('ast')[0]} pts ${top('pts')[0]}`; if(lg==='mlb')s+=` | hr ${top('hr')[0]} sb ${top('sb')[0]}` }
+  console.log(s) }
+for(let y=1;y<=N;y++){ let g=0, was=null; while(!A.S.off&&g++<900){ A.simAdvance() } read(y); if(y===N)break; if(!A.S.off){ console.log('no summer'); break }
+  if(A.S.off.act.userOpen&&A.S.off.move===null)A.S.off.move=(A.S.off.jobs[0]&&A.S.off.jobs[0].team)||A.S.myTeam; A.commitOffseason() }

@@ -171,6 +171,10 @@ function bbEff(p,k){ const l=bbLean(p,k); return Math.pow(l,0.3) }
    from the score in the stretches he played. The team's totals are the engine's: nothing here moves a result. */
 const _bbE=k=>typeof process!=="undefined"&&process.env&&process.env[k]?+process.env[k]:null;
 const BB_LEANMAX=1.4, BB_USE=_bbE("BB_USE")||0.33, BB_START26=_bbE("BB_START")||0.67, BB_STAR26={nba:2.9,ncaab:2.3}, BB_EXP26={nba:0.8,ncaab:0.8};
+/* a starter's share of his spot's minutes. Engine 60.99998 (2 January 2027): the better he is than the men he starts with, the more he plays: the busiest man in the pros had 33 minutes a game and in college 29, against 38 and 36 to 40, because every starter had
+   about two thirds. [the middle starter, for each point better, the least, the most] */
+const BB_FS61={nba:[0.68,0.026,0.54,0.9],ncaab:[0.79,0.018,0.62,0.97]};
+const bbFs=(p,avg)=>{ const Q=typeof ENGINE_V!=="undefined"&&ENGINE_V>=60.99998?BB_FS61[LEAGUE.id]:null; return Q?Math.max(Q[2],Math.min(Q[3],Q[0]+Q[1]*(p.r-avg))):Math.max(0.6,Math.min(0.82,BB_START26+0.012*(p.r-avg))) };
 /* follow-up: blocks are the most bunched count in the game (the league's leader blocks 3.0 to 3.8 a game, more than half
    his team's): a rim protector's lean counts BB_BLKX times and a centre's role BB_BLKC more, and the team blocks BB_BLK26
    of the other side's missed twos (the league about 5 a game) */
@@ -199,7 +203,7 @@ function bbLines26(rng,c,M,O,L,sl,extra,at,line,t3,t2,t1){
   const sgn=side==="home"?1:-1; let prev=null;
   P.forEach(x=>{ x.min=0; x.pm=0 });
   const play=(len,bench,starOff,delta,deep)=>{ POS.forEach((Q,i)=>{ const at=P.filter(x=>x.i===i), s=at.find(x=>x.t===0), b=at.find(x=>x.t===1), e=at.find(x=>x.t===2);
-      let fs=bench?0.2:(s?Math.max(0.6,Math.min(0.82,BB_START26+0.012*(s.pl.r-avgR))):BB_START26), fb=1-fs, fe=0; if(bench&&e){ fe=fb*0.35; fb-=fe } else if(deep&&e){ fe=fb*0.35; fb-=fe }   // round 120: Go deep plays the end of the bench in every stretch it's on (testers: no minutes in close games)
+      let fs=bench?0.2:(s?bbFs(s.pl,avgR):BB_START26), fb=1-fs, fe=0; if(bench&&e){ fe=fb*0.35; fb-=fe } else if(deep&&e){ fe=fb*0.35; fb-=fe }   // round 120: Go deep plays the end of the bench in every stretch it's on (testers: no minutes in close games)
       if(s&&starOff&&s.pl.n===starN){ fb+=fs; fs=0 }
       if(!b){ if(e){ fe+=fb; fb=0 } else { fs+=fb; fb=0 } } if(!e&&fe){ fb+=fe; fe=0 }
       [[s,fs],[b,fb],[e,fe]].forEach(([x,f])=>{ if(x){ x.min+=len*f; x.pm+=delta*f; if(curSeg!=null)(x.on=x.on||{})[curSeg]=f } }) }) };
@@ -306,7 +310,7 @@ function bbNmLean(x,rk){ if(x.nl&&x.nl[rk]!=null)return x.nl[rk]; return Math.po
 // stretches, the star sitting with fouls, Go deep)
 function bbOnFr(M,bench,starOff,deep){ const P=M.P, out=P.map(()=>0);
   POS.forEach((Q,i)=>{ const at=P.map((x,j)=>[x,j]).filter(z=>z[0].i===i), s=at.find(z=>z[0].t===0), b=at.find(z=>z[0].t===1), e=at.find(z=>z[0].t===2);
-    let fs=bench?0.2:(s?Math.max(0.6,Math.min(0.82,BB_START26+0.012*(s[0].pl.r-M.avgR))):BB_START26), fb=1-fs, fe=0; if((bench||deep)&&e){ fe=fb*0.35; fb-=fe }
+    let fs=bench?0.2:(s?bbFs(s[0].pl,M.avgR):BB_START26), fb=1-fs, fe=0; if((bench||deep)&&e){ fe=fb*0.35; fb-=fe }
     if(s&&starOff&&s[0].pl.n===M.starN){ fb+=fs; fs=0 }
     if(!b){ if(e){ fe+=fb; fb=0 } else { fs+=fb; fb=0 } } if(!e&&fe){ fb+=fe; fe=0 }
     [[s,fs],[b,fb],[e,fe]].forEach(([z,f])=>{ if(z)out[z[1]]=f }) }); return out }

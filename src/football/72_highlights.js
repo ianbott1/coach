@@ -847,7 +847,7 @@ const HL_SPORT=(function(){
      never the game's dice, and the box score credits the plays a drive the screen showed (namesOf, d.pn). */
   const RC=[2,3,4,5,1], RCW=[0.27,0.22,0.2,0.15,0.16];
   function wpick(r,w){ let x=r()*w.reduce((a,b)=>a+b,0), i=0; while(i<w.length-1&&x>=w[i]){ x-=w[i]; i++ } return i }
-  function gRun(r){ const u=r(); return u<0.09?-1-Math.floor(r()*3):u<0.19?0:u<0.55?1+Math.floor(r()*3):u<0.83?4+Math.floor(r()*4):u<0.95?8+Math.floor(r()*7):15+Math.floor(r()*30) }
+  function gRun(r){ if(fbTru()){ const u=r()*100, q=FBT.run; return u<q[0]?-1-Math.floor(r()*r()*4):u<q[1]?0:u<q[2]?1+Math.floor(r()*3):u<q[3]?4+Math.floor(r()*4):8+Math.floor(r()*r()*22) } const u=r(); return u<0.09?-1-Math.floor(r()*3):u<0.19?0:u<0.55?1+Math.floor(r()*3):u<0.83?4+Math.floor(r()*4):u<0.95?8+Math.floor(r()*7):15+Math.floor(r()*30) }
   function gCmp(r){ const u=r(); return u<0.08?-2+Math.floor(r()*3):u<0.35?2+Math.floor(r()*5):u<0.7?7+Math.floor(r()*7):u<0.92?14+Math.floor(r()*11):25+Math.floor(r()*35) }
   /* round 136 (engine 44): the plays are the box score of a game played live (one ledger), so they come to about what a
      game nobody watched credits (the box's drawn lines, calibrated on the leagues' seasons). Measured on the same computer
@@ -858,12 +858,24 @@ const HL_SPORT=(function(){
      series' longer last gains are more often a catch, and college's throws fall incomplete more often. Now the pros
      23.1 of 35.0 for 236 and 24.9 for 117; college 22.5 of 34.6 for 273 and 30.6 for 140 */
   const FBT44={nfl:{pp:0.05,f10:0.82,f18:0.88,inc:0.41,dn:[0.15,0.55]},cfb:{pp:-0.05,f10:0.85,f18:0.92,inc:0.5,dn:[0.32,0.78]}};
+  /* engine 60.99998 (2 January 2027): the season's plays split as real ones do. Measured before it: 39 throws and 3.1 yards a carry in the pros (real 32 and 4.4), 40 and 2.9 in college (31 and 4.2), because a series of downs whose free plays had gone
+     too far was brought back to its total by a run for a loss, a quarter of all runs, and nearly every gain of ten or more was made a catch. Now such a series is drawn again, so a run loses yards about as often as a real one, a long gain is a run
+     more often, and a series of downs takes fewer plays. The drive's start, end and how it ended are the engine's, as before, so a game's score doesn't move by itself (later weeks can, because a man's form reads his numbers). run: how a run short of the marker goes, in hundreds: lost, nothing, 1 to 3, 4 to 7 (the rest longer) */
+  const FBT61={nfl:{pp:-0.11,f10:0.71,f18:0.8,inc:0.42,dn:[0.34,0.82],sk:0.035,d5:0.4,d1:0.08,back:0,neg:0.1,run:[8,16,54,86],lean:1,rot:{1:0.35,2:0.08,3:0.15,4:0.28,5:0.35}},cfb:{pp:-0.2,f10:0.6,f18:0.76,inc:0.45,dn:[0.48,0.9],sk:0.03,d5:0.35,d1:0.05,back:0,neg:0.1,run:[8,17,56,88],lean:1,rot:{1:0.35,2:0.1,3:0.17,4:0.28,5:0.35}}};
+  /* the men behind the five who are thrown to: real clubs spread about a fifth of their throws over them (a second tight end, the fourth and fifth receivers, the second back). Off the play's own numbers, so a drive looked at again has the same men in it,
+     and no draw is taken. The same road as the second back's carries: the number, the words and the box all read one man */
+  function fbSpell(B,pls,R){ if(!B.ori||typeof fbFit!=="function")return; const H=HL_CUR_L&&HL_CUR_L.hurt0&&HL_CUR_L.hurt0[B.tm]?HL_CUR_L.hurt0[B.tm]:new Set(SEA.talent.active(B.tm).map(x=>x.idx)), on=new Set(B.ori.filter(x=>x!=null)), C={}, SP={2:2,3:3,4:fbTeI()%POS.length,5:3};
+    pls.forEach(p=>{ if(p.t!=="pass"&&p.t!=="inc"||p.alt||p.hail||p.spk||p.sl||p.rv)return; const u=((strHash("sp|"+B.tm+"|"+B.opp+"|"+((B.d&&B.d.n)||0)+"|"+p.from+"|"+p.down+"|"+p.togo+"|"+p.g)>>>0)%9973)/9973, k=p.rc; if(!(u<(FBT.rot[k]||0)))return; if(k===1){ if(B.rb2!=null)p.alt=1; return } if(SP[k]==null)return;
+      if(C[k]===undefined){ const j=fbFit(R,SP[k],H).find(x=>!on.has(x)); C[k]=j==null?null:{rb2:j,rb2n:shirtNo(B.tm,j),rb2nm:String(R[j].n).split(" ").slice(-1)[0]} } if(C[k]){ p.alt=1; p.alx=C[k] } }) }
+  /* the best pass rushers have more of the sacks, now that there are fewer to go round */
+  function fbSkW(B,q){ const p=((SEA.roster&&SEA.roster[B.opp])||[])[q]; return p?Math.exp(Math.max(-1,Math.min(1.1,(p.r-68)/(B.cfb?26:16)))):1 }
+  const fbTru=()=>!!(FBT&&FBT.run);
   let FBT=null;
   /* round 151: the side's tactical axes for the drive in hand, read once in mkDrive the way FBT is. Null when the
      axes are off (engine 50 and below) or every axis is balanced, so nothing in an old career can move. */
   let FBTAC=null;
   const PASS_P=(down,dist)=>Math.max(0.12,Math.min(0.95,(down>=3&&dist>=5?0.85:down>=3?0.5:down===2&&dist>=8?0.62:0.52)+(FBT?FBT.pp:0)+(FBTAC?FBTAC.pp:0)));   // round 151: +the attack axis
-  function kindFor(r,down,dist){ if(r()>=PASS_P(down,dist))return "run"; const u=r(); const sk=0.045*(1+(FBTAC?FBTAC.prs:0));   /* round 151: the pressure axis */
+  function kindFor(r,down,dist){ if(r()>=PASS_P(down,dist))return "run"; const u=r(); const sk=(fbTru()?FBT.sk:0.045)*(1+(FBTAC?FBTAC.prs:0));   /* round 151: the pressure axis */
       return u<sk?"sack":u<sk+0.03?"scr":u<(FBT?FBT.inc:0.41)?"inc":"pass" }
   function gainOf(r,t){ return t==="run"?gRun(r):t==="pass"?gCmp(r):t==="inc"?0:t==="sack"?-(3+Math.floor(r()*7)):1+Math.floor(r()*9) }
   // a play that must not move the chains (cum+g short of the line), and must not go back past his own goal line
@@ -898,7 +910,7 @@ const HL_SPORT=(function(){
       const x=(O.o.blk||0)-(D.d.rsh||0);
       fbProtNow=Math.max(0.45,Math.min(1.75,1-FB_PROT_K*x)) }catch(e){ fbProtNow=1 } };
   function fitPlay(r,down,dist,g){ if(g===0)return {t:r()<0.75?"inc":"run",g}; if(g<0){ if(!fbLedgerV())return {t:(g<-4||r()<0.4)?"sack":"run",g};
-      const base=fbCfbNow()?(g<-4?0.135:0.037):(g<-4?0.25:0.075), u=r();
+      const base=fbTru()?(g<-4?FBT.d5:FBT.d1):fbCfbNow()?(g<-4?0.135:0.037):(g<-4?0.25:0.075), u=r();
       if(u<base*(fbV57()?fbProtNow:1))return {t:"sack",g};
       /* only a SHALLOW loss becomes a scramble. Routing every denied sack there gave 12% of quarterback game lines
          negative rushing, worst 3 carries for -32, against 0% on the published build: a quarterback wriggling out for
@@ -907,9 +919,9 @@ const HL_SPORT=(function(){
     return r()<(g>=18?(FBT?FBT.f18:0.72):FBT&&g>=10?Math.max(FBT.f10,PASS_P(down,dist)):PASS_P(down,dist))?{t:r()<0.06?"scr":"pass",g}:{t:"run",g} }
   // n downs from a first down at spot (tg to go) coming to exactly T yards; conv: the last one moves the chains
   function series(r,spot,tg,n,T,conv){ let P=[];
-    for(let tries=0;tries<12;tries++){ P=[]; let cum=0;
+    for(let tries=0,N=fbTru()?31:12;tries<N;tries++){ P=[]; let cum=0;
       for(let k=0;k<n-1;k++){ const p=freePlay(r,k+1,tg,cum,spot+cum); P.push(Object.assign(p,{down:k+1,togo:tg-cum,from:spot+cum})); cum+=p.g }
-      const last=T-cum; if(last<-12&&tries<11)continue;
+      const last=T-cum; if(last<(fbTru()?FBT.back:-12)&&tries<(fbTru()?30:11))continue;
       P.push(Object.assign(fitPlay(r,n,tg-cum,last),{down:n,togo:tg-cum,from:spot+cum,fd:!!conv})); return P }
     return P }
   // series that move the chains, R yards from a first down at a (each 10 or more)
@@ -929,7 +941,7 @@ const HL_SPORT=(function(){
      Returns the plays and the fourth-down distance it left (fail). */
   function stretch(r,a,b,fail,T4,nd){ const Y=b-a, C=[];
     for(let F=-12;F<=9;F++){ const R=Y-F; if(!(R===0||R>=10||R>=5&&PENS.some(p=>R-p>=-3&&R-p<Math.min(10,100-a))))continue; const fd=b-F; if(fd<1||fd>99)continue; const tg=Math.min(10,100-fd); if(F>=tg)continue;
-      if(fail){ const left=tg-F; let ok=T4==null||(b+T4>=100?fd>=90:left===T4&&fd<=90); C.push({F,R,tg,left,ok,w:ok?(F>=0&&F<=6?3:F<0?0.6:1.5)*(F===Y?2:1):0}) }
+      if(fail){ const left=tg-F; let ok=T4==null||(b+T4>=100?fd>=90:left===T4&&fd<=90); C.push({F,R,tg,left,ok,w:ok?(F>=0&&F<=6?3:F<0?fbTru()?F<-3?FBT.neg:FBT.neg*3:0.6:1.5)*(F===Y?2:1):0}) }
       else C.push({F,R,tg,ok:true,w:F===0?3:F>0?1.5:0.4}) }
     if(!C.length)C.push({F:Y,R:0,tg:Math.min(10,100-a),left:Math.min(10,100-a)-Y,ok:false,w:1});
     let pool=C.filter(c=>c.ok); const forced=!pool.length;
@@ -965,7 +977,7 @@ const HL_SPORT=(function(){
         const W={EDGE:0.50,DT:0.22,LB:0.15,S:0.07,CB:0.06}, cand=[]; let tw=0;
         for(let k=0;k<B.dri.length;k++){ const q=B.dri[k]; if(q==null)continue;
           const pos=POS[q%POS.length]&&POS[q%POS.length].p, wt=W[pos]!=null?W[pos]:0.02;
-          cand.push([k,wt]); tw+=wt }
+          const w8=fbTru()?wt*fbSkW(B,q):wt; cand.push([k,w8]); tw+=w8 }
         if(cand.length&&tw>0){
           const rr=mulberry32(((((B.d&&B.d.n)||1)*7919)+(((B.d&&B.d.start)||0)*131)+((pl.g||0)*17)+((B.d&&B.d.home)?83:89))>>>0);
           let u=rr()*tw;
@@ -1012,10 +1024,10 @@ const HL_SPORT=(function(){
   /* engine 59.5 (Ian, 23 December 2026: "Tackles is a much more important metric for a defender"): who made the tackle, and who helped. The same man the picture sends to him: [the tackler, the second man in] as
      places in the defence, -1 for nobody. A short run ends in a pile, so a lineman is in on three in five of them; about one longer play in four takes two men */
   /* 60.99: a catch that goes over the sideline. Now and then he is put out, and that is a tackle; as often as not he steps out by himself, and it is nobody's. Every one was the corner's, one of his tackles in three */
-  const fbRanOut=key=>fbRotOn()&&(strHash("ro|"+key)>>>0)%100<FB99.out;
+  const fbRanOut=key=>fbRotOn()&&(strHash("ro|"+key)>>>0)%100<(ENGINE_V>=60.99998?FB99.out61:FB99.out);
   function fbTkl(c,pl,i){ const g=pl.g||0; if(pl.sl||pl.knee||pl.spk||pl.t==="pen"||pl.t==="inc"||(pl.from||0)+g>=100)return [-1,-1]; const key=c.tm+"|"+c.q+"|"+c.start+"|"+i, h=n=>(strHash(n+"|"+key)>>>0)%100; let k=-1;
     if(pl.t==="sack")return [pl.by||0,-1]; if(pl.t==="scr")k=5; else if(pl.t==="run")k=fbTk(key,g,fbTrue(0.5+fbLn(c,pl,i)*0.09)); else if(pl.t==="pass"){ const Z=fbShape(c,pl); const R=pl._r3||fbPlan3(c,pl,i,Z[0],Z[1],null); k=R.hk0!=null?R.hk0:R.hk; if(R.ob&&fbRanOut(key))return [-1,-1] }
-    if(k<0)return [-1,-1]; const run=pl.t==="run"; const A8=fbRot8()?FB998.as:{run:48,far:34,other:14}; let a=-1; if(run&&g<=3){ if(h("as")<A8.run)a=fbRot8()?(k<4&&h("al")<24?4+h("al")%3:[0,3,0,3,1,2][h("al")%6]):k<4&&h("al")<60?4+h("al")%3:h("al")%4 } else if(!run&&g>=7){ if(h("as")<A8.far)a=9+h("al")%2 } else if(h("as")<A8.other)a=fbRot8()&&run&&h("ae")<55?h("al")%2*3 /* the end chasing it down from behind */:[4,5,6].filter(q=>q!==k)[h("al")%2]; if(a===k)a=-1; return [k,a] }
+    if(k<0)return [-1,-1]; const run=pl.t==="run"; const A8=fbTru()?FB998.as61:fbRot8()?FB998.as:{run:48,far:34,other:14}; let a=-1; if(run&&g<=3){ if(h("as")<A8.run)a=fbRot8()?(k<4&&h("al")<24?4+h("al")%3:[0,3,0,3,1,2][h("al")%6]):k<4&&h("al")<60?4+h("al")%3:h("al")%4 } else if(!run&&g>=7){ if(h("as")<A8.far)a=9+h("al")%2 } else if(h("as")<A8.other)a=fbRot8()&&run&&h("ae")<55?h("al")%2*3 /* the end chasing it down from behind */:[4,5,6].filter(q=>q!==k)[h("al")%2]; if(a===k)a=-1; return [k,a] }
   /* engine 60.95: the tackle is missed by a man who was there to miss it. The place in the defence was drawn from a table, whoever was near, so the record blamed a man on the other side of the field for two misses in five and the picture could show nothing
      (test/fb-dive.js). Now the play is laid out as the match will show it, and of the men who could have got to him in the open, less the one who does bring him down, it is the one with the best chance. Where nobody could have been there nobody missed him (a ball caught at full stretch and down: two in five of the long ones), and a run of eight yards or more can now have a miss in it,
      which keeps the count about where it was */
@@ -1043,7 +1055,7 @@ const HL_SPORT=(function(){
                draw used to live here instead, which made the box right and left the animation driving slot 0 or 3. */
             const dfi=p=>{ if(typeof ENGINE_V==="undefined"||ENGINE_V<51||!p||p.t!=="sack")return -1;
               const q=B.dri&&B.dri[p.by||0]; return q==null?-1:q };
-        const rec=P.plays.filter(p=>p.t!=="pen").map(p=>{ const e=[K[p.t],p.spk||p.hail?-1:p.alt?B.rb2:(B.ori&&B.ori[p.rc]!=null?B.ori[p.rc]:-1),p.g,qi,mri(p),dfi(p)]; if(typeof ENGINE_V!=="undefined"&&ENGINE_V>=59.5&&B.dri)fbTkl(B,p,P.plays.indexOf(p)).forEach(k=>e.push(k<0||B.dri[k]==null?-1:B.dri[k])); p._r=e; return e });
+        const rec=P.plays.filter(p=>p.t!=="pen").map(p=>{ const e=[K[p.t],p.spk||p.hail?-1:p.alt?(p.alx||B).rb2:(B.ori&&B.ori[p.rc]!=null?B.ori[p.rc]:-1),p.g,qi,mri(p),dfi(p)]; if(typeof ENGINE_V!=="undefined"&&ENGINE_V>=59.5&&B.dri)fbTkl(B,p,P.plays.indexOf(p)).forEach(k=>e.push(k<0||B.dri[k]==null?-1:B.dri[k])); p._r=e; return e });
       out.forEach(c=>{ if(c.kind==="td")rec.push([c.pass?5:6,at(c.whoN),c.len,qi,mri({_mk:c.mk})]); else if(c.kind==="int"){ const j=c.rcv===2?7:8, pn=c.pkN&&SEA.roster&&SEA.roster[B.opp]?SEA.roster[B.opp].findIndex(p=>p&&p.n===c.pkN):-1 /* the man the line under the play and the box score name (31 December 2026: the live list gave the pick to whoever had that side) */, q=(typeof ENGINE_V!=="undefined"&&ENGINE_V>=51&&B.dri)?pn>=0?pn:B.dri[j]:null;   /* the man who took it: the back the pitch puts on that route */
           rec.push([7,-1,0,qi,-1,q==null?-1:q]) } else if(c.kind==="fum"||c.kind==="downs")rec.push([0,B.ori?B.ori[1]:-1,c.len||0,qi]) });
       return rec }
@@ -1103,7 +1115,7 @@ const HL_SPORT=(function(){
       if(!fl){ out.push(p); return } had++; const g=fl[1];
       out.push({t:"pen",g,down:p.down,togo:p.togo,from:p.from,own:fl[2],flag:fl[0],pre:Math.abs(g)===5?1:0}); out.push(Object.assign({},p,{from:p.from+g,togo:p.togo-g,g:p.g-g})) });
     return had?out:null }
-  function mkDrive(L,d,next){ const B=base(L,d), tm=B.tm, R=(SEA.roster&&SEA.roster[tm])||[]; B.cfb=typeof LEAGUE!=="undefined"&&LEAGUE.id==="cfb"; PENS=d.pf!==undefined?[]:B.cfb?[10,15]:[5,15]; FBT=ENGINE_V>=44?FBT44[B.cfb?"cfb":"nfl"]:null;
+  function mkDrive(L,d,next){ const B=base(L,d), tm=B.tm, R=(SEA.roster&&SEA.roster[tm])||[]; B.cfb=typeof LEAGUE!=="undefined"&&LEAGUE.id==="cfb"; PENS=d.pf!==undefined?[]:B.cfb?[10,15]:[5,15]; FBT=ENGINE_V>=60.99998?FBT61[B.cfb?"cfb":"nfl"]:ENGINE_V>=44?FBT44[B.cfb?"cfb":"nfl"]:null;
     FBTAC=(typeof fbTacOn==="function"&&fbTacOn())?{pp:fbTacPass(SEA,tm),tw:fbTacTw(SEA,tm),prs:fbTacPrs(SEA,B.opp)}:null;
     if(d.atk&&typeof fbaDraw==="function"){ const Z=fbaDraw(d,FBT,FBTAC); if(Z){ FBT=Z.F; FBTAC=Z.X } }   /* 60.995: the way they have gone since the half (61_attack.js) */
     /* the book each side had out that day stays with the drive: a rewatch must not redraw an old game from the book you have now */
@@ -1113,9 +1125,9 @@ const HL_SPORT=(function(){
     const r2=typeof BK==="function"?hlFit(tm,BK(1)):null;
     if(r2!=null&&B.ori&&B.ori[1]!==r2&&R[r2]){ B.rb2=r2; B.rb2n=shirtNo(tm,r2); B.rb2nm=String(R[r2].n).split(" ").slice(-1)[0];
       /* engine 60.5: how the carries are split follows the two men. A star has three in four or more, an even pair share it (it was one in four to the second back at every club) */
-      if(fbFinV()){ const a=R[B.ori[1]], gap=(a&&a.r||60)-(R[r2].r||60); B.rb2w=B.cfb?Math.max(0.12,Math.min(0.46,0.33+0.014*(13-gap))):Math.max(0.07,Math.min(0.44,0.25+0.02*(9-gap))) } }
+      if(fbFinV()){ const a=R[B.ori[1]], gap=(a&&a.r||60)-(R[r2].r||60); B.rb2w=B.cfb?Math.max(0.12,Math.min(0.46,0.33+0.014*(13-gap))):Math.max(0.07,Math.min(0.44,0.25+0.02*(9-gap))); if(fbTru())B.rb2w=B.cfb?Math.max(0.2,Math.min(0.48,0.42+0.012*(13-gap))):Math.max(0.19,Math.min(0.46,0.35+0.015*(9-gap))) } }
     // round 136 (engine 44): who's thrown to, by the club's men's shares (their Route running and Hands), as the box's
-    if(ENGINE_V>=44&&B.ori&&typeof fbTgtLean==="function")B.tw=RC.map((rc,j)=>{ const p=B.ori[rc]!=null?R[B.ori[rc]]:null; return p?RCW[j]*fbTgtLean(p):0 });
+    if(ENGINE_V>=44&&B.ori&&typeof fbTgtLean==="function")B.tw=RC.map((rc,j)=>{ const p=B.ori[rc]!=null?R[B.ori[rc]]:null; return p?RCW[j]*(fbTru()&&FBT.lean!==1?Math.pow(fbTgtLean(p),FBT.lean):fbTgtLean(p)):0 });
     /* round 151: and who the ball goes to. Raising every weight to a power sharpens the share onto the best hands
        (feed your best) or flattens it across the side (spread it around), without changing who is on the field. */
     if(FBTAC&&FBTAC.tw!==1&&B.tw){ const q=FBTAC.tw, w=B.tw.map(v=>Math.pow(Math.max(1e-6,v),q)), t=w.reduce((a,b)=>a+b,0)||1;
@@ -1128,6 +1140,7 @@ const HL_SPORT=(function(){
        index the frame uses (`i` into c.plays); the record below is built after a filter, so its index is a
        different one and the rule must never be re-derived from it. */
     if(!B.tp&&d.pf===undefined&&(d.hp||fbReal())&&!Array.isArray(d.pn)&&typeof live!=="undefined"&&live&&live.g===L.g||!B.tp&&d.hp){ const F=flags(d,P.plays,LS&&LS.plays?LS.plays.length:0); if(F){ P.plays=F; if(!d.hp)d.hp=1 } }
+    if(fbTru())fbSpell(B,P.plays,R);
     P.plays.forEach((p,k)=>{ p._mk=p.sl?-1:fbMissSlot(p.t,k,p.from,p.g) });
     if(d.rv){ const i=P.plays.findIndex(p=>p.rv); if(i>=0)B.rvi=i }
     const c=Object.assign(B,{kind:"drive",plays:P.plays,start:P.start,end:P.end,left:P.left,forced:P.forced,conv:P.conv,base:Math.min(16500,Math.max(1,P.plays.length)*1100),reveal:0.999});
@@ -1135,7 +1148,7 @@ const HL_SPORT=(function(){
     fbTimes(c);
     fbMissNear(L,d,c); c.rec=record(B,P,next||[]); return c }
   // round 113 (Muse: "#undefined runs for 2 yards", a second back's run with no second back named): a name always
-  const who=(c,pl)=>{ if(pl.alt&&c.rb2nm)return c.rb2nm;
+  const who=(c,pl)=>{ if(pl.alt&&(pl.alx||c).rb2nm)return (pl.alx||c).rb2nm;
     const r=pl.alt?1:pl.rc; if(c.onm&&c.onm[r])return c.onm[r];
     const n=c.offN&&c.offN[r]!=null?" #"+c.offN[r]:""; return (r===4?"the tight end":r===5?"the slot receiver":r===1?"the running back":"the receiver")+n };
   // round 120 (Ian: "passes should at some frequency be dropped or deflected"): an incompletion's kind, by hash (no draw,
@@ -1514,8 +1527,8 @@ const HL_SPORT=(function(){
     const own3=chK>=0?-1:LT9>-2?LT9:u<snap?CTR:SF9?-1:pl.t==="pass"||pl.t==="inc"?(s<(R3?sT:th)?0:pl.t==="pass"&&s>=sC&&!(R3&&R3.jg&&ts<R3.jg)?j:-1):pl.t==="scr"?j:(L3?give:s<0.13)?0:j;
     // round 113 (Ian: "clearer after the play who ran or caught it, but not during it"): the quarterback and the man the
     // play goes to carry their names under the dot, as in the other sports
-    off.forEach((p,k)=>{ const [px,py]=P(W,H,c,p[0],p[1]); const num=k===j&&pl.alt?c.rb2n:c.offN?c.offN[HB9&&k<2?1-k:k]:null;
-      const nm=W>=420?(k===j?(pl.alt?c.rb2nm:c.onm&&c.onm[k]):k===0&&pl.t!=="run"&&c.onm?c.onm[HB9?1:0]:""):"";
+    off.forEach((p,k)=>{ const [px,py]=P(W,H,c,p[0],p[1]); const num=k===j&&pl.alt?(pl.alx||c).rb2n:c.offN?c.offN[HB9&&k<2?1-k:k]:null;
+      const nm=W>=420?(k===j?(pl.alt?(pl.alx||c).rb2nm:c.onm&&c.onm[k]):k===0&&pl.t!=="run"&&c.onm?c.onm[HB9?1:0]:""):"";
       hlDot(x,px,py,r,ink,"rgba(0,0,0,.6)","",Object.assign(num!=null?{num}:{},nm?{sub:nm}:{})); if(M3.rec&&k<2&&u<snap&&fbFp(c,pl)===2){ if(k)m3Pose("kneel",fbLh(c)?Math.PI/2:-Math.PI/2) } else if(L3)pose3L(L3,c,1,k,t3,rel(1,k)?pw:-1); else pose3(c,1,k,setS(1,k),u<done); if((R3||L3)&&u>=snap&&k>0&&k<6&&u<done)m3Part(thr&&k===j&&!(R3&&R3.how==="bat")?"t":"r"); else if(R3&&thr&&k===j&&R3.how!=="bat"&&u>=snap)m3Part("t"); if(j===0&&pl.t==="run"&&u>=snap&&u<done&&t3>0.35&&(k===1||k===4||k===5)&&fbPsh(pl,OF))m3Pose("block",face3(c,1)); if(k===0&&u>=snap&&!(L3&&pl.t==="scr"&&t3>pl._run.tS-0.1)&&u<done&&(pl.t!=="run"||give||fk3)){ m3Part(give||fk3||fkP?"h":"q"); if(give||fk3||fkP){ const b=P(W,H,c,off[fk3||fkP?1:j][0],off[fk3||fkP?1:j][1]); m3Hint({ho:Math.abs(b[1]-py)>r*0.25?(b[1]>py?1:-1):1}) } } if(star&&star[0]==="o"&&star[1]===k)m3CutTo(); if(k===own3)m3Own(); if(pl._toe&&thr&&k===j&&R3&&t3>R3.tC-0.12)m3Ev("toe",c._m3k+"|"+i+"|toe|"+pl._toe.toFixed(3)+"|"+(fbcCollege()?1:0)); if(missK>=0&&k===j)m3Ev("beat",c._m3k+"|b|"+i+"|"+fbMvOf(c,pl,i,1)); if(mv3>=0&&k===j)m3Ev("beat",c._m3k+"|v"+mv3+"|"+i+"|"+fbMvOf(c,pl,i,0,mv3)); if(PG&&PG.o.includes(k)){ if(!PG.sc){ if(PG.w9>0.34)m3Ev("smother",c._m3k+"|po"+k+"|"+i) } else if(PG.w9>-0.75&&PG.w9<0.45)m3Ev("shv",c._m3k+"|ps"+k+"|"+Math.floor((PG.w9+0.75)/0.62)+"|"+i) } if(!(PG&&PG.sc)&&u>=done&&tk>=0&&k===(pl.t==="sack"?0:j)&&!(fbOb(pl)&&!fbLine3.oldOb&&(FBU("obf",fbKey(c,pl,i))>0.28||(c.pT?(u-done)*c.pT[i].w:0)<0.12))/* over the sideline he is pushed, not tackled: he runs it off on his feet, and now and then he loses them. Every one of them was brought down a yard out of bounds, which is a foul (31 December 2026, Ian: "looked like it was already out of bounds") */)m3Ev(fbSlide(c,pl,i)?"qsl":"fall",c._m3k+"|f|"+i);
       if(auO&&k===0){ m3CutTo(); m3Ev("gst",c._m3k+"|ao|"+i+"|"+auO) }
       if(gsO&&k===j){ m3CutTo(); m3Ev("gst",c._m3k+"|go|"+i+"|"+gsO) }

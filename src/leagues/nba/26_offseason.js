@@ -27,7 +27,7 @@ const AGE26={};
 const age26=p=>AGE26[String(p.p).replace(/\d+$/,"")]||0;
 /* engine 26: a veteran stays in the league while he's good. To 33 anyone useful (as before); to 36 a man still rated
    well above a starter's bar (it was a flat 33: nobody past 34 in twenty seasons) */
-const vetOK=p=>eng26()?(p.age-age26(p)<=33||(p.age-age26(p)<=36&&p.r>=RS_BAR+6)):p.age<=33;
+const vetOK=p=>vetV()?vetKeep(p,p.age-age26(p),RS_BAR):eng26()?(p.age-age26(p)<=33||(p.age-age26(p)<=36&&p.r>=RS_BAR+6)):p.age<=33;
 const POS_PAY={};                             // and is paid alike
 const MAX_DEAL=Math.round(NFL_CAP*0.35*10)/10; // a max contract: 35% of the cap
 
@@ -66,7 +66,7 @@ function nflResignPlan(R,u,t){
   exp.sort((a,b)=>R[b].r-R[a].r).forEach(i=>{
     const p=R[i], ask=nflAsk(p.r,p.p,p.age+1);
     // teams keep their useful players: bS/bB sit at the league's median starter and backup
-    const worth=(i<POS.length?p.r>=bS:p.r>=bB&&ask<=12*PAY)&&vetOK(p)&&!p.k.dec;
+    const worth=(i<POS.length?p.r>=bS-vetEz(p):p.r>=bB-vetEz(p)&&ask<=12*PAY)&&vetOK(p)&&!p.k.dec;
     keep[i]=worth&&pay+ask<=lim-ROOKIE_ROOM;
     // why, from the same rule (the screen's reason used to be a fixed string)
     RESIGN_WHY[i]=keep[i]?(i<POS.length?"a starter worth what he's asking":"useful depth at a fair price")
@@ -385,8 +385,7 @@ function nflRun(u,rng,healthy,elo,rec,choices){
     R.forEach((p,i)=>{
       if(!p)return;
       const a=p.age-(E26?age26(p):(AGE_SHIFT[p.p]||0));
-      const odds=a>=36?0.9:a>=35?0.6:a>=34?0.35:a>=33?0.18:a>=32?0.08:0;
-      if(rng.r()<odds+(p.r<55&&a>=29?0.3:0)){R[i]=null;rep.retired[t].push({n:p.n,p:p.p,age:p.age,r:p.r});leave(t,p,"retired")}
+      if(rng.r()<retireOdds(p,a,t)){R[i]=null;rep.retired[t].push({n:p.n,p:p.p,age:p.age,r:p.r});leave(t,p,"retired")}
     });
     // a starter's empty spot goes to his backup first (and a backup's to the third man)
     POS.forEach((_,i)=>nbaSortSpot(R,i));
@@ -433,7 +432,7 @@ function nflRun(u,rng,healthy,elo,rec,choices){
     // bad teams with room are the big spenders, as in the real league; only a
     // few rebuild through youth
     return rk<8?"contend":rk>=28?"young":"balanced"};
-  const limit={contend:0.99,balanced:0.93,young:0.85}, maxAge={contend:34,balanced:31,young:27};
+  const limit={contend:0.99,balanced:0.93,young:0.85}, maxAge=vetMax({contend:34,balanced:31,young:27});
   const live=o=>!o.dead&&!o.p.signed;
   const fits=(o,sp)=>o.sal<=nbaMin(o.p.age)+0.05||(sp.how!=="min"&&o.sal<=sp.amt+0.05);
   const sign=(o,d)=>{ const p=o.p, t=o.t, R=u.roster[t], sp=nbaSpend(u,t,R,mleUsed), how=o.sal<=nbaMin(p.age)+0.05?"min":sp.how;

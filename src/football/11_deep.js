@@ -267,7 +267,7 @@ function fbOff51(t){
    measured with tools/measure/fb-tkl-place.js: every catch was given first to the corner on that side of the field, whoever caught it (six catches in ten, and two short ones in three), and the same two corners played every down.
    Who is out there is settled a drive at a time, off the club, the game and the drive's number, so the shirts, the words, the box and the picture all read one eleven and no draw is taken: the third corner is on for the third
    linebacker in most drives, and now and then a starter behind the line sits one out. Nobody sits late in a close game, or on a drive that ends in an interception (the man named for it was named from the starters and their backups). */
-const FB99_V=60.99, FB99={nick:0.64, sit:{7:0.09,8:0.13,9:0.09,10:0.18,5:0.1,4:0.2}, wide:0, in:7, man:3, out:60};
+const FB99_V=60.99, FB99={nick:0.64, sit:{7:0.09,8:0.13,9:0.09,10:0.18,5:0.1,4:0.2}, wide:0, in:7, man:3, out:60, out61:5 /* 60.99998: a fifth fewer catches, so fewer of them end in nobody's tackle and the corners keep the tackles real ones have */};
 function fbRotOn(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=FB99_V }
 /* [place on the field, roster place] for each man who is not the usual one. vs: the other club (never the week: a game looked at again in another week has to have the same men in it). fit: a spot's fit men in the club's order */
 function fbRotMen(team,vs,d,fit){ const u=k=>((strHash("rot|"+team+"|"+vs+"|"+((SEA&&SEA.year)||0)+"|"+(d.n||0)+"|"+(d.start||0)+"|"+k)>>>0)%9973)/9973, C=fit(8), B=fit(7), F=fit(9), out=[];
@@ -278,5 +278,5 @@ function fbRotMen(team,vs,d,fit){ const u=k=>((strHash("rot|"+team+"|"+vs+"|"+((
 /* ============ engine 60.998 (31 December 2026, waits for Ian; off until the number moves): the front rotates too, and fewer tackles are shared ============
    After the corners, a club's busiest linebacker, safety and lineman still made a fifth to a half more tackles than real ones (15_real.js, 2025), and a third lineman made three or six a season. Two causes: the four linemen
    played every down, and one longer catch in three was given to a safety as well as to the man who made the tackle. sit: how often each place sits a drive out. as: how many in a hundred have a second man in on them, by the kind of play. */
-const FB998_V=60.998, FB998={sit:{0:0.2,3:0.38,1:0.32,2:0.44,5:0.18,4:0.46,6:0.4,9:0.09,10:0.42}, as:{run:38,far:12,other:9}, third:62, thirdB:25};
+const FB998_V=60.998, FB998={sit:{0:0.2,3:0.38,1:0.32,2:0.44,5:0.18,4:0.46,6:0.4,9:0.09,10:0.42}, as:{run:38,far:12,other:9}, as61:{run:52,far:22,other:16} /* 60.99998: fewer plays, so a few more of them have two men in */, third:62, thirdB:25};
 function fbRot8(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=FB998_V }

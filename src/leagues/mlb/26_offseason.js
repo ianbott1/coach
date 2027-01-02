@@ -29,7 +29,7 @@ const AGE26={SP:1,CL:1,C:-1};
 const age26=p=>AGE26[String(p.p).replace(/\d+$/,"")]||0;
 /* engine 26: a veteran stays in the league while he's good. To 33 anyone useful (as before); to 36 a man still rated
    well above a starter's bar (it was a flat 33: nobody past 34 in twenty seasons) */
-const vetOK=p=>eng26()?(p.age-age26(p)<=33||(p.age-age26(p)<=36&&p.r>=RS_BAR+6)):p.age<=33;
+const vetOK=p=>vetV()?vetKeep(p,p.age-age26(p),RS_BAR):eng26()?(p.age-age26(p)<=33||(p.age-age26(p)<=36&&p.r>=RS_BAR+6)):p.age<=33;
 const POS_PAY={};                             // and is paid alike
 const MAX_DEAL=Math.round(PAY_SCALE*0.20*10)/10; // a max contract: 20% of the pay scale ($48.8M)
 
@@ -80,7 +80,7 @@ function nflResignPlan(R){
   exp.sort((a,b)=>R[b].r-R[a].r).forEach(i=>{
     const p=R[i], ask=nflAsk(p.r,p.p,p.age+1);
     // teams keep their useful players (the pros' bar was 66 for a starter)
-    const worth=(i<POS.length?p.r>=RS_BAR:p.r>=RB_BAR&&ask<=12*PAY)&&vetOK(p);
+    const worth=(i<POS.length?p.r>=RS_BAR-vetEz(p):p.r>=RB_BAR-vetEz(p)&&ask<=12*PAY)&&vetOK(p);
     keep[i]=worth&&pay+ask<=TAX_LINE-ROOKIE_ROOM;
     // why, from the same rule (the screen's reason used to be a fixed string)
     RESIGN_WHY[i]=keep[i]?(i<POS.length?"a starter worth what he's asking":"useful depth at a fair price")
@@ -345,7 +345,7 @@ function nflRun(u,rng,healthy,elo,rec,choices){
       const keep=!!plan[i];
       if(keep){p.k=ask;rep.resigned[t].push({n:p.n,p:p.p,r:p.r,sal:ask.sal,yrs:ask.yrs})}
       else{R[i]=null;rep.released[t].push({n:p.n,p:p.p,r:p.r,why:"expired"});
-        if(p.r>=58&&vetOK(p)){p.from=t;if(ENGINE_V>=60.95)p._mv=1;pool.push(p)} else leave(t,p,"released")}
+        if(p.r>=vetPool(p,58)&&vetOK(p)){p.from=t;if(ENGINE_V>=60.95)p._mv=1;pool.push(p)} else leave(t,p,"released")}
     }
     // 2. aging
     let devMod=(ch&&ch.phil&&PHILOSOPHY[ch.phil])?PHILOSOPHY[ch.phil].dev*0.5:0; const E26=eng26();
@@ -377,8 +377,7 @@ function nflRun(u,rng,healthy,elo,rec,choices){
     R.forEach((p,i)=>{
       if(!p)return;
       const a=p.age-(E26?age26(p):(AGE_SHIFT[p.p]||0));
-      const odds=a>=36?0.9:a>=35?0.6:a>=34?0.35:a>=33?0.18:a>=32?0.08:0;
-      if(rng.r()<odds+(p.r<55&&a>=29?0.3:0)){R[i]=null;rep.retired[t].push({n:p.n,p:p.p,age:p.age,r:p.r});leave(t,p,"retired")}
+      if(rng.r()<retireOdds(p,a,t)){R[i]=null;rep.retired[t].push({n:p.n,p:p.p,age:p.age,r:p.r});leave(t,p,"retired")}
     });
     // a starter's empty spot goes to his backup first
     POS.forEach((_,i)=>{if(!R[i]&&R[BK(i)]){R[i]=R[BK(i)];R[BK(i)]=null}});
@@ -437,7 +436,7 @@ function nflRun(u,rng,healthy,elo,rec,choices){
     // bad teams with room are the big spenders, as in the real league; only a
     // few rebuild through youth
     return rk<8?"contend":rk>=28?"young":"balanced"};
-  const limit={contend:0.99,balanced:0.93,young:0.85}, maxAge={contend:34,balanced:31,young:27};
+  const limit={contend:0.99,balanced:0.93,young:0.85}, maxAge=vetMax({contend:34,balanced:31,young:27});
   for(let round=0;round<4;round++){
     // free agents choose contenders: the better teams shop first (a little
     // luck in it); they still need the room. (By cap room, weak teams bought
