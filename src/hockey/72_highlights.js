@@ -26,6 +26,10 @@ const HL_SPORT=(function(){
   function hkPPWin(x,e){ if(e.two)return [e.m,e.m+2]; const pk=e.side, pp=pk==="home"?"away":"home", ms=[];
     (x.sv||[]).forEach(q=>{ if(q.pp&&q.side===pk)ms.push(q.m) }); (x.ev||[]).forEach(q=>{ if(q.k==="goal"&&q.pp&&q.side===pp)ms.push(q.m) });
     const s=Math.min(e.m,...(ms.length?ms:[e.m])), L=e.mn||2, z=Math.max(s+L,...(ms.length?ms.map(m=>m+1):[s+L])); return [s,z] }
+  /* the second it is over: at the goal when that was the last of it and the penalty a minor, else when its time is up or its last shot is away. The window above is in whole minutes, and the badge and the empty place stayed up to a minute after both (1 January 2027) */
+  function hkPPEnd(x,e,L){ const w=hkPPWin(x,e); if(e.two)return w[1]; const pp=e.side==="home"?"away":"home", at=q=>q.m+((q.u!=null?q.u:50)%60)/60; let t=-1, g=false;
+    (x.sv||[]).forEach(q=>{ if(q.pp&&q.side===e.side&&at(q)>t){ t=at(q); g=false } }); (x.ev||[]).forEach(q=>{ if(q.k==="goal"&&q.pp&&q.side===pp){ const z=hkEvT(q,L.drives); if(z>=t){ t=z; g=true } } });
+    return Math.min(w[1],g&&(e.mn||2)===2?t+0.01:Math.max(w[0]+(e.mn||2),t+0.01)) }
   /* round 107: the places left empty by how many men a side is missing: one (a penalty) the sixth; two (overtime's
      three-on-three, Instinct: "announced three-on-three while still drawing five skaters") a defenceman and the sixth */
   const HK_OUT=[new Set(),new Set([5]),new Set([2,5])], hpOut=n=>HK_OUT[Math.max(0,Math.min(2,+n||0))];
@@ -34,14 +38,14 @@ const HL_SPORT=(function(){
   // drawn five a side; hk-ot's seed 7)
   const hkOT=d=>!!(d&&typeof SEGS!=="undefined"&&d.seg>=SEGS&&(typeof ENGINE_V==="undefined"||ENGINE_V>=21));
   /* how many of them are in the box: two at once is five on three (engine 60.95) */
-  function hkShortN(L,side,m){ let n=0; for(const x of (L.drives||[]))for(const e of (x.ev||[])){ if(e.k!=="pen"||e.side!==side)continue; const w=hkPPWin(x,e); if(m>=w[0]&&m<w[1])n++ } return Math.min(2,n) }
+  function hkShortN(L,side,m,t){ let n=0; for(const x of (L.drives||[]))for(const e of (x.ev||[])){ if(e.k!=="pen"||e.side!==side)continue; const w=hkPPWin(x,e); if(m>=w[0]&&m<w[1]&&(t==null||t<hkPPEnd(x,e,L)))n++ } return Math.min(2,n) }
   /* and the second of them has the other empty place */
   function hkPen2(L,side,m){ if(hkShortN(L,side,m)<2)return null; for(const x of (L.drives||[]))for(const e of (x.ev||[]))if(e.two&&e.side===side&&m>=e.m&&m<e.m+2)return e; return null }
   function hkSit2(L,tm,side,m,z){ const e=hkPen2(L,side,m), j=e&&z&&z.idx?z.idx.indexOf(hkOffender(tm,e)):-1; if(j<1||j===2||j===5)return z; const sw=q=>{ q=q.slice(); [q[j],q[2]]=[q[2],q[j]]; return q }; return Object.assign({},z,{an:sw(z.an),idx:sw(z.idx)}) }
-  function hkShort(L,side,m){ for(const x of (L.drives||[]))for(const e of (x.ev||[])){ if(e.k!=="pen"||e.side!==side)continue; const w=hkPPWin(x,e); if(m>=w[0]&&m<w[1])return e } return null }
+  function hkShort(L,side,m,t){ for(const x of (L.drives||[]))for(const e of (x.ev||[])){ if(e.k!=="pen"||e.side!==side)continue; const w=hkPPWin(x,e); if(m>=w[0]&&m<w[1]&&(t==null||t<hkPPEnd(x,e,L)))return e } return null }
   /* the rest of a telecast's score bug: shots on goal as the screen has shown them, and the power play counting down from the call */
   function hpBugOf(d,f){ const key=live.g.home+"|"+d.seg+"|"+Math.floor(f*150), c=hpBugOf.c; if(c&&c.key===key)return c.v; const L=live, i=L.drives.indexOf(d), o=hpTally(L,i<0?undefined:i,d,f).o, now=hkT0(d)+f*hkSpan(d), P=hpPlan(L,d), sh=P.shortAt(0,f)-P.shortAt(1,f); let pp=null;
-    if(sh){ const s=sh>0?0:1, e=hkShort(L,s?"away":"home",Math.floor(now+1e-6)), x=e&&L.drives.find(q=>(q.ev||[]).indexOf(e)>=0); if(e){ const mx=60*(e.mn||2), r=x?mx-Math.floor((now-hkPPWin(x,e)[0]+0.06)*60):0; pp={s:1-s,t:r>0?hkMS(Math.min(mx,r)):"",n:Math.abs(sh)} } }
+    if(sh){ const s=sh>0?0:1, e=hkShort(L,s?"away":"home",Math.floor(now+1e-6),now), x=e&&L.drives.find(q=>(q.ev||[]).indexOf(e)>=0); if(e){ const mx=60*(e.mn||2), r=x?mx-Math.floor((now-hkPPWin(x,e)[0]+0.06)*60):0; pp={s:1-s,t:r>0?hkMS(Math.min(mx,r)):"",n:Math.abs(sh)} } }
     const v={lab:[0,1].map(s=>"SOG "+o[s].sog),max:0,pp}; hpBugOf.c={key,v}; return v }
   const hkMS=t=>Math.floor(t/60)+":"+String(t%60).padStart(2,"0");
   function hkOffender(team,e){ const n=hkSkater(team,e.u||0), R=(SEA.roster&&SEA.roster[team])||[]; return R.findIndex(p=>p&&p.n===n) }
@@ -363,7 +367,7 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
     const N={}; ["home","away"].forEach(sd=>{ N[sd]={to:dl(sd,"to"),fe:dl(sd,"fe"),cy:dl(sd,"cy"),icing:pois(HP_RATE.icing),off:pois(HP_RATE.off),hit:pois(HP_RATE.hit)}; if(HP34()){ N[sd].blk=pois(HP_RATE.blk); N[sd].wide=pois(HP_RATE.wide) } });
     // the penalties: this stretch's at their minutes; a side is short for two minutes (one from the stretch before can run on)
     const pens=(d.ev||[]).filter(e=>e.k==="pen"&&e.co!==2).map(e=>{ const w=hkPPWin(d,e); return {side:e.side==="home"?0:1,f:Math.max(0.02,(w[0]-t0)/SP-0.012),e:e} });   // called just before the window opens
-    const minAt=f=>Math.floor(t0+f*SP+1e-6), penAt=(s,f)=>hkShort(L,s?"away":"home",minAt(f)), OT=hkOT(d), shortAt=(s,f)=>OT?(penAt(s,f)?2:penAt(1-s,f)?1:2):hkShortN(L,s?"away":"home",minAt(f));
+    const minAt=f=>Math.floor(t0+f*SP+1e-6), penAt=(s,f)=>hkShort(L,s?"away":"home",minAt(f),t0+f*SP), OT=hkOT(d), shortAt=(s,f)=>OT?(penAt(s,f)?2:penAt(1-s,f)?1:2):hkShortN(L,s?"away":"home",minAt(f),t0+f*SP);
     const pullAt=s=>{ const e=(d.ev||[]).find(q=>q.k==="pull"&&q.side===(s?"away":"home")); return e?Math.max(0,(e.m-t0)/SP):2 };   // the goalie comes out for an extra man
     const netOut=(s,f)=>{ const p=pullAt(s); if(f<p)return false; const b=(d.ev||[]).find(q=>q.k==="gback"&&q.side===(s?"away":"home")); return !(b&&f>=Math.max(p,(b.m-t0)/SP)) };   // and goes back when the bench thinks again
     // the shifts: a line change every 45 seconds of play, the first unit its deployment share (the clips' rule)
@@ -777,8 +781,8 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
     /* a penalty, for the 3D view alone: the referee's arm goes up as it happens, then the man himself in the box, where he
        stays until his time is up. The engine's own penalty, offender and clock */
     let FT=null, fst=-1, FA=null; const di0=(l,x)=>(l.drives||[]).indexOf(x);
-    if(M3.rec&&rt){ const min=Math.floor(hkT0(d)+f*hkSpan(d)+1e-6), pv=P.moves[P.moves.indexOf(mv)-1], box=[], add=(si,e,now)=>{ const tm=si?g.away:g.home, j=hkOffender(tm,e); if(j<0)return; let why=""; try{ why=(/ for ([a-z' -]+)/i.exec(hkEventText(g,e).text)||[])[1]||"" }catch(er){} box[si]=[shirtNo(tm,j),SEA.roster[tm][j].n,why,now?1:0] };
-      [0,1].forEach(si=>{ const e=hkShort(L,si?"away":"home",min); if(e)add(si,e); if(e&&hkShortN(L,si?"away":"home",min)>1){ const e2=(d.ev||[]).find(q=>q.two&&q.side===(si?"away":"home")), b1=box[si]; if(e2&&e2!==e){ add(si,e2); const b2=box[si]; box[si]=b1; if(b2&&b2[0]!==b1[0])b1[5]=[b2[0],b2[1]] } } });
+    if(M3.rec&&rt){ const tm1=hkT0(d)+f*hkSpan(d), min=Math.floor(tm1+1e-6), pv=P.moves[P.moves.indexOf(mv)-1], box=[], add=(si,e,now)=>{ const tm=si?g.away:g.home, j=hkOffender(tm,e); if(j<0)return; let why=""; try{ why=(/ for ([a-z' -]+)/i.exec(hkEventText(g,e).text)||[])[1]||"" }catch(er){} box[si]=[shirtNo(tm,j),SEA.roster[tm][j].n,why,now?1:0] };
+      [0,1].forEach(si=>{ const e=hkShort(L,si?"away":"home",min,tm1); if(e)add(si,e); if(e&&hkShortN(L,si?"away":"home",min,tm1)>1){ const e2=(d.ev||[]).find(q=>q.two&&q.side===(si?"away":"home")), b1=box[si]; if(e2&&e2!==e){ add(si,e2); const b2=box[si]; box[si]=b1; if(b2&&b2[0]!==b1[0])b1[5]=[b2[0],b2[1]] } } });
       const FM=L._ft||{}, FN=P.fight&&P.moves[P.fight.i]===mv&&k===0&&f<T[0].f?P.fight:null, fs=FN?m3Stop("ft|"+FN.i,HKF.ms):-1; Object.keys(FM).forEach(q=>{ const F=FM[q], a=F?(+q+F.f)*5:0, t=(d.seg+f)*5; if(F&&(F===FN?fs<0&&d._m3s&&d._m3s["ft|"+F.i]||fs>=HKF.box:t>a&&t<a+5))[0,1].forEach(si=>{ if(!box[si])box[si]=[F.A[si].no,SEA.roster[F.A[si].tm][F.A[si].j].n,"fighting",F===FN?1:0,"Five"] }) });
       const jp=k===0&&T[0].k==="faceoff"&&pv&&pv.end==="pen"&&f<T[0].f?pv:null; if(jp){ add(jp.m.pen,jp.m.e,1); if(jp.m.e&&jp.m.e.co){ const e2=(d.ev||[]).find(e=>e.co===2); if(e2)add(1-jp.m.pen,e2,1) } }
       const st=jp?m3Stop("pen|"+P.moves.indexOf(mv),4200+HKSG+(typeof m3RxPick==="function"&&m3RxPick("hp|"+d.seg+"|"+P.moves.indexOf(mv),2)===0?900:0)):-1; if(box[0]||box[1])m3Hint({box});
