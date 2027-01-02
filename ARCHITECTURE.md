@@ -10167,7 +10167,7 @@ Ian's yes, from the move library he found. Both basketball games.
 - * A pinch runner who steals with the first thing he does is seen coming on and has his own name (that play has no list of who was on before it).
 - Left open, small: a man glides a metre or two on his chest after a diving header and some more as he rises; in one of two the ball turned over his back and not at his head (only the slow replay shows it); "goes down in the box" comes about a second before he does; "HOW IT WAS WON" comes up 1.1 s late; "bases empty" with the extra-inning runner on second; the card for two men who swap places names one place.
 
-## Truer numbers and season realism (2 January 2027, engine 60.99998, `truV()`, `vetV()`, `fbTru()`; NOT released)
+## Truer numbers and season realism (2 January 2027, engine 60.99998, `truV()`, `vetV()`, `fbTru()`; released 2 January, Ian's yes: "Publish now")
 Ian: "if it is like close to real life i am fine, it is only when it is far off that it is more of an issue". Each fault of the 31 December realism check was measured again first. `tools/measure/truth.js` and `tools/measure/season.js` print one line a season; before is a76648be, seasons played by the computer.
 
 | | Before | Now | Real |
@@ -10190,7 +10190,7 @@ Ian: "if it is like close to real life i am fine, it is only when it is far off 
 - **Trades** (`ctBusy`): up to three deals a club, some two for two. Pro basketball has its own (`ntCpuDay`). **Summers** (`truPlan`, `truLate`): some men test the market, and the best left over sign late for less.
 - **Rest**: `gkCtx` rests a starter on other nights than back-to-backs (a coach at the bench is not asked; his starter plays). `spCtx`: a sixth starter every sixth to ninth game.
 - **Soccer**: a finisher's lean counts in full in goals and little in misses (`scMissMan`); a side four up eases off.
-- **Pro football** `gap25` 1.2 to 1.6, `wpK25` with it (shown 70.3%, won 68.3% at 218; then set to 230). Turnovers a fifth fewer. **Pro basketball** `hfa` 60 to 40; four-game sweeps 27% of full series (22% before).
+- **Pro football** `gap25` 1.2 to 1.6, `wpK25` with it (216 balanced: at 230 favourites were shown 71.0% and won 72.4% over 24 seasons, 6,528 games). Turnovers a fifth fewer. **Pro basketball** `hfa` 60 to 40; four-game sweeps 27% of full series (22% before).
 - **Mended on the way**: a box score had a hole where a man now on no roster had been (`SEA_MEN`; hk-ledger 38 faults before, 6 now). `dn` and `wvc` stayed on a man over the summer.
 - **Checks**: with `ENGINE_NOW=60.99997` a whole season and its summer hash the same as a76648be in all seven. `opening` and `moment` MATCH in all seven (openings looked for again in five games; The Moment stays on 60.999). MATCH: fb-ledger, fb-numbers, fb-pace, fb-attack, live-stats, bb-ledger, bb-stars, trades, roster-moves, sim-parity, one-name, plain-faults (hockey, baseball), statsum (pro football, hockey). Failing the same way on a76648be: live-agree, game-preview (college basketball), bs-ledger, bs-reliever, hk-gameday, hk-decisions, sc-pb, draft-labels (football).
 - fb-front and fb-corners compare scores with an older engine, so those lines fail by design; college linebackers, safeties and edge men are one to three tackles outside their bands. Goldens not run or recorded.
